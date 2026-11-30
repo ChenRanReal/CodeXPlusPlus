@@ -59,6 +59,9 @@ mod windows_process;
 mod windows_proxy;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
+mod windows_taskbar;
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
 mod windows_ui;
 
 pub use background::{configure_detached_service_command, detach_from_terminal};
@@ -119,6 +122,10 @@ pub use system_proxy::{SystemProxySettings, system_proxy_settings};
 pub use windows_desktop::resume_packaged_application;
 #[cfg(target_os = "windows")]
 pub use windows_installer::shutdown_processes_for_executables;
+#[cfg(target_os = "windows")]
+pub use windows_taskbar::{
+    TaskbarIdentity, current_process_taskbar_identity, ensure_process_taskbar_identity,
+};
 #[cfg(target_os = "windows")]
 pub use windows_ui::{
     RunningDesktopChoice, hide_console_window, prompt_running_desktop, show_error_dialog,

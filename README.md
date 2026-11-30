@@ -17,4 +17,4 @@ $env:CODEXHOST_DATA_DIR = Join-Path $env:USERPROFILE '.codexhost-lite'
 npm start
 ```
 
-Windows 捷徑可用 PowerShell 7 的 `-Sta` 模式開啟 [CodeX++ 啟動視窗](scripts/windows/Show-CodeXPlusPlusLaunch.ps1)。啟動過程會持續顯示目前階段、已等待時間，以及超過 12 秒沒有新進展的步驟。Host 接通且桌面擴充載入後才顯示就緒。CodeX++ 或 Codex 已經開啟時，會先確認是否重新啟動，並說明會關閉之前的視窗。啟動失敗時，視窗會留在最前面並給出提醒。失敗時可以複製這段狀態並重試。使用 `-RuntimeDirectory` 指定包含 `node24/node.exe` 的本機執行環境目錄。
+Windows 捷徑可用 PowerShell 7 的 `-Sta` 模式開啟 [CodeX++ 啟動視窗](scripts/windows/Show-CodeXPlusPlusLaunch.ps1)。啟動過程會持續顯示目前階段、已等待時間，以及超過 12 秒沒有新進展的步驟。Host 接通且桌面擴充載入後才顯示就緒。CodeX++ 或 Codex 已經開啟時，會先確認是否重新啟動，並說明會關閉之前的視窗。啟動失敗時，視窗會留在最前面並給出提醒。失敗時可以複製這段狀態並重試。使用 `-RuntimeDirectory` 指定包含 `node24/node.exe` 的本機執行環境目錄。透過 `npm start` 或 `codexhost launch` 啟動時，Launcher 會在 Desktop 視窗套上與這個啟動視窗相同的 CodeX++ 工作列圖示。

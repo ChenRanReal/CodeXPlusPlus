@@ -44,7 +44,8 @@ use active_update::start_pending_update;
 use active_update::update_waiting_for_launcher_exit;
 #[cfg(target_os = "windows")]
 use codexhost_platform::{
-    APPX_RESUME_ARGUMENT, DesktopProcess, launch_desktop, resume_packaged_application,
+    APPX_RESUME_ARGUMENT, DesktopProcess, current_process_taskbar_identity,
+    ensure_process_taskbar_identity, launch_desktop, resume_packaged_application,
 };
 use codexhost_platform::{
     DesktopIdentity, DesktopInstallation, DesktopLaunchMode, SupervisedChild,
@@ -1103,6 +1104,12 @@ fn supervise_desktop(
     };
     startup_trace("runtime descriptor published");
     notify_ready_and_detach()?;
+    let taskbar_identity = current_process_taskbar_identity(&options.host_runtime);
+    let mut taskbar_checked = Instant::now()
+        .checked_sub(Duration::from_secs(3))
+        .unwrap_or_else(Instant::now);
+    let mut taskbar_matched = false;
+    let mut taskbar_error_logged = false;
     let mut started_update_request = None;
     loop {
         if let Err(error) = start_pending_update(&mut started_update_request) {
@@ -1140,6 +1147,26 @@ fn supervise_desktop(
                 return Err(format!("Codex Desktop exited unsuccessfully: {status}").into());
             }
             return Ok(());
+        }
+        let taskbar_interval = if taskbar_matched {
+            Duration::from_secs(2)
+        } else {
+            Duration::from_millis(300)
+        };
+        if taskbar_checked.elapsed() >= taskbar_interval {
+            taskbar_checked = Instant::now();
+            match ensure_process_taskbar_identity(desktop_pid, &taskbar_identity) {
+                Ok(matched) => taskbar_matched = matched,
+                Err(error) => {
+                    taskbar_matched = false;
+                    if !taskbar_error_logged {
+                        eprintln!(
+                            "codexhost launcher: could not apply the CodeX++ taskbar icon: {error}"
+                        );
+                        taskbar_error_logged = true;
+                    }
+                }
+            }
         }
         thread::sleep(Duration::from_millis(100));
     }
