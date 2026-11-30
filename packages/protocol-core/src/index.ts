@@ -18,6 +18,7 @@ export {
 export type { CodexRateLimitResetCredits } from "./codex-native-usage.js";
 export {
   CodexTurnProjector,
+  MAX_PROJECTED_COMMAND_OUTPUT_CHARS,
   historicalPlanUpdate,
   projectHistoricalTurn,
   reasoningPreviewItemId,

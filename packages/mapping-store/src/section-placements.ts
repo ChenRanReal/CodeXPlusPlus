@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { open, readFile, rename, rm, type FileHandle } from "node:fs/promises";
+import { open, readFile, rm, type FileHandle } from "node:fs/promises";
 
 import { hostThreadIdSchema } from "@codexhost/shared-contracts";
 import { z } from "zod";
+
+import { replaceFile } from "./atomic-replace.js";
 
 /**
  * Section placements for External Threads (for example Codex Desktop's "Pinned" section).
@@ -96,7 +98,7 @@ export async function writeSectionPlacementsFile(
     await handle.sync();
     await handle.close();
     handle = null;
-    await rename(temp, file);
+    await replaceFile(temp, file);
     return parsed;
   } catch (error) {
     await handle?.close().catch(() => undefined);

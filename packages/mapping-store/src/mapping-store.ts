@@ -25,6 +25,7 @@ import type {
   NativeSessionRef,
 } from "@codexhost/shared-contracts";
 
+import { replaceFile } from "./atomic-replace.js";
 import {
   hasDisplacedAntigravityTurn,
   planAntigravityTurnRepair,
@@ -1312,7 +1313,7 @@ export class MappingStore {
       if (preserveBackup && (await exists(target))) {
         await copyFile(target, this.#backupPath(record.hostThreadId));
       }
-      await rename(temp, target);
+      await replaceFile(temp, target);
     } catch (error) {
       await handle?.close().catch(() => undefined);
       await rm(temp, { force: true }).catch(() => undefined);
@@ -1347,7 +1348,7 @@ export class MappingStore {
       await handle.sync();
       await handle.close();
       handle = null;
-      await rename(temp, target);
+      await replaceFile(temp, target);
     } catch (error) {
       await handle?.close().catch(() => undefined);
       await rm(temp, { force: true }).catch(() => undefined);
@@ -1393,7 +1394,7 @@ export class MappingStore {
       await handle.sync();
       await handle.close();
       handle = null;
-      await rename(temp, target);
+      await replaceFile(temp, target);
     } catch (error) {
       await handle?.close().catch(() => undefined);
       await rm(temp, { force: true }).catch(() => undefined);

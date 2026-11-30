@@ -22,7 +22,7 @@ export async function resolveCliTextInput(
   if (file === "-" && stdin.isTTY)
     throw new DelegationControlError(
       "INVALID_ARGUMENT",
-      `${fileOption} - requires piped stdin; use a quoted heredoc (<<'EOF'), not a terminal`,
+      `${fileOption} - requires piped stdin (pass a UTF-8 file path with ${fileOption} <path> or pipe stdin, not a terminal)`,
     );
   const source = file === "-" ? stdin : createReadStream(file);
   const chunks: Buffer[] = [];

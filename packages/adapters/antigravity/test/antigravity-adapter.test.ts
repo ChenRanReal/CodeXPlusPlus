@@ -1374,6 +1374,8 @@ describe("Antigravity ACP Session", () => {
     for (const value of ["private-cli", "private-endpoint", "secret-token", "thread-override"])
       expect(prompt).not.toContain(value);
     expect(prompt).toContain("CODEXHOST_RUNTIME_TOKEN");
+    expect(prompt).toContain("thread send/read/wait/watch/answer/cancel");
+    expect(prompt).toContain("--task-file / --message-file");
     expect(prompt).toContain("harness inspect --help");
     expect(prompt).toContain("the exact advertised Model Ref for the requested speed");
   });

@@ -885,6 +885,20 @@ export function historicalPlanUpdate(
   return null;
 }
 
+/** Bounds in-memory command output retained in projected Turn snapshots while live deltas stream untouched. */
+export const MAX_PROJECTED_COMMAND_OUTPUT_CHARS = 512 * 1024;
+const COMMAND_OUTPUT_TRUNCATION_MARKER = "...[earlier command output truncated]\n";
+
+function appendBoundedCommandOutput(existing: string | undefined, chunk: string): string {
+  const combined = (existing ?? "") + chunk;
+  if (combined.length <= MAX_PROJECTED_COMMAND_OUTPUT_CHARS) return combined;
+  const tailBudget = Math.max(
+    0,
+    MAX_PROJECTED_COMMAND_OUTPUT_CHARS - COMMAND_OUTPUT_TRUNCATION_MARKER.length,
+  );
+  return `${COMMAND_OUTPUT_TRUNCATION_MARKER}${combined.slice(combined.length - tailBudget)}`;
+}
+
 function applyUpdate(item: HostItem, update: HostItemUpdate): HostItem {
   if (
     (item.type === "agentMessage" || item.type === "reasoning") &&
@@ -893,7 +907,7 @@ function applyUpdate(item: HostItem, update: HostItemUpdate): HostItem {
     return { ...item, text: item.text + update.text };
   }
   if (item.type === "commandExecution" && update.type === "output.append") {
-    return { ...item, output: (item.output ?? "") + update.text };
+    return { ...item, output: appendBoundedCommandOutput(item.output, update.text) };
   }
   if (item.type === "toolExecution" && update.type === "output.replace") {
     return { ...item, output: update.output };

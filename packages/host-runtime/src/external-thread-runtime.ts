@@ -51,6 +51,10 @@ import {
   ExternalSessionReleaseError,
   ExternalThreadLifecycle,
 } from "./external-thread-lifecycle.js";
+import {
+  ExternalRestoreCircuitBreaker,
+  type ExternalRestoreCircuitBreakerOptions,
+} from "./external-restore-circuit-breaker.js";
 import { UsageMeter } from "@codexhost/session-runtime/usage-metering";
 
 export interface TurnProjectionGate {
@@ -245,6 +249,7 @@ export class ExternalThreadRuntime {
   // closing a Session (close drains its outputs).
   readonly #historyWrites = new DesktopRequestQueue();
   readonly #onWorkspace: ((cwd: string) => void) | undefined;
+  readonly #restoreBreaker: ExternalRestoreCircuitBreaker;
 
   constructor(input: {
     adapters: Map<ExternalHarnessId, HarnessAdapter>;
@@ -255,6 +260,7 @@ export class ExternalThreadRuntime {
     diagnose(error: unknown): void;
     subagentRunning?(threadId: string): boolean;
     hasRunningDescendants?(threadId: string): boolean;
+    restoreCircuitBreaker?: ExternalRestoreCircuitBreakerOptions;
     idleRelease?: {
       queue: DesktopRequestQueue;
       canRelease(thread: ExternalThread): boolean;
@@ -266,6 +272,7 @@ export class ExternalThreadRuntime {
     this.#repository = input.repository;
     this.#consumeOutputs = input.consumeOutputs;
     this.#onWorkspace = input.onWorkspace;
+    this.#restoreBreaker = new ExternalRestoreCircuitBreaker(input.restoreCircuitBreaker);
     this.#diagnose = input.diagnose;
     this.#subagentRunning = input.subagentRunning ?? (() => false);
     this.#hasRunningDescendants = input.hasRunningDescendants ?? (() => false);
@@ -305,6 +312,7 @@ export class ExternalThreadRuntime {
     this.#liveFailures.delete(threadId);
     this.#threads.delete(threadId);
     this.#steeredTurnIds.delete(threadId);
+    this.#restoreBreaker.reset(threadId);
   }
 
   /** Confirm release before forgetting either the Session owner or its persisted mapping. */
@@ -325,6 +333,7 @@ export class ExternalThreadRuntime {
     this.#liveFailures.clear();
     this.#threads.clear();
     this.#steeredTurnIds.clear();
+    this.#restoreBreaker.clear();
   }
 
   drain(): Promise<void> {
@@ -1177,6 +1186,31 @@ export class ExternalThreadRuntime {
   }
 
   async #restore(
+    record: StoredThreadRecordV1,
+    preparedSession?: HarnessSession,
+  ): Promise<ExternalThread> {
+    if (!preparedSession) {
+      const waitMs = this.#restoreBreaker.remainingCooldownMs(record.hostThreadId);
+      if (waitMs > 0) {
+        throw new ExternalThreadOpenError({
+          code: -32077,
+          message: `External Session restore paused after ${this.#restoreBreaker.consecutiveFailures(record.hostThreadId)} consecutive failures; retry in ${Math.ceil(waitMs / 1000)}s`,
+        });
+      }
+    }
+    try {
+      const restored = await this.#restoreAttempt(record, preparedSession);
+      this.#restoreBreaker.recordSuccess(record.hostThreadId);
+      return restored;
+    } catch (error) {
+      if (!preparedSession && !(error instanceof ExternalSessionReleaseError)) {
+        this.#restoreBreaker.recordFailure(record.hostThreadId);
+      }
+      throw error;
+    }
+  }
+
+  async #restoreAttempt(
     record: StoredThreadRecordV1,
     preparedSession?: HarnessSession,
   ): Promise<ExternalThread> {

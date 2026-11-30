@@ -48,6 +48,7 @@ node_modules/
 /promo-video/
 
 # Build, test, and coverage output
+evals/**/runs/
 target/
 dist/
 /build/

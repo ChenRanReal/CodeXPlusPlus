@@ -39,11 +39,13 @@
 
 watch 首次持久化失败时不保留内存注册，`thread watch` 返回错误，调用方可稍后重试。`delegate start` 与 `thread send --watch true` 都先提交消息；watch 注册失败不会让已经成功的提交变成失败，而是在返回的 `watch` 字段里报告 `notRegistered` 和原因。两者沿用相同的 JSON / compact watch 字段形态；未请求 watch 时不增加字段。`--watch-timeout-ms` 仅能与 `--watch true` 同用，默认 29 分钟。
 
-外部 HTTP `/v1/delegate/start`、`/v1/thread/send` 与 MCP `delegate_start`、`thread_send` 都接受 `watch: true` 和可选正整数 `watchTimeoutMs`，默认同为 29 分钟，返回相同 `watch` 字段。为兼容 CLI 控制协议，仅提供 `watchTimeoutMs` 也会注册 watch；显式 `watch: false` 不能同时提供超时。外部客户端未指定通知 Thread 时以自身事件日志为通知目标。`thread_send` / `/v1/thread/send` 还接受布尔值 `interrupt` 与 `steer`：`interrupt` 先停再发、保留现有 watch，语义与 CLI 一致；`steer` 与 CLI 的 `--steer true` 相同，`steer: true` 与 `interrupt: true` 互斥，同时请求在发送前以 `INVALID_ARGUMENT` 拒绝。
+外部 HTTP `/v1/delegate/start`、`/v1/thread/send` 与 MCP `delegate_start`、`thread_send` 都接受 `watch: true` 和可选正整数 `watchTimeoutMs`，默认同为 29 分钟，返回相同 `watch` 字段。为兼容 CLI 控制协议，仅提供 `watchTimeoutMs` 也会注册 watch；显式 `watch: false` 不能同时提供超时。外部客户端未指定通知 Thread 时以自身事件日志为通知目标。`thread_send` / `/v1/thread/send` 还接受布尔值 `interrupt`、`steer` 与可选字符串 `expectedTurnId`（CLI 为 `--expected-turn`）：`interrupt` 先停再发、保留现有 watch，语义与 CLI 一致；`steer` 与 CLI 的 `--steer true` 相同，`steer: true` 与 `interrupt: true` 互斥，同时请求在发送前以 `INVALID_ARGUMENT` 拒绝；传入 `expectedTurnId` 时若目标 Thread 最新 Turn 标识不匹配，在取消或启动任何新 Turn 之前返回 `STALE_THREAD_STATE`。
+
+`/v1/thread/wait`（CLI `thread wait <thread>... [--when any|all]`、MCP `thread_wait` 的 `threads` + `when`）除单 Thread 等待外，也支持最多 16 个 Thread 的批量聚合等待（默认 `when=any`，任一 Thread 进入终态或出现待回答问题即返回；`when=all` 等全部满足或超时），返回 `{ when, timedOut, readyThreadIds, threads }`。
 
 ### CLI 长文本输入
 
-`delegate start` 可用 `--task-file <path>` 代替 `--task`；`thread send` 可用 `--message-file <path>` 代替 `--message`。每组参数互斥，即使显式的文本参数为空也不能同时使用。文件路径相对调用方工作目录解析，`-` 表示标准输入。读取 UTF-8 原文，不转义、不展开变量或模板；仅移除一个结尾 LF 或 CRLF，保留其他换行及空白。每份输入在去除结尾换行前最多 262144 字节（256 KiB），空白内容、读取失败或超限均返回 `INVALID_ARGUMENT`，不提交消息。直接连接终端的 stdin 立即拒绝，不等待键盘输入；使用带引号的 heredoc 可避免 shell 展开：
+`delegate start` 可用 `--task-file <path>` 代替 `--task`；`thread send` 可用 `--message-file <path>` 代替 `--message`。每组参数互斥，即使显式的文本参数为空也不能同时使用。文件路径相对调用方工作目录解析，`-` 表示标准输入。多行或含 shell 特殊字符的文本（尤其是 Windows 环境）优先写入 UTF-8 文件后通过 `--task-file <path>` / `--message-file <path>` 传入，避免依赖 POSIX heredoc。读取 UTF-8 原文，不转义、不展开变量或模板；仅移除一个结尾 LF 或 CRLF，保留其他换行及空白。每份输入在去除结尾换行前最多 262144 字节（256 KiB），空白内容、读取失败或超限均返回 `INVALID_ARGUMENT`，不提交消息。直接连接终端的 stdin 立即拒绝，不等待键盘输入；POSIX 下也可通过管道或带引号的 heredoc 传入：
 
 ```sh
 codexhost delegate start --harness pi --task-file - --watch true <<'EOF'
@@ -102,7 +104,7 @@ EOF
 
 ## 实现与边界
 
-- `packages/host-runtime/src/delegation-watch.ts` 只依赖公开的 `read` 与 `send`，每轮完成后间隔 2 秒继续轮询（现有 `thread wait` 同样基于轮询）。它不依赖具体 Harness、Desktop、Renderer 或委派血缘；就绪条件为终态或 `pendingQuestions` 非空。
+- `packages/host-runtime/src/delegation-watch.ts` 只依赖公开的 `read` 与 `send`，并在 Thread 进入空闲或登记待回答问题时立即通过唤醒事件触发检查，同时保留 2 秒兜底间隔（单/多 Thread 的 `thread wait` 同样基于该唤醒事件加 2 秒兜底）。它不依赖具体 Harness、Desktop、Renderer 或委派血缘；就绪条件为终态或 `pendingQuestions` 非空。
 - 服务由 `DelegationControlRegistry` 持有，位于各 Host 会话之上，因此两端可以属于不同的 Host 会话。CLI 与 Runtime 控制接口的 cancel 都经此入口：取消结果未定时暂停该 Thread 的通知投递，接受后删除所有通知目标的 watch，否则恢复投递。异步观察和投递准备在继续时检查 watch 是否仍有效；已经发起的投递无法撤回，仍按原有规则清理。
 - watch 持久保存在 `<数据目录>/delegation-watches/`（默认 `~/.codexhost`），每个 watch 一个仅当前用户可读写的记录，只含 Thread 标识、状态、期限与原因。Runtime 重启后恢复观察与投递，调用方无需重新注册；期限按绝对时间计算，停机时间计入。
 - 多个 Runtime 进程可共用数据目录（例如 Desktop 与远程监听同时运行）。每个进程只写自己的记录；启动时接管已退出进程（或上次开机遗留）的记录，以原子重命名认领，同一记录只被一个进程接管。

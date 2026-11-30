@@ -73,6 +73,18 @@ export interface DelegationPendingQuestion {
   request: JsonObject;
 }
 
+export interface DelegationWorkspaceChanges {
+  available: boolean;
+  reason?: string;
+  cwd?: string;
+  branch?: string | null;
+  head?: string;
+  staged?: string[];
+  modified?: string[];
+  untracked?: string[];
+  truncated?: boolean;
+}
+
 export interface DelegationThreadSnapshot {
   hostId?: string;
   threadId: string;
@@ -96,6 +108,8 @@ export interface DelegationThreadSnapshot {
   refs?: string[];
   /** Empty when the Thread has no unanswered questions. */
   pendingQuestions?: DelegationPendingQuestion[];
+  /** Present only when `thread read` explicitly requested workspace Git changes. */
+  workspaceChanges?: DelegationWorkspaceChanges;
 }
 
 export interface DelegationStartInput {
@@ -171,6 +185,8 @@ export interface ThreadSendInput {
   interrupt?: boolean;
   /** Use the existing steering operation when running; idle Threads start a Turn. */
   steer?: boolean;
+  /** Reject with STALE_THREAD_STATE unless the Thread's latest Turn matches this ID. */
+  expectedTurnId?: string;
 }
 
 export interface ThreadSendResult {
@@ -203,10 +219,30 @@ export interface ThreadReadInput {
   view: "result" | "messages";
   from?: number;
   to?: number;
+  /** When true, include a read-only Git summary of the local Thread workspace. */
+  includeChanges?: boolean;
 }
 
 export interface ThreadWaitInput extends ThreadReadInput {
   timeoutMs: number;
+}
+
+export type ThreadWaitCondition = "any" | "all";
+
+export interface ThreadWaitManyInput {
+  threadIds: string[];
+  when: ThreadWaitCondition;
+  timeoutMs: number;
+  view: "result" | "messages";
+  from?: number;
+  to?: number;
+}
+
+export interface ThreadWaitManyResult {
+  when: ThreadWaitCondition;
+  timedOut: boolean;
+  readyThreadIds: string[];
+  threads: DelegationThreadSnapshot[];
 }
 
 export interface ThreadAnswerInput {
@@ -342,6 +378,8 @@ export interface DelegationControlApi {
   /** Optional for older control registrations that do not support debug exports. */
   exportThread?(input: ThreadExportInput): Promise<ThreadExportResult>;
   wait(input: ThreadWaitInput): Promise<DelegationThreadSnapshot & { timedOut: boolean }>;
+  /** Wait for multiple Threads until `any` or `all` become terminal or ask a Question. */
+  waitMany?(input: ThreadWaitManyInput): Promise<ThreadWaitManyResult>;
   answer(input: ThreadAnswerInput): Promise<ThreadAnswerResult>;
   list(input: ThreadListInput): Promise<DelegationThreadListResult>;
 }
@@ -358,6 +396,8 @@ export type DelegationControlErrorCode =
   | "HARNESS_NOT_FOUND"
   | "THREAD_NOT_FOUND"
   | "THREAD_BUSY"
+  /** The Thread's latest Turn no longer matches the caller's expectedTurnId precondition. */
+  | "STALE_THREAD_STATE"
   | "PARENT_THREAD_AMBIGUOUS"
   | "RESPONSE_TOO_LARGE"
   | "RUNTIME_UNREACHABLE"

@@ -496,6 +496,7 @@ export async function runDelegationCli(input: {
         "--message-file",
         "--interrupt",
         "--steer",
+        "--expected-turn",
         "--watch",
         "--watch-timeout-ms",
       ]);
@@ -532,6 +533,12 @@ export async function runDelegationCli(input: {
           "INVALID_ARGUMENT",
           "--watch-timeout-ms requires --watch true",
         );
+      const expectedTurnId = value(parsed, "--expected-turn");
+      if (expectedTurnId !== undefined && !expectedTurnId.trim())
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "--expected-turn must be a non-empty Turn identifier",
+        );
       const parentThread = callerThreadId(environment);
       writeResult(
         "thread send",
@@ -543,6 +550,7 @@ export async function runDelegationCli(input: {
             message,
             ...(interrupt === "true" ? { interrupt: true } : {}),
             ...(steer !== undefined ? { steer: steer === "true" } : {}),
+            ...(expectedTurnId !== undefined ? { expectedTurnId } : {}),
             ...(watch === "true"
               ? {
                   ...(parentThread ? { notifyThreadId: normalizeThreadId(parentThread) } : {}),
@@ -609,12 +617,17 @@ export async function runDelegationCli(input: {
         "--from",
         "--to",
         "--timeout-ms",
-        ...(command === "read" ? ["--host"] : []),
+        ...(command === "read" ? ["--host", "--changes"] : ["--when"]),
       ]);
-      if (parsed.positionals.length !== 1)
+      if (command === "read" && parsed.positionals.length !== 1)
         throw new DelegationControlError(
           "INVALID_ARGUMENT",
-          `thread ${command} requires one Thread identifier`,
+          "thread read requires one Thread identifier",
+        );
+      if (command === "wait" && parsed.positionals.length < 1)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "thread wait requires at least one Thread identifier",
         );
       const view = value(parsed, "--view") ?? "result";
       if (view !== "result" && view !== "messages")
@@ -629,15 +642,23 @@ export async function runDelegationCli(input: {
           "INVALID_ARGUMENT",
           "--timeout-ms is valid only for thread wait",
         );
+      const when = value(parsed, "--when");
+      if (when !== undefined && when !== "any" && when !== "all")
+        throw new DelegationControlError("INVALID_ARGUMENT", "--when must be any or all");
+      const changes = value(parsed, "--changes");
+      if (changes !== undefined && changes !== "true" && changes !== "false")
+        throw new DelegationControlError("INVALID_ARGUMENT", "--changes must be true or false");
+      const waitMany = command === "wait" && (parsed.positionals.length > 1 || when !== undefined);
       const threadId = parsed.positionals[0];
       if (!threadId)
         throw new DelegationControlError("INVALID_ARGUMENT", "Thread identifier is required");
-      const reference =
-        command === "read"
+      const reference = waitMany
+        ? { threadIds: parsed.positionals.map(normalizeThreadId), when: when ?? "any" }
+        : command === "read"
           ? readThreadReference(threadId)
           : { threadId: normalizeThreadId(threadId) };
       const hostId = value(parsed, "--host");
-      if (hostId && reference.hostId && hostId !== reference.hostId)
+      if (hostId && "hostId" in reference && reference.hostId && hostId !== reference.hostId)
         throw new DelegationControlError(
           "INVALID_ARGUMENT",
           "--host conflicts with the Thread reference",
@@ -647,6 +668,7 @@ export async function runDelegationCli(input: {
         ...reference,
         ...(hostId ? { hostId } : {}),
         ...(caller ? { callerThreadId: normalizeThreadId(caller) } : {}),
+        ...(changes === "true" ? { includeChanges: true } : {}),
         view,
         ...parseDelegationTurnRange(parsed.options),
         ...(command === "wait"

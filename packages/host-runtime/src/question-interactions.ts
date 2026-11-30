@@ -38,6 +38,7 @@ export class QuestionInteractions {
     readonly effects: {
       run<T>(threadId: string, operation: () => Promise<T>): Promise<T>;
       resolved(threadId: string, requestId: string | number): Promise<void>;
+      registered?(threadId: string): void;
       diagnose(error: unknown): void;
     },
   ) {}
@@ -49,6 +50,7 @@ export class QuestionInteractions {
       interactionId: `${this.#identityPrefix}:${++this.#nextIdentity}`,
     };
     this.#pending.set(request.requestId, pending);
+    this.effects.registered?.(request.threadId);
     const deadline = Date.parse(request.expiresAt ?? "");
     if (Number.isFinite(deadline)) {
       pending.timer = setTimeout(

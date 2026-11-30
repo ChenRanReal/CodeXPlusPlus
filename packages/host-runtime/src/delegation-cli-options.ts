@@ -20,6 +20,7 @@ export interface DelegationCliArguments {
 export function consumesNextArgument(argument: string, next: string | undefined): boolean {
   if (!argument.startsWith("--") || argument.includes("=")) return false;
   if (argument === "--interrupt") return false;
+  if (argument === "--changes") return next === "true" || next === "false";
   if (FREE_TEXT_OPTIONS.has(argument)) return true;
   return next !== undefined && !next.startsWith("--");
 }
@@ -67,6 +68,8 @@ export function parseDelegationArguments(arguments_: readonly string[]): Delegat
     } else if (consumesNextArgument(argument, arguments_[index + 1])) {
       optionValue = arguments_[index + 1];
       index += 1;
+    } else if (name === "--changes") {
+      optionValue = "true";
     }
     if (optionValue === undefined || (optionValue === "" && !FREE_TEXT_OPTIONS.has(name)))
       throw new DelegationControlError("INVALID_ARGUMENT", `${name} requires a value`);

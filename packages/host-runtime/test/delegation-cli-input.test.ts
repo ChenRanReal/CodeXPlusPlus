@@ -116,7 +116,8 @@ describe("delegation file and stdin input", () => {
     const read = vi.spyOn(stdin, "read");
     const result = await invoke(["thread", "send", "target", "--message-file", "-"], stdin);
     expect(result.code).toBe(1);
-    expect(result.error).toContain("heredoc");
+    expect(result.error).toContain("piped stdin");
+    expect(result.error).toContain("not a terminal");
     expect(read).not.toHaveBeenCalled();
     stdin.destroy();
   });
@@ -176,6 +177,42 @@ describe("send CLI options", () => {
       "continue",
     ]);
     expect(result.code, result.error).toBe(0);
+  });
+
+  it("passes --expected-turn on thread send and multi-thread --when on thread wait", async () => {
+    const sendResult = await invoke([
+      "thread",
+      "send",
+      "codex://threads/target",
+      "--message",
+      "continue",
+      "--expected-turn",
+      "turn-1",
+    ]);
+    expect(sendResult.code, sendResult.error).toBe(0);
+    expect(JSON.parse(String(sendResult.fetchImpl.mock.calls[0]?.[1]?.body))).toEqual({
+      threadId: "target",
+      message: "continue",
+      expectedTurnId: "turn-1",
+    });
+
+    const waitResult = await invoke([
+      "thread",
+      "wait",
+      "codex://threads/t1",
+      "t2",
+      "--when",
+      "all",
+      "--timeout-ms",
+      "5000",
+    ]);
+    expect(waitResult.code, waitResult.error).toBe(0);
+    expect(JSON.parse(String(waitResult.fetchImpl.mock.calls[0]?.[1]?.body))).toEqual({
+      threadIds: ["t1", "t2"],
+      when: "all",
+      view: "result",
+      timeoutMs: 5000,
+    });
   });
 
   it.each([

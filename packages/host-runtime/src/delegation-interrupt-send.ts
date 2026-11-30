@@ -37,6 +37,16 @@ export async function interruptAndSend(
     }
   }
   const snapshot = await bounded(() => api.read({ threadId: input.threadId, view: "result" }));
+  if (input.expectedTurnId !== undefined) {
+    const currentTurnId = snapshot.turn?.turnId ?? null;
+    if (currentTurnId !== input.expectedTurnId) {
+      throw new DelegationControlError(
+        "STALE_THREAD_STATE",
+        `Thread Turn changed: expected '${input.expectedTurnId}', found '${currentTurnId ?? "none"}'`,
+        { expectedTurnId: input.expectedTurnId, currentTurnId, notStarted: true },
+      );
+    }
+  }
   if (snapshot.status === "running") {
     const cancelled = await bounded(() => api.cancel({ threadId: input.threadId }));
     if (!cancelled.cancelled)

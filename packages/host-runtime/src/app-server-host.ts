@@ -870,6 +870,7 @@ export class AppServerHost {
       this.#externalRuntime.idleRelease.runOperation(threadId, operation),
     resolved: (threadId, requestId) =>
       this.#writer.json({ method: "serverRequest/resolved", params: { threadId, requestId } }),
+    registered: (threadId) => this.#notifyThreadIdle(threadId),
     diagnose: (error) => this.#diagnose(error),
   });
   readonly #asyncQuestions: NativeAsyncQuestions;
@@ -1224,6 +1225,12 @@ export class AppServerHost {
       activeOfficialParents: () => [...this.#activeOfficialTurns.keys()],
       externalThreadBusy: (thread) => this.#externalThreadBusy(thread),
       pendingQuestions: (threadId) => this.#pendingDelegationQuestions(threadId),
+      onThreadWake: (listener) => {
+        this.#threadIdleListeners.add(listener);
+        return () => {
+          this.#threadIdleListeners.delete(listener);
+        };
+      },
     });
     options.sharedThreads?.setLocalOwnershipProbe((threadId) => this.#hasLocalThread(threadId));
     const maintenanceOperation = <T>(run: () => Promise<T>): Promise<T> =>
@@ -2416,6 +2423,14 @@ export class AppServerHost {
     if (this.#options.externalOnly) {
       this.#observeOfficialUsage(input.value, Date.now());
       this.#client.observeNativeMessage(input.value);
+      if (
+        isRecord(input.value) &&
+        input.value.method === "item/tool/requestUserInput" &&
+        isRecord(input.value.params) &&
+        typeof input.value.params.threadId === "string"
+      ) {
+        this.#notifyThreadIdle(input.value.params.threadId);
+      }
       // Native children created through Delegation still have a native owner
       // and lifecycle. Their rendering stays on the GUI's native connection.
       await this.#observeOfficialTurnLifecycle(input.value);
@@ -2423,8 +2438,19 @@ export class AppServerHost {
       return;
     }
     const parsed = input.value;
-    if (isRecord(parsed) && typeof parsed.method === "string" && isRecord(parsed.params))
+    if (isRecord(parsed) && typeof parsed.method === "string" && isRecord(parsed.params)) {
       this.#asyncQuestions.observe(parsed.method, parsed.params as JsonObject);
+      if (
+        parsed.method === "item/completed" &&
+        typeof parsed.params.threadId === "string" &&
+        isRecord(parsed.params.item) &&
+        parsed.params.item.delivery === "async" &&
+        Array.isArray(parsed.params.item.questions) &&
+        parsed.params.item.questions.length > 0
+      ) {
+        this.#notifyThreadIdle(parsed.params.threadId);
+      }
+    }
     const observedAtMs = Date.now();
     let forwarded: JsonValue = parsed;
     if (isRecord(parsed) && typeof parsed.method === "string" && "id" in parsed) {
@@ -3048,7 +3074,16 @@ export class AppServerHost {
     if (!input.message?.trim()) {
       throw new DelegationControlError("INVALID_ARGUMENT", "Message must not be empty");
     }
-    if (!input.steer && this.#activeOfficialTurns.has(input.threadId)) {
+    if (
+      input.expectedTurnId !== undefined &&
+      (typeof input.expectedTurnId !== "string" || !input.expectedTurnId.trim())
+    ) {
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        "expectedTurnId must be a non-empty string",
+      );
+    }
+    if (!input.steer && !input.expectedTurnId && this.#activeOfficialTurns.has(input.threadId)) {
       throw new DelegationControlError("THREAD_BUSY", "Thread already has an active Turn");
     }
     const current = await this.#requestOfficial("thread/read", {
@@ -3060,6 +3095,19 @@ export class AppServerHost {
       throw new DelegationControlError("INTERNAL_ERROR", "Official Thread read returned no result");
     }
     const currentThread = isRecord(current.result.thread) ? current.result.thread : null;
+    if (input.expectedTurnId !== undefined) {
+      const latestTurn =
+        currentThread && Array.isArray(currentThread.turns) ? currentThread.turns.at(-1) : null;
+      const currentTurnId =
+        isRecord(latestTurn) && typeof latestTurn.id === "string" ? latestTurn.id : null;
+      if (currentTurnId !== input.expectedTurnId) {
+        throw new DelegationControlError(
+          "STALE_THREAD_STATE",
+          `Thread Turn changed: expected '${input.expectedTurnId}', found '${currentTurnId ?? "none"}'`,
+          { expectedTurnId: input.expectedTurnId, currentTurnId, notStarted: true },
+        );
+      }
+    }
     if (officialThreadBusy(currentThread)) {
       const latestTurn =
         currentThread && Array.isArray(currentThread.turns) ? currentThread.turns.at(-1) : null;

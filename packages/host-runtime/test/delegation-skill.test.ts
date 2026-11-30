@@ -59,6 +59,7 @@ describe("delegation Skill installation", () => {
   });
 
   it.each([
+    ["v16 Skill before file-input and retry safety guidance", "codexhost-delegation-v16.md"],
     ["v15 Skill with broad delegation triggers", "codexhost-delegation-v15.md"],
     ["upstream v14 Skill with split CLI help", "codexhost-delegation-v14.md"],
     ["fork v13 Skill with question instructions", "codexhost-delegation-fork-v13.md"],
@@ -117,7 +118,10 @@ describe("delegation Skill installation", () => {
   });
 
   it("scopes delegation requests to CodexHost and points execution to the authoritative help", () => {
-    expect(CODEXHOST_DELEGATION_SKILL).toContain("version: 16");
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("version: 17");
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("write the text to a UTF-8 file");
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("instead of shell heredocs");
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("never start a duplicate task");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("Use in a CodexHost-managed session");
     expect(CODEXHOST_DELEGATION_SKILL).toContain(
       "when the user explicitly requests\n  delegation or Thread operations through the codexhost CLI bridge",

@@ -1,6 +1,10 @@
 import type { DelegationCliCommand } from "./delegation-cli-help.js";
 import { compactDelegationOutput } from "./delegation-cli-output.js";
-import { DelegationControlError, type DelegationThreadSnapshot } from "./delegation-types.js";
+import {
+  DelegationControlError,
+  type DelegationThreadSnapshot,
+  type ThreadWaitManyResult,
+} from "./delegation-types.js";
 
 /** Flatten compact fields without JSON quoting or string escaping. */
 function fields(value: unknown, prefix = ""): string[] {
@@ -32,6 +36,7 @@ function snapshotText(
       : []),
     ...fields(compact.timedOut, "timedOut"),
     ...fields(compact.pendingQuestions, "pendingQuestions"),
+    ...fields(compact.workspaceChanges, "workspaceChanges"),
   ];
   if (view === "messages") {
     const overview = `totalTurns: ${snapshot.totalTurns}   from: ${snapshot.from}   to: ${snapshot.to}`;
@@ -85,8 +90,21 @@ export function textDelegationOutput(
   view: "result" | "messages" = "result",
 ): string {
   assertDelegationTextCommand(command);
-  if (command === "thread read" || command === "thread wait")
+  if (command === "thread read") return snapshotText(body as DelegationThreadSnapshot, view);
+  if (command === "thread wait") {
+    if (
+      typeof body === "object" &&
+      body !== null &&
+      "threads" in body &&
+      Array.isArray((body as ThreadWaitManyResult).threads)
+    ) {
+      const batch = body as ThreadWaitManyResult;
+      const summary = `when: ${batch.when}   timedOut: ${batch.timedOut}   ready: ${batch.readyThreadIds.length}/${batch.threads.length}`;
+      const sections = batch.threads.map((snapshot) => snapshotText(snapshot, view));
+      return `${summary}\n\n${sections.join("\n\n===\n\n")}`;
+    }
     return snapshotText(body as DelegationThreadSnapshot, view);
+  }
   const compact = compactDelegationOutput(command, body, view);
   if (command === "thread watches") {
     const { watches } = compact as { watches: unknown[] };

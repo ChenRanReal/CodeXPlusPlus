@@ -14,8 +14,10 @@ import {
   type ThreadSendInput,
   type ThreadReadInput,
   type ThreadWaitInput,
+  type ThreadWaitManyInput,
   type ThreadWatchInput,
 } from "./delegation-types.js";
+import { waitManyThreads } from "./delegation-wait-many.js";
 import { matchesBearerToken } from "./bearer-token.js";
 import type { HostInventory } from "./host-inventory.js";
 import { validateThreadExportInput, type ThreadExportInput } from "./delegation-thread-export.js";
@@ -184,16 +186,52 @@ export async function routeDelegationRequest(
     }
     case "/v1/thread/read":
     case "/v1/thread/wait": {
+      if (
+        route === "/v1/thread/wait" &&
+        (body.threadIds !== undefined || body.when !== undefined)
+      ) {
+        if (body.threadId !== undefined) {
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "threadId and threadIds are mutually exclusive",
+          );
+        }
+        const allowedMany = new Set(["threadIds", "when", "view", "from", "to", "timeoutMs"]);
+        for (const key of Object.keys(body)) {
+          if (!allowedMany.has(key))
+            throw new DelegationControlError("INVALID_ARGUMENT", `Unknown read option: ${key}`);
+        }
+        const waitManyInput: ThreadWaitManyInput = {
+          threadIds: body.threadIds as string[],
+          when: (body.when ?? "any") as ThreadWaitManyInput["when"],
+          view: (body.view ?? "result") as ThreadWaitManyInput["view"],
+          timeoutMs: body.timeoutMs as number,
+          ...(body.from !== undefined ? { from: body.from as number } : {}),
+          ...(body.to !== undefined ? { to: body.to as number } : {}),
+        };
+        return handlers.api.waitMany
+          ? handlers.api.waitMany(waitManyInput)
+          : waitManyThreads(handlers.api, waitManyInput);
+      }
       const allowed = new Set([
         "threadId",
         "view",
         "from",
         "to",
-        ...(route === "/v1/thread/read" ? ["hostId", "callerThreadId"] : ["timeoutMs"]),
+        ...(route === "/v1/thread/read"
+          ? ["hostId", "callerThreadId", "includeChanges"]
+          : ["timeoutMs"]),
       ]);
       for (const key of Object.keys(body)) {
         if (!allowed.has(key))
           throw new DelegationControlError("INVALID_ARGUMENT", `Unknown read option: ${key}`);
+      }
+      if (
+        route === "/v1/thread/read" &&
+        body.includeChanges !== undefined &&
+        typeof body.includeChanges !== "boolean"
+      ) {
+        throw new DelegationControlError("INVALID_ARGUMENT", "includeChanges must be a boolean");
       }
       validateReadOptions(body as unknown as ThreadReadInput);
       return route === "/v1/thread/read"

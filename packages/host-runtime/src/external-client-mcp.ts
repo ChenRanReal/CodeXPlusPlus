@@ -170,6 +170,10 @@ const TOOLS: Tool[] = [
           ...integer("Last absolute Turn number, inclusive; requires view=messages"),
           minimum: 1,
         },
+        includeChanges: {
+          type: "boolean",
+          description: "Include a read-only Git summary of the local Thread workspace",
+        },
       },
       required: ["thread"],
     },
@@ -178,7 +182,7 @@ const TOOLS: Tool[] = [
       body: {
         threadId: threadId(args),
         view: args.view ?? "result",
-        ...pick(args, ["from", "to"]),
+        ...pick(args, ["from", "to", "includeChanges"]),
       },
     }),
   },
@@ -228,11 +232,21 @@ const TOOLS: Tool[] = [
   {
     name: "thread_wait",
     description:
-      "Wait up to timeoutMs (at most 60000) for a Thread to stop, then return the same snapshot as thread_read plus timedOut. view=messages returns totalTurns, from/to and turns with absolute turnNumber and status, newest Turn first, user input then final reply. Running Turns contain only input; no intermediate commentary. Inclusive from/to start at 1; neither means latest 10, only from means through latest, only to means latest 10 ending there. Bounds intersect existing Turns; empty ranges return null bounds. At most 50 returned Turns; larger ranges are rejected.",
+      "Wait up to timeoutMs (at most 60000) for one Thread (thread) or a batch of up to 16 Threads (threads + optional when=any|all) to stop or ask a Question, then return snapshots plus timedOut. view=messages returns totalTurns, from/to and turns with absolute turnNumber and status, newest Turn first, user input then final reply. Running Turns contain only input; no intermediate commentary. Inclusive from/to start at 1; neither means latest 10, only from means through latest, only to means latest 10 ending there. Bounds intersect existing Turns; empty ranges return null bounds. At most 50 returned Turns; larger ranges are rejected.",
     inputSchema: {
       type: "object",
       properties: {
         thread,
+        threads: {
+          type: "array",
+          items: string("Thread ID or codex://threads/<id>"),
+          description: "Multiple Threads to wait on together (mutually exclusive with thread)",
+        },
+        when: {
+          type: "string",
+          enum: ["any", "all"],
+          description: "Batch wake condition for threads (default any)",
+        },
         timeoutMs: integer("At most 60000; default 30000"),
         view: { type: "string", enum: ["result", "messages"] },
         from: {
@@ -244,17 +258,53 @@ const TOOLS: Tool[] = [
           minimum: 1,
         },
       },
-      required: ["thread"],
     },
-    call: (args) => ({
-      route: "/v1/thread/wait",
-      body: {
-        threadId: threadId(args),
-        view: args.view ?? "result",
-        timeoutMs: bounded(args, "timeoutMs", DEFAULT_TOOL_WAIT_MS, MAX_TOOL_WAIT_MS) || 1,
-        ...pick(args, ["from", "to"]),
-      },
-    }),
+    call: (args) => {
+      const hasMany = args.threads !== undefined || args.when !== undefined;
+      if (hasMany) {
+        if (args.thread !== undefined) {
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "thread and threads are mutually exclusive",
+          );
+        }
+        if (!Array.isArray(args.threads)) {
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "threads must be a non-empty array of Thread identifiers",
+          );
+        }
+        return {
+          route: "/v1/thread/wait",
+          body: {
+            threadIds: args.threads.map((entry) => {
+              if (typeof entry !== "string" || !entry.trim()) {
+                throw new DelegationControlError(
+                  "INVALID_ARGUMENT",
+                  "Each Thread identifier in threads must be a non-empty string",
+                );
+              }
+              return entry.startsWith("codex://threads/")
+                ? entry.slice("codex://threads/".length)
+                : entry;
+            }),
+            when: args.when ?? "any",
+            view: args.view ?? "result",
+            timeoutMs: bounded(args, "timeoutMs", DEFAULT_TOOL_WAIT_MS, MAX_TOOL_WAIT_MS) || 1,
+            ...pick(args, ["from", "to"]),
+          },
+        };
+      }
+      return {
+        route: "/v1/thread/wait",
+        body: {
+          threadId: threadId(args),
+          view: args.view ?? "result",
+          timeoutMs: bounded(args, "timeoutMs", DEFAULT_TOOL_WAIT_MS, MAX_TOOL_WAIT_MS) || 1,
+          ...pick(args, ["from", "to"]),
+        },
+      };
+    },
   },
   {
     name: "thread_list",
@@ -309,6 +359,9 @@ const TOOLS: Tool[] = [
           type: "boolean",
           description: "Adjust a running Turn; an idle Thread starts a new Turn",
         },
+        expectedTurnId: string(
+          "Reject with STALE_THREAD_STATE unless the Thread's latest Turn matches this ID",
+        ),
         watch: { type: "boolean", description: "Record an event when the Thread stops" },
         watchTimeoutMs: { ...integer("How long to watch; default 29 minutes"), minimum: 1 },
       },
@@ -319,7 +372,7 @@ const TOOLS: Tool[] = [
       body: {
         threadId: threadId(args),
         message: text(args, "message", true),
-        ...pick(args, ["interrupt", "steer", "watch", "watchTimeoutMs"]),
+        ...pick(args, ["interrupt", "steer", "expectedTurnId", "watch", "watchTimeoutMs"]),
       },
     }),
   },

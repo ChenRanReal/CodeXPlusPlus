@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { mkdir, open, readFile, rename, rm, type FileHandle } from "node:fs/promises";
+import { mkdir, open, readFile, rm, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 
 import { harnessIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
 import { z } from "zod";
+
+import { replaceFile } from "./atomic-replace.js";
 
 /**
  * Native Sessions a Thread used to point at before the Host replaced them.
@@ -77,7 +79,7 @@ export async function writeSupersededSessionsFile(
     await handle.sync();
     await handle.close();
     handle = null;
-    await rename(temp, file);
+    await replaceFile(temp, file);
     return parsed;
   } catch (error) {
     await handle?.close().catch(() => undefined);

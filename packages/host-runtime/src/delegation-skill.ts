@@ -1,9 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
+import { mkdir, open, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-const SKILL_VERSION = 16;
+import { replaceFile } from "./atomic-replace.js";
+
+const SKILL_VERSION = 17;
 export const DELEGATION_SKILL_NAME = "codexhost-delegation";
 const SKILL_RELATIVE_PATH = path.join("skills", DELEGATION_SKILL_NAME, "SKILL.md");
 const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
@@ -37,6 +39,8 @@ const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
   "41c2672e34b7a52dee9111f8284a4261b4dbcd42908262dcc814b323bb278e59",
   // v15, before the CodexHost-specific trigger scope.
   "1ff56f80948aae392c908ae87e7c3763d329c60fd305c4b1f1a29cf32b8f93a3",
+  // v16, before cross-platform file-input, parallel watch, and retry safety guidance.
+  "112f34807620f49b327f32d34345c100f9bea5515602acdc71592f7021c0ebf4",
 ];
 
 export const CODEXHOST_DELEGATION_SKILL = `---
@@ -81,11 +85,16 @@ Use the Harness native defaults unless a Model or Thinking selection is needed.
 
 For a new delegation, create an independent child session and submit the
 requested task. Give it a short task name that tells it apart from sibling
-tasks. When the change is large, or parallel tasks may touch the same files, an
-isolated git worktree for the child is an option. For an existing external
-session, resolve the target from the user-provided session link, identifier, or
-context and operate on that Thread directly; it need not have been created by
-the current assistant. If the target is ambiguous, ask the user to identify it.
+tasks. For multiline text or text with shell special characters (especially on
+Windows), write the text to a UTF-8 file and pass it with the file input option
+documented in help instead of shell heredocs. When the change is large, or
+parallel tasks may touch the same files, an isolated git worktree for the child
+is an option. When fanning out independent subtasks, start the batch together
+(up to about 4 at once) and watch them, then end your Turn instead of polling.
+For an existing external session, resolve the target from the user-provided
+session link, identifier, or context and operate on that Thread directly; it
+need not have been created by the current assistant.
+If the target is ambiguous, ask the user to identify it.
 Keep requests to view or summarize a session read-only.
 
 Then choose the next action from the user's request: send a follow-up, cancel,
@@ -93,7 +102,11 @@ read now, answer a pending question, wait for a bounded period, check later, or
 watch it so the Host notifies this Thread once when it stops or needs input.
 You can also leave it running. A watch notification
 reports execution state only; read the Thread before judging or reporting its
-work. Only when debugging needs the full Thread, export it to a file.
+work, and include workspace changes on read when verifying code edits or
+preparing a handoff. If a watch reports timedOut or unreadable, read or cancel
+the Thread to confirm its state before retrying; never start a duplicate task
+while the original may still be running. Only when debugging needs the full
+Thread, export it to a file.
 
 For a pending question, read the Thread and follow the answer command's help.
 After answering, read or watch again; submission does not prove completion.
@@ -135,7 +148,7 @@ async function atomicWrite(filePath: string, content: string): Promise<void> {
     await handle.close();
   }
   try {
-    await rename(temporaryPath, filePath);
+    await replaceFile(temporaryPath, filePath);
   } finally {
     await rm(temporaryPath, { force: true });
   }

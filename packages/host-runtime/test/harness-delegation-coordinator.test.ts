@@ -56,6 +56,10 @@ async function fixture(
     consumeOutputs: async () => undefined,
     diagnose: () => undefined,
   });
+  const wakeListeners = new Set<(threadId: string) => void>();
+  const wake = (threadId: string) => {
+    for (const listener of wakeListeners) listener(threadId);
+  };
   const coordinator = new HarnessDelegationCoordinator({
     adapters,
     environment,
@@ -99,10 +103,18 @@ async function fixture(
     activeOfficialParents: () => [],
     externalThreadBusy,
     pendingQuestions: () => [...pending],
+    onThreadWake: (listener) => {
+      wakeListeners.add(listener);
+      return () => {
+        wakeListeners.delete(listener);
+      };
+    },
+    waitFallbackPollMs: 60_000,
   });
   return {
     adapter,
     coordinator,
+    wake,
     directory,
     delivered,
     notifications,
@@ -1284,6 +1296,96 @@ describe("HarnessDelegationCoordinator", () => {
       await expect(
         value.coordinator.wait({ threadId: started.threadId, view: "result", timeoutMs: 10 }),
       ).resolves.toMatchObject({ timedOut: true, pendingQuestions: [] });
+    } finally {
+      await value.close();
+    }
+  });
+
+  it("wakes wait() immediately on thread wake events, including wakes arriving while read() is in flight", async () => {
+    const value = await fixture();
+    try {
+      let currentStatus: "running" | "completed" = "running";
+      let calls = 0;
+      vi.spyOn(value.coordinator, "read").mockImplementation(async () => {
+        calls += 1;
+        if (calls === 1) {
+          // Simulate a wake firing while the first read is still in flight.
+          currentStatus = "completed";
+          value.wake("thread-race");
+          return {
+            threadId: "thread-race",
+            harnessId: "pi",
+            status: "running",
+            turn: { turnId: "turn-1", status: "running" },
+            progress: [],
+            result: { availability: "pending" },
+          };
+        }
+        return {
+          threadId: "thread-race",
+          harnessId: "pi",
+          status: currentStatus,
+          turn: { turnId: "turn-1", status: currentStatus },
+          progress: [],
+          result:
+            currentStatus === "completed"
+              ? { availability: "available", text: "done" }
+              : { availability: "pending" },
+        };
+      });
+
+      const result = await value.coordinator.wait({
+        threadId: "thread-race",
+        view: "result",
+        timeoutMs: 30_000,
+      });
+      expect(result).toMatchObject({ timedOut: false, status: "completed" });
+      expect(calls).toBe(2);
+    } finally {
+      await value.close();
+    }
+  });
+
+  it("rejects send with STALE_THREAD_STATE when expectedTurnId does not match and allows matching Turn", async () => {
+    const value = await fixture();
+    try {
+      const started = await value.coordinator.start({
+        harnessId: "pi",
+        task: "initial",
+        parentThreadId: "parent",
+      });
+      const thread = value.runtime.get(started.threadId);
+      if (!thread) throw new Error("Missing external thread");
+      value.adapter.sessions[0]?.succeedTurn();
+      thread.running = false;
+      thread.activeTurnId = null;
+      const observed = await value.coordinator.read({
+        threadId: started.threadId,
+        view: "result",
+      });
+      const currentTurnId = observed.turn?.turnId;
+      expect(currentTurnId).toBeTruthy();
+
+      await expect(
+        value.coordinator.send({
+          threadId: started.threadId,
+          message: "stale follow-up",
+          expectedTurnId: "wrong-turn",
+        }),
+      ).rejects.toMatchObject({
+        code: "STALE_THREAD_STATE",
+        details: { expectedTurnId: "wrong-turn", currentTurnId, notStarted: true },
+      });
+      expect(value.delivered).toHaveLength(1);
+
+      await expect(
+        value.coordinator.send({
+          threadId: started.threadId,
+          message: "fresh follow-up",
+          expectedTurnId: currentTurnId,
+        }),
+      ).resolves.toMatchObject({ threadId: started.threadId, status: "running" });
+      expect(value.delivered).toHaveLength(2);
     } finally {
       await value.close();
     }

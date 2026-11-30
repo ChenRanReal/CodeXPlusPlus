@@ -65,6 +65,9 @@ import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-ru
 
 const IMPLICIT_DEDUPLICATION_MS = 30_000;
 const NATIVE_REF_TIMEOUT_MS = 10_000;
+/** Bounded fallback re-check interval when event-driven wakeups are wired. */
+const EVENT_WAIT_FALLBACK_POLL_MS = 2_000;
+const FALLBACK_ONLY_POLL_MS = 100;
 
 type ParentMetadata = { cwd?: string; title?: string };
 type ReadDelegationDefault = (
@@ -182,6 +185,8 @@ export class HarnessDelegationCoordinator {
   readonly #activeOfficialParents: () => string[];
   readonly #externalThreadBusy: (thread: ExternalThread) => boolean;
   readonly #pendingQuestions: (threadId: string) => DelegationPendingQuestion[];
+  readonly #onThreadWake: ((listener: (threadId: string) => void) => () => void) | undefined;
+  readonly #waitFallbackPollMs: number;
 
   constructor(input: {
     adapters: Map<ExternalHarnessId, HarnessAdapter>;
@@ -217,6 +222,8 @@ export class HarnessDelegationCoordinator {
     activeOfficialParents(): string[];
     externalThreadBusy(thread: ExternalThread): boolean;
     pendingQuestions(threadId: string): DelegationPendingQuestion[];
+    onThreadWake?(listener: (threadId: string) => void): () => void;
+    waitFallbackPollMs?: number;
   }) {
     this.#adapters = input.adapters;
     this.#environment = input.environment;
@@ -239,6 +246,10 @@ export class HarnessDelegationCoordinator {
     this.#activeOfficialParents = input.activeOfficialParents;
     this.#externalThreadBusy = input.externalThreadBusy;
     this.#pendingQuestions = input.pendingQuestions;
+    this.#onThreadWake = input.onThreadWake;
+    this.#waitFallbackPollMs =
+      input.waitFallbackPollMs ??
+      (input.onThreadWake ? EVENT_WAIT_FALLBACK_POLL_MS : FALLBACK_ONLY_POLL_MS);
   }
 
   async listHarnesses(): Promise<HarnessListResult> {
@@ -485,14 +496,40 @@ export class HarnessDelegationCoordinator {
     if (!input.message?.trim()) {
       throw new DelegationControlError("INVALID_ARGUMENT", "Message must not be empty");
     }
+    if (
+      input.expectedTurnId !== undefined &&
+      (typeof input.expectedTurnId !== "string" || !input.expectedTurnId.trim())
+    ) {
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        "expectedTurnId must be a non-empty string",
+      );
+    }
     const location = await this.#externalRuntime.locate(input.threadId);
     if (location.kind === "official") return this.#sendOfficial(input);
     if (location.kind === "error") throw externalThreadError(location.error, { notStarted: true });
-    const { thread } = await this.#resolveExternalThread(input.threadId, { notStarted: true });
+    const { thread, historyFresh } = await this.#resolveExternalThread(input.threadId, {
+      notStarted: true,
+    });
     if (thread.record.subagent) {
       throw new DelegationControlError("DELEGATION_FAILED", "Thread is read-only", {
         readOnly: true,
       });
+    }
+    if (input.expectedTurnId !== undefined) {
+      if (!this.#externalThreadBusy(thread) && !historyFresh) {
+        await this.#externalRuntime.refresh(thread).catch(() => undefined);
+      }
+      const lastTurnId = thread.turns.at(-1)?.id;
+      const currentTurnId =
+        thread.activeTurnId ?? (typeof lastTurnId === "string" ? lastTurnId : null);
+      if (currentTurnId !== input.expectedTurnId) {
+        throw new DelegationControlError(
+          "STALE_THREAD_STATE",
+          `Thread Turn changed: expected '${input.expectedTurnId}', found '${currentTurnId ?? "none"}'`,
+          { expectedTurnId: input.expectedTurnId, currentTurnId, notStarted: true },
+        );
+      }
     }
     if (this.#externalThreadBusy(thread) || thread.activeTurnId) {
       if (!input.steer) {
@@ -672,16 +709,51 @@ export class HarnessDelegationCoordinator {
       throw new DelegationControlError("INVALID_ARGUMENT", "timeoutMs must be a positive integer");
     }
     const deadline = Date.now() + input.timeoutMs;
-    while (true) {
-      const snapshot = await this.read(input);
-      // Questions are ready conditions even when an async question lets the
-      // native Turn continue working without its answer.
-      if (terminal(snapshot.status) || snapshot.pendingQuestions?.length) {
-        return { ...snapshot, timedOut: false };
+    let woken = false;
+    let releaseWait: (() => void) | undefined;
+    const wake = () => {
+      woken = true;
+      const resolve = releaseWait;
+      releaseWait = undefined;
+      resolve?.();
+    };
+    const unsubscribe = this.#onThreadWake?.((threadId) => {
+      if (threadId === input.threadId) wake();
+    });
+    try {
+      while (true) {
+        // Arm before reading so a wake arriving while read() is in flight is never missed.
+        woken = false;
+        const snapshot = await this.read(input);
+        // Questions are ready conditions even when an async question lets the
+        // native Turn continue working without its answer.
+        if (terminal(snapshot.status) || snapshot.pendingQuestions?.length) {
+          return { ...snapshot, timedOut: false };
+        }
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) return { ...snapshot, timedOut: true };
+        if (woken) continue;
+        const sleepMs = Math.min(this.#waitFallbackPollMs, remaining);
+        if (!this.#onThreadWake) {
+          await delay(sleepMs);
+          continue;
+        }
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(() => {
+            if (releaseWait === finish) releaseWait = undefined;
+            resolve();
+          }, sleepMs);
+          const finish = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+          releaseWait = finish;
+          if (woken) finish();
+        });
       }
-      const remaining = deadline - Date.now();
-      if (remaining <= 0) return { ...snapshot, timedOut: true };
-      await delay(Math.min(100, remaining));
+    } finally {
+      releaseWait = undefined;
+      unsubscribe?.();
     }
   }
 

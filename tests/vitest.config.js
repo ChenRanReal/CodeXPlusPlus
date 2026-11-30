@@ -21,6 +21,7 @@ const include = [
   "packages/repository-automation/test/**/*.test.mjs",
   "tests/release/**/*.test.mjs",
   "tools/**/*.test.mjs",
+  "evals/**/*.test.ts",
 ];
 
 // CODEXHOST_TEST_SCOPE=platform runs only platform-sensitive files. Secondary

@@ -12,8 +12,11 @@ import {
   type ThreadListInput,
   type ThreadReadInput,
   type ThreadWaitInput,
+  type ThreadWaitManyInput,
   type ThreadWatchInput,
 } from "./delegation-types.js";
+import { waitManyThreads } from "./delegation-wait-many.js";
+import { readWorkspaceChanges } from "./delegation-workspace-changes.js";
 import {
   isMergedListCursor,
   listSortSeconds,
@@ -56,6 +59,8 @@ export class DelegationControlRegistry implements DelegationControlApi, Delegati
   readonly #remoteRead:
     ((input: ThreadReadInput) => ReturnType<DelegationControlApi["read"]>) | undefined;
   readonly #refs: ThreadRefsStore | undefined;
+  readonly #wakeListeners = new Set<(threadId: string) => void>();
+  readonly #waitFallbackPollMs: number | undefined;
 
   constructor(
     options: {
@@ -64,10 +69,12 @@ export class DelegationControlRegistry implements DelegationControlApi, Delegati
       watchStore?: DelegationWatchStore;
       refs?: ThreadRefsStore;
       clientEvents?: ClientEventSink;
+      waitFallbackPollMs?: number;
     } = {},
   ) {
     this.#remoteRead = options.remoteRead;
     this.#refs = options.refs;
+    this.#waitFallbackPollMs = options.waitFallbackPollMs;
     this.#watchService = new DelegationWatchService(this, {
       ...(options.diagnose ? { diagnose: options.diagnose } : {}),
       ...(options.watchStore ? { store: options.watchStore } : {}),
@@ -86,9 +93,10 @@ export class DelegationControlRegistry implements DelegationControlApi, Delegati
     this.#registrations.add(registration);
     this.#registrationGeneration += 1;
     if (options.harnessCatalog) this.#harnessCatalog = registration;
-    const unsubscribeIdle = registration.onThreadIdle?.((threadId) =>
-      this.#watchService.nudge(threadId),
-    );
+    const unsubscribeIdle = registration.onThreadIdle?.((threadId) => {
+      this.#watchService.nudge(threadId);
+      for (const listener of this.#wakeListeners) listener(threadId);
+    });
     return () => {
       unsubscribeIdle?.();
       if (this.#registrations.delete(registration)) this.#registrationGeneration += 1;
@@ -136,9 +144,21 @@ export class DelegationControlRegistry implements DelegationControlApi, Delegati
         "INVALID_ARGUMENT",
         "steer and interrupt are mutually exclusive",
       );
+    if (
+      input.expectedTurnId !== undefined &&
+      (typeof input.expectedTurnId !== "string" || !input.expectedTurnId.trim())
+    )
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        "expectedTurnId must be a non-empty string",
+      );
     const registration = await this.#registrationForThread(input.threadId);
     if (!input.interrupt) return registration.send(input);
-    const send = { threadId: input.threadId, message: input.message };
+    const send = {
+      threadId: input.threadId,
+      message: input.message,
+      ...(input.expectedTurnId !== undefined ? { expectedTurnId: input.expectedTurnId } : {}),
+    };
     return this.#watchService.holdNotifications(input.threadId, () =>
       interruptAndSend(registration, send),
     );
@@ -151,8 +171,26 @@ export class DelegationControlRegistry implements DelegationControlApi, Delegati
   }
 
   async read(input: ThreadReadInput) {
-    const snapshot = await this.#read(input);
-    return withRefs(snapshot, (await this.#refs?.get(snapshot.threadId)) ?? []);
+    if (input.includeChanges !== undefined && typeof input.includeChanges !== "boolean") {
+      throw new DelegationControlError("INVALID_ARGUMENT", "includeChanges must be a boolean");
+    }
+    const { includeChanges, ...baseInput } = input;
+    const snapshot = await this.#read(baseInput);
+    const enriched = withRefs(snapshot, (await this.#refs?.get(snapshot.threadId)) ?? []);
+    if (!includeChanges) return enriched;
+    if (enriched.hostId !== undefined && enriched.hostId !== "local") {
+      return {
+        ...enriched,
+        workspaceChanges: {
+          available: false,
+          reason: "Workspace changes are only available on the local Host",
+        },
+      };
+    }
+    return {
+      ...enriched,
+      workspaceChanges: await readWorkspaceChanges(enriched.cwd),
+    };
   }
 
   async #read(input: ThreadReadInput) {
@@ -198,6 +236,27 @@ export class DelegationControlRegistry implements DelegationControlApi, Delegati
       throw new DelegationControlError("INVALID_ARGUMENT", "Remote Hosts support thread read only");
     const snapshot = await (await this.#registrationForThread(input.threadId)).wait(input);
     return withRefs(snapshot, (await this.#refs?.get(snapshot.threadId)) ?? []);
+  }
+
+  async waitMany(input: ThreadWaitManyInput) {
+    const hasEventSource = [...this.#registrations].some(
+      (registration) => typeof registration.onThreadIdle === "function",
+    );
+    return waitManyThreads(this, input, {
+      ...(hasEventSource
+        ? {
+            onThreadWake: (listener) => {
+              this.#wakeListeners.add(listener);
+              return () => {
+                this.#wakeListeners.delete(listener);
+              };
+            },
+          }
+        : {}),
+      ...(this.#waitFallbackPollMs !== undefined
+        ? { fallbackPollMs: this.#waitFallbackPollMs }
+        : {}),
+    });
   }
 
   async answer(input: ThreadAnswerInput) {

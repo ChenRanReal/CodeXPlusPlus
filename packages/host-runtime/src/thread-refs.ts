@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { replaceFile } from "./atomic-replace.js";
 import { DelegationControlError } from "./delegation-types.js";
 
 export const MAX_THREAD_REFS = 16;
@@ -118,7 +119,7 @@ export class FileThreadRefsStore implements ThreadRefsStore {
     const temporary = `${target}.${randomBytes(6).toString("hex")}.tmp`;
     try {
       await writeFile(temporary, `${JSON.stringify(file)}\n`, { mode: 0o600, flag: "wx" });
-      await rename(temporary, target);
+      await replaceFile(temporary, target);
     } finally {
       await rm(temporary, { force: true });
     }

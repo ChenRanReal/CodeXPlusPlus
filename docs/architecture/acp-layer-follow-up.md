@@ -244,3 +244,4 @@ ACP 能够传输 Session、Prompt 和流式 Update，不等于它已经提供 co
 - 保持：`HarnessAdapter` 是 Host Runtime 唯一领域抽象。
 - 触发：第二个生产 ACP Harness 出现并验证差异后再抽取。
 - 目标：共享 ACP 通信机制，不共享 Harness-specific 领域语义。
+- 未来 Generic ACP 入口约束：一旦 `packages/acp-transport/` 落地并考虑开放“本地任意 ACP 命令”通用入口，该通用路径必须严格遵守 ACP 规范——不得在通用层加入按 Agent ID 的特判、私有 RPC 或凭据读取；缺失能力统一通过能力声明优雅降级，需厂商特判的集成仍应作为独立一级 Adapter 维护。

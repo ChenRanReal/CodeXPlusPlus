@@ -10,6 +10,7 @@ import {
   type ThreadAnswerResult,
   type ThreadCancelResult,
   type ThreadSendResult,
+  type ThreadWaitManyResult,
   type ThreadWatchListResult,
   type ThreadWatchResult,
 } from "./delegation-types.js";
@@ -107,6 +108,9 @@ function snapshotOutput(
     ...(snapshot.pendingQuestions !== undefined
       ? { pendingQuestions: snapshot.pendingQuestions }
       : {}),
+    ...(snapshot.workspaceChanges !== undefined
+      ? { workspaceChanges: snapshot.workspaceChanges }
+      : {}),
   };
   if (view === "messages") {
     return {
@@ -190,8 +194,24 @@ export function compactDelegationOutput(
       };
     }
     case "thread read":
-    case "thread wait":
       return snapshotOutput(body as DelegationThreadSnapshot, view);
+    case "thread wait": {
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "threads" in body &&
+        Array.isArray((body as ThreadWaitManyResult).threads)
+      ) {
+        const batch = body as ThreadWaitManyResult;
+        return {
+          when: batch.when,
+          timedOut: batch.timedOut,
+          ready: batch.readyThreadIds.map(threadLink),
+          threads: batch.threads.map((snapshot) => snapshotOutput(snapshot, view)),
+        };
+      }
+      return snapshotOutput(body as DelegationThreadSnapshot, view);
+    }
     case "thread answer": {
       const result = body as ThreadAnswerResult;
       return {

@@ -1,10 +1,11 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
 import lockfile from "proper-lockfile";
 
+import { replaceFile } from "./atomic-replace.js";
 import { DelegationControlError } from "./delegation-types.js";
 
 /** `read` observes; `dispatch` may also start, steer, answer, export, cancel and watch work. */
@@ -241,7 +242,7 @@ export class ExternalClientRegistry {
     try {
       await writeFile(temporary, `${JSON.stringify(file, null, 2)}\n`, { mode: 0o600, flag: "wx" });
       assertLocked();
-      await rename(temporary, this.#filePath);
+      await replaceFile(temporary, this.#filePath);
     } finally {
       await rm(temporary, { force: true });
     }

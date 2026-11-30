@@ -3,6 +3,7 @@ import { link, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/p
 import os from "node:os";
 import path from "node:path";
 
+import { replaceFile } from "./atomic-replace.js";
 import type { ThreadWatchEntry, ThreadWatchOutcome } from "./delegation-types.js";
 
 /** A watch as kept on disk. Holds watch metadata, never Thread messages. */
@@ -174,7 +175,7 @@ export class FileDelegationWatchStore implements DelegationWatchStore {
     const temporary = `${target}.${randomBytes(6).toString("hex")}.tmp`;
     try {
       await writeFile(temporary, `${JSON.stringify(file)}\n`, { mode: 0o600, flag: "wx" });
-      await rename(temporary, target);
+      await replaceFile(temporary, target);
     } finally {
       await rm(temporary, { force: true });
     }
@@ -200,7 +201,7 @@ export class FileDelegationWatchStore implements DelegationWatchStore {
     // Unique per adopter, so two stores in one process never share a claim.
     const claim = `${this.#recordPath(parsed.watch.id)}${CLAIM_MARKER}${this.#owner.pid}.${randomBytes(4).toString("hex")}`;
     try {
-      await rename(source, claim);
+      await replaceFile(source, claim);
     } catch (error) {
       // Another Runtime claimed it first.
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
