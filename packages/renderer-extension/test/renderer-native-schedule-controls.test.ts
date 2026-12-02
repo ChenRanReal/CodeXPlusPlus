@@ -27,10 +27,13 @@ vi.mock("../src/renderer-native-schedule-picker.js", () => ({
 import { installRendererNativeScheduleControls } from "../src/renderer-native-schedule-controls.js";
 
 class Node extends EventTarget {
-  dataset = {};
+  dataset: Record<string, string> = {};
   style = { setProperty() {} };
   hidden = false;
+  disabled = false;
+  title = "";
   textContent = "";
+  scrollIntoView() {}
   isConnected = true;
   attributes = new Map<string, string>();
   children: Node[] = [];
@@ -79,6 +82,7 @@ function fixture({ ignoreTarget = false } = {}) {
   const binding = {
     title: "Task",
     supportsExternal: true,
+    externalBlock: null as string | null,
     isSaving: false,
     selection: { model: "gpt-native" as string | null, reasoningEffort: null },
     targetThreadId: null as string | null,
@@ -150,12 +154,50 @@ function fixture({ ignoreTarget = false } = {}) {
     if (!status) throw Error("Schedule status is missing");
     return status.textContent;
   };
-  return { choose, submit, saved, ready, thread, binding, createWorkspaceThread, control, message };
+  return {
+    choose,
+    submit,
+    saved,
+    ready,
+    thread,
+    binding,
+    createWorkspaceThread,
+    control,
+    message,
+    submitButton,
+    harness: () => pickers[0],
+  };
 }
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+});
+
+describe("external harness mode guard", () => {
+  it("disables creation when a new chat each run is combined with an external Harness", async () => {
+    const f = fixture();
+    f.binding.supportsExternal = false;
+    f.binding.externalBlock = "new-chat";
+    const harness = f.harness();
+    if (!harness) throw Error("Schedule harness picker is missing");
+    harness.value = "codex";
+    harness.change();
+    expect(f.submitButton.disabled).toBe(false);
+    await f.choose();
+    expect(f.message()).toContain("cannot start a new chat on every run");
+    expect(f.submitButton.disabled).toBe(true);
+    expect(f.submitButton.title).toContain("switch the Harness back to Codex");
+    f.submit();
+    expect(f.saved).not.toHaveBeenCalled();
+    expect(f.createWorkspaceThread).not.toHaveBeenCalled();
+    f.binding.supportsExternal = true;
+    f.binding.externalBlock = null;
+    harness.change();
+    expect(f.submitButton.disabled).toBe(false);
+    expect(f.submitButton.title).toBe("");
+    f.control.dispose();
+  });
 });
 
 describe("workspace preparation submit guard", () => {

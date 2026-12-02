@@ -191,6 +191,7 @@ export async function runSharedHostService(
           official,
           owner,
           hostExtensions: host.hostExtensions,
+          hostSchedules: host.hostSchedules,
           store,
           prices,
           releaseAnnouncement,

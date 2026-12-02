@@ -88,6 +88,56 @@ afterEach(async () => {
 });
 
 describe("Cursor streamed teardown lifecycle", () => {
+  it("keeps a quiet turn live until Cursor answers the pending ACP prompt", async () => {
+    const f = fixture();
+    const response = Promise.withResolvers<PromptResponse>();
+    const completedItems = () =>
+      f.output.flatMap((output) =>
+        output.kind === "event" && output.event.type === "item.completed"
+          ? [output.event.snapshot.item]
+          : [],
+      );
+    vi.spyOn(f.transport, "prompt").mockImplementation(async (text, callbacks) => {
+      callbacks.update(f.message("I will check the settings."));
+      callbacks.update({
+        sessionId: f.transport.sessionId,
+        update: {
+          sessionUpdate: "tool_call",
+          toolCallId: "read",
+          title: "Read settings",
+          status: "completed",
+        },
+      });
+      const result = await response.promise;
+      native.turns.push({ id: randomUUID(), text });
+      return result;
+    });
+
+    try {
+      expect(await f.session.execute(start())).toMatchObject({ ok: true });
+      await vi.waitFor(() =>
+        expect(completedItems().at(-1)).toMatchObject({
+          type: "toolExecution",
+          toolName: "Read settings",
+        }),
+      );
+      expect(await f.session.readSnapshot()).toMatchObject({ error: { code: "sessionBusy" } });
+      expect(
+        f.output.some((item) => item.kind === "event" && item.event.type === "turn.completed"),
+      ).toBe(false);
+
+      response.resolve({ stopReason: "end_turn" });
+      expect(await terminal(f)).toMatchObject({ event: { outcome: { status: "succeeded" } } });
+      expect(completedItems().at(-1)).toMatchObject({
+        type: "agentMessage",
+        phase: "commentary",
+        text: expect.stringContaining("Task completion is unconfirmed."),
+      });
+    } finally {
+      response.resolve({ stopReason: "end_turn" });
+    }
+  });
+
   it("retains a completed native answer and its verified turn identity", async () => {
     const f = fixture();
     vi.spyOn(f.transport, "prompt").mockImplementation(async (text, callbacks) => {

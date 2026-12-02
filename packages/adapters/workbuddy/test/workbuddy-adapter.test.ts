@@ -451,6 +451,57 @@ describe("WorkBuddy Adapter identity", () => {
     });
   });
 
+  it("exposes the Thinking choices of a Model before it is selected in ACP", async () => {
+    let supportedEfforts = ["max", "low", "high", "low", "unknown"];
+    const adapter = new WorkBuddyAdapter({
+      platform: "win32",
+      clientFactory: fakeFactory(),
+      productModels: async () => [
+        { id: "deepseek-v4.1-flash", name: "DeepSeek-V4.1-Flash" },
+        { id: "glm-5.4", name: "GLM-5.4" },
+        { id: "another-model", name: "Another Model" },
+      ],
+      nativeModelMetadata: async () => [
+        {
+          id: "native/model",
+          reasoning: { supportedEfforts: ["medium"] },
+        },
+        {
+          id: "deepseek-v4.1-flash",
+          onlyReasoning: true,
+          reasoning: { supportedEfforts, canDisableThinking: true },
+        },
+        {
+          id: "glm-5.4",
+          reasoning: { supportedEfforts: ["high"], canDisableThinking: true },
+        },
+      ],
+    });
+    adapters.push(adapter);
+
+    const inspect = async (refresh?: true) => {
+      const result = await adapter.inspect({ cwd: process.cwd(), ...(refresh ? { refresh } : {}) });
+      if (result.status !== "ready") throw Error("Expected a WorkBuddy Model catalog");
+      return result.catalog;
+    };
+    expect(await inspect()).toMatchObject({
+      defaultModel: { id: "native/model" },
+      defaultThinkingOptionId: "low",
+      models: [
+        { ref: { id: "native/model" }, supportedThinkingOptionIds: ["low", "high"] },
+        {
+          ref: { id: "deepseek-v4.1-flash" },
+          supportedThinkingOptionIds: ["low", "high", "max", "enabled"],
+        },
+        { ref: { id: "glm-5.4" }, supportedThinkingOptionIds: ["disabled", "high", "enabled"] },
+        { ref: { id: "another-model" }, supportedThinkingOptionIds: [] },
+      ],
+    });
+    supportedEfforts = ["max"];
+    expect((await inspect()).models[1]?.supportedThinkingOptionIds).toContain("low");
+    expect((await inspect(true)).models[1]?.supportedThinkingOptionIds).toEqual(["max", "enabled"]);
+  });
+
   it("selects a product-file Model even when ACP omits it from the option rows", async () => {
     const adapter = new WorkBuddyAdapter({
       platform: "win32",

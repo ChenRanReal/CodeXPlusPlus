@@ -10,6 +10,7 @@ import {
   type SpawnOptions,
 } from "@anthropic-ai/claude-agent-sdk";
 import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { claudeLaunchEnv } from "./anthropic-env.js";
 import type { HarnessAccountSnapshot, HarnessThinkingOptionId } from "@codexhost/shared-contracts";
 import {
   parseClaudeSlashCommands,
@@ -600,15 +601,17 @@ export class ClaudeSdkTransport implements ClaudeTurnTransport {
         persistSession: true,
         includePartialMessages: true,
         forwardSubagentText: true,
-        env: withNodeRuntimeOnPath({
-          // Non-interactive Claude Code omits TaskCreate/TaskGet/TaskList/TaskUpdate unless
-          // asked; they feed the Codex plan panel. A user-set value wins. CLAUDE_CODE_ENABLE_TASKS
-          // stays unset because it hides these tools again.
-          CLAUDE_CODE_ENABLE_TODO_TOOLS: "1",
-          ...this.#environment,
-          CLAUDE_CODE_ENTRYPOINT: SESSION_ENTRYPOINT,
-          CLAUDE_AGENT_SDK_CLIENT_APP: CLIENT_APP,
-        }),
+        env: withNodeRuntimeOnPath(
+          claudeLaunchEnv({
+            // Non-interactive Claude Code omits TaskCreate/TaskGet/TaskList/TaskUpdate unless
+            // asked; they feed the Codex plan panel. A user-set value wins. CLAUDE_CODE_ENABLE_TASKS
+            // stays unset because it hides these tools again.
+            CLAUDE_CODE_ENABLE_TODO_TOOLS: "1",
+            ...this.#environment,
+            CLAUDE_CODE_ENTRYPOINT: SESSION_ENTRYPOINT,
+            CLAUDE_AGENT_SDK_CLIENT_APP: CLIENT_APP,
+          }),
+        ),
         spawnClaudeCodeProcess: (options) => this.#spawn(options),
       },
     });
@@ -1586,10 +1589,12 @@ export class ClaudeSdkModelInspector implements ClaudeModelInspector {
         tools: [],
         persistSession: false,
         includePartialMessages: false,
-        env: withNodeRuntimeOnPath({
-          ...this.#environment,
-          CLAUDE_AGENT_SDK_CLIENT_APP: CLIENT_APP,
-        }),
+        env: withNodeRuntimeOnPath(
+          claudeLaunchEnv({
+            ...this.#environment,
+            CLAUDE_AGENT_SDK_CLIENT_APP: CLIENT_APP,
+          }),
+        ),
         spawnClaudeCodeProcess: (options) => this.#spawn(options),
       },
     });

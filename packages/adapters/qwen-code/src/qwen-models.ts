@@ -4,7 +4,29 @@ import type {
   HarnessPermissionModeId,
   HarnessSessionState,
 } from "@codexhost/harness-adapter";
-import { harnessModelRefSchema } from "@codexhost/shared-contracts";
+import {
+  catalogModelForRef,
+  harnessModelRefSchema,
+  harnessThinkingOptionIdSchema,
+  type HarnessThinkingOptionId,
+} from "@codexhost/shared-contracts";
+import type { EffortTier } from "@qwen-code/sdk";
+
+const EFFORT_LABELS = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  xhigh: "Extra high",
+  max: "Max",
+} satisfies Record<EffortTier, string>;
+const THINKING_OPTIONS = Object.entries(EFFORT_LABELS).map(([id, label]) => ({
+  id: harnessThinkingOptionIdSchema.parse(id),
+  label,
+}));
+
+export function isQwenCodeEffort(id: string): id is EffortTier {
+  return Object.hasOwn(EFFORT_LABELS, id);
+}
 
 export interface QwenCodeModelState {
   catalog: HarnessModelCatalog;
@@ -45,8 +67,10 @@ export function parseQwenCodeModelState(value: unknown): QwenCodeModelState | nu
   }
   const contextWindowTokensByModel = new Map<string, number>();
   const models: HarnessModelCatalog["models"] = [];
+  const thinkingIds = new Set<HarnessThinkingOptionId>();
   const seenNativeModelIds = new Set<string>();
   let currentModel: HarnessModelRef | null = null;
+  let defaultThinkingOptionId: HarnessThinkingOptionId | undefined;
   for (const candidate of value.availableModels) {
     if (!isRecord(candidate) || !nonBlank(candidate.name)) continue;
     const ref = harnessModelRefSchema.safeParse({ id: candidate.modelId });
@@ -60,10 +84,20 @@ export function parseQwenCodeModelState(value: unknown): QwenCodeModelState | nu
     ) {
       contextWindowTokensByModel.set(ref.data.id, metadata.contextLimit);
     }
-    const model: HarnessModelCatalog["models"][number] = { ref: ref.data, label: candidate.name };
-    models.push(model);
+    const reasoning = isRecord(metadata.reasoning) ? metadata.reasoning : {};
+    const nativeEfforts = reasoning.efforts;
+    const supported = Array.isArray(nativeEfforts)
+      ? THINKING_OPTIONS.filter(({ id }) => nativeEfforts.includes(id)).map(({ id }) => id)
+      : [];
+    for (const id of supported) thinkingIds.add(id);
+    models.push({
+      ref: ref.data,
+      label: candidate.name,
+      supportedThinkingOptionIds: supported,
+    });
     if (candidate.modelId === value.currentModelId) {
       currentModel = ref.data;
+      defaultThinkingOptionId = supported.find((id) => id === reasoning.defaultEffort);
     }
   }
   if (!currentModel) return null;
@@ -73,9 +107,15 @@ export function parseQwenCodeModelState(value: unknown): QwenCodeModelState | nu
     catalog: {
       models,
       defaultModel: currentModel,
-      thinkingOptions: [],
+      thinkingOptions: THINKING_OPTIONS.filter(({ id }) => thinkingIds.has(id)),
+      ...(defaultThinkingOptionId ? { defaultThinkingOptionId } : {}),
     },
   };
+}
+
+export function qwenCodeThinkingOptions(modelState: QwenCodeModelState, model: HarnessModelRef) {
+  const ids = catalogModelForRef(modelState.catalog, model)?.supportedThinkingOptionIds;
+  return modelState.catalog.thinkingOptions.filter(({ id }) => ids?.includes(id));
 }
 
 export function stateForQwenCodeModel(
@@ -83,10 +123,13 @@ export function stateForQwenCodeModel(
   nativeState: Pick<HarnessSessionState, "nativeRef">,
   model = modelState.currentModel,
   permissionModeId?: HarnessPermissionModeId,
+  thinkingOptionId?: HarnessThinkingOptionId,
 ): HarnessSessionState {
   return {
     ...nativeState,
     effectiveModel: model,
+    availableThinkingOptions: qwenCodeThinkingOptions(modelState, model),
+    ...(thinkingOptionId ? { effectiveThinkingOptionId: thinkingOptionId } : {}),
     ...(permissionModeId ? { effectivePermissionModeId: permissionModeId } : {}),
   };
 }

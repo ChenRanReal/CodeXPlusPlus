@@ -116,6 +116,7 @@ function mount(pageId: string, host: HTMLElement, options: WebSettingsMountOptio
       () => modelClient,
       undefined,
       () => modelClient,
+      () => modelClient,
     ),
     resourcesPage(messages, modelClient),
   ].find((candidate) => candidate.id === pageId);

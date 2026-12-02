@@ -103,7 +103,7 @@ WorkBuddy 插件复用经过验证的 CodeBuddy ACP Session 语义，但保持�
 | Inspect、Create、多个 Turn、可写 Resume | 已实现。创建和恢复使用 WorkBuddy ACP Session；恢复校验 Harness 身份、cwd 与原生 Session 身份。 |
 | 流式文本、Reasoning 与工具 | 按 ACP 事件投影为公共 Item；工具调用、结果和原生权限请求保持同一调用身份。 |
 | Cancel | 使用原生取消；取消后的连接恢复沿用 ACP Session 的进程重建与状态恢复约束，不能把仅收到取消回执当作新 Turn 已可用。 |
-| Model、Thinking、Permission Mode | macOS 使用 ACP 原生 Model List；Windows 将 resolved snapshot 的 CLI Model 目录与 ACP 配置目录合并去重，并允许选择补充项，选择后等待 ACP `currentValue` 确认。Thinking 和 Permission Mode 仍只使用 ACP 原生选项。 |
+| Model、Thinking、Permission Mode | macOS 使用 ACP 原生 Model List。Windows 将产品快照的 CLI Model 目录与 ACP 目录合并去重，并允许选择补充项。当前 Model 的 Thinking 和 Permission Mode 由 ACP 确认。草稿可提前使用 CLI 为其他 Model 声明的 Thinking 档位。 |
 | Question | 使用原生 interruption/question 流程映射到 Host Question；只调用公开会话支持的扩展。 |
 | Usage | 读取原生模型请求用量，上下文窗口沿用 ACP 当前会话预算，不替换为模型最大支持值。确认模型改变时旧上下文失效，累计用量保留；重复确认同一模型不清除其新用量。未实现账号总额度，也不把 credits 推断为美元。 |
 | Native history | 从隔离的 WorkBuddy 原生历史读取当前父链，保留持久化用户消息 ID；缺失、歧义、损坏或不完整状态不会伪装成成功。 |
@@ -116,6 +116,14 @@ WorkBuddy 插件复用经过验证的 CodeBuddy ACP Session 语义，但保持�
 | Images | 当前公共 Turn 输入仍为文本；CLI 声明图像能力不等于 Host 已提供图片输入。 |
 
 上述“已实现”表示 Adapter 的协议和公共契约路径已接线，不表示本轮完成了认证后的付费在线验收。尤其是 Model 目录、权限名称、历史格式和子 Agent 事件仍须在已登录的目标账号与实际 WorkBuddy 版本上复核；运行时以原生响应为准，不把 2.137.1 的观察结果硬编码为永久产品能力。
+
+### 模型目录的思考强度
+
+完整检查通过内置 CLI 的只读 `get_available_models` 请求读取 `reasoning.supportedEfforts`，同一工作目录的结果缓存至显式刷新。选择器按 Model 展示原生声明的档位。仅限推理的 Model 不显示 Off。当前 ACP 会话报告的选项优先，选择会话配置后等待 ACP 确认 `currentValue`。旧 CLI 如未返回原生模型元数据，目录仍使用 ACP 报告的选项。
+
+### 国际化与多语言交付
+
+Desktop 和 Web 使用现有 Thinking 菜单及界面语言设置。档位的 ID 与标签沿用 WorkBuddy ACP 原生值，标签按原生格式显示。模型目录补齐不新增界面翻译键。
 
 ### 原生历史续行
 

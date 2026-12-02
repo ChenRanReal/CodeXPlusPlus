@@ -26,6 +26,11 @@ integration. [CLI ACP](https://cursor.com/docs/cli/acp) is the selected interfac
   Text/reasoning ends when a new tool or native Task first appears, not on progress,
   completion or duplicate notifications for an existing call. Live output and ACP
   history replay preserve the same reply boundaries for final-answer projection.
+  A pending ACP `session/prompt` keeps the Turn running during quiet periods.
+  When tool activity is followed by no assistant reply, CodeX++ adds a notice that
+  task completion is unconfirmed. The notice accompanies a successful live
+  `end_turn` or replayed history and preserves the native outcome. Cursor slash
+  commands and background completion notifications do not require a reply.
   Cursor can stream `Error: RetriableError: WritableIterable is closed` (also the
   `T:` and unqualified variants) as assistant text and still return `end_turn`.
   The adapter buffers a possible trailing diagnostic until the terminal response,

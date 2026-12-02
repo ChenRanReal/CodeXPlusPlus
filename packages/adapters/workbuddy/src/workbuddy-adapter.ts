@@ -1,16 +1,10 @@
-import {
-  CodeBuddyAcpClient,
-  CodeBuddyAdapter,
-  type CodeBuddyAdapterOptions,
-} from "@codexhost/adapter-codebuddy";
+import { CodeBuddyAdapter, type CodeBuddyAdapterOptions } from "@codexhost/adapter-codebuddy";
 import type {
-  HarnessInspection,
+  HarnessModelCatalog,
   HarnessResult,
   HarnessSession,
-  InspectHarnessInput,
   OpenSessionInput,
 } from "@codexhost/harness-adapter";
-import { harnessInspectionSchema } from "@codexhost/shared-contracts";
 import { workBuddyInvocation } from "./command.js";
 import { WORKBUDDY_RUNTIME_PROFILE } from "./common.js";
 import {
@@ -41,9 +35,6 @@ export class WorkBuddyAdapter extends CodeBuddyAdapter {
       ...codeBuddyOptions,
       profile: platform === "win32" ? windowsProfile : WORKBUDDY_RUNTIME_PROFILE,
       invocationFactory: workBuddyInvocation,
-      clientFactory:
-        codeBuddyOptions.clientFactory ??
-        ((clientOptions) => new CodeBuddyAcpClient(clientOptions, undefined, workBuddyInvocation)),
     });
     this.#productModels =
       platform === "win32"
@@ -51,15 +42,12 @@ export class WorkBuddyAdapter extends CodeBuddyAdapter {
         : async () => [];
   }
 
-  override async inspect(input: InspectHarnessInput = {}): Promise<HarnessInspection> {
-    const inspection = await super.inspect(input);
-    if (inspection.status !== "ready") return inspection;
+  /** Include the Windows product's selectable Model list before attaching native efforts. */
+  protected override async extendInspectionCatalog(
+    catalog: HarnessModelCatalog,
+  ): Promise<HarnessModelCatalog> {
     const productModels = await this.#productModels().catch(() => []);
-    if (productModels.length === 0) return inspection;
-    return harnessInspectionSchema.parse({
-      ...inspection,
-      catalog: mergeWorkBuddyProductModels(inspection.catalog, productModels),
-    });
+    return productModels.length ? mergeWorkBuddyProductModels(catalog, productModels) : catalog;
   }
 
   override async open(input: OpenSessionInput): Promise<HarnessResult<HarnessSession>> {

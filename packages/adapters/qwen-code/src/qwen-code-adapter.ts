@@ -52,6 +52,7 @@ import {
   nativeSessionRefSchema,
   type HarnessId,
   type HarnessPermissionModeId,
+  type HarnessThinkingOptionId,
   type HostInteractionId,
   type NativeSessionRef,
   type NativeTurnRef,
@@ -75,6 +76,7 @@ import {
 import {
   normalizeStoredQwenCodeModelRef,
   parseQwenCodeModelState,
+  qwenCodeThinkingOptions,
   stateForQwenCodeModel,
   type QwenCodeModelState,
 } from "./qwen-models.js";
@@ -121,6 +123,7 @@ export interface QwenCodeSdkTransportLike {
     error?: QwenCodeTransportError;
   }>;
   setModel(nativeModelId: string): Promise<void>;
+  setThinking(option: string): Promise<void>;
   setPermissionMode(permissionModeId: HarnessPermissionModeId): Promise<void>;
   cancel(): Promise<void>;
   close(): Promise<void>;
@@ -256,7 +259,7 @@ function capabilitiesForModels(modelState: QwenCodeModelState): HarnessSessionCa
     configuration: {
       permissionModeScope: "live",
       selectModel: modelState.catalog.models.length > 0,
-      selectThinkingOption: false,
+      selectThinkingOption: modelState.catalog.thinkingOptions.length > 0,
       selectPermissionMode: true,
     },
     history: { fork: false, forkAcrossCwd: false, rollbackLastTurn: false },
@@ -298,6 +301,7 @@ class QwenCodeHarnessSession implements HarnessSession {
       turnCount: number;
       initialUsage?: HostUsage | null;
       initialPermissionModeId: HarnessPermissionModeId;
+      initialThinkingOptionId?: HarnessThinkingOptionId;
       randomUUID: () => string;
       toolOutputLimit: number;
     },
@@ -318,6 +322,7 @@ class QwenCodeHarnessSession implements HarnessSession {
       { nativeRef: nativeRef(opened.sessionId) },
       modelState.currentModel,
       options.initialPermissionModeId,
+      options.initialThinkingOptionId,
     );
     this.initialState = this.#state;
     this.#snapshot = { turns: options.history, state: this.#state };
@@ -370,16 +375,7 @@ class QwenCodeHarnessSession implements HarnessSession {
     if (command.type === "turn.cancel") return this.#cancel(command);
     if (command.type === "interaction.respond") return this.#respond(command);
     if (command.type === "model.select") return this.#selectModel(command);
-    if (command.type === "thinking.select") {
-      return {
-        ok: false,
-        error: {
-          code: "invalidRequest",
-          message: "Qwen Code does not expose Thinking options",
-          retryable: false,
-        },
-      };
-    }
+    if (command.type === "thinking.select") return this.#selectThinking(command);
     if (command.type === "permissionMode.select") return this.#selectPermissionMode(command);
     if (this.#active || this.#configuring) {
       return {
@@ -471,6 +467,49 @@ class QwenCodeHarnessSession implements HarnessSession {
     } finally {
       this.#configuring = false;
     }
+  }
+
+  async #selectThinking(
+    command: ThinkingSelectCommand,
+  ): Promise<HarnessResult<ThinkingSelectCompleted>> {
+    if (!this.#state.availableThinkingOptions?.some(({ id }) => id === command.thinkingOptionId)) {
+      return {
+        ok: false,
+        error: {
+          code: "invalidRequest",
+          message: "Qwen Code reasoning effort is unavailable for the selected Model",
+          retryable: false,
+        },
+      };
+    }
+    if (this.#active || this.#configuring) {
+      return {
+        ok: false,
+        error: {
+          code: "sessionBusy",
+          message: "Qwen Code Session cannot configure during another operation",
+          retryable: true,
+        },
+      };
+    }
+    this.#configuring = true;
+    try {
+      await this.#transport.setThinking(command.thinkingOptionId);
+      if (this.#phase !== "open") {
+        return { ok: false, error: invalidState("Qwen Code Session is not open") };
+      }
+      this.#state = { ...this.#state, effectiveThinkingOptionId: command.thinkingOptionId };
+      this.#event({ type: "session.state.changed", state: this.#state });
+      return { ok: true, value: { completed: true } };
+    } catch (error) {
+      return { ok: false, error: normalizeError(error, "nativeFailure") };
+    } finally {
+      this.#configuring = false;
+    }
+  }
+
+  modelCatalog(): QwenCodeModelState["catalog"] {
+    return this.#modelState.catalog;
   }
 
   async #selectPermissionMode(
@@ -1126,6 +1165,19 @@ export class QwenCodeAdapter implements HarnessAdapter {
       // to the explicit create selection, before any Host Turn can start.
       await transport.setModel(selectedModel.id);
       modelState.currentModel = selectedModel;
+      let initialThinkingOptionId: HarnessThinkingOptionId | undefined;
+      if (input.thinkingOptionId) {
+        const options = qwenCodeThinkingOptions(modelState, selectedModel);
+        if (options.some(({ id }) => id === input.thinkingOptionId)) {
+          await transport.setThinking(input.thinkingOptionId);
+          initialThinkingOptionId = input.thinkingOptionId;
+        } else if (input.kind === "create") {
+          throw new QwenCodeTransportError(
+            "protocolError",
+            "Requested Qwen Code reasoning effort is unavailable for the selected Model",
+          );
+        }
+      }
       const history: HostTurnSnapshot[] =
         input.kind === "resume"
           ? (
@@ -1156,6 +1208,7 @@ export class QwenCodeAdapter implements HarnessAdapter {
               : 0,
           initialUsage,
           initialPermissionModeId,
+          ...(initialThinkingOptionId ? { initialThinkingOptionId } : {}),
           randomUUID: this.#dependencies.randomUUID,
           toolOutputLimit: this.#toolOutputLimit,
         },

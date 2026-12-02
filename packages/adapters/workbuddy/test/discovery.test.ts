@@ -84,6 +84,7 @@ describe("WorkBuddy app discovery", () => {
         platform: "win32",
         isExecutable: (candidate) =>
           [executable, cli].some((file) => file.toLowerCase() === candidate.toLowerCase()),
+        isFile: () => false,
       },
     );
     expect(invocation.command.toLowerCase()).toBe(executable.toLowerCase());

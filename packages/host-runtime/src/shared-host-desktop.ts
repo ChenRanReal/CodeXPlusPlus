@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { AppServerHost } from "./app-server-host.js";
 import type { HostExtensionManager } from "./host-extension-manager.js";
+import type { HostSchedules } from "./host-schedules.js";
 import { SharedThreadBridge } from "./shared-thread-bridge.js";
 import type { SharedThreadOwner } from "./shared-thread-owner.js";
 import type { ExternalThreadStore } from "./external-thread-repository.js";
@@ -75,6 +76,7 @@ export function sharedHostDesktop(
     official: PreparedLocalCodex;
     owner: SharedThreadOwner;
     hostExtensions?: HostExtensionManager | undefined;
+    hostSchedules?: HostSchedules | undefined;
     store: ExternalThreadStore;
     prices: ModelPriceCatalog;
     updateCoordinator?: HostUpdateCoordinator;
@@ -102,6 +104,7 @@ export function sharedHostDesktop(
       arguments: [],
       environment,
       hostExtensions: options.hostExtensions,
+      hostSchedules: options.hostSchedules,
       desktopInput: streams.input,
       desktopOutput: streams.output,
       diagnosticOutput: streams.diagnosticOutput,

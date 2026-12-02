@@ -31,7 +31,7 @@ function fixture() {
       output.update({ sessionId: "native", update });
     },
     finish(outcome: HostItemOutcome = { status: "succeeded" }) {
-      output.finish(outcome);
+      output.finish(outcome, "Question");
       return projector.project({ type: "turn.completed", turnId, outcome }).completedTurn;
     },
   };
@@ -64,6 +64,36 @@ function textCompletions(events: HostEvent[]) {
 }
 
 describe("Cursor answer boundaries", () => {
+  it.each([false, true])(
+    "shows a completion notice when tool activity follows the last reply (Task=%s)",
+    (task) => {
+      const updates = [text("Checking."), tool(task), completed];
+      const notice = {
+        type: "agentMessage",
+        phase: "commentary",
+        text: expect.stringContaining("Task completion is unconfirmed."),
+      };
+      const f = fixture();
+      for (const update of updates) f.send(update);
+      expect(f.finish()).toMatchObject({
+        status: "completed",
+        items: [{ text: "Checking.", phase: null }, notice],
+      });
+
+      const userMessage: SessionNotification["update"] = {
+        sessionUpdate: "user_message_chunk",
+        content: { type: "text", text: "Question" },
+      };
+      const [snapshot] = cursorSnapshot(
+        "native",
+        [{ id: "native-turn", text: "Question" }],
+        [userMessage, ...updates].map((update) => ({ sessionId: "native", update })),
+      ).turns;
+      expect(snapshot).toMatchObject({ outcome: { status: "unknown" } });
+      expect(snapshot?.items.at(-1)?.item).toMatchObject(notice);
+    },
+  );
+
   it.each([false, true])(
     "does not split the answer on existing tool updates, starts or terminal replays (Task=%s)",
     (task) => {

@@ -3,6 +3,7 @@ import { stat } from "node:fs/promises";
 import type {
   HarnessAdapter,
   HarnessInspection,
+  HarnessModelCatalog,
   HarnessResult,
   HarnessSession,
   InspectHarnessInput,
@@ -32,6 +33,7 @@ import {
 } from "./configuration.js";
 import { deriveCodeBuddySession } from "./derivation.js";
 import { codeBuddyCanonicalCwd, validateNativeRef } from "./history.js";
+import { addCodeBuddyThinkingOptions, readCodeBuddyNativeModels } from "./native-model-metadata.js";
 import { CodeBuddySessionImport } from "./session-import.js";
 import { CodeBuddySession, type CodeBuddyHistoryReader } from "./session.js";
 import { readCodeBuddyChild } from "./subagent-history.js";
@@ -44,6 +46,14 @@ export interface CodeBuddyAdapterOptions {
   readHistory?: CodeBuddyHistoryReader;
   profile?: CodeBuddyRuntimeProfile;
   invocationFactory?: CodeBuddyInvocationFactory;
+  /** Model metadata transport to use with an alternate ACP client. */
+  nativeModelMetadata?: (cwd: string, signal: AbortSignal) => Promise<readonly unknown[]>;
+}
+
+/** Full catalog checks reuse the disposable ACP inspection for this workspace. */
+interface CodeBuddyInspectionEntry {
+  configuration: Promise<HarnessInspection>;
+  catalog?: Promise<HarnessInspection>;
 }
 
 export class CodeBuddyAdapter implements HarnessAdapter {
@@ -80,7 +90,9 @@ export class CodeBuddyAdapter implements HarnessAdapter {
   readonly #invocation: CodeBuddyInvocationFactory;
   readonly #sessions = new Set<CodeBuddySession>();
   readonly #inspections = new Set<CodeBuddyClient>();
-  readonly #cache = new Map<string, Promise<HarnessInspection>>();
+  readonly #cache = new Map<string, CodeBuddyInspectionEntry>();
+  readonly #modelMetadataReads = new Set<Promise<readonly unknown[]>>();
+  readonly #nativeModelMetadata: CodeBuddyAdapterOptions["nativeModelMetadata"];
   #closed = false;
   readonly #abort = new AbortController();
   readonly #derivations = new Set<Promise<unknown>>();
@@ -102,17 +114,56 @@ export class CodeBuddyAdapter implements HarnessAdapter {
     this.#factory =
       options.clientFactory ??
       ((clientOptions) => new CodeBuddyAcpClient(clientOptions, undefined, this.#invocation));
+    this.#nativeModelMetadata =
+      options.nativeModelMetadata ??
+      (options.clientFactory
+        ? undefined
+        : (cwd, signal) =>
+            readCodeBuddyNativeModels(cwd, this.#environment, signal, this.#invocation));
   }
 
+  /** Read ACP availability or the full model catalog for the current workspace. */
   inspect(input: InspectHarnessInput = {}): Promise<HarnessInspection> {
     const cwd = input.cwd ?? process.cwd();
     if (input.refresh) this.#cache.clear();
-    let inspection = this.#cache.get(cwd);
-    if (!inspection) {
-      inspection = this.#inspect(cwd);
-      this.#cache.set(cwd, inspection);
+    let entry = this.#cache.get(cwd);
+    if (!entry) {
+      entry = { configuration: this.#inspect(cwd) };
+      this.#cache.set(cwd, entry);
     }
-    return inspection;
+    if (input.purpose === "availability") return entry.configuration;
+    return (entry.catalog ??= this.#inspectModelCatalog(cwd, entry.configuration));
+  }
+
+  /** Allow a product using the same ACP client to add its own selectable models. */
+  protected async extendInspectionCatalog(
+    catalog: HarnessModelCatalog,
+  ): Promise<HarnessModelCatalog> {
+    return catalog;
+  }
+
+  /** Merge registered model efforts without changing the currently selected ACP model. */
+  async #inspectModelCatalog(
+    cwd: string,
+    configuration: Promise<HarnessInspection>,
+  ): Promise<HarnessInspection> {
+    const inspection = await configuration;
+    if (inspection.status !== "ready" || this.#closed) return inspection;
+    // Older CLIs may reject the read-only metadata request. ACP still supplies the active model.
+    const reading = this.#nativeModelMetadata?.(cwd, this.#abort.signal).catch(() => []);
+    if (reading) this.#modelMetadataReads.add(reading);
+    try {
+      const [catalog, metadata] = await Promise.all([
+        this.extendInspectionCatalog(inspection.catalog),
+        reading ?? [],
+      ]);
+      return harnessInspectionSchema.parse({
+        ...inspection,
+        catalog: addCodeBuddyThinkingOptions(catalog, metadata),
+      });
+    } finally {
+      if (reading) this.#modelMetadataReads.delete(reading);
+    }
   }
 
   async #inspect(cwd: string): Promise<HarnessInspection> {
@@ -258,7 +309,11 @@ export class CodeBuddyAdapter implements HarnessAdapter {
   async close() {
     this.#closed = true;
     this.#abort.abort();
-    await Promise.allSettled([this.sessionImport.close(), ...this.#derivations]);
+    await Promise.allSettled([
+      this.sessionImport.close(),
+      ...this.#derivations,
+      ...this.#modelMetadataReads,
+    ]);
     const results = await Promise.allSettled(
       [...this.#sessions, ...this.#inspections].map((resource) => resource.close()),
     );

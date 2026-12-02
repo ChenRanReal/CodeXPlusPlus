@@ -81,13 +81,22 @@ describe("native scheduled task creation binding", () => {
     const f = fixture();
     expect(f.onChange).not.toHaveBeenCalled();
     f.props.executionLocation = "cloud";
-    expect(readNativeScheduleForm(f.form)?.supportsExternal).toBe(false);
+    expect(readNativeScheduleForm(f.form)).toMatchObject({
+      supportsExternal: false,
+      externalBlock: "cloud",
+    });
     f.props.executionLocation = "local";
     f.props.draft.kind = "cron";
-    expect(readNativeScheduleForm(f.form)?.supportsExternal).toBe(false);
+    expect(readNativeScheduleForm(f.form)).toMatchObject({
+      supportsExternal: false,
+      externalBlock: "new-chat",
+    });
     f.props.draft.kind = "heartbeat";
     Object.assign(f.props, { creation: { type: "goal" } });
-    expect(readNativeScheduleForm(f.form)?.supportsExternal).toBe(false);
+    expect(readNativeScheduleForm(f.form)).toMatchObject({
+      supportsExternal: false,
+      externalBlock: "goal",
+    });
   });
 
   it("does not bind edits, unrelated forms, ambiguous owners or changed contracts", () => {

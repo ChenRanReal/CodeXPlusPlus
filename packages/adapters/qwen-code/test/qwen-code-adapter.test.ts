@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   harnessIdSchema,
   harnessModelRefSchema,
+  harnessThinkingOptionIdSchema,
   hostInteractionIdSchema,
   hostTurnIdSchema,
   nativeTurnRefSchema,
@@ -33,6 +34,7 @@ class FakeTransport implements QwenCodeSdkTransportLike {
   sessionId = "550e8400-e29b-41d4-a716-446655440000";
   readonly openCalls: QwenCodeOpenInput[] = [];
   readonly setModelCalls: string[] = [];
+  requestedThinking: string | undefined;
   readonly setModeCalls: HarnessPermissionModeId[] = [];
   closed = false;
   runTurnImplementation:
@@ -63,6 +65,10 @@ class FakeTransport implements QwenCodeSdkTransportLike {
 
   async setModel(nativeModelId: string): Promise<void> {
     this.setModelCalls.push(nativeModelId);
+  }
+
+  async setThinking(option: string): Promise<void> {
+    this.requestedThinking = option;
   }
 
   async setPermissionMode(permissionModeId: HarnessPermissionModeId): Promise<void> {
@@ -112,6 +118,76 @@ describe("QwenCodeAdapter", () => {
       capabilities: { configuration: { permissionModeScope: "live" } },
     });
     expect(transport.closed).toBe(true);
+  });
+
+  it("uses each Model's native effort catalog and reports confirmed selections", async () => {
+    const probe = new FakeTransport();
+    const transport = new FakeTransport();
+    const low = harnessThinkingOptionIdSchema.parse("low");
+    const high = harnessThinkingOptionIdSchema.parse("high");
+    const plain = harnessModelRefSchema.parse({ id: "plain" });
+    probe.models = transport.models = {
+      ...SESSION_MODELS,
+      availableModels: [
+        {
+          modelId: "qwen-max",
+          name: "Qwen Max",
+          _meta: { reasoning: { efforts: ["low", "high"], defaultEffort: "high" } },
+        },
+        { modelId: "plain", name: "Plain" },
+      ],
+    };
+    const { adapter } = adapterFor(probe, transport);
+    try {
+      expect(await adapter.inspect()).toMatchObject({
+        status: "ready",
+        catalog: {
+          defaultThinkingOptionId: "high",
+          models: [
+            { supportedThinkingOptionIds: ["low", "high"] },
+            { supportedThinkingOptionIds: [] },
+          ],
+        },
+        capabilities: { configuration: { selectThinkingOption: true } },
+      });
+      const opened = await adapter.open({
+        kind: "create",
+        cwd: process.cwd(),
+        thinkingOptionId: low,
+      });
+      if (!opened.ok) throw new Error(opened.error.message);
+      const session = opened.value;
+      expect(session.initialState.effectiveThinkingOptionId).toBe(low);
+      expect(transport.requestedThinking).toBe(low);
+      const outputs = await collect(session);
+      expect(
+        await session.execute({ type: "thinking.select", thinkingOptionId: high }),
+      ).toMatchObject({ ok: true });
+      expect(await session.execute({ type: "model.select", model: plain })).toMatchObject({
+        ok: true,
+      });
+      expect(
+        await session.execute({ type: "thinking.select", thinkingOptionId: high }),
+      ).toMatchObject({
+        ok: false,
+        error: { code: "invalidRequest" },
+      });
+      await vi.waitFor(() =>
+        expect(outputs).toContainEqual(
+          expect.objectContaining({
+            event: {
+              type: "session.state.changed",
+              state: expect.objectContaining({
+                effectiveModel: plain,
+                availableThinkingOptions: [],
+              }),
+            },
+          }),
+        ),
+      );
+    } finally {
+      await adapter.close();
+    }
   });
 
   it("reports authentication required during SDK inspection", async () => {

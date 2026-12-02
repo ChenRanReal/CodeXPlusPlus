@@ -221,6 +221,37 @@ describe("CodeBuddy native Adapter", () => {
     });
   });
 
+  it("adds native Thinking choices for other Models after an availability inspection", async () => {
+    const native = fixture();
+    const nativeModelMetadata = async () => [
+      {
+        id: "other",
+        onlyReasoning: true,
+        reasoning: { supportedEfforts: ["max", "low"], canDisableThinking: true },
+      },
+    ];
+    const adapter = new CodeBuddyAdapter({ ...native, nativeModelMetadata });
+    adapters.push(adapter);
+
+    const available = await adapter.inspect({ purpose: "availability" });
+    expect(available.status).toBe("ready");
+    const full = await adapter.inspect();
+    expect(full).toMatchObject({
+      status: "ready",
+      catalog: {
+        defaultModel: { id: "native/model" },
+        models: expect.arrayContaining([
+          expect.objectContaining({
+            ref: { id: "other" },
+            supportedThinkingOptionIds: ["low", "max", "enabled"],
+          }),
+        ]),
+      },
+    });
+    expect(await adapter.inspect()).toEqual(full);
+    expect(native.history).toEqual([]);
+  });
+
   it("reports missing CLI and caches failure until explicit refresh", async () => {
     const factory = vi.fn(() => {
       throw new CodeBuddyError("notInstalled", "CLI missing");

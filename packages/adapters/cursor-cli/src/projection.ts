@@ -25,6 +25,8 @@ import {
 } from "./stream-error.js";
 
 const TOOL_OUTPUT_LIMIT = 100_000;
+const MISSING_REPLY_NOTICE =
+  "CodeX++ · Cursor did not provide a final reply after using tools. Task completion is unconfirmed.";
 
 function cursorFileChanges(content: ToolCallContent[]): HostFileChange[] {
   const changes: HostFileChange[] = [];
@@ -69,6 +71,7 @@ export class CursorTurnOutput {
   #hold = "";
   #writableIterableClosed = false;
   #visibleAssistantText = false;
+  #awaitingReplyAfterTool = false;
   constructor(
     readonly turnId: HostTurnId,
     readonly emit: (event: HostEvent) => void,
@@ -77,10 +80,7 @@ export class CursorTurnOutput {
     this.subagents = new CursorSubagents(
       turnId,
       (event) => {
-        if (event.type === "item.started") {
-          this.#flushHold();
-          this.#finishText();
-        }
+        if (event.type === "item.started") this.#startTool();
         emit(event);
       },
       nativeTurnIndex,
@@ -104,7 +104,10 @@ export class CursorTurnOutput {
   }
   #appendText(type: "agentMessage" | "reasoning", text: string): void {
     if (!text) return;
-    if (type === "agentMessage" && text.trim()) this.#visibleAssistantText = true;
+    if (type === "agentMessage" && text.trim()) {
+      this.#visibleAssistantText = true;
+      this.#awaitingReplyAfterTool = false;
+    }
     if (this.#text?.type !== type) {
       this.#finishText();
       const item: Extract<HostItem, { type: "agentMessage" | "reasoning" }> = {
@@ -132,6 +135,11 @@ export class CursorTurnOutput {
         snapshot: { item: this.#text, outcome },
       });
     this.#text = undefined;
+  }
+  #startTool(): void {
+    this.#flushHold();
+    this.#finishText();
+    this.#awaitingReplyAfterTool = true;
   }
   update(notification: SessionNotification) {
     if (this.subagents.update(notification)) return;
@@ -162,8 +170,7 @@ export class CursorTurnOutput {
       let tool = this.#tools.get(update.toolCallId);
       if (!tool) {
         // Only the first observation of a tool starts a new reply boundary.
-        this.#flushHold();
-        this.#finishText();
+        this.#startTool();
         const args = jsonValueSchema.safeParse(update.rawInput ?? {});
         const item: Extract<HostItem, { type: "toolExecution" }> = {
           type: "toolExecution",
@@ -236,7 +243,7 @@ export class CursorTurnOutput {
       }
     }
   }
-  finish(outcome: HostItemOutcome) {
+  finish(outcome: HostItemOutcome, userPrompt?: string) {
     this.subagents.finish(outcome);
     if (takeCursorWritableIterableClosed(this.#hold).closed) {
       this.#writableIterableClosed = true;
@@ -264,6 +271,21 @@ export class CursorTurnOutput {
         },
       });
     this.#tools.clear();
+    if (
+      outcome.status === "succeeded" &&
+      this.#awaitingReplyAfterTool &&
+      userPrompt !== undefined &&
+      !userPrompt.trimStart().startsWith("/")
+    ) {
+      const item = {
+        type: "agentMessage",
+        itemId: hostItemIdSchema.parse(`cursor-${this.turnId}-missing-reply`),
+        phase: "commentary",
+        text: MISSING_REPLY_NOTICE,
+      } as const;
+      this.emit({ type: "item.started", turnId: this.turnId, item });
+      this.emit({ type: "item.completed", turnId: this.turnId, snapshot: { item, outcome } });
+    }
   }
 }
 
@@ -298,7 +320,7 @@ export function cursorSnapshot(
       index,
     );
     for (const event of group.events) output.update(event);
-    output.finish({ status: "succeeded" });
+    output.finish({ status: "succeeded" }, identity.notification ? undefined : group.text);
     if (address?.turnIndex === index && nativeSubagentId !== undefined) {
       // Reuse the replayed Task's full output, not its abbreviated card summary.
       childSnapshot = output.subagents.snapshot(sessionId, nativeSubagentId);

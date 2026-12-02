@@ -762,6 +762,7 @@ export class CursorSession implements HarnessSession {
     }
   }
   async #run(command: TurnStartCommand, before: CursorNativeTurn[]) {
+    const prompt = command.input.map((part) => part.text).join("\n");
     let fault: HarnessError | undefined;
     const output = new CursorTurnOutput(
       command.turnId,
@@ -781,21 +782,18 @@ export class CursorSession implements HarnessSession {
     };
     let nativeTurnRef: ReturnType<typeof nativeTurnRefSchema.parse> | undefined;
     try {
-      const result = await this.transport.prompt(
-        command.input.map((part) => part.text).join("\n"),
-        {
-          update: (event) => output.update(event),
-          permission: (request) => this.#interactions.permission(command.turnId, request),
-          extension: (method, params) =>
-            Promise.resolve(
-              output.subagents.extension(method, params) ??
-                this.#interactions.extension(command.turnId, method, params),
-            ),
-          notification: (method, params) => {
-            output.subagents.extension(method, params);
-          },
+      const result = await this.transport.prompt(prompt, {
+        update: (event) => output.update(event),
+        permission: (request) => this.#interactions.permission(command.turnId, request),
+        extension: (method, params) =>
+          Promise.resolve(
+            output.subagents.extension(method, params) ??
+              this.#interactions.extension(command.turnId, method, params),
+          ),
+        notification: (method, params) => {
+          output.subagents.extension(method, params);
         },
-      );
+      });
       const streamClosed = output.sawWritableIterableClosed() && !output.hasVisibleAssistantText();
       // Do not resubmit a prompt automatically: missing history does not prove
       // that native tools or an outbound delegation did not already execute.
@@ -842,12 +840,7 @@ export class CursorSession implements HarnessSession {
     try {
       const after = this.#native(this.#fresh);
       const added = after.filter((turn) => !before.some((old) => old.id === turn.id));
-      const administrative =
-        command.input
-          .map((part) => part.text)
-          .join("\n")
-          .trim()
-          .toLowerCase() === "/copy-request-id";
+      const administrative = prompt.trim().toLowerCase() === "/copy-request-id";
       if (administrative && JSON.stringify(before) === JSON.stringify(after)) {
         // This native command returns a local message without persisting a user Turn.
       } else {
@@ -860,7 +853,7 @@ export class CursorSession implements HarnessSession {
           prompted.length !== 1 ||
           after.length !== before.length + added.length ||
           before.some((turn, index) => after[index]?.id !== turn.id) ||
-          own.text !== command.input.map((part) => part.text).join("\n")
+          own.text !== prompt
         )
           throw new Error("Cursor terminal has no unique, verified native turn identity");
         nativeTurnRef = nativeTurnRefSchema.parse({
@@ -885,7 +878,7 @@ export class CursorSession implements HarnessSession {
       if (outcome.status === "succeeded") outcome = { status: "failed", error: cursorError(error) };
     }
     this.#interactions.cancel();
-    output.finish(outcome);
+    output.finish(outcome, prompt);
     this.#active = undefined;
     this.#channel.emit({
       kind: "event",

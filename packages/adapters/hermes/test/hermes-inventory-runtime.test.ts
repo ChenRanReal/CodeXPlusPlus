@@ -57,6 +57,14 @@ describe("Hermes installation-bound inventory runtime", () => {
     );
   });
 
+  it("reads the native reasoning options without losing an explicit Off default", async () => {
+    const reasoning = { options: ["none", "low", "medium", "high"], current: "none" };
+    runtime("codexhost_inventory=" + JSON.stringify({ models: [], reasoning }));
+    await expect(readHermesModelInventory("/selected/hermes")).resolves.toMatchObject({
+      reasoning,
+    });
+  });
+
   it("rejects malformed inventory rather than guessing configuration from missing models", async () => {
     runtime("codexhost_inventory=invalid\n");
     await expect(readHermesModelInventory("/selected/hermes")).rejects.toThrow("malformed output");

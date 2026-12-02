@@ -20,6 +20,7 @@ import {
   type RendererCodexAccountClient,
   type RendererDelegationClient,
   type RendererDesktopExtensionsClient,
+  type RendererModelSourcesClient,
   type RendererUpdateClient,
 } from "./settings/pages.js";
 import type {
@@ -40,7 +41,12 @@ const UPDATE_CHECK_TIMEOUT_MS = 5_000;
 const ANNOUNCEMENT_CHECK_TIMEOUT_MS = 20_000;
 const UPDATE_RETRY_DELAYS_MS = [1_000, 3_000, 10_000, 30_000] as const;
 const PLUGIN_PAGES_SYNC_INTERVAL_MS = 5_000;
-const DESKTOP_SETTINGS_PAGE_IDS = new Set(["connections", "delegation"]);
+const DESKTOP_SETTINGS_PAGE_IDS = new Set([
+  "connections",
+  "model-sources",
+  "host-schedules",
+  "delegation",
+]);
 
 export interface RendererSettingsLifecycleOptions {
   harnessSchedules?: HarnessSchedulesPageOptions;
@@ -48,6 +54,7 @@ export interface RendererSettingsLifecycleOptions {
   getConnectionDiagnostics?(): RendererConnectionDiagnostics | null;
   getAccountClient?(): RendererCodexAccountClient | null;
   getDelegationClient?(): RendererDelegationClient | null;
+  getModelSourcesClient?(): Partial<RendererModelSourcesClient> | null;
   getSessionImportClient?(hostId?: string): RendererSessionImportClient | null;
   getLoadedSessionsClient?(): LoadedSessionsClient | null;
   getDesktopExtensionsClient?(): RendererDesktopExtensionsClient | null;
@@ -202,6 +209,7 @@ export function installRendererSettingsLifecycle(
       getDesktopExtensionsClient,
       nextPluginPages,
       options.getDelegationClient ?? (() => null),
+      options.getModelSourcesClient ?? (() => null),
     ).filter(({ id }) => DESKTOP_SETTINGS_PAGE_IDS.has(id));
     const nextShell = installRendererSettingsShell(definitions, messages, ownerWindow.document, {
       pluginPages: nextPluginPages,

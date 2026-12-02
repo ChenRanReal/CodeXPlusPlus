@@ -954,6 +954,7 @@ export function installRendererBindingProbe(
   const settingsLifecycle = installRendererSettingsLifecycle(window, {
     getConnectionDiagnostics: () => connectionDiagnostics,
     getDelegationClient: () => modelClientForHost("local"),
+    getModelSourcesClient: () => modelClientForHost("local"),
     onLocaleChange() {
       widgets.syncLocale();
       for (const mounted of mountedByComposer.values()) renderMounted(mounted);
@@ -3368,6 +3369,27 @@ export function installRendererBindingProbe(
       const client = hostId === "local" ? modelClientForHost(hostId) : null;
       if (!client?.getHarnessLaunchSettings) throw new Error("Launch settings are unavailable");
       return client.getHarnessLaunchSettings({ harnessId: harnessIdSchema.parse(agent) });
+    },
+    async getModelSource(hostId, agent) {
+      const client = hostId === "local" ? modelClientForHost(hostId) : null;
+      if (!client?.getHarnessModelSource) throw new Error("Model sources are unavailable");
+      return client.getHarnessModelSource({ harnessId: agent });
+    },
+    async setModelSource(hostId, agent, sourceId) {
+      const client = hostId === "local" ? modelClientForHost(hostId) : null;
+      if (!client?.setHarnessModelSource) throw new Error("Model sources are unavailable");
+      const result = await client.setHarnessModelSource({ harnessId: agent, sourceId });
+      for (const mounted of mountedByComposer.values()) {
+        if (
+          mounted.hostId === hostId &&
+          controller.get(mounted.composer).agent === agent &&
+          controller.get(mounted.composer).phase !== "locked"
+        ) {
+          void refreshExternalModels(mounted);
+          break;
+        }
+      }
+      return result;
     },
     async setLaunchSettings(hostId, agent, path) {
       const client =

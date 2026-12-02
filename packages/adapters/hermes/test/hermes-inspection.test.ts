@@ -57,6 +57,35 @@ function adapter() {
   return new HermesAdapter({ command: process.execPath });
 }
 
+it("exposes the Gateway's reasoning choices and configured default for draft Models", async () => {
+  vi.spyOn(inventory, "readHermesModelInventory").mockResolvedValue({
+    ...first,
+    models: [...first.models, { modelId: "test:second", label: "second", provider: "Test" }],
+    reasoning: { options: ["none", "low", "medium", "high"], current: "low" },
+  });
+  const a = adapter();
+  try {
+    const inspection = await a.inspect();
+    expect(inspection.status).toBe("ready");
+    if (inspection.status !== "ready") return;
+    expect(
+      inspection.catalog.models.map(({ supportedThinkingOptionIds }) => supportedThinkingOptionIds),
+    ).toEqual([
+      ["none", "low", "medium", "high"],
+      ["none", "low", "medium", "high"],
+    ]);
+    expect(inspection.catalog.thinkingOptions.map(({ id }) => id)).toEqual([
+      "none",
+      "low",
+      "medium",
+      "high",
+    ]);
+    expect(inspection.catalog.defaultThinkingOptionId).toBe("low");
+  } finally {
+    await a.close();
+  }
+});
+
 it("keeps the last native catalog on timeout and replaces it after recovery", async () => {
   const read = vi
     .spyOn(inventory, "readHermesModelInventory")

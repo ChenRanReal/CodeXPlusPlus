@@ -18,6 +18,7 @@ import type { HarnessPermissionModeId } from "@codexhost/shared-contracts";
 
 import { decodeQwenCodePermissionModeId } from "./permission-modes.js";
 import { resolveQwenCodeExecutable } from "./command.js";
+import { isQwenCodeEffort } from "./qwen-models.js";
 import { qwenCodeToolKind } from "./qwen-tool-output.js";
 
 export type QwenCodeTransportFaultKind =
@@ -266,6 +267,21 @@ export class QwenCodeSdkTransport {
     this.#modelId = nativeModelId;
   }
 
+  async setThinking(option: string): Promise<void> {
+    if (this.#failure) throw this.#failure;
+    if (!this.#query || this.#closed) {
+      throw new QwenCodeTransportError("unavailable", "Qwen Code SDK Session is unavailable");
+    }
+    if (!isQwenCodeEffort(option)) {
+      throw new QwenCodeTransportError("protocolError", "Invalid Qwen Code reasoning effort");
+    }
+    const status = await this.#query.setEffortStatus(option);
+    if (this.#failure) throw this.#failure;
+    if (!status.applied || status.override) {
+      throw new Error(status.reason ?? "Qwen Code did not apply the requested reasoning effort");
+    }
+  }
+
   async setPermissionMode(permissionModeId: HarnessPermissionModeId): Promise<void> {
     if (this.#failure) throw this.#failure;
     if (!this.#query || this.#closed) {
@@ -404,6 +420,7 @@ export class QwenCodeSdkTransport {
     const availableModels = response.models.flatMap((candidate) => {
       if (!isRecord(candidate) || typeof candidate.id !== "string" || candidate.id.length === 0)
         return [];
+      const capabilities = isRecord(candidate.capabilities) ? candidate.capabilities : {};
       return [
         {
           modelId: candidate.id,
@@ -411,10 +428,12 @@ export class QwenCodeSdkTransport {
             typeof candidate.label === "string" && candidate.label.length > 0
               ? candidate.label
               : candidate.id,
-          _meta:
-            typeof candidate.contextWindowSize === "number"
+          _meta: {
+            ...(typeof candidate.contextWindowSize === "number"
               ? { contextLimit: candidate.contextWindowSize }
-              : undefined,
+              : {}),
+            ...(isRecord(capabilities.reasoning) ? { reasoning: capabilities.reasoning } : {}),
+          },
         },
       ];
     });

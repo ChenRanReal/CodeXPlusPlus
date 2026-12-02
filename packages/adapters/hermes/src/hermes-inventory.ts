@@ -43,11 +43,14 @@ available_provider_slugs = {
     and row.get("available") is not False
 }
 moa_availability = {}
+native_config = None
 try:
     from hermes_cli.config import load_config
+
+    native_config = load_config()
     from hermes_cli.moa_config import normalize_moa_config
 
-    moa = normalize_moa_config(load_config().get("moa") or {})
+    moa = normalize_moa_config(native_config.get("moa") or {})
     for preset_name, preset in (moa.get("presets") or {}).items():
         required_providers = []
         for slot in preset.get("reference_models") or []:
@@ -140,10 +143,36 @@ if current_model and callable(parse_model):
     )
 current_provider = provider_identity(current_provider)
 current_model_id = current_provider + ":" + current_model if current_provider and current_model else None
+
+def reasoning_inventory(config, model):
+    try:
+        import hermes_constants
+        if not isinstance(config, dict):
+            return None
+        resolve = getattr(hermes_constants, "resolve_reasoning_config", None)
+        if callable(resolve):
+            selection = resolve(config, model)
+        else:
+            agent = config.get("agent") or {}
+            selection = hermes_constants.parse_reasoning_effort(agent.get("reasoning_effort"))
+        selection = selection or {}
+        current = "none" if selection.get("enabled") is False else selection.get("effort") or "medium"
+        options = list(hermes_constants.VALID_REASONING_EFFORTS)
+        if hermes_constants.parse_reasoning_effort("none") == {"enabled": False}:
+            options.insert(0, "none")
+        return {"options": options, "current": current}
+    except Exception:
+        return None
+
 from hermes_cli import main as native_main
 check_configured = getattr(native_main, "_has_any_provider_configured", None)
 configured = bool(check_configured()) if callable(check_configured) else None
-print("codexhost_inventory=" + json.dumps({"models": rows, "currentModelId": current_model_id, "configured": configured}))
+print("codexhost_inventory=" + json.dumps({
+    "models": rows,
+    "currentModelId": current_model_id,
+    "configured": configured,
+    "reasoning": reasoning_inventory(native_config, current_model),
+}))
 `;
 
 export interface HermesGatewayModelSelection {
@@ -174,6 +203,8 @@ export interface HermesInventory {
   currentModelId: string | null;
   /** Absent for native versions that do not expose a configuration check. */
   configured?: boolean;
+  /** Draft configuration resolved by the selected Hermes installation. */
+  reasoning?: { options: readonly string[]; current: string };
 }
 
 export class HermesInventoryError extends Error {}
@@ -281,13 +312,22 @@ function runProbe(
           models?: HermesInventoryModel[];
           currentModelId?: unknown;
           configured?: unknown;
+          reasoning?: { options?: unknown; current?: unknown } | null;
         };
         const models = (parsed.models ?? []).filter(
           (model) => typeof model?.modelId === "string" && model.modelId.length > 0,
         );
+        const reasoning = parsed.reasoning;
         resolve({
           models,
           ...(typeof parsed.configured === "boolean" ? { configured: parsed.configured } : {}),
+          ...(reasoning &&
+          Array.isArray(reasoning.options) &&
+          reasoning.options.every((option) => typeof option === "string") &&
+          typeof reasoning.current === "string" &&
+          reasoning.options.includes(reasoning.current)
+            ? { reasoning: { options: reasoning.options, current: reasoning.current } }
+            : {}),
           currentModelId:
             typeof parsed.currentModelId === "string" && parsed.currentModelId.length > 0
               ? parsed.currentModelId

@@ -57,6 +57,31 @@ import {
   type LoadedSession,
   idleReleaseSettingsSchema,
   type IdleReleaseSettings,
+  MODEL_SOURCES_GET_METHOD,
+  MODEL_SOURCES_LOGIN_START_METHOD,
+  MODEL_SOURCES_LOGIN_CANCEL_METHOD,
+  MODEL_SOURCES_LOGOUT_METHOD,
+  MODEL_SOURCES_REFRESH_METHOD,
+  MODEL_SOURCES_HARNESS_GET_METHOD,
+  MODEL_SOURCES_HARNESS_SET_METHOD,
+  modelSourceAckSchema,
+  modelSourceLoginResultSchema,
+  modelSourceStatusSchema,
+  harnessModelSourceGetSchema,
+  harnessModelSourceSchema,
+  harnessModelSourceSetSchema,
+  type HarnessModelSource,
+  type ModelSourceLoginResult,
+  type ModelSourceStatus,
+  HOST_SCHEDULES_DELETE_METHOD,
+  HOST_SCHEDULES_LIST_METHOD,
+  HOST_SCHEDULES_RUN_METHOD,
+  HOST_SCHEDULES_SAVE_METHOD,
+  hostScheduleDraftSchema,
+  hostScheduleIdSchema,
+  hostScheduleListSchema,
+  type HostScheduleDraft,
+  type HostScheduleList,
   harnessAccountInspectParamsSchema,
   harnessAccountInspectResultSchema,
   harnessAccountSourceListResultSchema,
@@ -266,6 +291,20 @@ export interface RendererModelClient extends Partial<RendererSessionImportClient
   getHarnessLaunchSettings?(input: HarnessLaunchSettingsGet): Promise<HarnessLaunchSettings>;
   setHarnessLaunchSettings?(input: HarnessLaunchSettingsSet): Promise<HarnessLaunchSettings>;
   setIdleReleaseSettings?(settings: IdleReleaseSettings): Promise<IdleReleaseSettings>;
+  getModelSources?(): Promise<ModelSourceStatus>;
+  startModelSourceLogin?(): Promise<ModelSourceLoginResult>;
+  cancelModelSourceLogin?(): Promise<{ ok: true }>;
+  logoutModelSource?(): Promise<{ ok: true }>;
+  refreshModelSources?(): Promise<ModelSourceStatus>;
+  getHarnessModelSource?(input: { harnessId: string }): Promise<HarnessModelSource>;
+  setHarnessModelSource?(input: {
+    harnessId: string;
+    sourceId: HarnessModelSource["sourceId"];
+  }): Promise<HarnessModelSource>;
+  listHostSchedules?(): Promise<HostScheduleList>;
+  saveHostSchedule?(input: HostScheduleDraft): Promise<HostScheduleList>;
+  deleteHostSchedule?(id: string): Promise<HostScheduleList>;
+  runHostSchedule?(id: string): Promise<HostScheduleList>;
   listLoadedSessions?(): Promise<LoadedSession[]>;
   /** Use the local Host client, independent of the active Composer. */
   listHostExtensions?(): Promise<HostExtensionsRpcResult<typeof HOST_EXTENSIONS_RPC.list>>;
@@ -663,6 +702,66 @@ export function createRendererModelClient(
       const params = idleReleaseSettingsSchema.parse(settings);
       return idleReleaseSettingsSchema.parse(
         await manager.sendRequest(IDLE_RELEASE_SETTINGS_METHOD, params),
+      );
+    },
+    async getModelSources(): Promise<ModelSourceStatus> {
+      return modelSourceStatusSchema.parse(await manager.sendRequest(MODEL_SOURCES_GET_METHOD, {}));
+    },
+    async startModelSourceLogin(): Promise<ModelSourceLoginResult> {
+      return modelSourceLoginResultSchema.parse(
+        await manager.sendRequest(MODEL_SOURCES_LOGIN_START_METHOD, {}),
+      );
+    },
+    async cancelModelSourceLogin(): Promise<{ ok: true }> {
+      return modelSourceAckSchema.parse(
+        await manager.sendRequest(MODEL_SOURCES_LOGIN_CANCEL_METHOD, {}),
+      );
+    },
+    async logoutModelSource(): Promise<{ ok: true }> {
+      return modelSourceAckSchema.parse(await manager.sendRequest(MODEL_SOURCES_LOGOUT_METHOD, {}));
+    },
+    async refreshModelSources(): Promise<ModelSourceStatus> {
+      return modelSourceStatusSchema.parse(
+        await manager.sendRequest(MODEL_SOURCES_REFRESH_METHOD, {}),
+      );
+    },
+    async getHarnessModelSource(input: { harnessId: string }): Promise<HarnessModelSource> {
+      return harnessModelSourceSchema.parse(
+        await manager.sendRequest(
+          MODEL_SOURCES_HARNESS_GET_METHOD,
+          harnessModelSourceGetSchema.parse(input),
+        ),
+      );
+    },
+    async setHarnessModelSource(input: {
+      harnessId: string;
+      sourceId: HarnessModelSource["sourceId"];
+    }): Promise<HarnessModelSource> {
+      return harnessModelSourceSchema.parse(
+        await manager.sendRequest(
+          MODEL_SOURCES_HARNESS_SET_METHOD,
+          harnessModelSourceSetSchema.parse(input),
+        ),
+      );
+    },
+    async listHostSchedules(): Promise<HostScheduleList> {
+      return hostScheduleListSchema.parse(
+        await manager.sendRequest(HOST_SCHEDULES_LIST_METHOD, {}),
+      );
+    },
+    async saveHostSchedule(input: HostScheduleDraft): Promise<HostScheduleList> {
+      return hostScheduleListSchema.parse(
+        await manager.sendRequest(HOST_SCHEDULES_SAVE_METHOD, hostScheduleDraftSchema.parse(input)),
+      );
+    },
+    async deleteHostSchedule(id: string): Promise<HostScheduleList> {
+      return hostScheduleListSchema.parse(
+        await manager.sendRequest(HOST_SCHEDULES_DELETE_METHOD, hostScheduleIdSchema.parse({ id })),
+      );
+    },
+    async runHostSchedule(id: string): Promise<HostScheduleList> {
+      return hostScheduleListSchema.parse(
+        await manager.sendRequest(HOST_SCHEDULES_RUN_METHOD, hostScheduleIdSchema.parse({ id })),
       );
     },
     ...createRendererSessionImportClient(async (method, params) =>

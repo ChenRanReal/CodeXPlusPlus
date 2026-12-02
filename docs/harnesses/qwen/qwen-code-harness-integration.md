@@ -12,7 +12,9 @@ SDK 需要 JavaScript 入口或原生可执行文件，不能直接使用 Window
 
 每次 Session 使用一个 SDK Query。`inspect` 创建临时 Query 读取模型目录后立即关闭；结果按规范化 cwd 缓存，`refresh` 跳过缓存。create 先生成 Host 候选 `sessionId` 并作为 `options.sessionId` 传给 `query()`，resume 使用持久 Native Session ID 的 `resume`；两种路径的最终身份都以 Query 初始化后的 `getSessionId()` 为准。
 
-模型目录来自 `getAvailableModels()` 与 `getContextUsage()`：`currentModelId` 优先采用已选择且仍可用的模型，其次采用原生上下文报告，最后取目录第一项。打开 Session 后、首个 Host Turn 前会通过 `setModel()` 固定该选择。Qwen Code 不提供 Thinking 档位，Adapter 不声明 `selectThinkingOption`。
+模型目录来自 `getAvailableModels()` 与 `getContextUsage()`。`currentModelId` 优先采用已选择且仍可用的模型，其次采用原生上下文报告，最后取目录第一项。打开 Session 后、首个 Host Turn 前通过 `setModel()` 固定该选择。
+
+CLI 以 `capabilities.reasoning.efforts` 声明各模型的 Thinking 档位。Adapter 使用 `setEffortStatus()` 应用草稿的选择或更新空闲会话，仅在原生回执确认生效时发布当前档位。只有开关或未报告档位的路由不会显示强度选项。切换模型后由原生运行时决定当前强度，直到会话再次确认选择。
 
 权限模式保留原生 `plan`、`default`、`auto-edit`、`auto`、`yolo`。实时切换通过 `setPermissionMode()`。无人值守执行必须使用 `yolo`：隐式 `unattended-full-access` 请求选择 `yolo`，显式较低权限模式被拒绝，而不是打开降级 Session。
 
@@ -32,6 +34,6 @@ Native Turn key 使用持久 Turn ordinal（`qwen-turn-<n>`），恢复时保留
 
 ## 边界与验证
 
-未声明或明确不支持：History Fork、跨 cwd Fork、最后 Turn 回滚、Turn Steering、Thinking 选择、原生 Slash 命令、上下文压缩、Edit Diff、全局用量统计读取器。
+未声明或明确不支持：History Fork、跨 cwd Fork、最后 Turn 回滚、Turn Steering、原生 Slash 命令、上下文压缩、Edit Diff、全局用量统计读取器。
 
 聚焦测试覆盖 SDK 消息投影、模型与权限模式映射、Transcript 恢复、工具输出截断、Usage 合并、会话关闭与故障语义。真实 CLI `0.26.3` 冒烟验证了 inspect 模型目录、create、回传 `QWEN_SDK_OK`、Transcript 重建 `qwen-turn-0`、resume 续轮和回传 `QWEN_RESUME_OK`；完整 Desktop UI、远程 Host 与 Windows 实机安装仍需单独验收。

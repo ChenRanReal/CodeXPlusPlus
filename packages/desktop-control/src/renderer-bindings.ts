@@ -20,7 +20,11 @@ export {
   readNativeScheduleForm,
   nativeScheduleModelRows,
 } from "./renderer-native-schedule-form.js";
-export type { NativeScheduleForm, NativeScheduleModel } from "./renderer-native-schedule-form.js";
+export type {
+  NativeScheduleExternalBlock,
+  NativeScheduleForm,
+  NativeScheduleModel,
+} from "./renderer-native-schedule-form.js";
 export {
   readNativeScheduleWorkspaces,
   isNativeProjectThreadCreator,

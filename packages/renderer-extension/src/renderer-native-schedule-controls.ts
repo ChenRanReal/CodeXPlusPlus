@@ -2,6 +2,7 @@ import {
   nativeScheduleModelRows,
   readNativeScheduleForm,
   readNativeScheduleWorkspaces,
+  type NativeScheduleExternalBlock,
   type NativeScheduleWorkspace,
   type NativeScheduleWorkspaceThread,
   type NativeScheduleModel,
@@ -75,6 +76,7 @@ export function installRendererNativeScheduleControls(
       fieldset:disabled { opacity:.6; }
       ${schedulePickerStyles}
       .message { display:flex; align-items:baseline; gap:8px; margin:8px 4px 0; color:var(--muted); font-size:12px; line-height:1.5; }
+      .message[data-tone="warning"] { color:var(--color-text-warning, light-dark(#8a5a00, #f0c36a)); font-size:13px; }
       p { margin:0; min-width:0; overflow-wrap:anywhere; }
       button.retry { border:0; border-radius:4px; padding:2px 4px; color:inherit; background:transparent; font:inherit; text-decoration:underline; cursor:pointer; flex-shrink:0; }
       button.retry:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
@@ -401,11 +403,7 @@ export function installRendererNativeScheduleControls(
           "所选 Harness 已不在本地可用列表中，请重新选择。",
           "The selected Harness is no longer available locally. Choose another Harness.",
         );
-      if (!binding.supportsExternal)
-        return text(
-          "外部 Harness 仅支持本地固定聊天：请启用“在此电脑上运行”，关闭“每次运行都开启新聊天”，并选择个人定时任务。",
-          "External Harnesses require a personal local task in the same chat. Enable Run on this computer and disable Start each run in new chat.",
-        );
+      if (!binding.supportsExternal) return externalModeMessage(binding.externalBlock);
       if (workspaceCreation?.error) return workspaceCreation.error;
       if (workspaceCreation?.pending)
         return text("正在创建工作区会话…", "Creating workspace chat…");
@@ -477,6 +475,9 @@ export function installRendererNativeScheduleControls(
                   )
                 : "");
       if (status.textContent !== message) status.textContent = message;
+      const modeBlocked = Boolean(active && binding && !binding.supportsExternal);
+      messageRow.dataset.tone = modeBlocked ? "warning" : "";
+      holdSubmit(modeBlocked, modeBlocked ? message : "");
       messageRow.hidden = !message;
       retry.hidden =
         !active ||
@@ -593,7 +594,57 @@ export function installRendererNativeScheduleControls(
       event.stopImmediatePropagation();
       messageRow.hidden = (loading && models.length === 0) || confirming;
       status.textContent = reason;
+      if (external() && readNativeScheduleForm(form)?.supportsExternal === false)
+        root.scrollIntoView({ block: "center" });
     };
+    function externalModeMessage(block: NativeScheduleExternalBlock | null | undefined) {
+      switch (block) {
+        case "new-chat":
+          return text(
+            "无法创建：外部 Harness 不能在「每次运行时都开启新聊天」下使用。请关闭该开关后再创建；若要每次新开对话，请把 Harness 改回 Codex。",
+            "Cannot create this task: an external Harness cannot start a new chat on every run. Turn that off, or switch the Harness back to Codex.",
+          );
+        case "cloud":
+          return text(
+            "无法创建：外部 Harness 需要打开「在此电脑上运行」。",
+            "Cannot create this task: turn on Run on this computer for an external Harness.",
+          );
+        case "team":
+          return text(
+            "无法创建：外部 Harness 只支持个人定时任务。",
+            "Cannot create this task: external Harnesses only support personal tasks.",
+          );
+        case "goal":
+          return text(
+            "无法创建：外部 Harness 不支持 Goal。",
+            "Cannot create this task: external Harnesses do not support Goals.",
+          );
+        case "trigger":
+          return text(
+            "无法创建：外部 Harness 不支持当前触发方式。",
+            "Cannot create this task: external Harnesses do not support this trigger.",
+          );
+        default:
+          return text(
+            "外部 Harness 仅支持本地固定聊天：请启用“在此电脑上运行”，关闭“每次运行都开启新聊天”，并选择个人定时任务。",
+            "External Harnesses require a personal local task in the same chat. Enable Run on this computer and disable Start each run in new chat.",
+          );
+      }
+    }
+    function holdSubmit(hold: boolean, reason: string) {
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!button || typeof button.disabled !== "boolean") return;
+      if (hold) {
+        button.disabled = true;
+        button.title = reason;
+        button.dataset.codexhostScheduleHeld = "true";
+        return;
+      }
+      if (button.dataset.codexhostScheduleHeld !== "true") return;
+      button.disabled = false;
+      button.title = "";
+      delete button.dataset.codexhostScheduleHeld;
+    }
     // Guard before React's delegated handler; do not call its callback directly.
     form.addEventListener("submit", onSubmit, true);
     update();
@@ -603,6 +654,7 @@ export function installRendererNativeScheduleControls(
       dispose() {
         retired = true;
         generation++;
+        holdSubmit(false, "");
         if (form.isConnected) restore();
         cancelConfirmation();
         harness.close();

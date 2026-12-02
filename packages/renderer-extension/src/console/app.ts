@@ -150,6 +150,12 @@ export function startConsoleApp(document: Document): void {
     () => null,
     () => remoteConnections,
     (method, params) => manager.sendRequest(method, params),
+    undefined,
+    undefined,
+    () => null,
+    undefined,
+    () => null,
+    () => modelClient,
   );
   const navigate = (pageId: string): void => {
     window.location.hash = pageId;
@@ -174,6 +180,7 @@ export function startConsoleApp(document: Document): void {
         ),
         hostPage(required(settingsPages, "remote-connections"), messages, state),
         hostPage(required(settingsPages, "accounts"), messages, state),
+        hostPage(required(settingsPages, "model-sources"), messages, state),
         createConnectDevicesPage(locale),
         createExtensionsPage(locale),
         hostPage(required(settingsPages, "usage-statistics"), messages, state),

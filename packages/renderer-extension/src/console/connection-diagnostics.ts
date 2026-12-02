@@ -147,6 +147,14 @@ export function createConsoleConnectionDiagnostics(
       if (!client.getHarnessLaunchSettings) throw new Error("Launch settings are unavailable");
       return client.getHarnessLaunchSettings({ harnessId: harnessIdSchema.parse(agent) });
     },
+    async getModelSource(_hostId, agent) {
+      if (!client.getHarnessModelSource) throw new Error("Model sources are unavailable");
+      return client.getHarnessModelSource({ harnessId: agent });
+    },
+    async setModelSource(_hostId, agent, sourceId) {
+      if (!client.setHarnessModelSource) throw new Error("Model sources are unavailable");
+      return client.setHarnessModelSource({ harnessId: agent, sourceId });
+    },
     async setLaunchSettings(_hostId, agent, path) {
       if (!client.setHarnessLaunchSettings) throw new Error("Launch settings are unavailable");
       return client.setHarnessLaunchSettings({ harnessId: harnessIdSchema.parse(agent), path });

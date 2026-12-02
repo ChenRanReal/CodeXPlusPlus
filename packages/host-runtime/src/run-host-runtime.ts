@@ -495,6 +495,7 @@ export async function runHostRuntime(input: {
                 usageStatistics,
                 ...common,
                 hostExtensions: host.hostExtensions,
+                hostSchedules: host.hostSchedules,
                 arguments: [],
                 desktopInput,
                 desktopOutput,
@@ -607,6 +608,7 @@ export async function runHostRuntime(input: {
             usageStatistics,
             ...(sharedDelegation ? { sharedDelegation } : {}),
             hostExtensions: externalHost.hostExtensions,
+            hostSchedules: externalHost.hostSchedules,
             sharedThreads: new SharedThreadBridge({
               connect: async () => sharedOwner.connect(),
               delegateCreates: true,

@@ -8,9 +8,12 @@ export interface NativeScheduleModel {
   model: string | null;
   reasoningEffort: string | null;
 }
+/** Why this draft cannot carry an external Harness. `new-chat` is cron mode. */
+export type NativeScheduleExternalBlock = "cloud" | "new-chat" | "team" | "goal" | "trigger";
 export interface NativeScheduleForm {
   readonly selection: NativeScheduleModel;
   readonly supportsExternal: boolean;
+  readonly externalBlock: NativeScheduleExternalBlock | null;
   readonly hasTarget: boolean;
   readonly isSaving: boolean;
   readonly title: string;
@@ -66,19 +69,15 @@ export function readNativeScheduleForm(form: unknown): NativeScheduleForm | null
     return null;
   const draft = props.draft as RecordValue;
   const change = props.onChange as (update: (current: RecordValue) => RecordValue) => void;
-  const supportsExternal =
-    props.executionLocation === "local" &&
-    draft.kind === "heartbeat" &&
-    draft.cloudTeam == null &&
-    (!record(props.creation) || props.creation.type === "task") &&
-    (!record(draft.eventTrigger) || draft.eventTrigger.selected !== true) &&
-    (!Array.isArray(draft.webhookTriggers) || draft.webhookTriggers.length === 0);
+  const externalBlock = nativeScheduleExternalBlock(props, draft);
+  const supportsExternal = externalBlock === null;
   return {
     selection: {
       model: draft.model as string | null,
       reasoningEffort: draft.reasoningEffort as string | null,
     },
     supportsExternal,
+    externalBlock,
     hasTarget: draft.targetThreadId != null,
     isSaving: props.isSaving as boolean,
     title:
@@ -113,6 +112,22 @@ export function readNativeScheduleForm(form: unknown): NativeScheduleForm | null
       );
     },
   };
+}
+
+function nativeScheduleExternalBlock(
+  props: RecordValue,
+  draft: RecordValue,
+): NativeScheduleExternalBlock | null {
+  if (props.executionLocation !== "local") return "cloud";
+  if (draft.kind !== "heartbeat") return "new-chat";
+  if (draft.cloudTeam != null) return "team";
+  if (record(props.creation) && props.creation.type !== "task") return "goal";
+  if (
+    (record(draft.eventTrigger) && draft.eventTrigger.selected === true) ||
+    (Array.isArray(draft.webhookTriggers) && draft.webhookTriggers.length > 0)
+  )
+    return "trigger";
+  return null;
 }
 
 interface ScheduleRow {

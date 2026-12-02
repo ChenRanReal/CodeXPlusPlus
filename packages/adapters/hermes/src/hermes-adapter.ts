@@ -92,13 +92,27 @@ export class HermesAdapter implements HarnessAdapter {
           "unavailable",
           "Hermes requires a Gateway with exclusive turn support; ACP chat fallback is not supported",
         );
-      const catalog = catalogModelsFromInventory(await this.#readInventory());
+      const inventory = await this.#readInventory();
+      const catalog = catalogModelsFromInventory(inventory);
+      const nativeThinkingOptions = hermesGatewayThinkingOptions.filter(({ id }) =>
+        inventory.reasoning?.options.includes(id),
+      );
+      const defaultThinking = nativeThinkingOptions.find(
+        ({ id }) => id === inventory.reasoning?.current,
+      );
+      const thinkingOptions = defaultThinking ? nativeThinkingOptions : [];
+      const supportedThinkingOptionIds = thinkingOptions.map(({ id }) => id);
       const inspection: HarnessInspection = {
         status: "ready",
         catalog: {
-          models: catalog.models.map(({ ref, label }) => ({ ref, label })),
-          thinkingOptions: hermesGatewayThinkingOptions,
+          models: catalog.models.map(({ ref, label }) => ({
+            ref,
+            label,
+            supportedThinkingOptionIds,
+          })),
+          thinkingOptions,
           ...(catalog.defaultModel ? { defaultModel: catalog.defaultModel } : {}),
+          ...(defaultThinking ? { defaultThinkingOptionId: defaultThinking.id } : {}),
         },
         permissionModes: gatewayPermissionModes(),
         capabilities: gatewayCapabilities,
