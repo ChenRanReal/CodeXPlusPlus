@@ -42,7 +42,7 @@
 | C5 | 自訂啟動路徑 | 條件必做 | P1 | 支持 | `src/command.ts`、`test/command.test.ts` |
 | C6 | 會話匯入 | 可選 | P2 | 支持 | 共用 CodeBuddy 匯入與 WorkBuddy 歷史路徑 |
 | C7 | 全域用量統計 | 可選 | P2 | 支持 | 共用 CodeBuddy 用量統計與 WorkBuddy 原生資料根目錄 |
-| C8 | 帳號額度 | 可選 | P2 | 不支持 | WorkBuddy Adapter 未提供帳號總額度 |
+| C8 | 帳號額度 | 可選 | P2 | 支援國內個人餘額與到期積分 | `src/accounts.ts`、`src/account-credits.ts`、`test/accounts.test.ts`。從資源包取得本期精確餘額與到期時間 |
 | D1 | Workspace／建置 | 預裝時必做 | P1 | 支持 | `package.json`、`tsconfig.json` |
 | D2 | 預裝清單 | 預裝時必做 | P1 | 支持 | `scripts/release/harness-plugins.json` |
 | D3 | 載入測試 | 預裝時必做 | P1 | 支持 | Host 公共插件 Loader |
@@ -53,6 +53,7 @@
 
 - 目前模型的檔位以 ACP 為準。其他模型由 CLI 目錄提供檔位。缺少原生中繼資料時沿用 ACP 模型目錄。
 - 自主 Turn 與已登入 WorkBuddy 的遞迴委派沿用整合文件的驗收範圍。
+- 帳號餘額使用國內個人帳號的共享積分池。企業帳號、API Key 和遠端 Broker 目前沒有此餘額快照。
 
 ## 插件外改動
 
@@ -65,4 +66,5 @@
 | Adapter 與產品模型 | WorkBuddy Adapter 和產品目錄共 31 個聚焦測試通過。新增案例在修正前可重現草稿缺少檔位。 |
 | 插件載入 | 隔離目錄中的正式 Loader 成功載入測試 Bundle。回傳 25 個模型，16 個附有檔位。 |
 | 原生 ACP | Windows CLI 2.176.0 使用不留存的 DeepSeek 會話，原生回傳四個檔位並確認 `max`。 |
+| 個人積分 | Windows 使用預裝插件讀取本機已登入的國內個人帳號，Host 接受對應帳號的數字餘額。 |
 | Desktop 選單 | 在隔離瀏覽器載入實際 Renderer 元件，完成選模型與選擇 `Max`。 |

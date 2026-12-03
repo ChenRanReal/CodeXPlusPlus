@@ -153,6 +153,7 @@ import type {
   RendererConnectionDiagnostics,
   RendererConnectionSnapshot,
 } from "./settings/pages.js";
+import { publishHarnessAccountResult } from "./settings/harness-accounts.js";
 
 const EMPTY_PLUGINS: readonly HarnessPluginDescriptor[] = [];
 type HarnessAvailability = Partial<Record<ExternalRendererAgent, RendererAgentAvailability>>;
@@ -953,6 +954,7 @@ export function installRendererBindingProbe(
   const remoteConnections = createRemoteConnectionsControl(window, modelClientForHost);
   const settingsLifecycle = installRendererSettingsLifecycle(window, {
     getConnectionDiagnostics: () => connectionDiagnostics,
+    getAccountClient: () => modelClientForHost("local"),
     getDelegationClient: () => modelClientForHost("local"),
     getModelSourcesClient: () => modelClientForHost("local"),
     onLocaleChange() {
@@ -1445,6 +1447,7 @@ export function installRendererBindingProbe(
           harnessId: harnessIdSchema.parse(agent),
           refresh: true,
         });
+        publishHarnessAccountResult(client, result);
         if (!isCurrent() || result.harnessId !== agent) return;
         mounted.accountCredits = result.account?.credits ?? null;
       }
@@ -1507,6 +1510,7 @@ export function installRendererBindingProbe(
           harnessId: harnessIdSchema.parse(agent),
           refresh: true,
         });
+        publishHarnessAccountResult(client, account);
         if (
           disposed ||
           mountedByComposer.get(mounted.composer) !== mounted ||

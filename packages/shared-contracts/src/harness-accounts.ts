@@ -4,12 +4,40 @@ import { accountBalanceSnapshotSchema, accountCreditsSnapshotSchema } from "./th
 
 export { accountBalanceSnapshotSchema, type AccountBalanceSnapshot } from "./thread-usage.js";
 
+/** Non-monetary credits reported without a usage denominator. */
+const accountCreditBalanceSchema = z
+  .object({
+    amount: z.number().finite().nonnegative(),
+    /** Remaining positive amounts by confirmed expiration time, soonest first. */
+    expirations: z
+      .array(
+        z
+          .object({
+            amount: z.number().finite().positive(),
+            expiresAt: z.iso.datetime(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(256)
+      .optional(),
+    /** Provider page with per-pack expiry details, opened by the user. */
+    expiryDetailsUrl: z
+      .url({ protocol: /^https$/u })
+      .max(2048)
+      .optional(),
+  })
+  .strict();
+
 const harnessAccountSnapshotObject = z
   .object({
+    /** Optional ID from this Harness's own account directory. */
+    directoryAccountId: z.string().min(1).max(128).optional(),
     email: z.string().trim().min(1).max(320).optional(),
     label: z.string().trim().min(1).max(256).optional(),
     plan: z.string().trim().min(1).max(128).optional(),
     credits: accountCreditsSnapshotSchema.optional(),
+    creditBalance: accountCreditBalanceSchema.optional(),
     balance: accountBalanceSnapshotSchema.optional(),
   })
   .strict();
@@ -17,8 +45,12 @@ const harnessAccountSnapshotObject = z
 function requireReportedQuota<Shape extends z.ZodRawShape>(schema: z.ZodObject<Shape>) {
   return schema.refine(
     (value) => {
-      const reported = value as { credits?: unknown; balance?: unknown };
-      return reported.credits !== undefined || reported.balance !== undefined;
+      const reported = value as { credits?: unknown; creditBalance?: unknown; balance?: unknown };
+      return (
+        reported.credits !== undefined ||
+        reported.creditBalance !== undefined ||
+        reported.balance !== undefined
+      );
     },
     { message: "Account must report either credits or a balance" },
   );

@@ -281,7 +281,25 @@ export function mountRendererSettingsShell(
       }
     }
 
-    const nodes: HTMLElement[] = [createNavigationSection(messages.generalSection, "general")];
+    const agentPageIds = new Set(["connections", "accounts", "model-sources"]);
+    const agentPages = resolvedRegistry.pages.filter((definition) =>
+      agentPageIds.has(definition.id),
+    );
+    const otherPages = resolvedRegistry.pages.filter(
+      (definition) => !agentPageIds.has(definition.id),
+    );
+    const nodes: HTMLElement[] = [];
+    if (agentPages.length > 0) {
+      nodes.push(createNavigationSection(messages.agentsSection, "agents"));
+      for (const definition of agentPages) {
+        const button = createNavigationButton(definition);
+        navigationButtons.set(definition.id, button);
+        nodes.push(button);
+      }
+    }
+    if (otherPages.some((definition) => definition.id !== "about")) {
+      nodes.push(createNavigationSection(messages.generalSection, "general"));
+    }
     let pluginsAndOtherRendered = false;
 
     const appendPluginsSection = (): void => {
@@ -295,7 +313,7 @@ export function mountRendererSettingsShell(
       }
     };
 
-    for (const definition of resolvedRegistry.pages) {
+    for (const definition of otherPages) {
       if (definition.id === "about" && !pluginsAndOtherRendered) {
         appendPluginsSection();
         nodes.push(createNavigationSection(messages.otherSection, "other"));

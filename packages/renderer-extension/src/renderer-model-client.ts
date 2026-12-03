@@ -92,6 +92,15 @@ import {
   harnessAccountListResultSchema,
   type HarnessAccountListParams,
   type HarnessAccountListResult,
+  HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD,
+  harnessAccountDirectoryListParamsSchema,
+  harnessAccountDirectoryListResultSchema,
+  harnessAccountDirectoryMutationParamsSchema,
+  type HarnessAccountDirectoryListResult,
+  type HarnessAccountDirectoryMutationParams,
   codexAccountUsageParamsSchema,
   codexAccountUsageResultSchema,
   type CodexAccountUsageParams,
@@ -390,6 +399,16 @@ export interface RendererModelClient extends Partial<RendererSessionImportClient
   listHarnessAccountSources?(): Promise<HarnessAccountSourceListResult>;
   inspectHarnessAccount?(input: HarnessAccountInspectParams): Promise<HarnessAccountInspectResult>;
   listHarnessAccounts?(input?: HarnessAccountListParams): Promise<HarnessAccountListResult>;
+  listHarnessAccountDirectory?(): Promise<HarnessAccountDirectoryListResult>;
+  addHarnessDirectoryAccount?(
+    input: HarnessAccountDirectoryMutationParams,
+  ): Promise<HarnessAccountDirectoryListResult>;
+  selectHarnessDirectoryAccount?(
+    input: HarnessAccountDirectoryMutationParams,
+  ): Promise<HarnessAccountDirectoryListResult>;
+  removeHarnessDirectoryAccount?(
+    input: HarnessAccountDirectoryMutationParams,
+  ): Promise<HarnessAccountDirectoryListResult>;
   credentialImports?(
     request: CredentialImportsRequest,
     targetHarnessId?: string,
@@ -1082,6 +1101,44 @@ export function createRendererModelClient(
         await manager.sendRequest(
           "codexhost/harness/accounts/list",
           harnessAccountListParamsSchema.parse(input),
+        ),
+      );
+    },
+    async listHarnessAccountDirectory(): Promise<HarnessAccountDirectoryListResult> {
+      return harnessAccountDirectoryListResultSchema.parse(
+        await manager.sendRequest(
+          HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
+          harnessAccountDirectoryListParamsSchema.parse({}),
+        ),
+      );
+    },
+    async addHarnessDirectoryAccount(
+      input: HarnessAccountDirectoryMutationParams,
+    ): Promise<HarnessAccountDirectoryListResult> {
+      return harnessAccountDirectoryListResultSchema.parse(
+        await manager.sendRequest(
+          HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD,
+          harnessAccountDirectoryMutationParamsSchema.parse(input),
+        ),
+      );
+    },
+    async selectHarnessDirectoryAccount(
+      input: HarnessAccountDirectoryMutationParams,
+    ): Promise<HarnessAccountDirectoryListResult> {
+      return harnessAccountDirectoryListResultSchema.parse(
+        await manager.sendRequest(
+          HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD,
+          harnessAccountDirectoryMutationParamsSchema.parse(input),
+        ),
+      );
+    },
+    async removeHarnessDirectoryAccount(
+      input: HarnessAccountDirectoryMutationParams,
+    ): Promise<HarnessAccountDirectoryListResult> {
+      return harnessAccountDirectoryListResultSchema.parse(
+        await manager.sendRequest(
+          HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD,
+          harnessAccountDirectoryMutationParamsSchema.parse(input),
         ),
       );
     },

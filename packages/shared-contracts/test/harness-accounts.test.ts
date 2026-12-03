@@ -12,12 +12,26 @@ describe("Harness account request contracts", () => {
       label: "wallet",
       balance,
     });
+    const creditBalance = {
+      amount: 50,
+      expirations: [{ amount: 5, expiresAt: "2026-12-10T16:00:00.000Z" }],
+      expiryDetailsUrl: "https://www.trae.cn/dashboard#usage",
+    };
+    expect(
+      harnessAccountSnapshotSchema.parse({ directoryAccountId: "active", creditBalance }),
+    ).toEqual({
+      directoryAccountId: "active",
+      creditBalance,
+    });
     for (const value of [
       { label: "no telemetry" },
       { balance: { amount: -1, currency: "USD" } },
       { balance: { amount: Number.NaN, currency: "USD" } },
       { balance: { amount: 1, currency: "" } },
       { balance, token: "private" },
+      { creditBalance: { amount: -1 } },
+      { creditBalance: { amount: 10, expiryDetailsUrl: "javascript:alert(1)" } },
+      { creditBalance: { amount: 10, expirations: [{ amount: 2, expiresAt: "not a date" }] } },
     ]) {
       expect(harnessAccountSnapshotSchema.safeParse(value).success).toBe(false);
     }

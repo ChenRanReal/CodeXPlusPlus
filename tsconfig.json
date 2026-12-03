@@ -33,6 +33,7 @@
     { "path": "./packages/adapters/qoder/tsconfig.json" },
     { "path": "./packages/adapters/qoder-cn/tsconfig.json" },
     { "path": "./packages/adapters/kimi-code/tsconfig.json" },
+    { "path": "./packages/adapters/trae-cli/tsconfig.json" },
     { "path": "./packages/adapters/zcode/tsconfig.json" },
     { "path": "./packages/adapters/copilot/tsconfig.json" },
     { "path": "./packages/adapters/codex-usage/tsconfig.json" },

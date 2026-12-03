@@ -19,6 +19,7 @@
     "packages/adapters/kimi-code",
     "packages/adapters/zcode",
     "packages/adapters/copilot",
+    "packages/adapters/trae-cli",
     "packages/adapters/codex-usage"
   ],
   "runtimePackages": [

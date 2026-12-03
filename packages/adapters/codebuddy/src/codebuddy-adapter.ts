@@ -1,7 +1,9 @@
 import { createCodeBuddyUsageStatistics } from "./usage-statistics.js";
 import { stat } from "node:fs/promises";
 import type {
+  HarnessAccountDirectory,
   HarnessAdapter,
+  HarnessDirectoryAccount,
   HarnessInspection,
   HarnessModelCatalog,
   HarnessResult,
@@ -10,13 +12,24 @@ import type {
   OpenSessionInput,
 } from "@codexhost/harness-adapter";
 import { harnessInspectionSchema, type HarnessCommandCatalog } from "@codexhost/shared-contracts";
+
+export interface CodeBuddyAccountStoreLike {
+  readonly addMode?: "login" | "apiKey";
+  environment(): Record<string, string>;
+  list(): Promise<readonly HarnessDirectoryAccount[]>;
+  beginLogin?(executable: string, environment: NodeJS.ProcessEnv): Promise<void>;
+  addApiKey?(input: { label?: string; apiKey?: string }): Promise<void>;
+  select(accountId: string): Promise<void>;
+  remove(accountId: string): Promise<void>;
+}
 import {
   CodeBuddyAcpClient,
   type CodeBuddyClient,
   type CodeBuddyClientFactory,
   type CodeBuddyInvocationFactory,
 } from "./acp-client.js";
-import { codeBuddyInvocation } from "./command.js";
+import { codeBuddyDiscoverySpec, codeBuddyInvocation } from "./command.js";
+import { resolveHarnessExecutable } from "@codexhost/harness-discovery";
 import {
   CODEBUDDY_RUNTIME_PROFILE,
   CodeBuddyError,
@@ -48,6 +61,8 @@ export interface CodeBuddyAdapterOptions {
   invocationFactory?: CodeBuddyInvocationFactory;
   /** Model metadata transport to use with an alternate ACP client. */
   nativeModelMetadata?: (cwd: string, signal: AbortSignal) => Promise<readonly unknown[]>;
+  accountStore?: CodeBuddyAccountStoreLike | null;
+  accountDirectoryIsInstalled?: () => boolean | Promise<boolean>;
 }
 
 /** Full catalog checks reuse the disposable ACP inspection for this workspace. */
@@ -61,6 +76,7 @@ export class CodeBuddyAdapter implements HarnessAdapter {
   readonly harnessId;
   readonly commandCatalog?: HarnessCommandCatalog;
   readonly liveCommandCatalog = true;
+  readonly accountDirectory?: HarnessAccountDirectory;
   readonly sessionImport: CodeBuddySessionImport;
   readonly usageStatistics: ReturnType<typeof createCodeBuddyUsageStatistics>;
   readonly subagents: HarnessSubagentCapability = {
@@ -85,6 +101,7 @@ export class CodeBuddyAdapter implements HarnessAdapter {
     },
   };
   readonly #environment: NodeJS.ProcessEnv;
+  readonly #accounts: CodeBuddyAccountStoreLike | null;
   readonly #profile: CodeBuddyRuntimeProfile;
   readonly #factory: CodeBuddyClientFactory;
   readonly #invocation: CodeBuddyInvocationFactory;
@@ -108,6 +125,72 @@ export class CodeBuddyAdapter implements HarnessAdapter {
       if (commandCatalog) this.commandCatalog = commandCatalog;
     }
     this.#environment = { ...(options.environment ?? process.env) };
+    this.#accounts = options.accountStore ?? null;
+    if (this.#accounts) {
+      const store = this.#accounts;
+      const addMode = store.addMode ?? (store.beginLogin ? "login" : "apiKey");
+      this.accountDirectory = {
+        addMode,
+        isInstalled:
+          options.accountDirectoryIsInstalled ??
+          (() =>
+            resolveHarnessExecutable(codeBuddyDiscoverySpec, {
+              environment: this.#environment,
+            }) !== undefined),
+        list: () => store.list(),
+        add: async (input) => {
+          try {
+            if (addMode === "login" && store.beginLogin) {
+              const resolved = resolveHarnessExecutable(codeBuddyDiscoverySpec, {
+                environment: this.#environment,
+              });
+              if (!resolved) {
+                return failure("notInstalled", "CodeBuddy CLI is not installed", this.#profile);
+              }
+              await store.beginLogin(resolved.executable, this.#environment);
+            } else if (store.addApiKey) {
+              await store.addApiKey(input ?? {});
+            } else {
+              return failure("invalidRequest", "Account addition is not supported", this.#profile);
+            }
+            this.#cache.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return failure(
+              "invalidRequest",
+              error instanceof Error ? error.message : "CodeBuddy account add failed",
+              this.#profile,
+            );
+          }
+        },
+        select: async (accountId) => {
+          try {
+            await store.select(accountId);
+            this.#cache.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return failure(
+              "invalidRequest",
+              error instanceof Error ? error.message : "CodeBuddy account select failed",
+              this.#profile,
+            );
+          }
+        },
+        remove: async (accountId) => {
+          try {
+            await store.remove(accountId);
+            this.#cache.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return failure(
+              "invalidRequest",
+              error instanceof Error ? error.message : "CodeBuddy account remove failed",
+              this.#profile,
+            );
+          }
+        },
+      };
+    }
     this.sessionImport = new CodeBuddySessionImport(this.#environment, this.#profile);
     this.usageStatistics = createCodeBuddyUsageStatistics(this.#environment, this.#profile);
     this.#invocation = options.invocationFactory ?? codeBuddyInvocation;
@@ -119,7 +202,15 @@ export class CodeBuddyAdapter implements HarnessAdapter {
       (options.clientFactory
         ? undefined
         : (cwd, signal) =>
-            readCodeBuddyNativeModels(cwd, this.#environment, signal, this.#invocation));
+            readCodeBuddyNativeModels(cwd, this.#activeEnvironment(), signal, this.#invocation));
+  }
+
+  #activeEnvironment(extra?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+    return {
+      ...this.#environment,
+      ...(this.#accounts ? this.#accounts.environment() : {}),
+      ...extra,
+    };
   }
 
   /** Read ACP availability or the full model catalog for the current workspace. */
@@ -175,7 +266,7 @@ export class CodeBuddyAdapter implements HarnessAdapter {
       // Protocol-only disposable Session: no prompt, transcript or user Session is persisted.
       client = this.#factory({
         cwd,
-        environment: this.#environment,
+        environment: this.#activeEnvironment(),
         ephemeral: true,
         handlers: {
           update: () => {},
@@ -262,7 +353,7 @@ export class CodeBuddyAdapter implements HarnessAdapter {
         const derivation = deriveCodeBuddySession({
           input,
           sourceCwd,
-          environment: { ...this.#environment, ...input.environment },
+          environment: this.#activeEnvironment(input.environment),
           factory: this.#factory,
           invocationFactory: this.#invocation,
           profile: this.#profile,
@@ -280,7 +371,7 @@ export class CodeBuddyAdapter implements HarnessAdapter {
         throw new CodeBuddyError("invalidState", "Adapter closed while opening Session");
       session = new CodeBuddySession(
         input,
-        { ...this.#environment, ...input.environment },
+        this.#activeEnvironment(input.environment),
         this.#factory,
         this.options.readHistory,
         () => {

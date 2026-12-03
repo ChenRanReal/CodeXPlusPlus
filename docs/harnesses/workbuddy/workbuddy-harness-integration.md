@@ -121,6 +121,10 @@ WorkBuddy 插件复用经过验证的 CodeBuddy ACP Session 语义，但保持�
 
 完整检查通过内置 CLI 的只读 `get_available_models` 请求读取 `reasoning.supportedEfforts`，同一工作目录的结果缓存至显式刷新。选择器按 Model 展示原生声明的档位。仅限推理的 Model 不显示 Off。当前 ACP 会话报告的选项优先，选择会话配置后等待 ACP 确认 `currentValue`。旧 CLI 如未返回原生模型元数据，目录仍使用 ACP 报告的选项。
 
+同一张卡片显示最近一批即将到期的点数，展开可查看之后的批次。到期数据来自同一账号的
+资源包接口，按到期时间合并。月度积分使用当前周期结束时间，活动积分使用该资源包的有效期。
+只有完整资源包的剩余积分和摘要对上时才显示到期数据，否则卡片显示摘要余额。
+
 ### 国际化与多语言交付
 
 Desktop 和 Web 使用现有 Thinking 菜单及界面语言设置。档位的 ID 与标签沿用 WorkBuddy ACP 原生值，标签按原生格式显示。模型目录补齐不新增界面翻译键。
@@ -158,6 +162,18 @@ WorkBuddy 2.137.1 对标准 ACP `session/fork` 返回 `Method not found`，所�
 普通非临时 WorkBuddy ACP 进程仅在 CodexHost 已提供完整的 `CODEXHOST_CLI_PATH`、`CODEXHOST_RUNTIME_ENDPOINT`、`CODEXHOST_RUNTIME_TOKEN` 和 `CODEXHOST_THREAD_ID` 时，通过公开 `--append-system-prompt` 获得固定的 CLI 发现说明。敏感值只保留在子进程环境中，不进入参数或 Prompt 文本。WorkBuddy 调用现有 CodexHost 委派协调器后，子任务仍是普通、持久化、可恢复的 Harness Thread；Host 没有 WorkBuddy 专用委派分支。
 
 WorkBuddy 原生 Agent 工具创建的是同一 Native Session 体系内的子 Agent，Adapter 只读投影它们的状态和 Transcript。它们不是 CodexHost 跨 Harness Thread，也不会自动获得其他 Harness 的身份或能力。
+
+## 国内个人账号积分
+
+在桌面端的「设置 → 账号」选用本地 WorkBuddy 个人账号后，卡片显示计费摘要返回的
+`TotalCredits`。查询沿用已有的国内客户端登录。桌面凭据由客户端加密存放时，若同一 UID
+拥有可用的国内 CodeBuddy 登录，则使用其共享积分账户。计费请求只发送至已知的国内服务域名。
+API Key、企业账号、Broker 会话或不可用的登录返回无余额快照。服务端返回的零余额会显示为 0。
+
+### 国际化与多语言交付
+
+桌面端余额沿用账号页的英语和简体中文。选择来源是当前设置语言，未匹配时使用英语。
+数字和到期时间按当前语言和设备时区格式化。
 
 ## 应用版本与手动更新
 

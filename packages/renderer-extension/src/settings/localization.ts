@@ -47,6 +47,7 @@ export interface RendererSettingsMessages {
   readonly close: string;
   readonly starOnGitHub: string;
   readonly sectionsLabel: string;
+  readonly agentsSection: string;
   readonly generalSection: string;
   readonly pluginsSection: string;
   readonly otherSection: string;
@@ -130,6 +131,31 @@ export interface RendererSettingsMessages {
   readonly accountDefaultBadge: string;
   readonly accountSearch: string;
   readonly accountEmpty: string;
+  readonly externalAgentAccountsTitle: string;
+  readonly externalAgentAccountsDescription: string;
+  readonly externalAgentAccountAdd: string;
+  readonly externalAgentAccountAddFor: string;
+  readonly externalAgentAccountCount: string;
+  readonly externalAgentAccountCurrent: string;
+  readonly externalAgentAccountSignedIn: string;
+  readonly externalAgentAccountSignedOut: string;
+  readonly externalAgentAccountPendingState: string;
+  readonly externalAgentAccountUse: string;
+  readonly externalAgentAccountRemove: string;
+  readonly externalAgentAccountPending: string;
+  readonly externalAgentAccountRefresh: string;
+  readonly externalAgentAccountFailed: string;
+  readonly externalAgentAccountApiKeyTitle: string;
+  readonly externalAgentAccountLabelPlaceholder: string;
+  readonly externalAgentAccountApiKeyPlaceholder: string;
+  readonly externalAgentAccountSave: string;
+  readonly externalAgentAccountCancel: string;
+  readonly externalAgentAccountEmpty: string;
+  readonly externalAgentManageAccounts: string;
+  readonly accountsPageDescription: string;
+  readonly accountQuotaSectionTitle: string;
+  readonly accountSwitchFaqTitle: string;
+  readonly accountSwitchFaqBody: string;
   readonly accountNoMatches: string;
   readonly accountNativeManagementHint: string;
   readonly accountDefaultHint: string;
@@ -137,6 +163,12 @@ export interface RendererSettingsMessages {
   readonly accountCreditsRemainingQuota: string;
   readonly accountCreditsUsedQuota: string;
   readonly accountBalanceRemaining: string;
+  /** Formatted balance in the Harness's non-monetary credits. */
+  readonly accountCreditBalanceRemaining: string;
+  /** Remaining points and the date when that amount expires. */
+  readonly accountCreditBalanceExpiration: string;
+  /** Link to the provider's credit expiry details. */
+  readonly accountCreditBalanceExpiryDetails: string;
   readonly accountCreditsLoading: string;
   readonly accountCreditsEmpty: string;
   readonly accountCreditsFailed: string;
@@ -351,6 +383,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   close: "Close settings",
   starOnGitHub: "Star to support",
   sectionsLabel: "Settings sections",
+  agentsSection: "Agents",
   generalSection: "General",
   pluginsSection: "Plugin Pages",
   otherSection: "Other",
@@ -453,6 +486,34 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountSearch: "Search accounts or Agents…",
   accountEmpty:
     "No current identities found. Sign in through Codex Desktop or your Harness's native client.",
+  externalAgentAccountsTitle: "Multi-account agents",
+  externalAgentAccountsDescription:
+    "Sign in to multiple TRAE CLI accounts or add WorkBuddy API Keys. New sessions use the current account.",
+  externalAgentAccountAdd: "Add account",
+  externalAgentAccountAddFor: "Add {name} account",
+  externalAgentAccountCount: "{count} accounts",
+  externalAgentAccountCurrent: "Current",
+  externalAgentAccountSignedIn: "Signed in",
+  externalAgentAccountSignedOut: "Not signed in",
+  externalAgentAccountPendingState: "Waiting for sign-in",
+  externalAgentAccountUse: "Set current",
+  externalAgentAccountRemove: "Remove",
+  externalAgentAccountPending: "Sign-in window opened. Click Refresh after signing in.",
+  externalAgentAccountRefresh: "Refresh status",
+  externalAgentAccountFailed: "Account update failed.",
+  externalAgentAccountApiKeyTitle: "Add {name} API Key",
+  externalAgentAccountLabelPlaceholder: "Label (optional)",
+  externalAgentAccountApiKeyPlaceholder: "Enter API Key",
+  externalAgentAccountSave: "Save",
+  externalAgentAccountCancel: "Cancel",
+  externalAgentAccountEmpty: "No accounts added yet.",
+  externalAgentManageAccounts: "Manage accounts",
+  accountsPageDescription:
+    "Manage multiple accounts for external agents and view live quota snapshots for Codex and Harnesses.",
+  accountQuotaSectionTitle: "Quota & native identities",
+  accountSwitchFaqTitle: "How does switching accounts affect sessions?",
+  accountSwitchFaqBody:
+    "New sessions start with the account marked Current. Existing or active sessions keep the account and credentials they were launched with. Credentials stay locally in each agent's own home directory.",
   accountNoMatches: "No matching accounts.",
   accountNativeManagementHint:
     "This account comes from {harness}'s native authentication. This page only displays identity and limits; manage sign-in, sign-out and switching in the native client.",
@@ -461,6 +522,9 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountCreditsRemainingQuota: "Remaining quota",
   accountCreditsUsedQuota: "Used quota",
   accountBalanceRemaining: "remaining balance",
+  accountCreditBalanceRemaining: "{amount} credits remaining",
+  accountCreditBalanceExpiration: "{amount} credits expire {date}",
+  accountCreditBalanceExpiryDetails: "View credit expirations",
   accountCreditsLoading: "Loading limits…",
   accountCreditsEmpty: "No limit data available",
   accountCreditsFailed: "Could not load limits",
@@ -733,6 +797,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   close: "关闭设置",
   starOnGitHub: "Star 支持",
   sectionsLabel: "设置分类",
+  agentsSection: "智能体",
   generalSection: "通用",
   pluginsSection: "插件页面",
   otherSection: "其他",
@@ -829,6 +894,33 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountColumnAccount: "账号",
   accountSearch: "搜索账号或 Agent…",
   accountEmpty: "尚未识别到当前身份，请在 Codex Desktop 或对应 Harness 的原生客户端登录。",
+  externalAgentAccountsTitle: "外部智能体多账号",
+  externalAgentAccountsDescription:
+    "为 TRAE CLI 添加多个登录账号，或添加 WorkBuddy 的 API Key；新建会话自动使用当前账号。",
+  externalAgentAccountAdd: "添加账号",
+  externalAgentAccountAddFor: "添加 {name} 账号",
+  externalAgentAccountCount: "{count} 个账号",
+  externalAgentAccountCurrent: "当前",
+  externalAgentAccountSignedIn: "已登录",
+  externalAgentAccountSignedOut: "未登录",
+  externalAgentAccountPendingState: "待登录",
+  externalAgentAccountUse: "设为当前",
+  externalAgentAccountRemove: "移除",
+  externalAgentAccountPending: "已打开登录流程，完成登录后点击“刷新状态”。",
+  externalAgentAccountRefresh: "刷新状态",
+  externalAgentAccountFailed: "账号操作失败，请重试。",
+  externalAgentAccountApiKeyTitle: "添加 {name} API Key",
+  externalAgentAccountLabelPlaceholder: "账号备注（可选）",
+  externalAgentAccountApiKeyPlaceholder: "请输入 API Key",
+  externalAgentAccountSave: "保存",
+  externalAgentAccountCancel: "取消",
+  externalAgentAccountEmpty: "尚未添加账号，点击右上角按钮添加。",
+  externalAgentManageAccounts: "管理账号",
+  accountsPageDescription: "管理多个外部智能体账号，并查看 Codex 与各 Harness 的实时额度。",
+  accountQuotaSectionTitle: "额度与原生登录",
+  accountSwitchFaqTitle: "账号切换如何影响会话？",
+  accountSwitchFaqBody:
+    "新建会话会自动使用标为“当前”的账号；已经打开或运行中的会话会继续使用启动时的账号和配置目录，互不干扰。凭据仅保存在本地原生目录中。",
   accountNoMatches: "没有匹配的账号。",
   accountNativeManagementHint:
     "此账号来自 {harness} 的原生登录。这里只读展示身份与额度；登录、退出和切换请在其原生客户端中完成。",
@@ -837,6 +929,9 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountCreditsRemainingQuota: "剩余额度",
   accountCreditsUsedQuota: "已用额度",
   accountBalanceRemaining: "剩余余额",
+  accountCreditBalanceRemaining: "剩余 {amount} 积分",
+  accountCreditBalanceExpiration: "{date} 到期 {amount} 积分",
+  accountCreditBalanceExpiryDetails: "查看积分到期明细",
   accountCreditsLoading: "正在读取额度…",
   accountCreditsEmpty: "暂无额度数据",
   accountCreditsFailed: "额度读取失败",

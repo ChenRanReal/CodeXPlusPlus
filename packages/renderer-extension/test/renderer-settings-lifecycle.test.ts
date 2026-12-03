@@ -72,9 +72,10 @@ describe("Renderer Settings lifecycle", () => {
     vi.clearAllMocks();
   });
 
-  it("shows only Connections and Delegation in Desktop settings", () => {
+  it("shows Connections, Accounts, and Delegation in Desktop settings", () => {
     const pages = [
       "connections",
+      "accounts",
       "usage-statistics",
       "desktop-extensions",
       "delegation",
@@ -93,7 +94,8 @@ describe("Renderer Settings lifecycle", () => {
 
     expect(vi.mocked(installRendererSettingsShell).mock.calls[0]?.[0]).toEqual([
       pages[0],
-      pages[3],
+      pages[1],
+      pages[4],
     ]);
     lifecycle.dispose();
   });

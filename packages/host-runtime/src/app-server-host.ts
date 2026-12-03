@@ -2162,6 +2162,29 @@ export class AppServerHost {
       return;
     }
     if (
+      this.#options.sharedThreads?.options.delegateCreates === true &&
+      (request.method === "codexhost/harness/accounts/sources" ||
+        request.method === "codexhost/harness/accounts/inspect" ||
+        request.method === "codexhost/harness/accounts/list" ||
+        request.method === "codexhost/harness/accounts/directory/list" ||
+        request.method === "codexhost/harness/inspect")
+    ) {
+      const bridge = this.#options.sharedThreads;
+      this.#dispatchDesktopReply(request, async () => {
+        try {
+          const reply = await bridge.route(request);
+          if (reply) {
+            await this.#writer.json(reply);
+            return;
+          }
+          await this.#writer.json(rpcError(request, -32090, "Shared Host did not handle request"));
+        } catch (error) {
+          await this.#writer.json(rpcError(request, -32090, errorMessage(error)));
+        }
+      });
+      return;
+    }
+    if (
       this.#options.sharedThreads &&
       (request.method.startsWith("thread/") ||
         request.method.startsWith("turn/") ||

@@ -32,6 +32,7 @@ const installedHarnessIds = [
   "qoder",
   "qoder-cn",
   "qwen-code",
+  "trae-cli",
   "workbuddy",
   "zcode",
 ];
@@ -97,6 +98,7 @@ describe("installed Harness composition", () => {
       ["qoder-cn", "CODEXHOST_QODERCN_COMMAND"],
       ["deepseek-harness", "CODEXHOST_DEEPSEEK_HARNESS_COMMAND"],
       ["kimi-code", "CODEXHOST_KIMI_COMMAND"],
+      ["trae-cli", "CODEXHOST_TRAE_COMMAND"],
     ];
     let registry: Awaited<ReturnType<typeof load>>;
     beforeAll(async () => {

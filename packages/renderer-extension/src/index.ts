@@ -250,6 +250,8 @@ export type {
   RendererSettingsRailTriggerControl,
   RendererSettingsTriggerControl,
 } from "./settings/trigger.js";
+export { RAIL_QUOTA_ATTRIBUTE, installRendererRailQuota } from "./settings/rail-quota.js";
+export type { RendererRailQuotaControl, RendererRailQuotaOptions } from "./settings/rail-quota.js";
 export {
   RENDERER_SETTINGS_ICON_NAMES,
   createRendererSettingsIcon,

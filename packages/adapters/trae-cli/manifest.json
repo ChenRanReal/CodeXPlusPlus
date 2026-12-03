@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 1,
+  "id": "trae-cli",
+  "name": "TRAE CLI",
+  "version": "0.1.0",
+  "adapterApiVersion": 1,
+  "entry": "./dist/plugin.js",
+  "icon": "./assets/icon.svg",
+  "installation": {
+    "commands": [
+      {
+        "terminal": "macOS / Linux · Terminal (sh/bash)",
+        "command": "sh -c \"$(curl -fsSL https://trae.cn/trae-cli/install_v2.sh)\""
+      },
+      {
+        "terminal": "Windows · PowerShell",
+        "command": "irm https://trae.cn/trae-cli/install_v2.ps1 | iex"
+      }
+    ],
+    "after": {
+      "en": "After installation, sign in with a personal account: traecli --enable personal_user_login login --personal",
+      "zh-CN": "安装后用个人账号登录：traecli --enable personal_user_login login --personal"
+    }
+  },
+  "links": {
+    "website": "https://www.trae.cn/",
+    "installation": "https://docs.trae.cn/cli_about-trae-code-cli-2",
+    "documentation": "https://docs.trae.cn/cli_agent-client-protocol"
+  }
+}

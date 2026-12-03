@@ -130,6 +130,25 @@ export type {
 } from "./harness-accounts.js";
 
 export {
+  HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD,
+  harnessAccountDirectoryAddModeSchema,
+  harnessAccountDirectoryListParamsSchema,
+  harnessAccountDirectoryListResultSchema,
+  harnessAccountDirectoryMutationParamsSchema,
+  harnessDirectoryAccountSchema,
+} from "./harness-account-directory.js";
+export type {
+  HarnessAccountDirectoryAddMode,
+  HarnessAccountDirectoryGroup,
+  HarnessAccountDirectoryListResult,
+  HarnessAccountDirectoryMutationParams,
+  HarnessDirectoryAccount,
+} from "./harness-account-directory.js";
+
+export {
   HARNESS_PLUGIN_ROUTE_PREFIX,
   decodeHarnessPluginRoute,
   encodeHarnessPluginRoute,

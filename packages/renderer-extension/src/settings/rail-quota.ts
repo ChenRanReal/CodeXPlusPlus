@@ -1,0 +1,1203 @@
+import {
+  accountCreditsWindowLabel,
+  formatAccountCreditsCompactCountdown,
+  harnessIdSchema,
+  type AccountCreditsSnapshot,
+  type HarnessAccountInspectResult,
+  type HarnessPluginDescriptor,
+} from "@codexhost/shared-contracts";
+
+import { createRendererAgentIcon } from "../renderer-agent-icon.js";
+import {
+  formatRendererCreditsReset,
+  rendererCreditsTone,
+  type RendererCreditsTone,
+} from "../renderer-credits-control.js";
+import {
+  applyRendererPopoverChrome,
+  formatRendererCreditsPercent,
+} from "../renderer-usage-control.js";
+import type { RendererCodexAccountClient } from "./accounts-page.js";
+import {
+  createCreditExpirationRenderer,
+  creditsPeriodLabel,
+  upcomingCreditExpirations,
+} from "./accounts-usage.js";
+import { publishHarnessAccountResult, subscribeHarnessAccountResults } from "./harness-accounts.js";
+import { createRendererSettingsIcon } from "./icons.js";
+import { rendererSettingsMessages, type RendererSettingsLocale } from "./localization.js";
+import {
+  hasPluginVersionsChanged,
+  pluginVersionMap,
+  readPersistedRailQuotaState,
+  reconcileSupportedRailHarnesses,
+  writePersistedRailQuotaState,
+  type PersistedRailQuotaHarness,
+  type PersistedRailQuotaState,
+  type RailQuotaAccountRow,
+} from "./rail-quota-store.js";
+
+export const RAIL_QUOTA_ATTRIBUTE = "data-codexhost-rail-quota";
+const RAIL_SELECTOR = "nav[data-app-navigation-rail]";
+const RAIL_DESTINATION_SELECTOR = "[data-sidebar-destination]";
+const RAIL_ICON_COLOR = "var(--color-text-secondary-ghost, rgba(26, 28, 31, 0.55))";
+const RAIL_ICON_HOVER_COLOR = "var(--color-text-secondary-ghost-hover, #1a1c1f)";
+const RAIL_ICON_HOVER_BACKGROUND =
+  "var(--color-background-secondary-ghost-hover, rgba(26, 28, 31, 0.08))";
+const POPOVER_Z_INDEX = "2147483640";
+const SVG_NS = "http://www.w3.org/2000/svg";
+const RING_SIZE = 30;
+const RING_RADIUS = 12.4;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const BACKGROUND_REFRESH_INTERVAL_MS = 5 * 60_000;
+const MIN_BACKGROUND_REFRESH_GAP_MS = 60_000;
+const STAGGER_DELAY_MS = 120;
+
+interface HarnessQuotaGroup {
+  readonly harnessId: string;
+  readonly harnessName: string;
+  readonly accounts: readonly RailQuotaAccountRow[];
+}
+
+interface QuotaWindowItem {
+  readonly label: string;
+  readonly usedPercent: number;
+  readonly resetsAt?: string;
+  readonly used?: number;
+  readonly limit?: number;
+  readonly unit?: string;
+}
+
+export interface RendererRailQuotaControl {
+  readonly root: HTMLElement | null;
+  refresh(): boolean;
+  setLocale(locale: RendererSettingsLocale): void;
+  dispose(): void;
+}
+
+export interface RendererRailQuotaOptions {
+  ownerWindow?: Window;
+  getAccountClient: () => RendererCodexAccountClient | null;
+  onOpenAccounts(opener: HTMLButtonElement): void;
+  locale: RendererSettingsLocale;
+  /** Override periodic background refresh interval (mainly for tests). */
+  refreshIntervalMs?: number;
+  /** Override per-Harness stagger delay in ms (mainly for tests). */
+  staggerDelayMs?: number;
+}
+
+function safeStorage(ownerWindow: Window): Storage | null {
+  try {
+    return ownerWindow.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function isVisible(element: Element): boolean {
+  if (typeof element.getBoundingClientRect !== "function") return true;
+  const bounds = element.getBoundingClientRect();
+  return bounds.width > 0 && bounds.height > 0;
+}
+
+function hasDestination(element: Element): boolean {
+  return (
+    element.matches(RAIL_DESTINATION_SELECTOR) ||
+    element.querySelector(RAIL_DESTINATION_SELECTOR) !== null
+  );
+}
+
+function findRailQuotaInsertionPoint(
+  ownerDocument: Document,
+): { parent: HTMLElement; before: ChildNode | null; insideFooter: boolean } | null {
+  if (typeof ownerDocument.querySelector !== "function") return null;
+  const rail = ownerDocument.querySelector<HTMLElement>(RAIL_SELECTOR);
+  if (!rail || !isVisible(rail)) return null;
+  const children = [...rail.children] as HTMLElement[];
+  const destinationColumn = children.find(hasDestination);
+  const footer = [...children]
+    .reverse()
+    .find(
+      (child) =>
+        child !== destinationColumn &&
+        !child.hasAttribute(RAIL_QUOTA_ATTRIBUTE) &&
+        child.childElementCount > 0,
+    );
+  if (footer) {
+    return { parent: footer, before: footer.firstChild, insideFooter: true };
+  }
+  if (destinationColumn) {
+    return { parent: rail, before: null, insideFooter: false };
+  }
+  return null;
+}
+
+function toneColor(tone: RendererCreditsTone | "neutral"): string {
+  if (tone === "hot") return "#d9534f";
+  if (tone === "warn") return "#c9a227";
+  if (tone === "ok") return "#3d9a64";
+  return "color-mix(in srgb, currentColor 58%, transparent)";
+}
+
+function extractQuotaWindows(
+  credits: AccountCreditsSnapshot,
+  locale: RendererSettingsLocale,
+): QuotaWindowItem[] {
+  const messages = rendererSettingsMessages(locale);
+  const items: QuotaWindowItem[] = [
+    {
+      label: accountCreditsWindowLabel(credits, locale, (period) =>
+        creditsPeriodLabel(period, messages),
+      ),
+      usedPercent: credits.usedPercent,
+      ...(credits.resetsAt ? { resetsAt: credits.resetsAt } : {}),
+      ...(credits.used !== undefined ? { used: credits.used } : {}),
+      ...(credits.limit !== undefined ? { limit: credits.limit } : {}),
+      ...(credits.unit ? { unit: credits.unit } : {}),
+    },
+  ];
+  for (const product of credits.productUsage ?? []) {
+    items.push({
+      label: accountCreditsWindowLabel(product, locale, (period) =>
+        creditsPeriodLabel(period, messages),
+      ),
+      usedPercent: product.usagePercent,
+      ...(product.resetsAt ? { resetsAt: product.resetsAt } : {}),
+      ...(product.used !== undefined ? { used: product.used } : {}),
+      ...(product.limit !== undefined ? { limit: product.limit } : {}),
+      ...(product.unit ? { unit: product.unit } : {}),
+    });
+  }
+  return items;
+}
+
+function primaryRingSummary(
+  group: HarnessQuotaGroup,
+  locale: RendererSettingsLocale,
+): {
+  remainingPercent: number;
+  tone: RendererCreditsTone | "neutral";
+  summaryText: string;
+} {
+  const messages = rendererSettingsMessages(locale);
+  const first = group.accounts[0];
+  if (first?.credits) {
+    const windows = extractQuotaWindows(first.credits, locale);
+    const meaningful = windows.filter((window) => window.limit === undefined || window.limit > 0);
+    const candidates = meaningful.length > 0 ? meaningful : windows;
+    // Highlight the tightest active quota window so low remaining quota stands out immediately.
+    const tightest = candidates.reduce((best, current) =>
+      current.usedPercent > best.usedPercent ? current : best,
+    );
+    const emptyCap = tightest.limit === 0;
+    const remaining = emptyCap ? 0 : Math.min(100, Math.max(0, 100 - tightest.usedPercent));
+    const tone: RendererCreditsTone | "neutral" = emptyCap
+      ? "neutral"
+      : rendererCreditsTone(tightest.usedPercent);
+    const pct = emptyCap ? "—" : formatRendererCreditsPercent(remaining);
+    return {
+      remainingPercent: remaining,
+      tone,
+      summaryText: `${group.harnessName} · ${messages.accountCreditsRemaining} ${pct}`,
+    };
+  }
+  if (first?.balance) {
+    const formatted = `${first.balance.currency} ${first.balance.amount.toFixed(2)}`;
+    return {
+      remainingPercent: first.balance.amount > 0 ? 100 : 0,
+      tone: first.balance.amount > 0 ? "ok" : "hot",
+      summaryText: `${group.harnessName} · ${formatted}`,
+    };
+  }
+  if (first?.creditBalance) {
+    const formatted = `${first.creditBalance.amount} credits`;
+    return {
+      remainingPercent: first.creditBalance.amount > 0 ? 100 : 0,
+      tone: first.creditBalance.amount > 0 ? "ok" : "hot",
+      summaryText: `${group.harnessName} · ${formatted}`,
+    };
+  }
+  return {
+    remainingPercent: 0,
+    tone: "neutral",
+    summaryText: `${group.harnessName} · ${locale === "zh-CN" ? "暂无额度数据" : "No quota data"}`,
+  };
+}
+
+function createRingSvg(
+  ownerDocument: Document,
+  remainingPercent: number,
+  tone: RendererCreditsTone | "neutral",
+): SVGSVGElement {
+  const svg = ownerDocument.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("width", String(RING_SIZE));
+  svg.setAttribute("height", String(RING_SIZE));
+  svg.setAttribute("viewBox", `0 0 ${RING_SIZE} ${RING_SIZE}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.display = "block";
+
+  const center = RING_SIZE / 2;
+  const track = ownerDocument.createElementNS(SVG_NS, "circle");
+  track.setAttribute("cx", String(center));
+  track.setAttribute("cy", String(center));
+  track.setAttribute("r", String(RING_RADIUS));
+  track.setAttribute("fill", "none");
+  track.setAttribute("stroke", "color-mix(in srgb, currentColor 18%, transparent)");
+  track.setAttribute("stroke-width", "2.2");
+
+  const progress = ownerDocument.createElementNS(SVG_NS, "circle");
+  progress.setAttribute("cx", String(center));
+  progress.setAttribute("cy", String(center));
+  progress.setAttribute("r", String(RING_RADIUS));
+  progress.setAttribute("fill", "none");
+  progress.setAttribute("stroke", toneColor(tone));
+  progress.setAttribute("stroke-width", "2.2");
+  progress.setAttribute("stroke-linecap", "round");
+  progress.setAttribute("stroke-dasharray", String(RING_CIRCUMFERENCE));
+  const clamped = Math.min(100, Math.max(0, remainingPercent));
+  const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
+  progress.setAttribute("stroke-dashoffset", String(offset));
+  progress.setAttribute("transform", `rotate(-90 ${center} ${center})`);
+
+  svg.append(track, progress);
+  return svg;
+}
+
+function rowsFromInspectResult(result: HarnessAccountInspectResult): RailQuotaAccountRow[] {
+  const reported = result.accounts ?? (result.account ? [result.account] : []);
+  return reported
+    .filter((account) => Boolean(account.credits || account.balance || account.creditBalance))
+    .map((account) => ({
+      ...account,
+      harnessId: result.harnessId,
+      harnessName: result.harnessName,
+    }));
+}
+
+export function installRendererRailQuota(
+  options: RendererRailQuotaOptions,
+): RendererRailQuotaControl {
+  const ownerWindow = options.ownerWindow ?? window;
+  const ownerDocument = ownerWindow.document;
+  const storage = safeStorage(ownerWindow);
+  const refreshIntervalMs = options.refreshIntervalMs ?? BACKGROUND_REFRESH_INTERVAL_MS;
+  const staggerDelayMs = options.staggerDelayMs ?? STAGGER_DELAY_MS;
+
+  let locale: RendererSettingsLocale = options.locale;
+  let root: HTMLDivElement | null = null;
+  let popover: HTMLDivElement | null = null;
+  let lastRailRenderKey: string | null = null;
+  let plugins: readonly HarnessPluginDescriptor[] = [];
+  let state: PersistedRailQuotaState = readPersistedRailQuotaState(storage);
+  let loadedClient: RendererCodexAccountClient | null = null;
+  let unsubscribeShared: (() => void) | null = null;
+  const refreshingHarnesses = new Set<string>();
+  let periodicTimer: number | null = null;
+  let activeHarnessId: string | null = null;
+  let activeButton: HTMLButtonElement | null = null;
+  let pinned = false;
+  let closeTimer: number | null = null;
+  let disposed = false;
+
+  const persistState = (): void => {
+    writePersistedRailQuotaState(storage, state);
+  };
+
+  const pluginFor = (id: string) => plugins.find((plugin) => plugin.id === id);
+
+  const buildGroups = (): HarnessQuotaGroup[] => {
+    const byId = new Map<string, HarnessQuotaGroup>();
+    for (const harness of state.supportedHarnesses) {
+      const plugin = pluginFor(harness.harnessId);
+      byId.set(harness.harnessId, {
+        harnessId: harness.harnessId,
+        harnessName: plugin?.name ?? harness.harnessName,
+        accounts: state.snapshotsByHarness[harness.harnessId] ?? [],
+      });
+    }
+    for (const [harnessId, rows] of Object.entries(state.snapshotsByHarness)) {
+      if (byId.has(harnessId) || rows.length === 0) continue;
+      const plugin = pluginFor(harnessId);
+      byId.set(harnessId, {
+        harnessId,
+        harnessName: plugin?.name ?? rows[0]?.harnessName ?? harnessId,
+        accounts: rows,
+      });
+    }
+    return [...byId.values()].sort((left, right) => {
+      const nameOrder = left.harnessName.localeCompare(right.harnessName, undefined, {
+        sensitivity: "base",
+      });
+      return nameOrder !== 0 ? nameOrder : left.harnessId.localeCompare(right.harnessId);
+    });
+  };
+
+  const applyHarnessRows = (
+    harnessId: string,
+    harnessName: string,
+    rows: readonly RailQuotaAccountRow[],
+    options?: { allowClear?: boolean },
+  ): void => {
+    if (disposed) return;
+    const nextSnapshots = { ...state.snapshotsByHarness };
+    const nextUpdatedAt = { ...state.updatedAtByHarness };
+    let nextSupported: readonly PersistedRailQuotaHarness[] = state.supportedHarnesses;
+
+    if (rows.length > 0) {
+      nextSnapshots[harnessId] = rows;
+      nextUpdatedAt[harnessId] = Date.now();
+      if (!nextSupported.some((entry) => entry.harnessId === harnessId)) {
+        const plugin = pluginFor(harnessId);
+        nextSupported = [
+          ...nextSupported,
+          {
+            harnessId,
+            harnessName: plugin?.name ?? harnessName,
+            pluginVersion: plugin?.version ?? "",
+          },
+        ].sort((left, right) => left.harnessName.localeCompare(right.harnessName));
+      }
+    } else if (options?.allowClear) {
+      delete nextSnapshots[harnessId];
+      nextUpdatedAt[harnessId] = Date.now();
+    } else {
+      return;
+    }
+
+    state = {
+      ...state,
+      supportedHarnesses: nextSupported,
+      snapshotsByHarness: nextSnapshots,
+      updatedAtByHarness: nextUpdatedAt,
+    };
+    persistState();
+    renderRail();
+  };
+
+  const clearCloseTimer = (): void => {
+    if (closeTimer === null) return;
+    ownerWindow.clearTimeout(closeTimer);
+    closeTimer = null;
+  };
+
+  const closePopover = (): void => {
+    clearCloseTimer();
+    activeHarnessId = null;
+    activeButton = null;
+    pinned = false;
+    if (popover) {
+      popover.remove();
+      popover = null;
+    }
+    updateButtonEmphasis();
+  };
+
+  const scheduleClose = (): void => {
+    if (pinned) return;
+    clearCloseTimer();
+    closeTimer = ownerWindow.setTimeout(() => {
+      closeTimer = null;
+      if (!pinned) closePopover();
+    }, 200);
+  };
+
+  const updateButtonEmphasis = (): void => {
+    if (!root) return;
+    for (const button of root.querySelectorAll<HTMLButtonElement>(
+      "button[data-rail-quota-harness]",
+    )) {
+      const isSelected = button.dataset.railQuotaHarness === activeHarnessId;
+      button.setAttribute("aria-expanded", String(isSelected));
+      button.style.background = isSelected ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
+      button.style.color = isSelected ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
+    }
+  };
+
+  const positionPopover = (anchor: HTMLButtonElement, panel: HTMLDivElement): void => {
+    if (typeof anchor.getBoundingClientRect !== "function") return;
+    const rect = anchor.getBoundingClientRect();
+    const viewportHeight = ownerWindow.innerHeight || 800;
+    const viewportWidth = ownerWindow.innerWidth || 1200;
+    const panelWidth = Math.min(312, Math.max(240, viewportWidth - rect.right - 24));
+    panel.style.width = `${panelWidth}px`;
+    panel.style.left = `${Math.round(rect.right + 10)}px`;
+    const bottomSpace = Math.max(12, viewportHeight - rect.bottom);
+    panel.style.bottom = `${Math.round(bottomSpace)}px`;
+    panel.style.top = "auto";
+    const panelRect = panel.getBoundingClientRect();
+    if (panelRect.height > 0 && panelRect.top < 12) {
+      panel.style.bottom = "auto";
+      panel.style.top = "12px";
+    }
+  };
+
+  /** Quietly refresh one Harness in-place without clearing any icons. */
+  const refreshSingleHarness = async (
+    client: RendererCodexAccountClient,
+    harnessId: string,
+    force: boolean,
+  ): Promise<void> => {
+    if (disposed || refreshingHarnesses.has(harnessId)) return;
+    if (!client.inspectHarnessAccount) return;
+    const parsedId = harnessIdSchema.safeParse(harnessId);
+    if (!parsedId.success) return;
+    refreshingHarnesses.add(harnessId);
+    renderRail();
+    try {
+      const result = await client.inspectHarnessAccount({
+        harnessId: parsedId.data,
+        ...(force ? { refresh: true } : {}),
+      });
+      if (disposed || result.harnessId !== harnessId) return;
+      const rows = rowsFromInspectResult(result);
+      if (rows.length > 0) {
+        publishHarnessAccountResult(client, result);
+        applyHarnessRows(result.harnessId, result.harnessName, rows);
+      } else if (force) {
+        applyHarnessRows(result.harnessId, result.harnessName, [], { allowClear: true });
+      }
+    } catch {
+      /* Preserve last known snapshot on transient network or timeout failures. */
+    } finally {
+      refreshingHarnesses.delete(harnessId);
+      if (!disposed) renderRail();
+    }
+  };
+
+  /** Staggered, non-blocking refresh of pinned Harnesses so slow adapters never stutter the UI. */
+  const refreshPinnedHarnesses = async (
+    client: RendererCodexAccountClient,
+    force: boolean,
+    fallbackTargets: readonly { readonly harnessId: string; readonly harnessName: string }[] = [],
+  ): Promise<void> => {
+    if (disposed || client !== loadedClient) return;
+    if (!client.inspectHarnessAccount) {
+      if (!client.listHarnessAccounts) return;
+      try {
+        const listed = await client.listHarnessAccounts(force ? { refresh: true } : {});
+        if (disposed || client !== loadedClient) return;
+        const grouped = new Map<string, RailQuotaAccountRow[]>();
+        for (const row of listed.accounts) {
+          if (!row.credits && !row.balance && !row.creditBalance) continue;
+          const bucket = grouped.get(row.harnessId) ?? [];
+          bucket.push(row);
+          grouped.set(row.harnessId, bucket);
+        }
+        for (const [harnessId, rows] of grouped) {
+          applyHarnessRows(harnessId, rows[0]?.harnessName ?? harnessId, rows);
+        }
+      } catch {
+        /* Keep cached snapshots when legacy list fails. */
+      }
+      return;
+    }
+
+    const baseTargets =
+      state.supportedHarnesses.length > 0 ? state.supportedHarnesses : fallbackTargets;
+    const targets = [...baseTargets].sort((left, right) => {
+      if (left.harnessId === "antigravity") return right.harnessId === "antigravity" ? 0 : 1;
+      if (right.harnessId === "antigravity") return -1;
+      return left.harnessId.localeCompare(right.harnessId);
+    });
+    const now = Date.now();
+    const tasks: Promise<void>[] = [];
+    let delayIndex = 0;
+    for (const target of targets) {
+      if (!force) {
+        const lastUpdated = state.updatedAtByHarness[target.harnessId] ?? 0;
+        const hasSnapshot = (state.snapshotsByHarness[target.harnessId]?.length ?? 0) > 0;
+        if (hasSnapshot && now - lastUpdated < MIN_BACKGROUND_REFRESH_GAP_MS) {
+          continue;
+        }
+      }
+      const staggerMs = delayIndex * staggerDelayMs;
+      delayIndex += 1;
+      tasks.push(
+        new Promise<void>((resolve) => {
+          const run = () => {
+            if (disposed || client !== loadedClient) {
+              resolve();
+              return;
+            }
+            void refreshSingleHarness(client, target.harnessId, force).finally(resolve);
+          };
+          if (staggerMs <= 0) {
+            run();
+          } else {
+            ownerWindow.setTimeout(run, staggerMs);
+          }
+        }),
+      );
+    }
+    await Promise.all(tasks);
+  };
+
+  /**
+   * Re-check which installed Harnesses support quota inspection ONLY when plugin versions change
+   * (e.g., after an update) or before the first persisted snapshot exists.
+   */
+  const syncCapabilitiesAndRefresh = async (client: RendererCodexAccountClient): Promise<void> => {
+    let nextPlugins: readonly HarnessPluginDescriptor[] = plugins;
+    if (client.listHarnessPlugins) {
+      try {
+        const listed = await client.listHarnessPlugins();
+        if (disposed || client !== loadedClient) return;
+        nextPlugins = listed.plugins;
+        plugins = nextPlugins;
+        renderRail();
+      } catch {
+        /* Continue with persisted capability list if plugin discovery is unavailable. */
+      }
+    }
+
+    const needsCapabilityCheck =
+      state.supportedHarnesses.length === 0 ||
+      (nextPlugins.length > 0 && hasPluginVersionsChanged(state.pluginVersions, nextPlugins));
+
+    let fallbackTargets: readonly { readonly harnessId: string; readonly harnessName: string }[] =
+      [];
+    if (needsCapabilityCheck && client.listHarnessAccountSources) {
+      try {
+        const [sourcesResult, directoryResult] = await Promise.all([
+          client.listHarnessAccountSources(),
+          client.listHarnessAccountDirectory?.().catch(() => null) ?? Promise.resolve(null),
+        ]);
+        if (disposed || client !== loadedClient) return;
+        const installedIds = directoryResult
+          ? new Set(directoryResult.groups.map((group) => group.harnessId))
+          : null;
+        const knownQuotaIds = new Set(Object.keys(state.snapshotsByHarness));
+        const reconciled = reconcileSupportedRailHarnesses({
+          plugins: nextPlugins,
+          sources: sourcesResult.sources,
+          installedHarnessIds: installedIds,
+          knownQuotaHarnessIds: knownQuotaIds,
+        });
+        if (reconciled.length > 0 || installedIds !== null) {
+          const validIds = new Set(reconciled.map((entry) => entry.harnessId));
+          const prunedSnapshots: Record<string, readonly RailQuotaAccountRow[]> = {};
+          for (const [id, rows] of Object.entries(state.snapshotsByHarness)) {
+            if (validIds.has(id)) prunedSnapshots[id] = rows;
+          }
+          state = {
+            ...state,
+            pluginVersions:
+              nextPlugins.length > 0 ? pluginVersionMap(nextPlugins) : state.pluginVersions,
+            supportedHarnesses: reconciled,
+            snapshotsByHarness: prunedSnapshots,
+          };
+          persistState();
+          renderRail();
+        } else if (installedIds === null) {
+          fallbackTargets = sourcesResult.sources;
+        }
+      } catch {
+        /* Keep previously persisted supportedHarnesses if discovery fails. */
+      }
+    }
+
+    if (disposed || client !== loadedClient) return;
+    await refreshPinnedHarnesses(client, false, fallbackTargets);
+  };
+
+  const renderPopoverContent = (group: HarnessQuotaGroup, anchor: HTMLButtonElement): void => {
+    if (disposed || !ownerDocument.body) return;
+    const messages = rendererSettingsMessages(locale);
+    if (!popover) {
+      popover = ownerDocument.createElement("div");
+      popover.setAttribute("data-codexhost-rail-quota-popover", "1");
+      popover.setAttribute("role", "dialog");
+      applyRendererPopoverChrome(popover);
+      popover.style.position = "fixed";
+      popover.style.zIndex = POPOVER_Z_INDEX;
+      popover.style.padding = "12px 14px";
+      popover.style.maxHeight = "min(460px, calc(100vh - 24px))";
+      popover.style.overflowY = "auto";
+      popover.style.fontSize = "12px";
+      popover.style.lineHeight = "1.4";
+      popover.addEventListener("pointerenter", () => clearCloseTimer());
+      popover.addEventListener("pointerleave", () => scheduleClose());
+      ownerDocument.body.append(popover);
+    }
+    const panel = popover;
+    panel.replaceChildren();
+    panel.setAttribute(
+      "aria-label",
+      `${group.harnessName} ${messages.accountCreditsRemainingQuota}`,
+    );
+
+    const header = ownerDocument.createElement("div");
+    header.style.display = "flex";
+    header.style.alignItems = "center";
+    header.style.justifyContent = "space-between";
+    header.style.gap = "8px";
+    header.style.marginBottom = "10px";
+
+    const titleWrap = ownerDocument.createElement("div");
+    titleWrap.style.display = "flex";
+    titleWrap.style.alignItems = "center";
+    titleWrap.style.gap = "6px";
+    titleWrap.style.minWidth = "0";
+    const iconSpan = ownerDocument.createElement("span");
+    iconSpan.style.display = "inline-flex";
+    iconSpan.style.alignItems = "center";
+    iconSpan.style.flex = "none";
+    iconSpan.append(
+      createRendererAgentIcon(group.harnessId, 16, ownerDocument, pluginFor(group.harnessId)),
+    );
+    const title = ownerDocument.createElement("strong");
+    title.textContent = group.harnessName;
+    title.style.fontSize = "13px";
+    title.style.fontWeight = "600";
+    title.style.overflow = "hidden";
+    title.style.textOverflow = "ellipsis";
+    title.style.whiteSpace = "nowrap";
+    titleWrap.append(iconSpan, title);
+
+    const actions = ownerDocument.createElement("div");
+    actions.style.display = "inline-flex";
+    actions.style.alignItems = "center";
+    actions.style.gap = "4px";
+    actions.style.flex = "none";
+
+    const isRefreshingThis = refreshingHarnesses.has(group.harnessId);
+    const refreshBtn = ownerDocument.createElement("button");
+    refreshBtn.type = "button";
+    refreshBtn.title = messages.accountCreditsRefresh;
+    refreshBtn.setAttribute("aria-label", messages.accountCreditsRefresh);
+    refreshBtn.disabled = isRefreshingThis;
+    refreshBtn.style.display = "inline-flex";
+    refreshBtn.style.alignItems = "center";
+    refreshBtn.style.justifyContent = "center";
+    refreshBtn.style.width = "26px";
+    refreshBtn.style.height = "26px";
+    refreshBtn.style.padding = "0";
+    refreshBtn.style.border = "0";
+    refreshBtn.style.borderRadius = "7px";
+    refreshBtn.style.background = "transparent";
+    refreshBtn.style.color = "color-mix(in srgb, currentColor 70%, transparent)";
+    refreshBtn.style.cursor = isRefreshingThis ? "default" : "pointer";
+    refreshBtn.style.opacity = isRefreshingThis ? "0.45" : "1";
+    refreshBtn.append(createRendererSettingsIcon("refresh", 14));
+    refreshBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const client = options.getAccountClient();
+      if (!client) return;
+      if (client.inspectHarnessAccount) {
+        void refreshSingleHarness(client, group.harnessId, true);
+      } else {
+        void refreshPinnedHarnesses(client, true);
+      }
+    });
+
+    const accountsBtn = ownerDocument.createElement("button");
+    accountsBtn.type = "button";
+    accountsBtn.textContent = messages.externalAgentManageAccounts;
+    accountsBtn.style.padding = "3px 8px";
+    accountsBtn.style.border = "1px solid color-mix(in srgb, currentColor 16%, transparent)";
+    accountsBtn.style.borderRadius = "7px";
+    accountsBtn.style.background = "transparent";
+    accountsBtn.style.color = "inherit";
+    accountsBtn.style.fontSize = "11px";
+    accountsBtn.style.cursor = "pointer";
+    accountsBtn.style.whiteSpace = "nowrap";
+    accountsBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const opener = anchor;
+      closePopover();
+      options.onOpenAccounts(opener);
+    });
+
+    actions.append(refreshBtn, accountsBtn);
+    header.append(titleWrap, actions);
+    panel.append(header);
+
+    const section = ownerDocument.createElement("div");
+    if (group.accounts.length === 0) {
+      const emptyEl = ownerDocument.createElement("div");
+      emptyEl.textContent = isRefreshingThis
+        ? locale === "zh-CN"
+          ? "正在后台刷新额度…"
+          : "Refreshing quota…"
+        : locale === "zh-CN"
+          ? "暂无可用额度数据，可点击右上角刷新重试"
+          : "No quota data available yet. Click refresh to retry.";
+      emptyEl.style.fontSize = "11.5px";
+      emptyEl.style.color = "color-mix(in srgb, currentColor 62%, transparent)";
+      emptyEl.style.padding = "4px 0 2px";
+      section.append(emptyEl);
+      panel.append(section);
+      positionPopover(anchor, panel);
+      return;
+    }
+
+    group.accounts.forEach((account, index) => {
+      const block = ownerDocument.createElement("div");
+      if (index > 0) {
+        block.style.marginTop = "8px";
+        block.style.paddingTop = "8px";
+        block.style.borderTop = "1px dashed color-mix(in srgb, currentColor 11%, transparent)";
+      }
+
+      const identityLabel = account.email ?? account.label;
+      if (identityLabel || account.plan || group.accounts.length > 1) {
+        const acctHeader = ownerDocument.createElement("div");
+        acctHeader.style.display = "flex";
+        acctHeader.style.alignItems = "center";
+        acctHeader.style.flexWrap = "wrap";
+        acctHeader.style.gap = "6px";
+        acctHeader.style.marginBottom = "6px";
+
+        const acctName = ownerDocument.createElement("span");
+        acctName.textContent = identityLabel ?? group.harnessName;
+        acctName.style.fontSize = "11.5px";
+        acctName.style.fontWeight = "550";
+        acctName.style.overflow = "hidden";
+        acctName.style.textOverflow = "ellipsis";
+        acctName.style.whiteSpace = "nowrap";
+        acctName.style.maxWidth = "190px";
+        acctName.title = identityLabel ?? group.harnessName;
+        acctHeader.append(acctName);
+
+        if (account.plan) {
+          const planBadge = ownerDocument.createElement("span");
+          planBadge.textContent = account.plan;
+          planBadge.style.padding = "0 5px";
+          planBadge.style.fontSize = "10px";
+          planBadge.style.border = "1px solid color-mix(in srgb, currentColor 18%, transparent)";
+          planBadge.style.borderRadius = "5px";
+          planBadge.style.color = "color-mix(in srgb, currentColor 68%, transparent)";
+          acctHeader.append(planBadge);
+        }
+
+        if (group.accounts.length > 1 && index === 0) {
+          const currentBadge = ownerDocument.createElement("span");
+          currentBadge.textContent = messages.externalAgentAccountCurrent;
+          currentBadge.style.padding = "0 5px";
+          currentBadge.style.fontSize = "10px";
+          currentBadge.style.border = "1px solid color-mix(in srgb, currentColor 18%, transparent)";
+          currentBadge.style.borderRadius = "999px";
+          currentBadge.style.color = "color-mix(in srgb, currentColor 76%, transparent)";
+          acctHeader.append(currentBadge);
+        }
+        block.append(acctHeader);
+      }
+
+      if (account.credits) {
+        const allWindows = extractQuotaWindows(account.credits, locale);
+        const meaningfulWindows = allWindows.filter(
+          (window) => window.limit === undefined || window.limit > 0,
+        );
+        const windows = meaningfulWindows.length > 0 ? meaningfulWindows : allWindows;
+        const list = ownerDocument.createElement("div");
+        list.style.display = "flex";
+        list.style.flexDirection = "column";
+        list.style.gap = "7px";
+
+        for (const win of windows) {
+          const item = ownerDocument.createElement("div");
+          item.style.display = "flex";
+          item.style.flexDirection = "column";
+          item.style.gap = "3px";
+
+          const topRow = ownerDocument.createElement("div");
+          topRow.style.display = "flex";
+          topRow.style.alignItems = "baseline";
+          topRow.style.justifyContent = "space-between";
+          topRow.style.gap = "10px";
+
+          const labelEl = ownerDocument.createElement("span");
+          labelEl.textContent = win.label;
+          labelEl.style.fontSize = "11px";
+          labelEl.style.color = "color-mix(in srgb, currentColor 72%, transparent)";
+          labelEl.style.overflow = "hidden";
+          labelEl.style.textOverflow = "ellipsis";
+          labelEl.style.whiteSpace = "nowrap";
+
+          const emptyCap = win.limit === 0;
+          const remaining = emptyCap ? 0 : Math.min(100, Math.max(0, 100 - win.usedPercent));
+          const tone: RendererCreditsTone | "neutral" = emptyCap
+            ? "neutral"
+            : rendererCreditsTone(win.usedPercent);
+
+          const rightWrap = ownerDocument.createElement("span");
+          rightWrap.style.display = "inline-flex";
+          rightWrap.style.alignItems = "baseline";
+          rightWrap.style.gap = "6px";
+          rightWrap.style.flex = "none";
+          rightWrap.style.fontVariantNumeric = "tabular-nums";
+
+          if (win.resetsAt) {
+            const countdown = formatAccountCreditsCompactCountdown(win.resetsAt, locale);
+            if (countdown) {
+              const cdEl = ownerDocument.createElement("span");
+              cdEl.textContent = countdown;
+              cdEl.title = formatRendererCreditsReset(win.resetsAt, new Date(), locale);
+              cdEl.style.fontSize = "10px";
+              cdEl.style.color = "color-mix(in srgb, currentColor 55%, transparent)";
+              rightWrap.append(cdEl);
+            }
+          }
+
+          const pctEl = ownerDocument.createElement("strong");
+          pctEl.textContent = emptyCap ? "—" : formatRendererCreditsPercent(remaining);
+          pctEl.style.fontSize = "11.5px";
+          pctEl.style.fontWeight = "600";
+          if (tone === "warn" || tone === "hot") {
+            pctEl.style.color = toneColor(tone);
+          }
+          rightWrap.append(pctEl);
+          topRow.append(labelEl, rightWrap);
+
+          const track = ownerDocument.createElement("div");
+          track.style.height = "4px";
+          track.style.borderRadius = "999px";
+          track.style.background = "color-mix(in srgb, currentColor 15%, transparent)";
+          track.style.overflow = "hidden";
+          const fill = ownerDocument.createElement("span");
+          fill.style.display = "block";
+          fill.style.height = "100%";
+          fill.style.borderRadius = "inherit";
+          fill.style.width = `${remaining}%`;
+          fill.style.background = toneColor(tone);
+          track.append(fill);
+
+          item.append(topRow, track);
+
+          if (win.limit !== undefined && win.used !== undefined) {
+            const remainingUnits = Math.max(0, win.limit - win.used);
+            const sub = ownerDocument.createElement("div");
+            sub.textContent = `${remainingUnits} / ${win.limit}${win.unit ? ` ${win.unit}` : ""}`;
+            sub.style.fontSize = "10px";
+            sub.style.color = "color-mix(in srgb, currentColor 55%, transparent)";
+            sub.style.textAlign = "right";
+            sub.style.fontVariantNumeric = "tabular-nums";
+            item.append(sub);
+          }
+
+          list.append(item);
+        }
+        block.append(list);
+      } else if (account.balance) {
+        const balanceEl = ownerDocument.createElement("div");
+        balanceEl.style.display = "flex";
+        balanceEl.style.alignItems = "baseline";
+        balanceEl.style.justifyContent = "space-between";
+        const amount = ownerDocument.createElement("strong");
+        amount.textContent = `${account.balance.currency} ${account.balance.amount.toFixed(2)}`;
+        amount.style.fontSize = "13px";
+        const caption = ownerDocument.createElement("span");
+        caption.textContent = account.balance.label
+          ? `${account.balance.label} · ${messages.accountBalanceRemaining}`
+          : messages.accountBalanceRemaining;
+        caption.style.fontSize = "11px";
+        caption.style.color = "color-mix(in srgb, currentColor 62%, transparent)";
+        balanceEl.append(amount, caption);
+        block.append(balanceEl);
+      } else if (account.creditBalance) {
+        const balanceEl = ownerDocument.createElement("div");
+        balanceEl.style.display = "flex";
+        balanceEl.style.alignItems = "baseline";
+        balanceEl.style.justifyContent = "space-between";
+        const amount = ownerDocument.createElement("strong");
+        amount.textContent = String(account.creditBalance.amount);
+        amount.style.fontSize = "13px";
+        const caption = ownerDocument.createElement("span");
+        caption.textContent = messages.accountCreditsRemaining;
+        caption.style.fontSize = "11px";
+        caption.style.color = "color-mix(in srgb, currentColor 62%, transparent)";
+        balanceEl.append(amount, caption);
+        block.append(balanceEl);
+
+        const [nearest] = upcomingCreditExpirations(account.creditBalance);
+        if (nearest) {
+          const expiry = createCreditExpirationRenderer(ownerDocument, messages)(nearest);
+          expiry.style.display = "block";
+          expiry.style.marginTop = "3px";
+          expiry.style.fontSize = "11px";
+          expiry.style.color = caption.style.color;
+          block.append(expiry);
+        }
+      }
+
+      section.append(block);
+    });
+
+    panel.append(section);
+    positionPopover(anchor, panel);
+  };
+
+  const openPopoverFor = (
+    group: HarnessQuotaGroup,
+    button: HTMLButtonElement,
+    pin: boolean,
+  ): void => {
+    clearCloseTimer();
+    activeHarnessId = group.harnessId;
+    activeButton = button;
+    if (pin) pinned = true;
+    renderPopoverContent(group, button);
+    updateButtonEmphasis();
+  };
+
+  const renderRail = (): void => {
+    if (disposed) return;
+    const externalGroups = buildGroups();
+    if (externalGroups.length === 0) {
+      lastRailRenderKey = null;
+      closePopover();
+      if (root) {
+        root.replaceChildren();
+        root.style.display = "none";
+      }
+      return;
+    }
+
+    const insertion = findRailQuotaInsertionPoint(ownerDocument);
+    if (!insertion) {
+      lastRailRenderKey = null;
+      root?.remove();
+      closePopover();
+      return;
+    }
+
+    if (!root) {
+      for (const duplicate of ownerDocument.querySelectorAll(`[${RAIL_QUOTA_ATTRIBUTE}]`)) {
+        duplicate.remove();
+      }
+      root = ownerDocument.createElement("div");
+      root.setAttribute(RAIL_QUOTA_ATTRIBUTE, "navigation-rail");
+      root.style.display = "flex";
+      root.style.flexDirection = "column";
+      root.style.alignItems = "center";
+      root.style.gap = "4px";
+      root.style.flex = "0 0 auto";
+      root.style.overflow = "visible";
+    }
+    root.style.display = "flex";
+    root.style.marginTop = insertion.insideFooter ? "0" : "auto";
+    root.style.marginBottom = insertion.insideFooter ? "2px" : "8px";
+
+    if (root.parentElement !== insertion.parent) {
+      insertion.parent.insertBefore(root, insertion.before);
+      lastRailRenderKey = null;
+    }
+
+    const renderKey = [
+      locale,
+      ...externalGroups.map((group) => {
+        const summary = primaryRingSummary(group, locale);
+        const plugin = pluginFor(group.harnessId);
+        return [
+          group.harnessId,
+          group.harnessName,
+          summary.remainingPercent,
+          summary.tone,
+          summary.summaryText,
+          group.accounts.length,
+          refreshingHarnesses.has(group.harnessId) ? "1" : "0",
+          plugin?.icon?.length ?? 0,
+          state.updatedAtByHarness[group.harnessId] ?? 0,
+        ].join(":");
+      }),
+    ].join("|");
+
+    if (renderKey === lastRailRenderKey && root.childElementCount === externalGroups.length) {
+      updateButtonEmphasis();
+      if (activeHarnessId && activeButton && popover) {
+        const activeGroup = externalGroups.find((group) => group.harnessId === activeHarnessId);
+        if (activeGroup) renderPopoverContent(activeGroup, activeButton);
+      }
+      return;
+    }
+    lastRailRenderKey = renderKey;
+
+    root.replaceChildren();
+    let refreshedAnchor: HTMLButtonElement | null = null;
+    let refreshedGroup: HarnessQuotaGroup | null = null;
+
+    for (const group of externalGroups) {
+      const summary = primaryRingSummary(group, locale);
+      const button = ownerDocument.createElement("button");
+      button.type = "button";
+      button.dataset.railQuotaHarness = group.harnessId;
+      button.title = summary.summaryText;
+      button.setAttribute("aria-label", summary.summaryText);
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-expanded", String(activeHarnessId === group.harnessId));
+      button.style.position = "relative";
+      button.style.display = "inline-flex";
+      button.style.alignItems = "center";
+      button.style.justifyContent = "center";
+      button.style.flex = "0 0 auto";
+      button.style.width = "36px";
+      button.style.height = "36px";
+      button.style.padding = "0";
+      button.style.border = "0";
+      button.style.borderRadius = "12.5px";
+      button.style.background =
+        activeHarnessId === group.harnessId ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
+      button.style.color =
+        activeHarnessId === group.harnessId ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
+      button.style.cursor = "pointer";
+      button.style.outlineOffset = "2px";
+
+      const ringWrap = ownerDocument.createElement("span");
+      ringWrap.style.position = "relative";
+      ringWrap.style.display = "inline-flex";
+      ringWrap.style.alignItems = "center";
+      ringWrap.style.justifyContent = "center";
+      ringWrap.style.width = `${RING_SIZE}px`;
+      ringWrap.style.height = `${RING_SIZE}px`;
+      ringWrap.append(createRingSvg(ownerDocument, summary.remainingPercent, summary.tone));
+
+      const iconWrap = ownerDocument.createElement("span");
+      iconWrap.style.position = "absolute";
+      iconWrap.style.inset = "0";
+      iconWrap.style.display = "inline-flex";
+      iconWrap.style.alignItems = "center";
+      iconWrap.style.justifyContent = "center";
+      iconWrap.style.pointerEvents = "none";
+      iconWrap.append(
+        createRendererAgentIcon(group.harnessId, 14, ownerDocument, pluginFor(group.harnessId)),
+      );
+      ringWrap.append(iconWrap);
+      button.append(ringWrap);
+
+      if (group.accounts.length > 1) {
+        const countDot = ownerDocument.createElement("span");
+        countDot.textContent = String(group.accounts.length);
+        countDot.setAttribute("aria-hidden", "true");
+        countDot.style.position = "absolute";
+        countDot.style.right = "1px";
+        countDot.style.bottom = "1px";
+        countDot.style.minWidth = "13px";
+        countDot.style.height = "13px";
+        countDot.style.padding = "0 3px";
+        countDot.style.display = "inline-flex";
+        countDot.style.alignItems = "center";
+        countDot.style.justifyContent = "center";
+        countDot.style.borderRadius = "999px";
+        countDot.style.fontSize = "9px";
+        countDot.style.fontWeight = "700";
+        countDot.style.lineHeight = "1";
+        countDot.style.backgroundColor = "CanvasText";
+        countDot.style.color = "Canvas";
+        button.append(countDot);
+      }
+
+      button.addEventListener("pointerenter", () => {
+        if (!pinned || activeHarnessId !== group.harnessId) {
+          openPopoverFor(group, button, false);
+        }
+      });
+      button.addEventListener("pointerleave", () => {
+        scheduleClose();
+      });
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (pinned && activeHarnessId === group.harnessId) {
+          closePopover();
+        } else {
+          openPopoverFor(group, button, true);
+        }
+      });
+
+      if (activeHarnessId === group.harnessId) {
+        refreshedAnchor = button;
+        refreshedGroup = group;
+      }
+      root.append(button);
+    }
+
+    if (activeHarnessId && refreshedAnchor && refreshedGroup) {
+      activeButton = refreshedAnchor;
+      renderPopoverContent(refreshedGroup, refreshedAnchor);
+    } else if (activeHarnessId) {
+      closePopover();
+    }
+  };
+
+  const ensureLoaded = (): void => {
+    const client = options.getAccountClient();
+    if (!client || client === loadedClient) return;
+    loadedClient = client;
+    unsubscribeShared?.();
+    unsubscribeShared = subscribeHarnessAccountResults(client, (result) => {
+      const rows = rowsFromInspectResult(result);
+      if (rows.length > 0) {
+        applyHarnessRows(result.harnessId, result.harnessName, rows);
+      }
+    });
+    void syncCapabilitiesAndRefresh(client);
+  };
+
+  const startPeriodicRefresh = (): void => {
+    if (periodicTimer !== null || refreshIntervalMs <= 0) return;
+    periodicTimer = ownerWindow.setInterval(() => {
+      if (disposed) return;
+      if (ownerDocument.visibilityState === "hidden") return;
+      const client = options.getAccountClient();
+      if (!client) return;
+      void refreshPinnedHarnesses(client, false);
+    }, refreshIntervalMs);
+  };
+
+  const onDocumentPointerDown = (event: Event): void => {
+    if (!popover) return;
+    const target = event.target as Node | null;
+    if (target && (popover.contains(target) || root?.contains(target))) return;
+    closePopover();
+  };
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === "Escape" && popover) {
+      const anchorToRestore = activeButton;
+      closePopover();
+      anchorToRestore?.focus?.();
+    }
+  };
+  if (typeof ownerDocument.addEventListener === "function") {
+    ownerDocument.addEventListener("pointerdown", onDocumentPointerDown, true);
+    ownerDocument.addEventListener("keydown", onKeyDown, true);
+  }
+
+  // Render persisted icons immediately on mount (zero flicker), then sync in background.
+  renderRail();
+  ensureLoaded();
+  startPeriodicRefresh();
+
+  return {
+    get root() {
+      return root;
+    },
+    refresh() {
+      if (disposed) return false;
+      ensureLoaded();
+      renderRail();
+      return Boolean(root?.isConnected);
+    },
+    setLocale(next) {
+      if (locale === next) return;
+      locale = next;
+      renderRail();
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      unsubscribeShared?.();
+      unsubscribeShared = null;
+      if (periodicTimer !== null) {
+        ownerWindow.clearInterval(periodicTimer);
+        periodicTimer = null;
+      }
+      clearCloseTimer();
+      closePopover();
+      if (typeof ownerDocument.removeEventListener === "function") {
+        ownerDocument.removeEventListener("pointerdown", onDocumentPointerDown, true);
+        ownerDocument.removeEventListener("keydown", onKeyDown, true);
+      }
+      root?.remove();
+      root = null;
+    },
+  };
+}

@@ -112,12 +112,12 @@ function windowsInstallerDownloadUrl(window: Window | null | undefined, version:
 
 export const DEFAULT_RENDERER_SETTINGS_PAGE_IDS = [
   "connections",
+  "accounts",
   "model-sources",
   "host-schedules",
   "desktop-extensions",
   "mobile-web",
   "remote-connections",
-  "accounts",
   "delegation",
   "session-import",
   "usage-statistics",
@@ -794,6 +794,7 @@ export function createDefaultRendererSettingsPages(
 ): readonly RendererSettingsPageDefinition[] {
   return Object.freeze([
     createConnectionsSettingsPage(messages, getDiagnostics, undefined, getRemoteConnections),
+    createAccountsSettingsPage(messages, getAccountClient),
     createModelSourcesSettingsPage(messages, getModelSourcesClient),
     createHostSchedulesSettingsPage(
       messages,
@@ -805,7 +806,6 @@ export function createDefaultRendererSettingsPages(
       return client?.openWeb?.bind(client);
     }),
     createRemoteConnectionsPage(messages, getRemoteConnections),
-    createAccountsSettingsPage(messages, getAccountClient),
     createDelegationSettingsPage(messages, getDiagnostics, getDelegationClient),
     ...(harnessSchedules ? [createHarnessSchedulesPage(messages, harnessSchedules)] : []),
     createSessionImportSettingsPage(

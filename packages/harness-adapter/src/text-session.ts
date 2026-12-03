@@ -745,6 +745,31 @@ export interface HarnessSessionImportCapability {
   }): Promise<HarnessResult<HarnessSessionImportPrepared>>;
 }
 
+export interface HarnessDirectoryAccount {
+  readonly id: string;
+  readonly label: string;
+  readonly detail?: string;
+  readonly signedIn: boolean;
+  readonly current: boolean;
+  readonly removable?: boolean;
+}
+
+export interface HarnessAccountDirectoryAddInput {
+  readonly label?: string;
+  readonly apiKey?: string;
+}
+
+export interface HarnessAccountDirectory {
+  readonly addMode?: "login" | "apiKey";
+  isInstalled?(): boolean | Promise<boolean>;
+  list(): Promise<readonly HarnessDirectoryAccount[]>;
+  add(
+    input?: HarnessAccountDirectoryAddInput,
+  ): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
+  select(accountId: string): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
+  remove(accountId: string): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
+}
+
 export interface HarnessAdapter {
   /** Native CLI version checks and explicit updates. Never updates the Host plugin,
    * starts a model Turn, or restarts existing Sessions. Commands are Adapter-owned.
@@ -802,6 +827,12 @@ export interface HarnessAdapter {
    * this method and retains the first snapshot as the compatibility `account`.
    */
   inspectAccounts?(): Promise<readonly HarnessAccountSnapshot[]>;
+  /**
+   * Accounts owned by this Harness, separate from the read-only quota snapshot.
+   * Each record is one native login. `list` must not start a model Turn.
+   * `add` may open the native sign-in flow and returns before that flow finishes.
+   */
+  readonly accountDirectory?: HarnessAccountDirectory;
 
   inspect(input?: InspectHarnessInput): Promise<HarnessInspection>;
   /**

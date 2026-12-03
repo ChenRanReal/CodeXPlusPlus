@@ -2,6 +2,7 @@ import {
   accountCreditsWindowLabel,
   localizeHarnessPresentation,
   type AccountCreditsSnapshot,
+  type HarnessAccountSnapshot,
 } from "@codexhost/shared-contracts";
 
 import { formatRendererCreditsReset, rendererCreditsTone } from "../renderer-credits-control.js";
@@ -241,6 +242,195 @@ function renderUsageWindow(
   return meter;
 }
 
+function collectUsageWindows(
+  credits: AccountCreditsSnapshot,
+  messages: RendererSettingsMessages,
+  filter: AccountUsageWindowFilter,
+): AccountUsageWindow[] {
+  const { rows, additional } = splitUsageWindows(credits, messages, filter);
+  // Pack actual windows, rather than reserving empty slots for a period or scope.
+  // This keeps Kimi's weekly and scoped 5-hour windows in the same Account row.
+  return [
+    ...rows.flatMap((row) =>
+      (["five_hour", "seven_day"] as const).flatMap((period) =>
+        row.columns[period] ? [row.columns[period]] : [],
+      ),
+    ),
+    ...additional,
+  ];
+}
+
+function renderUsageStateMessage(
+  document: Document,
+  state: Exclude<AccountUsageViewState, { readonly status: "ready" }> | undefined,
+  messages: RendererSettingsMessages,
+  onRetry: () => void,
+): HTMLElement {
+  const usage = document.createElement("div");
+  usage.className = "settings-account-usage";
+  const message = document.createElement("span");
+  message.className = "settings-account-usage__message";
+  message.textContent = !state
+    ? "—"
+    : state.status === "loading"
+      ? messages.accountCreditsLoading
+      : state.status === "error"
+        ? messages.accountCreditsFailed
+        : messages.accountCreditsEmpty;
+  if (!state) message.title = messages.accountCreditsEmpty;
+  usage.append(message);
+  if (state?.status === "loading") usage.setAttribute("aria-busy", "true");
+  if (state?.status === "error") {
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "settings-command-button settings-command-button--secondary";
+    retry.textContent = messages.accountCreditsRetry;
+    retry.addEventListener("click", onRetry);
+    usage.append(retry);
+  }
+  return usage;
+}
+
+export function renderAccountUsagePanel(
+  document: Document,
+  state: AccountUsageViewState | undefined,
+  messages: RendererSettingsMessages,
+  display: AccountUsageDisplay,
+  onRetry: () => void,
+  filter: AccountUsageWindowFilter = "all",
+): HTMLElement {
+  const panel = document.createElement("div");
+  panel.className = "settings-account-usage-panel";
+  if (state?.status !== "ready") {
+    panel.className = "settings-account-usage-panel settings-account-usage-panel--message";
+    panel.append(renderUsageStateMessage(document, state, messages, onRetry));
+    return panel;
+  }
+  const windows = collectUsageWindows(state.credits, messages, filter);
+  if (windows.length === 0) {
+    panel.className = "settings-account-usage-panel settings-account-usage-panel--message";
+    const empty = document.createElement("span");
+    empty.className = "settings-account-usage__message";
+    empty.textContent = messages.accountCreditsEmpty;
+    panel.append(empty);
+    return panel;
+  }
+  const grid = document.createElement("div");
+  grid.className =
+    windows.length === 1
+      ? "settings-account-usage-grid settings-account-usage-grid--single"
+      : "settings-account-usage-grid";
+  for (const window of windows) {
+    grid.append(renderUsageWindow(document, window, messages, display));
+  }
+  panel.append(grid);
+  return panel;
+}
+
+export function renderAccountBalancePanel(
+  document: Document,
+  messages: RendererSettingsMessages,
+  balance: {
+    readonly amount: number;
+    readonly currency: string;
+    readonly label?: string | undefined;
+  },
+): HTMLElement {
+  const panel = document.createElement("div");
+  panel.className = "settings-account-usage-panel settings-account-usage-panel--balance";
+  const root = document.createElement("div");
+  root.className = "settings-account-balance";
+  const amount = document.createElement("strong");
+  amount.textContent = `${balance.currency} ${balance.amount.toFixed(2)}`;
+  const caption = document.createElement("span");
+  caption.className = "settings-account-balance__caption";
+  caption.textContent = balance.label
+    ? `${balance.label} · ${messages.accountBalanceRemaining}`
+    : messages.accountBalanceRemaining;
+  root.append(amount, caption);
+  panel.append(root);
+  return panel;
+}
+
+type CreditBalance = NonNullable<HarnessAccountSnapshot["creditBalance"]>;
+type CreditExpiration = NonNullable<CreditBalance["expirations"]>[number];
+
+/** Return positive credit batches that have yet to expire, in provider snapshot order. */
+export function upcomingCreditExpirations(balance: CreditBalance): readonly CreditExpiration[] {
+  const now = Date.now();
+  return balance.expirations?.filter((expiration) => Date.parse(expiration.expiresAt) > now) ?? [];
+}
+
+/** Format a credit batch consistently in Settings and the navigation rail. */
+export function createCreditExpirationRenderer(
+  document: Document,
+  messages: RendererSettingsMessages,
+): (expiration: CreditExpiration) => HTMLTimeElement {
+  const dates = new Intl.DateTimeFormat(messages.locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  return (expiration) => {
+    const time = document.createElement("time");
+    time.dateTime = expiration.expiresAt;
+    time.textContent = messages.accountCreditBalanceExpiration
+      .replace("{amount}", expiration.amount.toLocaleString(messages.locale))
+      .replace("{date}", dates.format(new Date(expiration.expiresAt)));
+    return time;
+  };
+}
+
+/** Show available credits and their upcoming expirations, with a provider link as fallback. */
+export function renderAccountCreditBalancePanel(
+  document: Document,
+  messages: RendererSettingsMessages,
+  balance: CreditBalance,
+): HTMLElement {
+  const panel = document.createElement("div");
+  panel.className = "settings-account-usage-panel settings-account-usage-panel--balance";
+  const root = document.createElement("div");
+  root.className = "settings-account-balance";
+  const amount = document.createElement("strong");
+  amount.textContent = messages.accountCreditBalanceRemaining.replace(
+    "{amount}",
+    balance.amount.toLocaleString(messages.locale, { maximumFractionDigits: 20 }),
+  );
+  root.append(amount);
+
+  const [first, ...later] = upcomingCreditExpirations(balance);
+  if (first) {
+    const renderExpiration = createCreditExpirationRenderer(document, messages);
+    const expiration = renderExpiration(first);
+    if (later.length > 0) {
+      const details = document.createElement("details");
+      details.className = "settings-account-credit-expirations";
+      const summary = document.createElement("summary");
+      summary.append(expiration);
+      const list = document.createElement("ul");
+      for (const entry of later) {
+        const row = document.createElement("li");
+        row.append(renderExpiration(entry));
+        list.append(row);
+      }
+      details.append(summary, list);
+      root.append(details);
+    } else {
+      expiration.className = "settings-account-balance__caption";
+      root.append(expiration);
+    }
+  } else if (balance.expiryDetailsUrl) {
+    const expiry = document.createElement("a");
+    expiry.className = "settings-account-balance__expiry-link";
+    expiry.href = balance.expiryDetailsUrl;
+    expiry.target = "_blank";
+    expiry.rel = "noopener noreferrer";
+    expiry.textContent = messages.accountCreditBalanceExpiryDetails;
+    root.append(expiry);
+  }
+  panel.append(root);
+  return panel;
+}
+
 export function renderAccountUsage(
   document: Document,
   state: AccountUsageViewState | undefined,
@@ -256,42 +446,10 @@ export function renderAccountUsage(
     const cell = document.createElement("td");
     cell.colSpan = 2;
     cell.className = "settings-account-usage-cell settings-account-usage-cell--message";
-    const usage = document.createElement("div");
-    usage.className = "settings-account-usage";
-    const message = document.createElement("span");
-    message.className = "settings-account-usage__message";
-    message.textContent = !state
-      ? "—"
-      : state.status === "loading"
-        ? messages.accountCreditsLoading
-        : state.status === "error"
-          ? messages.accountCreditsFailed
-          : messages.accountCreditsEmpty;
-    if (!state) message.title = messages.accountCreditsEmpty;
-    usage.append(message);
-    if (state?.status === "loading") usage.setAttribute("aria-busy", "true");
-    if (state?.status === "error") {
-      const retry = document.createElement("button");
-      retry.type = "button";
-      retry.className = "settings-command-button settings-command-button--secondary";
-      retry.textContent = messages.accountCreditsRetry;
-      retry.addEventListener("click", onRetry);
-      usage.append(retry);
-    }
-    cell.append(usage);
+    cell.append(renderUsageStateMessage(document, state, messages, onRetry));
     return { cells: [cell], continuationCells: [] };
   }
-  const { rows, additional } = splitUsageWindows(state.credits, messages, filter);
-  // Pack actual windows, rather than reserving empty slots for a period or scope.
-  // This keeps Kimi's weekly and scoped 5-hour windows in the same Account row.
-  const windows = [
-    ...rows.flatMap((row) =>
-      (["five_hour", "seven_day"] as const).flatMap((period) =>
-        row.columns[period] ? [row.columns[period]] : [],
-      ),
-    ),
-    ...additional,
-  ];
+  const windows = collectUsageWindows(state.credits, messages, filter);
   const packed: HTMLTableCellElement[][] = [];
   for (let index = 0; index < windows.length; index += 2) {
     const pair = windows.slice(index, index + 2);

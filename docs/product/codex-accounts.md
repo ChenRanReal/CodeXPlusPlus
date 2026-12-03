@@ -38,6 +38,17 @@ ChatGPT 登录的 Codex 订阅额度耗尽时，Desktop 在 Renderer 中用两�
 
 使用独立代理凭据时可保留 `requires_openai_auth=true` 和官方账号展示，官方已用额度不会因此变成可用。此判定复用已有组件局部额度门适配，无法识别门控形态时保留原生限制，不能仅凭独立 Provider 判定绕过。
 
+## 外部智能体的多个账号与统一视图
+
+桌面端设置将「外部智能体」（原「连接」）与「账号」明确拆分为两个页面。「账号」页将 Codex、支持多账号的已安装外部智能体，以及上报原生额度/余额的其他 Harness（如 Cursor、Qoder 等）**合并在同一张按 Agent 分组的统一列表中**，不再分成上下两张表、不重复列出同一个 Agent：
+
+- 同一 Agent 若同时支持多账号管理与实时额度（例如 Antigravity CLI、Claude Code），实时额度条直接内嵌显示在对应账号行内，切换或移除账号时同步刷新该 Agent 的实时额度，工具栏总数按去重后的真实账号数统计。
+- 支持多账号的外部智能体在分组标题栏提供「添加账号」入口，行内提供「设为当前」「移除」；只读原生登录（如 Codex、Cursor、Qoder 等）以相同分组卡片呈现账号身份、套餐、重置卡（若有）与实时额度/余额。
+- 底部保留可折叠的「账号切换如何影响会话？」说明；新建会话使用标为当前的账号，已有或运行中的会话保持启动时的账号和配置目录。
+
+- **TRAE CLI**：每个账号对应一份独立的 `TRAE_HOME`，已登录的 `~/.trae` 自动收编为当前账号且移除时不删除原目录；新增账号通过 `traecli --enable personal_user_login login --personal` 登录，直接运行 `traecli acp serve`，不走设置里的 Trae CN 反代。
+- **WorkBuddy**：保留本机 WorkBuddy 桌面登录账号（不可移除，通过 `workbuddy-desktop.info` 识别登录状态，并在同 UID 命中本机 CodeBuddy 认证信息时展示昵称与脱敏手机号，不解密加密字段），支持添加多个独立 `CODEBUDDY_API_KEY` 账号（附带隔离 `WORKBUDDY_CONFIG_DIR`），密钥仅保存在本地 Host 数据目录，不返回给 Renderer。
+
 ## 其他 Harness 的只读账号额度
 
 统一列表中展示 Grok Build、agy（Antigravity）、Claude Code、Cursor、Kimi Code、Qoder、DeepSeek Harness（DSH）和 Pi 当前原生认证可读取的真实额度或预付费余额。导入 Pi 的入口位于账号信息下方，不单独占列；原生管理边界保留在账号信息的说明中。这不是多账号管理：不提供添加、删除、切换、设为默认或重置卡操作，也不修改 Codex 当前账号。搜索和已用/剩余切换作用于所有行，刷新按钮重新查询两类额度。各 Harness 独立并行查询，任一有效结果返回后立即显示，不等待其他 Harness；全局刷新期间同样逐项恢复。
@@ -77,6 +88,15 @@ Desktop `account/login/*` 和 `account/logout` 原样交给官方后端。Host �
 
 SSH 维持远端原生单账号，不传输本地凭据。
 
+## 左侧导航栏外部 Harness 剩余额度
+
+左侧导航栏底部在 Codex 原生额度圆环上方为每个已安装且支持额度/余额查询的外部 Harness 渲染独立的环形图标（不重复展示当前 Codex 账号）。悬停或点击对应图标弹出该 Harness 的多账号额度/余额详情卡，点击「管理账号」直接跳转到「设置 → 账号」。
+
+积分余额浮窗在余额下方显示最近一批尚未到期的积分数量和时间。账号页可展开查看其余到期批次。
+
+- **按插件版本持久化支持清单**：首次发现或检测到已安装插件集合/版本（`plugin.version`）发生变化时，以 `listHarnessAccountSources` 与已安装 `listHarnessAccountDirectory` 的交集计算支持额度查询的外部 Harness 清单，连同插件版本映射和最近一次有效额度快照持久化到浏览器 `localStorage`（仅包含展示用遥测，不含任何凭据或路径）。后续打开界面或切换进入「设置」时直接渲染固定图标，不重新逐个探测能力，也不因设置页刷新而隐藏或闪烁。
+- **错峰异步定时刷新与局部刷新**：挂载后与每 5 分钟（仅在窗口可见且距上次成功刷新超过 60 秒时）在后台按 120ms 错峰逐个异步刷新各固定 Harness 的额度（耗时较长的 Adapter 排在队列末尾），避免阻塞或卡顿；「设置 → 账号」与输入框额度查询到的新快照也会实时同步到左侧栏。弹窗右上角「刷新额度」仅刷新当前这一个 Harness，并保留其他图标与旧快照。
+
 ## 用量浮窗
 
 用量浮窗不重复展示 5 小时和 7 天额度；额度继续由专属额度入口展示。
@@ -98,7 +118,9 @@ SSH 维持远端原生单账号，不传输本地凭据。
 - `packages/renderer-extension/src/settings/account-privacy.ts`：邮箱中间位遮挡。
 - `packages/renderer-extension/src/settings/accounts-usage.ts`：额度窗口分列、额外具名额度和重置卡详情。
 - `packages/renderer-extension/src/settings/accounts-reset-time.ts`：紧凑重置时间与页面本地倒计时。
-- `packages/renderer-extension/src/settings/harness-accounts.ts`：其他 Harness 只读账号查询状态。
+- `packages/renderer-extension/src/settings/harness-accounts.ts`：其他 Harness 只读账号查询状态与跨视图快照发布/订阅。
+- `packages/renderer-extension/src/settings/rail-quota-store.ts`：左侧导航栏额度支持清单与快照的版本化本地持久化。
+- `packages/renderer-extension/src/settings/rail-quota.ts`：左侧导航栏分 Harness 环形图标、详情浮窗与错峰异步后台刷新。
 - `packages/host-runtime/src/harness-accounts.ts`：公共只读账号聚合与校验。
 - `packages/shared-contracts/src/harness-accounts.ts`：浏览器安全的只读快照与请求契约。
 - `packages/renderer-extension/src/settings/accounts.css`：明暗主题及窄窗口布局。

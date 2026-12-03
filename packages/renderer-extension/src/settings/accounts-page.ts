@@ -12,15 +12,13 @@ import {
   mountCredentialImports,
   type RendererCredentialImportClient,
 } from "./credential-imports.js";
-import { codexAccountDisplayName } from "../renderer-codex-account-options.js";
-import {
-  accountListFocusRestorer,
-  accountPlanLabel,
-  createAccountsTable,
-  renderAccountRows,
-  renderHarnessAccountRows,
-} from "./accounts-list.js";
+import { accountListFocusRestorer } from "./accounts-list.js";
 import { createHarnessAccounts, type RendererHarnessAccountClient } from "./harness-accounts.js";
+import {
+  createExternalAgentDirectory,
+  renderUnifiedAccountGroups,
+  type RendererAgentAccountClient,
+} from "./external-agent-accounts.js";
 import { mountAccountResetCountdowns } from "./accounts-reset-time.js";
 import type { AccountUsageDisplay, AccountUsageViewState } from "./accounts-usage.js";
 import type { RendererSettingsPageDefinition, RendererSettingsPageMountContext } from "./core.js";
@@ -29,7 +27,10 @@ import type { RendererSettingsMessages } from "./localization.js";
 import { shouldApplyCodexAccountSnapshot } from "../renderer-codex-account-state.js";
 
 export interface RendererCodexAccountClient
-  extends RendererHarnessAccountClient, RendererCredentialImportClient {
+  extends
+    RendererHarnessAccountClient,
+    RendererCredentialImportClient,
+    Partial<RendererAgentAccountClient> {
   listHarnessPlugins?(): Promise<HarnessPluginListResult>;
   listCodexAccounts(): Promise<CodexAccountListResult>;
   refreshCodexAccounts?(): Promise<CodexAccountListResult>;
@@ -57,7 +58,10 @@ export function createAccountsSettingsPage(
       const heading = document.createElement("h1");
       heading.className = "settings-section-label";
       heading.textContent = messages.pageLabels.accounts;
-      copy.append(heading);
+      const pageDescription = document.createElement("p");
+      pageDescription.className = "settings-page-description";
+      pageDescription.textContent = messages.accountsPageDescription;
+      copy.append(heading, pageDescription);
       header.append(copy);
 
       const status = document.createElement("p");
@@ -126,15 +130,19 @@ export function createAccountsSettingsPage(
       refreshUsage.addEventListener("click", () => {
         usageByAccountId.clear();
         loadUsage(accounts);
-        void harnessAccounts?.refresh(true);
+        void harnessAccounts.refresh(true);
+        directory.refresh();
         void credentialImports.refresh();
       });
-      search.addEventListener("input", () => render());
+      search.addEventListener("input", () => {
+        render();
+      });
       toolbar.append(connected, privacyToggle, searchWrapper, displayControls, refreshUsage);
-      const list = document.createElement("div");
-      list.className = "settings-account-list";
-      const { table, body, updateDisplay } = createAccountsTable(document, messages);
-      list.append(table);
+
+      const unifiedGroups = document.createElement("section");
+      unifiedGroups.className = "settings-agent-accounts settings-account-unified-list";
+      unifiedGroups.setAttribute("aria-label", messages.pageLabels.accounts);
+
       let plugins: readonly HarnessPluginDescriptor[] = [];
       const pluginFor = (id: string) => plugins.find((plugin) => plugin.id === id);
       const credentialImports = mountCredentialImports(
@@ -145,8 +153,34 @@ export function createAccountsSettingsPage(
         () => render(),
         pluginFor,
       );
-      context.content.append(header, status, toolbar, list, credentialImports.section);
-      const stopCountdowns = mountAccountResetCountdowns(list, messages, context.signal);
+      const harnessAccounts = createHarnessAccounts(context.signal, getClient, () => render());
+      const directory = createExternalAgentDirectory(
+        context.signal,
+        getClient,
+        messages,
+        () => render(),
+        () => {
+          void harnessAccounts.refresh(true);
+        },
+      );
+
+      const switchFaq = document.createElement("details");
+      switchFaq.className = "settings-account-faq";
+      const switchFaqSummary = document.createElement("summary");
+      switchFaqSummary.textContent = messages.accountSwitchFaqTitle;
+      const switchFaqBody = document.createElement("p");
+      switchFaqBody.textContent = messages.accountSwitchFaqBody;
+      switchFaq.append(switchFaqSummary, switchFaqBody);
+
+      context.content.append(
+        header,
+        status,
+        toolbar,
+        unifiedGroups,
+        credentialImports.section,
+        switchFaq,
+      );
+      const stopCountdowns = mountAccountResetCountdowns(unifiedGroups, messages, context.signal);
 
       let accounts: readonly CodexAccountSummary[] = [];
       let currentAccountId: string | null = null;
@@ -160,79 +194,47 @@ export function createAccountsSettingsPage(
       const expandedResetAccounts = new Set<string>();
 
       const render = (): void => {
-        const restoreFocus = accountListFocusRestorer(list, search);
-        body.replaceChildren();
+        const restoreFocus = accountListFocusRestorer(unifiedGroups, search);
         status.replaceChildren();
         if (loadMessage) status.append(loadMessage);
-        connectedCount.textContent = String(accounts.length + harnessAccounts.accounts.length);
-        updateDisplay(usageDisplay);
+
         for (const [display, button] of displayButtons) {
           button.setAttribute("aria-pressed", String(display === usageDisplay));
         }
+
+        const summary = renderUnifiedAccountGroups({
+          container: unifiedGroups,
+          messages,
+          codexAccounts: accounts,
+          codexCurrentAccountId: currentAccountId,
+          codexPhase: accountPhase,
+          codexUsageByAccountId: usageByAccountId,
+          expandedResetAccounts,
+          onRetryCodexUsage: (accountId) => {
+            usageByAccountId.delete(accountId);
+            loadUsage(accounts);
+          },
+          onResetExpanded: (accountId, open) => {
+            if (open) expandedResetAccounts.add(accountId);
+            else expandedResetAccounts.delete(accountId);
+          },
+          directory,
+          harnessAccounts: harnessAccounts.accounts,
+          usageDisplay,
+          query: search.value,
+          hideEmails,
+          pluginFor,
+          credentialImportButton: (harnessId, label) => credentialImports.button(harnessId, label),
+        });
+
+        connectedCount.textContent = String(summary.totalAccountCount);
+        switchFaq.hidden = !summary.hasMultiAccountGroups;
         refreshUsage.disabled =
           ((!getClient()?.inspectCodexAccountUsage || accounts.length === 0) &&
-            !getClient()?.listHarnessAccounts) ||
-          harnessAccounts?.refreshing === true ||
+            !getClient()?.listHarnessAccounts &&
+            !getClient()?.listHarnessAccountDirectory) ||
+          harnessAccounts.refreshing === true ||
           [...usageByAccountId.values()].some((usage) => usage.status === "loading");
-        const query = search.value.trim().toLocaleLowerCase();
-        const visibleAccounts = accounts.filter((account) =>
-          `Codex ${account.email ?? ""} ${account.label} ${accountPlanLabel(account.planType) ?? ""}`
-            .toLocaleLowerCase()
-            .includes(query),
-        );
-        const visibleHarnessAccounts = harnessAccounts.accounts.filter((account) =>
-          `${account.harnessName} ${account.email ?? ""} ${account.label ?? ""} ${account.plan ?? ""}`
-            .toLocaleLowerCase()
-            .includes(query),
-        );
-        if (visibleAccounts.length + visibleHarnessAccounts.length === 0) {
-          const emptyRow = document.createElement("tr");
-          const emptyCell = document.createElement("td");
-          emptyCell.colSpan = 3;
-          emptyCell.className = "settings-account-empty";
-          emptyCell.textContent = query ? messages.accountNoMatches : messages.accountEmpty;
-          emptyRow.append(emptyCell);
-          body.append(emptyRow);
-        }
-        for (const account of visibleAccounts) {
-          body.append(
-            ...renderAccountRows(document, account, messages, {
-              current: accountPhase === "ready" && account.accountId === currentAccountId,
-              usage: usageByAccountId.get(account.accountId),
-              display: usageDisplay,
-              resetExpanded: expandedResetAccounts.has(account.accountId),
-              onRetry: () => {
-                usageByAccountId.delete(account.accountId);
-                loadUsage(accounts);
-              },
-              onResetExpanded: (open) => {
-                if (open) expandedResetAccounts.add(account.accountId);
-                else expandedResetAccounts.delete(account.accountId);
-              },
-              importAction: credentialImports.button(
-                "codex",
-                codexAccountDisplayName(account).full,
-              ),
-              hideEmails,
-            }),
-          );
-        }
-        for (const account of visibleHarnessAccounts) {
-          body.append(
-            ...renderHarnessAccountRows(
-              document,
-              account,
-              messages,
-              usageDisplay,
-              credentialImports.button(
-                account.harnessId,
-                account.email ?? account.label ?? account.harnessName,
-              ),
-              hideEmails,
-              pluginFor(account.harnessId),
-            ),
-          );
-        }
         restoreFocus();
       };
 
@@ -345,7 +347,6 @@ export function createAccountsSettingsPage(
       } catch {
         // The page remains usable through list and refresh.
       }
-      const harnessAccounts = createHarnessAccounts(context.signal, getClient, render);
       const directoryClient = getClient();
       void directoryClient
         ?.listHarnessPlugins?.()
@@ -357,6 +358,7 @@ export function createAccountsSettingsPage(
         })
         .catch(() => undefined);
       void harnessAccounts.refresh();
+      directory.refresh();
       void credentialImports.refresh();
       load();
       return () => {

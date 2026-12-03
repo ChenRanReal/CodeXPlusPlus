@@ -1,0 +1,71 @@
+# TRAE CLI Harness
+
+TRAE CLI runs as a preinstalled built-in Harness through `traecli acp serve`. The adapter is
+`packages/adapters/trae-cli` and is registered in `scripts/release/harness-plugins.json`.
+Host Runtime loads it through the public plugin contract and does not send model traffic
+through the Trae CN reverse proxy in Settings.
+
+Each TRAE CLI account owns an isolated `TRAE_HOME` directory managed by `TraeAccountStore`
+(`packages/adapters/trae-cli/src/accounts.ts`). The existing `~/.trae` login is adopted in place
+as the initial account and is never deleted when removed from the account list. Additional
+accounts live under `<dataDir>/trae-cli-accounts/homes/<id>`. Switching the active account in
+Settings → Accounts updates the `TRAE_HOME` passed to newly inspected or opened ACP sessions.
+
+## Sign-in
+
+`traecli login` opens the enterprise SSO page. A personal account uses the
+CLI's own switch, which is hidden until that process enables it:
+
+```text
+traecli --enable personal_user_login login --personal
+```
+
+The command is shown on the connection page and in the inspection error when
+`traecli login status` is not signed in. codexhost does not store the token
+and does not exchange it. Later ACP processes use the same `TRAE_HOME`.
+
+TRAE CLI 1.0 has no ACP server. Inspection requires 0.217.0 or later.
+
+## Remaining credits
+
+Settings → Accounts shows the selected TRAE CN personal account's remaining points. The Adapter
+uses the existing browser-login access token in the selected `TRAE_HOME` to read the TRAE CN
+entitlement summary. Credentials stay in the native profile and the query is independent of ACP
+Sessions and model Turns. An explicit zero is displayed as zero.
+
+The card shows the earliest confirmed expiration and expands to list later dates. Each amount
+is the remaining balance of the active general-credit packs with that expiration. The Adapter
+checks those pack balances against the account total before showing dates. For other login modes
+or when the summary cannot be used, the Adapter reads the `trae_personal` balance from the local
+TRAE app-server's `account/rateLimits/read` response. If the card has no confirmed expiry dates,
+it links to the [official usage page](https://www.trae.cn/dashboard#usage). The left navigation
+quota popover shows the amount and time of the next unexpired batch alongside the balance.
+
+### Localization
+
+The Desktop account card uses the existing English and Simplified Chinese settings messages.
+It follows the selected settings language, defaults to English when no supported locale
+matches, and formats points and expiration times using that locale and the client's time zone.
+
+## Session
+
+Each session starts `traecli acp serve` with a process-local trust override for
+its working directory, so an untrusted folder does not force every command
+into the read-only sandbox. The client advertises form elicitation. Permission
+requests keep TRAE's three choices: allow once, allow commands with the same
+prefix, and reject. Questions come from `elicitation/create`; the extra Other
+field is not shown. Approving a plan (`switch_mode`) also sets the session mode
+back to `default`.
+
+Unattended full access selects native `bypass_permissions` and requires the CLI
+to confirm that value. Fork, rollback, and Thinking selection are refused:
+the recorded ACP surface advertises `session/fork`, but that call is not
+verified, and the session config has no Thinking selector. Steering is
+advertised on initialize and is still refused, so the Host cancels the turn
+and sends the text as the next one.
+
+## Verification
+
+Recorded against TRAE CLI 0.217.0 ACP fixtures and checked locally against
+`traecli` 0.218.0 help: `--personal` appears only after
+`--enable personal_user_login`.

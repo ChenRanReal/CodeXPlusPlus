@@ -1,8 +1,15 @@
 import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
 import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import {
+  adoptedWorkBuddyHome,
+  defaultSiblingCodeBuddyAuthInfoPath,
+  defaultWorkBuddyAuthInfoPath,
+  WorkBuddyAccountStore,
+  workBuddyDataDirectory,
+} from "./accounts.js";
 import { WorkBuddyAdapter } from "./workbuddy-adapter.js";
 import { WORKBUDDY_COMMAND_CATALOG } from "./common.js";
-import { workBuddyInvocation } from "./command.js";
+import { resolveWorkBuddyLaunch, workBuddyInvocation } from "./command.js";
 import { CodeBuddyError } from "@codexhost/adapter-codebuddy";
 import {
   createWorkBuddyInstallation,
@@ -44,8 +51,28 @@ export function createHarnessAdapter(context: HarnessPluginContext) {
       maintenance,
     );
   }
-  return Object.assign(new WorkBuddyAdapter({ environment }), {
-    installation: createWorkBuddyInstallation(environment),
-    ...maintenance,
-  });
+  const accountStore = new WorkBuddyAccountStore(
+    workBuddyDataDirectory(environment),
+    adoptedWorkBuddyHome(environment),
+    defaultWorkBuddyAuthInfoPath(environment, context.platform),
+    defaultSiblingCodeBuddyAuthInfoPath(environment, context.platform),
+  );
+  return Object.assign(
+    new WorkBuddyAdapter({
+      environment,
+      accountStore,
+      accountDirectoryIsInstalled: () => {
+        try {
+          resolveWorkBuddyLaunch(environment);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+    }),
+    {
+      installation: createWorkBuddyInstallation(environment),
+      ...maintenance,
+    },
+  );
 }

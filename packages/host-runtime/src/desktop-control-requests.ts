@@ -27,6 +27,13 @@ import {
   harnessAccountListParamsSchema,
   harnessAccountListResultSchema,
   harnessAccountSourceListParamsSchema,
+  HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD,
+  harnessAccountDirectoryListParamsSchema,
+  harnessAccountDirectoryListResultSchema,
+  harnessAccountDirectoryMutationParamsSchema,
   harnessDisplayGetSchema,
   harnessDisplaySetSchema,
   harnessLaunchSettingsGetSchema,
@@ -418,6 +425,15 @@ export class DesktopControlRequests {
       });
       return true;
     }
+    if (
+      request.method === HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD ||
+      request.method === HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD ||
+      request.method === HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD ||
+      request.method === HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD
+    ) {
+      this.#host.dispatchReply(request, () => this.#accountDirectory(request));
+      return true;
+    }
     if (request.method === "codexhost/harness/inspect") {
       this.#host.dispatchReply(request, () => this.#host.inspectHarness(request));
       return true;
@@ -535,6 +551,115 @@ export class DesktopControlRequests {
       return true;
     }
     return false;
+  }
+
+  async #accountDirectory(request: JsonRpcRequest): Promise<void> {
+    const listing = request.method === HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD;
+    const params = (
+      listing
+        ? harnessAccountDirectoryListParamsSchema
+        : harnessAccountDirectoryMutationParamsSchema
+    ).safeParse(request.params);
+    if (!params.success) {
+      await this.#host.writeJson(
+        rpcError(request, -32602, "Invalid Harness account directory params"),
+      );
+      return;
+    }
+    await this.#host.waitForPlugins();
+    const mutation =
+      "harnessId" in params.data
+        ? this.#host.externalAdapters.get(params.data.harnessId)?.accountDirectory
+        : undefined;
+    if (!listing) {
+      if (!mutation) {
+        await this.#host.writeJson(
+          rpcError(request, -32077, "Harness account directory is unavailable"),
+        );
+        return;
+      }
+      const updated = await this.#mutateAccountDirectory(
+        request,
+        mutation,
+        request.method,
+        params.data,
+      );
+      if (!updated) return;
+      if ("harnessId" in params.data) {
+        this.#host.notifyHarnessInspectionChanged?.(params.data.harnessId);
+      }
+    }
+    const descriptors = this.#host.pluginDescriptors();
+    const groups = [];
+    for (const adapter of this.#host.externalAdapters.values()) {
+      const directory = adapter.accountDirectory;
+      if (!directory) continue;
+      try {
+        if (directory.isInstalled && !(await directory.isInstalled())) continue;
+        groups.push({
+          harnessId: adapter.harnessId,
+          harnessName:
+            descriptors.find((descriptor) => descriptor.id === adapter.harnessId)?.name ??
+            adapter.harnessId,
+          ...(directory.addMode ? { addMode: directory.addMode } : {}),
+          accounts: await directory.list(),
+        });
+      } catch {
+        if (!listing) {
+          await this.#host.writeJson(rpcError(request, -32077, "Harness account update failed"));
+          return;
+        }
+      }
+    }
+    const result = harnessAccountDirectoryListResultSchema.parse({ groups });
+    await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
+  }
+
+  async #mutateAccountDirectory(
+    request: JsonRpcRequest,
+    directory: NonNullable<HarnessAdapter["accountDirectory"]>,
+    method: string,
+    params: { harnessId?: string; accountId?: string; label?: string; apiKey?: string },
+  ): Promise<
+    | readonly {
+        id: string;
+        label: string;
+        detail?: string;
+        signedIn: boolean;
+        current: boolean;
+        removable?: boolean;
+      }[]
+    | null
+  > {
+    const accountId = params.accountId;
+    const addInput =
+      params.label || params.apiKey
+        ? {
+            ...(params.label ? { label: params.label } : {}),
+            ...(params.apiKey ? { apiKey: params.apiKey } : {}),
+          }
+        : undefined;
+    const updated =
+      method === HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD
+        ? await directory.add(addInput)
+        : accountId && method === HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD
+          ? await directory.select(accountId)
+          : accountId && method === HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD
+            ? await directory.remove(accountId)
+            : null;
+    if (!updated) {
+      await this.#host.writeJson(
+        rpcError(request, -32602, "Invalid Harness account directory params"),
+      );
+      return null;
+    }
+    if (!updated.ok) {
+      await this.#host.writeJson(
+        rpcError(request, -32077, updated.error.message || "Harness account update failed"),
+      );
+      return null;
+    }
+    return updated.value;
   }
 
   async #handleHostSchedule(request: JsonRpcRequest): Promise<void> {

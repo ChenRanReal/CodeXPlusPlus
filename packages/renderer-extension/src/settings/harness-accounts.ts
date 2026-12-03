@@ -14,11 +14,32 @@ export interface RendererHarnessAccountClient {
 }
 
 type HarnessAccount = HarnessAccountListResult["accounts"][number];
+type SharedUpdateListener = (result: HarnessAccountInspectResult, sourceToken: object) => void;
+
+interface SharedClientChannel {
+  readonly latestByHarness: Map<string, HarnessAccountInspectResult>;
+  readonly listeners: Set<SharedUpdateListener>;
+}
+
+const sharedChannelsByClient = new WeakMap<RendererHarnessAccountClient, SharedClientChannel>();
+
+function sharedChannelFor(client: RendererHarnessAccountClient): SharedClientChannel {
+  let channel = sharedChannelsByClient.get(client);
+  if (!channel) {
+    channel = { latestByHarness: new Map(), listeners: new Set() };
+    sharedChannelsByClient.set(client, channel);
+  }
+  return channel;
+}
 
 function accountKey(account: HarnessAccount): string {
-  return [account.harnessId, account.email ?? "", account.label ?? "", account.plan ?? ""].join(
-    "\0",
-  );
+  return [
+    account.harnessId,
+    account.directoryAccountId ?? "",
+    account.email ?? "",
+    account.label ?? "",
+    account.plan ?? "",
+  ].join("\0");
 }
 
 function sortedAccounts(accounts: Iterable<HarnessAccount>): HarnessAccount[] {
@@ -33,16 +54,129 @@ function sortedAccounts(accounts: Iterable<HarnessAccount>): HarnessAccount[] {
   });
 }
 
+function rowsFromInspectResult(result: HarnessAccountInspectResult): HarnessAccount[] {
+  const reported = result.accounts ?? (result.account ? [result.account] : []);
+  return reported.map((account) => ({
+    ...account,
+    harnessId: result.harnessId,
+    harnessName: result.harnessName,
+  }));
+}
+
+function replaceHarnessRows(
+  byAccount: Map<string, HarnessAccount>,
+  harnessId: string,
+  rows: readonly HarnessAccount[],
+): void {
+  for (const key of [...byAccount.keys()]) {
+    if (byAccount.get(key)?.harnessId === harnessId) byAccount.delete(key);
+  }
+  for (const row of rows) {
+    byAccount.set(accountKey(row), row);
+  }
+}
+
+const EXTERNAL_SOURCE_TOKEN = {};
+
+/** Broadcast an inspected Harness account snapshot to other views sharing the same client. */
+export function publishHarnessAccountResult(
+  client: RendererHarnessAccountClient | null | undefined,
+  result: HarnessAccountInspectResult,
+  sourceToken: object = EXTERNAL_SOURCE_TOKEN,
+): void {
+  if (!client) return;
+  const rows = rowsFromInspectResult(result);
+  if (rows.length === 0) return;
+  const channel = sharedChannelFor(client);
+  channel.latestByHarness.set(result.harnessId, result);
+  for (const listener of [...channel.listeners]) {
+    try {
+      listener(result, sourceToken);
+    } catch {
+      /* One listener failing must not break other views. */
+    }
+  }
+}
+
+/** Subscribe to per-Harness account snapshots published on a client without triggering a refresh. */
+export function subscribeHarnessAccountResults(
+  client: RendererHarnessAccountClient | null | undefined,
+  onResult: (result: HarnessAccountInspectResult) => void,
+): () => void {
+  if (!client) return () => undefined;
+  const channel = sharedChannelFor(client);
+  const listener: SharedUpdateListener = (result) => onResult(result);
+  channel.listeners.add(listener);
+  for (const cached of channel.latestByHarness.values()) {
+    try {
+      onResult(cached);
+    } catch {
+      /* Ignore replay errors. */
+    }
+  }
+  return () => {
+    channel.listeners.delete(listener);
+  };
+}
+
 /** Read-only telemetry, deliberately separate from Codex Account IDs and mutations. */
 export function createHarnessAccounts(
   signal: AbortSignal,
   getClient: () => RendererHarnessAccountClient | null,
   onChange: () => void,
 ) {
+  const instanceToken = {};
   let accounts: HarnessAccount[] = [];
   let refreshing = false;
+  let refreshRequested = false;
+  let forceRequested = false;
+  let subscribedClient: RendererHarnessAccountClient | null = null;
+  let unsubscribeChannel: (() => void) | null = null;
+
+  const mergePublishedResult = (result: HarnessAccountInspectResult): void => {
+    if (signal.aborted) return;
+    const rows = rowsFromInspectResult(result);
+    if (rows.length === 0) return;
+    const byAccount = new Map(accounts.map((account) => [accountKey(account), account]));
+    replaceHarnessRows(byAccount, result.harnessId, rows);
+    accounts = sortedAccounts(byAccount.values());
+    onChange();
+  };
+
+  const subscribeToClient = (client: RendererHarnessAccountClient | null): void => {
+    if (!client || client === subscribedClient || signal.aborted) return;
+    unsubscribeChannel?.();
+    subscribedClient = client;
+    const channel = sharedChannelFor(client);
+    const listener: SharedUpdateListener = (result, sourceToken) => {
+      if (sourceToken === instanceToken) return;
+      mergePublishedResult(result);
+    };
+    channel.listeners.add(listener);
+    unsubscribeChannel = () => {
+      channel.listeners.delete(listener);
+    };
+    if (accounts.length === 0 && channel.latestByHarness.size > 0) {
+      const byAccount = new Map<string, HarnessAccount>();
+      for (const result of channel.latestByHarness.values()) {
+        replaceHarnessRows(byAccount, result.harnessId, rowsFromInspectResult(result));
+      }
+      accounts = sortedAccounts(byAccount.values());
+    }
+  };
+
+  signal.addEventListener(
+    "abort",
+    () => {
+      unsubscribeChannel?.();
+      unsubscribeChannel = null;
+      subscribedClient = null;
+    },
+    { once: true },
+  );
 
   const loadProgressively = async (
+    rawClient: RendererHarnessAccountClient,
     client: Required<
       Pick<RendererHarnessAccountClient, "listHarnessAccountSources" | "inspectHarnessAccount">
     >,
@@ -56,31 +190,27 @@ export function createHarnessAccounts(
     }
     if (signal.aborted) return true;
     const byAccount = new Map(accounts.map((account) => [accountKey(account), account]));
+    const orderedSources = [...sources.sources].sort((left, right) => {
+      if (left.harnessId === "antigravity") return right.harnessId === "antigravity" ? 0 : 1;
+      if (right.harnessId === "antigravity") return -1;
+      return left.harnessId.localeCompare(right.harnessId);
+    });
     await Promise.all(
-      sources.sources.map(async (source) => {
+      orderedSources.map(async (source) => {
         try {
           const result = await client.inspectHarnessAccount({
             harnessId: source.harnessId,
             ...(force ? { refresh: true } : {}),
           });
           if (signal.aborted || result.harnessId !== source.harnessId) return;
-          for (const key of [...byAccount.keys()]) {
-            if (byAccount.get(key)?.harnessId === result.harnessId) byAccount.delete(key);
-          }
-          const reported = result.accounts ?? (result.account ? [result.account] : []);
-          for (const account of reported) {
-            const row = {
-              ...account,
-              harnessId: result.harnessId,
-              harnessName: result.harnessName,
-            };
-            byAccount.set(accountKey(row), row);
+          const rows = rowsFromInspectResult(result);
+          replaceHarnessRows(byAccount, result.harnessId, rows);
+          if (rows.length > 0) {
+            publishHarnessAccountResult(rawClient, result, instanceToken);
           }
         } catch {
           if (!signal.aborted) {
-            for (const key of [...byAccount.keys()]) {
-              if (byAccount.get(key)?.harnessId === source.harnessId) byAccount.delete(key);
-            }
+            replaceHarnessRows(byAccount, source.harnessId, []);
           }
         }
         if (!signal.aborted) {
@@ -92,7 +222,7 @@ export function createHarnessAccounts(
     return true;
   };
 
-  return {
+  const state = {
     get accounts(): readonly HarnessAccount[] {
       return accounts;
     },
@@ -100,9 +230,17 @@ export function createHarnessAccounts(
       return refreshing;
     },
     async refresh(force = false): Promise<void> {
-      if (refreshing || signal.aborted) return;
+      if (signal.aborted) return;
       const client = getClient();
       if (!client) return;
+      if (refreshing) {
+        if (force) {
+          refreshRequested = true;
+          forceRequested = true;
+        }
+        return;
+      }
+      subscribeToClient(client);
       refreshing = true;
       accounts = [];
       onChange();
@@ -110,6 +248,7 @@ export function createHarnessAccounts(
         const progressive =
           client.listHarnessAccountSources && client.inspectHarnessAccount
             ? await loadProgressively(
+                client,
                 {
                   listHarnessAccountSources: client.listHarnessAccountSources.bind(client),
                   inspectHarnessAccount: client.inspectHarnessAccount.bind(client),
@@ -126,8 +265,16 @@ export function createHarnessAccounts(
         if (!signal.aborted) accounts = [];
       } finally {
         refreshing = false;
-        if (!signal.aborted) onChange();
+        if (!signal.aborted && refreshRequested) {
+          const nextForce = forceRequested;
+          refreshRequested = false;
+          forceRequested = false;
+          void state.refresh(nextForce);
+        } else if (!signal.aborted) {
+          onChange();
+        }
       }
     },
   };
+  return state;
 }

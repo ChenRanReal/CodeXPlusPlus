@@ -1,4 +1,8 @@
-export { CodeBuddyAdapter, type CodeBuddyAdapterOptions } from "./codebuddy-adapter.js";
+export {
+  CodeBuddyAdapter,
+  type CodeBuddyAccountStoreLike,
+  type CodeBuddyAdapterOptions,
+} from "./codebuddy-adapter.js";
 export {
   CodeBuddyAcpClient,
   type CodeBuddyClient,

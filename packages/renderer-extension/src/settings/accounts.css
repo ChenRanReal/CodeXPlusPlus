@@ -1,3 +1,289 @@
+.settings-agent-accounts {
+  --account-border: light-dark(#e2e2e8, #36363b);
+  --account-muted: light-dark(#676773, #a5a5af);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 20px;
+  container-type: inline-size;
+}
+
+.settings-agent-accounts__section-title {
+  margin: 4px 0 0;
+  color: var(--settings-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.settings-account-quota-heading {
+  margin: 4px 0 10px;
+}
+
+.settings-agent-accounts .settings-page-description {
+  margin: -8px 0 2px;
+  color: var(--settings-muted);
+  font-size: 12px;
+}
+
+.settings-agent-accounts__group-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-agent-accounts__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-agent-accounts__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.settings-agent-accounts__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.settings-agent-accounts__count {
+  color: var(--settings-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.settings-agent-accounts__card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--settings-panel);
+  border: 1px solid var(--settings-border);
+  border-radius: 11px;
+}
+
+.settings-agent-accounts__row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.settings-agent-accounts__row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.settings-agent-accounts__row + .settings-agent-accounts__row {
+  border-top: 1px solid var(--settings-divider);
+}
+
+.settings-agent-accounts__row:hover {
+  background: var(--settings-hover);
+}
+
+.settings-account-usage-panel {
+  padding-top: 11px;
+  border-top: 1px solid var(--settings-divider);
+}
+
+.settings-account-usage-panel--message {
+  font-size: 12px;
+}
+
+.settings-account-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.settings-account-usage-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.settings-account-reset-box {
+  padding: 11px 14px;
+  background: var(--settings-inset);
+  border: 1px solid var(--settings-divider);
+  border-radius: 8px;
+}
+
+.settings-account-empty--card {
+  margin: 0;
+  padding: 28px 16px;
+  font-size: 13px;
+}
+
+@container (max-width: 520px) {
+  .settings-agent-accounts__row-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .settings-account-usage-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.settings-agent-accounts__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.settings-agent-accounts__name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.settings-agent-accounts__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--settings-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-agent-accounts__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.settings-agent-accounts__badge--current {
+  color: var(--settings-text);
+  background: var(--settings-surface);
+  border: 1px solid var(--settings-border);
+}
+
+.settings-agent-accounts__badge--signed-in {
+  color: var(--settings-success);
+  background: light-dark(rgb(22 120 74 / 10%), rgb(74 222 128 / 12%));
+}
+
+.settings-agent-accounts__badge--pending {
+  color: var(--settings-warning);
+  background: var(--settings-warning-bg);
+}
+
+.settings-agent-accounts__detail {
+  color: var(--settings-muted);
+  font-size: 12px;
+}
+
+.settings-agent-accounts__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.settings-agent-accounts__remove:hover:not(:disabled) {
+  color: var(--settings-danger);
+  border-color: var(--settings-danger-border);
+}
+
+.settings-agent-accounts__notice-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--settings-inset);
+  border-bottom: 1px solid var(--settings-divider);
+}
+
+.settings-agent-accounts__notice {
+  color: var(--settings-muted);
+  font-size: 12px;
+}
+
+.settings-agent-accounts__error {
+  margin: 0;
+  padding: 10px 16px;
+  color: var(--settings-danger);
+  font-size: 12px;
+  background: var(--settings-danger-bg);
+  border-bottom: 1px solid var(--settings-danger-border);
+}
+
+.settings-agent-accounts__empty {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--settings-muted);
+  font-size: 12px;
+}
+
+.settings-agent-accounts__api-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--settings-inset);
+  border-bottom: 1px solid var(--settings-divider);
+}
+
+.settings-agent-accounts__api-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 10px;
+}
+
+.settings-agent-accounts__input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--settings-text);
+  background: var(--settings-panel);
+  border: 1px solid var(--settings-border);
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.settings-account-faq {
+  margin-top: 24px;
+  padding: 10px 14px;
+  color: var(--settings-muted);
+  font-size: 12px;
+  background: var(--settings-panel);
+  border: 1px solid var(--settings-border);
+  border-radius: 10px;
+}
+
+.settings-account-faq > summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--settings-text);
+  user-select: none;
+}
+
+.settings-account-faq > p {
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+
 .settings-harness-account__logo {
   display: grid;
   place-items: center;
@@ -310,6 +596,25 @@
   color: var(--settings-muted);
   font-size: 12px;
   line-height: 18px;
+}
+.settings-account-balance__expiry-link {
+  align-self: flex-start;
+  color: var(--settings-focus);
+  font-size: 12px;
+  line-height: 18px;
+  text-decoration: underline;
+}
+.settings-account-credit-expirations {
+  color: var(--settings-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.settings-account-credit-expirations summary {
+  cursor: pointer;
+}
+.settings-account-credit-expirations ul {
+  margin: 4px 0;
+  padding-inline-start: 24px;
 }
 .settings-account-usage__missing {
   display: grid;

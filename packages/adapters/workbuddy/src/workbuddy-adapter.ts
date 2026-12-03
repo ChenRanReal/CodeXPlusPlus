@@ -5,6 +5,9 @@ import type {
   HarnessSession,
   OpenSessionInput,
 } from "@codexhost/harness-adapter";
+import type { HarnessAccountSnapshot } from "@codexhost/shared-contracts";
+import { readWorkBuddyCreditBalance } from "./account-credits.js";
+import type { WorkBuddyAccountStore } from "./accounts.js";
 import { workBuddyInvocation } from "./command.js";
 import { WORKBUDDY_RUNTIME_PROFILE } from "./common.js";
 import {
@@ -15,14 +18,17 @@ import {
 
 export type WorkBuddyAdapterOptions = Omit<
   CodeBuddyAdapterOptions,
-  "profile" | "invocationFactory"
+  "profile" | "invocationFactory" | "accountStore"
 > & {
+  accountStore?: WorkBuddyAccountStore;
   productModels?: () => Promise<readonly WorkBuddyProductModel[]>;
   platform?: NodeJS.Platform;
 };
 
 export class WorkBuddyAdapter extends CodeBuddyAdapter {
   readonly #productModels: () => Promise<readonly WorkBuddyProductModel[]>;
+  readonly #billingAccountStore: WorkBuddyAccountStore | undefined;
+  readonly #billingLifetime = new AbortController();
 
   constructor(options: WorkBuddyAdapterOptions = {}) {
     const { productModels, platform = process.platform, ...codeBuddyOptions } = options;
@@ -36,10 +42,25 @@ export class WorkBuddyAdapter extends CodeBuddyAdapter {
       profile: platform === "win32" ? windowsProfile : WORKBUDDY_RUNTIME_PROFILE,
       invocationFactory: workBuddyInvocation,
     });
+    this.#billingAccountStore = options.accountStore;
     this.#productModels =
       platform === "win32"
         ? (productModels ?? (() => loadWorkBuddyProductModels(environment)))
         : async () => [];
+  }
+
+  /** Read credits for the selected native personal account. */
+  async inspectAccount(): Promise<HarnessAccountSnapshot | null> {
+    const signal = this.#billingLifetime.signal;
+    if (signal.aborted) return null;
+    const login = this.#billingAccountStore?.personalBillingLogin();
+    return login ? readWorkBuddyCreditBalance(login, signal) : null;
+  }
+
+  /** Cancel pending billing reads together with WorkBuddy's native sessions. */
+  override async close(): Promise<void> {
+    this.#billingLifetime.abort();
+    await super.close();
   }
 
   /** Include the Windows product's selectable Model list before attaching native efforts. */

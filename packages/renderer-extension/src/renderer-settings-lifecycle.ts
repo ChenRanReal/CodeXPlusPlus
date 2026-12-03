@@ -36,6 +36,7 @@ import {
   installRendererSettingsRailTrigger,
   type RendererSettingsRailTriggerControl,
 } from "./settings/trigger.js";
+import { installRendererRailQuota, type RendererRailQuotaControl } from "./settings/rail-quota.js";
 
 const UPDATE_CHECK_TIMEOUT_MS = 5_000;
 const ANNOUNCEMENT_CHECK_TIMEOUT_MS = 20_000;
@@ -43,6 +44,7 @@ const UPDATE_RETRY_DELAYS_MS = [1_000, 3_000, 10_000, 30_000] as const;
 const PLUGIN_PAGES_SYNC_INTERVAL_MS = 5_000;
 const DESKTOP_SETTINGS_PAGE_IDS = new Set([
   "connections",
+  "accounts",
   "model-sources",
   "host-schedules",
   "delegation",
@@ -81,6 +83,7 @@ export function installRendererSettingsLifecycle(
   let shell: RendererSettingsShell | null = null;
   let pluginPages: RendererSettingsPluginPagesSource | null = null;
   let trigger: RendererSettingsRailTriggerControl | null = null;
+  let railQuota: RendererRailQuotaControl | null = null;
   let localeRequest: Promise<void> | null = null;
   let checkedUpdateClient: RendererUpdateClient | null = null;
   let retryUpdateClient: RendererUpdateClient | null = null;
@@ -253,6 +256,7 @@ export function installRendererSettingsLifecycle(
     const reopen = preserveOpen && shell?.open === true;
     const activePageId = shell?.activePageId;
     locale = nextLocale;
+    railQuota?.setLocale(nextLocale);
     settingsOpen = false;
     clearPluginPagesSync();
     trigger?.dispose();
@@ -411,6 +415,23 @@ export function installRendererSettingsLifecycle(
   };
 
   mount();
+  if (options.getAccountClient) {
+    railQuota = installRendererRailQuota({
+      ownerWindow,
+      getAccountClient: options.getAccountClient,
+      locale,
+      onOpenAccounts(opener) {
+        const generation = ++openGeneration;
+        void refreshLocale().then(() => {
+          if (disposed || generation !== openGeneration) return;
+          const currentOpener = opener.isConnected
+            ? opener
+            : (trigger?.root?.querySelector<HTMLButtonElement>("button") ?? undefined);
+          shell?.openSettings(currentOpener, "accounts");
+        });
+      },
+    });
+  }
   void refreshLocale();
   refreshUpdateIndicator();
   checkReleaseAnnouncement();
@@ -421,6 +442,7 @@ export function installRendererSettingsLifecycle(
     },
     refresh() {
       const refreshed = trigger?.refresh() ?? false;
+      railQuota?.refresh();
       refreshUpdateIndicator();
       checkReleaseAnnouncement();
       return refreshed;
@@ -436,9 +458,11 @@ export function installRendererSettingsLifecycle(
       clearUpdateRetry();
       activeAnnouncementDialog?.dispose();
       activeAnnouncementDialog = null;
+      railQuota?.dispose();
       trigger?.dispose();
       shell?.dispose();
       pluginPages?.dispose?.();
+      railQuota = null;
       trigger = null;
       shell = null;
       pluginPages = null;
