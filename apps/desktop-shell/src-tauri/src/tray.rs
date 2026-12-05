@@ -19,7 +19,7 @@ fn run_action(
             if !launcher.is_stopping() {
                 app.dialog()
                     .message(message)
-                    .title("CodexHost")
+                    .title("CodeX++")
                     .kind(MessageDialogKind::Error)
                     .show(|_| {});
             }
@@ -33,15 +33,15 @@ fn update(app: &AppHandle) {
         return;
     }
     let prompt = if shell.locale.starts_with("zh") {
-        "检查并安装可用的 CodexHost 更新？"
+        "检查并安装可用的 CodeX++ 更新？"
     } else {
-        "Check for and install available CodexHost updates?"
+        "Check for and install available CodeX++ updates?"
     };
     let launcher = shell.launcher.clone();
     let app = app.clone();
     app.dialog()
         .message(prompt)
-        .title("CodexHost")
+        .title("CodeX++")
         .buttons(MessageDialogButtons::OkCancel)
         .show(move |confirmed| {
             if confirmed {
@@ -53,7 +53,7 @@ fn update(app: &AppHandle) {
                     };
                     app.dialog()
                         .message(message)
-                        .title("CodexHost")
+                        .title("CodeX++")
                         .kind(kind)
                         .show(|_| {});
                 });
@@ -77,7 +77,7 @@ fn quit(app: &AppHandle) {
                 let exit = app.clone();
                 app.dialog()
                     .message(message)
-                    .title("CodexHost")
+                    .title("CodeX++")
                     .kind(MessageDialogKind::Error)
                     .show(move |_| exit.exit(1));
             }
@@ -90,14 +90,14 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
     let item = |id, text| MenuItem::with_id(app, id, text, true, None::<&str>);
     let show = item(
         "show",
-        label("打开 CodexHost 窗口", "Open CodexHost Window"),
+        label("打开 CodeX++ 窗口", "Open CodeX++ Window"),
     )?;
     let official = item(
         "official",
         label("打开官方 Codex Desktop", "Open Official Codex Desktop"),
     )?;
     let connect = item("connect", label("手机与远程连接", "Phone & Remote Access"))?;
-    let native_default = item("native-default", label("自有桌面窗口", "CodexHost Window"))?;
+    let native_default = item("native-default", label("自有桌面窗口", "CodeX++ Window"))?;
     let official_default = item(
         "official-default",
         label("官方 Codex Desktop", "Official Codex Desktop"),
@@ -112,7 +112,7 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
     let update_item = item("update", label("检查更新", "Check for Updates"))?;
     let quit_item = item(
         "quit",
-        label("完全退出 CodexHost", "Quit CodexHost & Stop Services"),
+        label("完全退出 CodeX++", "Quit CodeX++ & Stop Services"),
     )?;
     let first_separator = PredefinedMenuItem::separator(app)?;
     let second_separator = PredefinedMenuItem::separator(app)?;
@@ -132,7 +132,7 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
     )?;
     TrayIconBuilder::with_id("codexhost")
         .icon(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
-        .tooltip("CodexHost")
+        .tooltip("CodeX++")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {

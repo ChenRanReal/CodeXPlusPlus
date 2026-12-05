@@ -75,3 +75,30 @@
      （若希望哪个先出结果或先提问就立刻处理，用 `--when any`。）
 3. 验收每个子任务时，用 `thread read <id> --changes --format compact` 核对子任务实际改动的文件清单（`staged` / `modified` / `untracked`），确认没有越界修改公共文件，再人工或由主控决定如何合入。
 4. 若 watch 报告 `timedOut` 或 `unreadable`，必须先 `thread read` 或 `thread cancel` 确认原任务状态，禁止在原任务可能仍在运行时盲目重派重复任务。
+
+---
+
+## 5. 串行多 Agent 流水线（Sequential Workflow / Pipeline）
+
+**适用场景**：多阶段存在严格先后依赖，例如 **Codex 规划（人工确认） → Cursor 实施（备选 WorkBuddy） → WorkBuddy 测试（失败自动返工实施） → Antigravity (Gemini) 验收**。由 Host Runtime 决定性控管阶段推进，避免下游 Agent 在前序未完成时抢跑。
+
+### 配置与可视化监控
+1. 打开 **设置 → 委派（多 Agent 协作）**，点击「导入经典模板（规划→实施→测试→验收）」或新建自定义模板：
+   - **主 Agent 与备用 Agent（Fallback）**：为任意阶段设置备用 Agent（例如 `cursor-cli` 配 `workbuddy`），当主 Agent 遇到额度不足 / 限流 / 不可用 / 无人值守被策略降级时自动切换并记录切换原因。
+   - **人工把关（Manual Gate）**：勾选后该阶段完成即暂停并通知主会话，待人工核准后才启动下一阶段。
+   - **失败自动返工（Rework Loop）**：在测试或验收阶段指定回退目标阶段（如 `implement`）与最大返工轮数；子阶段输出 `WORKFLOW_VERDICT: REJECT: <原因>` 时，Host 自动将缺陷回传给实施阶段返工并重跑验证，超出轮数后失败停止，绝不误触发验收。
+2. 同一页面顶部的 **串行工作流运行监控** 会以横向节点链路实时展示所有运行中与历史工作流的当前节点、备用切换状态、返工轮次，并支持直接点开各阶段子会话，或一键核准、退回重做、重试与取消。
+
+### 对话与 CLI 调用方式
+- **输入框 `#` 唤起**：在任意会话输入框输入 `#`，选择「串行工作流」中的模板（如 `#规划 → 实施 → 测试 → 验收`）并附上需求描述。主会话将单次调用 `workflow run --template <id> --task-file <file>` 并结束本轮，由 Host 接管后续全部阶段。
+- **从中间阶段接力**：若已在当前会话完成规划，可在提示中要求从第 2 阶段起跑（`--from-stage 2`），直接把定案上下文送入实施 → 测试 → 验收。
+- **CLI / 人工控制命令**：
+  ```powershell
+  & $env:CODEXHOST_CLI_PATH workflow list --format compact
+  & $env:CODEXHOST_CLI_PATH workflow run --template plan-implement-test-accept --task-file .\task.txt --format compact
+  & $env:CODEXHOST_CLI_PATH workflow status <runId> --format compact
+  & $env:CODEXHOST_CLI_PATH workflow approve <runId> --format compact
+  & $env:CODEXHOST_CLI_PATH workflow reject <runId> --feedback "补充空列表边界测试" --format compact
+  & $env:CODEXHOST_CLI_PATH workflow retry <runId> --format compact
+  & $env:CODEXHOST_CLI_PATH workflow cancel <runId> --format compact
+  ```

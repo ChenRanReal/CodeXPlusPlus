@@ -1,6 +1,6 @@
 {
-  "name": "CodexHost",
-  "short_name": "CodexHost",
+  "name": "CodeX++",
+  "short_name": "CodeX++",
   "description": "Run Claude Code, Pi and other coding agents from any browser.",
   "start_url": "./",
   "scope": "./",

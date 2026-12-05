@@ -247,7 +247,7 @@ export const en = {
   "connectDevices.relay.summary": "Any network · No app needed on your phone",
   "connectDevices.relay.hint":
     "Connect across networks without an extra phone app. An access token is required.",
-  "connectDevices.relay.off": "The official codexhost relay. It only forwards encrypted traffic.",
+  "connectDevices.relay.off": "The official CodeX++ relay. It only forwards encrypted traffic.",
   "connectDevices.relay.beta":
     "Currently in private beta. For early access, follow the README to join the group chat and contact me.",
   "connectDevices.relay.betaLink": "README community instructions",
@@ -274,7 +274,7 @@ export const en = {
     "Stopped: another computer is using this identity. Turn the relay off and enable it again after resolving the conflict.",
   "connectDevices.relay.rejected": "Stopped: the relay rejected this computer.",
   "connectDevices.relay.unsupported-version":
-    "Stopped: this protocol version is unsupported. Update codexhost.",
+    "Stopped: this protocol version is unsupported. Update CodeX++.",
   "connectDevices.kindPublic": "Public address",
   "connectDevices.kindPublicHint":
     "Your configured public address. An access token is still required.",
@@ -303,7 +303,7 @@ export const en = {
   "connectDevices.remote.tailscaleLink": "Download Tailscale",
   "connectDevices.remote.tunnelTitle": "Your own tunnel or proxy",
   "connectDevices.remote.tunnel":
-    "If you already use frp, Cloudflare Tunnel, or nginx, forward it to Web on this computer and preserve the original request domain. For an installed release, run codexhost web --public-url <address>; from source, run npm start web -- --public-url <address>. The QR code will use that address.",
+    "If you already use frp, Cloudflare Tunnel, or nginx, forward it to Web on this computer and preserve the original request domain. Configure the Web server’s public URL to use that address in the QR code.",
   "connectDevices.remote.tunnelLink": "View setup guide",
   "connectDevices.copyLink": "Copy sign-in link",
   "connectDevices.copyToken": "Copy token",
@@ -339,7 +339,7 @@ export const en = {
 
   "remotePeers.title": "Remote hosts",
   "remotePeers.subtitle":
-    "Connect other computers running CodexHost to browse their folders and run sessions from here.",
+    "Connect other computers running CodeX++ to browse their folders and run sessions from here.",
   "remotePeers.refresh": "Refresh",
   "remotePeers.addTitle": "Add remote host",
   "remotePeers.addHint":
@@ -463,7 +463,7 @@ export const en = {
   "remoteSession.reconnectFailed": "Reconnect failed: {message}",
 
   "extensions.description":
-    "Manage unified CodexHost plugins across Desktop, Web, standalone pages, and local Node.js backends.",
+    "Manage unified CodeX++ plugins across Desktop, Web, standalone pages, and local Node.js backends.",
   "extensions.authDisabled": "Authentication must be enabled to manage plugins.",
   "extensions.unavailable":
     "The connected Host does not expose unified plugin management yet. Update or restart the Host, then retry.",
@@ -623,7 +623,7 @@ export const en = {
   "extensions.installDialog.tabLocalDir": "Local folder",
   "extensions.installDialog.zipDropTitle": "Drop a .zip plugin package here",
   "extensions.installDialog.zipDropHint":
-    "Supports unified codexhost plugin packages (manifestVersion 2) up to 64 MiB.",
+    "Supports unified CodeX++ plugin packages (manifestVersion 2) up to 64 MiB.",
   "extensions.installDialog.chooseZip": "Choose .zip file",
   "extensions.installDialog.zipSelected": "{name} ({size})",
   "extensions.installDialog.clearZip": "Remove",
@@ -650,7 +650,7 @@ export const en = {
   "extensions.installDialog.errorEmptyLocalDir": "Enter a local folder path first.",
   "extensions.installDialog.errorInvalidLocalDir": "Enter a valid local folder path.",
   "extensions.create.button": "Create plugin",
-  "extensions.create.title": "Create a codexhost plugin",
+  "extensions.create.title": "Create a CodeX++ plugin",
   "extensions.create.step1":
     "Copy the prompt below, replace the idea placeholder, and send it to your AI assistant.",
   "extensions.create.step2":
@@ -659,10 +659,9 @@ export const en = {
     "Publish a public GitHub repository or Release .zip and submit your plugin to the official Marketplace.",
   "extensions.create.promptLabel": "Prompt for your AI assistant",
   "extensions.create.promptTemplate": [
-    "Please read the codexhost plugin authoring guide:",
-    "https://raw.githubusercontent.com/BytePioneer-AI/codex-host/main/.agents/skills/codexhost-add-desktop-extension/SKILL.md",
+    "Please read the CodeX++ plugin authoring guide linked below.",
     "",
-    "Build a codexhost plugin (manifestVersion: 2) for me with this goal:",
+    "Build a CodeX++ plugin (manifestVersion: 2) for me with this goal:",
     "[Describe what you want the plugin to do, e.g. a standalone page with a floating timer widget]",
     "",
     "Requirements:",
@@ -677,7 +676,7 @@ export const en = {
   "extensions.create.docs": "Plugin spec",
   "extensions.create.submit": "Submit to Marketplace",
 
-  "pwa.title": "Install CodexHost app",
+  "pwa.title": "Install CodeX++ app",
   "pwa.install": "Install app",
   "pwa.instructions": "Setup guide",
   "pwa.hideInstructions": "Hide guide",
@@ -691,7 +690,7 @@ export const en = {
   "pwa.dismissed": "Installation cancelled. You can still install from your browser's menu.",
   "pwa.failed":
     "Could not open the installation dialog. Try your browser's menu or reload this page.",
-  "pwa.installed": "CodexHost is running as an app or this browser has confirmed installation.",
+  "pwa.installed": "CodeX++ is running as an app or this browser has confirmed installation.",
   "pwa.guide.insecure":
     "Installation requires HTTPS or localhost. Open an HTTPS address from Connect devices.",
   "pwa.guide.ios": "On iOS, open this page in Safari and tap Share → Add to Home Screen.",
@@ -699,7 +698,7 @@ export const en = {
   "pwa.guide.ios.step2":
     "Tap the Share button at the bottom of Safari, then select “Add to Home Screen”.",
   "pwa.guide.ios.step3":
-    "Launch CodexHost from your Home Screen for a standalone window, better keyboard fit, and notifications.",
+    "Launch CodeX++ from your Home Screen for a standalone window, better keyboard fit, and notifications.",
   "pwa.guide.android":
     "In Chrome or Edge, tap Install app here when available, or choose Install app from the browser menu.",
   "pwa.guide.androidApk": "Prefer a dedicated app without a store?",
@@ -716,7 +715,7 @@ export const en = {
   "notifications.denied": "Notifications are blocked for this site in your browser settings.",
   "notifications.unsupported": "This browser does not support push notifications.",
   "notifications.needs-install":
-    "On iPhone and iPad, add CodexHost to the Home Screen (Share → Add to Home Screen), then enable notifications there.",
+    "On iPhone and iPad, add CodeX++ to the Home Screen (Share → Add to Home Screen), then enable notifications there.",
   "notifications.enable": "Enable",
   "notifications.disable": "Turn off",
   "notifications.test": "Send test",
@@ -761,7 +760,7 @@ export const en = {
   "desktop.captured": "Captured: {time}",
   "desktop.error.unsupported": "Desktop screenshots support Windows and macOS computers only.",
   "desktop.error.permission-denied":
-    "We requested permission and tried to open Screen Recording settings on the Mac running Web, not this phone. Allow the actual program listed by macOS (such as CodexHost, Node, or your terminal), then take another screenshot manually. Restart that program if macOS asks. If settings did not open, go to System Settings → Privacy & Security → Screen Recording (or Screen & System Audio Recording).",
+    "We requested permission and tried to open Screen Recording settings on the Mac running Web, not this phone. Allow the actual program listed by macOS (such as CodeX++, Node, or your terminal), then take another screenshot manually. Restart that program if macOS asks. If settings did not open, go to System Settings → Privacy & Security → Screen Recording (or Screen & System Audio Recording).",
   "desktop.error.display-unavailable":
     "The computer's main desktop is unavailable. Log in and unlock the computer, check its main display, and wait for any Windows UAC secure desktop prompt to close. Windows normally has no separate screenshot permission switch; do not disable UAC.",
   "desktop.error.capture-failed": "Could not capture the desktop. Try again manually.",
@@ -1059,7 +1058,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "connectDevices.relay.title": "官方加密中转",
   "connectDevices.relay.summary": "任何网络 · 手机无需安装应用",
   "connectDevices.relay.hint": "跨网络连接，手机无需额外安装应用，登录需要访问令牌。",
-  "connectDevices.relay.off": "codexhost 官方中转，只转发加密内容。",
+  "connectDevices.relay.off": "CodeX++ 官方中转，只转发加密内容。",
   "connectDevices.relay.beta":
     "目前正在内测中，想提前体验，欢迎按 README 中的说明加入交流群联系我～",
   "connectDevices.relay.betaLink": "查看 README 加群说明",
@@ -1082,7 +1081,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "connectDevices.relay.replaced":
     "已停止：另一台电脑正在使用此身份。解决冲突后关闭中转再重新启用。",
   "connectDevices.relay.rejected": "已停止：中转拒绝了这台电脑。",
-  "connectDevices.relay.unsupported-version": "已停止：协议版本不受支持，请更新 codexhost。",
+  "connectDevices.relay.unsupported-version": "已停止：协议版本不受支持，请更新 CodeX++。",
   "connectDevices.kindPublic": "公开地址",
   "connectDevices.kindPublicHint": "你配置的公开地址，登录仍需要访问令牌。",
   "connectDevices.kindFunnel": "Tailscale Funnel · 公开",
@@ -1106,7 +1105,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "connectDevices.remote.tailscaleLink": "下载 Tailscale",
   "connectDevices.remote.tunnelTitle": "自备隧道或代理",
   "connectDevices.remote.tunnel":
-    "如果你已在用 frp、Cloudflare Tunnel 或 nginx，把它转发到这台电脑上的 Web，并保留原始请求域名。发行版运行 codexhost web --public-url <地址>；源码版运行 npm start web -- --public-url <地址>，二维码就会使用该地址。",
+    "如果已有 frp、Cloudflare Tunnel 或 nginx，请转发到本机 Web 并保留原请求域名。设置 Web 服务的公开地址后，二维码会使用该地址。",
   "connectDevices.remote.tunnelLink": "查看配置文档",
   "connectDevices.copyLink": "复制登录链接",
   "connectDevices.copyToken": "复制令牌",
@@ -1138,7 +1137,7 @@ export const zh: Record<ImportLocaleKey, string> = {
     "当前前台 Web 无法在此更改 IP 监听。你可以使用 Tailscale HTTPS，或查看配置文档。",
 
   "extensions.description":
-    "统一管理 CodexHost 的全端插件（Desktop、Web、独立页面与本地 Node.js 后台）。",
+    "统一管理 CodeX++ 的全端插件（Desktop、Web、独立页面与本地 Node.js 后台）。",
   "extensions.authDisabled": "未启用访问认证时不能管理插件。",
   "extensions.unavailable": "当前连接的 Host 尚未支持统一插件管理。请更新或重启 Host 后重试。",
   "extensions.loading": "正在加载插件…",
@@ -1290,7 +1289,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "extensions.installDialog.tabLocalDir": "本地目录",
   "extensions.installDialog.zipDropTitle": "拖拽或选择本地 .zip 插件包",
   "extensions.installDialog.zipDropHint":
-    "支持统一 codexhost 插件包（manifestVersion 2），最大 64 MiB。",
+    "支持统一 CodeX++ 插件包（manifestVersion 2），最大 64 MiB。",
   "extensions.installDialog.chooseZip": "选择 .zip 文件",
   "extensions.installDialog.zipSelected": "{name}（{size}）",
   "extensions.installDialog.clearZip": "移除",
@@ -1317,16 +1316,15 @@ export const zh: Record<ImportLocaleKey, string> = {
   "extensions.installDialog.errorEmptyLocalDir": "请先输入本地目录路径。",
   "extensions.installDialog.errorInvalidLocalDir": "请输入有效的本地目录路径。",
   "extensions.create.button": "制作插件",
-  "extensions.create.title": "制作 codexhost 插件",
+  "extensions.create.title": "制作 CodeX++ 插件",
   "extensions.create.step1": "复制下方提示词，把【】里的需求换成你的想法，直接发给你的 AI。",
   "extensions.create.step2": "打包成 .zip（或直接选择本地目录），点击「导入插件」在本地测试效果。",
   "extensions.create.step3": "发布公开的 GitHub 仓库或 Release .zip，再投稿到官方插件市场。",
   "extensions.create.promptLabel": "发给 AI 的提示词（可直接编辑后复制）",
   "extensions.create.promptTemplate": [
-    "请先阅读 codexhost 插件开发规范：",
-    "https://raw.githubusercontent.com/BytePioneer-AI/codex-host/main/.agents/skills/codexhost-add-desktop-extension/SKILL.md",
+    "请先阅读下方的 CodeX++ 插件开发规范。",
     "",
-    "帮我开发一个 codexhost 插件（manifestVersion: 2），需求如下：",
+    "帮我开发一个 CodeX++ 插件（manifestVersion: 2），需求如下：",
     "【在这里描述你想做的插件功能，例如：带悬浮计时挂件的独立页面】",
     "",
     "要求：",
@@ -1341,7 +1339,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "extensions.create.docs": "开发规范",
   "extensions.create.submit": "投稿到官方市场",
 
-  "pwa.title": "安装 CodexHost 应用",
+  "pwa.title": "安装 CodeX++ 应用",
   "pwa.install": "安装应用",
   "pwa.instructions": "查看添加步骤",
   "pwa.hideInstructions": "收起步骤",
@@ -1357,7 +1355,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "pwa.guide.ios": "在 iOS 上，请用 Safari 打开本页并点击「分享 → 添加到主屏幕」。",
   "pwa.guide.ios.step1": "确认当前正在 Safari 浏览器中打开本页面。",
   "pwa.guide.ios.step2": "点击 Safari 底部「分享」按钮，在菜单中选择「添加到主屏幕」。",
-  "pwa.guide.ios.step3": "从主屏幕打开 CodexHost，即可获得独立窗口、贴合键盘与消息通知体验。",
+  "pwa.guide.ios.step3": "从主屏幕打开 CodeX++，即可获得独立窗口、贴合键盘与消息通知体验。",
   "pwa.guide.android":
     "使用 Chrome 或 Edge 打开后，点击此处「安装应用」或在浏览器菜单中选择「安装应用」。",
   "pwa.guide.androidApk": "也可以直接安装轻量客户端（无需应用商店）：",
@@ -1372,7 +1370,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "notifications.denied": "浏览器设置中已阻止此网站的通知。",
   "notifications.unsupported": "此浏览器不支持推送通知。",
   "notifications.needs-install":
-    "在 iPhone / iPad 上，请先把 CodexHost 添加到主屏幕（分享 → 添加到主屏幕），再在那里开启通知。",
+    "在 iPhone / iPad 上，请先把 CodeX++ 添加到主屏幕（分享 → 添加到主屏幕），再在那里开启通知。",
   "notifications.enable": "开启",
   "notifications.disable": "关闭",
   "notifications.test": "发送测试",
@@ -1414,7 +1412,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "desktop.captured": "拍摄于：{time}",
   "desktop.error.unsupported": "桌面截图仅支持运行 Windows 或 macOS 的电脑。",
   "desktop.error.permission-denied":
-    "已请求系统授权，并尝试在运行 Web 的 Mac 上打开录屏权限设置（不是手机）。请为系统列出的实际启动程序授权，例如 CodexHost、Node 或终端；若系统要求，重启对应程序，再手动重新截图。若设置未打开，请进入「系统设置 → 隐私与安全性 → 屏幕录制／屏幕与系统音频录制」。",
+    "已请求系统授权，并尝试在运行 Web 的 Mac 上打开录屏权限设置（不是手机）。请为系统列出的实际启动程序授权，例如 CodeX++、Node 或终端；若系统要求，重启对应程序，再手动重新截图。若设置未打开，请进入「系统设置 → 隐私与安全性 → 屏幕录制／屏幕与系统音频录制」。",
   "desktop.error.display-unavailable":
     "当前电脑的主屏桌面不可用。请在电脑端登录并解锁、检查主屏连接，等待 Windows UAC 安全桌面提示结束。Windows 通常没有单独的截图授权开关，请勿关闭 UAC。",
   "desktop.error.capture-failed": "桌面截图失败，可手动重试。",
@@ -1477,7 +1475,7 @@ export const zh: Record<ImportLocaleKey, string> = {
   "connectDevices.tabPeers": "远程主机",
 
   "remotePeers.title": "远程主机",
-  "remotePeers.subtitle": "连接其他运行 CodexHost 的电脑，在本机统一浏览其目录并运行远程会话。",
+  "remotePeers.subtitle": "连接其他运行 CodeX++ 的电脑，在本机统一浏览其目录并运行远程会话。",
   "remotePeers.refresh": "刷新",
   "remotePeers.addTitle": "添加远程主机",
   "remotePeers.addHint":

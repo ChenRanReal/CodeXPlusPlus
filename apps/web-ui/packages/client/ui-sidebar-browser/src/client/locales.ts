@@ -27,7 +27,7 @@ export const zh = {
   "load.failed.detail": "页面加载失败 ({code}): {description}",
   "address.unknown": "页面已跳转；当前载体无法读取新的 URL。",
   "load.failed.reason": "页面加载失败：{description}",
-  "load.disconnected": "与 CodexHost 的连接已断开，正在重连…",
+  "load.disconnected": "与 CodeX++ 的连接已断开，正在重连…",
   "remote.input": "网页输入",
 } satisfies Record<string, string>;
 
@@ -65,7 +65,7 @@ export const en = {
   "load.failed.detail": "Page load failed ({code}): {description}",
   "address.unknown": "The page navigated; this carrier cannot read its new URL.",
   "load.failed.reason": "Page load failed: {description}",
-  "load.disconnected": "Lost the connection to CodexHost; reconnecting…",
+  "load.disconnected": "Lost the connection to CodeX++; reconnecting…",
   "remote.input": "Web page input",
 } satisfies Record<SidebarBrowserKey, string>;
 

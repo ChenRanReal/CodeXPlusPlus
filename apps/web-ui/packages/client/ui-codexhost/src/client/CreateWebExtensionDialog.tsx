@@ -47,7 +47,7 @@ export function CreateWebExtensionDialog({ open, onClose, contentLocale }: Props
   }, [open]);
 
   const handleCopy = () => {
-    void copyText(prompt).then(
+    void copyText(`${prompt}\n\n${EXTENSION_DOCS_URL}`).then(
       () => {
         setCopyState("copied");
         if (resetTimerRef.current !== null) clearTimeout(resetTimerRef.current);

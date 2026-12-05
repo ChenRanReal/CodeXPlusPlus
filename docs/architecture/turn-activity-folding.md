@@ -27,7 +27,7 @@ Desktop 处理 `turn/completed` 时只读取状态、错误和耗时，不读取
 两条投影路径使用同一规则：
 
 - 实时回合：`CodexTurnProjector` 在 `turn/completed` 之前重发该消息的 `item/completed`，使 Desktop 替换已有条目；
-- 历史回合：`projectHistoricalTurn` 直接投影出带 `final_answer` 的消息。外部 Thread 的条目不持久化，每次打开都从原生历史重新投影，因此旧会话同样生效。
+- 历史回合：`projectHistoricalTurn` 直接投影出带 `final_answer` 的消息。外部 Thread 的条目不持久化。内存投影已经和上次原生读取对齐的空闲会话，再次打开时直接返回这份投影。回合结束、后台条目落定，或会话进程不可用之后，下一次打开才重新读取原生历史。冷启动和旧会话因此仍按当前投影规则显示。
 
 Adapter 需要让某条结尾消息不作为最终回复时，显式设置 `phase: "commentary"`。
 

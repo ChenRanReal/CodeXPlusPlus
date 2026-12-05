@@ -15,6 +15,7 @@ mod host_service;
 mod installation_layout;
 mod launch_preferences;
 mod native_harness_broker;
+mod restart;
 mod runtime_instance;
 #[cfg(unix)]
 mod secure_storage;
@@ -169,6 +170,7 @@ const USAGE: &str = "usage:
   codexhost launch-prefs get --json
   codexhost launch-prefs set --surface <native-shell|codex-desktop> [--onboarding-completed true|false]
   codexhost web [--background] [--connect-devices] [--host <address>] [--port <port>] [--public-url <url>] [--trusted-proxy <addresses>] [--relay <control-host>]
+  codexhost restart
   codexhost stop
   codexhost status
   codexhost autostart on|off|status
@@ -1405,6 +1407,8 @@ fn prepare_gui(
     installation: Result<DesktopInstallation, Box<dyn Error>>,
 ) -> Result<(ResolvedLaunchOptions, DesktopInstallation), Box<dyn Error>> {
     startup_trace("launch requested");
+    let windows_direct = options.windows_direct;
+    let custom_install_root = options.custom_install_root.clone();
     // 优先报告安装资源缺失，避免 Desktop 探测错误遮住损坏的 Host 安装。
     let options = options.resolve(
         installation
@@ -1413,6 +1417,7 @@ fn prepare_gui(
             .map(|desktop| desktop.install_root.as_path()),
     )?;
     let installation = installation?;
+    restart::record_desktop_launch(&options, windows_direct, custom_install_root.as_deref());
     startup_trace("resources resolved");
     startup_record::desktop(
         &installation.version,
@@ -1822,6 +1827,7 @@ fn run(arguments: &[String]) -> Result<(), Box<dyn Error>> {
         Some(action @ ("web" | "stop" | "status" | "stop-for-update")) => {
             services::run(action, &arguments[1..])
         }
+        Some("restart") => restart::run(&arguments[1..]),
         Some("autostart") => autostart::run(&arguments[1..]),
         Some("console") if arguments.len() == 1 => run_console_command("open"),
         Some("update") if arguments.len() == 1 => run_console_command("update"),

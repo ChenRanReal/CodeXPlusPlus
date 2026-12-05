@@ -3,12 +3,12 @@
  *
  * npm installs the pinned packages, then this script applies patches for ACME
  * transport errors, document preview, terminal helpers, Markdown URL boundaries,
- * composer viewport coordinates, and Qwen Code SDK child stdin errors.
+ * composer viewport coordinates, and SDK subprocess behavior.
  * A patch already present is skipped so
  * repeated installs stay idempotent.
  */
 
-import { chmodSync, existsSync, readFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -61,6 +61,22 @@ for (const [patchFile, directory] of patches) {
     throw new Error(`apply-dependency-patches: ${patchFile} does not apply to ${directory}`);
   }
   console.log(`apply-dependency-patches: ${patchFile}`);
+}
+
+// Both Qoder SDKs ship a minified bundle. Patch only the piped daemon spawn.
+const qoderDaemonSpawn = 'tu(e.command,e.args,{env:e.env,stdio:["pipe","pipe","pipe"]})';
+const hiddenQoderDaemonSpawn = qoderDaemonSpawn.replace("stdio:", "windowsHide:true,stdio:");
+for (const name of ["@qoder-ai/qoder-agent-sdk", "@qodercn-ai/qodercn-agent-sdk"]) {
+  const bundle = resolve(repositoryRoot, "node_modules", name, "dist/index.js");
+  const source = readFileSync(bundle, "utf8");
+  const originalCount = source.split(qoderDaemonSpawn).length - 1;
+  const patchedCount = source.split(hiddenQoderDaemonSpawn).length - 1;
+  if (originalCount === 0 && patchedCount === 1) continue;
+  if (originalCount !== 1 || patchedCount !== 0) {
+    throw new Error(`apply-dependency-patches: unexpected daemon spawn in ${name}`);
+  }
+  writeFileSync(bundle, source.replace(qoderDaemonSpawn, hiddenQoderDaemonSpawn), "utf8");
+  console.log(`apply-dependency-patches: hide the ${name} daemon console`);
 }
 
 // npm strips the executable bit from node-pty's prebuilt spawn helper.

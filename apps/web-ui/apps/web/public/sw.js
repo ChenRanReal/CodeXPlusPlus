@@ -197,12 +197,12 @@ self.addEventListener("push", (event) => {
   try {
     message = event.data ? event.data.json() : {};
   } catch {
-    message = { title: "CodexHost", body: event.data ? event.data.text() : "" };
+    message = { title: "CodeX++", body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
     (async () => {
       // Web Push requires a visible notification even while the app is in the foreground.
-      await self.registration.showNotification(message.title || "CodexHost", {
+      await self.registration.showNotification(message.title || "CodeX++", {
         body: message.body || "",
         tag: message.tag || undefined,
         renotify: Boolean(message.tag),

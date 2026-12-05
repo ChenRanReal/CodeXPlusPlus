@@ -189,7 +189,7 @@ pub(crate) fn ensure_web_ready(launcher: &Launcher) -> Result<WebReady, String> 
             Ok(live) => return Ok(live),
             Err(reason) => {
                 if launcher.is_stopping() {
-                    return Err("CodexHost is shutting down".into());
+                    return Err("CodeX++ is shutting down".into());
                 }
                 if Instant::now() >= deadline {
                     return Err(format!("Web service readiness timed out. {reason}"));

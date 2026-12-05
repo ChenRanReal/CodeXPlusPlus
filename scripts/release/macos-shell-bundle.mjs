@@ -26,7 +26,7 @@ export function createMacosShellInfoPlist(version) {
 <plist version="1.0">
 <dict>
   <key>CFBundleDisplayName</key>
-  <string>CodexHost</string>
+  <string>CodeX++</string>
   <key>CFBundleExecutable</key>
   <string>CodexHost</string>
   <key>CFBundleIconFile</key>
@@ -36,7 +36,7 @@ export function createMacosShellInfoPlist(version) {
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>CodexHost</string>
+  <string>CodeX++</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>

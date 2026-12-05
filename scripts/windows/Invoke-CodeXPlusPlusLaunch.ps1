@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory)][string]$RuntimeDirectory,
     [Parameter(Mandatory)][string]$StatusPath,
     [switch]$ReplaceExisting
@@ -167,8 +167,9 @@ try {
     $descriptorPath = Join-Path $env:LOCALAPPDATA 'codexhost/desktop-runtime-v1.json'
     $desktopRoots = @(Get-DesktopRoots)
     if ($ReplaceExisting -and $desktopRoots.Count) {
-        Write-LaunchStatus 'desktop' '正在关闭之前已经打开的窗口。'
+        Write-LaunchStatus 'desktop' '正在关闭之前已经打开的窗口与后台 Host。'
         Stop-ExistingDesktop
+        & $launcher host stop --node $node --host-runtime $runtime --data $env:CODEXHOST_DATA_DIR | Out-Null
         $desktopRoots = @()
     }
 

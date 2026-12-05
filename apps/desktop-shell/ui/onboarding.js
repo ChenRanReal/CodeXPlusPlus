@@ -8,11 +8,11 @@
 
   var COPY = {
     "zh-CN": {
-      pageTitle: "CodexHost — 选择打开方式",
+      pageTitle: "CodeX++ — 选择打开方式",
       title: "选择打开方式",
       subtitle: "每次启动可自由选择入口，桌面端、官方客户端与浏览器共用同一套本机后台与会话。",
       nativeBadge: "轻量",
-      nativeTitle: "CodexHost 桌面端",
+      nativeTitle: "CodeX++ 桌面端",
       nativeSummary: "开箱即用，低内存原生窗口，原生支持多 Agent 与扩展",
       nativeCta: "启动",
       nativePending: "正在打开…",
@@ -53,12 +53,12 @@
       previewReplayFx: "重播显影",
     },
     en: {
-      pageTitle: "CodexHost — Choose Launch Mode",
+      pageTitle: "CodeX++ — Choose Launch Mode",
       title: "Choose how to open",
       subtitle:
         "Pick an entry anytime. Desktop, the official client, and Web share the same local Host and sessions.",
       nativeBadge: "Lightweight",
-      nativeTitle: "CodexHost Desktop",
+      nativeTitle: "CodeX++ Desktop",
       nativeSummary: "Ready out of the box, low-memory native window with full multi-Agent support",
       nativeCta: "Launch",
       nativePending: "Opening…",

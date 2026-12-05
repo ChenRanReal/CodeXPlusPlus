@@ -21,7 +21,7 @@ const output = values.output === undefined ? root : resolve(values.output);
 const { plugins } = JSON.parse(readFileSync(resolve(root, "import-manifest.json"), "utf8")) as {
   plugins: string[];
 };
-process.env.DSH_CLIENT_TITLE = "CodexHost";
+process.env.DSH_CLIENT_TITLE = "CodeX++";
 const directories = new Map<string, string>();
 for (const file of globSync("packages/*/*/package.json", { cwd: root })) {
   const manifest = JSON.parse(readFileSync(resolve(root, file), "utf8")) as { name: string };
@@ -31,8 +31,8 @@ const bundles: TsdownBundle[] = [];
 // Every tsdown watcher subscribes to stdin for its keyboard shortcuts.
 if (watch) process.stdin.setMaxListeners(plugins.length + 10);
 let completedPlugins = 0;
-if (watch) console.log("codexhost web: starting Web UI watchers…");
-else console.log(`codexhost web: client plugins ${completedPlugins}/${plugins.length}`);
+if (watch) console.log("CodeX++ web: starting Web UI watchers…");
+else console.log(`CodeX++ web: client plugins ${completedPlugins}/${plugins.length}`);
 for (const name of plugins) {
   const directory = directories.get(name);
   if (directory === undefined) throw new Error(`Missing browser plugin ${name}`);
@@ -55,7 +55,7 @@ for (const name of plugins) {
     })),
   );
   completedPlugins++;
-  if (!watch) console.log(`codexhost web: client plugins ${completedPlugins}/${plugins.length}`);
+  if (!watch) console.log(`CodeX++ web: client plugins ${completedPlugins}/${plugins.length}`);
 }
 const settingsPage = resolve(root, "../../packages/renderer-extension/dist/web-settings.js");
 const settingsTarget = resolve(output, "apps/web/dist/codexhost-settings.js");

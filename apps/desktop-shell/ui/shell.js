@@ -98,7 +98,7 @@
     var info = context && typeof context === "object" ? context : {};
     var cleanError = truncateText(redactTokens(info.error || ""), 500);
     var firstLine = cleanError.split(/\r?\n/)[0] || "";
-    var title = firstLine ? "[Bug] " + truncateText(firstLine, 80) : "[Bug] CodexHost launch error";
+    var title = firstLine ? "[Bug] " + truncateText(firstLine, 80) : "[Bug] CodeX++ launch error";
     var platform =
       info.platform || (typeof navigator !== "undefined" && navigator.platform) || "unknown";
     var version = info.version ? "v" + String(info.version).replace(/^v/, "") : "unknown";
@@ -117,7 +117,7 @@
       "```",
       "",
       "### 环境信息 / Environment",
-      "- CodexHost: " + version,
+      "- CodeX++: " + version,
       "- Platform: " + platform,
     ];
     if (info.surface) {

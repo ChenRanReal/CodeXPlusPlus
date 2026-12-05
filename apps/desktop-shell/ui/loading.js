@@ -12,9 +12,9 @@
   var COPY = {
     "zh-CN": {
       pageTitle: {
-        starting: "CodexHost — 正在启动",
-        reconnecting: "CodexHost — 正在重连",
-        error: "CodexHost — 连接失败",
+        starting: "CodeX++ — 正在启动",
+        reconnecting: "CodeX++ — 正在重连",
+        error: "CodeX++ — 连接失败",
       },
       badge: {
         starting: "正在启动",
@@ -22,7 +22,7 @@
         error: "启动或连接异常",
       },
       title: {
-        starting: "正在启动 CodexHost",
+        starting: "正在启动 CodeX++",
         reconnecting: "正在重新连接本地服务",
         error: "无法连接到本地服务",
       },
@@ -53,9 +53,9 @@
     },
     en: {
       pageTitle: {
-        starting: "CodexHost — Starting",
-        reconnecting: "CodexHost — Reconnecting",
-        error: "CodexHost — Connection Error",
+        starting: "CodeX++ — Starting",
+        reconnecting: "CodeX++ — Reconnecting",
+        error: "CodeX++ — Connection Error",
       },
       badge: {
         starting: "Starting",
@@ -63,7 +63,7 @@
         error: "Connection error",
       },
       title: {
-        starting: "Starting CodexHost",
+        starting: "Starting CodeX++",
         reconnecting: "Reconnecting to local service",
         error: "Unable to connect to local service",
       },
@@ -164,7 +164,7 @@
     var isError = currentStatus === "error";
     var isReconnecting = currentStatus === "reconnecting";
 
-    document.title = t.pageTitle[currentStatus] || "CodexHost";
+    document.title = t.pageTitle[currentStatus] || "CodeX++";
     ui.updateLocaleToggle(els.langToggle, state.locale);
 
     els.container.setAttribute("data-status", currentStatus);

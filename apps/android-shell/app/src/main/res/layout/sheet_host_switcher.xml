@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:text="CodexHost"
+                android:text="@string/app_name"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp" />
 

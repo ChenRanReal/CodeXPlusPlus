@@ -56,7 +56,7 @@ impl Options {
                     .filter(|path| path.is_absolute())
                     .map(|path| path.join(".codexhost"))
             })
-            .ok_or("Cannot locate the CodexHost data directory")?;
+            .ok_or("Cannot locate the CodeX++ data directory")?;
         Ok(Self {
             onboarding,
             data_dir,
@@ -152,7 +152,7 @@ impl Launcher {
 
     fn command(&self, args: &[&str]) -> Result<Command, String> {
         if self.is_stopping() && args != ["stop"] {
-            return Err("CodexHost is shutting down".into());
+            return Err("CodeX++ is shutting down".into());
         }
         let executable = self.executable.as_ref().ok_or(
             "CodexHost launcher not found. Reinstall CodexHost or set CODEXHOST_LAUNCHER_EXECUTABLE.",
@@ -233,7 +233,7 @@ impl Launcher {
             Err(detail)
         } else {
             Err(format!(
-                "`codexhost {}` failed ({status}). See CodexHost diagnostics for details.",
+                "CodeX++ could not complete the {} operation ({status}). See diagnostics for details.",
                 args.join(" "),
             ))
         }
@@ -251,7 +251,7 @@ impl Launcher {
         codexhost_platform::configure_background_command(&mut command);
         let output = command
             .output()
-            .map_err(|error| format!("Cannot run `codexhost {}`: {error}", args.join(" ")))?;
+            .map_err(|error| format!("Cannot start the CodeX++ {} operation: {error}", args.join(" ")))?;
         Self::check_exit_with_stderr(args, output.status, &output.stderr)?;
         Ok(output.stdout)
     }
@@ -271,7 +271,7 @@ impl Launcher {
         let output = self.execute(&["launch-prefs", "get", "--json"], true)?;
         serde_json::from_slice::<LaunchPreferences>(&output)
             .map(|prefs| prefs.codex_desktop_installed)
-            .map_err(|error| format!("Cannot read CodexHost launch preferences: {error}"))
+            .map_err(|error| format!("Cannot read CodeX++ launch preferences: {error}"))
     }
 
     pub fn open_codex(&self) -> Result<(), String> {
@@ -287,10 +287,10 @@ impl Launcher {
         let mut command = self.command(&args)?;
         command.stdout(Stdio::piped()).stderr(Stdio::piped());
         codexhost_platform::configure_detached_service_command(&mut command)
-            .map_err(|error| format!("Cannot detach `codexhost launch`: {error}"))?;
+            .map_err(|error| format!("Cannot detach the CodeX++ launcher: {error}"))?;
         let mut child = command
             .spawn()
-            .map_err(|error| format!("Cannot run `codexhost launch`: {error}"))?;
+            .map_err(|error| format!("Cannot start the CodeX++ launcher: {error}"))?;
         let stdout = child.stdout.take().expect("piped launcher stdout");
         let mut stderr = child.stderr.take().expect("piped launcher stderr");
         let (ready, signal) = mpsc::channel();
@@ -356,12 +356,12 @@ impl Launcher {
                 Ok(None) => (),
                 Err(error) => {
                     capture_stderr.store(false, Ordering::Release);
-                    break Err(format!("Cannot wait for `codexhost launch`: {error}"));
+                    break Err(format!("Cannot wait for the CodeX++ launcher: {error}"));
                 }
             }
             if Instant::now() >= deadline {
                 capture_stderr.store(false, Ordering::Release);
-                break Err("Timed out waiting for Codex Desktop readiness. Startup may still be in progress; see CodexHost diagnostics.".into());
+                break Err("Timed out waiting for Codex Desktop readiness. Startup may still be in progress; see CodeX++ diagnostics.".into());
             }
             thread::sleep(Duration::from_millis(25));
         };

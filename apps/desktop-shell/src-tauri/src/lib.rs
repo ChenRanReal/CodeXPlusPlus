@@ -242,7 +242,7 @@ async fn launcher_action<T: Send + 'static>(
 ) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(move || action(&launcher))
         .await
-        .map_err(|error| format!("CodexHost launcher task failed: {error}"))?
+        .map_err(|error| format!("CodeX++ launcher task failed: {error}"))?
 }
 
 #[tauri::command]
@@ -472,7 +472,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                 MAIN,
                 WebviewUrl::App(path.trim_start_matches('/').into()),
             )
-            .title("CodexHost")
+            .title("CodeX++")
             .inner_size(1140.0, 800.0)
             .min_inner_size(400.0, 320.0)
             .visible(false)

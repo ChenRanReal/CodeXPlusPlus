@@ -13,8 +13,10 @@ export function SelfHostedRelayHelp({ t }: { t: PropsLocale<"codexhostImport">["
           <li>{t("connectDevices.selfRelay.ports")}</li>
           <li>
             {t("connectDevices.selfRelay.docker")}
-            <code>git clone https://github.com/BytePioneer-AI/codex-host.git /opt/codexhost</code>
-            <code>cd /opt/codexhost/packages/remote-relay/deploy</code>
+            <code>
+              git clone https://github.com/BytePioneer-AI/codex-host.git /opt/code-x-plus-plus
+            </code>
+            <code>cd /opt/code-x-plus-plus/packages/remote-relay/deploy</code>
             <code>{t("connectDevices.selfRelay.replaceDomain")}</code>
             <code>echo "RELAY_DOMAIN=example.com" &gt; .env</code>
             <code>docker compose up -d --build</code>
