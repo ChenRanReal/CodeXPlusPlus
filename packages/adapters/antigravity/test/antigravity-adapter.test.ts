@@ -23,6 +23,7 @@ import {
   AntigravitySession,
   normalizeAntigravityError,
 } from "../src/antigravity-adapter.js";
+import { ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET, AntigravityAccountStore } from "../src/accounts.js";
 import {
   AntigravityTransportError,
   type AntigravityAcpConfigOption,
@@ -2658,6 +2659,96 @@ describe("Antigravity idle wake Turns", () => {
     } finally {
       db.close();
     }
+  });
+
+  it("preempts a non-current account keyring swap before opening a Session so the active account models are offered", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "agy-account-race-"));
+    directories.push(cwd);
+    const proCred = JSON.stringify({ id_token_email: "pro@gmail.com", token: "tok-pro" });
+    const freeCred = JSON.stringify({ id_token_email: "free@gmail.com", token: "tok-free" });
+    const entries = new Map<string, string>([[ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET, proCred]]);
+    const store = new AntigravityAccountStore(
+      cwd,
+      {
+        async read(target) {
+          return entries.get(target) ?? null;
+        },
+        async write(target, secret) {
+          entries.set(target, secret);
+        },
+        async delete(target) {
+          entries.delete(target);
+        },
+      },
+      "win32",
+    );
+    const proAccount = (await store.list())[0]!;
+    await store.beginLogin("agy.exe", {}, (() => ({ unref() {} })) as never);
+    entries.set(ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET, freeCred);
+    await store.list();
+    await store.select(proAccount.id);
+
+    const { adapter } = fixture({ accountStore: store }, (transport) => {
+      transport.openSession = vi.fn(async (input: AntigravityOpenAcpSessionInput) => {
+        const active = entries.get(ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET);
+        const isPro = active === proCred;
+        transport.config = [
+          {
+            id: "model",
+            category: "model",
+            name: "Model",
+            currentValue: isPro ? "gemini-4-neon" : "gemini-4-hydrogen",
+            options: isPro
+              ? [
+                  { value: "gemini-4-neon", name: "Gemini 4 Neon" },
+                  { value: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen" },
+                ]
+              : [{ value: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen" }],
+          },
+          {
+            id: "thought_level",
+            name: "Thinking",
+            currentValue: "high",
+            options: [{ value: "high", name: "High" }],
+          },
+        ];
+        transport.sessionId = input.sessionId ?? randomUUID();
+        return {
+          opened: {
+            sessionId: transport.sessionId,
+            configOptions: transport.config,
+            modes: { currentModeId: "default", availableModes: [] },
+          },
+        };
+      });
+    });
+
+    const freeSwapActive = deferred<void>();
+    const inspectPromise = store.inspectAllAccounts(async (account, signal) => {
+      if (account.current) return "ok";
+      freeSwapActive.resolve();
+      await new Promise<void>((resolve) => {
+        if (signal?.aborted) resolve();
+        else signal?.addEventListener("abort", () => resolve(), { once: true });
+      });
+      return null;
+    });
+
+    await freeSwapActive.promise;
+    expect(entries.get(ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET)).toBe(freeCred);
+
+    const opened = await adapter.open({
+      kind: "create",
+      cwd,
+      model: model("gemini-4-neon"),
+      thinkingOptionId: thinking("high"),
+    });
+    const { session } = await sessionOf(opened);
+    await (session as AntigravitySession).initialize();
+    expect(session.initialState.effectiveModel).toEqual(model("gemini-4-neon"));
+
+    await inspectPromise;
+    await session.close();
   });
 
   it.each(["close", "fault"])("does not publish an incomplete wake after %s", async (end) => {

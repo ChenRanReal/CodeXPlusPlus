@@ -14,6 +14,7 @@ import {
   unsupportedSteer,
   validateHostApprovalResponse,
   validateHostQuestionResponse,
+  type HarnessAccountDirectory,
   type HarnessAdapter,
   type HarnessCommandCapability,
   type HarnessError,
@@ -53,6 +54,7 @@ import {
   harnessPermissionModeIdSchema,
   hostInteractionIdSchema,
   hostItemIdSchema,
+  type HarnessAccountSnapshot,
   type HarnessCommandCatalog,
   type HarnessModelCatalog,
   type HarnessModelRef,
@@ -116,6 +118,7 @@ import {
 } from "./quota.js";
 import { rollbackAntigravityLastTurn } from "./rollback.js";
 import { AntigravitySessionImport } from "./session-import.js";
+import type { AntigravityAccountStore } from "./accounts.js";
 import { ANTIGRAVITY_COMMAND_CATALOG, parseAndFormatAntigravityCommand } from "./slash-commands.js";
 import { AntigravitySubagents, readNativeSubagentStatus } from "./subagents.js";
 import { readSubagentTranscript } from "./subagent-transcript.js";
@@ -139,6 +142,7 @@ export const antigravitySessionCapabilities: HarnessSessionCapabilities = {
 export interface AntigravityAdapterOptions {
   command?: string;
   environment?: NodeJS.ProcessEnv;
+  accountStore?: AntigravityAccountStore | null;
   inspectTimeoutMs?: number;
   commandTimeoutMs?: number;
   closeTimeoutMs?: number;
@@ -229,8 +233,20 @@ function runQuotaCli(
       done();
     };
     const onAbort = () => {
+      clearTimeout(timer);
       child.kill("SIGKILL");
-      finish(() => reject(signal.reason ?? new Error("Aborted")));
+      if (child.exitCode !== null || child.signalCode !== null) {
+        finish(() => reject(signal.reason ?? new Error("Aborted")));
+        return;
+      }
+      const exitFallback = setTimeout(() => {
+        finish(() => reject(signal.reason ?? new Error("Aborted")));
+      }, 500);
+      exitFallback.unref?.();
+      child.once("exit", () => {
+        clearTimeout(exitFallback);
+        finish(() => reject(signal.reason ?? new Error("Aborted")));
+      });
     };
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
@@ -257,6 +273,7 @@ function runQuotaCli(
       if (stdout.includes("\n") && stdout.includes('"command_result"')) {
         for (const line of stdout.split(/\r?\n/u).slice(0, -1)) {
           if (line.includes('"command_result"')) {
+            signal.removeEventListener("abort", onAbort);
             child.unref();
             finish(() => resolve(stdout));
             return;
@@ -284,6 +301,7 @@ interface SessionOptions extends RequestedConfiguration {
   unattended: boolean;
   adapter: AntigravityAdapterOptions;
   quota: SessionQuota;
+  withActiveAccount<T>(work: () => Promise<T>): Promise<T>;
   onClosed(session: AntigravitySession): void;
 }
 /** The Adapter's account-wide quota cache, projected for one Session's Model. */
@@ -477,27 +495,28 @@ export class AntigravitySession implements HarnessSession {
     const transport = this.#newTransport(skip);
     this.#transport = transport;
     try {
-      await transport.initialize();
-      if (this.#closed || this.#faulted) {
+      const ref = this.nativeRef ?? this.#options.nativeRef;
+      const opened = await this.#options.withActiveAccount(async () => {
+        if (this.#closed || this.#faulted) return null;
+        await transport.initialize();
+        if (this.#closed || this.#faulted) return null;
+        const result = await transport.openSession({
+          kind: ref ? "resume" : "create",
+          ...(ref ? { sessionId: ref.nativeSessionId } : {}),
+          cwd: this.#options.cwd,
+          ...this.#delegationPrompt(),
+        });
+        return result.opened;
+      });
+      if (!opened || this.#closed || this.#faulted) {
         await transport.close();
         return;
       }
-      const ref = this.nativeRef ?? this.#options.nativeRef;
-      const { opened } = await transport.openSession({
-        kind: ref ? "resume" : "create",
-        ...(ref ? { sessionId: ref.nativeSessionId } : {}),
-        cwd: this.#options.cwd,
-        ...this.#delegationPrompt(),
-      });
       if (ref && opened.sessionId !== ref.nativeSessionId)
         throw new AntigravityTransportError(
           "protocolError",
           "Antigravity resumed a different native Session",
         );
-      if (this.#closed || this.#faulted) {
-        await transport.close();
-        return;
-      }
       if (
         !validNativeSessionRef(
           { harnessId, nativeSessionId: opened.sessionId, formatVersion: 1 },
@@ -1585,9 +1604,11 @@ export class AntigravityAdapter implements HarnessAdapter {
   readonly harnessId = harnessId;
   readonly commandCatalog = ANTIGRAVITY_COMMAND_CATALOG;
   readonly liveCommandCatalog = true;
+  readonly accountDirectory?: HarnessAccountDirectory;
   readonly sessionImport: AntigravitySessionImport;
   readonly usageStatistics: ReturnType<typeof createAntigravityUsageStatistics>;
   readonly #environment: NodeJS.ProcessEnv;
+  readonly #accounts: AntigravityAccountStore | null;
   readonly #sessions = new Set<AntigravitySession>();
   readonly #cache = new Map<string, HarnessInspection>();
   readonly #inflight = new Map<string, Promise<HarnessInspection>>();
@@ -1596,9 +1617,71 @@ export class AntigravityAdapter implements HarnessAdapter {
   #quota: AntigravityQuotaReading | null = null;
   #quotaFetchedAt = Number.NEGATIVE_INFINITY;
   #quotaRefresh: Promise<AntigravityQuotaReading | null> | undefined;
+  #accountsInspection: Promise<readonly HarnessAccountSnapshot[]> | undefined;
+  readonly #cachedAccountSnapshots = new Map<
+    string,
+    { readonly snapshot: HarnessAccountSnapshot; readonly fetchedAt: number }
+  >();
   #quotaCwd = process.cwd();
   constructor(readonly options: AntigravityAdapterOptions = {}) {
     this.#environment = options.environment ?? process.env;
+    this.#accounts = options.accountStore ?? null;
+    if (this.#accounts) {
+      const store = this.#accounts;
+      this.accountDirectory = {
+        addMode: "login",
+        isInstalled: () =>
+          Boolean(
+            resolveAntigravityExecutable({
+              ...(this.options.command ? { command: this.options.command } : {}),
+              environment: this.#environment,
+            }),
+          ),
+        list: () => store.list(),
+        add: async () => {
+          const command = resolveAntigravityExecutable({
+            ...(this.options.command ? { command: this.options.command } : {}),
+            environment: this.#environment,
+          });
+          if (!command) return err("notInstalled", "Antigravity CLI is not installed");
+          try {
+            await store.beginLogin(command, this.#environment);
+            return ok(await store.list());
+          } catch (error) {
+            return { ok: false, error: normalizeAntigravityError(error) };
+          }
+        },
+        select: async (accountId: string) => {
+          try {
+            await store.select(accountId);
+            this.#cache.clear();
+            this.#quota = null;
+            this.#quotaFetchedAt = Number.NEGATIVE_INFINITY;
+            return ok(await store.list());
+          } catch (error) {
+            return err(
+              "invalidRequest",
+              error instanceof Error ? error.message : "Antigravity account selection failed",
+            );
+          }
+        },
+        remove: async (accountId: string) => {
+          try {
+            await store.remove(accountId);
+            this.#cache.clear();
+            this.#quota = null;
+            this.#quotaFetchedAt = Number.NEGATIVE_INFINITY;
+            this.#cachedAccountSnapshots.delete(accountId);
+            return ok(await store.list());
+          } catch (error) {
+            return err(
+              "invalidRequest",
+              error instanceof Error ? error.message : "Antigravity account removal failed",
+            );
+          }
+        },
+      };
+    }
     this.sessionImport = new AntigravitySessionImport(this.#environment);
     this.usageStatistics = createAntigravityUsageStatistics(this.#environment);
   }
@@ -1676,13 +1759,15 @@ export class AntigravityAdapter implements HarnessAdapter {
         purpose === "availability"
           ? { models: [], thinkingOptions: [] }
           : parseAntigravityModels(
-              await runCli(
-                command,
-                ["models"],
-                cwd,
-                this.#environment,
-                this.options.inspectTimeoutMs ?? 20_000,
-                this.#abort.signal,
+              await this.#withActiveAccount(() =>
+                runCli(
+                  command,
+                  ["models"],
+                  cwd,
+                  this.#environment,
+                  this.options.inspectTimeoutMs ?? 20_000,
+                  this.#abort.signal,
+                ),
               ),
             );
       return {
@@ -1794,6 +1879,7 @@ export class AntigravityAdapter implements HarnessAdapter {
         read: (modelId) => (this.#quota ? projectAntigravityQuota(this.#quota, modelId) : null),
         refresh: () => void this.#refreshQuota().catch(() => undefined),
       },
+      withActiveAccount: (work) => this.#withActiveAccount(work),
       onClosed: (closed) => this.#sessions.delete(closed),
     });
     this.#sessions.add(session);
@@ -1842,6 +1928,42 @@ export class AntigravityAdapter implements HarnessAdapter {
     const quota = await this.#refreshQuota();
     return quota ? projectAntigravityQuota(quota) : null;
   }
+  #withActiveAccount<T>(work: () => Promise<T>): Promise<T> {
+    return this.#accounts ? this.#accounts.runWithActiveAccount(work) : work();
+  }
+  #fetchQuotaOnce(command: string, signal?: AbortSignal): Promise<AntigravityQuotaReading | null> {
+    const effectiveSignal = signal
+      ? AbortSignal.any([this.#abort.signal, signal])
+      : this.#abort.signal;
+    return fetchAntigravityQuota((args) =>
+      runQuotaCli(
+        command,
+        args,
+        this.#quotaCwd,
+        this.#environment,
+        this.options.inspectTimeoutMs ?? 20_000,
+        effectiveSignal,
+      ),
+    );
+  }
+  #projectAccountSnapshot(
+    quota: AntigravityQuotaReading | null,
+    email: string | null,
+  ): HarnessAccountSnapshot | null {
+    const credits = quota ? projectAntigravityQuota(quota) : null;
+    if (!credits) return null;
+    return {
+      ...(email ? { email } : {}),
+      credits: {
+        usedPercent: credits.usedPercent,
+        periodType: credits.periodType,
+        ...(credits.label ? { label: credits.label } : {}),
+        ...(credits.scope ? { scope: credits.scope } : {}),
+        ...(credits.resetsAt ? { resetsAt: credits.resetsAt } : {}),
+        ...(credits.productUsage ? { productUsage: credits.productUsage } : {}),
+      },
+    };
+  }
   #refreshQuota(force = false): Promise<AntigravityQuotaReading | null> {
     if (this.#closed) return Promise.resolve(null);
     if (
@@ -1857,16 +1979,7 @@ export class AntigravityAdapter implements HarnessAdapter {
         environment: this.#environment,
       });
       const quota = command
-        ? await fetchAntigravityQuota((args) =>
-            runQuotaCli(
-              command,
-              args,
-              this.#quotaCwd,
-              this.#environment,
-              this.options.inspectTimeoutMs ?? 20_000,
-              this.#abort.signal,
-            ),
-          )
+        ? await this.#withActiveAccount(() => this.#fetchQuotaOnce(command))
         : null;
       if (!this.#closed) this.#quota = quota;
       return this.#closed ? null : quota;
@@ -1876,19 +1989,66 @@ export class AntigravityAdapter implements HarnessAdapter {
     }));
   }
   async inspectAccount() {
-    const quota = await this.#refreshQuota(true);
-    const credits = quota ? projectAntigravityQuota(quota) : null;
-    if (!credits) return null;
-    return {
-      credits: {
-        usedPercent: credits.usedPercent,
-        periodType: credits.periodType,
-        ...(credits.label ? { label: credits.label } : {}),
-        ...(credits.scope ? { scope: credits.scope } : {}),
-        ...(credits.resetsAt ? { resetsAt: credits.resetsAt } : {}),
-        ...(credits.productUsage ? { productUsage: credits.productUsage } : {}),
-      },
-    };
+    const [quota, email] = await Promise.all([
+      this.#refreshQuota(true),
+      this.#accounts?.activeEmail().catch(() => null) ?? Promise.resolve(null),
+    ]);
+    return this.#projectAccountSnapshot(quota, email);
+  }
+  inspectAccounts(): Promise<readonly HarnessAccountSnapshot[]> {
+    if (this.#closed) return Promise.resolve([]);
+    if (!this.#accounts) {
+      return this.inspectAccount().then((single) => (single ? [single] : []));
+    }
+    const store = this.#accounts;
+    return (this.#accountsInspection ??= (async () => {
+      const command = resolveAntigravityExecutable({
+        ...(this.options.command ? { command: this.options.command } : {}),
+        environment: this.#environment,
+      });
+      if (!command) return [];
+      const NON_CURRENT_CACHE_TTL_MS = 120_000;
+      const isSessionBusy = () =>
+        [...this.#sessions].some((session) => session.isActive || session.hasBackgroundWork());
+      const nowMs = Date.now();
+      const inspected = await store.inspectAllAccounts(
+        async (account, probeSignal) => {
+          if (this.#closed || probeSignal?.aborted) return null;
+          const quota = await this.#fetchQuotaOnce(command, probeSignal);
+          if (account.current && !this.#closed && !probeSignal?.aborted) {
+            this.#quota = quota;
+            this.#quotaFetchedAt = Date.now();
+          }
+          const snapshot = this.#projectAccountSnapshot(quota, account.email);
+          if (snapshot) {
+            this.#cachedAccountSnapshots.set(account.id, {
+              snapshot,
+              fetchedAt: Date.now(),
+            });
+          }
+          return snapshot;
+        },
+        this.#abort.signal,
+        {
+          shouldSkipNonCurrent: isSessionBusy,
+          resolveCachedNonCurrent: (account, { skipped }) => {
+            const cached = this.#cachedAccountSnapshots.get(account.id);
+            if (!cached) return null;
+            if (skipped || nowMs - cached.fetchedAt < NON_CURRENT_CACHE_TTL_MS) {
+              return cached.snapshot;
+            }
+            return null;
+          },
+        },
+      );
+      if (inspected.length > 0) {
+        return inspected.map((entry) => entry.result);
+      }
+      const fallback = await this.inspectAccount();
+      return fallback ? [fallback] : [];
+    })().finally(() => {
+      this.#accountsInspection = undefined;
+    }));
   }
   async close(): Promise<void> {
     this.#closed = true;
@@ -1897,6 +2057,8 @@ export class AntigravityAdapter implements HarnessAdapter {
     this.#inflight.clear();
     this.#quota = null;
     this.#quotaFetchedAt = Number.NEGATIVE_INFINITY;
+    this.#accountsInspection = undefined;
+    this.#cachedAccountSnapshots.clear();
     await Promise.all([...this.#sessions].map((session) => session.close()));
     this.#sessions.clear();
   }

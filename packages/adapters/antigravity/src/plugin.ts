@@ -6,6 +6,7 @@ import {
   resolveBinaryUninstaller,
   userInstallationPaths,
 } from "@codexhost/harness-discovery";
+import { AntigravityAccountStore, antigravityDataDirectory } from "./accounts.js";
 import { AntigravityAdapter } from "./antigravity-adapter.js";
 import { createAntigravityInstallation } from "./installation.js";
 import { resolveAntigravityExecutable } from "./command.js";
@@ -50,12 +51,18 @@ export function antigravityProcessEnvironment(
 
 export function createHarnessAdapter(context: HarnessPluginContext): AntigravityAdapter {
   const environment = { ...context.environment };
+  const accountStore = new AntigravityAccountStore(
+    antigravityDataDirectory(environment),
+    undefined,
+    context.platform,
+  );
   return Object.assign(
     new AntigravityAdapter({
       ...(environment[ANTIGRAVITY_COMMAND_ENV]
         ? { command: environment[ANTIGRAVITY_COMMAND_ENV] }
         : {}),
       environment: antigravityProcessEnvironment(environment, context.platform),
+      accountStore,
     }),
     {
       install: createHarnessInstaller(environment, {
