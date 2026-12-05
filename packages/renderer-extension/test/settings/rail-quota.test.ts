@@ -151,6 +151,7 @@ describe("Left rail Harness quota widget", () => {
     // Qoder CN skips 0/0 Plan credits cap and reports 100% from 400/400 Add-on credits.
     expect(buttons[1]!.dataset.railQuotaHarness).toBe("qoder-cn");
     expect(buttons[1]!.title).toContain("100%");
+    expect(buttons[1]!.querySelectorAll("svg circle")).toHaveLength(2);
 
     // Clicking Antigravity ring opens popover showing ONLY Antigravity's accounts (not Codex or Qoder CN).
     buttons[0]!.click();
@@ -214,7 +215,10 @@ describe("Left rail Harness quota widget", () => {
     try {
       const selector = 'button[data-rail-quota-harness="workbuddy"]';
       await vi.waitFor(() => expect(footer.querySelector(selector)).not.toBeNull());
-      footer.querySelector<HTMLButtonElement>(selector)!.click();
+      const button = footer.querySelector<HTMLButtonElement>(selector)!;
+      // Denominator-less credit balances keep only the neutral gray track ring.
+      expect(button.querySelectorAll("svg circle")).toHaveLength(1);
+      button.click();
       const popover = document.querySelector("[data-codexhost-rail-quota-popover]")!;
       const expirations = popover.querySelectorAll("time");
       expect(popover.textContent).toContain("145.5");
@@ -363,8 +367,12 @@ describe("Left rail Harness quota widget", () => {
       "qoder-cn",
     ]);
 
-    // Clicking DeepSeek ring opens DeepSeek's balance popover.
-    buttons.find((button) => button.dataset.railQuotaHarness === "deepseek-harness")!.click();
+    // Clicking DeepSeek ring opens DeepSeek's balance popover; prepaid balances omit the colored progress arc.
+    const deepseekButton = buttons.find(
+      (button) => button.dataset.railQuotaHarness === "deepseek-harness",
+    )!;
+    expect(deepseekButton.querySelectorAll("svg circle")).toHaveLength(1);
+    deepseekButton.click();
     const popover = document.querySelector<HTMLElement>("[data-codexhost-rail-quota-popover]")!;
     expect(popover.textContent).toContain("DeepSeek Harness");
     expect(popover.textContent).toContain("CNY 33.02");
@@ -566,5 +574,197 @@ describe("Left rail Harness quota widget", () => {
     });
     expect(listHarnessAccountSources).toHaveBeenCalledTimes(1);
     third.dispose();
+  });
+
+  it("reorders rail quota icons by vertical pointer drag, persists custom order across remounts, and keeps new Harnesses appended", async () => {
+    const { footer } = setupRailDom();
+    const sharedClient = {
+      listHarnessAccounts: vi.fn(async () => ({
+        accounts: [
+          {
+            harnessId: harnessIdSchema.parse("antigravity"),
+            harnessName: "Antigravity CLI",
+            credits: { usedPercent: 30, periodType: "five_hour" as const },
+          },
+          {
+            harnessId: harnessIdSchema.parse("cursor-cli"),
+            harnessName: "Cursor CLI",
+            credits: { usedPercent: 45, periodType: "monthly" as const },
+          },
+          {
+            harnessId: harnessIdSchema.parse("qoder-cn"),
+            harnessName: "Qoder CN",
+            credits: { usedPercent: 10, periodType: "monthly" as const },
+          },
+        ],
+      })),
+    };
+
+    const dispatchPointer = (
+      target: EventTarget,
+      type: "pointerdown" | "pointermove" | "pointerup" | "pointercancel",
+      coords: { clientX?: number; clientY: number; pointerId?: number; button?: number },
+    ) => {
+      const event = new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX: coords.clientX ?? 20,
+        clientY: coords.clientY,
+        button: coords.button ?? 0,
+      });
+      Object.defineProperty(event, "pointerId", { value: coords.pointerId ?? 1 });
+      Object.defineProperty(event, "isPrimary", { value: true });
+      target.dispatchEvent(event);
+    };
+
+    const mockStackRects = (container: Element) => {
+      const buttons = [
+        ...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]"),
+      ];
+      buttons.forEach((button, index) => {
+        const top = 100 + index * 40;
+        button.getBoundingClientRect = () => ({
+          x: 8,
+          y: top,
+          top,
+          left: 8,
+          bottom: top + 36,
+          right: 44,
+          width: 36,
+          height: 36,
+          toJSON() {},
+        });
+      });
+      return buttons;
+    };
+
+    const first = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => sharedClient,
+      onOpenAccounts: vi.fn(),
+    });
+
+    await vi.waitFor(() => {
+      expect(footer.querySelectorAll("button[data-rail-quota-harness]")).toHaveLength(3);
+    });
+    const container = footer.querySelector(`[${RAIL_QUOTA_ATTRIBUTE}]`)!;
+    const initialButtons = mockStackRects(container);
+    expect(initialButtons.map((b) => b.dataset.railQuotaHarness)).toEqual([
+      "antigravity",
+      "cursor-cli",
+      "qoder-cn",
+    ]);
+
+    // Open popover first, then drag Qoder CN (index 2) above Antigravity (index 0).
+    const qoderButton = initialButtons[2]!;
+    qoderButton.click();
+    expect(document.querySelector("[data-codexhost-rail-quota-popover]")).not.toBeNull();
+
+    dispatchPointer(qoderButton, "pointerdown", { clientY: 198 });
+    dispatchPointer(window, "pointermove", { clientY: 112 });
+
+    // Active drag closes the popover and shifts siblings downward live.
+    expect(document.querySelector("[data-codexhost-rail-quota-popover]")).toBeNull();
+    expect(initialButtons[0]!.style.transform).toBe("translateY(40px)");
+    expect(initialButtons[1]!.style.transform).toBe("translateY(40px)");
+
+    // A background quota update arriving mid-drag must not tear down the dragged DOM node.
+    publishHarnessAccountResult(sharedClient, {
+      harnessId: harnessIdSchema.parse("cursor-cli"),
+      harnessName: "Cursor CLI",
+      account: {
+        credits: { usedPercent: 20, periodType: "monthly" as const },
+      },
+    });
+    expect(qoderButton.isConnected).toBe(true);
+
+    dispatchPointer(window, "pointerup", { clientY: 112 });
+    // Trailing click immediately after pointerup is suppressed so the popover stays closed.
+    qoderButton.click();
+    expect(document.querySelector("[data-codexhost-rail-quota-popover]")).toBeNull();
+
+    const reorderedButtons = [
+      ...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]"),
+    ];
+    expect(reorderedButtons.map((b) => b.dataset.railQuotaHarness)).toEqual([
+      "qoder-cn",
+      "antigravity",
+      "cursor-cli",
+    ]);
+    // Deferred mid-drag snapshot update was flushed after drop (Cursor remaining = 80%).
+    expect(reorderedButtons[2]!.title).toContain("80%");
+    expect(readPersistedRailQuotaState(window.localStorage).harnessOrder).toEqual([
+      "qoder-cn",
+      "antigravity",
+      "cursor-cli",
+    ]);
+
+    // Wait a tick for click suppression to expire; normal click opens the popover again.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    reorderedButtons[0]!.click();
+    expect(document.querySelector("[data-codexhost-rail-quota-popover]")?.textContent).toContain(
+      "Qoder CN",
+    );
+
+    // Escape cancels an in-progress drag without changing order.
+    const beforeCancel = mockStackRects(container);
+    dispatchPointer(beforeCancel[0]!, "pointerdown", { clientY: 118 });
+    dispatchPointer(window, "pointermove", { clientY: 198 });
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(
+      [...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]")].map(
+        (b) => b.dataset.railQuotaHarness,
+      ),
+    ).toEqual(["qoder-cn", "antigravity", "cursor-cli"]);
+
+    // Alt+ArrowUp reorders via keyboard and keeps focus on the moved Harness button.
+    const cursorBtn = container.querySelector<HTMLButtonElement>(
+      'button[data-rail-quota-harness="cursor-cli"]',
+    )!;
+    cursorBtn.focus();
+    cursorBtn.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowUp", altKey: true, bubbles: true }),
+    );
+    expect(
+      [...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]")].map(
+        (b) => b.dataset.railQuotaHarness,
+      ),
+    ).toEqual(["qoder-cn", "cursor-cli", "antigravity"]);
+    expect((document.activeElement as HTMLElement | null)?.dataset.railQuotaHarness).toBe(
+      "cursor-cli",
+    );
+    first.dispose();
+
+    // Remounting restores the custom order immediately and appends newly discovered Harnesses after it.
+    const second = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => sharedClient,
+      onOpenAccounts: vi.fn(),
+    });
+    expect(
+      [...footer.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]")].map(
+        (b) => b.dataset.railQuotaHarness,
+      ),
+    ).toEqual(["qoder-cn", "cursor-cli", "antigravity"]);
+
+    publishHarnessAccountResult(sharedClient, {
+      harnessId: harnessIdSchema.parse("trae-cli"),
+      harnessName: "TRAE CLI",
+      account: {
+        creditBalance: { amount: 50 },
+      },
+    });
+    expect(
+      [...footer.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]")].map(
+        (b) => b.dataset.railQuotaHarness,
+      ),
+    ).toEqual(["qoder-cn", "cursor-cli", "antigravity", "trae-cli"]);
+    second.dispose();
   });
 });

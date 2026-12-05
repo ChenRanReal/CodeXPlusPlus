@@ -38,15 +38,34 @@ ChatGPT 登录的 Codex 订阅额度耗尽时，Desktop 在 Renderer 中用两�
 
 使用独立代理凭据时可保留 `requires_openai_auth=true` 和官方账号展示，官方已用额度不会因此变成可用。此判定复用已有组件局部额度门适配，无法识别门控形态时保留原生限制，不能仅凭独立 Provider 判定绕过。
 
+## 额度用完时自动切换
+
+「设置 → 账号」提供「额度用完时自动切换」开关卡片，配置保存在浏览器 `localStorage`（`codexhost.accountAutoSwitch.v1`）：
+
+- **同 Harness 自动轮换**：开启「优先在同智能体内自动切换到下一个有额度的账号」后，当支持多账号的外部 Harness 当前账号额度耗尽（排除已过重置时间的窗口与 `0 / 0` 空上限占位），自动选择同 Harness 下剩余额度最高的已登录账号，并刷新当前账号与左侧栏圆环。
+- **跨智能体 / 指定账号切换规则**：支持按顺序配置多条规则（如「当 Codex 没额度时 → 切到 Antigravity CLI · 指定账号」或「当 Cursor CLI 没额度时 → 切到 TRAE CLI」）。草稿会话直接切换当前 Composer 的智能体并同步切换目标账号；已有会话保持当前对话不被打断，同时更新新会话默认智能体与目标账号并弹出提示。
+- **冷却与全耗尽兜底**：同一目标附带 60 秒冷却防抖，避免在多个已耗尽目标间循环跳动；若所有候选账号均无剩余额度，提示等待最早的额度重置时间。
+
+## 左侧导航栏外部 Harness 剩余额度
+
+Codex Desktop 左侧导航栏底部（原生 Codex 额度圆环上方）会为**每一个**已上报实时额度或余额的外部 Harness（如 Antigravity CLI、Cursor CLI、DeepSeek Harness、Qoder CN、Grok 等）分别渲染独立的环形进度图标（圆环内为各产品图标，多账号 Harness 在右下角标注账号数；不重复展示 Codex 原生额度）。悬停或点击某个 Harness 图标会向右侧展开该 Harness 的专属浮层，列出该智能体下所有账号的剩余额度条、重置倒计时或预付费余额（自动过滤有实际额度时的 `0 / 0` 空上限占位），并提供一键刷新与跳转「设置 → 账号」入口，无需在对话中切换模型即可随时查看。共享 Host 桥接并发转发所有 `codexhost/harness/accounts/*` 查询，避免慢查询阻塞其他智能体图标的加载。
+
 ## 外部智能体的多个账号与统一视图
 
-桌面端设置将「外部智能体」（原「连接」）与「账号」明确拆分为两个页面。「账号」页将 Codex、支持多账号的已安装外部智能体，以及上报原生额度/余额的其他 Harness（如 Cursor、Qoder 等）**合并在同一张按 Agent 分组的统一列表中**，不再分成上下两张表、不重复列出同一个 Agent：
+桌面端设置将「外部智能体」（原「连接」）与「账号」明确拆分为两个页面，置于侧栏「智能体」分组下。「账号」页将 Codex、支持多账号的已安装外部智能体，以及上报原生额度/余额的其他 Harness（如 Cursor、Qoder 等）**合并在同一张按 Agent 分组的统一列表中**，不再分成上下两张表、不重复列出同一个 Agent：
 
 - 同一 Agent 若同时支持多账号管理与实时额度（例如 Antigravity CLI、Claude Code），实时额度条直接内嵌显示在对应账号行内，切换或移除账号时同步刷新该 Agent 的实时额度，工具栏总数按去重后的真实账号数统计。
 - 支持多账号的外部智能体在分组标题栏提供「添加账号」入口，行内提供「设为当前」「移除」；只读原生登录（如 Codex、Cursor、Qoder 等）以相同分组卡片呈现账号身份、套餐、重置卡（若有）与实时额度/余额。
 - 底部保留可折叠的「账号切换如何影响会话？」说明；新建会话使用标为当前的账号，已有或运行中的会话保持启动时的账号和配置目录。
 
+- **Antigravity CLI（agy）**：自动收编系统凭据库中的当前 `gemini:antigravity` 登录；添加新账号前将当前凭据备份到系统凭据库独立槽位，启动原生 `agy` 登录流程并识别新登录邮箱；切换账号时通过系统凭据库切换激活项，取消待登录时自动恢复原账号，明文令牌不落盘到 `accounts.json`。账号页通过 `inspectAccounts()` 按序串行查询所有已保存账号的实时剩余额度（先查当前账号，再通过单次合并读写的钥匙串操作临时切入其余账号槽位查询并立即恢复原激活凭据，并对非当前账号做 120 秒结果缓存且在有活跃 Turn 时跳过切换），无需手动切换即可一并查看各账号剩余额度。
+- **Grok Build**：收编本机 `~/.grok`（读取 `auth.json` 中的真实登录邮箱），支持通过独立 `GROK_HOME` 目录运行原生 `grok login` 添加与切换多个账号。
+- **Qoder / Qoder CN**：自动收编 `~/.qoder` / `~/.qoder-cn`（额度快照可用时自动补全真实邮箱展示），支持通过 `QODER_CONFIG_DIR` + `QODER_CLI_HOME`（CN 为 `QODERCN_CONFIG_DIR` + `QODERCN_CLI_HOME`）隔离配置目录运行原生 `--config-dir <dir> login` 添加与切换多个账号。
+- **Cursor CLI**：保留本机原生 Cursor 登录（额度快照可用时自动展示登录邮箱），支持添加多个独立 `CURSOR_API_KEY` 账号并按当前激活项注入会话环境。
+- **DeepSeek Harness（DSH）**：收编 `~/.dsh` 本机配置，支持添加多个独立 `DSH_HOME` + 官方 `DEEPSEEK_API_KEY` 账号并在可用时查询对应官方余额。
 - **TRAE CLI**：每个账号对应一份独立的 `TRAE_HOME`，已登录的 `~/.trae` 自动收编为当前账号且移除时不删除原目录；新增账号通过 `traecli --enable personal_user_login login --personal` 登录，直接运行 `traecli acp serve`，不走设置里的 Trae CN 反代。
+- **Claude Code**：每个账号对应一份独立的 `CLAUDE_CONFIG_DIR`，收编 `~/.claude` 为本机账号；新增账号通过 `claude auth login` 在隔离目录登录。
+- **CodeBuddy**：保留 `~/.codebuddy` 本机账号（不可移除，自动读取本地已登录的昵称/手机号和域名），支持通过原生 `CODEBUDDY_AUTH_FILE_PATH` + `CODEBUDDY_CONFIG_DIR` 隔离添加多个 OAuth 登录账号（同时兼容已保存的 `CODEBUDDY_API_KEY` 账号），互不覆盖本机登录。
 - **WorkBuddy**：保留本机 WorkBuddy 桌面登录账号（不可移除，通过 `workbuddy-desktop.info` 识别登录状态，并在同 UID 命中本机 CodeBuddy 认证信息时展示昵称与脱敏手机号，不解密加密字段），支持添加多个独立 `CODEBUDDY_API_KEY` 账号（附带隔离 `WORKBUDDY_CONFIG_DIR`），密钥仅保存在本地 Host 数据目录，不返回给 Renderer。
 
 ## 其他 Harness 的只读账号额度
@@ -56,7 +75,7 @@ ChatGPT 登录的 Codex 订阅额度耗尽时，Desktop 在 Renderer 中用两�
 - 仅在返回有效额度窗口或预付费余额时显示账号。API Key 或第三方 Provider 不自动代表存在套餐额度；未登录、无可用数据或查询失败时不显示占位行。Host 按 Harness 缓存完成的账号检查结果 15 秒，关闭后立即重开设置页可复用该短期结果；工具栏「刷新额度」显式绕过缓存，刷新后不复用上一份账号额度，避免退出或改变认证后展示旧账号。
 - 左侧展示各 Harness/供应商的产品 Logo；主标题优先显示邮箱或可识别名称，Harness 名称和套餐作为次级信息。没有账号身份时以 Harness 名称为主标题，不重复名称或显示「当前登录账号」，不会猜测邮箱。邮箱按列宽省略，悬停可查看完整身份。不记录或展示账号快照更新时间；原型中的示例套餐不作为真实数据来源。预付费余额没有套餐上限或重置时间，因此只显示 Provider 返回的金额和币种，不编造百分比。
 - Pi 在配置了 DeepSeek API Key 时显示该 Provider 报告的预付费余额。`models.json` 中带 API Key 和 base URL 的自定义 Provider 会向该站点自己的 `GET /v1/usage` 查询 sub2api 钱包或 Key 额度；只有响应明确给出币种和非负可用金额时才显示。Key 只发送给用户配置的站点且不跟随重定向。一个 Pi 可报告多个 Billing Source，Host 最多投影八个独立账号行。
-- DeepSeek Harness（DSH）此处仅显示官方 API Key 的预付费余额，不显示 DSH 登录账号的额度。Key 按以下顺序读取，不包括 DSH 调用目录中的项目 `.env`：`$DSH_HOME/.credentials.yaml`（默认 `~/.dsh`）的 `refs.DEEPSEEK_API_KEY`，其次进程环境变量 `DEEPSEEK_API_KEY`，最后 `$DSH_HOME/.env`。只向 `GET https://api.deepseek.com/user/balance` 发送且不跟随重定向，不启动 dsh 进程或模型 Turn。每个有余额的币种各一行，全部为 0 时保留第一项显示 0。如果进程环境或 `$DSH_HOME/.env` 的 `DEEPSEEK_BASE_URL` 不是官方 HTTPS 地址，或 DSH 主目录、默认 Web profile 中存在非空 `cordis.patch.yml` 配置覆盖，则不查询，避免把自定义 Provider 的凭据发给 DeepSeek。同一余额也通过 `balance()` 缓存显示在 DSH 会话的对话框额度胶囊中，缓存最多 30 秒刷新一次。
+- DeepSeek Harness（DSH）优先读取官方 `DEEPSEEK_API_KEY`（顺序：`$DSH_HOME/.credentials.yaml` 的 `refs.DEEPSEEK_API_KEY`、进程环境变量、`DSH_HOME/.env`，不含项目目录 `.env`）并向 `GET https://api.deepseek.com/user/balance` 查询预付费余额；若未配置 `DEEPSEEK_API_KEY`（或存在 Web profile patch），会继续检查 `$DSH_HOME/.credentials.yaml` 中的官方平台登录记录 `records.deepseek-account-platform/default`（严格校验 `issuer` 为 `https://platform.deepseek.com`），向官方 `/api/v0/users/get_user_summary` 与 `/auth-api/v0/users/current` 查询账号身份及普通/赠金钱包余额（均不跟随重定向，不启动 dsh 进程或模型 Turn）。每个有余额的币种各一行，全部为 0 时保留第一项显示 0。同一余额也通过 `balance()` 缓存显示在 DSH 会话的对话框额度胶囊中，缓存最多 30 秒刷新一次。
 - Cursor 使用原生 OAuth 凭据读取 DashboardService 的 Auto 与 API 月度比例和账期结束时间；API Key 与内存凭据模式不读取无关的已保存 OAuth。Kimi Code 读取 coding usages，原生 Token 过期或接口返回 401 时通过原 refresh token 刷新并更新原生凭据文件。Qoder 通过 SDK `getUsageInfo()` 与 `accountInfo()` 读取套餐 Credits、身份以及共享资源包；不会把 Session 累计消耗冒充账号额度。
 - Grok Build 复用原生 xAI OAuth 认证和 billing 查询，展示周期、重置时间及产品用量；设置页查询时并行读取原生 CLI 使用的 `/v1/settings`，以其中的 `subscription_tier_display`（如 X Premium）作为套餐名，最多等待 2 秒，失败、超时或字段无效时只省略套餐，不影响身份和额度；对话框额度轮询不发起该请求。不将其他 issuer 的 Token 发到 xAI。套餐使用比例优先读取 `creditUsagePercent`；省略时按原生规则使用旧版套餐额度 `monthlyLimit` / `used`，没有正数套餐上限但有可识别的周/月周期及有效重置时间时，按原生零用量语义展示已用 0% / 剩余 100%，保留账号行。请求失败、空配置或异常用量字段不补成 0%；不使用 `onDemandCap` / `onDemandUsed` 的按需消费金额替代套餐比例。显式配置 `XAI_API_KEY`、`GROK_API_KEY` 或 `GROK_TOKEN` 时保守地不展示保存的 OAuth 账号。此页展示 Harness 账号额度，不判定某个 Thread 的逐模型凭据或实际 Billing Source。
 - agy 执行原生 `--print=/usage --output-format stream-json`，由 CLI 自己解析认证，展示实际模型组与窗口。当前该输出不提供账号邮箱或套餐，以 Harness 名称为主标题。agy Thread 的输入框额度以当前模型所属的模型组为主额度（模型 ID 首段如 `claude`、`gpt`、`gemini` 出现在组名中即归属该组），其他组作为附属窗口保留；切换模型后立即更新，无匹配组时回退到账号级排序。
@@ -94,7 +113,8 @@ SSH 维持远端原生单账号，不传输本地凭据。
 
 积分余额浮窗在余额下方显示最近一批尚未到期的积分数量和时间。账号页可展开查看其余到期批次。
 
-- **按插件版本持久化支持清单**：首次发现或检测到已安装插件集合/版本（`plugin.version`）发生变化时，以 `listHarnessAccountSources` 与已安装 `listHarnessAccountDirectory` 的交集计算支持额度查询的外部 Harness 清单，连同插件版本映射和最近一次有效额度快照持久化到浏览器 `localStorage`（仅包含展示用遥测，不含任何凭据或路径）。后续打开界面或切换进入「设置」时直接渲染固定图标，不重新逐个探测能力，也不因设置页刷新而隐藏或闪烁。
+- **按插件版本持久化支持清单**：首次发现或检测到已安装插件集合/版本（`plugin.version`）发生变化时，以 `listHarnessAccountSources` 与已安装 `listHarnessAccountDirectory` 的交集计算支持额度查询的外部 Harness 清单，连同插件版本映射、用户自定义排序和最近一次有效额度快照持久化到浏览器 `localStorage`（仅包含展示用遥测，不含任何凭据或路径）。后续打开界面或切换进入「设置」时直接渲染固定图标，不重新逐个探测能力，也不因设置页刷新而隐藏或闪烁。
+- **拖拽与键盘自定义顺序**：存在多个外部 Harness 额度图标时，支持按住图标上下拖动（或聚焦后使用 `Alt + ↑ / ↓`）实时调整排列顺序并本地持久化；按 `Esc` 可取消拖拽，新发现的 Harness 默认追加在自定义顺序之后。
 - **错峰异步定时刷新与局部刷新**：挂载后与每 5 分钟（仅在窗口可见且距上次成功刷新超过 60 秒时）在后台按 120ms 错峰逐个异步刷新各固定 Harness 的额度（耗时较长的 Adapter 排在队列末尾），避免阻塞或卡顿；「设置 → 账号」与输入框额度查询到的新快照也会实时同步到左侧栏。弹窗右上角「刷新额度」仅刷新当前这一个 Harness，并保留其他图标与旧快照。
 
 ## 用量浮窗
@@ -119,7 +139,8 @@ SSH 维持远端原生单账号，不传输本地凭据。
 - `packages/renderer-extension/src/settings/accounts-usage.ts`：额度窗口分列、额外具名额度和重置卡详情。
 - `packages/renderer-extension/src/settings/accounts-reset-time.ts`：紧凑重置时间与页面本地倒计时。
 - `packages/renderer-extension/src/settings/harness-accounts.ts`：其他 Harness 只读账号查询状态与跨视图快照发布/订阅。
-- `packages/renderer-extension/src/settings/rail-quota-store.ts`：左侧导航栏额度支持清单与快照的版本化本地持久化。
+- `packages/renderer-extension/src/settings/rail-quota-store.ts`：左侧导航栏额度支持清单、自定义顺序与快照的版本化本地持久化。
+- `packages/renderer-extension/src/settings/rail-quota-drag.ts`：左侧导航栏额度图标纵向拖拽排序交互控制。
 - `packages/renderer-extension/src/settings/rail-quota.ts`：左侧导航栏分 Harness 环形图标、详情浮窗与错峰异步后台刷新。
 - `packages/host-runtime/src/harness-accounts.ts`：公共只读账号聚合与校验。
 - `packages/shared-contracts/src/harness-accounts.ts`：浏览器安全的只读快照与请求契约。

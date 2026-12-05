@@ -17,6 +17,7 @@ import {
   applyRendererPopoverChrome,
   formatRendererCreditsPercent,
 } from "../renderer-usage-control.js";
+import { ACCOUNT_AUTO_SWITCH_APPLIED_EVENT } from "./account-auto-switch.js";
 import type { RendererCodexAccountClient } from "./accounts-page.js";
 import {
   createCreditExpirationRenderer,
@@ -26,11 +27,14 @@ import {
 import { publishHarnessAccountResult, subscribeHarnessAccountResults } from "./harness-accounts.js";
 import { createRendererSettingsIcon } from "./icons.js";
 import { rendererSettingsMessages, type RendererSettingsLocale } from "./localization.js";
+import { attachRailQuotaDrag, type RailQuotaDragController } from "./rail-quota-drag.js";
 import {
   hasPluginVersionsChanged,
+  orderRailQuotaItems,
   pluginVersionMap,
   readPersistedRailQuotaState,
   reconcileSupportedRailHarnesses,
+  reorderRailQuotaOrder,
   writePersistedRailQuotaState,
   type PersistedRailQuotaHarness,
   type PersistedRailQuotaState,
@@ -204,16 +208,16 @@ function primaryRingSummary(
   if (first?.balance) {
     const formatted = `${first.balance.currency} ${first.balance.amount.toFixed(2)}`;
     return {
-      remainingPercent: first.balance.amount > 0 ? 100 : 0,
-      tone: first.balance.amount > 0 ? "ok" : "hot",
+      remainingPercent: 0,
+      tone: "neutral",
       summaryText: `${group.harnessName} · ${formatted}`,
     };
   }
   if (first?.creditBalance) {
     const formatted = `${first.creditBalance.amount} credits`;
     return {
-      remainingPercent: first.creditBalance.amount > 0 ? 100 : 0,
-      tone: first.creditBalance.amount > 0 ? "ok" : "hot",
+      remainingPercent: 0,
+      tone: "neutral",
       summaryText: `${group.harnessName} · ${formatted}`,
     };
   }
@@ -244,22 +248,24 @@ function createRingSvg(
   track.setAttribute("fill", "none");
   track.setAttribute("stroke", "color-mix(in srgb, currentColor 18%, transparent)");
   track.setAttribute("stroke-width", "2.2");
+  svg.append(track);
 
-  const progress = ownerDocument.createElementNS(SVG_NS, "circle");
-  progress.setAttribute("cx", String(center));
-  progress.setAttribute("cy", String(center));
-  progress.setAttribute("r", String(RING_RADIUS));
-  progress.setAttribute("fill", "none");
-  progress.setAttribute("stroke", toneColor(tone));
-  progress.setAttribute("stroke-width", "2.2");
-  progress.setAttribute("stroke-linecap", "round");
-  progress.setAttribute("stroke-dasharray", String(RING_CIRCUMFERENCE));
   const clamped = Math.min(100, Math.max(0, remainingPercent));
-  const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
-  progress.setAttribute("stroke-dashoffset", String(offset));
-  progress.setAttribute("transform", `rotate(-90 ${center} ${center})`);
-
-  svg.append(track, progress);
+  if (clamped > 0) {
+    const progress = ownerDocument.createElementNS(SVG_NS, "circle");
+    progress.setAttribute("cx", String(center));
+    progress.setAttribute("cy", String(center));
+    progress.setAttribute("r", String(RING_RADIUS));
+    progress.setAttribute("fill", "none");
+    progress.setAttribute("stroke", toneColor(tone));
+    progress.setAttribute("stroke-width", "2.2");
+    progress.setAttribute("stroke-linecap", "round");
+    progress.setAttribute("stroke-dasharray", String(RING_CIRCUMFERENCE));
+    const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
+    progress.setAttribute("stroke-dashoffset", String(offset));
+    progress.setAttribute("transform", `rotate(-90 ${center} ${center})`);
+    svg.append(progress);
+  }
   return svg;
 }
 
@@ -285,6 +291,8 @@ export function installRendererRailQuota(
 
   let locale: RendererSettingsLocale = options.locale;
   let root: HTMLDivElement | null = null;
+  let dragController: RailQuotaDragController | null = null;
+  let renderPendingAfterDrag = false;
   let popover: HTMLDivElement | null = null;
   let lastRailRenderKey: string | null = null;
   let plugins: readonly HarnessPluginDescriptor[] = [];
@@ -324,12 +332,25 @@ export function installRendererRailQuota(
         accounts: rows,
       });
     }
-    return [...byId.values()].sort((left, right) => {
-      const nameOrder = left.harnessName.localeCompare(right.harnessName, undefined, {
-        sensitivity: "base",
-      });
-      return nameOrder !== 0 ? nameOrder : left.harnessId.localeCompare(right.harnessId);
-    });
+    return orderRailQuotaItems([...byId.values()], state.harnessOrder);
+  };
+
+  const commitReorder = (draggedId: string, targetIndex: number, restoreFocus = false): void => {
+    if (disposed) return;
+    const visibleIds = buildGroups().map((group) => group.harnessId);
+    const nextOrder = reorderRailQuotaOrder(visibleIds, state.harnessOrder, draggedId, targetIndex);
+    state = {
+      ...state,
+      harnessOrder: nextOrder,
+    };
+    persistState();
+    renderRail();
+    if (restoreFocus && root) {
+      const movedButton = [
+        ...root.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]"),
+      ].find((candidate) => candidate.dataset.railQuotaHarness === draggedId);
+      movedButton?.focus?.();
+    }
   };
 
   const applyHarnessRows = (
@@ -942,6 +963,11 @@ export function installRendererRailQuota(
 
   const renderRail = (): void => {
     if (disposed) return;
+    if (dragController?.isDragging) {
+      renderPendingAfterDrag = true;
+      return;
+    }
+    renderPendingAfterDrag = false;
     const externalGroups = buildGroups();
     if (externalGroups.length === 0) {
       lastRailRenderKey = null;
@@ -973,6 +999,23 @@ export function installRendererRailQuota(
       root.style.gap = "4px";
       root.style.flex = "0 0 auto";
       root.style.overflow = "visible";
+      dragController = attachRailQuotaDrag({
+        root,
+        ownerWindow,
+        onDragStart: () => {
+          closePopover();
+        },
+        onDragEnd: (result) => {
+          if (disposed) return;
+          if (result && result.targetIndex !== result.fromIndex) {
+            commitReorder(result.draggedId, result.targetIndex);
+          } else if (renderPendingAfterDrag) {
+            renderRail();
+          } else {
+            updateButtonEmphasis();
+          }
+        },
+      });
     }
     root.style.display = "flex";
     root.style.marginTop = insertion.insideFooter ? "0" : "auto";
@@ -1041,6 +1084,10 @@ export function installRendererRailQuota(
         activeHarnessId === group.harnessId ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
       button.style.cursor = "pointer";
       button.style.outlineOffset = "2px";
+      button.style.userSelect = "none";
+      button.style.touchAction = externalGroups.length > 1 ? "none" : "auto";
+      button.style.setProperty("-webkit-app-region", "no-drag");
+      button.draggable = false;
 
       const ringWrap = ownerDocument.createElement("span");
       ringWrap.style.position = "relative";
@@ -1087,20 +1134,40 @@ export function installRendererRailQuota(
       }
 
       button.addEventListener("pointerenter", () => {
+        if (dragController?.isDragging) return;
         if (!pinned || activeHarnessId !== group.harnessId) {
           openPopoverFor(group, button, false);
         }
       });
       button.addEventListener("pointerleave", () => {
+        if (dragController?.isDragging) return;
         scheduleClose();
       });
       button.addEventListener("click", (event) => {
+        if (dragController?.consumeSuppressedClick()) {
+          event.stopPropagation();
+          event.preventDefault();
+          return;
+        }
         event.stopPropagation();
         if (pinned && activeHarnessId === group.harnessId) {
           closePopover();
         } else {
           openPopoverFor(group, button, true);
         }
+      });
+      button.addEventListener("keydown", (event) => {
+        if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+        const visible = buildGroups();
+        if (visible.length < 2) return;
+        const currentIndex = visible.findIndex((item) => item.harnessId === group.harnessId);
+        if (currentIndex < 0) return;
+        const nextIndex = event.key === "ArrowUp" ? currentIndex - 1 : currentIndex + 1;
+        if (nextIndex < 0 || nextIndex >= visible.length) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closePopover();
+        commitReorder(group.harnessId, nextIndex, true);
       });
 
       if (activeHarnessId === group.harnessId) {
@@ -1156,9 +1223,18 @@ export function installRendererRailQuota(
       anchorToRestore?.focus?.();
     }
   };
+  const onAutoSwitchApplied = (): void => {
+    if (disposed) return;
+    const client = options.getAccountClient();
+    if (!client) return;
+    void refreshPinnedHarnesses(client, true);
+  };
   if (typeof ownerDocument.addEventListener === "function") {
     ownerDocument.addEventListener("pointerdown", onDocumentPointerDown, true);
     ownerDocument.addEventListener("keydown", onKeyDown, true);
+  }
+  if (typeof ownerWindow.addEventListener === "function") {
+    ownerWindow.addEventListener(ACCOUNT_AUTO_SWITCH_APPLIED_EVENT, onAutoSwitchApplied);
   }
 
   // Render persisted icons immediately on mount (zero flicker), then sync in background.
@@ -1196,6 +1272,11 @@ export function installRendererRailQuota(
         ownerDocument.removeEventListener("pointerdown", onDocumentPointerDown, true);
         ownerDocument.removeEventListener("keydown", onKeyDown, true);
       }
+      if (typeof ownerWindow.removeEventListener === "function") {
+        ownerWindow.removeEventListener(ACCOUNT_AUTO_SWITCH_APPLIED_EVENT, onAutoSwitchApplied);
+      }
+      dragController?.dispose();
+      dragController = null;
       root?.remove();
       root = null;
     },

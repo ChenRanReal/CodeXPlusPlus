@@ -24,6 +24,8 @@ export interface PersistedRailQuotaState {
   readonly snapshotsByHarness: Readonly<Record<string, readonly RailQuotaAccountRow[]>>;
   /** Per-Harness last successful refresh timestamp in epoch milliseconds. */
   readonly updatedAtByHarness: Readonly<Record<string, number>>;
+  /** User-defined vertical display order of Harness IDs in the left navigation rail. */
+  readonly harnessOrder: readonly string[];
 }
 
 export function emptyPersistedRailQuotaState(): PersistedRailQuotaState {
@@ -33,6 +35,7 @@ export function emptyPersistedRailQuotaState(): PersistedRailQuotaState {
     supportedHarnesses: [],
     snapshotsByHarness: {},
     updatedAtByHarness: {},
+    harnessOrder: [],
   };
 }
 
@@ -99,12 +102,24 @@ export function readPersistedRailQuotaState(
       }
     }
 
+    const harnessOrder: string[] = [];
+    if (Array.isArray(parsed.harnessOrder)) {
+      const seen = new Set<string>();
+      for (const entry of parsed.harnessOrder) {
+        const harnessId = typeof entry === "string" ? entry.trim() : "";
+        if (!harnessId || seen.has(harnessId)) continue;
+        seen.add(harnessId);
+        harnessOrder.push(harnessId);
+      }
+    }
+
     return {
       version: 1,
       pluginVersions,
       supportedHarnesses,
       snapshotsByHarness,
       updatedAtByHarness,
+      harnessOrder,
     };
   } catch {
     return emptyPersistedRailQuotaState();
@@ -148,13 +163,71 @@ export function hasPluginVersionsChanged(
   return false;
 }
 
-function sortHarnesses(items: readonly PersistedRailQuotaHarness[]): PersistedRailQuotaHarness[] {
+function sortHarnesses<T extends { readonly harnessId: string; readonly harnessName: string }>(
+  items: readonly T[],
+): T[] {
   return [...items].sort((left, right) => {
     const nameOrder = left.harnessName.localeCompare(right.harnessName, undefined, {
       sensitivity: "base",
     });
     return nameOrder !== 0 ? nameOrder : left.harnessId.localeCompare(right.harnessId);
   });
+}
+
+/**
+ * Order rail quota entries by the user's persisted custom sequence first, then
+ * append any newly discovered Harnesses in default alphabetical order.
+ */
+export function orderRailQuotaItems<
+  T extends { readonly harnessId: string; readonly harnessName: string },
+>(items: readonly T[], harnessOrder: readonly string[]): T[] {
+  if (harnessOrder.length === 0) return sortHarnesses(items);
+  const rankById = new Map<string, number>();
+  harnessOrder.forEach((harnessId, index) => {
+    if (!rankById.has(harnessId)) rankById.set(harnessId, index);
+  });
+  return [...items].sort((left, right) => {
+    const leftRank = rankById.get(left.harnessId);
+    const rightRank = rankById.get(right.harnessId);
+    if (leftRank !== undefined && rightRank !== undefined) return leftRank - rightRank;
+    if (leftRank !== undefined) return -1;
+    if (rightRank !== undefined) return 1;
+    const nameOrder = left.harnessName.localeCompare(right.harnessName, undefined, {
+      sensitivity: "base",
+    });
+    return nameOrder !== 0 ? nameOrder : left.harnessId.localeCompare(right.harnessId);
+  });
+}
+
+/**
+ * Produce the next persisted Harness order after moving `draggedId` to
+ * `targetIndex` within the currently visible rail list, while keeping unseen
+ * previously ordered IDs intact.
+ */
+export function reorderRailQuotaOrder(
+  visibleIds: readonly string[],
+  persistedOrder: readonly string[],
+  draggedId: string,
+  targetIndex: number,
+): string[] {
+  const fromIndex = visibleIds.indexOf(draggedId);
+  if (fromIndex < 0 || visibleIds.length < 2) {
+    return [...persistedOrder];
+  }
+  const clampedTarget = Math.max(0, Math.min(visibleIds.length - 1, targetIndex));
+  const nextVisible = [...visibleIds];
+  nextVisible.splice(fromIndex, 1);
+  nextVisible.splice(clampedTarget, 0, draggedId);
+
+  const seen = new Set(nextVisible);
+  const trailing: string[] = [];
+  for (const harnessId of persistedOrder) {
+    if (!seen.has(harnessId)) {
+      seen.add(harnessId);
+      trailing.push(harnessId);
+    }
+  }
+  return [...nextVisible, ...trailing];
 }
 
 /**
