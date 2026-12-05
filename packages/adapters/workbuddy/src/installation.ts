@@ -88,7 +88,7 @@ export async function resolveWorkBuddyUninstaller(environment: NodeJS.ProcessEnv
   const { bundle } = resolveWorkBuddyLaunch(environment);
   if (!bundle) return null;
   if (process.platform === "win32") {
-    const root = path.dirname(bundle.executable);
+    const root = bundle.installRoot ?? path.dirname(bundle.executable);
     const allUsers = [environment.ProgramFiles, environment["ProgramFiles(x86)"]].some(
       (base) => base && path.relative(base, path.dirname(root)) === "",
     );

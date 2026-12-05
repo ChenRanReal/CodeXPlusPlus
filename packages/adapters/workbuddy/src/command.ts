@@ -18,6 +18,7 @@ import {
   resolveWorkBuddyBundle,
   resolveWorkBuddyInstallDirectory,
   WORKBUDDY_MACOS_ELECTRON,
+  type WorkBuddyDiscoveryDependencies,
 } from "./discovery.js";
 export { WORKBUDDY_MACOS_ELECTRON, WORKBUDDY_MACOS_CLI } from "./discovery.js";
 
@@ -28,7 +29,7 @@ export const workBuddyDiscoverySpec: HarnessDiscoverySpec = {
   commandEnvironmentVariable: "CODEXHOST_WORKBUDDY_COMMAND",
 };
 
-interface WorkBuddyInvocationDependencies {
+interface WorkBuddyInvocationDependencies extends WorkBuddyDiscoveryDependencies {
   platform?: NodeJS.Platform;
   isExecutable?: (candidate: string) => boolean;
   isDirectory?: (candidate: string) => boolean;
@@ -138,15 +139,27 @@ export function resolveWorkBuddyLaunch(
   const explicitDesktop =
     explicitExecutable &&
     ((platform === "win32" &&
-      /^(?:WorkBuddy|WorkBuddy AI|WorkBuddyAI)\.exe$/iu.test(
+      /^(?:WorkBuddy|WorkBuddy AI|WorkBuddyAI)(?:-app)?\.exe$/iu.test(
         targetPath(platform).basename(explicitExecutable),
       )) ||
       (platform === "darwin" &&
         /\/(?:WorkBuddy|WorkBuddy AI)\.app\/Contents\/MacOS\/Electron$/u.test(explicitExecutable)));
   const bundle = configuredDirectory
-    ? resolveWorkBuddyInstallDirectory(configuredDirectory, environment, platform, isExecutable)
+    ? resolveWorkBuddyInstallDirectory(
+        configuredDirectory,
+        environment,
+        platform,
+        isExecutable,
+        dependencies,
+      )
     : !configured || explicitDesktop
-      ? resolveWorkBuddyBundle(environment, platform, isExecutable, explicitExecutable)
+      ? resolveWorkBuddyBundle(
+          environment,
+          platform,
+          isExecutable,
+          explicitExecutable,
+          dependencies,
+        )
       : undefined;
   const executable =
     configured && !explicitDesktop && !configuredDirectory

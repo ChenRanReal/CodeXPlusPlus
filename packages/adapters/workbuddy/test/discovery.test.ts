@@ -166,4 +166,104 @@ describe("WorkBuddy app discovery", () => {
     });
     expect(invocation.environment.ACC_PRODUCT_CONFIG_PATH).toBe(snapshot);
   });
+
+  it("prefers the Windows activation.record version in versioned installations", () => {
+    const root = "C:\\Program Files\\WorkBuddy";
+    const launcher = `${root}\\WorkBuddy.exe`;
+    const activeExe = `${root}\\versions\\5.12.2\\WorkBuddy-app.exe`;
+    const activeCli = `${root}\\versions\\5.12.2\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy`;
+    const newerExe = `${root}\\versions\\5.12.3\\WorkBuddy-app.exe`;
+    const newerCli = `${root}\\versions\\5.12.3\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy`;
+    const files = new Set([launcher, activeExe, activeCli, newerExe, newerCli]);
+    const invocation = workBuddyInvocation(
+      {
+        USERPROFILE: "C:\\Users\\Test",
+        LOCALAPPDATA: "C:\\Users\\Test\\AppData\\Local",
+        ProgramFiles: "C:\\Program Files",
+      },
+      true,
+      {
+        platform: "win32",
+        isExecutable: (candidate) => files.has(candidate),
+        isFile: () => false,
+        readTextFile: (candidate) =>
+          candidate === `${root}\\activation.record`
+            ? "WB-ACTIVATION-1\n1\nhealthy\n5.12.2\n-\n0\n"
+            : undefined,
+        listSubdirectories: (dir) => (dir === `${root}\\versions` ? ["5.12.2", "5.12.3"] : []),
+      },
+    );
+    expect(invocation.command).toBe(activeExe);
+    expect(invocation.bundledCliPath).toBe(activeCli);
+    expect(invocation.arguments).toEqual([
+      "--eval",
+      expect.any(String),
+      activeCli,
+      "--acp",
+      "--no-session-persistence",
+    ]);
+    expect(invocation.environment.ELECTRON_RUN_AS_NODE).toBe("1");
+  });
+
+  it("falls back to the newest valid version directory and rejects unsafe activation segments", () => {
+    const root = "C:\\Program Files\\WorkBuddy";
+    const launcher = `${root}\\WorkBuddy.exe`;
+    const exe = `${root}\\versions\\5.12.3\\WorkBuddy-app.exe`;
+    const cli = `${root}\\versions\\5.12.3\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy`;
+    const files = new Set([
+      launcher,
+      exe,
+      cli,
+      `${root}\\versions\\5.11.0\\WorkBuddy-app.exe`,
+      `${root}\\versions\\5.11.0\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy`,
+    ]);
+    const invocation = workBuddyInvocation(
+      {
+        USERPROFILE: "C:\\Users\\Test",
+        ProgramFiles: "C:\\Program Files",
+      },
+      false,
+      {
+        platform: "win32",
+        isExecutable: (candidate) => files.has(candidate),
+        isFile: () => false,
+        readTextFile: () => "WB-ACTIVATION-1\n1\nhealthy\n..\\escape\n-\n0\n",
+        listSubdirectories: (dir) =>
+          dir === `${root}\\versions` ? ["5.11.0", "5.12.3", ".."] : [],
+      },
+    );
+    expect(invocation.command).toBe(exe);
+    expect(invocation.bundledCliPath).toBe(cli);
+  });
+
+  it.each([
+    ["install root directory", "D:\\Custom WorkBuddy", true],
+    ["version subdirectory", "D:\\Custom WorkBuddy\\versions\\5.12.3", true],
+    ["stub launcher exe", "D:\\Custom WorkBuddy\\WorkBuddy.exe", false],
+    ["versioned app exe", "D:\\Custom WorkBuddy\\versions\\5.12.3\\WorkBuddy-app.exe", false],
+  ] as const)(
+    "resolves an explicit Windows versioned %s to the bundled app runtime",
+    (_label, configured, configuredIsDirectory) => {
+      const root = "D:\\Custom WorkBuddy";
+      const launcher = `${root}\\WorkBuddy.exe`;
+      const exe = `${root}\\versions\\5.12.3\\WorkBuddy-app.exe`;
+      const cli = `${root}\\versions\\5.12.3\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy`;
+      const files = new Set([launcher, exe, cli]);
+      const invocation = workBuddyInvocation({ CODEXHOST_WORKBUDDY_COMMAND: configured }, false, {
+        platform: "win32",
+        isDirectory: (candidate) => configuredIsDirectory && candidate === configured,
+        isExecutable: (candidate) => files.has(candidate),
+        isFile: () => false,
+        readTextFile: (candidate) =>
+          candidate === `${root}\\activation.record`
+            ? "WB-ACTIVATION-1\n1\nhealthy\n5.12.3\n-\n0\n"
+            : undefined,
+        listSubdirectories: (dir) => (dir === `${root}\\versions` ? ["5.12.3"] : []),
+      });
+      expect(invocation.command).toBe(exe);
+      expect(invocation.bundledCliPath).toBe(cli);
+      expect(invocation.arguments).toEqual(["--eval", expect.any(String), cli, "--acp"]);
+      expect(invocation.environment.ELECTRON_RUN_AS_NODE).toBe("1");
+    },
+  );
 });

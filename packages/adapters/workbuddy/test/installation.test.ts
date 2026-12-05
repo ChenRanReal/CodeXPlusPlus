@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ resolve: vi.fn(), run: vi.fn() }));
+const mocks = vi.hoisted(() => ({ resolve: vi.fn(), run: vi.fn(), nsisUninstaller: vi.fn() }));
 vi.mock("../src/command.js", async (original) => ({
   ...(await original<object>()),
   resolveWorkBuddyLaunch: mocks.resolve,
@@ -8,8 +8,9 @@ vi.mock("../src/command.js", async (original) => ({
 vi.mock("@codexhost/harness-discovery", async (original) => ({
   ...(await original<object>()),
   runInstallationCommand: mocks.run,
+  resolveNsisUninstaller: mocks.nsisUninstaller,
 }));
-import { createWorkBuddyInstallation } from "../src/installation.js";
+import { createWorkBuddyInstallation, resolveWorkBuddyUninstaller } from "../src/installation.js";
 import { createHarnessAdapter } from "../src/plugin.js";
 
 const product = {
@@ -243,4 +244,30 @@ describe("WorkBuddy desktop application updates", () => {
       await adapter.close();
     }
   });
+
+  it.runIf(process.platform === "win32")(
+    "locates the Windows uninstaller at the versioned installation root",
+    async () => {
+      const root = "C:\\Program Files\\WorkBuddy";
+      mocks.resolve.mockReturnValue({
+        executable: `${root}\\versions\\5.12.3\\WorkBuddy-app.exe`,
+        bundle: {
+          executable: `${root}\\versions\\5.12.3\\WorkBuddy-app.exe`,
+          cli: `${root}\\versions\\5.12.3\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy`,
+          installRoot: root,
+        },
+      });
+      mocks.nsisUninstaller.mockResolvedValue({ command: `${root}\\Uninstall WorkBuddy.exe` });
+      const env = { ProgramFiles: "C:\\Program Files" };
+      await expect(resolveWorkBuddyUninstaller(env)).resolves.toEqual({
+        command: `${root}\\Uninstall WorkBuddy.exe`,
+      });
+      expect(mocks.nsisUninstaller).toHaveBeenCalledWith(
+        root,
+        "Uninstall WorkBuddy.exe",
+        env,
+        true,
+      );
+    },
+  );
 });
