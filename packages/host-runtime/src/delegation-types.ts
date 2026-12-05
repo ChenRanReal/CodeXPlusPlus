@@ -1,6 +1,7 @@
 import type { ThreadExportInput, ThreadExportResult } from "./delegation-thread-export.js";
 import type { DelegationWorktree } from "./delegation-worktree.js";
 import type { JsonObject, JsonValue, RoutedHarnessId } from "@codexhost/protocol-core";
+import type { HarnessPermissionModeId } from "@codexhost/shared-contracts";
 import type {
   HarnessInspection,
   HarnessModelRef,
@@ -113,6 +114,8 @@ export interface DelegationThreadSnapshot {
 }
 
 export interface DelegationStartInput {
+  /** Explicit, catalog-validated permission for a user-authorized task stage. */
+  taskPermissionMode?: HarnessPermissionModeId;
   harnessId: RoutedHarnessId;
   task: string;
   /** Short display name; the full task remains the initial message. */

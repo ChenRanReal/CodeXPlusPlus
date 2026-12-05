@@ -61,4 +61,27 @@ describe("delegation mention rewrite", () => {
     expect(text).not.toContain("`codexhost delegate");
     expect(rewriteDelegationMentionText("plain")).toBe("plain");
   });
+
+  it("rewrites sequential workflow mention carriers to workflow run instructions", () => {
+    const wf = "[@Plan Pipeline](subagent://codexhost-workflow.plan-implement-test-accept)";
+    const rewritten = rewriteDelegationMentionInput(
+      [{ type: "text", text: `${wf} add CSV export` }],
+      skill,
+    );
+    expect(rewritten).toHaveLength(2);
+    const body = (rewritten?.[0] as { text: string }).text;
+    expect(body).toContain("#Plan Pipeline add CSV export");
+    expect(body).toContain("[codexhost workflow]");
+    expect(body).toContain("workflow run --template plan-implement-test-accept");
+    expect(body).toContain("Do NOT call `delegate start` for individual stages yourself");
+    expect(body).not.toContain("subagent://");
+  });
+
+  it("avoids forcing parallel fan-out when multiple Harnesses are mentioned sequentially", () => {
+    const text = rewriteDelegationMentionText(
+      "[@Cursor](subagent://codexhost.cursor-cli) implement, then [@WorkBuddy](subagent://codexhost.workbuddy) test",
+    );
+    expect(text).toContain("DO NOT launch all Harnesses in parallel");
+    expect(text).toContain("workflow run --spec-file");
+  });
 });

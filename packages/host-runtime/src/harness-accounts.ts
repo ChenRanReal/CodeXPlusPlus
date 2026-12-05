@@ -12,6 +12,7 @@ import {
 } from "@codexhost/shared-contracts";
 
 const DEFAULT_ACCOUNT_INSPECTION_TIMEOUT_MS = 12_000;
+const DEFAULT_MULTI_ACCOUNT_INSPECTION_TIMEOUT_MS = 45_000;
 const DEFAULT_ACCOUNT_CACHE_TTL_MS = 15_000;
 
 function harnessName(
@@ -44,8 +45,13 @@ export function listHarnessAccountSources(
 export async function inspectHarnessAccount(
   adapter: HarnessAdapter,
   descriptors: readonly HarnessPluginDescriptor[],
-  timeoutMs = DEFAULT_ACCOUNT_INSPECTION_TIMEOUT_MS,
+  timeoutMs?: number,
 ): Promise<HarnessAccountInspectResult> {
+  const effectiveTimeoutMs =
+    timeoutMs ??
+    (adapter.inspectAccounts
+      ? DEFAULT_MULTI_ACCOUNT_INSPECTION_TIMEOUT_MS
+      : DEFAULT_ACCOUNT_INSPECTION_TIMEOUT_MS);
   const identity = {
     harnessId: adapter.harnessId,
     harnessName: harnessName(adapter.harnessId, descriptors),
@@ -60,7 +66,7 @@ export async function inspectHarnessAccount(
         adapter.inspectAccounts ? adapter.inspectAccounts() : adapter.inspectAccount?.(),
       ),
       new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), timeoutMs);
+        timer = setTimeout(() => resolve(null), effectiveTimeoutMs);
       }),
     ]);
     const accounts = projectAccountSnapshots(value);

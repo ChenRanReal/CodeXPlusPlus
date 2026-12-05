@@ -10,6 +10,7 @@ import { createProductionExternalThreadStore } from "./external-thread-repositor
 import { installedHarnessPluginOptions } from "./installed-harness-plugins.js";
 import { hasLauncherManagedUpdateRuntime, prepareDelegationRuntime } from "./run-host-runtime.js";
 import { createHostUpdateCoordinator } from "./update-coordinator.js";
+import { createHostRestarter } from "./host-restarter.js";
 import { HostReleaseAnnouncement } from "./release-announcement.js";
 import { prepareLocalCodex } from "./native-account-host.js";
 import { startClientChannelServer } from "./client-channel-server.js";
@@ -115,7 +116,7 @@ export async function runSharedHostService(
   try {
     return await prepareDelegationRuntime({
       environment: env,
-      createHost: async (delegationEnvironment, _register, registry) => {
+      createHost: async (delegationEnvironment, _register, registry, workflows) => {
         const remote = createRemoteControlAppServerPlan({
           arguments: ["app-server"],
           environment: delegationEnvironment,
@@ -149,10 +150,12 @@ export async function runSharedHostService(
           fileURLToPath(runtimeUrl),
           hostEnvironment,
         );
+        const hostRestarter = createHostRestarter(hostEnvironment);
         const host = new AppServerHost({
           stockCodexPath: values["stock-codex"] ?? "",
           arguments: [],
           environment: hostEnvironment,
+          delegationWorkflows: workflows,
           desktopInput: owner.input,
           desktopOutput: owner.output,
           diagnosticOutput: process.stderr,
@@ -166,6 +169,7 @@ export async function runSharedHostService(
           usageStatistics,
           releaseAnnouncement,
           ...(updateCoordinator ? { updateCoordinator } : {}),
+          ...(hostRestarter ? { hostRestarter } : {}),
           ...installed,
           ...(values.plugins
             ? { pluginRoots: [values.plugins, ...installed.pluginRoots.slice(1)] }
@@ -192,6 +196,7 @@ export async function runSharedHostService(
           owner,
           hostExtensions: host.hostExtensions,
           hostSchedules: host.hostSchedules,
+          delegationWorkflows: workflows,
           store,
           prices,
           releaseAnnouncement,
@@ -240,7 +245,8 @@ export async function runSharedHostService(
               clientEvents: host.clientEvents,
               handleConsoleRequest: (method, params) =>
                 (method.startsWith("codexhost/update/") ||
-                method.startsWith("codexhost/extensions/")
+                method.startsWith("codexhost/extensions/") ||
+                method === "codexhost/restart"
                   ? host
                   : ([...desktops].at(-1) ?? host)
                 ).handleConsoleRequest(method, params),

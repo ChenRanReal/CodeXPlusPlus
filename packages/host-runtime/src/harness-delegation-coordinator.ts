@@ -97,7 +97,7 @@ function terminal(status: DelegationThreadSnapshot["status"]): boolean {
 }
 
 function taskDigest(
-  input: Pick<DelegationStartInput, "task" | "thinkingOptionId"> & {
+  input: Pick<DelegationStartInput, "task" | "thinkingOptionId" | "taskPermissionMode"> & {
     cwd: string;
     model: HarnessModelRef | undefined;
   },
@@ -109,6 +109,7 @@ function taskDigest(
         cwd: path.resolve(input.cwd),
         model: input.model ? [input.model.id, input.model.serviceTier ?? null] : null,
         thinkingOptionId: input.thinkingOptionId ?? null,
+        ...(input.taskPermissionMode ? { taskPermissionMode: input.taskPermissionMode } : {}),
       }),
     )
     .digest("hex");
@@ -313,8 +314,24 @@ export class HarnessDelegationCoordinator {
       );
     }
     const startInput = { ...input, parentThreadId, cwd: path.resolve(selectedCwd) };
-    const inspection = input.model !== undefined ? this.inspect(startInput) : undefined;
+    const inspection =
+      input.model !== undefined || input.taskPermissionMode ? this.inspect(startInput) : undefined;
     const inspected = await inspection?.catch(() => undefined);
+    const taskPermission = input.taskPermissionMode;
+    if (
+      taskPermission &&
+      !(
+        inspected?.inspection.status === "ready" &&
+        inspected.inspection.permissionModes?.modes.some(
+          ({ id, dangerous }) => id === taskPermission && !dangerous,
+        )
+      )
+    ) {
+      throw new DelegationControlError(
+        "UNSUPPORTED",
+        "The approved permission mode is unavailable for this Harness",
+      );
+    }
     const catalog =
       inspected?.inspection.status === "ready" ? inspected.inspection.catalog : undefined;
     const explicitModel =
@@ -387,11 +404,19 @@ export class HarnessDelegationCoordinator {
           kind: "create",
           cwd: record.cwd,
           environment: { ...this.#environment, [DELEGATION_THREAD_ID_ENV]: childThreadId },
-          executionPolicy: "unattended-full-access",
+          ...(taskPermission
+            ? { executionPolicy: "default" as const, permissionModeId: taskPermission }
+            : { executionPolicy: "unattended-full-access" as const }),
           ...selection,
         });
         if (!opened.ok) throw new DelegationControlError("DELEGATION_FAILED", opened.error.message);
         session = opened.value;
+        if (taskPermission && session.initialState.effectivePermissionModeId !== taskPermission) {
+          throw new DelegationControlError(
+            "UNSUPPORTED",
+            "The Harness did not confirm the approved permission mode",
+          );
+        }
         if (session.initialState.nativeRef) {
           record = await this.#repository.commitNative(
             record.hostThreadId,

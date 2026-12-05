@@ -147,7 +147,7 @@ console.log(JSON.stringify({ launch: typeof chromium.launchPersistentContext, as
       );
       const index = await fetch(url);
       assert.equal(index.status, 200);
-      assert.match(await index.text(), /CodexHost/u);
+      assert.match(await index.text(), /CodeX\+\+/u);
       const iconResponse = await fetch(new URL("harness-icons/fake", url));
       assert.equal(iconResponse.status, 200);
       assert.equal(iconResponse.headers.get("content-type"), "image/png");

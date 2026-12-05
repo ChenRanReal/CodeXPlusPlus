@@ -108,7 +108,7 @@ function absoluteEnvironmentPath(environment: NodeJS.ProcessEnv, name: string): 
   if (!value || !path.isAbsolute(value)) {
     throw new ConsoleUpdateError(
       "unsupported",
-      `${name} is unavailable; run 'codexhost console' from the npm command to update`,
+      `${name} is unavailable; open the console from the npm installation to update`,
     );
   }
   return path.normalize(value);
@@ -255,7 +255,7 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
         error: null,
       };
       if (!metadata) {
-        return { ...empty, error: "This codexhost is a source checkout without release metadata" };
+        return { ...empty, error: "This CodeX++ is a source checkout without release metadata" };
       }
       let status: UpdateStatus | null = null;
       try {
@@ -287,7 +287,7 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
       if (target.codexhostRunning) {
         throw new ConsoleUpdateError(
           "codex-running",
-          "codexhost is running; update from Codex settings or quit Codex Desktop first",
+          "CodeX++ is running; update from Codex settings or quit Codex Desktop first",
         );
       }
       const metadata = target.distribution;

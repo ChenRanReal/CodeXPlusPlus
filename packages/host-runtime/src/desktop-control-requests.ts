@@ -9,6 +9,7 @@ import {
 import type { ExternalHarnessId, JsonRpcRequest, JsonValue } from "@codexhost/protocol-core";
 import {
   CONSOLE_OPEN_METHOD,
+  HOST_RESTART_METHOD,
   WEB_OPEN_METHOD,
   CREDENTIAL_IMPORTS_METHOD,
   credentialImportsParamsSchema,
@@ -53,6 +54,19 @@ import {
   usageStatisticsParamsSchema,
   isModelSourceMethod,
   isHostScheduleMethod,
+  isWorkflowMethod,
+  TASK_BOARD_METHOD,
+  WORKFLOWS_LIST_METHOD,
+  WORKFLOW_TEMPLATE_SAVE_METHOD,
+  WORKFLOW_TEMPLATE_DELETE_METHOD,
+  WORKFLOW_RUN_START_METHOD,
+  WORKFLOW_RUN_ACTION_METHOD,
+  workflowTemplateDraftSchema,
+  workflowTemplateIdParamsSchema,
+  workflowRunStartParamsSchema,
+  workflowRunActionParamsSchema,
+  workflowSnapshotSchema,
+  workflowRunSchema,
   HOST_SCHEDULES_DELETE_METHOD,
   HOST_SCHEDULES_LIST_METHOD,
   HOST_SCHEDULES_RUN_METHOD,
@@ -84,6 +98,7 @@ import { storedPreferenceModelMigration } from "./stored-harness-preferences.js"
 import { handleCredentialImports } from "./credential-imports.js";
 import type { HostExtensionManager } from "./host-extension-manager.js";
 import type { HostSchedules } from "./host-schedules.js";
+import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
 import { handleHostExtensionRequest } from "./host-extension-requests.js";
 import { errorMessage, rpcEnvelope, rpcError } from "./desktop-rpc.js";
 import { listedHarnessAccounts, listHarnessAccountSources } from "./harness-accounts.js";
@@ -131,6 +146,7 @@ export interface DesktopControlRequestHost {
   handleUpdateRequest(request: JsonRpcRequest): Promise<void>;
   handleConsoleOpen(request: JsonRpcRequest): Promise<void>;
   handleWebOpen(request: JsonRpcRequest): Promise<void>;
+  handleHostRestart(request: JsonRpcRequest): Promise<void>;
   handleCodexAccountRequest(request: JsonRpcRequest): Promise<void>;
   inspectHarness(request: JsonRpcRequest): Promise<void>;
   openHarnessWebUi(request: JsonRpcRequest): Promise<void>;
@@ -139,6 +155,7 @@ export interface DesktopControlRequestHost {
   harnessModelSources?: HarnessModelSourceStore;
   notifyHarnessInspectionChanged?(harnessId: string): void;
   hostSchedules?: HostSchedules;
+  delegationWorkflows?: DelegationWorkflowApi;
 }
 
 /**
@@ -321,6 +338,10 @@ export class DesktopControlRequests {
     }
     if (request.method === CONSOLE_OPEN_METHOD) {
       this.#host.dispatchReply(request, () => this.#host.handleConsoleOpen(request));
+      return true;
+    }
+    if (request.method === HOST_RESTART_METHOD) {
+      this.#host.dispatchReply(request, () => this.#host.handleHostRestart(request));
       return true;
     }
     if (
@@ -530,6 +551,23 @@ export class DesktopControlRequests {
       this.#host.dispatchReply(request, () => this.#handleHostSchedule(request));
       return true;
     }
+    if (request.method === TASK_BOARD_METHOD) {
+      this.#host.dispatchReply(request, async () => {
+        try {
+          const board = this.#host.delegationWorkflows?.taskBoard;
+          if (!board) throw new Error("Task board is unavailable on this Host");
+          const result = jsonValueSchema.parse(await board.request(request.params));
+          await this.#host.writeJson(rpcEnvelope(request, { result }));
+        } catch (error) {
+          await this.#host.writeJson(rpcError(request, -32000, errorMessage(error)));
+        }
+      });
+      return true;
+    }
+    if (isWorkflowMethod(request.method)) {
+      this.#host.dispatchReply(request, () => this.#handleWorkflow(request));
+      return true;
+    }
     if (request.method === "codexhost/harness/plugins/list") {
       this.#host.dispatchReply(request, async () => {
         if (!harnessPluginListParamsSchema.safeParse(request.params).success) {
@@ -689,6 +727,52 @@ export class DesktopControlRequests {
           result: jsonValueSchema.parse(hostScheduleListSchema.parse(result)),
         }),
       );
+    } catch (error) {
+      await this.#host.writeJson(rpcError(request, -32000, errorMessage(error)));
+    }
+  }
+
+  async #handleWorkflow(request: JsonRpcRequest): Promise<void> {
+    const workflows = this.#host.delegationWorkflows;
+    if (!workflows) {
+      await this.#host.writeJson(rpcError(request, -32601, "Sequential workflows are unavailable"));
+      return;
+    }
+    try {
+      const params = request.params ?? {};
+      if (request.method === WORKFLOWS_LIST_METHOD) {
+        const result = workflowSnapshotSchema.parse(await workflows.list());
+        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
+        return;
+      }
+      if (request.method === WORKFLOW_TEMPLATE_SAVE_METHOD) {
+        const result = workflowSnapshotSchema.parse(
+          await workflows.saveTemplate(workflowTemplateDraftSchema.parse(params)),
+        );
+        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
+        return;
+      }
+      if (request.method === WORKFLOW_TEMPLATE_DELETE_METHOD) {
+        const { id } = workflowTemplateIdParamsSchema.parse(params);
+        const result = workflowSnapshotSchema.parse(await workflows.deleteTemplate(id));
+        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
+        return;
+      }
+      if (request.method === WORKFLOW_RUN_START_METHOD) {
+        const result = workflowRunSchema.parse(
+          await workflows.startRun(workflowRunStartParamsSchema.parse(params)),
+        );
+        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
+        return;
+      }
+      if (request.method === WORKFLOW_RUN_ACTION_METHOD) {
+        const result = workflowRunSchema.parse(
+          await workflows.actionRun(workflowRunActionParamsSchema.parse(params)),
+        );
+        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
+        return;
+      }
+      await this.#host.writeJson(rpcError(request, -32601, "Unknown workflow method"));
     } catch (error) {
       await this.#host.writeJson(rpcError(request, -32000, errorMessage(error)));
     }

@@ -40,6 +40,19 @@ export type {
 export { runDelegationCli, DELEGATION_HELP } from "./delegation-cli.js";
 export { DelegationControlRegistry } from "./delegation-control-registry.js";
 export { startDelegationControlServer } from "./delegation-control-server.js";
+export {
+  DelegationWorkflowService,
+  isQuotaOrAvailabilityFailure,
+  parseWorkflowVerdict,
+  shouldFallbackStageFailure,
+  type DelegationWorkflowApi,
+} from "./delegation-workflow-runner.js";
+export {
+  FileDelegationWorkflowStore,
+  MemoryDelegationWorkflowStore,
+  defaultDelegationWorkflowDirectory,
+  type DelegationWorkflowStore,
+} from "./delegation-workflow-store.js";
 export { installDelegationSkills, CODEXHOST_DELEGATION_SKILL } from "./delegation-skill.js";
 export {
   DELEGATION_CLI_PATH_ENV,

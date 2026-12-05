@@ -16,6 +16,7 @@ import type {
   ExternalClientStreamHandler,
 } from "./external-client-server.js";
 import type { ExternalClientRegistry } from "./external-clients.js";
+import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
 import type { HostInventory } from "./host-inventory.js";
 
 const MAX_POLL_MS = 60_000;
@@ -48,6 +49,8 @@ const READ_ROUTES = new Set([
   "/v1/thread/wait",
   "/v1/thread/watches",
   "/v1/thread/list",
+  "/v1/workflow/list",
+  "/v1/workflow/status",
   "/v1/events/poll",
 ]);
 
@@ -165,6 +168,7 @@ async function pollEvents(events: ClientEventLog, client: string, body: Record<s
 export function externalClientRouter(handlers: {
   api: DelegationControlApi;
   watchApi?: DelegationWatchApi;
+  workflowApi?: DelegationWorkflowApi;
   events?: ClientEventLog;
   inventory?: HostInventory;
 }): ExternalClientRouter {

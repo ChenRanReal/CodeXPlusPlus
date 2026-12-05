@@ -541,13 +541,23 @@ describe("External Thread metadata updates", () => {
                 : { data: expectedTurns },
           });
         }
+        writeRequest(fixture.desktopInput, {
+          id: 40,
+          method: "thread/resume",
+          params: { threadId },
+        });
+        await expect(
+          fixture.collector.waitFor((message) => requestId(message, 40)),
+        ).resolves.toMatchObject({
+          result: { thread: { turns: expectedTurns } },
+        });
         await expect(
           fixture.mappingStore.getThread(hostThreadIdSchema.parse(threadId)),
         ).resolves.toMatchObject({
           state: deferred ? "creating" : "ready",
           turnMappings: [],
         });
-        expect(session.readSnapshot).toHaveBeenCalledTimes(2);
+        expect(session.readSnapshot).toHaveBeenCalledTimes(1);
       } finally {
         await stopFixture(fixture);
       }

@@ -24,6 +24,11 @@ import { validateThreadExportInput, type ThreadExportInput } from "./delegation-
 import { readThreadResultFile } from "./thread-result-file.js";
 import { validateReadOptions } from "./delegation-snapshot.js";
 import { startWithDelegationWorktree } from "./delegation-worktree.js";
+import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
+import {
+  workflowRunActionParamsSchema,
+  workflowRunStartParamsSchema,
+} from "@codexhost/shared-contracts";
 
 const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
 
@@ -132,9 +137,23 @@ async function sendWithWatch(
   return { ...result, watch };
 }
 
+function workflowApi(api: DelegationWorkflowApi | undefined): DelegationWorkflowApi {
+  if (!api)
+    throw new DelegationControlError(
+      "UNSUPPORTED",
+      "Sequential workflows are unavailable on this Runtime",
+    );
+  return api;
+}
+
 /** The delegation routes shared by the Host control server and the external client listener. */
 export async function routeDelegationRequest(
-  handlers: { api: DelegationControlApi; watchApi?: DelegationWatchApi; inventory?: HostInventory },
+  handlers: {
+    api: DelegationControlApi;
+    watchApi?: DelegationWatchApi;
+    workflowApi?: DelegationWorkflowApi;
+    inventory?: HostInventory;
+  },
   route: string | undefined,
   body: Record<string, unknown>,
 ): Promise<unknown> {
@@ -246,6 +265,29 @@ export async function routeDelegationRequest(
       return watchApi(handlers.watchApi).watches();
     case "/v1/thread/list":
       return handlers.api.list(body as unknown as ThreadListInput);
+    case "/v1/task/capture": {
+      const board = workflowApi(handlers.workflowApi).taskBoard;
+      if (!board) throw new DelegationControlError("UNSUPPORTED", "Task board is unavailable");
+      const { sourceThreadId, ...request } = body;
+      if (typeof sourceThreadId !== "string" || !sourceThreadId) {
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "Task capture requires a source Thread",
+        );
+      }
+      return board.request(request, sourceThreadId);
+    }
+    case "/v1/workflow/list":
+      return workflowApi(handlers.workflowApi).list();
+    case "/v1/workflow/run":
+      return workflowApi(handlers.workflowApi).startRun(workflowRunStartParamsSchema.parse(body));
+    case "/v1/workflow/status": {
+      const runId = typeof body.runId === "string" ? body.runId.trim() : "";
+      if (!runId) throw new DelegationControlError("INVALID_ARGUMENT", "runId is required");
+      return workflowApi(handlers.workflowApi).getRun(runId);
+    }
+    case "/v1/workflow/action":
+      return workflowApi(handlers.workflowApi).actionRun(workflowRunActionParamsSchema.parse(body));
     default:
       throw new DelegationControlError("INVALID_ARGUMENT", "Unknown Runtime control route");
   }
@@ -255,6 +297,7 @@ export async function startDelegationControlServer(input: {
   token: string;
   api: DelegationControlApi;
   watchApi?: DelegationWatchApi;
+  workflowApi?: DelegationWorkflowApi;
   inventory?: HostInventory;
 }): Promise<DelegationControlServer> {
   const server = createServer((request, response) => {

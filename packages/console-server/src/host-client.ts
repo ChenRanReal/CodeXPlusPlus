@@ -27,7 +27,7 @@ export interface HostEndpoint {
 
 export class HostUnavailableError extends Error {
   constructor() {
-    super("Codex Desktop with codexhost is not running");
+    super("Codex Desktop with CodeX++ is not running");
     this.name = "HostUnavailableError";
   }
 }
@@ -129,7 +129,7 @@ export function createConsoleHostClient(
           throw new Error("The running Host installation could not be verified");
         });
         if (hostDirectory !== requestedDirectory)
-          throw new Error("The running Host belongs to a different codexhost installation");
+          throw new Error("The running Host belongs to a different CodeX++ installation");
       }
       const route =
         method === HOST_EXTENSIONS_RPC.install || method === HOST_EXTENSIONS_RPC.update

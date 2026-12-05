@@ -1,4 +1,4 @@
-import type { HarnessModelRef } from "@codexhost/shared-contracts";
+import type { HarnessModelRef, WorkflowRun, WorkflowSnapshot } from "@codexhost/shared-contracts";
 
 import type { DelegationCliCommand } from "./delegation-cli-help.js";
 import { formatDelegationModel } from "./delegation-model-argument.js";
@@ -276,5 +276,59 @@ export function compactDelegationOutput(
         nextCursor: result.nextCursor,
       };
     }
+    case "workflow list": {
+      const result = body as WorkflowSnapshot;
+      return {
+        templates: result.templates.map(({ id, name, description, stages }) => ({
+          id,
+          name,
+          ...(description ? { description } : {}),
+          stages: stages.map((stage) => ({
+            id: stage.id,
+            name: stage.name,
+            harnessId: stage.target.harnessId,
+            ...(stage.fallbacks.length
+              ? { fallbacks: stage.fallbacks.map((fb) => fb.harnessId) }
+              : {}),
+            gate: stage.gate,
+            ...(stage.reworkTargetStageId
+              ? { reworkTo: stage.reworkTargetStageId, maxReworkRounds: stage.maxReworkRounds }
+              : {}),
+          })),
+        })),
+        runs: result.runs.map((run) => compactWorkflowRun(run)),
+      };
+    }
+    case "workflow run":
+    case "workflow status":
+    case "workflow approve":
+    case "workflow reject":
+    case "workflow retry":
+    case "workflow cancel":
+      return compactWorkflowRun(body as WorkflowRun);
   }
+}
+
+function compactWorkflowRun(run: WorkflowRun): Record<string, unknown> {
+  return {
+    runId: run.id,
+    ...(run.templateId ? { templateId: run.templateId } : {}),
+    name: run.name,
+    status: run.status,
+    currentStage: run.currentStageIndex + 1,
+    totalStages: run.stages.length,
+    ...(run.reworkCount > 0 ? { reworkCount: run.reworkCount } : {}),
+    ...(run.error ? { error: run.error } : {}),
+    stages: run.stages.map((stage, index) => ({
+      step: index + 1,
+      id: stage.id,
+      name: stage.name,
+      status: stage.status,
+      harnessId: stage.activeHarnessId ?? stage.target.harnessId,
+      ...(stage.usedFallback ? { usedFallback: true, fallbackReason: stage.fallbackReason } : {}),
+      ...(stage.deepLink ? { thread: stage.deepLink } : {}),
+      ...(stage.verdict ? { verdict: stage.verdict } : {}),
+      ...(stage.error ? { error: stage.error } : {}),
+    })),
+  };
 }

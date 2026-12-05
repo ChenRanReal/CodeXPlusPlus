@@ -102,7 +102,7 @@ export function issueUrl(report: DiagnosticReport, home?: string): string {
     "",
     "### Environment",
     "",
-    `- codexhost: ${report.codexhost.version} (${report.codexhost.distribution ?? "source"}, ${report.codexhost.target ?? "unknown target"})`,
+    `- CodeX++: ${report.codexhost.version} (${report.codexhost.distribution ?? "source"}, ${report.codexhost.target ?? "unknown target"})`,
     `- Codex Desktop: ${report.desktop ? `${report.desktop.version} (build ${report.desktop.build})` : "not found"}`,
     `- OS: ${report.platform.os} ${report.platform.release} ${report.platform.arch}`,
     `- Console state: ${report.summary.state}`,
@@ -129,14 +129,14 @@ export function issueUrl(report: DiagnosticReport, home?: string): string {
   }
   lines.push(
     "",
-    "<!-- Attach the diagnostics file exported from the codexhost console if it helps. -->",
+    "<!-- Attach the diagnostics file exported from the CodeX++ console if it helps. -->",
   );
   const title =
     report.summary.state === "startup-failed"
-      ? "codexhost failed to start"
+      ? "CodeX++ failed to start"
       : report.summary.state === "integration-unavailable"
-        ? `codexhost features missing in Codex Desktop ${report.desktop?.version ?? ""}`.trim()
-        : "codexhost issue";
+        ? `CodeX++ features missing in Codex Desktop ${report.desktop?.version ?? ""}`.trim()
+        : "CodeX++ issue";
   const build = (body: string): string =>
     `${ISSUE_REPOSITORY_URL}/issues/new?${new URLSearchParams({ title, body }).toString()}`;
   let body = redactHome(lines.join("\n"), home);

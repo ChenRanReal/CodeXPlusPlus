@@ -319,6 +319,10 @@ async function forkWithoutHistory(input: {
     state.effectiveThinkingOptionId ??
     source.requestedThinkingOptionId ??
     persisted?.thinkingOptionId;
+  const contextWindowOptionId =
+    state.effectiveContextWindowOptionId ??
+    source.requestedContextWindowOptionId ??
+    persisted?.contextWindowOptionId;
   const permissionModeId =
     state.effectivePermissionModeId ??
     source.requestedPermissionModeId ??
@@ -334,6 +338,7 @@ async function forkWithoutHistory(input: {
       },
       ...(model ? { model } : {}),
       ...(thinkingOptionId ? { thinkingOptionId } : {}),
+      ...(contextWindowOptionId ? { contextWindowOptionId } : {}),
       ...(permissionModeId ? { permissionModeId } : {}),
     });
   } catch {
@@ -358,6 +363,7 @@ async function forkWithoutHistory(input: {
       turns: [],
       ...(model ? { requestedModel: model } : {}),
       ...(thinkingOptionId ? { requestedThinkingOptionId: thinkingOptionId } : {}),
+      ...(contextWindowOptionId ? { requestedContextWindowOptionId: contextWindowOptionId } : {}),
       ...(permissionModeId ? { requestedPermissionModeId: permissionModeId } : {}),
     });
     return { ok: true, derived, thread, responseThread: thread };

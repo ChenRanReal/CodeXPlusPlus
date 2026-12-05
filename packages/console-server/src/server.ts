@@ -168,7 +168,7 @@ export function startConsoleServer(options: ConsoleServerOptions): Promise<Runni
 
   const loadInspect = (): Promise<InspectDocument> => {
     const launcher = options.installation.launcherExecutable;
-    if (!launcher) return Promise.reject(new Error("codexhost Launcher was not found"));
+    if (!launcher) return Promise.reject(new Error("CodeX++ Launcher was not found"));
     const now = Date.now();
     if (!inspectCache || now - inspectCache.at > INSPECT_CACHE_MS) {
       const value = inspect(launcher);
@@ -388,7 +388,7 @@ export function startConsoleServer(options: ConsoleServerOptions): Promise<Runni
     }
     if (route === "POST /api/stop") {
       if (stopping) {
-        sendJson(response, 409, { error: "正在停止 codexhost" });
+        sendJson(response, 409, { error: "正在停止 CodeX++" });
         return;
       }
       const command = serviceCommand(options.installation, "stop");

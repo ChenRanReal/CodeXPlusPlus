@@ -54,7 +54,7 @@ export async function packReleaseWeb(options: {
     buildRoot: browserBuild,
     plugins: CLIENT_PLUGINS,
     globals: CLIENT_GLOBALS,
-    title: "CodexHost",
+    title: "CodeX++",
   }).exportPlugins(web);
 
   // Keep Node's ordinary ESM and caller-relative require resolution inside web-modules.

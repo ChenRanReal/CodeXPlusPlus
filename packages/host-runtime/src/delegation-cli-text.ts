@@ -75,6 +75,13 @@ export function assertDelegationTextCommand(command: string): void {
     case "thread watch":
     case "thread watches":
     case "thread list":
+    case "workflow list":
+    case "workflow run":
+    case "workflow status":
+    case "workflow approve":
+    case "workflow reject":
+    case "workflow retry":
+    case "workflow cancel":
       return;
     default:
       throw new DelegationControlError(

@@ -171,6 +171,46 @@ describe("delegation CLI", () => {
     },
   );
 
+  it("captures an explicitly delegated task using the current Thread", async () => {
+    const fetchImpl = successfulFetch({ id: "recorded-task" });
+    const output = new PassThrough();
+    const requestId = "00000000-0000-4000-8000-000000000001";
+    const code = await runDelegationCli({
+      arguments: [
+        "task",
+        "add",
+        "--title",
+        "Export report",
+        "--task",
+        "Keep headings",
+        "--request-id",
+        requestId,
+        "--start",
+        "true",
+      ],
+      environment: {
+        [DELEGATION_RUNTIME_ENDPOINT_ENV]: "http://127.0.0.1:4321",
+        [DELEGATION_RUNTIME_TOKEN_ENV]: "token",
+        [NATIVE_CODEX_THREAD_ID_ENV]: "source-thread",
+      },
+      output,
+      fetchImpl,
+    });
+    expect(code).toBe(0);
+    const call = vi.mocked(fetchImpl).mock.calls[0];
+    expect(String(call?.[0])).toContain("/v1/task/capture");
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+      action: "create",
+      sourceThreadId: "source-thread",
+      title: "Export report",
+      details: "Keep headings",
+      cwd: process.cwd(),
+      requestId,
+      start: true,
+    });
+    expect(JSON.parse(outputText(output))).toEqual({ id: "recorded-task" });
+  });
+
   it("prints the authoritative help", async () => {
     const output = new PassThrough();
     await expect(runDelegationCli({ arguments: ["delegate", "--help"], output })).resolves.toBe(0);

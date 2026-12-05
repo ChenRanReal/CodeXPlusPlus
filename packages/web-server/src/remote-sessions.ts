@@ -696,7 +696,7 @@ export class RemoteSessions {
     } catch {
       if (!this.discoveryUnavailable)
         console.warn(
-          "[remote-sessions] Desktop discovery unavailable. Start codexhost Desktop; if Web uses a different environment, set CODEXHOST_DESKTOP_RUNTIME_DESCRIPTOR to its private desktop-runtime-v1.json path.",
+          "[remote-sessions] Desktop discovery unavailable. Start CodeX++ Desktop; if Web uses a different environment, set CODEXHOST_DESKTOP_RUNTIME_DESCRIPTOR to its private desktop-runtime-v1.json path.",
         );
       this.discoveryUnavailable = true;
       for (const entry of this.entries.values()) this.offline(entry);
@@ -1117,7 +1117,7 @@ export class RemoteSessions {
       if (!host.epoch)
         throw new RpcError(
           "remote/unsupported",
-          "Update CodexHost Desktop to create remote Threads.",
+          "Update CodeX++ Desktop to create remote Threads.",
         );
       return {
         host,

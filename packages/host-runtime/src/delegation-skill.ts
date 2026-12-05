@@ -5,10 +5,11 @@ import path from "node:path";
 
 import { replaceFile } from "./atomic-replace.js";
 
-const SKILL_VERSION = 17;
+const SKILL_VERSION = 19;
 export const DELEGATION_SKILL_NAME = "codexhost-delegation";
 const SKILL_RELATIVE_PATH = path.join("skills", DELEGATION_SKILL_NAME, "SKILL.md");
 const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
+  "47a1323babf401f941a1e345cc6d7c90d61dd716bea3ece54bc16b5c74730fb2",
   "9d2f491850fb0b4084a31ba9b5e4a550b5e833747af322090d8ed0ff80b88c30",
   "2bb0aebb9b06febbc6c0c0bcdb0b32506c7cdbf8dc3b734cc6b2a86621270e4e",
   "aff258622dc8ff321f32b15620d081e578cb9c9ed1134d6a57f35ca8e7762c0a",
@@ -41,6 +42,8 @@ const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
   "1ff56f80948aae392c908ae87e7c3763d329c60fd305c4b1f1a29cf32b8f93a3",
   // v16, before cross-platform file-input, parallel watch, and retry safety guidance.
   "112f34807620f49b327f32d34345c100f9bea5515602acdc71592f7021c0ebf4",
+  // v17, before Host-managed sequential workflows.
+  "0704cfeeee248e8ba1cfc78729c27d893ed86099ec46b1244fc0a598d0e057a4",
 ];
 
 export const CODEXHOST_DELEGATION_SKILL = `---
@@ -49,7 +52,8 @@ version: ${SKILL_VERSION}
 description: >
   Use in a CodexHost-managed session, or when the user explicitly requests
   delegation or Thread operations through the codexhost CLI bridge. Delegate
-  tasks to other coding agents (including @agent), or view a CodexHost Thread's
+  tasks to other coding agents (including @agent), record an explicit assignment
+  on the CodeX++ task board, or view a CodexHost Thread's
   content, progress, or results, send follow-up messages, answer questions,
   wait, or cancel a task. Not for recapping the current conversation,
   discussing or configuring agents, or role-playing.
@@ -91,6 +95,20 @@ documented in help instead of shell heredocs. When the change is large, or
 parallel tasks may touch the same files, an isolated git worktree for the child
 is an option. When fanning out independent subtasks, start the batch together
 (up to about 4 at once) and watch them, then end your Turn instead of polling.
+When stages depend on each other in sequence (such as plan -> implement -> test
+-> accept), DO NOT fan them out together; use \`workflow run --template <id>\` or
+\`workflow run --spec-file <json>\` with \`--task-file\` so the Host runs one stage
+at a time, handles fallback Agents and rework rounds, and notifies this Thread
+on approval gates (\`workflow approve\` / \`workflow reject\`), questions, failure,
+or completion.
+For a clear user assignment that belongs on the CodeX++ task board, call
+\`task add --title <title> --task-file <path> --request-id <uuid>\` in this Thread.
+Keep the returned task ID and use \`task update --id <id> --title <title> --task-file <path>\`
+for changes to the same assignment. Reuse the request UUID on retries. Add
+\`--start true\` only when the user explicitly requests immediate execution.
+The project must already allow automatic starts. Report whether the returned card
+has a run ID or is waiting for confirmation. Record deliverables, not exploratory questions.
+
 For an existing external session, resolve the target from the user-provided
 session link, identifier, or context and operate on that Thread directly; it
 need not have been created by the current assistant.

@@ -101,6 +101,25 @@ Find existing Threads by workspace, or use --parent to list a Thread's delegated
 Workspace listing defaults to the caller process cwd. Default limit 25 (maximum 100), sorted created-desc.
 --parent uses Delegation relationships. --client lists what an external client started without a parent Thread. --ref lists Threads carrying that reference, newest first, across workspaces. An external client lists all workspaces unless --cwd is given. A null nextCursor ends the list.
 Compact output keeps task links, Harness, status, title, and workspace.`,
+  "task add": `codexhost task add --title <title> (--task <text> | --task-file <path|->) [--cwd <path>] [--request-id <uuid>] [--start true]\nCapture an assignment from the calling Thread. Reuse the request UUID on retry. An explicit start requires an authorized project policy.`,
+  "task update": `codexhost task update --id <task-id> --title <title> (--task <text> | --task-file <path|->)\nUpdate an open task previously captured from the calling Thread.`,
+  "workflow list": `codexhost workflow list [--format json|compact|text]
+List saved sequential workflow templates and recent/active workflow runs.`,
+  "workflow run": `codexhost workflow run (--template <id> | --spec-file <path>) (--task <text> | --task-file <path|->) [--name <title>] [--cwd <path>] [--from-stage <n|stage-id>] [--parent-thread <thread>] [--format json|compact|text]
+Start a Host-managed sequential multi-Agent workflow. Stages run strictly one at a time in order; each stage receives the previous stage's output and Git changes summary.
+Pass --template <id> for a saved template, or --spec-file <json-file> for an inline stage pipeline.
+Use --from-stage to skip earlier stages (e.g. start at stage 2 after planning in the current conversation).
+Once started, end your Turn; the Host automatically advances stages, switches to configured fallback Agents on quota/availability errors, handles rework loops, and notifies the parent Thread on approval gates, pending questions, failure, or completion.`,
+  "workflow status": `codexhost workflow status <run-id> [--format json|compact|text]
+Read the live stage-by-stage status, active Harness (including fallbacks), rework rounds, and child Thread links of a workflow run.`,
+  "workflow approve": `codexhost workflow approve <run-id> [--feedback <text>] [--format json|compact|text]
+Approve a workflow paused at a manual gate so the Host starts the next stage.`,
+  "workflow reject": `codexhost workflow reject <run-id> [--feedback <text>] [--to-stage <stage-id>] [--format json|compact|text]
+Reject the current stage and loop the workflow back to its rework target stage (or --to-stage) with feedback.`,
+  "workflow retry": `codexhost workflow retry <run-id> [--feedback <text>] [--to-stage <stage-id>] [--format json|compact|text]
+Retry a failed, cancelled, or paused workflow from its current stage (or --to-stage).`,
+  "workflow cancel": `codexhost workflow cancel <run-id> [--format json|compact|text]
+Cancel an active workflow run and request cancellation of its currently running stage Thread.`,
 } as const;
 
 export type DelegationCliCommand = keyof typeof COMMAND_HELP;
@@ -133,6 +152,8 @@ export const DELEGATION_HELP = `usage:
   codexhost thread watch <thread>
   codexhost thread watches
   codexhost thread list
+  codexhost task add|update
+  codexhost workflow list|run|status|approve|reject|retry|cancel
   codexhost client add|list|set|remove
   codexhost events
 
@@ -162,6 +183,8 @@ export function delegationCliHelp(arguments_: readonly string[]): string | undef
       group === "project" ||
       group === "harness" ||
       group === "thread" ||
+      group === "workflow" ||
+      group === "task" ||
       group === "client"
     ) {
       const usages = Object.entries(COMMAND_HELP)

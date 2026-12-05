@@ -65,7 +65,8 @@ function retainedError(error: unknown, worktree: DelegationWorktree): Delegation
   );
 }
 
-async function createWorktree(input: {
+/** Creates a managed worktree from the specified Git checkout and branch base. */
+export async function createWorktree(input: {
   cwd: string;
   branch: string;
   base?: string | undefined;

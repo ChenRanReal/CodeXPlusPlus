@@ -337,13 +337,13 @@ const assetOptions: WebAssetOptions =
         packedRoot: PACKED_WEB,
         plugins: [],
         globals: CLIENT_GLOBALS,
-        title: "CodexHost",
+        title: "CodeX++",
       }
     : {
         repoRoot: devWebUi ?? resolve(REPO_ROOT, "apps/web-ui"),
         plugins: CLIENT_PLUGINS,
         globals: { ...CLIENT_GLOBALS, __CODEXHOST_DEV_WEB_UI__: devWebUi !== undefined },
-        title: "CodexHost",
+        title: "CodeX++",
       };
 const builtInAssets = new WebAssets(assetOptions);
 const recoveryAssets = new WebAssets({

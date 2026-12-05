@@ -59,6 +59,7 @@ const OFFICIAL_METHODS: Readonly<Record<string, "native" | "host">> = {
   "codexhost/thread/queue/send-now": "native",
   "codexhost/thread/model/select": "host",
   "codexhost/thread/thinking/select": "host",
+  "codexhost/thread/context-window/select": "host",
   "codexhost/thread/permission-mode/select": "host",
   "codexhost/thread/commands/inspect": "host",
   "codexhost/thread/command/execute": "host",
@@ -508,6 +509,7 @@ export class ClientChannelHost {
         configuration: {
           effectiveModel: state.effectiveModel,
           effectiveThinkingOptionId: state.effectiveThinkingOptionId,
+          effectiveContextWindowOptionId: state.effectiveContextWindowOptionId,
           effectivePermissionModeId: state.effectivePermissionModeId,
         },
         queue: this.#host.queueSnapshot(threadId),

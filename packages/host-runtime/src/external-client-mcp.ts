@@ -445,6 +445,66 @@ const TOOLS: Tool[] = [
       body: pick(args, ["after", "timeoutMs", "limit"]),
     }),
   },
+  {
+    name: "workflow_list",
+    description: "List saved sequential workflow templates and recent/active workflow runs.",
+    inputSchema: { type: "object", properties: {} },
+    call: () => ({ route: "/v1/workflow/list", body: {} }),
+  },
+  {
+    name: "workflow_run",
+    description:
+      "Start a Host-managed sequential multi-Agent workflow from a saved templateId or inline stages array. Stages execute strictly one at a time with automatic context handoff, fallback Agents, and rework loops.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        templateId: string("Saved workflow template id"),
+        name: string("Optional workflow display name"),
+        task: string("Full task description"),
+        cwd: string("Absolute workspace path"),
+        parentThread: string("Optional parent Thread"),
+        fromStage: { description: "Optional 1-based stage index or stage id to start from" },
+        stages: { type: "array", description: "Optional inline workflow stages array" },
+      },
+      required: ["task"],
+    },
+    call: (args) => ({
+      route: "/v1/workflow/run",
+      body: {
+        ...pick(args, ["templateId", "name", "cwd", "fromStage", "stages"]),
+        task: text(args, "task", true),
+        ...(args.parentThread !== undefined ? { parentThreadId: text(args, "parentThread") } : {}),
+      },
+    }),
+  },
+  {
+    name: "workflow_status",
+    description: "Read the live stage-by-stage status of a sequential workflow run.",
+    inputSchema: {
+      type: "object",
+      properties: { runId: string("Workflow run id") },
+      required: ["runId"],
+    },
+    call: (args) => ({ route: "/v1/workflow/status", body: { runId: text(args, "runId", true) } }),
+  },
+  {
+    name: "workflow_action",
+    description: "Approve, reject (rework), retry, or cancel a sequential workflow run.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        runId: string("Workflow run id"),
+        action: { type: "string", enum: ["approve", "reject", "retry", "cancel"] },
+        feedback: string("Optional approval note or rework feedback"),
+        targetStageId: string("Optional destination stage id for reject/retry"),
+      },
+      required: ["runId", "action"],
+    },
+    call: (args) => ({
+      route: "/v1/workflow/action",
+      body: pick(args, ["runId", "action", "feedback", "targetStageId"]),
+    }),
+  },
 ];
 
 const TOOLS_BY_NAME = new Map(TOOLS.map((tool) => [tool.name, tool]));

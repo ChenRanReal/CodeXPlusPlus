@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { AppServerHost } from "./app-server-host.js";
 import type { HostExtensionManager } from "./host-extension-manager.js";
 import type { HostSchedules } from "./host-schedules.js";
+import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
 import { SharedThreadBridge } from "./shared-thread-bridge.js";
 import type { SharedThreadOwner } from "./shared-thread-owner.js";
 import type { ExternalThreadStore } from "./external-thread-repository.js";
@@ -18,6 +19,7 @@ import {
 import type { ModelPriceCatalog } from "./model-prices.js";
 import { RuntimeMaintenance } from "./runtime-maintenance.js";
 import { consoleEntrypoint, createHostConsoleOpener } from "./console-opener.js";
+import { createHostRestarter } from "./host-restarter.js";
 import { createHostWebOpener } from "./web-opener.js";
 import type { HostUpdateCoordinator } from "./update-coordinator.js";
 import type { HostReleaseAnnouncement } from "./release-announcement.js";
@@ -77,6 +79,7 @@ export function sharedHostDesktop(
     owner: SharedThreadOwner;
     hostExtensions?: HostExtensionManager | undefined;
     hostSchedules?: HostSchedules | undefined;
+    delegationWorkflows?: DelegationWorkflowApi | undefined;
     store: ExternalThreadStore;
     prices: ModelPriceCatalog;
     updateCoordinator?: HostUpdateCoordinator;
@@ -98,6 +101,7 @@ export function sharedHostDesktop(
   const entry = runtimePath ? consoleEntrypoint(runtimePath) : null;
   const delegation = options.delegation();
   const webOpener = createHostWebOpener(options.environment);
+  const hostRestarter = createHostRestarter(environment);
   const createHost = () =>
     new AppServerHost({
       stockCodexPath: options.stockCodex,
@@ -105,6 +109,7 @@ export function sharedHostDesktop(
       environment,
       hostExtensions: options.hostExtensions,
       hostSchedules: options.hostSchedules,
+      delegationWorkflows: options.delegationWorkflows,
       desktopInput: streams.input,
       desktopOutput: streams.output,
       diagnosticOutput: streams.diagnosticOutput,
@@ -135,6 +140,7 @@ export function sharedHostDesktop(
         ? { consoleOpener: createHostConsoleOpener({ entrypoint: entry, environment }) }
         : {}),
       ...(webOpener ? { webOpener } : {}),
+      ...(hostRestarter ? { hostRestarter } : {}),
       onDelegationApi: options.register,
     });
   let host: AppServerHost | undefined;

@@ -118,7 +118,9 @@ describe("delegation Skill installation", () => {
   });
 
   it("scopes delegation requests to CodexHost and points execution to the authoritative help", () => {
-    expect(CODEXHOST_DELEGATION_SKILL).toContain("version: 17");
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("version: 19");
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("task add --title");
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("workflow run --template <id>");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("write the text to a UTF-8 file");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("instead of shell heredocs");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("never start a duplicate task");

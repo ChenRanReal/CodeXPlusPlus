@@ -42,6 +42,12 @@ function currentConfiguration(current: ExternalThread): HarnessSessionState {
             state.effectiveThinkingOptionId ?? current.requestedThinkingOptionId,
         }
       : {}),
+    ...((state.effectiveContextWindowOptionId ?? current.requestedContextWindowOptionId)
+      ? {
+          effectiveContextWindowOptionId:
+            state.effectiveContextWindowOptionId ?? current.requestedContextWindowOptionId,
+        }
+      : {}),
     ...((state.effectivePermissionModeId ?? current.requestedPermissionModeId)
       ? {
           effectivePermissionModeId:
@@ -58,6 +64,7 @@ function sameCurrentConfiguration(
   return (
     sameHarnessModelRef(current.effectiveModel, replacement.effectiveModel) &&
     current.effectiveThinkingOptionId === replacement.effectiveThinkingOptionId &&
+    current.effectiveContextWindowOptionId === replacement.effectiveContextWindowOptionId &&
     current.effectivePermissionModeId === replacement.effectivePermissionModeId
   );
 }
@@ -84,6 +91,18 @@ async function restoreCurrentConfiguration(
       type: "thinking.select",
       thinkingOptionId: configuration.effectiveThinkingOptionId,
     });
+    if (!selected.ok) return mapExternalThreadHarnessError(selected.error, "fork");
+  }
+  if (configuration.effectiveContextWindowOptionId) {
+    if (!session.capabilities.configuration.selectContextWindow || !session.selectContextWindow) {
+      return {
+        code: -32076,
+        message: "External rollback cannot restore current Context Window",
+      };
+    }
+    const selected = await session.selectContextWindow(
+      configuration.effectiveContextWindowOptionId,
+    );
     if (!selected.ok) return mapExternalThreadHarnessError(selected.error, "fork");
   }
   if (
@@ -144,6 +163,9 @@ async function executeCurrentLastTurnRollback(input: {
       ...(configuration.effectiveModel ? { model: configuration.effectiveModel } : {}),
       ...(configuration.effectiveThinkingOptionId
         ? { thinkingOptionId: configuration.effectiveThinkingOptionId }
+        : {}),
+      ...(configuration.effectiveContextWindowOptionId
+        ? { contextWindowOptionId: configuration.effectiveContextWindowOptionId }
         : {}),
       ...(configuration.effectivePermissionModeId
         ? { permissionModeId: configuration.effectivePermissionModeId }

@@ -54,11 +54,14 @@ import {
   isHostExtensionManagementMethod,
   consoleOpenParamsSchema,
   consoleOpenResultSchema,
+  hostRestartParamsSchema,
+  hostRestartResultSchema,
   webOpenParamsSchema,
   webOpenResultSchema,
 } from "@codexhost/shared-contracts";
 import {
   DELEGATION_MENTION_PATH_PREFIX,
+  WORKFLOW_MENTION_PATH_PREFIX,
   IDLE_RELEASE_SETTINGS_METHOD,
   isHostScheduleMethod,
   isModelSourceMethod,
@@ -79,7 +82,8 @@ import { AccountRateLimits } from "./codex-runtime/account-rate-limits.js";
 import { NativeAccountObserver } from "./native-account-observer.js";
 import { nativeThreadSupportsReferences } from "./native-thread-reference-capability.js";
 import { normalizeDesktopTitleMcp } from "./native-title-mcp.js";
-import { HostSchedules, runHostScheduleTurn } from "./host-schedules.js";
+import { HostSchedules, observeHostScheduleRun, runHostScheduleTurn } from "./host-schedules.js";
+import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
 import { THREAD_REFERENCE_SOURCE_HOST_PARAM } from "@codexhost/shared-contracts";
 import { HarnessAccountInspectionCache } from "./harness-accounts.js";
 import type { spawn } from "node:child_process";
@@ -149,6 +153,7 @@ import {
   threadUsageInspectionParamsSchema,
   threadUsageInspectionSchema,
   threadPermissionModeSelectParamsSchema,
+  threadContextWindowSelectParamsSchema,
   threadThinkingSelectParamsSchema,
   threadOwnershipListParamsSchema,
   threadOwnershipListResultSchema,
@@ -171,6 +176,7 @@ import {
   type AccountCreditsSnapshot,
   type HarnessModelRef,
   type HarnessPermissionModeId,
+  type HarnessContextWindowOptionId,
   type HarnessThinkingOptionId,
   type HostInteractionId,
   type HostItemId,
@@ -290,6 +296,7 @@ import { OfficialAdmissionError } from "./codex-runtime/official-work-gate.js";
 import type { HostUpdateCoordinator } from "./update-coordinator.js";
 import type { HostReleaseAnnouncement } from "./release-announcement.js";
 import type { HostConsoleOpener } from "./console-opener.js";
+import type { HostRestarter } from "./host-restarter.js";
 import type { HostWebOpener } from "./web-opener.js";
 
 const CONSOLE_REQUEST_TIMEOUT_MS = 120_000;
@@ -422,6 +429,7 @@ import {
 export interface AppServerHostOptions {
   hostExtensions?: HostExtensionManager | undefined;
   hostSchedules?: HostSchedules | undefined;
+  delegationWorkflows?: DelegationWorkflowApi | undefined;
   /** Private external-session owner: never forwards requests to native Codex. */
   externalOnly?: boolean;
   /** Shared service's live Desktop connection count, not native client subscriptions. */
@@ -460,6 +468,7 @@ export interface AppServerHostOptions {
   /** Present only on the local Host started by the Launcher. */
   consoleOpener?: HostConsoleOpener;
   webOpener?: HostWebOpener;
+  hostRestarter?: HostRestarter;
   onDelegationApi?: (api: DelegationControlRegistration) => (() => void) | undefined;
   /** Shared by all Hosts of one runtime; defaults to the bundled snapshot only. */
   modelPrices?: ModelPriceCatalog;
@@ -912,6 +921,7 @@ export class AppServerHost {
   readonly #modelSources: ModelSourceService;
   readonly #harnessModelSources: HarnessModelSourceStore;
   readonly hostSchedules: HostSchedules;
+  readonly delegationWorkflows: DelegationWorkflowApi | undefined;
   readonly #desktopControl: DesktopControlRequests;
   readonly hostExtensions: HostExtensionManager | undefined;
   readonly #threadRouting: DesktopThreadRouting;
@@ -1375,7 +1385,18 @@ export class AppServerHost {
         file: path.join(codexhostDataDirectory(desktopEnvironment), "host-schedules.json"),
         diagnose: (error) => this.#diagnose(error),
         startRun: (task) => this.#startHostSchedule(task),
+        observeRun: async (attempt) => {
+          if (!attempt.threadId) return { status: "unknown" };
+          const snapshot = await this.clientSnapshot(attempt.threadId, {
+            truncateToolOutput: true,
+          });
+          if (this.#externalRuntime.get(attempt.threadId)?.session.hasBackgroundWork?.()) {
+            return { status: "running" };
+          }
+          return observeHostScheduleRun(snapshot, attempt);
+        },
       });
+    this.delegationWorkflows = options.delegationWorkflows;
     this.#desktopControl = new DesktopControlRequests(
       {
         hostExtensions: this.hostExtensions,
@@ -1406,6 +1427,7 @@ export class AppServerHost {
         handleUpdateRequest: (request) => this.#handleUpdateRequest(request),
         handleConsoleOpen: (request) => this.#handleConsoleOpen(request),
         handleWebOpen: (request) => this.#handleWebOpen(request),
+        handleHostRestart: (request) => this.#handleHostRestart(request),
         handleCodexAccountRequest: (request) => this.#handleCodexAccountRequest(request),
         inspectHarness: (request) => this.#inspectHarness(request),
         openHarnessWebUi: (request) => this.#openHarnessWebUi(request),
@@ -1416,6 +1438,7 @@ export class AppServerHost {
         notifyHarnessInspectionChanged: (harnessId) =>
           this.clientEvents.harnessInspectionChanged(harnessId),
         hostSchedules: this.hostSchedules,
+        ...(this.delegationWorkflows ? { delegationWorkflows: this.delegationWorkflows } : {}),
       },
       this.#installationTasks,
     );
@@ -1440,6 +1463,7 @@ export class AppServerHost {
       handleSharedQuestionRequest: (request) => this.#handleSharedQuestionRequest(request),
       selectThreadModel: (request) => this.#selectThreadModel(request),
       selectThreadThinking: (request) => this.#selectThreadThinking(request),
+      selectThreadContextWindow: (request) => this.#selectThreadContextWindow(request),
       selectThreadPermissionMode: (request) => this.#selectThreadPermissionMode(request),
       writeHarnessCommandCatalog: (request, harnessId, cwd, inspectedThreadId) =>
         this.#writeHarnessCommandCatalog(request, harnessId, cwd, inspectedThreadId),
@@ -1832,7 +1856,7 @@ export class AppServerHost {
   /** Opens a new external Thread for one automatic task and sends its prompt. */
   #startHostSchedule(
     task: Parameters<typeof runHostScheduleTurn>[1],
-  ): Promise<{ threadId: string }> {
+  ): ReturnType<typeof runHostScheduleTurn> {
     return runHostScheduleTurn(
       (method, params) => this.#handleControlRequest(method, params, 180_000, "client"),
       task,
@@ -1892,6 +1916,7 @@ export class AppServerHost {
     const configurationThreadId =
       (method === "codexhost/thread/model/select" ||
         method === "codexhost/thread/thinking/select" ||
+        method === "codexhost/thread/context-window/select" ||
         method === "codexhost/thread/permission-mode/select") &&
       isRecord(request.params) &&
       typeof request.params.threadId === "string"
@@ -2387,7 +2412,8 @@ export class AppServerHost {
         (item) =>
           isRecord(item) &&
           typeof item.text === "string" &&
-          item.text.includes(DELEGATION_MENTION_PATH_PREFIX),
+          (item.text.includes(DELEGATION_MENTION_PATH_PREFIX) ||
+            item.text.includes(WORKFLOW_MENTION_PATH_PREFIX)),
       )
     ) {
       return frame;
@@ -3012,6 +3038,7 @@ export class AppServerHost {
           cwd: input.cwd,
           model: explicitModel ? [explicitModel.id, explicitModel.serviceTier ?? null] : null,
           thinkingOptionId: input.thinkingOptionId ?? null,
+          ...(input.taskPermissionMode ? { taskPermissionMode: input.taskPermissionMode } : {}),
         }),
       )
       .digest("hex");
@@ -3051,11 +3078,18 @@ export class AppServerHost {
     const selection = await resolveConfiguration(explicitModel, inspected);
     const { model, thinkingOptionId } = selection;
     const nativeSelection = model ? officialCodexModelSelection(model) : undefined;
+    const permission = input.taskPermissionMode;
+    if (permission && permission !== "read-only" && permission !== "workspace-write") {
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        "Invalid permission mode for a Codex task stage",
+      );
+    }
     const started = await this.#requestOfficial("thread/start", {
       cwd: input.cwd,
       ...nativeSelection,
-      approvalPolicy: "never",
-      sandbox: "danger-full-access",
+      approvalPolicy: permission ? "on-request" : "never",
+      sandbox: permission ?? "danger-full-access",
       ephemeral: false,
       historyMode: "paginated",
     });
@@ -4040,6 +4074,26 @@ export class AppServerHost {
     }
   }
 
+  async #handleHostRestart(request: JsonRpcRequest): Promise<void> {
+    if (!hostRestartParamsSchema.safeParse(request.params ?? {}).success) {
+      await this.#writer.json(rpcError(request, -32602, "Restart params must be empty"));
+      return;
+    }
+    const restarter = this.#options.hostRestarter;
+    if (!restarter) {
+      await this.#writer.json(
+        rpcError(request, -32090, "Restart is available on a local Launcher-managed Host only"),
+      );
+      return;
+    }
+    try {
+      const result = hostRestartResultSchema.parse(await restarter.restart());
+      await this.#writer.json(rpcEnvelope(request, { result }));
+    } catch (error) {
+      await this.#writer.json(rpcError(request, -32092, errorMessage(error).slice(0, 500)));
+    }
+  }
+
   async #handleUpdateRequest(request: JsonRpcRequest): Promise<void> {
     const params = updateEmptyParamsSchema.safeParse(
       request.params === undefined ? {} : request.params,
@@ -4277,6 +4331,18 @@ export class AppServerHost {
               ? {
                   availableThinkingOptions:
                     resolution.thread.stateObserver.state.availableThinkingOptions,
+                }
+              : {}),
+            ...(resolution.thread.stateObserver.state.effectiveContextWindowOptionId
+              ? {
+                  effectiveContextWindowOptionId:
+                    resolution.thread.stateObserver.state.effectiveContextWindowOptionId,
+                }
+              : {}),
+            ...(resolution.thread.stateObserver.state.availableContextWindowOptions
+              ? {
+                  availableContextWindowOptions:
+                    resolution.thread.stateObserver.state.availableContextWindowOptions,
                 }
               : {}),
             ...(resolution.thread.stateObserver.state.effectivePermissionModeId
@@ -4887,6 +4953,12 @@ export class AppServerHost {
         ...(state.availableThinkingOptions
           ? { availableThinkingOptions: state.availableThinkingOptions }
           : {}),
+        ...(state.effectiveContextWindowOptionId
+          ? { effectiveContextWindowOptionId: state.effectiveContextWindowOptionId }
+          : {}),
+        ...(state.availableContextWindowOptions
+          ? { availableContextWindowOptions: state.availableContextWindowOptions }
+          : {}),
         ...(state.effectivePermissionModeId
           ? { effectivePermissionModeId: state.effectivePermissionModeId }
           : {}),
@@ -4895,7 +4967,7 @@ export class AppServerHost {
         throw new Error("Harness Session did not report an effective Model");
       }
       // Resume and Fork read the saved selection, so keep it on the confirmed Model
-      // and update or clear Thinking so incompatible options are not replayed on Resume.
+      // and update or clear Thinking/Context Window so incompatible options are not replayed on Resume.
       const nextSelection = {
         ...(decodeExternalTransportSelection(thread.harnessId, thread.transportModelId) ?? {}),
         model: projected.effectiveModel,
@@ -4905,6 +4977,11 @@ export class AppServerHost {
       } else {
         delete nextSelection.thinkingOptionId;
       }
+      if (projected.effectiveContextWindowOptionId) {
+        nextSelection.contextWindowOptionId = projected.effectiveContextWindowOptionId;
+      } else {
+        delete nextSelection.contextWindowOptionId;
+      }
       const transportModelId = encodeExternalTransportSelection(thread.harnessId, nextSelection);
       thread.transportModelId = transportModelId;
       thread.requestedModel = projected.effectiveModel;
@@ -4912,6 +4989,11 @@ export class AppServerHost {
         thread.requestedThinkingOptionId = projected.effectiveThinkingOptionId;
       } else {
         delete thread.requestedThinkingOptionId;
+      }
+      if (projected.effectiveContextWindowOptionId) {
+        thread.requestedContextWindowOptionId = projected.effectiveContextWindowOptionId;
+      } else {
+        delete thread.requestedContextWindowOptionId;
       }
       thread.thread = externalThreadValue({
         record: { ...thread.record, transportModelId },
@@ -4997,6 +5079,12 @@ export class AppServerHost {
         ...(state.availableThinkingOptions
           ? { availableThinkingOptions: state.availableThinkingOptions }
           : {}),
+        ...(state.effectiveContextWindowOptionId
+          ? { effectiveContextWindowOptionId: state.effectiveContextWindowOptionId }
+          : {}),
+        ...(state.availableContextWindowOptions
+          ? { availableContextWindowOptions: state.availableContextWindowOptions }
+          : {}),
         ...(state.effectivePermissionModeId
           ? { effectivePermissionModeId: state.effectivePermissionModeId }
           : {}),
@@ -5047,6 +5135,112 @@ export class AppServerHost {
     } catch (error) {
       await this.#writer.json(
         rpcError(request, -32078, `Thinking state was not confirmed: ${errorMessage(error)}`),
+      );
+    }
+  }
+
+  async #selectThreadContextWindow(request: JsonRpcRequest): Promise<void> {
+    const params = threadContextWindowSelectParamsSchema.safeParse(request.params);
+    if (!params.success) {
+      await this.#writer.json(
+        rpcError(request, -32602, "Invalid Thread Context Window selection params"),
+      );
+      return;
+    }
+    const resolution = await this.#resolveExternalThread(params.data.threadId);
+    if (resolution.kind === "error") {
+      await this.#writer.json(rpcError(request, resolution.error.code, resolution.error.message));
+      return;
+    }
+    const thread = resolution.kind === "external" ? resolution.thread : undefined;
+    if (!thread) {
+      await this.#writer.json(
+        rpcError(request, -32078, "Official Codex Threads do not support Context Window selection"),
+      );
+      return;
+    }
+    if (
+      !thread.session.capabilities.configuration.selectContextWindow ||
+      !thread.session.selectContextWindow
+    ) {
+      await this.#writer.json(
+        rpcError(request, -32078, "External Harness does not support Context Window selection"),
+      );
+      return;
+    }
+    const beforeRevision = thread.stateObserver.revision;
+    const result = await thread.session.selectContextWindow(params.data.contextWindowOptionId);
+    if (!result.ok) {
+      await this.#writer.json(rpcError(request, -32078, result.error.message));
+      return;
+    }
+    try {
+      const state = await thread.stateObserver.waitForChange(beforeRevision);
+      const projected = harnessModelSelectionStateSchema.parse({
+        ...(state.effectiveModel ? { effectiveModel: state.effectiveModel } : {}),
+        ...(state.resolvedModelLabel ? { resolvedModelLabel: state.resolvedModelLabel } : {}),
+        ...(state.effectiveThinkingOptionId
+          ? { effectiveThinkingOptionId: state.effectiveThinkingOptionId }
+          : {}),
+        ...(state.availableThinkingOptions
+          ? { availableThinkingOptions: state.availableThinkingOptions }
+          : {}),
+        ...(state.effectiveContextWindowOptionId
+          ? { effectiveContextWindowOptionId: state.effectiveContextWindowOptionId }
+          : {}),
+        ...(state.availableContextWindowOptions
+          ? { availableContextWindowOptions: state.availableContextWindowOptions }
+          : {}),
+        ...(state.effectivePermissionModeId
+          ? { effectivePermissionModeId: state.effectivePermissionModeId }
+          : {}),
+      });
+      if (!projected.effectiveContextWindowOptionId) {
+        throw new Error("Harness Session did not report effective Context Window");
+      }
+      thread.requestedContextWindowOptionId = projected.effectiveContextWindowOptionId;
+      const previousSelection = decodeExternalTransportSelection(
+        thread.harnessId,
+        thread.transportModelId,
+      );
+      const effectiveModel =
+        projected.effectiveModel ?? thread.requestedModel ?? previousSelection?.model;
+      if (effectiveModel) {
+        const transportModelId = encodeExternalTransportSelection(thread.harnessId, {
+          ...(previousSelection ?? {}),
+          model: effectiveModel,
+          contextWindowOptionId: projected.effectiveContextWindowOptionId,
+        });
+        thread.transportModelId = transportModelId;
+        thread.requestedModel = effectiveModel;
+        try {
+          thread.record = await this.#repository.setTransportModelId(
+            thread.record.hostThreadId,
+            transportModelId,
+          );
+        } catch (error) {
+          this.#diagnose(error);
+          await this.#writer.json(
+            rpcError(
+              request,
+              -32078,
+              `Context Window was applied but could not be saved: ${errorMessage(error)}`,
+            ),
+          );
+          return;
+        } finally {
+          thread.thread = externalThreadValue({
+            record: { ...thread.record, transportModelId },
+            turns: thread.turns,
+            sessionId: thread.sessionId,
+            running: thread.running,
+          });
+        }
+      }
+      await this.#writer.json(rpcEnvelope(request, { result: jsonValueSchema.parse(projected) }));
+    } catch (error) {
+      await this.#writer.json(
+        rpcError(request, -32078, `Context Window state was not confirmed: ${errorMessage(error)}`),
       );
     }
   }
@@ -5102,6 +5296,12 @@ export class AppServerHost {
           : {}),
         ...(state.availableThinkingOptions
           ? { availableThinkingOptions: state.availableThinkingOptions }
+          : {}),
+        ...(state.effectiveContextWindowOptionId
+          ? { effectiveContextWindowOptionId: state.effectiveContextWindowOptionId }
+          : {}),
+        ...(state.availableContextWindowOptions
+          ? { availableContextWindowOptions: state.availableContextWindowOptions }
           : {}),
         ...(state.effectivePermissionModeId
           ? { effectivePermissionModeId: state.effectivePermissionModeId }
@@ -5179,6 +5379,8 @@ export class AppServerHost {
     const requestedModel = route && route.harnessId !== "codex" ? route.model : undefined;
     const requestedThinkingOptionId =
       route && route.harnessId !== "codex" ? route.thinkingOptionId : undefined;
+    const requestedContextWindowOptionId =
+      route && route.harnessId !== "codex" ? route.contextWindowOptionId : undefined;
     const requestedPermissionModeId =
       route && route.harnessId !== "codex" ? route.permissionModeId : undefined;
     const transportModelId =
@@ -5251,6 +5453,9 @@ export class AppServerHost {
       },
       ...(requestedModel ? { model: requestedModel } : {}),
       ...(requestedThinkingOptionId ? { thinkingOptionId: requestedThinkingOptionId } : {}),
+      ...(requestedContextWindowOptionId
+        ? { contextWindowOptionId: requestedContextWindowOptionId }
+        : {}),
       ...(requestedPermissionModeId ? { permissionModeId: requestedPermissionModeId } : {}),
     });
     if (!sessionResult.ok) {
@@ -5283,6 +5488,7 @@ export class AppServerHost {
           turns: [],
           ...(requestedModel ? { requestedModel } : {}),
           ...(requestedThinkingOptionId ? { requestedThinkingOptionId } : {}),
+          ...(requestedContextWindowOptionId ? { requestedContextWindowOptionId } : {}),
           ...(requestedPermissionModeId ? { requestedPermissionModeId } : {}),
         });
         if (prewarm) {
@@ -5334,6 +5540,7 @@ export class AppServerHost {
     turns: JsonObject[];
     requestedModel?: HarnessModelRef;
     requestedThinkingOptionId?: HarnessThinkingOptionId;
+    requestedContextWindowOptionId?: HarnessContextWindowOptionId;
     requestedPermissionModeId?: HarnessPermissionModeId;
     unsubmittedPrewarm?: boolean;
   }): ExternalThread {
@@ -5367,6 +5574,16 @@ export class AppServerHost {
   /** Refresh history before Desktop acts on native Turn boundaries. */
   #refreshExternalThread(thread: ExternalThread): Promise<ExternalThreadRpcError | null> {
     return this.#externalRuntime.refresh(thread);
+  }
+
+  /**
+   * An idle Thread already aligned with its last native read can be shown again
+   * without rereading that history. A completed Turn, a settled background Item,
+   * or a dead Session clears that alignment.
+   */
+  #externalHistoryStale(thread: ExternalThread, historyFresh: boolean): boolean {
+    if (thread.running || historyFresh) return false;
+    return thread.sessionUnavailable || !thread.historyHydrated;
   }
 
   #markExternalHistoryRead(thread: ExternalThread, turns: JsonObject[]): void {
@@ -5663,7 +5880,7 @@ export class AppServerHost {
       );
       return;
     }
-    if (includeTurns && !thread.running && !historyFresh) {
+    if (includeTurns && this.#externalHistoryStale(thread, historyFresh)) {
       const refreshed = await this.#refreshExternalThread(thread);
       if (refreshed) {
         await this.#writer.json(rpcError(request, refreshed.code, refreshed.message));
@@ -5696,11 +5913,12 @@ export class AppServerHost {
     historyFresh: boolean,
   ): Promise<void> {
     const headPage = params.cursor === null || params.cursor === undefined;
+    const historyStale = thread.sessionUnavailable || !thread.historyHydrated;
     const requiresRefresh =
-      (request.method === "thread/turns/list" && headPage) ||
-      (request.method === "thread/items/list" &&
-        !thread.historyHydrated &&
-        (headPage || (isRecord(params.cursor) && params.cursor.type === "item")));
+      historyStale &&
+      ((request.method === "thread/turns/list" && headPage) ||
+        (request.method === "thread/items/list" &&
+          (headPage || (isRecord(params.cursor) && params.cursor.type === "item"))));
     if (!thread.running && !historyFresh && requiresRefresh) {
       const refreshed = await this.#refreshExternalThread(thread);
       if (refreshed) {
@@ -5737,7 +5955,7 @@ export class AppServerHost {
     params: JsonObject,
     historyFresh: boolean,
   ): Promise<void> {
-    if (!thread.running && !historyFresh) {
+    if (this.#externalHistoryStale(thread, historyFresh)) {
       const refreshed = await this.#refreshExternalThread(thread);
       if (refreshed) {
         await this.#writer.json(rpcError(request, refreshed.code, refreshed.message));
@@ -6769,6 +6987,9 @@ export class AppServerHost {
       return;
     }
     try {
+      void this.hostSchedules
+        .suppressAttemptRetry(thread.id, turnId)
+        .catch((error: unknown) => this.#diagnose(error));
       await this.#writer.json(rpcEnvelope(request, { result: {} }));
     } finally {
       gate.resolve();

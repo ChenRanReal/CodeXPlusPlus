@@ -26,6 +26,7 @@ import { HarnessOutputChannel } from "@codexhost/harness-adapter";
 import {
   hostTurnIdSchema,
   sameHarnessModelRef,
+  type HarnessContextWindowOptionId,
   type HarnessId,
   type HarnessPermissionModeId,
   type HarnessThinkingOptionId,
@@ -70,6 +71,7 @@ export interface ExternalThread {
   outputTask: Promise<void>;
   requestedModel?: HarnessModelRef;
   requestedThinkingOptionId?: HarnessThinkingOptionId;
+  requestedContextWindowOptionId?: HarnessContextWindowOptionId;
   requestedPermissionModeId?: HarnessPermissionModeId;
   record: StoredThreadRecordV1;
   /** Keep a draft's Native identity in memory until the user submits work. */
@@ -409,6 +411,7 @@ export class ExternalThreadRuntime {
     historicalPlans?: ReadonlyMap<string, TodoPlan>;
     requestedModel?: HarnessModelRef;
     requestedThinkingOptionId?: HarnessThinkingOptionId;
+    requestedContextWindowOptionId?: HarnessContextWindowOptionId;
     requestedPermissionModeId?: HarnessPermissionModeId;
     transportModelId?: string;
     restoredState?: HarnessSessionState;
@@ -422,12 +425,15 @@ export class ExternalThreadRuntime {
     const effectiveModel = input.requestedModel ?? initialState.effectiveModel;
     const effectiveThinkingOptionId =
       input.requestedThinkingOptionId ?? initialState.effectiveThinkingOptionId;
+    const effectiveContextWindowOptionId =
+      input.requestedContextWindowOptionId ?? initialState.effectiveContextWindowOptionId;
     const effectivePermissionModeId =
       input.requestedPermissionModeId ?? initialState.effectivePermissionModeId;
     const observerState: HarnessSessionState = {
       ...initialState,
       ...(effectiveModel ? { effectiveModel } : {}),
       ...(effectiveThinkingOptionId ? { effectiveThinkingOptionId } : {}),
+      ...(effectiveContextWindowOptionId ? { effectiveContextWindowOptionId } : {}),
       ...(effectivePermissionModeId ? { effectivePermissionModeId } : {}),
     };
     // A Subagent Thread can be opened while its Subagent is still running. Its
@@ -448,6 +454,9 @@ export class ExternalThreadRuntime {
       ...(effectiveModel ? { requestedModel: effectiveModel } : {}),
       ...(effectiveThinkingOptionId
         ? { requestedThinkingOptionId: effectiveThinkingOptionId }
+        : {}),
+      ...(effectiveContextWindowOptionId
+        ? { requestedContextWindowOptionId: effectiveContextWindowOptionId }
         : {}),
       ...(effectivePermissionModeId
         ? { requestedPermissionModeId: effectivePermissionModeId }
@@ -841,6 +850,7 @@ export class ExternalThreadRuntime {
       ? {
           model: state.effectiveModel,
           thinkingOptionId: state.effectiveThinkingOptionId,
+          contextWindowOptionId: state.effectiveContextWindowOptionId,
           permissionModeId: state.effectivePermissionModeId,
         }
       : migrated
@@ -853,6 +863,7 @@ export class ExternalThreadRuntime {
       selection &&
       (!sameHarnessModelRef(selection.model, saved?.model) ||
         selection.thinkingOptionId !== saved?.thinkingOptionId ||
+        selection.contextWindowOptionId !== saved?.contextWindowOptionId ||
         selection.permissionModeId !== saved?.permissionModeId);
     if (!migrated && changed && transportModelId !== record.transportModelId) {
       try {
@@ -891,6 +902,9 @@ export class ExternalThreadRuntime {
       ...(restoredSelection?.thinkingOptionId
         ? { thinkingOptionId: restoredSelection.thinkingOptionId }
         : {}),
+      ...(restoredSelection?.contextWindowOptionId
+        ? { contextWindowOptionId: restoredSelection.contextWindowOptionId }
+        : {}),
       ...(restoredSelection?.permissionModeId
         ? { permissionModeId: restoredSelection.permissionModeId }
         : {}),
@@ -927,6 +941,9 @@ export class ExternalThreadRuntime {
       const effectiveThinkingOptionId = restoredState
         ? restoredState.effectiveThinkingOptionId
         : restoredSelection?.thinkingOptionId;
+      const effectiveContextWindowOptionId = restoredState
+        ? restoredState.effectiveContextWindowOptionId
+        : restoredSelection?.contextWindowOptionId;
       const effectivePermissionModeId = restoredState
         ? restoredState.effectivePermissionModeId
         : restoredSelection?.permissionModeId;
@@ -947,6 +964,7 @@ export class ExternalThreadRuntime {
         ...initialState,
         ...(effectiveModel ? { effectiveModel } : {}),
         ...(effectiveThinkingOptionId ? { effectiveThinkingOptionId } : {}),
+        ...(effectiveContextWindowOptionId ? { effectiveContextWindowOptionId } : {}),
         ...(effectivePermissionModeId ? { effectivePermissionModeId } : {}),
       };
       const turns = this.#reconcileHistoryTurns(
@@ -966,6 +984,9 @@ export class ExternalThreadRuntime {
       else delete thread.requestedModel;
       if (effectiveThinkingOptionId) thread.requestedThinkingOptionId = effectiveThinkingOptionId;
       else delete thread.requestedThinkingOptionId;
+      if (effectiveContextWindowOptionId)
+        thread.requestedContextWindowOptionId = effectiveContextWindowOptionId;
+      else delete thread.requestedContextWindowOptionId;
       if (effectivePermissionModeId) thread.requestedPermissionModeId = effectivePermissionModeId;
       thread.stateObserver = new SessionStateObserver(observerState);
       thread.latestUsage = session.initialUsage;
@@ -1309,6 +1330,9 @@ export class ExternalThreadRuntime {
       const effectiveThinkingOptionId = restoredState
         ? restoredState.effectiveThinkingOptionId
         : restoredSelection?.thinkingOptionId;
+      const effectiveContextWindowOptionId = restoredState
+        ? restoredState.effectiveContextWindowOptionId
+        : restoredSelection?.contextWindowOptionId;
       const effectivePermissionModeId = restoredState
         ? restoredState.effectivePermissionModeId
         : restoredSelection?.permissionModeId;
@@ -1332,6 +1356,9 @@ export class ExternalThreadRuntime {
         ...(effectiveModel ? { requestedModel: effectiveModel } : {}),
         ...(effectiveThinkingOptionId
           ? { requestedThinkingOptionId: effectiveThinkingOptionId }
+          : {}),
+        ...(effectiveContextWindowOptionId
+          ? { requestedContextWindowOptionId: effectiveContextWindowOptionId }
           : {}),
         ...(effectivePermissionModeId
           ? { requestedPermissionModeId: effectivePermissionModeId }

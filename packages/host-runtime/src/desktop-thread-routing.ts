@@ -105,6 +105,7 @@ export interface DesktopThreadRoutingHost {
   handleSharedQuestionRequest(request: JsonRpcRequest): Promise<void>;
   selectThreadModel(request: JsonRpcRequest): Promise<void>;
   selectThreadThinking(request: JsonRpcRequest): Promise<void>;
+  selectThreadContextWindow(request: JsonRpcRequest): Promise<void>;
   selectThreadPermissionMode(request: JsonRpcRequest): Promise<void>;
   writeHarnessCommandCatalog(
     request: JsonRpcRequest,
@@ -251,6 +252,10 @@ export class DesktopThreadRouting {
     }
     if (request.method === "codexhost/thread/thinking/select") {
       await this.#host.selectThreadThinking(request);
+      return true;
+    }
+    if (request.method === "codexhost/thread/context-window/select") {
+      await this.#host.selectThreadContextWindow(request);
       return true;
     }
     if (request.method === "codexhost/thread/permission-mode/select") {

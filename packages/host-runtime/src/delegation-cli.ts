@@ -840,6 +840,221 @@ export async function runDelegationCli(input: {
       );
       return 0;
     }
+    if (group === "task" && (command === "add" || command === "update")) {
+      rejectUnknown(parsed, [
+        "--title",
+        "--task",
+        "--task-file",
+        "--cwd",
+        "--id",
+        "--request-id",
+        "--start",
+      ]);
+      const source = callerThreadId(environment);
+      const title = value(parsed, "--title");
+      const details = await resolveCliTextInput(parsed.options, "--task", input.stdin);
+      const id = value(parsed, "--id");
+      const requestId = value(parsed, "--request-id");
+      if (
+        parsed.positionals.length ||
+        !source ||
+        !title ||
+        !details ||
+        (command === "update" && !id)
+      ) {
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "Use task add/update with --title and --task-file from a source Thread; update also requires --id",
+        );
+      }
+      writeJson(
+        output,
+        await requestRuntime({
+          environment,
+          path: "/v1/task/capture",
+          body: {
+            action: command === "add" ? "create" : "update",
+            sourceThreadId: normalizeNotifyTarget(source),
+            title,
+            details,
+            ...(command === "add"
+              ? {
+                  cwd: cwdOption(parsed) ?? process.cwd(),
+                  ...(requestId ? { requestId } : {}),
+                  ...(value(parsed, "--start") === "true" ? { start: true } : {}),
+                }
+              : { id }),
+          },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
+    if (group === "workflow" && command === "list") {
+      rejectUnknown(parsed, []);
+      if (parsed.positionals.length > 0)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "workflow list accepts no positional arguments",
+        );
+      writeResult(
+        "workflow list",
+        await requestRuntime({
+          environment,
+          path: "/v1/workflow/list",
+          body: {},
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
+    if (group === "workflow" && command === "run") {
+      rejectUnknown(parsed, [
+        "--template",
+        "--spec-file",
+        "--task",
+        "--task-file",
+        "--name",
+        "--cwd",
+        "--from-stage",
+        "--parent-thread",
+      ]);
+      if (parsed.positionals.length > 0)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "workflow run accepts options only, no positional arguments",
+        );
+      const templateId = value(parsed, "--template");
+      const specFile = value(parsed, "--spec-file");
+      if (!templateId && !specFile)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "workflow run requires --template <id> or --spec-file <path>",
+        );
+      if (templateId && specFile)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "--template and --spec-file are mutually exclusive",
+        );
+      const task = await resolveCliTextInput(parsed.options, "--task", input.stdin);
+      if (!task?.trim())
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "workflow run requires --task <text> or --task-file <path|->",
+        );
+      let stages: unknown;
+      let specName: string | undefined;
+      if (specFile) {
+        let rawSpec: string;
+        try {
+          rawSpec = await readFile(path.resolve(process.cwd(), specFile), "utf8");
+        } catch (error) {
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            `Could not read workflow spec file '${specFile}': ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+        try {
+          const parsedSpec: unknown = JSON.parse(rawSpec);
+          if (Array.isArray(parsedSpec)) {
+            stages = parsedSpec;
+          } else if (parsedSpec && typeof parsedSpec === "object") {
+            const record = parsedSpec as Record<string, unknown>;
+            stages = record.stages;
+            if (typeof record.name === "string") specName = record.name;
+          } else {
+            throw new Error("Spec must be a JSON object with stages[] or a stages array");
+          }
+        } catch (error) {
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            `Workflow spec file '${specFile}' is invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
+      const fromStageRaw = value(parsed, "--from-stage");
+      const fromStage =
+        fromStageRaw === undefined
+          ? undefined
+          : /^[0-9]+$/u.test(fromStageRaw)
+            ? positiveInteger(fromStageRaw, "--from-stage")
+            : fromStageRaw;
+      const parentThread = value(parsed, "--parent-thread") ?? callerThreadId(environment);
+      const cwd = cwdOption(parsed) ?? process.cwd();
+      const name = value(parsed, "--name") ?? specName;
+      writeResult(
+        "workflow run",
+        await requestRuntime({
+          environment,
+          path: "/v1/workflow/run",
+          body: {
+            ...(templateId ? { templateId } : {}),
+            ...(stages !== undefined ? { stages } : {}),
+            ...(name ? { name } : {}),
+            task,
+            cwd,
+            ...(fromStage !== undefined ? { fromStage } : {}),
+            ...(parentThread ? { parentThreadId: normalizeNotifyTarget(parentThread) } : {}),
+          },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
+    if (group === "workflow" && command === "status") {
+      rejectUnknown(parsed, []);
+      const runId = parsed.positionals[0];
+      if (!runId || parsed.positionals.length !== 1)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "workflow status requires one run identifier",
+        );
+      writeResult(
+        "workflow status",
+        await requestRuntime({
+          environment,
+          path: "/v1/workflow/status",
+          body: { runId },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
+    if (
+      group === "workflow" &&
+      (command === "approve" || command === "reject" || command === "retry" || command === "cancel")
+    ) {
+      const allowedOptions =
+        command === "cancel"
+          ? []
+          : command === "approve"
+            ? ["--feedback"]
+            : ["--feedback", "--to-stage"];
+      rejectUnknown(parsed, allowedOptions);
+      const runId = parsed.positionals[0];
+      if (!runId || parsed.positionals.length !== 1)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          `workflow ${command} requires one run identifier`,
+        );
+      const feedback = value(parsed, "--feedback");
+      const targetStageId = value(parsed, "--to-stage");
+      writeResult(
+        `workflow ${command}` as DelegationCliCommand,
+        await requestRuntime({
+          environment,
+          path: "/v1/workflow/action",
+          body: {
+            runId,
+            action: command,
+            ...(feedback ? { feedback } : {}),
+            ...(targetStageId ? { targetStageId } : {}),
+          },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
     throw new DelegationControlError(
       "INVALID_ARGUMENT",
       "Unknown delegation command. Run 'codexhost delegate --help'.",

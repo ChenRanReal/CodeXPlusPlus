@@ -181,7 +181,7 @@ export class DesktopChHostClient implements ChHostClient {
     }
     throw new RpcError(
       "host/offline",
-      "The local codexhost Desktop Host is unavailable. Start Codex through codexhost; Web will not create an independent session instead.",
+      "The local CodeX++ Desktop Host is unavailable. Start Codex through CodeX++; Web will not create an independent session instead.",
     );
   }
 

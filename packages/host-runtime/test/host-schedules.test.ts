@@ -1,22 +1,32 @@
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
 import { MappingStore } from "@codexhost/mapping-store";
 import {
   decodeHarnessPluginRoute,
+  harnessContextWindowOptionIdSchema,
   harnessIdSchema,
   harnessPermissionModeIdSchema,
+  harnessThinkingOptionIdSchema,
   HOST_SCHEDULES_LIST_METHOD,
   hostScheduleListSchema,
   hostScheduleTaskSchema,
+  type ClientThreadSnapshot,
 } from "@codexhost/shared-contracts";
 
 import { AppServerHost } from "../src/app-server-host.js";
-import { HostSchedules, hostScheduleIsDue, runHostScheduleTurn } from "../src/host-schedules.js";
+import {
+  HostSchedules,
+  hostScheduleIsDue,
+  observeHostScheduleRun,
+  runHostScheduleTurn,
+  type HostScheduleObservation,
+} from "../src/host-schedules.js";
 import { JsonLineCollector, writeRequest } from "./app-server-host-fixture.js";
 
 const harnessId = harnessIdSchema.parse("workbuddy");
@@ -40,6 +50,157 @@ describe("host automatic tasks", () => {
     await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
   });
 
+  it("retries a confirmed launch failure and does not resend an ambiguous Turn submission", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "host-schedule-launch-"));
+    roots.push(root);
+    const timers = vi.spyOn(globalThis, "setInterval");
+    let now = new Date(2026, 11, 4, 0, 0);
+    const starts: string[] = [];
+    const schedules = new HostSchedules({
+      file: path.join(root, "host-schedules.json"),
+      now: () => now,
+      diagnose: (error) => {
+        throw error;
+      },
+      startRun: (task) =>
+        runHostScheduleTurn(async (method) => {
+          if (method === "thread/start") {
+            const first = !starts.includes(task.name);
+            starts.push(task.name);
+            if (task.name === "rejected" && first)
+              return { error: { code: -32073, message: "Unavailable" } };
+            return { result: { thread: { id: task.name } } };
+          }
+          if (method === "turn/start" && task.name === "uncertain") {
+            return { error: { code: -32093, message: "The Host did not answer in time" } };
+          }
+          return { result: { turn: { id: "accepted" } } };
+        }, task),
+    });
+    try {
+      await schedules.save({ ...draft(root, 0), name: "rejected", maxRetries: 1 });
+      await schedules.save({ ...draft(root, 0), name: "uncertain", maxRetries: 1 });
+      schedules.start();
+      const tick = timers.mock.calls.at(-1)?.[0];
+      if (!tick) throw new Error("Schedule timer was not installed");
+      await expect
+        .poll(async () => (await schedules.list()).tasks[1]?.lastResult?.threadId)
+        .toBe("uncertain");
+      now = new Date(2026, 11, 4, 0, 5);
+      await tick();
+      expect(starts).toEqual(["rejected", "uncertain", "rejected"]);
+      expect((await schedules.list()).tasks.map(({ lastResult }) => lastResult)).toMatchObject([
+        { status: "started", retry: 1, turnId: "accepted" },
+        { status: "unknown", retry: 0, threadId: "uncertain" },
+      ]);
+    } finally {
+      schedules.stop();
+      timers.mockRestore();
+    }
+  });
+
+  it("checks every five minutes, resumes checking after restart, and stops at the retry limit", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "host-schedule-retry-"));
+    roots.push(root);
+    const timers = vi.spyOn(globalThis, "setInterval");
+    let now = new Date(2026, 11, 4, 0, 0);
+    let started = 0;
+    let checked = 0;
+    let observed: HostScheduleObservation["status"] = "running";
+    const options = {
+      file: path.join(root, "host-schedules.json"),
+      now: () => now,
+      diagnose: (error: unknown) => {
+        throw error;
+      },
+      startRun: async () => ({ threadId: `thread-${++started}`, turnId: `turn-${started}` }),
+      observeRun: async () => {
+        checked++;
+        return { status: observed };
+      },
+    };
+    const first = new HostSchedules(options);
+    const restarted = new HostSchedules(options);
+    try {
+      await first.save({ ...draft(root, 0), maxRetries: 1 });
+      first.start();
+      const tick = timers.mock.calls.at(-1)?.[0];
+      if (!tick) throw new Error("Schedule timer was not installed");
+      await expect
+        .poll(async () => (await first.list()).tasks[0]?.lastResult?.turnId)
+        .toBe("turn-1");
+      now = new Date(2026, 11, 4, 0, 4, 59);
+      await tick();
+      expect(checked).toBe(0);
+      now = new Date(2026, 11, 4, 0, 5);
+      await tick();
+      expect(checked).toBe(1);
+      expect(started).toBe(1);
+      first.stop();
+
+      observed = "interrupted";
+      now = new Date(2026, 11, 4, 0, 10);
+      restarted.start();
+      const restartTick = timers.mock.calls.at(-1)?.[0];
+      if (!restartTick) throw new Error("Restarted schedule timer was not installed");
+      await expect
+        .poll(async () => (await restarted.list()).tasks[0]?.lastResult?.turnId)
+        .toBe("turn-2");
+      observed = "failed";
+      now = new Date(2026, 11, 4, 0, 15);
+      await restartTick();
+      now = new Date(2026, 11, 4, 0, 20);
+      await restartTick();
+      expect((await restarted.list()).tasks[0]?.runs).toMatchObject([
+        { status: "failed", retry: 1, threadId: "thread-2" },
+        { status: "interrupted", retry: 0, threadId: "thread-1" },
+      ]);
+      expect(started).toBe(2);
+      expect(checked).toBe(3);
+    } finally {
+      first.stop();
+      restarted.stop();
+      timers.mockRestore();
+    }
+  });
+
+  it.each(["succeeded", "unknown", "interrupted"] as const)(
+    "does not replay a %s attempt that is complete, unverified, or deliberately stopped",
+    async (observed) => {
+      const root = await mkdtemp(path.join(os.tmpdir(), "host-schedule-result-"));
+      roots.push(root);
+      const timers = vi.spyOn(globalThis, "setInterval");
+      let now = new Date(2026, 11, 4, 0, 0);
+      let started = 0;
+      const schedules = new HostSchedules({
+        file: path.join(root, "host-schedules.json"),
+        now: () => now,
+        diagnose: (error) => {
+          throw error;
+        },
+        startRun: async () => ({ threadId: `thread-${++started}`, turnId: `turn-${started}` }),
+        observeRun: async () => ({ status: observed }),
+      });
+      try {
+        await schedules.save({ ...draft(root, 0), maxRetries: 2 });
+        schedules.start();
+        const tick = timers.mock.calls.at(-1)?.[0];
+        if (!tick) throw new Error("Schedule timer was not installed");
+        await expect
+          .poll(async () => (await schedules.list()).tasks[0]?.lastResult?.turnId)
+          .toBe("turn-1");
+        if (observed === "interrupted") await schedules.suppressAttemptRetry("thread-1", "turn-1");
+        now = new Date(2026, 11, 4, 0, 5);
+        await tick();
+        expect((await schedules.list()).tasks[0]?.lastResult?.status).toBe(observed);
+        expect(started).toBe(1);
+      } finally {
+        schedules.stop();
+        timers.mockRestore();
+      }
+    },
+  );
+
   it("runs today's slot once, and an early manual run leaves the slot", async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "host-schedules-"));
     roots.push(root);
@@ -55,9 +216,18 @@ describe("host automatic tasks", () => {
       },
     });
     const permissionModeId = harnessPermissionModeIdSchema.parse("fullAccess");
-    const saved = await schedules.save({ ...draft(root), permissionModeId });
+    const thinkingOptionId = harnessThinkingOptionIdSchema.parse("high");
+    const contextWindowOptionId = harnessContextWindowOptionIdSchema.parse("1000000");
+    const saved = await schedules.save({
+      ...draft(root),
+      thinkingOptionId,
+      contextWindowOptionId,
+      permissionModeId,
+    });
     const task = saved.tasks[0];
     if (!task) throw new Error("Task was not saved");
+    expect((await schedules.list()).tasks[0]?.thinkingOptionId).toBe(thinkingOptionId);
+    expect((await schedules.list()).tasks[0]?.contextWindowOptionId).toBe(contextWindowOptionId);
     expect((await schedules.list()).tasks[0]?.permissionModeId).toBe(permissionModeId);
     expect(hostScheduleIsDue(task, now)).toBe(false);
     await schedules.run(task.id);
@@ -155,6 +325,8 @@ describe("host automatic tasks", () => {
     });
     const task = (await schedules.list()).tasks[0];
     expect(task?.repeat).toBe("daily");
+    expect(task?.thinkingOptionId).toBeUndefined();
+    expect(task?.contextWindowOptionId).toBeUndefined();
     expect(task?.permissionModeId).toBeUndefined();
     expect(task?.runs).toEqual([]);
     expect(hostScheduleIsDue(task!, new Date(2026, 11, 6, 9, 0, 0))).toBe(true);
@@ -342,10 +514,12 @@ describe("host automatic tasks", () => {
       }
       expect(openCount).toBe(1);
       expect(listed?.tasks[0]?.runs).toHaveLength(1);
-      expect(listed?.tasks[0]?.lastResult).toEqual({
+      expect(listed?.tasks[0]?.lastResult).toMatchObject({
         status: "started",
         at: expect.any(String),
         threadId: expect.any(String),
+        turnId: expect.any(String),
+        retry: 0,
       });
     } finally {
       secondary.close();
@@ -358,9 +532,16 @@ describe("host automatic tasks", () => {
 });
 
 describe("host schedule turn", () => {
-  it.each([undefined, harnessPermissionModeIdSchema.parse("fullAccess")])(
-    "creates a thread with permission mode %s, names it, and sends the prompt",
-    async (permissionModeId) => {
+  it.each([
+    [undefined, undefined, undefined],
+    [
+      harnessThinkingOptionIdSchema.parse("high"),
+      harnessContextWindowOptionIdSchema.parse("1000000"),
+      harnessPermissionModeIdSchema.parse("fullAccess"),
+    ],
+  ])(
+    "creates a thread with thinking %s, context window %s, and permission mode %s, names it, and sends the prompt",
+    async (thinkingOptionId, contextWindowOptionId, permissionModeId) => {
       const calls: string[] = [];
       const { threadId } = await runHostScheduleTurn(
         async (method, params) => {
@@ -369,6 +550,8 @@ describe("host schedule turn", () => {
             expect(decodeHarnessPluginRoute(params.model)).toEqual({
               harnessId,
               model: { id: "auto" },
+              ...(thinkingOptionId ? { thinkingOptionId } : {}),
+              ...(contextWindowOptionId ? { contextWindowOptionId } : {}),
               ...(permissionModeId ? { permissionModeId } : {}),
             });
             expect(params.cwd).toBe("/work");
@@ -390,6 +573,8 @@ describe("host schedule turn", () => {
           prompt: "检查并升级",
           harnessId,
           modelId: "auto",
+          thinkingOptionId,
+          contextWindowOptionId,
           permissionModeId,
           cwd: "/work",
           hour: 5,
@@ -401,4 +586,57 @@ describe("host schedule turn", () => {
       expect(calls).toEqual(["thread/start", "thread/name/set", "turn/start"]);
     },
   );
+});
+
+describe("observing recovered schedule turns", () => {
+  it("uses prompt evidence after restoring a new Turn ID and keeps unproven outcomes unknown", () => {
+    const attempt = {
+      status: "started",
+      at: "2026-12-04T00:00:00.000Z",
+      turnId: "original",
+      promptDigest: createHash("sha256").update("Review the changes.").digest("hex"),
+    } as const;
+    const turn = {
+      id: "restored",
+      status: "interrupted",
+      items: [
+        {
+          id: "user",
+          type: "userMessage",
+          content: [{ type: "text", text: "Review the changes." }],
+        },
+      ],
+    };
+    const snapshot = {
+      thread: { status: { type: "idle" } },
+      interactions: [],
+      turnsPage: { data: [turn] },
+    } as unknown as ClientThreadSnapshot;
+    expect(observeHostScheduleRun(snapshot, attempt)).toEqual({
+      status: "interrupted",
+    });
+    expect(observeHostScheduleRun(snapshot, { ...attempt, promptDigest: "0".repeat(64) })).toEqual({
+      status: "unknown",
+    });
+    expect(observeHostScheduleRun({ ...snapshot, activeTurnId: "restored" }, attempt)).toEqual({
+      status: "running",
+    });
+    expect(
+      observeHostScheduleRun(
+        {
+          ...snapshot,
+          turnsPage: {
+            ...snapshot.turnsPage,
+            data: [
+              {
+                ...turn,
+                codexhostTurnOutcome: { status: "unknown", reason: "Native result missing" },
+              },
+            ],
+          },
+        },
+        attempt,
+      ),
+    ).toEqual({ status: "unknown" });
+  });
 });

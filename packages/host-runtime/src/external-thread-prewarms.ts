@@ -13,6 +13,7 @@ const ADOPTING_METHODS = new Set([
   "codexhost/thread/command/execute",
   "codexhost/thread/model/select",
   "codexhost/thread/thinking/select",
+  "codexhost/thread/context-window/select",
   "codexhost/thread/permission-mode/select",
 ]);
 

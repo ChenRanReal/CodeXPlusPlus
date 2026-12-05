@@ -85,7 +85,7 @@ export function createHostConsoleOpener(
         child.stderr?.on("data", (chunk: Buffer) => (stderr = append(stderr, chunk)));
         const timer = setTimeout(() => {
           child.kill();
-          reject(new Error("codexhost console did not open in time"));
+          reject(new Error("The console did not open in time"));
         }, OPEN_TIMEOUT_MS);
         child.once("error", (error) => {
           clearTimeout(timer);
