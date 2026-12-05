@@ -1,10 +1,12 @@
 import {
   catalogModelForRef,
+  harnessContextWindowOptionIdSchema,
   harnessPluginIdSchema,
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   installedHarnessPluginIdSchema,
+  type HarnessContextWindowOptionId,
   type HarnessPreferenceOperation,
   type HarnessModelCatalog,
   type HarnessModelRef,
@@ -21,6 +23,7 @@ export const RENDERER_NEW_THREAD_PREFERENCE_KEY = "codexhost.new-thread-preferen
 interface ExternalConfigurationPreference {
   model: HarnessModelRef;
   thinkingOptionId?: HarnessThinkingOptionId;
+  contextWindowOptionId?: HarnessContextWindowOptionId;
   permissionModeId?: HarnessPermissionModeId;
 }
 
@@ -56,10 +59,14 @@ function parseExternalConfiguration(value: unknown): ExternalConfigurationPrefer
   const model = harnessModelRefSchema.safeParse(value.model);
   if (!model.success) return undefined;
   const thinkingOptionId = harnessThinkingOptionIdSchema.safeParse(value.thinkingOptionId);
+  const contextWindowOptionId = harnessContextWindowOptionIdSchema.safeParse(
+    value.contextWindowOptionId,
+  );
   const permissionModeId = harnessPermissionModeIdSchema.safeParse(value.permissionModeId);
   return {
     model: model.data,
     ...(thinkingOptionId.success ? { thinkingOptionId: thinkingOptionId.data } : {}),
+    ...(contextWindowOptionId.success ? { contextWindowOptionId: contextWindowOptionId.data } : {}),
     ...(permissionModeId.success ? { permissionModeId: permissionModeId.data } : {}),
   };
 }
@@ -124,6 +131,11 @@ export function readNewThreadExternalConfigurationPreference(
     catalogModel.supportedThinkingOptionIds?.includes(preference.thinkingOptionId)
       ? preference.thinkingOptionId
       : undefined;
+  const contextWindowOptionId =
+    preference.contextWindowOptionId &&
+    catalogModel.supportedContextWindowOptionIds?.includes(preference.contextWindowOptionId)
+      ? preference.contextWindowOptionId
+      : undefined;
   const permissionModeId =
     preference.permissionModeId &&
     permissionModes?.modes.some(({ id }) => id === preference.permissionModeId)
@@ -132,6 +144,7 @@ export function readNewThreadExternalConfigurationPreference(
   return {
     model: catalogModel.ref,
     ...(thinkingOptionId ? { thinkingOptionId } : {}),
+    ...(contextWindowOptionId ? { contextWindowOptionId } : {}),
     ...(permissionModeId ? { permissionModeId } : {}),
   };
 }
@@ -163,6 +176,7 @@ export function writeNewThreadExternalConfigurationPreference(
   thinkingOptionId?: HarnessThinkingOptionId,
   permissionModeId?: HarnessPermissionModeId,
   storage: PreferenceStorage | null = rendererNewThreadPreferenceStorage(),
+  contextWindowOptionId?: HarnessContextWindowOptionId,
 ): void {
   if (storage?.patch) {
     storage.patch([
@@ -172,6 +186,7 @@ export function writeNewThreadExternalConfigurationPreference(
         configuration: {
           model,
           ...(thinkingOptionId ? { thinkingOptionId } : {}),
+          ...(contextWindowOptionId ? { contextWindowOptionId } : {}),
           ...(permissionModeId ? { permissionModeId } : {}),
         },
       },
@@ -189,6 +204,12 @@ export function writeNewThreadExternalConfigurationPreference(
           model: harnessModelRefSchema.parse(model),
           ...(thinkingOptionId
             ? { thinkingOptionId: harnessThinkingOptionIdSchema.parse(thinkingOptionId) }
+            : {}),
+          ...(contextWindowOptionId
+            ? {
+                contextWindowOptionId:
+                  harnessContextWindowOptionIdSchema.parse(contextWindowOptionId),
+              }
             : {}),
           ...(permissionModeId
             ? { permissionModeId: harnessPermissionModeIdSchema.parse(permissionModeId) }

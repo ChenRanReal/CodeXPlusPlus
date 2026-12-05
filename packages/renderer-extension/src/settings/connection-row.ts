@@ -170,6 +170,9 @@ export function createConnectionRowView(
   let iconElement: HTMLElement | null = null;
   let renderedIconKey: string | null = null;
   const label = document.createElement("strong");
+  const versionBadge = document.createElement("span");
+  versionBadge.className = "settings-connection-row__version";
+  versionBadge.hidden = true;
 
   const status = document.createElement("span");
   status.className = "settings-connection-row__status";
@@ -241,7 +244,7 @@ export function createConnectionRowView(
         iconElement = createConnectionIdentityIcon(document, item, 19);
         reconcileElementChildren(
           identity,
-          handle ? [handle, iconElement, label] : [iconElement, label],
+          handle ? [handle, iconElement, label, versionBadge] : [iconElement, label, versionBadge],
         );
       }
       if (handle && group && handle.title !== group.dragHandleTitle) {
@@ -249,6 +252,11 @@ export function createConnectionRowView(
       }
       if (label.textContent !== item.name) {
         label.textContent = item.name;
+      }
+      const currentVersion = item.version?.state?.currentVersion?.trim() ?? "";
+      versionBadge.hidden = !currentVersion;
+      if (versionBadge.textContent !== currentVersion) {
+        versionBadge.textContent = currentVersion;
       }
 
       const tone = connectionStatusTone(item.availability, item.error !== null);

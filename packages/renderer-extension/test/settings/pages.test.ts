@@ -3306,7 +3306,7 @@ describe("Renderer Updates page", () => {
   });
 
   it.each([
-    ["npm" as const, "如需手动更新，请在终端运行以下命令。"],
+    ["npm" as const, "如需手动更新，请复制更新命令并在终端运行。"],
     ["windows-installer" as const, "如需手动更新，请下载并运行适用于当前系统的安装包。"],
   ])(
     "offers one-click and manual Windows updates for %s installations",
@@ -3343,7 +3343,8 @@ describe("Renderer Updates page", () => {
       );
       expect(update).toBeDefined();
       if (installation === "npm") {
-        expect(visibleText(content)).toContain("npm install -g @codexhost/cli@latest");
+        expect(visibleText(content)).toContain("复制命令");
+        expect(visibleText(content)).not.toMatch(/codexhost/iu);
       } else {
         const link = descendants(content).find(
           ({ tagName, href }) =>
@@ -3407,7 +3408,7 @@ describe("Renderer Updates page", () => {
       "我们认为 Codex Desktop 提供了目前最好的桌面开发交互体验",
     );
     expect(visibleText(content)).toContain("Claude Code 和 Pi Agent");
-    expect(visibleText(content)).toContain("codexhost 是一个开源项目");
+    expect(visibleText(content)).toContain("CodeX++ 是一个开源项目");
     expect(visibleText(content)).toContain("请给我们一个 Star");
     const repository = descendants(content).find(
       ({ tagName, href }) =>
@@ -3426,8 +3427,7 @@ describe("Renderer Updates page", () => {
     {
       locale: "zh-CN",
       title: "手机与浏览器",
-      description:
-        "在手机或其他设备的浏览器上使用这台电脑的 CodexHost，这台电脑需要保持开机和联网。",
+      description: "在手机或其他设备的浏览器上使用这台电脑的 CodeX++，这台电脑需要保持开机和联网。",
       open: "在浏览器中打开连接设置",
       failed: "Web 打开失败",
     },
@@ -3435,7 +3435,7 @@ describe("Renderer Updates page", () => {
       locale: "en",
       title: "Phone & browser",
       description:
-        "Use this computer's CodexHost from a browser on your phone or another device. This computer must stay on and connected to the network.",
+        "Use this computer's CodeX++ from a browser on your phone or another device. This computer must stay on and connected to the network.",
       open: "Open connection settings in browser",
       failed: "Web could not be opened",
     },
@@ -3537,7 +3537,7 @@ describe("Renderer Updates page", () => {
       runLatest: (operation, handlers) => scope.runLatest(operation, handlers),
     });
 
-    expect(visibleText(content)).toContain("codexhost 控制台独立于 Codex Desktop 运行");
+    expect(visibleText(content)).toContain("CodeX++ 控制台独立于 Codex Desktop 运行");
     const button = descendants(content).find(
       (element) => element.tagName === "button" && element.textContent === "打开控制台",
     );
@@ -3612,7 +3612,7 @@ describe("Renderer Updates page", () => {
     expect(content.children.indexOf(starBanner)).toBeLessThan(
       content.children.indexOf(elementWithClass(content, "settings-update-notes-section")),
     );
-    expect(visibleText(starBanner)).toContain("如果 CodexHost 帮到了你，请在 GitHub 点个 Star");
+    expect(visibleText(starBanner)).toContain("如果 CodeX++ 帮到了你，请在 GitHub 点个 Star");
     const starLink = descendants(starBanner).find(({ tagName }) => tagName === "a");
     expect(starLink).toMatchObject({
       href: "https://github.com/BytePioneer-AI/codex-host",

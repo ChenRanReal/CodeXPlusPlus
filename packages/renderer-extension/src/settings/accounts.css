@@ -1,3 +1,142 @@
+.settings-auto-switch-card {
+  margin-bottom: 18px;
+  padding: 15px 18px;
+  background: var(--settings-panel);
+  border: 1px solid var(--settings-border);
+  border-radius: 12px;
+}
+
+.settings-auto-switch__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings-auto-switch__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.settings-auto-switch__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--settings-text);
+}
+
+.settings-auto-switch__description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--settings-muted);
+}
+
+.settings-auto-switch__toggle {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: light-dark(#d4d4dc, #3a3a42);
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.settings-auto-switch__toggle.is-on {
+  background: #c85028;
+}
+
+.settings-auto-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms ease;
+}
+
+.settings-auto-switch__toggle.is-on .settings-auto-switch__thumb {
+  transform: translateX(18px);
+}
+
+.settings-auto-switch__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--settings-divider);
+}
+
+.settings-auto-switch__checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--settings-text);
+  cursor: pointer;
+}
+
+.settings-auto-switch__rules-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-auto-switch__rules-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--settings-text);
+}
+
+.settings-auto-switch__empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--settings-muted);
+}
+
+.settings-auto-switch__rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-auto-switch__rule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  background: var(--settings-inset);
+  border: 1px solid var(--settings-divider);
+  border-radius: 9px;
+}
+
+.settings-auto-switch__rule-label {
+  font-size: 12px;
+  color: var(--settings-muted);
+  white-space: nowrap;
+}
+
+.settings-auto-switch__select {
+  height: 29px;
+  max-width: 220px;
+  padding: 0 8px;
+  color: var(--settings-text);
+  background: var(--settings-panel);
+  border: 1px solid var(--settings-border);
+  border-radius: 7px;
+  font-size: 12px;
+}
+
 .settings-agent-accounts {
   --account-border: light-dark(#e2e2e8, #36363b);
   --account-muted: light-dark(#676773, #a5a5af);

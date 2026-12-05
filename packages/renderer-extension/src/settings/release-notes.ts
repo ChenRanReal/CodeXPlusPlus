@@ -1,3 +1,9 @@
+import {
+  DEFAULT_RENDERER_SETTINGS_MESSAGES,
+  type RendererSettingsMessages,
+} from "./localization.js";
+import { releaseProse, releaseSnippet } from "./release-copy.js";
+
 const HEADING_PATTERN = /^(#{1,6})[ \t]+(.+?)\s*$/u;
 const BLOCKQUOTE_PATTERN = /^>[ \t]?(.*?)\s*$/u;
 const UNORDERED_ITEM_PATTERN = /^[-*][ \t]+(.+?)\s*$/u;
@@ -8,15 +14,25 @@ const THEMATIC_BREAK_PATTERN = /^(?:---|___|\*\*\*)[ \t]*$/u;
 const CJK_PATTERN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u;
 const INLINE_PATTERN = /(`+)((?:(?!\1).)+)\1|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/gu;
 
-type ReleaseNotesDocument = Pick<Document, "createElement">;
+type ReleaseNotesDocument = Pick<Document, "createElement"> & {
+  snippet(text: string): HTMLElement;
+};
 
 export function createReleaseNotesElement(
-  document: ReleaseNotesDocument,
+  document: Pick<Document, "createElement">,
   markdown: string,
+  messages: RendererSettingsMessages = DEFAULT_RENDERER_SETTINGS_MESSAGES,
 ): HTMLElement {
   const root = document.createElement("div");
   root.className = "settings-update-notes";
-  appendReleaseNotesBlocks(document, root, markdown);
+  appendReleaseNotesBlocks(
+    {
+      createElement: document.createElement.bind(document),
+      snippet: (text) => releaseSnippet(document, text, messages),
+    },
+    root,
+    markdown,
+  );
   return root;
 }
 
@@ -82,12 +98,15 @@ function appendFencedCode(
     index += 1;
   }
   if (index < lines.length) index += 1;
-  const pre = document.createElement("pre");
-  const code = document.createElement("code");
-  if (language.length > 0) code.className = `language-${language}`;
-  code.textContent = body.join("\n");
-  pre.append(code);
-  root.append(pre);
+  const snippet = document.snippet(body.join("\n"));
+  if (snippet.tagName.toLowerCase() === "code") {
+    const pre = document.createElement("pre");
+    if (language.length > 0) snippet.className = `language-${language}`;
+    pre.append(snippet);
+    root.append(pre);
+  } else {
+    root.append(snippet);
+  }
   return index;
 }
 
@@ -200,22 +219,20 @@ function appendInline(document: ReleaseNotesDocument, parent: HTMLElement, text:
   let lastIndex = 0;
   for (const match of text.matchAll(INLINE_PATTERN)) {
     const index = match.index ?? 0;
-    if (index > lastIndex) parent.append(text.slice(lastIndex, index));
+    if (index > lastIndex) parent.append(releaseProse(text.slice(lastIndex, index)));
     if (match[2] !== undefined) {
-      const code = document.createElement("code");
-      code.textContent = match[2];
-      parent.append(code);
+      parent.append(document.snippet(match[2]));
     } else if (match[3] !== undefined) {
       const strong = document.createElement("strong");
-      strong.textContent = match[3];
+      strong.textContent = releaseProse(match[3]);
       parent.append(strong);
     } else {
       const href = match[5] ?? "";
       if (!isSafeLink(href)) {
-        parent.append(match[4] ?? "");
+        parent.append(releaseProse(match[4] ?? ""));
       } else {
         const link = document.createElement("a");
-        link.textContent = match[4] ?? "";
+        link.textContent = releaseProse(match[4] ?? "");
         link.setAttribute("href", href);
         link.setAttribute("target", "_blank");
         link.setAttribute("rel", "noopener noreferrer");
@@ -224,7 +241,7 @@ function appendInline(document: ReleaseNotesDocument, parent: HTMLElement, text:
     }
     lastIndex = index + match[0].length;
   }
-  if (lastIndex < text.length) parent.append(text.slice(lastIndex));
+  if (lastIndex < text.length) parent.append(releaseProse(text.slice(lastIndex)));
 }
 
 function isSafeLink(href: string): boolean {

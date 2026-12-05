@@ -25,6 +25,7 @@ import { reconcileElementChildren } from "./connection-row.js";
 import type { RendererSettingsPageDefinition, RendererSettingsPageMountContext } from "./core.js";
 import { delegationAgentDotColor } from "./delegation-diagram.js";
 import type { DelegationMessages } from "./delegation-messages.js";
+import type { RendererWorkflowClient } from "./delegation-workflows-section.js";
 import type { RendererSettingsMessages } from "./localization.js";
 
 export type RendererDelegationClient = Pick<
@@ -33,7 +34,9 @@ export type RendererDelegationClient = Pick<
   | "patchHarnessPreferences"
   | "subscribeHarnessPreferences"
   | "inspectHarness"
->;
+  | "requestTaskBoard"
+> &
+  RendererWorkflowClient;
 
 interface DelegationReadyAgent {
   readonly id: string;

@@ -28,6 +28,7 @@ import {
 import { createRendererSettingsIcon, type RendererSettingsIconName } from "./icons.js";
 import {
   DEFAULT_RENDERER_SETTINGS_MESSAGES,
+  RENDERER_SETTINGS_BRAND_NAME,
   type RendererSettingsMessages,
 } from "./localization.js";
 import {
@@ -58,9 +59,11 @@ import {
 } from "./model-sources-page.js";
 import {
   createHostSchedulesSettingsPage,
+  type RendererHostScheduleThreadOpener,
   type RendererHostSchedulesClient,
 } from "./host-schedules-page.js";
 import { createDelegationSettingsPage, type RendererDelegationClient } from "./delegation-page.js";
+import { createWorkflowsSettingsPage } from "./workflows-page.js";
 import {
   createHarnessSchedulesPage,
   type HarnessSchedulesPageOptions,
@@ -115,6 +118,7 @@ export const DEFAULT_RENDERER_SETTINGS_PAGE_IDS = [
   "accounts",
   "model-sources",
   "host-schedules",
+  "workflows",
   "desktop-extensions",
   "mobile-web",
   "remote-connections",
@@ -265,7 +269,7 @@ function aboutPage(
       panel.className = "settings-about-panel";
       const product = document.createElement("strong");
       product.className = "settings-about-product";
-      product.textContent = "CodexHost";
+      product.textContent = RENDERER_SETTINGS_BRAND_NAME;
       const tagline = document.createElement("strong");
       tagline.className = "settings-about-tagline";
       tagline.textContent = messages.aboutTagline;
@@ -411,13 +415,13 @@ function updatesPage(
       manualNpmDescription.textContent = messages.updateManualNpmDescription;
       const manualNpmCommandRow = document.createElement("div");
       manualNpmCommandRow.className = "settings-update-command";
-      const manualNpmCommand = document.createElement("code");
-      manualNpmCommand.textContent = CODEXHOST_NPM_MANUAL_UPDATE_COMMAND;
       const copyCommand = document.createElement("button");
       copyCommand.type = "button";
       copyCommand.className = "settings-update-command__copy";
+      const copyCommandLabel = document.createElement("span");
+      copyCommand.append(createRendererSettingsIcon("copy", 14), copyCommandLabel);
       const setCopyLabel = (label: string): void => {
-        copyCommand.replaceChildren(createRendererSettingsIcon("copy", 14), label);
+        copyCommandLabel.textContent = label;
       };
       setCopyLabel(messages.updateCopyCommand);
       copyCommand.addEventListener("click", () => {
@@ -435,7 +439,7 @@ function updatesPage(
           () => restore(messages.updateCopyFailed),
         );
       });
-      manualNpmCommandRow.append(manualNpmCommand, copyCommand);
+      manualNpmCommandRow.append(copyCommand);
       manualNpm.append(manualNpmDescription, manualNpmCommandRow);
       const manualWindowsInstaller = document.createElement("div");
       manualWindowsInstaller.className = "settings-update-manual";
@@ -720,7 +724,7 @@ function updatesPage(
         if (buttons.length > 0) panel.append(createPanelActions(document, ...buttons));
         notes.replaceChildren();
         if (result.releaseNotes) {
-          notes.append(createReleaseNotesElement(document, result.releaseNotes));
+          notes.append(createReleaseNotesElement(document, result.releaseNotes, messages));
         }
       };
 
@@ -791,6 +795,7 @@ export function createDefaultRendererSettingsPages(
   pluginPages?: RendererSettingsPluginPagesSource,
   getDelegationClient: () => RendererDelegationClient | null = () => null,
   getModelSourcesClient: () => Partial<RendererModelSourcesClient> | null = () => null,
+  openHostScheduleThread: RendererHostScheduleThreadOpener | null = null,
 ): readonly RendererSettingsPageDefinition[] {
   return Object.freeze([
     createConnectionsSettingsPage(messages, getDiagnostics, undefined, getRemoteConnections),
@@ -799,6 +804,20 @@ export function createDefaultRendererSettingsPages(
     createHostSchedulesSettingsPage(
       messages,
       () => getModelSourcesClient() as Partial<RendererHostSchedulesClient> | null,
+      getDiagnostics,
+      openHostScheduleThread,
+    ),
+    createWorkflowsSettingsPage(
+      messages,
+      getDiagnostics,
+      getDelegationClient,
+      openHostScheduleThread
+        ? (threadId, signal) =>
+            openHostScheduleThread(
+              threadId as Parameters<RendererHostScheduleThreadOpener>[0],
+              signal,
+            )
+        : null,
     ),
     createDesktopExtensionsSettingsPage(messages, getDesktopExtensionsClient, pluginPages),
     createMobileWebPage(messages, () => {

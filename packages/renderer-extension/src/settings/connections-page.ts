@@ -36,6 +36,7 @@ import { createHarnessInstallationPanel } from "./harness-installation-panel.js"
 import { confirmHarnessAction } from "./harness-update-confirmation.js";
 import { createHarnessLaunchControls } from "./harness-launch-controls.js";
 import { createConnectionModelSource } from "./connection-model-source.js";
+import type { RendererAgentAccountClient } from "./external-agent-accounts.js";
 import { createRendererSettingsIcon } from "./icons.js";
 import type { RendererSettingsMessages } from "./localization.js";
 
@@ -63,7 +64,7 @@ export interface RendererConnectionSnapshot {
   readonly hosts: readonly RendererConnectionHostSnapshot[];
 }
 
-export interface RendererConnectionDiagnostics {
+export interface RendererConnectionDiagnostics extends Partial<RendererAgentAccountClient> {
   snapshot(): RendererConnectionSnapshot;
   /** With a Host, wait for existing diagnostics and start a fresh post-mutation inspection. */
   refresh(hostId?: string, credentialAccess?: "retry"): Promise<void>;
@@ -322,6 +323,7 @@ function renderConnectionInspector(
   diagnostics: RendererConnectionDiagnostics | null,
   existingLaunchControls: HTMLElement | null,
   refresh: () => void,
+  navigateToAccounts?: () => void,
 ): HTMLElement | null {
   inspector.replaceChildren(createInspectorHeader(document, item, messages));
   const body = document.createElement("div");
@@ -493,6 +495,23 @@ function renderConnectionInspector(
       else slot.remove();
     });
   }
+  if (
+    hostId === "local" &&
+    agent &&
+    item.agentSnapshot?.availability !== "notInstalled" &&
+    navigateToAccounts
+  ) {
+    const accountShortcut = document.createElement("div");
+    accountShortcut.className = "settings-connection-account-shortcut";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "settings-command-button settings-command-button--secondary";
+    button.dataset.connectionAction = "open-accounts";
+    button.textContent = messages.externalAgentManageAccounts;
+    button.addEventListener("click", () => navigateToAccounts());
+    accountShortcut.append(button);
+    body.append(accountShortcut);
+  }
   const getLaunchSettings = diagnostics?.getLaunchSettings?.bind(diagnostics);
   const setLaunchSettings = diagnostics?.setLaunchSettings?.bind(diagnostics);
   if (
@@ -634,7 +653,16 @@ export function createConnectionsSettingsPage(
       syncMessage.className = "settings-page-description";
       syncMessage.setAttribute("role", "status");
       const autoUpdate = mountConnectionAutoUpdate(document, messages, context.signal);
-      context.content.append(header, syncMessage, autoUpdate.element, content);
+      const autoUpdateDisclosure = document.createElement("details");
+      autoUpdateDisclosure.className = "settings-connection-auto-update-disclosure";
+      const autoUpdateSummary = document.createElement("summary");
+      autoUpdateSummary.className = "settings-connection-auto-update-disclosure__summary";
+      autoUpdateSummary.append(
+        createRendererSettingsIcon("chevron-right", 14),
+        messages.externalAgentAutoUpdateToggle,
+      );
+      autoUpdateDisclosure.append(autoUpdateSummary, autoUpdate.element);
+      context.content.append(header, syncMessage, autoUpdateDisclosure, content);
 
       let pending = false;
       let selectedHostId: string | null = null;
@@ -885,6 +913,7 @@ export function createConnectionsSettingsPage(
           currentDiagnostics,
           existing,
           runRefresh,
+          context.navigateToPage ? () => context.navigateToPage?.("accounts") : undefined,
         );
         launchControls = { hostId, itemKey: item.key, element };
         if (versionElement) inspector.append(versionElement);

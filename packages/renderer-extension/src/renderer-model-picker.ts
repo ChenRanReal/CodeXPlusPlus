@@ -12,6 +12,8 @@ import {
   type RendererModelFastControl,
 } from "./renderer-model-fast-control.js";
 import type {
+  HarnessContextWindowOption,
+  HarnessContextWindowOptionId,
   HarnessModelCatalog,
   HarnessModelRef,
   HarnessThinkingOption,
@@ -68,14 +70,16 @@ export interface RendererModelControlView {
   catalog?: HarnessModelCatalog;
   selected?: HarnessModelRef;
   selectedThinkingOptionId?: HarnessThinkingOptionId;
+  selectedContextWindowOptionId?: HarnessContextWindowOptionId;
   resolvedModelLabel?: string;
   thinkingSelectionSupported?: boolean;
+  contextWindowSelectionSupported?: boolean;
   error?: string;
   /**
-   * Which user choice Host rejected. Set only for a rejected Model or Thinking
-   * selection, never when the catalog or Thread inspection failed to load.
+   * Which user choice Host rejected. Set only for a rejected Model, Thinking, or
+   * Context Window selection, never when the catalog or Thread inspection failed to load.
    */
-  selectionRejected?: "model" | "thinking";
+  selectionRejected?: "model" | "thinking" | "contextWindow";
   /** Unique per rejection, so repeating a rejected choice shows its notice again. */
   selectionErrorId?: number;
 }
@@ -83,10 +87,14 @@ export interface RendererModelControlView {
 export interface RendererModelPickerPresentation {
   modelLabel: string;
   thinkingLabel?: string;
+  contextWindowLabel?: string;
   resolvedModelLabel?: string;
   thinkingOptions: HarnessThinkingOption[];
   showThinkingSection: boolean;
   thinkingSelectionEnabled: boolean;
+  contextWindowOptions: HarnessContextWindowOption[];
+  showContextWindowSection: boolean;
+  contextWindowSelectionEnabled: boolean;
 }
 
 interface ModelOptionControl {
@@ -124,6 +132,7 @@ export interface RendererModelPickerControl {
   favorites: Set<string>;
   options: Map<string, ModelOptionControl>;
   thinkingOptions: Map<string, ThinkingOptionControl>;
+  contextWindowOptions: Map<string, ThinkingOptionControl>;
   close(): void;
   dispose(): void;
 }
@@ -214,6 +223,15 @@ export function thinkingOptionsForModel(
   return catalog?.thinkingOptions.filter((option) => supported.includes(option.id)) ?? [];
 }
 
+export function contextWindowOptionsForModel(
+  catalog: HarnessModelCatalog | undefined,
+  selected: HarnessModelRef | undefined,
+): HarnessContextWindowOption[] {
+  const supported = catalogModelForRef(catalog, selected)?.supportedContextWindowOptionIds;
+  if (!supported || !catalog?.contextWindowOptions?.length) return [];
+  return catalog.contextWindowOptions.filter((option) => supported.includes(option.id));
+}
+
 export function isRendererModelPickerDisabled(view: RendererModelControlView): boolean {
   return (
     view.status === "waitingForAdapter" ||
@@ -269,7 +287,9 @@ export function rendererModelSelectionNoticeContent(
     heading:
       view.selectionRejected === "thinking"
         ? messages.thinkingSelectionRejected
-        : messages.modelSelectionRejected,
+        : view.selectionRejected === "contextWindow"
+          ? messages.contextWindowSelectionRejected
+          : messages.modelSelectionRejected,
     message: view.error ?? "",
   };
 }
@@ -286,6 +306,14 @@ export function rendererModelPickerPresentation(
   const showThinkingSection =
     thinkingOptions.length > 0 &&
     !(thinkingOptions.length === 1 && thinkingOptions[0]?.id === "off");
+  const contextWindowOptions =
+    view.contextWindowSelectionSupported === true
+      ? contextWindowOptionsForModel(view.catalog, view.selected)
+      : [];
+  const selectedContextWindow = contextWindowOptions.find(
+    ({ id }) => id === view.selectedContextWindowOptionId,
+  );
+  const showContextWindowSection = contextWindowOptions.length > 1;
   const resolvedModelLabel = view.resolvedModelLabel ?? selectedModel?.resolvedModelLabel;
   let modelLabel = "Select model";
   if (selectedModel) modelLabel = selectedModel.label;
@@ -301,6 +329,12 @@ export function rendererModelPickerPresentation(
     showThinkingSection,
     thinkingSelectionEnabled: thinkingOptions.length > 1,
     ...(showThinkingSection && selectedThinking ? { thinkingLabel: selectedThinking.label } : {}),
+    contextWindowOptions,
+    showContextWindowSection,
+    contextWindowSelectionEnabled: contextWindowOptions.length > 1,
+    ...(showContextWindowSection && selectedContextWindow
+      ? { contextWindowLabel: selectedContextWindow.label }
+      : {}),
   };
 }
 
@@ -419,6 +453,7 @@ export function mountRendererModelPicker(
   onSelectModel: (modelId: string) => void,
   onSelectThinking: (thinkingOptionId: string) => void,
   onRefreshModels?: () => void,
+  onSelectContextWindow?: (contextWindowOptionId: string) => void,
 ): RendererModelPickerControl {
   ensureRendererTriggerChipStyle(document);
   ensureModelOptionStyle(document);
@@ -455,7 +490,7 @@ export function mountRendererModelPicker(
   thinkingLabel.dataset.codexhostModelThinking = "";
   thinkingLabel.style.color = "var(--color-text-tertiary, #8f8f8f)";
   thinkingLabel.style.flex = "0 1 auto";
-  thinkingLabel.style.maxWidth = "72px";
+  thinkingLabel.style.maxWidth = "110px";
   thinkingLabel.style.overflow = "hidden";
   thinkingLabel.style.textOverflow = "ellipsis";
   thinkingLabel.style.whiteSpace = "nowrap";
@@ -525,6 +560,7 @@ export function mountRendererModelPicker(
 
   const options = new Map<string, ModelOptionControl>();
   const thinkingOptions = new Map<string, ThinkingOptionControl>();
+  const contextWindowOptions = new Map<string, ThinkingOptionControl>();
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.placeholder = "Search models";
@@ -641,7 +677,7 @@ export function mountRendererModelPicker(
   const open = (): void => {
     if (trigger.disabled || pickerOpen()) return;
     selectionNotice.hide();
-    if (control.thinkingOptions.size === 0) {
+    if (control.thinkingOptions.size === 0 && control.contextWindowOptions.size === 0) {
       openModelMenu(true);
       return;
     }
@@ -681,6 +717,12 @@ export function mountRendererModelPicker(
       close();
       trigger.focus();
       onSelectThinking(target.dataset.thinkingOptionId);
+      return;
+    }
+    if (target?.dataset.contextWindowOptionId) {
+      close();
+      trigger.focus();
+      onSelectContextWindow?.(target.dataset.contextWindowOptionId);
     }
   };
   const onModelMenuClick = (event: MouseEvent): void => {
@@ -794,6 +836,7 @@ export function mountRendererModelPicker(
     favorites: new Set(),
     options,
     thinkingOptions,
+    contextWindowOptions,
     close,
     dispose() {
       close();
@@ -830,13 +873,19 @@ export function mountRendererModelPicker(
   return control;
 }
 
-function rebuildOptions(control: RendererModelPickerControl, view: RendererModelControlView): void {
+function rebuildOptions(
+  control: RendererModelPickerControl,
+  view: RendererModelControlView,
+  locale: RendererSettingsLocale,
+): void {
   const presentation = rendererModelPickerPresentation(view);
+  const messages = rendererHarnessMessages(locale);
   const focused = document.activeElement;
   const submenuHadFocus = control.modelMenu.contains(focused);
   for (const option of control.options.values()) option.row.remove();
   control.options.clear();
   control.thinkingOptions.clear();
+  control.contextWindowOptions.clear();
   control.menu.replaceChildren();
   control.searchInput.hidden = (view.catalog?.models.length ?? 0) <= 4;
   if (control.searchInput.hidden) control.searchInput.value = "";
@@ -856,6 +905,29 @@ function rebuildOptions(control: RendererModelPickerControl, view: RendererModel
       const check = createCheck();
       button.append(text, check);
       control.thinkingOptions.set(option.id, { button, check });
+      control.menu.append(button);
+    }
+    const divider = document.createElement("div");
+    divider.setAttribute("role", "separator");
+    divider.className = "my-1 h-px bg-token-border";
+    control.menu.append(divider);
+  }
+
+  if (presentation.showContextWindowSection) {
+    control.menu.append(createHeading(messages.contextMenuTitle));
+    for (const option of presentation.contextWindowOptions) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.contextWindowOptionId = option.id;
+      button.setAttribute("role", "menuitemradio");
+      button.className = OPTION_CLASSES;
+
+      const text = document.createElement("span");
+      text.textContent = option.label;
+      text.className = "min-w-0 flex-1 truncate";
+      const check = createCheck();
+      button.append(text, check);
+      control.contextWindowOptions.set(option.id, { button, check });
       control.menu.append(button);
     }
     const divider = document.createElement("div");
@@ -990,6 +1062,9 @@ export function renderRendererModelPicker(
     models: view.catalog?.models,
     thinkingOptions: presentation.thinkingOptions,
     showThinkingSection: presentation.showThinkingSection,
+    contextWindowOptions: presentation.contextWindowOptions,
+    showContextWindowSection: presentation.showContextWindowSection,
+    contextMenuTitle: messages.contextMenuTitle,
     modelLabel: presentation.modelLabel,
   });
   // While the popover is open and the picker passes through a transient state
@@ -998,13 +1073,17 @@ export function renderRendererModelPicker(
   // force-close it under the pointer. It refreshes once a real catalog returns.
   const keepOpenMenu = popoverOpen(control.menu) && isTransientPickerState(view);
   if (control.root.dataset.catalogSignature !== catalogSignature && !keepOpenMenu) {
-    rebuildOptions(control, view);
+    rebuildOptions(control, view, locale);
     control.root.dataset.catalogSignature = catalogSignature;
   }
 
   syncRendererLabelText(control.label, presentation.modelLabel);
   control.label.title = presentation.modelLabel;
-  const secondaryLabel = presentation.thinkingLabel ?? presentation.resolvedModelLabel;
+  const secondaryParts = [presentation.thinkingLabel, presentation.contextWindowLabel].filter(
+    Boolean,
+  );
+  const secondaryLabel =
+    secondaryParts.length > 0 ? secondaryParts.join(" · ") : presentation.resolvedModelLabel;
   syncRendererLabelText(control.thinkingLabel, secondaryLabel ?? "");
   control.thinkingLabel.hidden = secondaryLabel === undefined;
   const accessibleLabel = secondaryLabel
@@ -1054,6 +1133,13 @@ export function renderRendererModelPicker(
     option.button.setAttribute("aria-checked", String(selected));
     option.button.classList.toggle("bg-token-list-hover-background", selected);
     option.button.disabled = pickerDisabled || !presentation.thinkingSelectionEnabled;
+    option.check.style.visibility = selected ? "visible" : "hidden";
+  }
+  for (const [contextWindowOptionId, option] of control.contextWindowOptions) {
+    const selected = contextWindowOptionId === view.selectedContextWindowOptionId;
+    option.button.setAttribute("aria-checked", String(selected));
+    option.button.classList.toggle("bg-token-list-hover-background", selected);
+    option.button.disabled = pickerDisabled || !presentation.contextWindowSelectionEnabled;
     option.check.style.visibility = selected ? "visible" : "hidden";
   }
   // Last, so the notice anchors to the trigger's final layout for this render.

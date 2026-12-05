@@ -29,8 +29,8 @@ export function createMobileWebPage(
           "p",
           "settings-page-description",
           t(
-            "在手机或其他设备的浏览器上使用这台电脑的 CodexHost，这台电脑需要保持开机和联网。",
-            "Use this computer's CodexHost from a browser on your phone or another device. This computer must stay on and connected to the network.",
+            "在手机或其他设备的浏览器上使用这台电脑的 CodeX++，这台电脑需要保持开机和联网。",
+            "Use this computer's CodeX++ from a browser on your phone or another device. This computer must stay on and connected to the network.",
           ),
         ),
       );

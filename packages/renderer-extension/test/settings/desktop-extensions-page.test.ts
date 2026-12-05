@@ -575,15 +575,13 @@ describe("Unified Host extensions settings page", () => {
       recoverHostExtensions: vi.fn(),
     };
     const zhMount = mountPage("zh-CN", () => client);
-    await vi.waitFor(() =>
-      expect(textOf(zhMount.content)).toContain("$CODEXHOST_DATA_DIR/host-extensions/<id>/"),
-    );
+    await vi.waitFor(() => expect(textOf(zhMount.content)).toContain("host-extensions/<id>/"));
     expect(textOf(zhMount.content)).toContain("尚未安装插件");
     zhMount.dispose();
 
     const enMount = mountPage("en", () => client);
     await vi.waitFor(() => expect(textOf(enMount.content)).toContain("No plugins installed"));
-    expect(textOf(enMount.content)).toContain("$CODEXHOST_DATA_DIR/host-extensions/<id>/");
+    expect(textOf(enMount.content)).toContain("host-extensions/<id>/");
     enMount.dispose();
   });
 

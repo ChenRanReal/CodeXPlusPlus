@@ -21,9 +21,11 @@ export interface RendererHarnessMessages {
   readonly permissionModeFixedAtCreate: string;
   readonly codexUsageGateUnavailable: string;
   readonly modelMenuTitle: string;
+  readonly contextMenuTitle: string;
   readonly refreshModels: string;
   readonly modelSelectionRejected: string;
   readonly thinkingSelectionRejected: string;
+  readonly contextWindowSelectionRejected: string;
 }
 
 const ENGLISH_HARNESS_MESSAGES: RendererHarnessMessages = Object.freeze({
@@ -43,9 +45,11 @@ const ENGLISH_HARNESS_MESSAGES: RendererHarnessMessages = Object.freeze({
   codexUsageGateUnavailable:
     "Could not separate this Harness from the Codex usage limit in this Desktop version. Codex usage limits still apply to sending.",
   modelMenuTitle: "Model",
+  contextMenuTitle: "Context",
   refreshModels: "Refresh models",
   modelSelectionRejected: "Couldn't switch Model",
   thinkingSelectionRejected: "Couldn't switch Thinking option",
+  contextWindowSelectionRejected: "Couldn't switch Context Window",
 });
 
 const CHINESE_HARNESS_MESSAGES: RendererHarnessMessages = Object.freeze({
@@ -64,9 +68,11 @@ const CHINESE_HARNESS_MESSAGES: RendererHarnessMessages = Object.freeze({
   codexUsageGateUnavailable:
     "当前 Desktop 版本无法将此 Harness 与 Codex 额度限制分离，发送仍受 Codex 额度限制",
   modelMenuTitle: "模型",
+  contextMenuTitle: "上下文长度",
   refreshModels: "刷新模型列表",
   modelSelectionRejected: "无法切换模型",
   thinkingSelectionRejected: "无法切换思考选项",
+  contextWindowSelectionRejected: "无法切换上下文长度",
 });
 
 export function rendererHarnessMessages(locale: RendererSettingsLocale): RendererHarnessMessages {

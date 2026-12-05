@@ -197,6 +197,7 @@ export function installRendererSettingsRailTrigger(options: {
   onOpen(opener: HTMLButtonElement, pageId?: "updates"): void;
   messages?: RendererSettingsMessages;
   ownerDocument?: Document;
+  precedingButton?: HTMLElement;
 }): RendererSettingsRailTriggerControl {
   const ownerDocument = options.ownerDocument ?? document;
   let trigger: RendererSettingsTriggerControl | null = null;
@@ -209,6 +210,7 @@ export function installRendererSettingsRailTrigger(options: {
     const insertionPoint = findRendererSettingsRailInsertionPoint(ownerDocument);
     if (!insertionPoint) {
       trigger?.root.remove();
+      options.precedingButton?.remove();
       return false;
     }
     if (!trigger) {
@@ -231,6 +233,10 @@ export function installRendererSettingsRailTrigger(options: {
     ) {
       insertionPoint.parent.insertBefore(trigger.root, insertionPoint.before);
     }
+    const preceding = options.precedingButton;
+    if (preceding && preceding.nextSibling !== trigger.root) {
+      insertionPoint.parent.insertBefore(preceding, trigger.root);
+    }
     return true;
   };
 
@@ -252,6 +258,7 @@ export function installRendererSettingsRailTrigger(options: {
       if (disposed) return;
       disposed = true;
       trigger?.dispose();
+      options.precedingButton?.remove();
       trigger = null;
     },
   };

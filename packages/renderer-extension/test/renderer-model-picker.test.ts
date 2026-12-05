@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+  harnessContextWindowOptionIdSchema,
   harnessModelCatalogSchema,
   harnessModelRefSchema,
   harnessThinkingOptionIdSchema,
@@ -286,6 +287,9 @@ describe("Renderer combined Model and Thinking picker presentation", () => {
       ],
       showThinkingSection: true,
       thinkingSelectionEnabled: true,
+      contextWindowOptions: [],
+      showContextWindowSection: false,
+      contextWindowSelectionEnabled: false,
     });
     expect(view.thinkingOptions.map(({ id }) => id)).not.toContain("xhigh");
     expect(view.thinkingOptions.map(({ id }) => id)).not.toContain("max");
@@ -322,6 +326,9 @@ describe("Renderer combined Model and Thinking picker presentation", () => {
       thinkingOptions: [],
       showThinkingSection: false,
       thinkingSelectionEnabled: false,
+      contextWindowOptions: [],
+      showContextWindowSection: false,
+      contextWindowSelectionEnabled: false,
     });
   });
 
@@ -361,6 +368,9 @@ describe("Renderer combined Model and Thinking picker presentation", () => {
       ],
       showThinkingSection: true,
       thinkingSelectionEnabled: true,
+      contextWindowOptions: [],
+      showContextWindowSection: false,
+      contextWindowSelectionEnabled: false,
     });
   });
 
@@ -387,6 +397,9 @@ describe("Renderer combined Model and Thinking picker presentation", () => {
       thinkingOptions: [],
       showThinkingSection: false,
       thinkingSelectionEnabled: false,
+      contextWindowOptions: [],
+      showContextWindowSection: false,
+      contextWindowSelectionEnabled: false,
     });
   });
 
@@ -403,6 +416,9 @@ describe("Renderer combined Model and Thinking picker presentation", () => {
       thinkingOptions: [{ id: "off", label: "Off" }],
       showThinkingSection: false,
       thinkingSelectionEnabled: false,
+      contextWindowOptions: [],
+      showContextWindowSection: false,
+      contextWindowSelectionEnabled: false,
     });
   });
 
@@ -453,6 +469,9 @@ describe("Renderer combined Model and Thinking picker presentation", () => {
         thinkingOptions: [],
         showThinkingSection: false,
         thinkingSelectionEnabled: false,
+        contextWindowOptions: [],
+        showContextWindowSection: false,
+        contextWindowSelectionEnabled: false,
       });
     }
     expect(
@@ -466,6 +485,9 @@ describe("Renderer combined Model and Thinking picker presentation", () => {
       thinkingOptions: [],
       showThinkingSection: false,
       thinkingSelectionEnabled: false,
+      contextWindowOptions: [],
+      showContextWindowSection: false,
+      contextWindowSelectionEnabled: false,
     });
   });
 });
@@ -545,6 +567,75 @@ describe("Renderer Model selection rejection notice", () => {
       rendererModelSelectionNoticeContent({ ...rejected, selectionRejected: "thinking" }, "zh-CN")
         .heading,
     ).toBe("无法切换思考选项");
+    expect(
+      rendererModelSelectionNoticeContent(
+        { ...rejected, selectionRejected: "contextWindow" },
+        "zh-CN",
+      ).heading,
+    ).toBe("无法切换上下文长度");
+  });
+
+  it("renders selectable context window options and invokes onSelectContextWindow", () => {
+    const off = harnessThinkingOptionIdSchema.parse("off");
+    const high = harnessThinkingOptionIdSchema.parse("high");
+    const ctx200k = harnessContextWindowOptionIdSchema.parse("200000");
+    const ctx1m = harnessContextWindowOptionIdSchema.parse("1000000");
+    const modelCatalog = harnessModelCatalogSchema.parse({
+      models: [
+        {
+          ref: model,
+          label: "DeepSeek-Flash",
+          supportedThinkingOptionIds: [off, high],
+          supportedContextWindowOptionIds: [ctx200k, ctx1m],
+        },
+      ],
+      defaultModel: model,
+      thinkingOptions: [
+        { id: off, label: "Off" },
+        { id: high, label: "High" },
+      ],
+      defaultThinkingOptionId: off,
+      contextWindowOptions: [
+        { id: ctx200k, label: "200K" },
+        { id: ctx1m, label: "1M" },
+      ],
+      defaultContextWindowOptionId: ctx200k,
+    });
+    const onSelectContextWindow = vi.fn();
+    const control = mountRendererModelPicker(
+      "ctx-picker",
+      vi.fn(),
+      vi.fn(),
+      undefined,
+      onSelectContextWindow,
+    );
+    try {
+      renderRendererModelPicker(
+        control,
+        {
+          status: "ready",
+          catalog: modelCatalog,
+          selected: model,
+          selectedThinkingOptionId: high,
+          selectedContextWindowOptionId: ctx1m,
+          thinkingSelectionSupported: true,
+          contextWindowSelectionSupported: true,
+        },
+        true,
+        "qoder",
+        "zh-CN",
+      );
+      expect(control.thinkingLabel.textContent).toBe("High · 1M");
+      expect(control.menu.textContent).toContain("上下文长度");
+      const button = control.menu.querySelector<HTMLButtonElement>(
+        'button[data-context-window-option-id="200000"]',
+      );
+      expect(button).not.toBeNull();
+      button?.click();
+      expect(onSelectContextWindow).toHaveBeenCalledWith("200000");
+    } finally {
+      control.dispose();
+    }
   });
 
   it("places the notice just above the Model trigger with right edges aligned", () => {

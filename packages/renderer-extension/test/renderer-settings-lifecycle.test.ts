@@ -72,7 +72,7 @@ describe("Renderer Settings lifecycle", () => {
     vi.clearAllMocks();
   });
 
-  it("shows Connections, Accounts, and Delegation in Desktop settings", () => {
+  it("shows External Agents, Accounts, and Delegation in Desktop settings", () => {
     const pages = [
       "connections",
       "accounts",
@@ -115,6 +115,44 @@ describe("Renderer Settings lifecycle", () => {
 
     expect(onLocaleChange).toHaveBeenCalledWith("en");
     lifecycle.dispose();
+  });
+
+  it("closes settings after opening a scheduled chat and keeps it open on failure", async () => {
+    let finishOpening!: () => void;
+    const open = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            finishOpening = resolve;
+          }),
+      )
+      .mockRejectedValueOnce(new Error("Thread was removed"));
+    const ownerWindow = {
+      navigator: { languages: ["en"] },
+      document: {},
+      setTimeout,
+      clearTimeout,
+    } as unknown as Window;
+    const lifecycle = installRendererSettingsLifecycle(ownerWindow, {
+      openHostScheduleThread: open,
+    });
+    try {
+      const navigate = vi.mocked(createDefaultRendererSettingsPages).mock.calls[0]?.[15];
+      if (!navigate) throw new Error("Automatic tasks had no navigation callback");
+      const threadId = hostThreadIdSchema.parse("scheduled-thread");
+      const signal = new AbortController().signal;
+      const opening = navigate(threadId, signal);
+      expect(open).toHaveBeenCalledWith(threadId, signal);
+      expect(shellClose).not.toHaveBeenCalled();
+      finishOpening();
+      await opening;
+      expect(shellClose).toHaveBeenCalledTimes(1);
+      await expect(navigate(threadId, signal)).rejects.toThrow("Thread was removed");
+      expect(shellClose).toHaveBeenCalledTimes(1);
+    } finally {
+      lifecycle.dispose();
+    }
   });
 
   it("does not bypass update backoff when DOM reconciliation refreshes repeatedly", async () => {

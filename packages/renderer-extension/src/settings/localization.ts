@@ -45,6 +45,16 @@ export interface RendererSettingsMessages {
   readonly locale: RendererSettingsLocale;
   readonly title: string;
   readonly close: string;
+  readonly restartAction: string;
+  readonly restartActionTitle: string;
+  readonly restartConfirmTitle: string;
+  readonly restartConfirmDetail: string;
+  readonly restartConfirmCancel: string;
+  readonly restartConfirmButton: string;
+  readonly restartInProgress: string;
+  readonly restartInProgressDetail: string;
+  readonly restartUnavailable: string;
+  readonly restartFailed: string;
   readonly starOnGitHub: string;
   readonly sectionsLabel: string;
   readonly agentsSection: string;
@@ -152,6 +162,7 @@ export interface RendererSettingsMessages {
   readonly externalAgentAccountCancel: string;
   readonly externalAgentAccountEmpty: string;
   readonly externalAgentManageAccounts: string;
+  readonly externalAgentAutoUpdateToggle: string;
   readonly accountsPageDescription: string;
   readonly accountQuotaSectionTitle: string;
   readonly accountSwitchFaqTitle: string;
@@ -381,6 +392,16 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   locale: "en",
   title: "Settings",
   close: "Close settings",
+  restartAction: `Restart ${RENDERER_SETTINGS_BRAND_NAME}`,
+  restartActionTitle: `Restart ${RENDERER_SETTINGS_BRAND_NAME} and Host service`,
+  restartConfirmTitle: `Restart ${RENDERER_SETTINGS_BRAND_NAME}?`,
+  restartConfirmDetail: `This closes the current window, restarts the background Host service, and reopens ${RENDERER_SETTINGS_BRAND_NAME} automatically. Running tasks will be interrupted; session data is kept.`,
+  restartConfirmCancel: "Cancel",
+  restartConfirmButton: "Restart",
+  restartInProgress: "Restarting…",
+  restartInProgressDetail: `Restarting ${RENDERER_SETTINGS_BRAND_NAME} and Host service…`,
+  restartUnavailable: "Local Host is currently unavailable. Please try again.",
+  restartFailed: "Restart failed. Please try again.",
   starOnGitHub: "Star to support",
   sectionsLabel: "Settings sections",
   agentsSection: "Agents",
@@ -425,7 +446,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   idleReleaseHelpLabel: "About releasing idle sessions",
   idleReleaseHelp: Object.freeze([
     "After an Agent finishes replying, its background process may continue running and using memory. Keeping more sessions open may increase resource usage.",
-    "When enabled, codexhost periodically checks sessions and closes background instances once the idle timeout is reached and no tasks or interactions are pending, reducing resource usage. Chat history is not deleted. Opening the session again or sending a message restarts the process.",
+    "When enabled, CodeX++ periodically checks sessions and closes background instances once the idle timeout is reached and no tasks or interactions are pending, reducing resource usage. Chat history is not deleted. Opening the session again or sending a message restarts the process.",
   ]),
   idleReleaseTimeout: "Idle timeout",
   idleReleaseTimeoutDescription: "5–1440 minutes.",
@@ -479,7 +500,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   sessionImportRetryOpen: "Try opening again",
   sessionImportRetrying: "Opening...",
   connectionsDescription:
-    "View runtime status by Host. Select an item to inspect details or complete its setup.",
+    "Manage installation, login, and runtime status for external agents on each Host.",
   accountConnected: "Accounts",
   accountDefaultBadge: "Current",
   accountColumnAccount: "Account",
@@ -488,7 +509,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
     "No current identities found. Sign in through Codex Desktop or your Harness's native client.",
   externalAgentAccountsTitle: "Multi-account agents",
   externalAgentAccountsDescription:
-    "Sign in to multiple TRAE CLI accounts or add WorkBuddy API Keys. New sessions use the current account.",
+    "Sign in to multiple accounts for Antigravity, TRAE CLI, CodeBuddy, or Claude Code, or add WorkBuddy API Keys. New sessions use the current account.",
   externalAgentAccountAdd: "Add account",
   externalAgentAccountAddFor: "Add {name} account",
   externalAgentAccountCount: "{count} accounts",
@@ -508,6 +529,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   externalAgentAccountCancel: "Cancel",
   externalAgentAccountEmpty: "No accounts added yet.",
   externalAgentManageAccounts: "Manage accounts",
+  externalAgentAutoUpdateToggle: "Auto-update settings",
   accountsPageDescription:
     "Manage multiple accounts for external agents and view live quota snapshots for Codex and Harnesses.",
   accountQuotaSectionTitle: "Quota & native identities",
@@ -591,14 +613,14 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   launchPathLabel: "Installed application path",
   launchPathPlaceholder: "Installation folder, e.g. D:\\program\\WorkBuddy",
   launchPathWorkbuddyHelp:
-    "This integration requires the WorkBuddy app. If it is not detected automatically, enter its installation folder. codexhost locates the required files inside it. Restart codexhost after saving to apply.",
+    "This integration requires the WorkBuddy app. If it is not detected automatically, enter its installation folder. CodeX++ locates the required files inside it. Restart CodeX++ after saving to apply.",
   launchPathZcodePlaceholder:
     "Application path, e.g. /Applications/ZCode.app or D:\\program\\ZCode",
   launchPathZcodeHelp:
-    "This integration requires the ZCode Desktop app. If it is not detected automatically, enter its application path (the .app bundle on macOS, the installation folder on Windows and Linux). codexhost locates the required files inside it. Restart codexhost after saving to apply.",
+    "This integration requires the ZCode Desktop app. If it is not detected automatically, enter its application path (the .app bundle on macOS, the installation folder on Windows and Linux). CodeX++ locates the required files inside it. Restart CodeX++ after saving to apply.",
   launchPathSave: "Save path",
   launchPathReset: "Clear override",
-  launchPathRestart: "Saved. Restart codexhost to apply; running sessions are unchanged.",
+  launchPathRestart: "Saved. Restart CodeX++ to apply; running sessions are unchanged.",
   launchPathSaved: "This Host is using the saved override. Availability is checked separately.",
   launchPathAutomatic:
     "No saved override. Uses environment configuration, then automatic discovery.",
@@ -672,7 +694,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   harnessVersionUnsupported: "This Host or plugin does not support CLI version management.",
   harnessVersionManual: "Use the original installer to update this installation.",
   harnessVersionNote:
-    "Updates the Harness CLI on the selected Host, not the codexhost plugin. Existing sessions are not restarted; an update already started continues if you leave this page.",
+    "Updates only the Harness CLI on the selected Host. Existing sessions keep running, and the update continues if you leave this page.",
   connectionErrorTitle: "Connection check failed",
   connectionErrorLog: "Error log",
   connectionOpenIssue: "Open GitHub Issue",
@@ -691,11 +713,11 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   connectionGroupLoading: "Loading shared Harness order…",
   connectionGroupSaving: "Saving shared Harness order…",
   connectionGroupSyncFailed:
-    "Could not sync Harness order. The last confirmed order is shown; check codexhost and retry your change.",
+    "Could not sync Harness order. The last confirmed order is shown; check CodeX++ and retry your change.",
   connectionGroupUnavailable:
     "Harness order is read-only because the local connection does not support it. The last confirmed order is kept.",
   connectionLocalHarnessUnsupported:
-    "This local connection does not support codexhost Harnesses. You can still use Codex. On Windows, if Agent environment is set to WSL, switch it to Windows in Codex Settings → General, then restart Desktop through codexhost. To use Harnesses installed in WSL, connect to WSL through Remote SSH instead.",
+    "This local connection does not support external Harnesses. You can still use Codex. On Windows, if Agent environment is set to WSL, switch it to Windows in Codex Settings → General, then restart Desktop through CodeX++. To use Harnesses installed in WSL, connect to WSL through Remote SSH instead.",
   pickerMoreAgentsLabel: "More agents",
   pickerManageLink: "Manage",
   pickerHideUnusedAgentsCta: "Hide unused agents",
@@ -737,13 +759,14 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   updateWaitingForRegistry:
     "This version is released, but your npm registry does not have it yet. Try again later.",
   updateRetry: "Retry",
-  updateManualNpmDescription: "To update manually, quit codexhost and run this command:",
+  updateManualNpmDescription:
+    "To update manually, quit CodeX++, then copy and run the update command in a terminal.",
   updateWindowsInstallerDescription:
     "To update manually, download and run the installer for this system.",
   updateManualTitle: "Manual update",
   updateManualFallbackDescription:
-    "The automatic update did not complete. Run this command in a terminal instead, then quit Codex and relaunch it with codexhost.",
-  updateCopyCommand: "Copy",
+    "The automatic update did not complete. Copy and run the update command in a terminal, then quit Codex and relaunch it through CodeX++.",
+  updateCopyCommand: "Copy command",
   updateCommandCopied: "Copied",
   updateCopyFailed: "Copy failed",
   updateDownloadFromReleases: "Download from GitHub Releases",
@@ -754,27 +777,27 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
     acknowledge: "Got it",
     fullNotes: "View full release notes",
   }),
-  updateStarCallout:
-    "If CodexHost has helped you, please Star it on GitHub. It means a lot to us 👉",
+  updateStarCallout: "If CodeX++ has helped you, please Star it on GitHub. It means a lot to us 👉",
   updateStarLink: "GitHub",
   aboutTagline: "Run Pi and other Harnesses in Codex Desktop",
   aboutParagraphs: Object.freeze([
     "We believe Codex Desktop offers the best desktop development experience available today.",
     "But Codex is not the only excellent Agent Harness. Some developers prefer Claude Code or Pi Agent.",
-    "codexhost lets you choose the Agent that actually executes tasks inside Codex Desktop, while preserving the native Codex experience and enabling them to collaborate.",
+    "CodeX++ lets you choose the Agent that actually executes tasks inside Codex Desktop, while preserving the native Codex experience and enabling them to collaborate.",
   ]),
-  aboutOpenSource: "codexhost is an open-source project. The source code is available at:",
+  aboutOpenSource: "CodeX++ is an open-source project. The source code is available at:",
   aboutStarCallout: "⭐ If this project helps you, please give us a Star! ⭐",
   aboutRepository: "Open-source repository",
   aboutConsole:
-    "The codexhost console runs outside Codex Desktop. It shows startup diagnostics and logs, and can update codexhost even when Codex cannot start.",
+    "The CodeX++ console runs outside Codex Desktop. It shows startup diagnostics and logs, and can update CodeX++ even when Codex cannot start.",
   aboutConsoleOpen: "Open console",
   aboutConsoleOpening: "Opening…",
   aboutConsoleFailed: "The console could not be opened",
   pageLabels: Object.freeze({
-    connections: "Connections",
+    connections: "External Agents",
     "model-sources": "Model sources",
     "host-schedules": "Automatic tasks",
+    workflows: "Workflows",
     "mobile-web": "Phone & browser",
     "remote-connections": "Other computers (SSH)",
     appearance: "General",
@@ -795,6 +818,16 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   locale: "zh-CN",
   title: "设置",
   close: "关闭设置",
+  restartAction: `重启 ${RENDERER_SETTINGS_BRAND_NAME}`,
+  restartActionTitle: `一键重启 ${RENDERER_SETTINGS_BRAND_NAME} 与后台 Host 服务`,
+  restartConfirmTitle: `重启 ${RENDERER_SETTINGS_BRAND_NAME}？`,
+  restartConfirmDetail: `将关闭当前窗口并重启后台 Host 服务，然后自动重新打开 ${RENDERER_SETTINGS_BRAND_NAME}。正在运行的任务会被中断，会话数据会保留。`,
+  restartConfirmCancel: "取消",
+  restartConfirmButton: "确认重启",
+  restartInProgress: "正在重启…",
+  restartInProgressDetail: `正在重启 ${RENDERER_SETTINGS_BRAND_NAME} 与 Host 服务，请稍候…`,
+  restartUnavailable: "本地 Host 当前不可用，请稍后重试。",
+  restartFailed: "重启失败，请稍后重试。",
   starOnGitHub: "Star 支持",
   sectionsLabel: "设置分类",
   agentsSection: "智能体",
@@ -838,7 +871,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   idleReleaseHelpLabel: "自动释放空闲会话说明",
   idleReleaseHelp: Object.freeze([
     "Agent 回复结束后，后台进程可能仍在运行并占用内存。打开的会话越多，资源占用可能越大。",
-    "开启后，codexhost 会定期检查，在会话空闲达到设定时间、且没有任务或待处理交互时，自动关闭后台实例，减少资源占用。聊天记录不会删除，再次打开或发送消息时会重新启动该进程。",
+    "开启后，CodeX++ 会定期检查，在会话空闲达到设定时间、且没有任务或待处理交互时，自动关闭后台实例，减少资源占用。聊天记录不会删除，再次打开或发送消息时会重新启动该进程。",
   ]),
   idleReleaseTimeout: "空闲超时",
   idleReleaseTimeoutDescription: "5～1440 分钟。",
@@ -888,7 +921,8 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   sessionImportPathCopyFailed: "复制失败",
   sessionImportRetryOpen: "重试打开",
   sessionImportRetrying: "正在打开……",
-  connectionsDescription: "按 Host 查看运行时状态。选择一项，在右侧检查详情或完成配置。",
+  connectionsDescription:
+    "管理 Claude Code、TRAE CLI、Antigravity、CodeBuddy 等外部智能体的安装、登录和可用状态。",
   accountConnected: "账号",
   accountDefaultBadge: "当前",
   accountColumnAccount: "账号",
@@ -896,7 +930,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountEmpty: "尚未识别到当前身份，请在 Codex Desktop 或对应 Harness 的原生客户端登录。",
   externalAgentAccountsTitle: "外部智能体多账号",
   externalAgentAccountsDescription:
-    "为 TRAE CLI 添加多个登录账号，或添加 WorkBuddy 的 API Key；新建会话自动使用当前账号。",
+    "为 Antigravity、TRAE CLI、CodeBuddy、Claude Code 添加多个登录账号，或添加 WorkBuddy 的 API Key；新建会话自动使用当前账号。",
   externalAgentAccountAdd: "添加账号",
   externalAgentAccountAddFor: "添加 {name} 账号",
   externalAgentAccountCount: "{count} 个账号",
@@ -916,6 +950,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   externalAgentAccountCancel: "取消",
   externalAgentAccountEmpty: "尚未添加账号，点击右上角按钮添加。",
   externalAgentManageAccounts: "管理账号",
+  externalAgentAutoUpdateToggle: "自动更新设置",
   accountsPageDescription: "管理多个外部智能体账号，并查看 Codex 与各 Harness 的实时额度。",
   accountQuotaSectionTitle: "额度与原生登录",
   accountSwitchFaqTitle: "账号切换如何影响会话？",
@@ -995,13 +1030,13 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   launchPathLabel: "应用安装路径",
   launchPathPlaceholder: "填写安装目录，例如 D:\\program\\WorkBuddy",
   launchPathWorkbuddyHelp:
-    "此接入依赖 WorkBuddy 应用。若未自动识别，请填写应用安装目录，codexhost 会自动定位所需文件。保存后重启 codexhost 生效。",
+    "此接入依赖 WorkBuddy 应用。若未自动识别，请填写应用安装目录，CodeX++ 会自动定位所需文件。保存后重启 CodeX++ 生效。",
   launchPathZcodePlaceholder: "填写应用路径，例如 /Applications/ZCode.app 或 D:\\program\\ZCode",
   launchPathZcodeHelp:
-    "此接入依赖 ZCode Desktop 应用。若未自动识别，请填写应用路径（macOS 为 .app，Windows 和 Linux 为安装目录），codexhost 会自动定位所需文件。保存后重启 codexhost 生效。",
+    "此接入依赖 ZCode Desktop 应用。若未自动识别，请填写应用路径（macOS 为 .app，Windows 和 Linux 为安装目录），CodeX++ 会自动定位所需文件。保存后重启 CodeX++ 生效。",
   launchPathSave: "保存路径",
   launchPathReset: "清除自定义路径",
-  launchPathRestart: "已保存，重启 codexhost 后生效；当前运行中的会话不受影响。",
+  launchPathRestart: "已保存，重启 CodeX++ 后生效；当前运行中的会话不受影响。",
   launchPathSaved: "此 Host 正在使用已保存的路径；是否可用仍以连接检测结果为准。",
   launchPathAutomatic: "未设置自定义路径，使用环境变量配置或自动发现。",
   launchPathSaving: "正在保存…",
@@ -1061,7 +1096,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   harnessVersionUnsupported: "当前 Host 或插件不支持 CLI 版本管理。",
   harnessVersionManual: "请使用原安装方式更新此 Harness。",
   harnessVersionNote:
-    "更新的是所选 Host 上的 Harness CLI，不是 codexhost 插件。已有会话不会重启；离开页面后已开始的更新仍会继续。",
+    "此操作仅更新所选 Host 上的 Harness CLI。已有会话会继续运行，离开页面后更新也会继续。",
   connectionErrorTitle: "连接检查失败",
   connectionErrorLog: "错误日志",
   connectionOpenIssue: "提交 GitHub Issue",
@@ -1078,10 +1113,10 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   connectionGroupLoading: "正在读取共享 Harness 排序…",
   connectionGroupSaving: "正在保存共享 Harness 排序…",
   connectionGroupSyncFailed:
-    "Harness 排序同步失败，当前显示上次确认的顺序。请确认 codexhost 正常运行后重试修改。",
+    "Harness 排序同步失败，当前显示上次确认的顺序。请确认 CodeX++ 正常运行后重试修改。",
   connectionGroupUnavailable: "本地连接不支持修改 Harness 排序，已保留上次确认的顺序。",
   connectionLocalHarnessUnsupported:
-    "此本地连接不支持 codexhost Harness，仍可使用原生 Codex。在 Windows 上，如果 Agent environment 设为 WSL，请在 Codex「设置 → 常规」中切换到 Windows，再通过 codexhost 重启 Desktop。若要使用安装在 WSL 内的 Harness，请改用 Remote SSH 连接 WSL。",
+    "此本地连接不支持外部 Harness，仍可使用原生 Codex。在 Windows 上，如果 Agent environment 设为 WSL，请在 Codex「设置 → 常规」中切换到 Windows，再通过 CodeX++ 重启 Desktop。若要使用安装在 WSL 内的 Harness，请改用 Remote SSH 连接 WSL。",
   pickerMoreAgentsLabel: "更多 Agent",
   pickerManageLink: "管理",
   pickerHideUnusedAgentsCta: "收起不常用的 Agent",
@@ -1119,12 +1154,12 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   updateWaitingForRegistry: "新版本已发布，你使用的 npm 源还没有同步，同步后即可更新，请稍后再试。",
   updateRetry: "重试",
   updateManualNpmDescription:
-    "如需手动更新，请在终端运行以下命令。更新完成后，请退出 Codex 并通过 codexhost 重新启动。",
+    "如需手动更新，请复制更新命令并在终端运行。完成后退出 Codex，再通过 CodeX++ 启动。",
   updateWindowsInstallerDescription: "如需手动更新，请下载并运行适用于当前系统的安装包。",
   updateManualTitle: "手动更新",
   updateManualFallbackDescription:
-    "自动更新未能完成，请改用下列命令在终端手动更新。完成后请退出 Codex 并通过 codexhost 重新启动。",
-  updateCopyCommand: "复制",
+    "自动更新未能完成。请复制更新命令并在终端运行，完成后退出 Codex，再通过 CodeX++ 启动。",
+  updateCopyCommand: "复制命令",
   updateCommandCopied: "已复制",
   updateCopyFailed: "复制失败",
   updateDownloadFromReleases: "前往 GitHub Releases 下载",
@@ -1135,26 +1170,27 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
     acknowledge: "我知道了",
     fullNotes: "查看完整更新说明",
   }),
-  updateStarCallout: "如果 CodexHost 帮到了你，请在 GitHub 点个 Star，这对我们意义重大 👉",
+  updateStarCallout: "如果 CodeX++ 帮到了你，请在 GitHub 点个 Star，这对我们意义重大 👉",
   updateStarLink: "GitHub",
   aboutTagline: "在 Codex Desktop 中运行 Pi 和其他 Harness",
   aboutParagraphs: Object.freeze([
     "我们认为 Codex Desktop 提供了目前最好的桌面开发交互体验。",
     "但 Codex 并不是唯一优秀的 Agent Harness，也有人偏好 Claude Code 和 Pi Agent。",
-    "codexhost 让你在 Codex Desktop 中选择真正执行任务的 Agent，同时保留 Codex 的原生体验，并让它们协作完成任务。",
+    "CodeX++ 让你在 Codex Desktop 中选择真正执行任务的 Agent，同时保留 Codex 的原生体验，并让它们协作完成任务。",
   ]),
-  aboutOpenSource: "codexhost 是一个开源项目，开源地址：",
+  aboutOpenSource: "CodeX++ 是一个开源项目，开源地址：",
   aboutStarCallout: "⭐ 如果这个项目对你有帮助，请给我们一个 Star！⭐",
   aboutRepository: "开源仓库",
   aboutConsole:
-    "codexhost 控制台独立于 Codex Desktop 运行，可以查看启动诊断和日志；即使 Codex 无法启动，也能在控制台更新 codexhost。",
+    "CodeX++ 控制台独立于 Codex Desktop 运行，可以查看启动诊断和日志；即使 Codex 无法启动，也能在控制台更新 CodeX++。",
   aboutConsoleOpen: "打开控制台",
   aboutConsoleOpening: "正在打开…",
   aboutConsoleFailed: "控制台打开失败",
   pageLabels: Object.freeze({
-    connections: "连接",
+    connections: "外部智能体",
     "model-sources": "模型来源",
     "host-schedules": "自动任务",
+    workflows: "工作流",
     "mobile-web": "手机与浏览器",
     "remote-connections": "其他电脑（SSH）",
     appearance: "通用",

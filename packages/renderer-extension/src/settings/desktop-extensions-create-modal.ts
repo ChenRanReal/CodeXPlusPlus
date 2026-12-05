@@ -182,7 +182,7 @@ export function createDesktopExtensionCreateModal(options: {
     });
 
     copyButton.addEventListener("click", () => {
-      const text = promptTextarea.value;
+      const text = `${promptTextarea.value}\n\n${DESKTOP_EXTENSION_SKILL_URL}`;
       const clipboard = document.defaultView?.navigator?.clipboard;
       if (!clipboard) {
         showStatus(copy.createCopyFailed, "danger");

@@ -15,9 +15,12 @@
 import {
   DELEGATION_MENTION_PATH_PREFIX,
   HARNESS_COMMAND_MENTION_PATH_PREFIX,
+  WORKFLOW_MENTION_PATH_PREFIX,
   delegationMentionPath,
   formatDelegationMentionLink,
+  formatWorkflowMentionLink,
   harnessCommandMentionPath,
+  workflowMentionPath,
 } from "@codexhost/shared-contracts";
 
 import type {
@@ -75,6 +78,13 @@ export interface RendererDelegationTarget {
   agent: RendererAgent;
   label: string;
   plugin?: HarnessPluginDescriptor;
+}
+
+export interface RendererDelegationWorkflowTarget {
+  id: string;
+  name: string;
+  description?: string;
+  stageSummary: string;
 }
 
 export interface RendererDelegationTrigger {
@@ -168,6 +178,43 @@ function agentsTitle(locale: RendererSettingsLocale): string {
   return locale === "zh-CN" ? "委派给 Agent" : "Delegate to agent";
 }
 
+function workflowsTitle(locale: RendererSettingsLocale): string {
+  return locale === "zh-CN" ? "串行工作流" : "Sequential workflows";
+}
+
+function createWorkflowIcon(ownerDocument: Document): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = ownerDocument.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.4");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  const path = ownerDocument.createElementNS(ns, "path");
+  path.setAttribute(
+    "d",
+    "M4 4h4m4 8H8m0-8v8m-4-8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm11 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z",
+  );
+  svg.append(path);
+  return svg;
+}
+
+export function filterDelegationWorkflows(
+  workflows: readonly RendererDelegationWorkflowTarget[],
+  query: string,
+): RendererDelegationWorkflowTarget[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [...workflows];
+  return workflows.filter((workflow) =>
+    `${workflow.name}\n${workflow.id}\n${workflow.stageSummary}\n${workflow.description ?? ""}`
+      .toLowerCase()
+      .includes(needle),
+  );
+}
+
 function commandsTitle(locale: RendererSettingsLocale): string {
   return locale === "zh-CN" ? "命令" : "Commands";
 }
@@ -213,7 +260,11 @@ function syncChipStyle(
     style.setAttribute(STYLE_ATTRIBUTE, "true");
     (ownerDocument.head ?? ownerDocument.documentElement).append(style);
   }
-  const chip = [DELEGATION_MENTION_PATH_PREFIX, HARNESS_COMMAND_MENTION_PATH_PREFIX]
+  const chip = [
+    DELEGATION_MENTION_PATH_PREFIX,
+    HARNESS_COMMAND_MENTION_PATH_PREFIX,
+    WORKFLOW_MENTION_PATH_PREFIX,
+  ]
     .map((prefix) => `[agent-mention-path^=${cssString(prefix)}][agent-mention-display-name]`)
     .join(",");
   const withPseudo = (pseudo: string): string =>
@@ -253,6 +304,7 @@ interface ActiveTrigger {
 
 export interface RendererDelegationMentionOptions {
   readTargets(editor: HTMLElement): readonly RendererDelegationTarget[];
+  readWorkflows?(editor: HTMLElement): readonly RendererDelegationWorkflowTarget[];
   /** Whether the editable element belongs to a Composer we manage. */
   isComposerEditor(editor: HTMLElement): boolean;
   readLocale(): RendererSettingsLocale;
@@ -308,6 +360,7 @@ export function filterDelegationSkills(
 type MenuEntry =
   | { kind: "command"; command: HarnessCommandDescriptor; source: RendererDelegationCommandSource }
   | { kind: "agent"; target: RendererDelegationTarget }
+  | { kind: "workflow"; workflow: RendererDelegationWorkflowTarget }
   | { kind: "librarySkill"; skill: LibrarySkill }
   | { kind: "retrySkills"; retry(): void };
 
@@ -457,6 +510,7 @@ export function installRendererDelegationMention(
       matches: HarnessCommandDescriptor[];
     } | null,
     targets: RendererDelegationTarget[],
+    workflows: RendererDelegationWorkflowTarget[],
     skills: RendererDelegationSkillSource | null,
   ): void => {
     const locale = options.readLocale();
@@ -475,6 +529,19 @@ export function installRendererDelegationMention(
             ),
           ),
         );
+      }
+    }
+    if (workflows.length > 0) {
+      rows.push(sectionHeader(workflowsTitle(locale)));
+      for (const workflow of workflows) {
+        const content = rowContent(
+          createWorkflowIcon(ownerDocument),
+          workflow.name,
+          workflow.stageSummary,
+        );
+        content.setAttribute("data-workflow-id", workflow.id);
+        content.title = workflow.description || workflow.stageSummary;
+        rows.push(optionRow({ kind: "workflow", workflow }, content));
       }
     }
     if (commands) {
@@ -603,18 +670,32 @@ export function installRendererDelegationMention(
     const allTargets = options.readTargets(trigger.editor);
     syncChipStyle(ownerDocument, allTargets, iconCache);
     const targets = filterDelegationTargets(allTargets, trigger.query);
+    const allWorkflows = options.readWorkflows?.(trigger.editor) ?? [];
+    const workflows = filterDelegationWorkflows(allWorkflows, trigger.query);
     const source = options.readCommands(trigger.editor);
     const commandMatches = source ? filterDelegationCommands(source.commands, trigger.query) : [];
     const skills = options.readSkills?.(trigger.editor) ?? null;
     const showsNotice = Boolean(source?.pendingNotice) && trigger.query === "";
-    if (targets.length === 0 && commandMatches.length === 0 && !showsNotice && !skills) {
+    if (
+      targets.length === 0 &&
+      workflows.length === 0 &&
+      commandMatches.length === 0 &&
+      !showsNotice &&
+      !skills
+    ) {
       close();
       return;
     }
     const sameQuery = active?.query === trigger.query && active.node === trigger.node;
     active = trigger;
     if (!sameQuery) activeIndex = 0;
-    render(trigger, source ? { source, matches: commandMatches } : null, targets, skills);
+    render(
+      trigger,
+      source ? { source, matches: commandMatches } : null,
+      targets,
+      workflows,
+      skills,
+    );
     // Keep a menu of only disabled rows open so their explanation stays visible.
     if (rowsRendered === 0) close();
   };
@@ -655,6 +736,27 @@ export function installRendererDelegationMention(
     }
     if (!(await selectTriggerText(trigger))) return;
     const carrier = `${formatDelegationMentionLink({ harnessId: target.agent, label: target.label })} `;
+    const pasted = dispatchPlainTextPaste(trigger.editor, carrier);
+    if (!pasted) ownerDocument.execCommand("insertText", false, carrier);
+  };
+
+  const insertWorkflow = async (
+    trigger: ActiveTrigger,
+    range: NativeTextRange,
+    workflow: RendererDelegationWorkflowTarget,
+  ): Promise<void> => {
+    const path = workflowMentionPath(workflow.id);
+    if (
+      insertNativeAgentMention(trigger.editor, range, {
+        name: workflow.name,
+        displayName: workflow.name,
+        path,
+      })
+    ) {
+      return;
+    }
+    if (!(await selectTriggerText(trigger))) return;
+    const carrier = `${formatWorkflowMentionLink({ workflowId: workflow.id, label: workflow.name })} `;
     const pasted = dispatchPlainTextPaste(trigger.editor, carrier);
     if (!pasted) ownerDocument.execCommand("insertText", false, carrier);
   };
@@ -709,6 +811,7 @@ export function installRendererDelegationMention(
     inserting = true;
     try {
       if (entry.kind === "agent") await insertAgent(trigger, range, entry.target);
+      else if (entry.kind === "workflow") await insertWorkflow(trigger, range, entry.workflow);
       else if (entry.kind === "librarySkill") {
         const mention = skillMention(entry.skill);
         if (!insertNativeAgentMention(trigger.editor, range, mention)) {

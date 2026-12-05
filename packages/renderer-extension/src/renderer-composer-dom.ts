@@ -698,6 +698,7 @@ export function mountComposerAgentControl(
   onSelectPermissionMode: (permissionModeId: string) => void,
   onOpenCommandMenu: () => void,
   onRefreshModels?: () => void,
+  onSelectContextWindow?: (contextWindowOptionId: string) => void,
 ): ComposerAgentControl {
   // External Harnesses inject more footer chips than native Codex. Let the
   // thread column shrink under sidebar / narrow-window pressure so those chips
@@ -725,6 +726,7 @@ export function mountComposerAgentControl(
     onSelectModel,
     onSelectThinking,
     onRefreshModels,
+    onSelectContextWindow,
   );
   const permissionModePicker = mountRendererPermissionModePicker(
     composerId,

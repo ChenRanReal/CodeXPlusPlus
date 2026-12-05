@@ -1,4 +1,5 @@
 import type {
+  HarnessContextWindowOptionId,
   HarnessModelRef,
   HarnessPermissionModeId,
   HarnessThinkingOptionId,
@@ -19,6 +20,7 @@ export type ComposerAgentPhase = "draft" | "locked";
 interface AgentConfiguration {
   model?: HarnessModelRef;
   thinkingOptionId?: HarnessThinkingOptionId;
+  contextWindowOptionId?: HarnessContextWindowOptionId;
   permissionModeId?: HarnessPermissionModeId;
 }
 export interface DraftComposerState {
@@ -186,6 +188,7 @@ export class DraftAgentController<Composer extends object> {
     model?: HarnessModelRef,
     thinkingOptionId?: HarnessThinkingOptionId,
     permissionModeId?: HarnessPermissionModeId,
+    contextWindowOptionId?: HarnessContextWindowOptionId,
   ): Readonly<DraftComposerState> {
     // Ownership is a persisted fact, even when its plugin is no longer installed.
     const state = this.#state(composer);
@@ -198,6 +201,7 @@ export class DraftAgentController<Composer extends object> {
         [agent]: {
           ...(model ? { model } : {}),
           ...(thinkingOptionId ? { thinkingOptionId } : {}),
+          ...(contextWindowOptionId ? { contextWindowOptionId } : {}),
           ...(permissionModeId ? { permissionModeId } : {}),
         },
       };
@@ -215,6 +219,12 @@ export class DraftAgentController<Composer extends object> {
     agent: ExternalRendererAgent,
   ): HarnessThinkingOptionId | undefined {
     return this.#state(composer).configurationByAgent?.[agent]?.thinkingOptionId;
+  }
+  contextWindowOptionForAgent(
+    composer: Composer,
+    agent: ExternalRendererAgent,
+  ): HarnessContextWindowOptionId | undefined {
+    return this.#state(composer).configurationByAgent?.[agent]?.contextWindowOptionId;
   }
   permissionModeForAgent(
     composer: Composer,
@@ -246,6 +256,18 @@ export class DraftAgentController<Composer extends object> {
     if (!configuration) return state;
     if (thinkingOptionId) configuration.thinkingOptionId = thinkingOptionId;
     else delete configuration.thinkingOptionId;
+    return state;
+  }
+  setExternalContextWindowOption(
+    composer: Composer,
+    agent: ExternalRendererAgent,
+    contextWindowOptionId?: HarnessContextWindowOptionId,
+  ): Readonly<DraftComposerState> {
+    const state = this.#configure(composer, agent, {});
+    const configuration = state.configurationByAgent?.[agent];
+    if (!configuration) return state;
+    if (contextWindowOptionId) configuration.contextWindowOptionId = contextWindowOptionId;
+    else delete configuration.contextWindowOptionId;
     return state;
   }
   #configure(

@@ -36,6 +36,7 @@ import {
   type HarnessDisplaySet,
   type HarnessDisplaySettings,
   CONSOLE_OPEN_METHOD,
+  HOST_RESTART_METHOD,
   WEB_OPEN_METHOD,
   webOpenParamsSchema,
   webOpenResultSchema,
@@ -43,6 +44,9 @@ import {
   consoleOpenParamsSchema,
   consoleOpenResultSchema,
   type ConsoleOpenResult,
+  hostRestartParamsSchema,
+  hostRestartResultSchema,
+  type HostRestartResult,
   HARNESS_LAUNCH_SETTINGS_GET_METHOD,
   HARNESS_LAUNCH_SETTINGS_SET_METHOD,
   harnessLaunchSettingsGetSchema,
@@ -82,6 +86,24 @@ import {
   hostScheduleListSchema,
   type HostScheduleDraft,
   type HostScheduleList,
+  WORKFLOWS_LIST_METHOD,
+  WORKFLOW_TEMPLATE_SAVE_METHOD,
+  WORKFLOW_TEMPLATE_DELETE_METHOD,
+  WORKFLOW_RUN_START_METHOD,
+  WORKFLOW_RUN_ACTION_METHOD,
+  workflowTemplateDraftSchema,
+  workflowTemplateIdParamsSchema,
+  workflowRunStartParamsSchema,
+  workflowRunActionParamsSchema,
+  workflowSnapshotSchema,
+  TASK_BOARD_METHOD,
+  type TaskBoardRequest,
+  workflowRunSchema,
+  type WorkflowTemplateDraft,
+  type WorkflowRunStartParams,
+  type WorkflowRunActionParams,
+  type WorkflowSnapshot,
+  type WorkflowRun,
   harnessAccountInspectParamsSchema,
   harnessAccountInspectResultSchema,
   harnessAccountSourceListResultSchema,
@@ -127,6 +149,7 @@ import {
   threadCommandsInspectParamsSchema,
   threadModelSelectParamsSchema,
   threadPermissionModeSelectParamsSchema,
+  threadContextWindowSelectParamsSchema,
   threadThinkingSelectParamsSchema,
   threadOwnershipListParamsSchema,
   threadOwnershipListResultSchema,
@@ -162,6 +185,7 @@ import {
   type ThreadCommandsInspectParams,
   type ThreadModelSelectParams,
   type ThreadPermissionModeSelectParams,
+  type ThreadContextWindowSelectParams,
   type ThreadThinkingSelectParams,
   type ThreadOwnershipListParams,
   type ThreadOwnershipListResult,
@@ -219,6 +243,7 @@ export const THREAD_COMMANDS_INSPECT_METHOD = "codexhost/thread/commands/inspect
 export const THREAD_COMMAND_EXECUTE_METHOD = "codexhost/thread/command/execute";
 export const THREAD_MODEL_SELECT_METHOD = "codexhost/thread/model/select";
 export const THREAD_THINKING_SELECT_METHOD = "codexhost/thread/thinking/select";
+export const THREAD_CONTEXT_WINDOW_SELECT_METHOD = "codexhost/thread/context-window/select";
 export const THREAD_PERMISSION_MODE_SELECT_METHOD = "codexhost/thread/permission-mode/select";
 export const THREAD_OWNERSHIP_LIST_METHOD = "codexhost/thread/ownership/list";
 export const THREAD_USAGE_INSPECT_METHOD = "codexhost/thread/usage/inspect";
@@ -287,6 +312,7 @@ function notificationTarget(manager: RequestManagerCandidate): RequestManagerCan
 export type NativeInferenceTarget = ThreadInspectionParams | { cwd: string };
 
 export interface RendererModelClient extends Partial<RendererSessionImportClient> {
+  requestTaskBoard?(request: TaskBoardRequest): Promise<unknown>;
   watchThreadTree?(receive: (snapshot: ThreadTreeSnapshot) => void): () => void;
   hasDesktopThread?(id: string): Promise<boolean>;
   getHarnessPreferences?(scope?: string): Promise<HarnessPreferenceSnapshot>;
@@ -314,6 +340,11 @@ export interface RendererModelClient extends Partial<RendererSessionImportClient
   saveHostSchedule?(input: HostScheduleDraft): Promise<HostScheduleList>;
   deleteHostSchedule?(id: string): Promise<HostScheduleList>;
   runHostSchedule?(id: string): Promise<HostScheduleList>;
+  listWorkflows?(): Promise<WorkflowSnapshot>;
+  saveWorkflowTemplate?(input: WorkflowTemplateDraft): Promise<WorkflowSnapshot>;
+  deleteWorkflowTemplate?(id: string): Promise<WorkflowSnapshot>;
+  startWorkflowRun?(input: WorkflowRunStartParams): Promise<WorkflowRun>;
+  actionWorkflowRun?(input: WorkflowRunActionParams): Promise<WorkflowRun>;
   listLoadedSessions?(): Promise<LoadedSession[]>;
   /** Use the local Host client, independent of the active Composer. */
   listHostExtensions?(): Promise<HostExtensionsRpcResult<typeof HOST_EXTENSIONS_RPC.list>>;
@@ -379,6 +410,9 @@ export interface RendererModelClient extends Partial<RendererSessionImportClient
   subscribeThreadUsage?(listener: (update: ThreadUsageInspection) => void): () => void;
   selectThreadModel(input: ThreadModelSelectParams): Promise<HarnessModelSelectionState>;
   selectThreadThinking(input: ThreadThinkingSelectParams): Promise<HarnessModelSelectionState>;
+  selectThreadContextWindow?(
+    input: ThreadContextWindowSelectParams,
+  ): Promise<HarnessModelSelectionState>;
   selectThreadPermissionMode(
     input: ThreadPermissionModeSelectParams,
   ): Promise<HarnessConfigurationState>;
@@ -395,6 +429,7 @@ export interface RendererModelClient extends Partial<RendererSessionImportClient
   acknowledgeReleaseAnnouncement?(input: ReleaseAnnouncementAcknowledgeParams): Promise<void>;
   openConsole?(): Promise<ConsoleOpenResult>;
   openWeb?(): Promise<WebOpenResult>;
+  restartHost?(): Promise<HostRestartResult>;
   inspectCodexAccountUsage?(input: CodexAccountUsageParams): Promise<CodexAccountUsageResult>;
   listHarnessAccountSources?(): Promise<HarnessAccountSourceListResult>;
   inspectHarnessAccount?(input: HarnessAccountInspectParams): Promise<HarnessAccountInspectResult>;
@@ -604,6 +639,13 @@ export function createRendererModelClient(
     const result = await manager.sendRequest(THREAD_THINKING_SELECT_METHOD, params);
     return harnessModelSelectionStateSchema.parse(result);
   };
+  const selectThreadContextWindow = async (
+    input: ThreadContextWindowSelectParams,
+  ): Promise<HarnessModelSelectionState> => {
+    const params = threadContextWindowSelectParamsSchema.parse(input);
+    const result = await manager.sendRequest(THREAD_CONTEXT_WINDOW_SELECT_METHOD, params);
+    return harnessModelSelectionStateSchema.parse(result);
+  };
   const selectThreadPermissionMode = async (
     input: ThreadPermissionModeSelectParams,
   ): Promise<HarnessConfigurationState> => {
@@ -783,6 +825,44 @@ export function createRendererModelClient(
         await manager.sendRequest(HOST_SCHEDULES_RUN_METHOD, hostScheduleIdSchema.parse({ id })),
       );
     },
+    async requestTaskBoard(request: TaskBoardRequest): Promise<unknown> {
+      return manager.sendRequest(TASK_BOARD_METHOD, request);
+    },
+    async listWorkflows(): Promise<WorkflowSnapshot> {
+      return workflowSnapshotSchema.parse(await manager.sendRequest(WORKFLOWS_LIST_METHOD, {}));
+    },
+    async saveWorkflowTemplate(input: WorkflowTemplateDraft): Promise<WorkflowSnapshot> {
+      return workflowSnapshotSchema.parse(
+        await manager.sendRequest(
+          WORKFLOW_TEMPLATE_SAVE_METHOD,
+          workflowTemplateDraftSchema.parse(input),
+        ),
+      );
+    },
+    async deleteWorkflowTemplate(id: string): Promise<WorkflowSnapshot> {
+      return workflowSnapshotSchema.parse(
+        await manager.sendRequest(
+          WORKFLOW_TEMPLATE_DELETE_METHOD,
+          workflowTemplateIdParamsSchema.parse({ id }),
+        ),
+      );
+    },
+    async startWorkflowRun(input: WorkflowRunStartParams): Promise<WorkflowRun> {
+      return workflowRunSchema.parse(
+        await manager.sendRequest(
+          WORKFLOW_RUN_START_METHOD,
+          workflowRunStartParamsSchema.parse(input),
+        ),
+      );
+    },
+    async actionWorkflowRun(input: WorkflowRunActionParams): Promise<WorkflowRun> {
+      return workflowRunSchema.parse(
+        await manager.sendRequest(
+          WORKFLOW_RUN_ACTION_METHOD,
+          workflowRunActionParamsSchema.parse(input),
+        ),
+      );
+    },
     ...createRendererSessionImportClient(async (method, params) =>
       manager.sendRequest(method, params),
     ),
@@ -880,6 +960,7 @@ export function createRendererModelClient(
     },
     selectThreadModel,
     selectThreadThinking,
+    selectThreadContextWindow,
     selectThreadPermissionMode,
     async setupSsh(input: RemoteSshSetupParams) {
       return remoteSshSetupResultSchema.parse(
@@ -1058,6 +1139,13 @@ export function createRendererModelClient(
         consoleOpenParamsSchema.parse({}),
       );
       return consoleOpenResultSchema.parse(result);
+    },
+    async restartHost(): Promise<HostRestartResult> {
+      const result = await manager.sendRequest(
+        HOST_RESTART_METHOD,
+        hostRestartParamsSchema.parse({}),
+      );
+      return hostRestartResultSchema.parse(result);
     },
     async inspectCodexAccountUsage(
       input: CodexAccountUsageParams,

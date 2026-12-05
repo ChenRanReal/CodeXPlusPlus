@@ -1,4 +1,5 @@
 import type { RemoteText } from "./remote-connections-card.js";
+import { RENDERER_SETTINGS_BRAND_NAME } from "./localization.js";
 
 /**
  * Chinese text for the failures the remote connections page can show. They are reported in
@@ -11,7 +12,7 @@ import type { RemoteText } from "./remote-connections-card.js";
  */
 export const REMOTE_FAILURE_CHINESE: Readonly<Record<string, string>> = Object.freeze({
   "Remote connection management is unavailable. Restart Codex through codexhost":
-    "远程连接管理暂不可用，请通过 codexhost 重新启动 Codex",
+    "远程连接管理暂不可用，请通过 CodeX++ 重新启动 Codex",
   "Remote connection request timed out. Refresh before retrying": "远程连接请求超时，请刷新后再试",
   "Invalid remote connection request": "远程连接请求无效",
   // SSH helper: installing, updating and repairing over SSH.
@@ -26,7 +27,7 @@ export const REMOTE_FAILURE_CHINESE: Readonly<Record<string, string>> = Object.f
   "This release is not published on npm, or the remote computer cannot reach the registry":
     "该版本尚未发布到 npm，或远程电脑无法访问 npm 仓库",
   "codexhost was installed but is not on the remote PATH. Update this remote manually":
-    "codexhost 已安装，但不在远程电脑的 PATH 中，请在远程电脑上手动更新",
+    "CodeX++ 已安装，但不在远程电脑的 PATH 中，请在远程电脑上手动更新",
   "Only Mac and Linux remote computers are supported": "只支持 Mac 和 Linux 远程电脑",
   "Node.js was not detected over SSH. Install it on the remote computer or add it to the login shell PATH, then retry":
     "通过 SSH 未检测到 Node.js。请在远程电脑上安装，或将已安装的 Node.js 加入登录 shell 的 PATH 后重试",
@@ -35,11 +36,11 @@ export const REMOTE_FAILURE_CHINESE: Readonly<Record<string, string>> = Object.f
   "Codex CLI was not detected over SSH. Install the command-line tool on the remote computer or add it to the login shell PATH, then retry. Codex Desktop is not required":
     "通过 SSH 未检测到 Codex CLI（命令行工具）。请在远程电脑上安装，或将已安装的 Codex CLI 加入登录 shell 的 PATH 后重试。无需安装 Codex 桌面端",
   "codexhost was not detected over SSH. Install it on the remote computer or add it to the login shell PATH, then retry":
-    "通过 SSH 未检测到 codexhost。请在远程电脑上安装，或将已安装的 codexhost 加入登录 shell 的 PATH 后重试",
+    "通过 SSH 未检测到 CodeX++。请在远程电脑上安装，或将已安装的 CodeX++ 加入登录 shell 的 PATH 后重试",
   "The active codexhost does not match the global npm installation. Uninstall only the remote service, or remove the package manually on the remote computer":
-    "当前 codexhost 与 npm 全局安装位置不匹配。请选择仅卸载远程服务，或在远程电脑上手动卸载软件包",
+    "当前 CodeX++ 与 npm 全局安装位置不匹配。请选择仅卸载远程服务，或在远程电脑上手动卸载软件包",
   "The remote service was uninstalled, but removing the codexhost package failed. Check npm permissions on the remote computer and retry":
-    "远程服务已卸载，但 codexhost 软件包卸载失败。请检查远程电脑上的 npm 权限后重试",
+    "远程服务已卸载，但 CodeX++ 软件包卸载失败。请检查远程电脑上的 npm 权限后重试",
   "Remote Node.js is unsupported. Select Node.js 22.19 or later, except 23.x":
     "远程 Node.js 版本不受支持，请选择 Node.js 22.19 及以上版本，但不包括 23.x",
   "npm installation failed. Check network access and global installation permissions":
@@ -60,13 +61,13 @@ export const REMOTE_FAILURE_CHINESE: Readonly<Record<string, string>> = Object.f
   "SSH installation failed; check the remote computer and retry":
     "SSH 安装失败，请检查远程电脑后重试",
   "SSH installation helper is unavailable. Update local codexhost and restart.":
-    "SSH 安装组件不可用，请更新本机 codexhost 后重启",
+    "SSH 安装组件不可用，请更新本机 CodeX++ 后重启",
   "SSH installation must run from the local computer": "SSH 安装只能从本机发起",
   "An SSH operation is already running for this connection": "这个连接已有 SSH 操作正在进行",
 
   // Remote service: updating or restarting itself.
   "Another codexhost update is active; finish it before retrying":
-    "另一项 codexhost 更新正在进行，请等它完成后重试",
+    "另一项 CodeX++ 更新正在进行，请等它完成后重试",
   "The remote installation changed before the update acquired its lock; refresh and retry":
     "更新开始前远程安装发生了变化，请刷新后重试",
   "Could not identify the global npm installation": "无法识别远程电脑的全局 npm 安装",
@@ -98,9 +99,9 @@ export const REMOTE_FAILURE_CHINESE: Readonly<Record<string, string>> = Object.f
   // This window's bridge to the remote service.
   "Remote service did not respond; reconnect and retry": "远程服务没有响应，请重新连接后重试",
   "SSH installation is unavailable; update local codexhost and restart":
-    "SSH 安装不可用，请更新本机 codexhost 后重启",
+    "SSH 安装不可用，请更新本机 CodeX++ 后重启",
   "Version management is unavailable; update codexhost on this host and reconnect":
-    "版本管理不可用，请更新这台电脑上的 codexhost 后重新连接",
+    "版本管理不可用，请更新这台电脑上的 CodeX++ 后重新连接",
   "Remote update is unavailable; update this remote once and reconnect":
     "远程更新不可用，请先手动更新一次这台远程电脑再重新连接",
 
@@ -131,5 +132,7 @@ export function localizeRemoteFailure(message: string, t: RemoteText): string {
   const chinese =
     REMOTE_FAILURE_CHINESE[text] ??
     (detail > 0 ? REMOTE_FAILURE_CHINESE[text.slice(0, detail)] : undefined);
-  return chinese ? t(chinese, text) : text;
+  return chinese
+    ? t(chinese, text.replace(/\bcodexhost\b/giu, RENDERER_SETTINGS_BRAND_NAME))
+    : text;
 }

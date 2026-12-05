@@ -243,6 +243,21 @@ dialog.release-announcement-dialog:focus {
   border-radius: 5px;
 }
 
+.release-announcement-dialog .settings-update-command__copy {
+  padding: 1px 6px;
+  color: var(--settings-text);
+  font: inherit;
+  font-size: 12px;
+  background: var(--announcement-button-bg);
+  border: 1px solid var(--announcement-button-border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.release-announcement-dialog .settings-update-command__copy:hover {
+  background: var(--announcement-button-hover);
+}
+
 .release-announcement__more {
   margin-top: 2px;
 }

@@ -26,8 +26,8 @@ export function createHarnessLaunchControls(
   const help = document.createElement("p");
   help.textContent =
     messages.locale === "zh-CN"
-      ? "填写插件对应应用的安装目录；清除后恢复自动发现。修改后需重启 codexhost。"
-      : "Choose the application's installation directory; clear it to restore automatic discovery. Restart codexhost after changing it.";
+      ? "填写插件对应应用的安装目录；清除后恢复自动发现。修改后需重启 CodeX++。"
+      : "Choose the application's installation directory; clear it to restore automatic discovery. Restart CodeX++ after changing it.";
   const actions = document.createElement("div");
   actions.className = "settings-harness-launch__actions";
   const save = document.createElement("button");

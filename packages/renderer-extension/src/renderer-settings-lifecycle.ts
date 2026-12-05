@@ -3,6 +3,7 @@ import type { RendererUsageStatisticsHostsProvider } from "./console/usage/usage
 import type { RemoteConnectionsControl } from "./remote-connections-control.js";
 import type { LoadedSessionsClient } from "./settings/loaded-sessions-table.js";
 import type { HarnessSchedulesPageOptions } from "./settings/harness-schedules-page.js";
+import type { RendererHostScheduleThreadOpener } from "./settings/host-schedules-page.js";
 import { RendererMethodUnavailableError } from "./renderer-request-sender.js";
 import { readCodexLocaleSettings, type CodexLocaleSettings } from "./codex-locale-adapter.js";
 import {
@@ -27,7 +28,11 @@ import type {
   RendererSessionImportClient,
   RendererImportedThreadOpener,
 } from "./settings/session-import-page.js";
-import { installRendererSettingsShell, type RendererSettingsShell } from "./settings/shell.js";
+import {
+  installRendererSettingsShell,
+  type RendererHostRestartClient,
+  type RendererSettingsShell,
+} from "./settings/shell.js";
 import {
   openReleaseAnnouncementDialog,
   type ReleaseAnnouncementDialogHandle,
@@ -47,8 +52,11 @@ const DESKTOP_SETTINGS_PAGE_IDS = new Set([
   "accounts",
   "model-sources",
   "host-schedules",
+  "workflows",
   "delegation",
 ]);
+
+import { createTaskBoardPage } from "./settings/task-board-page.js";
 
 export interface RendererSettingsLifecycleOptions {
   harnessSchedules?: HarnessSchedulesPageOptions;
@@ -57,6 +65,7 @@ export interface RendererSettingsLifecycleOptions {
   getAccountClient?(): RendererCodexAccountClient | null;
   getDelegationClient?(): RendererDelegationClient | null;
   getModelSourcesClient?(): Partial<RendererModelSourcesClient> | null;
+  getRestartClient?(): RendererHostRestartClient | null;
   getSessionImportClient?(hostId?: string): RendererSessionImportClient | null;
   getLoadedSessionsClient?(): LoadedSessionsClient | null;
   getDesktopExtensionsClient?(): RendererDesktopExtensionsClient | null;
@@ -65,6 +74,7 @@ export interface RendererSettingsLifecycleOptions {
   /** Machines the usage statistics page may read besides the local Host. */
   usageStatisticsHosts?: RendererUsageStatisticsHostsProvider;
   openImportedThread?: RendererImportedThreadOpener;
+  openHostScheduleThread?: RendererHostScheduleThreadOpener;
   onLocaleChange?(locale: RendererSettingsLocale): void;
 }
 
@@ -84,6 +94,7 @@ export function installRendererSettingsLifecycle(
   let pluginPages: RendererSettingsPluginPagesSource | null = null;
   let trigger: RendererSettingsRailTriggerControl | null = null;
   let railQuota: RendererRailQuotaControl | null = null;
+  let taskBoard: ReturnType<typeof createTaskBoardPage> | null = null;
   let localeRequest: Promise<void> | null = null;
   let checkedUpdateClient: RendererUpdateClient | null = null;
   let retryUpdateClient: RendererUpdateClient | null = null;
@@ -178,6 +189,7 @@ export function installRendererSettingsLifecycle(
   } => {
     const messages = rendererSettingsMessages(locale);
     const schedules = options.harnessSchedules;
+    const openScheduledThread = options.openHostScheduleThread;
     const getDesktopExtensionsClient = options.getDesktopExtensionsClient ?? (() => null);
     const nextPluginPages = createDesktopExtensionPluginPagesSource({
       messages,
@@ -213,9 +225,16 @@ export function installRendererSettingsLifecycle(
       nextPluginPages,
       options.getDelegationClient ?? (() => null),
       options.getModelSourcesClient ?? (() => null),
+      openScheduledThread
+        ? async (threadId, signal) => {
+            await openScheduledThread(threadId, signal);
+            if (!disposed && !signal.aborted) shell?.close();
+          }
+        : null,
     ).filter(({ id }) => DESKTOP_SETTINGS_PAGE_IDS.has(id));
     const nextShell = installRendererSettingsShell(definitions, messages, ownerWindow.document, {
       pluginPages: nextPluginPages,
+      ...(options.getRestartClient ? { getRestartClient: options.getRestartClient } : {}),
       onOpenChange(open) {
         settingsOpen = open;
         trigger?.setSelected(open);
@@ -225,13 +244,36 @@ export function installRendererSettingsLifecycle(
         }
       },
     });
+    taskBoard =
+      openScheduledThread && options.getDelegationClient
+        ? createTaskBoardPage(
+            ownerWindow.document,
+            messages.locale,
+            (input) => {
+              const client = options.getDelegationClient?.();
+              if (!client?.requestTaskBoard)
+                return Promise.reject(new Error(messages.settingsUnavailableTitle));
+              return client.requestTaskBoard(input);
+            },
+            (id, signal) => openScheduledThread(id, signal),
+            () => nextShell.close(),
+            (harnessId) => {
+              const snap = options.getConnectionDiagnostics?.()?.snapshot();
+              const localHost =
+                snap?.hosts.find((host) => host.hostId === "local") ?? snap?.hosts[0];
+              return localHost?.agents.find((entry) => entry.agent === harnessId)?.plugin;
+            },
+          )
+        : null;
     const nextTrigger = installRendererSettingsRailTrigger({
+      ...(taskBoard ? { precedingButton: taskBoard.button } : {}),
       available: nextShell.supported,
       messages,
       ownerDocument: ownerWindow.document,
       onOpen(opener, pageId) {
         // Like a native destination, the current page ignores repeat activation.
         if (shell?.open) return;
+        taskBoard?.close();
         const generation = ++openGeneration;
         void refreshLocale().then(() => {
           if (disposed || generation !== openGeneration) return;
@@ -255,6 +297,9 @@ export function installRendererSettingsLifecycle(
 
     const reopen = preserveOpen && shell?.open === true;
     const activePageId = shell?.activePageId;
+    const reopenBoard = preserveOpen && taskBoard?.open;
+    taskBoard?.dispose();
+    taskBoard = null;
     locale = nextLocale;
     railQuota?.setLocale(nextLocale);
     settingsOpen = false;
@@ -267,6 +312,10 @@ export function installRendererSettingsLifecycle(
     pluginPages = null;
     const mounted = mount();
     options.onLocaleChange?.(locale);
+    if (reopenBoard)
+      ownerWindow.document
+        .querySelector<HTMLButtonElement>("[data-codexhost-task-board-trigger]")
+        ?.click();
 
     if (reopen) {
       const opener = mounted.trigger.root?.querySelector<HTMLButtonElement>("button") ?? undefined;
@@ -459,6 +508,8 @@ export function installRendererSettingsLifecycle(
       activeAnnouncementDialog?.dispose();
       activeAnnouncementDialog = null;
       railQuota?.dispose();
+      taskBoard?.dispose();
+      taskBoard = null;
       trigger?.dispose();
       shell?.dispose();
       pluginPages?.dispose?.();

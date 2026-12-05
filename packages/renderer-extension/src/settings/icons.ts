@@ -5,6 +5,9 @@ import Boxes from "lucide/dist/esm/icons/boxes.mjs";
 import CalendarClock from "lucide/dist/esm/icons/calendar-clock.mjs";
 import ChartColumn from "lucide/dist/esm/icons/chart-column.mjs";
 import Check from "lucide/dist/esm/icons/circle-check.mjs";
+import Circle from "lucide/dist/esm/icons/circle.mjs";
+import CircleDot from "lucide/dist/esm/icons/circle-dot.mjs";
+import Clock from "lucide/dist/esm/icons/clock.mjs";
 import ChevronDown from "lucide/dist/esm/icons/chevron-down.mjs";
 import ChevronLeft from "lucide/dist/esm/icons/chevron-left.mjs";
 import ChevronRight from "lucide/dist/esm/icons/chevron-right.mjs";
@@ -18,7 +21,9 @@ import Eye from "lucide/dist/esm/icons/eye.mjs";
 import EyeOff from "lucide/dist/esm/icons/eye-off.mjs";
 import Ellipsis from "lucide/dist/esm/icons/ellipsis.mjs";
 import FileArchive from "lucide/dist/esm/icons/file-archive.mjs";
+import Folder from "lucide/dist/esm/icons/folder.mjs";
 import FolderInput from "lucide/dist/esm/icons/folder-input.mjs";
+import GitBranch from "lucide/dist/esm/icons/git-branch.mjs";
 import Globe from "lucide/dist/esm/icons/globe.mjs";
 import GripVertical from "lucide/dist/esm/icons/grip-vertical.mjs";
 import Info from "lucide/dist/esm/icons/info.mjs";
@@ -26,8 +31,11 @@ import Languages from "lucide/dist/esm/icons/languages.mjs";
 import LayoutDashboard from "lucide/dist/esm/icons/layout-dashboard.mjs";
 import LayoutGrid from "lucide/dist/esm/icons/layout-grid.mjs";
 import Link from "lucide/dist/esm/icons/link.mjs";
+import LoaderCircle from "lucide/dist/esm/icons/loader-circle.mjs";
+import MessageSquare from "lucide/dist/esm/icons/message-square.mjs";
 import Network from "lucide/dist/esm/icons/network.mjs";
 import Palette from "lucide/dist/esm/icons/palette.mjs";
+import Pencil from "lucide/dist/esm/icons/pencil.mjs";
 import Play from "lucide/dist/esm/icons/play.mjs";
 import Plug from "lucide/dist/esm/icons/plug.mjs";
 import PlugZap from "lucide/dist/esm/icons/plug-zap.mjs";
@@ -38,6 +46,7 @@ import Route from "lucide/dist/esm/icons/route.mjs";
 import Settings from "lucide/dist/esm/icons/settings.mjs";
 import ShieldCheck from "lucide/dist/esm/icons/shield-check.mjs";
 import Sparkles from "lucide/dist/esm/icons/sparkles.mjs";
+import SquareKanban from "lucide/dist/esm/icons/square-kanban.mjs";
 import Stethoscope from "lucide/dist/esm/icons/stethoscope.mjs";
 import Star from "lucide/dist/esm/icons/star.mjs";
 import TriangleAlert from "lucide/dist/esm/icons/triangle-alert.mjs";
@@ -111,6 +120,15 @@ export const RENDERER_SETTINGS_ICON_NAMES = [
   "plug",
   "puzzle",
   "sparkles",
+  "kanban",
+  "circle",
+  "loader",
+  "circle-dot",
+  "folder",
+  "git-branch",
+  "message-square",
+  "pencil",
+  "clock",
 ] as const;
 
 export type RendererSettingsIconName = (typeof RENDERER_SETTINGS_ICON_NAMES)[number];
@@ -181,6 +199,15 @@ const iconNodes = {
   plug: Plug,
   puzzle: Puzzle,
   sparkles: Sparkles,
+  kanban: SquareKanban,
+  circle: Circle,
+  loader: LoaderCircle,
+  "circle-dot": CircleDot,
+  folder: Folder,
+  "git-branch": GitBranch,
+  "message-square": MessageSquare,
+  pencil: Pencil,
+  clock: Clock,
 } satisfies Record<RendererSettingsIconName, IconNode>;
 
 export function isRendererSettingsIconName(value: string): value is RendererSettingsIconName {

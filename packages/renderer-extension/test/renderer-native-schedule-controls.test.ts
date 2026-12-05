@@ -1,7 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const bindings = vi.hoisted(() => ({ read: vi.fn(), workspaces: vi.fn() }));
-const pickers = vi.hoisted(() => [] as Array<{ value: string; change(): void }>);
+const pickers = vi.hoisted(
+  () =>
+    [] as Array<{
+      label: string;
+      value: string;
+      items: Array<{ value: string; label: string }>;
+      change(): void;
+    }>,
+);
 vi.mock("@codexhost/desktop-control/renderer-bindings", () => ({
   readNativeScheduleForm: bindings.read,
   readNativeScheduleWorkspaces: bindings.workspaces,
@@ -10,12 +18,16 @@ vi.mock("@codexhost/desktop-control/renderer-bindings", () => ({
 vi.mock("../src/renderer-agent-icon.js", () => ({ createRendererAgentIcon: () => null }));
 vi.mock("../src/renderer-native-schedule-picker.js", () => ({
   schedulePickerStyles: "",
-  createSchedulePicker: (document: Document, options: { onChange(): void }) => {
+  createSchedulePicker: (document: Document, options: { label: string; onChange(): void }) => {
     const picker = {
       root: document.createElement("div"),
+      label: options.label,
       value: "",
+      items: [] as Array<{ value: string; label: string }>,
       change: options.onChange,
-      setItems() {},
+      setItems(items: Array<{ value: string; label: string }>) {
+        this.items = items;
+      },
       setPlaceholder() {},
       setDisabledValues() {},
       close() {},
@@ -24,6 +36,7 @@ vi.mock("../src/renderer-native-schedule-picker.js", () => ({
     return picker;
   },
 }));
+import { decodeHarnessPluginRoute } from "@codexhost/shared-contracts";
 import { installRendererNativeScheduleControls } from "../src/renderer-native-schedule-controls.js";
 
 class Node extends EventTarget {
@@ -161,11 +174,16 @@ function fixture({ ignoreTarget = false } = {}) {
     ready,
     thread,
     binding,
+    client,
     createWorkspaceThread,
     control,
     message,
     submitButton,
     harness: () => pickers[0],
+    model: () => pickers[1],
+    workspace: () => pickers[2],
+    thinking: () => pickers[3],
+    contextWindow: () => pickers[4],
   };
 }
 afterEach(() => {
@@ -261,6 +279,158 @@ describe("workspace preparation submit guard", () => {
     f.submit();
     expect(f.createWorkspaceThread).toHaveBeenCalledTimes(1);
     expect(f.binding.setTargetThread).not.toHaveBeenCalled();
+    expect(f.saved).not.toHaveBeenCalled();
+    f.control.dispose();
+  });
+});
+
+describe("external harness thinking selection", () => {
+  it("encodes selected thinkingOptionId and contextWindowOptionId into the task route and resets them on unsupported model switch", async () => {
+    const f = fixture();
+    f.client.inspectHarness.mockResolvedValue({
+      status: "ready",
+      catalog: {
+        models: [
+          {
+            ref: { id: "deepseek-flash" },
+            label: "DeepSeek-Flash",
+            supportedThinkingOptionIds: ["off", "high"],
+            supportedContextWindowOptionIds: ["200000", "1000000"],
+          },
+          { ref: { id: "plain" }, label: "Plain" },
+        ],
+        defaultModel: { id: "deepseek-flash" },
+        thinkingOptions: [
+          { id: "off", label: "Off" },
+          { id: "high", label: "High" },
+        ],
+        defaultThinkingOptionId: "off",
+        contextWindowOptions: [
+          { id: "200000", label: "200K" },
+          { id: "1000000", label: "1M" },
+        ],
+        defaultContextWindowOptionId: "200000",
+      },
+      capabilities: {
+        configuration: {
+          selectModel: true,
+          selectThinkingOption: true,
+          selectContextWindow: true,
+          selectPermissionMode: false,
+        },
+      },
+    } as never);
+    const harness = f.harness()!;
+    const model = f.model()!;
+    const thinking = f.thinking()!;
+    const contextWindow = f.contextWindow()!;
+    harness.value = "pi";
+    harness.change();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(thinking.items).toEqual([
+      { value: "", label: "Default (Off)" },
+      { value: "off", label: "Off" },
+      { value: "high", label: "High" },
+    ]);
+    expect(contextWindow.items).toEqual([
+      { value: "", label: "Default (200K)" },
+      { value: "200000", label: "200K" },
+      { value: "1000000", label: "1M" },
+    ]);
+    expect(decodeHarnessPluginRoute(f.binding.selection.model)).toEqual({
+      harnessId: "pi",
+      model: { id: "deepseek-flash" },
+    });
+
+    thinking.value = "high";
+    thinking.change();
+    await vi.advanceTimersByTimeAsync(1);
+    contextWindow.value = "1000000";
+    contextWindow.change();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(decodeHarnessPluginRoute(f.binding.selection.model)).toEqual({
+      harnessId: "pi",
+      model: { id: "deepseek-flash" },
+      thinkingOptionId: "high",
+      contextWindowOptionId: "1000000",
+    });
+
+    model.value = "plain";
+    model.change();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(thinking.value).toBe("");
+    expect(contextWindow.value).toBe("");
+    expect(decodeHarnessPluginRoute(f.binding.selection.model)).toEqual({
+      harnessId: "pi",
+      model: { id: "plain" },
+    });
+    f.control.dispose();
+  });
+
+  it("blocks submit if the chosen thinking option is unavailable in the switched workspace", async () => {
+    const f = fixture();
+    f.client.inspectHarness
+      .mockResolvedValueOnce({
+        status: "ready",
+        catalog: {
+          models: [
+            {
+              ref: { id: "selected" },
+              label: "Selected",
+              supportedThinkingOptionIds: ["off", "high"],
+            },
+          ],
+          defaultModel: { id: "selected" },
+          thinkingOptions: [
+            { id: "off", label: "Off" },
+            { id: "high", label: "High" },
+          ],
+        },
+        capabilities: {
+          configuration: {
+            selectModel: true,
+            selectThinkingOption: true,
+            selectPermissionMode: false,
+          },
+        },
+      } as never)
+      .mockResolvedValueOnce({
+        status: "ready",
+        catalog: {
+          models: [
+            {
+              ref: { id: "selected" },
+              label: "Selected",
+              supportedThinkingOptionIds: ["off"],
+            },
+          ],
+          defaultModel: { id: "selected" },
+          thinkingOptions: [{ id: "off", label: "Off" }],
+        },
+        capabilities: {
+          configuration: {
+            selectModel: true,
+            selectThinkingOption: true,
+            selectPermissionMode: false,
+          },
+        },
+      } as never);
+    const harness = f.harness()!;
+    const thinking = f.thinking()!;
+    const workspace = f.workspace()!;
+    harness.value = "pi";
+    harness.change();
+    await vi.advanceTimersByTimeAsync(1);
+    thinking.value = "high";
+    thinking.change();
+    await vi.advanceTimersByTimeAsync(1);
+    workspace.value = "project-a";
+    workspace.change();
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(f.message()).toContain("thinking level is unavailable");
+    f.submit();
+    expect(f.createWorkspaceThread).not.toHaveBeenCalled();
     expect(f.saved).not.toHaveBeenCalled();
     f.control.dispose();
   });

@@ -9,15 +9,21 @@ import {
 } from "@codexhost/desktop-control/renderer-bindings";
 import {
   encodeHarnessPluginRoute,
+  harnessContextWindowOptionIdSchema,
   harnessModelRefFromKey,
   harnessModelRefKey,
+  harnessThinkingOptionIdSchema,
   sameHarnessModelRef,
+  type HarnessContextWindowOption,
   type HarnessId,
   type HarnessModel,
+  type HarnessModelCatalog,
   type HarnessPluginDescriptor,
+  type HarnessThinkingOption,
 } from "@codexhost/shared-contracts";
 import { createRendererAgentIcon } from "./renderer-agent-icon.js";
 import type { RendererModelClient } from "./renderer-model-client.js";
+import { contextWindowOptionsForModel, thinkingOptionsForModel } from "./renderer-model-picker.js";
 import {
   createSchedulePicker,
   schedulePickerStyles,
@@ -93,7 +99,11 @@ export function installRendererNativeScheduleControls(
       label: text("模型", "Model"),
       listLabel: text("选择模型", "Choose a Model"),
       retainMissing: true,
-      onChange: () => applyModel(),
+      onChange: () => {
+        syncThinking(false);
+        syncContextWindow(false);
+        applyModel();
+      },
     });
     const workspace = createSchedulePicker(document, {
       label: text("工作区", "Workspace"),
@@ -106,6 +116,18 @@ export function installRendererNativeScheduleControls(
         selectedWorkspace = next;
         void loadModels({ preserveSelection: models.length > 0 });
       },
+    });
+    const thinking = createSchedulePicker(document, {
+      label: text("思考强度", "Thinking"),
+      listLabel: text("选择思考强度", "Choose thinking level"),
+      retainMissing: true,
+      onChange: () => applyModel(),
+    });
+    const contextWindow = createSchedulePicker(document, {
+      label: text("上下文长度", "Context window"),
+      listLabel: text("选择上下文长度", "Choose context window"),
+      retainMissing: true,
+      onChange: () => applyModel(),
     });
     const label = (name: string, picker: { root: HTMLElement }) => {
       const row = document.createElement("div");
@@ -122,6 +144,8 @@ export function installRendererNativeScheduleControls(
     };
     label("Harness", harness);
     const modelRow = label(text("模型", "Model"), model);
+    const thinkingRow = label(text("思考强度", "Thinking"), thinking);
+    const contextWindowRow = label(text("上下文长度", "Context window"), contextWindow);
     const workspaceRow = label(text("工作区", "Workspace"), workspace);
     const status = document.createElement("p");
     status.setAttribute("role", "status");
@@ -146,7 +170,12 @@ export function installRendererNativeScheduleControls(
     let confirming = false;
     let confirmationTimer: number | undefined;
     let error = "";
+    let catalog: HarnessModelCatalog | undefined;
+    let thinkingSelectable = false;
+    let contextWindowSelectable = false;
     let models: HarnessModel[] = [];
+    let thinkingOptions: HarnessThinkingOption[] = [];
+    let contextWindowOptions: HarnessContextWindowOption[] = [];
     let workspaces: NativeScheduleWorkspace[] = [];
     let selectedWorkspace: NativeScheduleWorkspace | null = null;
     let workspaceCreation: {
@@ -251,11 +280,110 @@ export function installRendererNativeScheduleControls(
       original = null;
       selectedWorkspace = null;
       workspace.value = "";
+      thinking.value = "";
+      contextWindow.value = "";
     };
     const findModel = (key: string) => {
       if (!key) return undefined;
       const ref = harnessModelRefFromKey(key);
       return models.find((entry) => sameHarnessModelRef(entry.ref, ref));
+    };
+    const hasVisibleThinkingOptions = (options: readonly HarnessThinkingOption[]) =>
+      options.length > 0 && !(options.length === 1 && options[0]?.id === "off");
+    const hasVisibleContextWindowOptions = (options: readonly HarnessContextWindowOption[]) =>
+      options.length > 1;
+    const thinkingValid = () =>
+      !thinking.value || thinkingOptions.some((option) => option.id === thinking.value);
+    const contextWindowValid = () =>
+      !contextWindow.value ||
+      contextWindowOptions.some((option) => option.id === contextWindow.value);
+    const syncContextWindow = (preserveSelection: boolean) => {
+      const selected = findModel(model.value);
+      const next =
+        contextWindowSelectable && catalog && selected
+          ? contextWindowOptionsForModel(catalog, selected.ref)
+          : [];
+      const defaultOption = catalog?.defaultContextWindowOptionId
+        ? next.find((option) => option.id === catalog?.defaultContextWindowOptionId)
+        : undefined;
+      const visible = hasVisibleContextWindowOptions(next);
+      const previous = contextWindow.value;
+      const changed =
+        next.length !== contextWindowOptions.length ||
+        next.some(
+          (option, index) =>
+            option.id !== contextWindowOptions[index]?.id ||
+            option.label !== contextWindowOptions[index]?.label,
+        );
+      contextWindowOptions = next;
+      if (visible) {
+        if (changed || !preserveSelection) {
+          contextWindow.setItems([
+            {
+              value: "",
+              label: defaultOption
+                ? text(`默认（${defaultOption.label}）`, `Default (${defaultOption.label})`)
+                : text("默认", "Default"),
+            },
+            ...next.map((option) => ({ value: option.id, label: option.label })),
+          ]);
+        }
+        contextWindow.value =
+          preserveSelection || !previous || next.some((option) => option.id === previous)
+            ? previous
+            : "";
+      } else {
+        if (changed || !preserveSelection) {
+          contextWindow.setItems(
+            preserveSelection && previous ? [{ value: "", label: text("默认", "Default") }] : [],
+          );
+        }
+        contextWindow.value = preserveSelection ? previous : "";
+      }
+    };
+    const syncThinking = (preserveSelection: boolean) => {
+      const selected = findModel(model.value);
+      const next =
+        thinkingSelectable && catalog && selected
+          ? thinkingOptionsForModel(catalog, selected.ref)
+          : [];
+      const defaultOption = catalog?.defaultThinkingOptionId
+        ? next.find((option) => option.id === catalog?.defaultThinkingOptionId)
+        : undefined;
+      const visible = hasVisibleThinkingOptions(next);
+      const previous = thinking.value;
+      const changed =
+        next.length !== thinkingOptions.length ||
+        next.some(
+          (option, index) =>
+            option.id !== thinkingOptions[index]?.id ||
+            option.label !== thinkingOptions[index]?.label,
+        );
+      thinkingOptions = next;
+      if (visible) {
+        if (changed || !preserveSelection) {
+          thinking.setItems([
+            {
+              value: "",
+              label: defaultOption
+                ? text(`默认（${defaultOption.label}）`, `Default (${defaultOption.label})`)
+                : text("默认", "Default"),
+            },
+            ...next.map((option) => ({ value: option.id, label: option.label })),
+          ]);
+        }
+        thinking.value =
+          preserveSelection || !previous || next.some((option) => option.id === previous)
+            ? previous
+            : "";
+      } else {
+        if (changed || !preserveSelection) {
+          thinking.setItems(
+            preserveSelection && previous ? [{ value: "", label: text("默认", "Default") }] : [],
+          );
+        }
+        thinking.value = preserveSelection ? previous : "";
+      }
     };
     const applyModel = () => {
       const binding = readNativeScheduleForm(form);
@@ -267,14 +395,24 @@ export function installRendererNativeScheduleControls(
         !available() ||
         binding.hasTarget ||
         binding.isSaving ||
-        !selected
+        !selected ||
+        !thinkingValid() ||
+        !contextWindowValid()
       )
         return;
       original ??= restoring ?? binding.selection;
       restoring = null;
+      const selectedThinking = thinking.value
+        ? harnessThinkingOptionIdSchema.parse(thinking.value)
+        : undefined;
+      const selectedContextWindow = contextWindow.value
+        ? harnessContextWindowOptionIdSchema.parse(contextWindow.value)
+        : undefined;
       carrier = encodeHarnessPluginRoute({
         harnessId: selectedHarness as HarnessId,
         model: selected.ref,
+        ...(selectedThinking ? { thinkingOptionId: selectedThinking } : {}),
+        ...(selectedContextWindow ? { contextWindowOptionId: selectedContextWindow } : {}),
       });
       binding.setModel({ model: carrier, reasoningEffort: null });
       confirmSelection();
@@ -288,10 +426,19 @@ export function installRendererNativeScheduleControls(
       const previousModel = model.value;
       if (!preserveSelection) {
         cancelConfirmation();
+        catalog = undefined;
+        thinkingSelectable = false;
+        contextWindowSelectable = false;
         models = [];
+        thinkingOptions = [];
+        contextWindowOptions = [];
         model.setItems([]);
         model.value = "";
         model.setPlaceholder(text("正在加载模型…", "Loading models…"), true);
+        thinking.setItems([]);
+        thinking.value = "";
+        contextWindow.setItems([]);
+        contextWindow.value = "";
       }
       error = "";
       loading = true;
@@ -312,6 +459,9 @@ export function installRendererNativeScheduleControls(
               text("所选 Harness 不可用。", "The selected Harness is unavailable."),
           );
         const selectedModel = preserveSelection ? model.value : previousModel;
+        catalog = result.catalog;
+        thinkingSelectable = result.capabilities?.configuration?.selectThinkingOption === true;
+        contextWindowSelectable = result.capabilities?.configuration?.selectContextWindow === true;
         const next = result.catalog.models;
         const changed =
           next.length !== models.length ||
@@ -335,6 +485,8 @@ export function installRendererNativeScheduleControls(
               ? harnessModelRefKey(fallback.ref)
               : "";
         model.setPlaceholder("");
+        syncThinking(preserveSelection);
+        syncContextWindow(preserveSelection);
         if (!models.length) throw Error(text("没有可用模型。", "No models are available."));
         // A workspace changes creation context, not the user's Model choice.
         if (!preserveSelection) applyModel();
@@ -357,10 +509,19 @@ export function installRendererNativeScheduleControls(
       client = options.getClient();
       if (!external()) restore();
       generation++;
+      catalog = undefined;
+      thinkingSelectable = false;
+      contextWindowSelectable = false;
       models = [];
+      thinkingOptions = [];
+      contextWindowOptions = [];
       model.setItems([]);
       model.value = "";
       model.setPlaceholder("");
+      thinking.setItems([]);
+      thinking.value = "";
+      contextWindow.setItems([]);
+      contextWindow.value = "";
       error = "";
       loading = false;
       if (external()) {
@@ -430,6 +591,16 @@ export function installRendererNativeScheduleControls(
           "当前模型在此工作区不可用，请重新选择模型。",
           "The selected Model is unavailable in this workspace. Choose another Model.",
         );
+      if (!thinkingValid())
+        return text(
+          "当前思考强度在此工作区不可用，请重新选择思考强度。",
+          "The selected thinking level is unavailable in this workspace. Choose another thinking level.",
+        );
+      if (!contextWindowValid())
+        return text(
+          "当前上下文长度在此工作区不可用，请重新选择上下文长度。",
+          "The selected context window is unavailable in this workspace. Choose another context window.",
+        );
       if (binding.selection.model !== carrier && confirming)
         return text("正在应用模型…", "Applying Model…");
       if (binding.selection.model !== carrier)
@@ -444,7 +615,14 @@ export function installRendererNativeScheduleControls(
       syncAvailablePlugins();
       const binding = readNativeScheduleForm(form);
       const active = external();
+      const showThinking =
+        active && (hasVisibleThinkingOptions(thinkingOptions) || Boolean(thinking.value));
+      const showContextWindow =
+        active &&
+        (hasVisibleContextWindowOptions(contextWindowOptions) || Boolean(contextWindow.value));
       modelRow.hidden = !active;
+      thinkingRow.hidden = !showThinking;
+      contextWindowRow.hidden = !showContextWindow;
       workspaceRow.hidden = !active;
       fields.disabled = Boolean(binding?.isSaving || binding?.hasTarget || workspaceCreation);
       workspace.disabled =
@@ -456,6 +634,11 @@ export function installRendererNativeScheduleControls(
       model.disabled =
         modelBusy || models.length === 0 || !binding?.supportsExternal || !available();
       model.busy = modelBusy;
+      thinking.disabled = modelBusy || !showThinking || !binding?.supportsExternal || !available();
+      thinking.busy = confirming && active;
+      contextWindow.disabled =
+        modelBusy || !showContextWindow || !binding?.supportsExternal || !available();
+      contextWindow.busy = confirming && active;
       harness.busy = confirming && !active;
       harness.disabled = fields.disabled;
       const externalBlocked = !binding?.supportsExternal || !options.canRouteExternal();
@@ -484,7 +667,9 @@ export function installRendererNativeScheduleControls(
         loading ||
         confirming ||
         Boolean(workspaceCreation) ||
-        (!error && models.length > 0 && !findModel(model.value)) ||
+        (!error &&
+          models.length > 0 &&
+          (!findModel(model.value) || !thinkingValid() || !contextWindowValid())) ||
         !message ||
         !binding?.supportsExternal ||
         Boolean(binding.hasTarget || binding.isSaving) ||
@@ -659,6 +844,8 @@ export function installRendererNativeScheduleControls(
         cancelConfirmation();
         harness.close();
         model.close();
+        thinking.close();
+        contextWindow.close();
         workspace.close();
         if (
           form.isConnected &&

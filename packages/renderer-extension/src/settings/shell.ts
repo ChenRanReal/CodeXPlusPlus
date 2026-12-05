@@ -16,6 +16,7 @@ import type {
   RendererSettingsPluginPagesSource,
 } from "./desktop-extension-settings-pages.js";
 import { parseSafeExtensionIconUrl } from "./desktop-extensions-shared.js";
+import type { HostRestartResult } from "@codexhost/shared-contracts";
 import { createRendererSettingsIcon } from "./icons.js";
 import {
   DEFAULT_RENDERER_SETTINGS_MESSAGES,
@@ -58,18 +59,24 @@ function setActiveNavigation(
   }
 }
 
+export interface RendererHostRestartClient {
+  restartHost?(): Promise<HostRestartResult>;
+}
+
 export interface RendererSettingsShellOptions {
   /** Reports page visibility so the rail trigger can mirror native selection. */
   onOpenChange?(open: boolean): void;
   /** Optional dynamic settings pages contributed by enabled Desktop extensions. */
   pluginPages?: RendererSettingsPluginPagesSource;
+  /** Optional local Host client that triggers a one-click restart of Desktop + Host. */
+  getRestartClient?(): RendererHostRestartClient | null;
 }
 
 export function mountRendererSettingsShell(
   registry?: RendererSettingsPageRegistry,
   ownerDocument: Document = document,
   messages: RendererSettingsMessages = DEFAULT_RENDERER_SETTINGS_MESSAGES,
-  { onOpenChange, pluginPages }: RendererSettingsShellOptions = {},
+  { onOpenChange, pluginPages, getRestartClient }: RendererSettingsShellOptions = {},
 ): RendererSettingsShell {
   const resolvedRegistry = registry ?? createDefaultRendererSettingsRegistry(messages);
   if (!ownerDocument.body) throw new Error("Renderer document body is unavailable");
@@ -112,6 +119,22 @@ export function mountRendererSettingsShell(
 
   const headerActions = ownerDocument.createElement("div");
   headerActions.className = "settings-header-actions";
+  let restartButton: HTMLButtonElement | null = null;
+  let restartButtonLabel: HTMLSpanElement | null = null;
+  let restartDialog: HTMLDialogElement | null = null;
+  let restarting = false;
+  if (getRestartClient) {
+    restartButton = ownerDocument.createElement("button");
+    restartButton.type = "button";
+    restartButton.className = "settings-header-restart-button";
+    restartButton.dataset.codexhostRestartButton = "";
+    restartButton.setAttribute("aria-label", messages.restartActionTitle);
+    restartButton.title = messages.restartActionTitle;
+    restartButtonLabel = ownerDocument.createElement("span");
+    restartButtonLabel.textContent = messages.restartAction;
+    restartButton.append(createRendererSettingsIcon("refresh", 14), restartButtonLabel);
+    headerActions.append(restartButton);
+  }
   const closeButton = ownerDocument.createElement("button");
   closeButton.type = "button";
   closeButton.className = "settings-icon-button";
@@ -393,6 +416,7 @@ export function mountRendererSettingsShell(
   };
   const hide = (restoreFocus: boolean): void => {
     if (disposed || surface.hidden) return;
+    closeRestartDialog();
     surface.hidden = true;
     railPage?.dispose();
     railPage = null;
@@ -412,8 +436,121 @@ export function mountRendererSettingsShell(
     event.preventDefault();
     hide(true);
   };
+  const closeRestartDialog = (): void => {
+    const dialog = restartDialog;
+    restartDialog = null;
+    if (!dialog) return;
+    if (dialog.open) dialog.close();
+    dialog.remove();
+  };
+
+  const setRestarting = (next: boolean): void => {
+    restarting = next;
+    if (restartButton) {
+      restartButton.disabled = next;
+      restartButton.toggleAttribute("data-restarting", next);
+    }
+    if (restartButtonLabel) {
+      restartButtonLabel.textContent = next ? messages.restartInProgress : messages.restartAction;
+    }
+  };
+
+  const openRestartDialog = (): void => {
+    if (disposed || !getRestartClient || restarting || restartDialog) return;
+    const dialog = ownerDocument.createElement("dialog");
+    dialog.className = "settings-account-dialog settings-credential-dialog settings-restart-dialog";
+    dialog.dataset.codexhostRestartDialog = "";
+    const heading = ownerDocument.createElement("h2");
+    heading.id = "codexhost-restart-dialog-title";
+    heading.textContent = messages.restartConfirmTitle;
+    dialog.setAttribute("aria-labelledby", heading.id);
+    const detail = ownerDocument.createElement("p");
+    detail.id = "codexhost-restart-dialog-detail";
+    detail.textContent = messages.restartConfirmDetail;
+    dialog.setAttribute("aria-describedby", detail.id);
+    const statusText = ownerDocument.createElement("p");
+    statusText.className = "settings-restart-dialog__status";
+    statusText.setAttribute("role", "status");
+    statusText.hidden = true;
+    const errorText = ownerDocument.createElement("p");
+    errorText.className = "settings-restart-dialog__error";
+    errorText.setAttribute("role", "alert");
+    errorText.hidden = true;
+    const actions = ownerDocument.createElement("div");
+    actions.className = "settings-credential-dialog__actions";
+    const cancelButton = ownerDocument.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "settings-command-button settings-command-button--secondary";
+    cancelButton.textContent = messages.restartConfirmCancel;
+    cancelButton.setAttribute("autofocus", "");
+    const confirmButton = ownerDocument.createElement("button");
+    confirmButton.type = "button";
+    confirmButton.className = "settings-command-button";
+    confirmButton.dataset.codexhostRestartConfirm = "";
+    confirmButton.textContent = messages.restartConfirmButton;
+    actions.append(cancelButton, confirmButton);
+    dialog.append(heading, detail, statusText, errorText, actions);
+
+    const onCancelClick = (): void => {
+      if (restarting) return;
+      dialog.close();
+    };
+    const onConfirmClick = (): void => {
+      if (disposed || restarting) return;
+      const client = getRestartClient();
+      if (!client?.restartHost) {
+        errorText.textContent = messages.restartUnavailable;
+        errorText.hidden = false;
+        return;
+      }
+      errorText.textContent = "";
+      errorText.hidden = true;
+      statusText.textContent = messages.restartInProgressDetail;
+      statusText.hidden = false;
+      setRestarting(true);
+      cancelButton.disabled = true;
+      confirmButton.disabled = true;
+      confirmButton.textContent = messages.restartInProgress;
+      dialog.setAttribute("aria-busy", "true");
+      void client.restartHost().catch((cause: unknown) => {
+        if (disposed || restartDialog !== dialog) return;
+        setRestarting(false);
+        cancelButton.disabled = false;
+        confirmButton.disabled = false;
+        confirmButton.textContent = messages.restartConfirmButton;
+        dialog.setAttribute("aria-busy", "false");
+        statusText.hidden = true;
+        errorText.textContent =
+          cause instanceof Error && cause.message.trim() ? cause.message : messages.restartFailed;
+        errorText.hidden = false;
+      });
+    };
+    const onDialogKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation?.();
+      if (!restarting) dialog.close();
+    };
+    const onDialogCancel = (event: Event): void => {
+      if (restarting) event.preventDefault();
+    };
+    const onDialogClose = (): void => {
+      if (restartDialog === dialog) restartDialog = null;
+      dialog.remove();
+    };
+    cancelButton.addEventListener("click", onCancelClick);
+    confirmButton.addEventListener("click", onConfirmClick);
+    dialog.addEventListener("keydown", onDialogKeyDown);
+    dialog.addEventListener("cancel", onDialogCancel);
+    dialog.addEventListener("close", onDialogClose, { once: true });
+    restartDialog = dialog;
+    surface.append(dialog);
+    dialog.showModal();
+  };
+
   const onCloseClick = (): void => api.close();
   navigation.addEventListener("click", onNavigationClick);
+  restartButton?.addEventListener("click", openRestartDialog);
   closeButton.addEventListener("click", onCloseClick);
 
   const api: RendererSettingsShell = {
@@ -456,7 +593,9 @@ export function mountRendererSettingsShell(
       disposed = true;
       opener = null;
       unsubscribePluginPages?.();
+      closeRestartDialog();
       navigation.removeEventListener("click", onNavigationClick);
+      restartButton?.removeEventListener("click", openRestartDialog);
       closeButton.removeEventListener("click", onCloseClick);
       ownerDocument.removeEventListener("keydown", onKeyDown, true);
       railPage?.dispose();

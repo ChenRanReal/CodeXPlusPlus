@@ -20,11 +20,13 @@ import {
   harnessThinkingOptionIdSchema,
   hostThreadIdSchema,
   type ExternalThreadForkParams,
+  type HarnessContextWindowOptionId,
   type HarnessModelRef,
   type HarnessPermissionModeId,
   type HarnessThinkingOptionId,
   type HostThreadId,
   type ThreadCommandExecuteParams,
+  type ThreadContextWindowSelectParams,
   type HarnessCommandsInspectParams,
   type ThreadCommandsInspectParams,
   type ThreadInspectionParams,
@@ -693,6 +695,7 @@ export function modelSelectionForAgent(
   model?: HarnessModelRef,
   thinkingOptionId?: HarnessThinkingOptionId,
   permissionModeId?: HarnessPermissionModeId,
+  contextWindowOptionId?: HarnessContextWindowOptionId,
 ): ModelPowerSelection | null {
   if (agent === "codex") return officialSelection;
   return {
@@ -700,6 +703,7 @@ export function modelSelectionForAgent(
       harnessId: harnessIdSchema.parse(agent),
       ...(model ? { model } : {}),
       ...(thinkingOptionId ? { thinkingOptionId } : {}),
+      ...(contextWindowOptionId ? { contextWindowOptionId } : {}),
       ...(permissionModeId ? { permissionModeId } : {}),
     }),
     reasoningEffort,
@@ -715,6 +719,7 @@ export function installCurrentRendererAdapter(): {
     thinkingOptionId?: HarnessThinkingOptionId,
     permissionModeId?: HarnessPermissionModeId,
     composer?: Element,
+    contextWindowOptionId?: HarnessContextWindowOptionId,
   ): boolean;
   dispose(): void;
 } {
@@ -857,6 +862,13 @@ export function installCurrentRendererAdapter(): {
       currentModelClient().selectThreadModel(input),
     selectThreadThinking: (input: ThreadThinkingSelectParams) =>
       currentModelClient().selectThreadThinking(input),
+    selectThreadContextWindow: (input: ThreadContextWindowSelectParams) => {
+      const client = currentModelClient();
+      if (!client.selectThreadContextWindow) {
+        return Promise.reject(new Error("Context Window selection is unavailable"));
+      }
+      return client.selectThreadContextWindow(input);
+    },
     selectThreadPermissionMode: (input: ThreadPermissionModeSelectParams) =>
       currentModelClient().selectThreadPermissionMode(input),
     checkUpdate: () => settingsModelClient().checkUpdate(),
@@ -870,7 +882,7 @@ export function installCurrentRendererAdapter(): {
     // The console lives on this machine, so it is always opened through the local Host.
     openConsole: async () => {
       const client = disposed ? null : clients.forHost("local");
-      if (!client?.openConsole) throw new Error("The codexhost console is unavailable");
+      if (!client?.openConsole) throw new Error("The console is unavailable");
       return client.openConsole();
     },
     inspectCodexAccountUsage: (
@@ -948,6 +960,7 @@ export function installCurrentRendererAdapter(): {
     thinkingOptionId?: HarnessThinkingOptionId,
     permissionModeId?: HarnessPermissionModeId,
     composer?: Element,
+    contextWindowOptionId?: HarnessContextWindowOptionId,
   ): boolean => {
     if (disposed || (composer && isOrbitComposer(composer))) return false;
     const selection = modelSelectionForAgent(
@@ -957,6 +970,7 @@ export function installCurrentRendererAdapter(): {
       model,
       thinkingOptionId,
       permissionModeId,
+      contextWindowOptionId,
     );
     const carrier = selection?.model;
     if (carrier !== null && carrier !== undefined && typeof carrier !== "string") return false;

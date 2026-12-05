@@ -2,6 +2,7 @@ import type { ReleaseAnnouncement, ReleaseAnnouncementContent } from "@codexhost
 
 import { createRendererSettingsBrandGlyph, createRendererSettingsIcon } from "./icons.js";
 import { rendererSettingsMessages, type RendererSettingsLocale } from "./localization.js";
+import { releaseProse, releaseSnippet } from "./release-copy.js";
 import dialogCss from "./release-announcement-dialog.css";
 
 export const RELEASE_ANNOUNCEMENT_DIALOG_ATTRIBUTE = "data-codexhost-release-announcement-dialog";
@@ -77,17 +78,20 @@ export function formatReleaseAnnouncementContributors(contributors: readonly str
   return formatted.join(" · ");
 }
 
-function appendInlineCode(ownerDocument: Document, parent: HTMLElement, text: string): void {
+function appendInlineCode(
+  ownerDocument: Document,
+  parent: HTMLElement,
+  text: string,
+  messages: ReturnType<typeof rendererSettingsMessages>,
+): void {
   let lastIndex = 0;
   for (const match of text.matchAll(INLINE_CODE_PATTERN)) {
     const index = match.index ?? 0;
-    if (index > lastIndex) parent.append(text.slice(lastIndex, index));
-    const code = ownerDocument.createElement("code");
-    code.textContent = match[2] ?? "";
-    parent.append(code);
+    if (index > lastIndex) parent.append(releaseProse(text.slice(lastIndex, index)));
+    parent.append(releaseSnippet(ownerDocument, match[2] ?? "", messages));
     lastIndex = index + match[0].length;
   }
-  if (lastIndex < text.length) parent.append(text.slice(lastIndex));
+  if (lastIndex < text.length) parent.append(releaseProse(text.slice(lastIndex)));
 }
 
 function isSafeHttpsUrl(value: string): boolean {
@@ -176,7 +180,7 @@ export function openReleaseAnnouncementDialog(
   if (content.summary) {
     const summary = ownerDocument.createElement("p");
     summary.className = "release-announcement__summary";
-    appendInlineCode(ownerDocument, summary, content.summary);
+    appendInlineCode(ownerDocument, summary, content.summary, messages);
     intro.append(summary);
   }
   body.append(intro);
@@ -201,7 +205,7 @@ export function openReleaseAnnouncementDialog(
     }
     const themeTitle = ownerDocument.createElement("h3");
     themeTitle.className = "release-announcement__theme-title";
-    themeTitle.textContent = theme.title;
+    themeTitle.textContent = releaseProse(theme.title);
     heading.append(themeTitle);
     themeHeader.append(heading);
 
@@ -215,7 +219,7 @@ export function openReleaseAnnouncementDialog(
 
     const themeBody = ownerDocument.createElement("p");
     themeBody.className = "release-announcement__theme-body";
-    appendInlineCode(ownerDocument, themeBody, theme.body);
+    appendInlineCode(ownerDocument, themeBody, theme.body, messages);
 
     card.append(themeHeader, themeBody);
     themes.append(card);

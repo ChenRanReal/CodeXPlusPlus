@@ -64,7 +64,7 @@ describe("Release notes Markdown", () => {
   it("renders inline code, emphasis, links, and ordered lists", () => {
     const root = render(
       [
-        "Use `codexhost` and **restart** after install.",
+        "Use `npm` and **restart** after installing CodexHost.",
         "",
         "1. Download the package",
         "2. Open [Releases](https://github.com/BytePioneer-AI/codex-host/releases)",
@@ -73,7 +73,8 @@ describe("Release notes Markdown", () => {
 
     expect(root.children.map((child) => (child as FakeElement).tagName)).toEqual(["p", "ol"]);
     const code = descendants(root).find((element) => element.tagName === "code");
-    expect(code?.textContent).toBe("codexhost");
+    expect(code?.textContent).toBe("npm");
+    expect(visibleText(root)).toContain("after installing CodeX++.");
     const strong = descendants(root).find((element) => element.tagName === "strong");
     expect(strong?.textContent).toBe("restart");
     const link = descendants(root).find((element) => element.tagName === "a");
@@ -83,6 +84,33 @@ describe("Release notes Markdown", () => {
     );
     expect(link?.attributes.get("target")).toBe("_blank");
     expect(link?.attributes.get("rel")).toBe("noopener noreferrer");
+  });
+
+  it("offers legacy commands for copying without displaying the old product name", async () => {
+    const command = "npm install -g @codexhost/cli@latest";
+    const document = new FakeDocument();
+    const copied: string[] = [];
+    Object.assign(document, {
+      defaultView: {
+        navigator: {
+          clipboard: {
+            writeText: async (text: string) => {
+              copied.push(text);
+            },
+          },
+        },
+      },
+    });
+    const root = createReleaseNotesElement(
+      document as unknown as Document,
+      `Install with \`${command}\`.\n\n\`\`\`sh\n${command}\n\`\`\``,
+    ) as unknown as FakeElement;
+    const buttons = descendants(root).filter((element) => element.tagName === "button");
+    expect(buttons).toHaveLength(2);
+    expect(visibleText(root)).not.toMatch(/codexhost/iu);
+    for (const button of buttons)
+      await (button as unknown as { onclick(): Promise<void> }).onclick();
+    expect(copied).toEqual([command, command]);
   });
 
   it("renders release-note blockquotes and does not create unsafe links", () => {

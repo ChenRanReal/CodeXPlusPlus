@@ -12,6 +12,7 @@ import {
   mountCredentialImports,
   type RendererCredentialImportClient,
 } from "./credential-imports.js";
+import { mountAccountAutoSwitchCard } from "./account-auto-switch-card.js";
 import { accountListFocusRestorer } from "./accounts-list.js";
 import { createHarnessAccounts, type RendererHarnessAccountClient } from "./harness-accounts.js";
 import {
@@ -164,6 +165,8 @@ export function createAccountsSettingsPage(
         },
       );
 
+      const autoSwitchCard = mountAccountAutoSwitchCard(document, messages.locale);
+
       const switchFaq = document.createElement("details");
       switchFaq.className = "settings-account-faq";
       const switchFaqSummary = document.createElement("summary");
@@ -176,6 +179,7 @@ export function createAccountsSettingsPage(
         header,
         status,
         toolbar,
+        autoSwitchCard.root,
         unifiedGroups,
         credentialImports.section,
         switchFaq,
@@ -228,6 +232,19 @@ export function createAccountsSettingsPage(
         });
 
         connectedCount.textContent = String(summary.totalAccountCount);
+        const knownAgents = [
+          { id: "codex", name: "Codex" },
+          ...directory.groups.map((group) => ({ id: group.harnessId, name: group.harnessName })),
+          ...harnessAccounts.accounts.map((entry) => ({
+            id: entry.harnessId,
+            name: entry.harnessName,
+          })),
+          ...plugins.map((plugin) => ({ id: plugin.id, name: plugin.name })),
+        ];
+        autoSwitchCard.update({
+          agents: knownAgents,
+          directoryGroups: directory.groups,
+        });
         switchFaq.hidden = !summary.hasMultiAccountGroups;
         refreshUsage.disabled =
           ((!getClient()?.inspectCodexAccountUsage || accounts.length === 0) &&
