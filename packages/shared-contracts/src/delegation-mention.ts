@@ -111,3 +111,53 @@ export function restoreHarnessCommandMentions(text: string): string {
   const argumentsText = rest.trim();
   return argumentsText ? `${invocation} ${argumentsText}` : invocation;
 }
+
+/**
+ * Sequential Workflow mention carrier shared by the Renderer `#` picker and the Host.
+ * Selecting a saved workflow template in the `#` menu inserts a native chip whose
+ * `subagent://codexhost-workflow.<templateId>` path is rewritten by the Host before
+ * reaching the model turn.
+ */
+export const WORKFLOW_MENTION_PATH_PREFIX = "subagent://codexhost-workflow.";
+
+const WORKFLOW_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/u;
+const WORKFLOW_MENTION_LINK_PATTERN =
+  /\[@([^\]\n]+)\]\(<?subagent:\/\/codexhost-workflow\.([a-z0-9][a-z0-9-]{0,63})>?\)/gu;
+
+export interface WorkflowMention {
+  workflowId: string;
+  label: string;
+}
+
+export interface WorkflowMentionRewrite {
+  text: string;
+  mentions: WorkflowMention[];
+}
+
+export function workflowMentionPath(workflowId: string): string {
+  if (!WORKFLOW_ID_PATTERN.test(workflowId)) {
+    throw new Error(`Invalid workflow mention id: ${workflowId}`);
+  }
+  return `${WORKFLOW_MENTION_PATH_PREFIX}${workflowId}`;
+}
+
+export function formatWorkflowMentionLink(mention: WorkflowMention): string {
+  return `[@${sanitizeLabel(mention.label)}](${workflowMentionPath(mention.workflowId)})`;
+}
+
+export function stripWorkflowMentions(text: string): WorkflowMentionRewrite {
+  const mentions: WorkflowMention[] = [];
+  const seen = new Set<string>();
+  const rewritten = text.replace(
+    WORKFLOW_MENTION_LINK_PATTERN,
+    (_match, label: string, workflowId: string) => {
+      const trimmed = label.trim();
+      if (!seen.has(workflowId)) {
+        seen.add(workflowId);
+        mentions.push({ workflowId, label: trimmed });
+      }
+      return `#${trimmed}`;
+    },
+  );
+  return { text: rewritten, mentions };
+}

@@ -14,9 +14,18 @@ import {
  * key's prepaid balance; the key is sent only to DeepSeek's own balance endpoint.
  */
 export const DEEPSEEK_BALANCE_ENDPOINT = "https://api.deepseek.com/user/balance";
+export const DEEPSEEK_PLATFORM_ORIGIN = "https://platform.deepseek.com";
+const DEEPSEEK_PLATFORM_SUMMARY_PATH = "/api/v0/users/get_user_summary";
+const DEEPSEEK_PLATFORM_PROFILE_PATH = "/auth-api/v0/users/current";
 const DEEPSEEK_API_KEY_REF = "DEEPSEEK_API_KEY";
+const DEEPSEEK_PLATFORM_RECORD = "deepseek-account-platform/default";
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_BALANCE_ACCOUNTS = 4;
+
+export interface DeepSeekPlatformGrant {
+  readonly token: string;
+  readonly issuer: string;
+}
 
 function dshHome(environment: NodeJS.ProcessEnv): string {
   const configured = environment.DSH_HOME?.trim();
@@ -124,6 +133,79 @@ function finiteAmount(value: unknown): number | null {
   return Number.isFinite(amount) && amount >= 0 ? amount : null;
 }
 
+/** Read the official DeepSeek Platform login grant stored under `records.deepseek-account-platform/default`. */
+export function readDeepSeekPlatformGrantFromText(text: string): DeepSeekPlatformGrant | undefined {
+  const lines = text.split(/\r?\n/u);
+  let inRecords = false;
+  let recordIndent = -1;
+  let inPlatformRecord = false;
+  let payloadIndent = -1;
+  let inPayload = false;
+  let token: string | undefined;
+  let issuer: string | undefined;
+
+  for (const line of lines) {
+    if (!line.trim() || line.trimStart().startsWith("#")) continue;
+    const indent = line.length - line.trimStart().length;
+    const trimmed = line.trim();
+
+    if (indent === 0) {
+      inRecords = /^records\s*:\s*(?:#.*)?$/u.test(trimmed);
+      recordIndent = -1;
+      inPlatformRecord = false;
+      payloadIndent = -1;
+      inPayload = false;
+      continue;
+    }
+    if (!inRecords) continue;
+
+    if (recordIndent === -1) recordIndent = indent;
+    if (indent === recordIndent) {
+      const key = unquote(trimmed.replace(/:.*$/u, ""));
+      inPlatformRecord = key === DEEPSEEK_PLATFORM_RECORD;
+      payloadIndent = -1;
+      inPayload = false;
+      continue;
+    }
+    if (!inPlatformRecord) continue;
+
+    if (inPayload && payloadIndent !== -1 && indent <= payloadIndent) {
+      inPayload = false;
+    }
+    if (!inPayload) {
+      if (/^payload\s*:\s*(?:#.*)?$/u.test(trimmed)) {
+        inPayload = true;
+        payloadIndent = indent;
+      }
+      continue;
+    }
+
+    const entry = /^([a-zA-Z0-9_-]+)\s*:(.*)$/u.exec(trimmed);
+    if (!entry) continue;
+    const field = entry[1];
+    const value = unquote(entry[2] ?? "");
+    if (!value) continue;
+    if (field === "token") token = value;
+    else if (field === "issuer") issuer = value;
+  }
+
+  if (!token || !issuer) return undefined;
+  const parsedIssuer = URL.parse(issuer);
+  if (parsedIssuer?.protocol !== "https:" || parsedIssuer.origin !== DEEPSEEK_PLATFORM_ORIGIN) {
+    return undefined;
+  }
+  return { token, issuer: parsedIssuer.origin };
+}
+
+export async function readDeepSeekPlatformGrant(
+  environment: NodeJS.ProcessEnv,
+  signal?: AbortSignal,
+): Promise<DeepSeekPlatformGrant | undefined> {
+  const home = dshHome(environment);
+  const credentials = await readOptional(path.join(home, ".credentials.yaml"), signal);
+  return credentials ? readDeepSeekPlatformGrantFromText(credentials) : undefined;
+}
+
 /**
  * DeepSeek reports one entry per currency. Currencies holding funds are listed;
  * when every entry is empty the first one is kept so an exhausted key still shows 0.
@@ -148,7 +230,92 @@ export function projectDeepSeekBalances(payload: unknown): HarnessAccountSnapsho
   });
 }
 
-/** Fresh DeepSeek balance for the key DSH uses. Every failure yields no rows. */
+export function projectDeepSeekPlatformBalances(
+  summaryPayload: unknown,
+  profilePayload?: unknown,
+): HarnessAccountSnapshot[] {
+  const summaryEnvelope = record(summaryPayload);
+  const summaryData = record(summaryEnvelope.data);
+  if (summaryEnvelope.code !== 0 || summaryData.biz_code !== 0) return [];
+  const biz = record(summaryData.biz_data);
+  const totals = new Map<string, number>();
+  for (const list of [biz.normal_wallets, biz.bonus_wallets]) {
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      const wallet = record(entry);
+      const currency = typeof wallet.currency === "string" ? wallet.currency.trim() : "";
+      const amount = finiteAmount(wallet.balance);
+      if (!currency || amount === null) continue;
+      totals.set(currency, Number(((totals.get(currency) ?? 0) + amount).toFixed(4)));
+    }
+  }
+  const entries = [...totals.entries()].map(([currency, amount]) => ({ currency, amount }));
+  const funded = entries.filter((entry) => entry.amount > 0);
+  const shown = (funded.length > 0 ? funded : entries.slice(0, 1)).slice(0, MAX_BALANCE_ACCOUNTS);
+  if (shown.length === 0) return [];
+
+  const profileEnvelope = record(profilePayload);
+  const profileData = record(profileEnvelope.data);
+  const profileBiz =
+    profileEnvelope.code === 0 && profileData.biz_code === 0 ? record(profileData.biz_data) : {};
+  const idProfile = record(profileBiz.id_profile);
+  const profileName = typeof idProfile.name === "string" ? idProfile.name.trim() : "";
+  const profileEmail =
+    typeof profileBiz.email === "string" && profileBiz.email.trim()
+      ? profileBiz.email.trim()
+      : typeof profileBiz.mobile_number === "string" && profileBiz.mobile_number.trim()
+        ? profileBiz.mobile_number.trim()
+        : typeof profileBiz.mobile === "string" && profileBiz.mobile.trim()
+          ? profileBiz.mobile.trim()
+          : "";
+
+  return shown.flatMap(({ amount, currency }) => {
+    const baseLabel = profileName || "DeepSeek 账号";
+    const label = shown.length > 1 ? `${baseLabel} (${currency})` : baseLabel;
+    const parsed = harnessAccountSnapshotSchema.safeParse({
+      ...(profileEmail ? { email: profileEmail } : {}),
+      label,
+      balance: { amount, currency, label: "DeepSeek 账号" },
+    });
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+async function fetchDeepSeekPlatformBalances(
+  grant: DeepSeekPlatformGrant,
+  fetchImpl: typeof fetch,
+  signal: AbortSignal,
+): Promise<HarnessAccountSnapshot[]> {
+  const headers = { "x-dsh-auth-token": grant.token, Accept: "application/json" };
+  const [summaryResponse, profileResponse] = await Promise.all([
+    fetchImpl(`${grant.issuer}${DEEPSEEK_PLATFORM_SUMMARY_PATH}`, {
+      headers,
+      redirect: "error",
+      signal,
+    }),
+    fetchImpl(`${grant.issuer}${DEEPSEEK_PLATFORM_PROFILE_PATH}`, {
+      headers,
+      redirect: "error",
+      signal,
+    }).catch(() => null),
+  ]);
+  if (!summaryResponse.ok) {
+    void summaryResponse.body?.cancel().catch(() => {});
+    void profileResponse?.body?.cancel().catch(() => {});
+    return [];
+  }
+  const summaryPayload: unknown = await summaryResponse.json();
+  let profilePayload: unknown;
+  if (profileResponse?.ok) {
+    profilePayload = await profileResponse.json().catch(() => undefined);
+  } else {
+    void profileResponse?.body?.cancel().catch(() => {});
+  }
+  signal.throwIfAborted();
+  return projectDeepSeekPlatformBalances(summaryPayload, profilePayload);
+}
+
+/** Fresh DeepSeek balance for the key or official platform login DSH uses. Every failure yields no rows. */
 export async function fetchDeepSeekBalances(
   input: {
     environment?: NodeJS.ProcessEnv;
@@ -162,23 +329,30 @@ export async function fetchDeepSeekBalances(
     const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout;
     signal.throwIfAborted();
     const environment = input.environment ?? process.env;
+    const fetchImpl = input.fetch ?? fetch;
     const key = await (input.readApiKey
       ? input.readApiKey()
       : readDeepSeekApiKey(environment, signal));
-    if (!key) return [];
-    signal.throwIfAborted();
-    const response = await (input.fetch ?? fetch)(DEEPSEEK_BALANCE_ENDPOINT, {
-      headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
-      redirect: "error",
-      signal,
-    });
-    if (!response.ok) {
-      void response.body?.cancel().catch(() => {});
-      return [];
+    if (key) {
+      signal.throwIfAborted();
+      const response = await fetchImpl(DEEPSEEK_BALANCE_ENDPOINT, {
+        headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+        redirect: "error",
+        signal,
+      });
+      if (!response.ok) {
+        void response.body?.cancel().catch(() => {});
+        return [];
+      }
+      const payload: unknown = await response.json();
+      signal.throwIfAborted();
+      return projectDeepSeekBalances(payload);
     }
-    const payload: unknown = await response.json();
+    if (input.readApiKey) return [];
+    const platformGrant = await readDeepSeekPlatformGrant(environment, signal);
+    if (!platformGrant) return [];
     signal.throwIfAborted();
-    return projectDeepSeekBalances(payload);
+    return await fetchDeepSeekPlatformBalances(platformGrant, fetchImpl, signal);
   } catch {
     return [];
   }

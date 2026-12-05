@@ -25,6 +25,7 @@ import {
   sanitizeDiagnosticTail,
   validateHostApprovalResponse,
   validateHostQuestionResponse,
+  type HarnessAccountDirectory,
   type HarnessAdapter,
   type HarnessCommandAccepted,
   type HarnessCommandCapability,
@@ -91,6 +92,7 @@ import {
   type NativeTurnRef,
 } from "@codexhost/shared-contracts";
 
+import type { ClaudeAccountStore } from "./accounts.js";
 import { ClaudeBackgroundOccupancy } from "./background-occupancy.js";
 import { ClaudeUltracodeUnavailableError, claudeUltracodeFailure } from "./ultracode.js";
 import { ClaudeSessionImportIndex } from "./claude-session-import.js";
@@ -159,6 +161,7 @@ import type {
 export interface ClaudeCodeAdapterOptions {
   command?: string;
   environment?: NodeJS.ProcessEnv;
+  accountStore?: ClaudeAccountStore | null;
   closeTimeoutMs?: number;
   cancelTimeoutMs?: number;
   toolOutputLimit?: number;
@@ -3238,6 +3241,7 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
   readonly commandCatalog = claudeCommandCatalog;
   readonly liveCommandCatalog = true;
   readonly harnessId: HarnessId = claudeCodeHarnessId;
+  readonly accountDirectory?: HarnessAccountDirectory;
   readonly sessionImport = Object.freeze({
     listCandidates: async (): Promise<HarnessResult<readonly HarnessSessionImportCandidate[]>> => {
       const result = await this.#importScope.read((signal) => this.#importIndex.list(signal));
@@ -3302,6 +3306,7 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
   readonly #closeTimeoutMs: number;
   readonly #dependencies: ClaudeAdapterDependencies;
   readonly #environment: NodeJS.ProcessEnv;
+  readonly #accounts: ClaudeAccountStore | null;
   readonly #importIndex: ClaudeSessionImportIndex;
   readonly #importScope = new SessionImportScope({
     closedMessage: "Claude Code Adapter is closed",
@@ -3328,6 +3333,91 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
   constructor(options: ClaudeCodeAdapterOptions = {}, dependencies?: ClaudeAdapterDependencies) {
     const environment = options.environment ?? process.env;
     this.#environment = environment;
+    this.#accounts = options.accountStore ?? null;
+    if (this.#accounts) {
+      const store = this.#accounts;
+      this.accountDirectory = {
+        addMode: "login",
+        isInstalled: () => {
+          try {
+            resolveClaudeCodeExecutable({
+              ...(options.command ? { command: options.command } : {}),
+              environment: this.#activeEnvironment(),
+            });
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        list: () => store.list(),
+        add: async () => {
+          const env = this.#activeEnvironment();
+          let command: string;
+          try {
+            command = resolveClaudeCodeExecutable({
+              ...(options.command ? { command: options.command } : {}),
+              environment: env,
+            });
+          } catch {
+            return {
+              ok: false,
+              error: {
+                code: "notInstalled",
+                message: "Claude Code CLI is not installed",
+                retryable: false,
+              },
+            };
+          }
+          try {
+            await store.beginLogin(command, env);
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "nativeFailure",
+                message: error instanceof Error ? error.message : "Claude Code login failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+        select: async (accountId: string) => {
+          try {
+            await store.select(accountId);
+            this.#inspectionCache.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message:
+                  error instanceof Error ? error.message : "Claude Code account selection failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+        remove: async (accountId: string) => {
+          try {
+            await store.remove(accountId);
+            this.#inspectionCache.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message:
+                  error instanceof Error ? error.message : "Claude Code account removal failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+      };
+    }
     this.#importIndex = new ClaudeSessionImportIndex(environment);
     this.usageStatistics = createClaudeUsageStatistics(environment);
     this.#pendingSessions = new ClaudePendingSessions(environment);
@@ -3351,25 +3441,25 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
     this.#dependencies = dependencies ?? {
       randomUUID,
       bypassPermissionsAvailable: (environment) =>
-        claudeBypassPermissionsAvailable(environment ?? options.environment ?? process.env),
+        claudeBypassPermissionsAvailable(environment ?? this.#activeEnvironment()),
       inspectInstallation: () => {
         resolveClaudeCodeExecutable({
           ...(options.command ? { command: options.command } : {}),
-          environment: options.environment ?? process.env,
+          environment: this.#activeEnvironment(),
         });
       },
       createInspector: (input) =>
         new ClaudeSdkModelInspector({
           ...input,
           ...(options.command ? { command: options.command } : {}),
-          environment: options.environment ?? process.env,
+          environment: this.#activeEnvironment(),
           closeTimeoutMs: this.#closeTimeoutMs,
         }),
       createTransport: (input) =>
         new ClaudeSdkTransport({
           ...input,
           ...(options.command ? { command: options.command } : {}),
-          environment: input.environment ?? options.environment ?? process.env,
+          environment: input.environment ?? this.#activeEnvironment(),
           closeTimeoutMs: this.#closeTimeoutMs,
           abortTimeoutMs: this.#cancelTimeoutMs,
         }),
@@ -3383,7 +3473,7 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
         // must not fail the Fork.
         await remapForkedSessionReferences({
           cwd,
-          environment: options.environment ?? process.env,
+          environment: this.#activeEnvironment(),
           sessionId: forked.sessionId,
         }).catch(() => undefined);
         return forked;
@@ -3396,13 +3486,21 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
       readSessionMessages: async ({ cwd, sessionId }) => {
         const transcript = await readClaudeTranscript({
           cwd,
-          environment: options.environment ?? process.env,
+          environment: this.#activeEnvironment(),
           sessionId,
         });
         return transcript;
       },
       readSubagentMessages: ({ cwd, sessionId, nativeSubagentId }) =>
         getSubagentMessages(sessionId, nativeSubagentId, { dir: cwd }),
+    };
+  }
+
+  #activeEnvironment(extra?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+    return {
+      ...this.#environment,
+      ...(this.#accounts ? this.#accounts.environment() : {}),
+      ...extra,
     };
   }
 
@@ -3651,9 +3749,11 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
       };
     }
     // Permission prerequisites and the native process must observe the same environment.
-    const environment = input.environment
-      ? { ...this.#environment, ...input.environment }
-      : undefined;
+    const accountEnv = this.#accounts?.environment();
+    const environment =
+      input.environment || (accountEnv && Object.keys(accountEnv).length > 0)
+        ? this.#activeEnvironment(input.environment)
+        : undefined;
     const bypassPermissionsAvailable = this.#dependencies.bypassPermissionsAvailable(environment);
     if (!bypassPermissionsAvailable && requestedPermissionModeId === "bypassPermissions") {
       // Claude Code exits at startup for this request. An explicit create fails visibly, while a

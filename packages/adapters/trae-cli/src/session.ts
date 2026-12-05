@@ -37,8 +37,10 @@ import {
   hostInteractionIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
+  type NativeTurnRef,
 } from "@codexhost/shared-contracts";
 
+import { adoptedTraeHome } from "./accounts.js";
 import {
   traeCapabilities,
   traeCatalog,
@@ -56,6 +58,7 @@ import {
   traePlanText,
   traeQuestions,
 } from "./questions.js";
+import { readTraeRolloutTurns, type TraeRolloutTurn } from "./rollout-outcomes.js";
 import type { TraeTransport } from "./transport.js";
 
 interface PendingApproval {
@@ -83,14 +86,17 @@ export class TraeSession implements HarnessSession {
   #configuring = false;
   #closed = false;
 
+  /** Projects ACP replay together with terminal evidence from the native rollout. */
   constructor(
     readonly transport: TraeTransport,
     info: TraeSessionInfo,
     readonly onClose: () => void,
+    rolloutTurns?: ReadonlyMap<string, TraeRolloutTurn | null>,
+    knownTurnRefs?: readonly NativeTurnRef[],
   ) {
     this.#info = info;
     this.outputs = this.#channel.outputs;
-    this.#history = traeHistory(transport.sessionId, transport.replay);
+    this.#history = traeHistory(transport.sessionId, transport.replay, rolloutTurns, knownTurnRefs);
     this.initialState = {
       ...traeState(info),
       nativeRef: nativeSessionRefSchema.parse({
@@ -233,7 +239,7 @@ export class TraeSession implements HarnessSession {
     output.finish(
       outcome.status === "succeeded" ? { status: "succeeded" } : { status: "cancelled" },
     );
-    const key = output.nativeTurnKey;
+    const key = await this.#resolveLiveTurnKey(output, text);
     const nativeTurnRef = key ? traeTurnRef(this.transport.sessionId, key) : undefined;
     if (outcome.status === "succeeded" && !nativeTurnRef) {
       outcome = {
@@ -383,6 +389,37 @@ export class TraeSession implements HarnessSession {
     }
     Object.assign(this.initialState, traeState(this.#info));
     this.#publishState();
+  }
+
+  async #resolveLiveTurnKey(output: TraeTurnOutput, text: string): Promise<string | undefined> {
+    if (output.explicitTurnId) return output.explicitTurnId;
+    const environment = this.transport.options.environment ?? process.env;
+    const rolloutTurns = await readTraeRolloutTurns(
+      environment.TRAE_HOME ?? adoptedTraeHome(environment),
+      this.transport.sessionId,
+    ).catch(() => undefined);
+    if (rolloutTurns && rolloutTurns.size > 0) {
+      const existingKeys = new Set(this.#history.map((turn) => turn.nativeTurnRef.nativeTurnKey));
+      for (const id of output.observedIds) {
+        const turn = rolloutTurns.get(id);
+        if (turn?.userMessageId && !existingKeys.has(turn.userMessageId)) {
+          return turn.userMessageId;
+        }
+      }
+      let latestMatch: TraeRolloutTurn | undefined;
+      for (const turn of rolloutTurns.values()) {
+        if (
+          turn?.userMessageId &&
+          !existingKeys.has(turn.userMessageId) &&
+          turn.input === text &&
+          (!latestMatch || turn.order > latestMatch.order)
+        ) {
+          latestMatch = turn;
+        }
+      }
+      if (latestMatch?.userMessageId) return latestMatch.userMessageId;
+    }
+    return output.nativeTurnKey;
   }
 
   #publishState(): void {

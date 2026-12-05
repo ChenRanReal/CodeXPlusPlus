@@ -30,6 +30,7 @@ import {
   traeCatalog,
   traeModes,
 } from "./models.js";
+import { readTraeRolloutTurns } from "./rollout-outcomes.js";
 import { rejected, TraeSession, traeError } from "./session.js";
 import {
   TraeTransport,
@@ -220,6 +221,7 @@ export class TraeAdapter implements HarnessAdapter {
     }
   }
 
+  /** Opens a native ACP session and restores terminal history for resumed Threads. */
   async open(input: OpenSessionInput): Promise<HarnessResult<HarnessSession>> {
     if (this.#closed) return rejected("invalidState", "TRAE adapter is closed");
     if (input.kind === "fork" || input.kind === "rollbackLastTurn") {
@@ -245,9 +247,23 @@ export class TraeAdapter implements HarnessAdapter {
       const info = await transport.open(
         input.kind === "resume" ? input.nativeRef.nativeSessionId : undefined,
       );
-      const opened = new TraeSession(transport, info, () => {
-        this.#sessions.delete(opened);
-      });
+      const environment = transport.options.environment ?? process.env;
+      const rolloutTurns =
+        input.kind === "resume" && transport.replay.length > 0
+          ? await readTraeRolloutTurns(
+              environment.TRAE_HOME ?? adoptedTraeHome(environment),
+              transport.sessionId,
+            ).catch(() => undefined)
+          : undefined;
+      const opened = new TraeSession(
+        transport,
+        info,
+        () => {
+          this.#sessions.delete(opened);
+        },
+        rolloutTurns,
+        input.kind === "resume" ? input.knownTurnRefs : undefined,
+      );
       session = opened;
       if (input.kind === "resume" && input.knownTurnRefs?.length) {
         const snapshot = await opened.readSnapshot();

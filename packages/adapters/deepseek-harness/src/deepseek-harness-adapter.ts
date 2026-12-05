@@ -1,8 +1,11 @@
+import type { DeepSeekAccountStore } from "./accounts.js";
 import { DeepSeekBalanceCache, fetchDeepSeekBalances } from "./account-balance.js";
+import { resolveDeepSeekCommand } from "./executable.js";
 import { createDshUsageStatistics } from "./modern/usage-statistics.js";
 import { deepSeekHarnessCommandCatalog } from "./harness-commands.js";
 
 import type {
+  HarnessAccountDirectory,
   HarnessAdapter,
   HarnessError,
   HarnessInspection,
@@ -44,6 +47,7 @@ export interface DeepSeekHarnessAdapterOptions {
   readonly command?: string;
   readonly endpoint?: string;
   readonly environment?: NodeJS.ProcessEnv;
+  readonly accountStore?: DeepSeekAccountStore | null;
   readonly startupTimeoutMs?: number;
   readonly closeTimeoutMs?: number;
   readonly toolOutputLimit?: number;
@@ -91,6 +95,7 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
     catalog,
   ) => this.#delegate?.adapter.normalizeStoredModelRef?.(ref, catalog);
   readonly harnessId: HarnessId = DEEPSEEK_HARNESS_ID;
+  readonly accountDirectory?: HarnessAccountDirectory;
   readonly usageStatistics: ReturnType<typeof createDshUsageStatistics>;
   readonly sessionImport = Object.freeze({
     listCandidates: () => this.#listSessionImportCandidates(),
@@ -127,6 +132,7 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
     open: () => this.#openWebUi(),
   });
   readonly #options: DeepSeekHarnessAdapterOptions;
+  readonly #accounts: DeepSeekAccountStore | null;
   readonly #balance: DeepSeekBalanceCache;
   readonly #probeExecutable: (
     options: ProbeDeepSeekGenerationOptions,
@@ -151,9 +157,64 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
     dependencies: DeepSeekHarnessAdapterDependencies = {},
   ) {
     this.#options = options;
+    this.#accounts = options.accountStore ?? null;
+    if (this.#accounts) {
+      const store = this.#accounts;
+      this.accountDirectory = {
+        addMode: "apiKey",
+        isInstalled: () =>
+          resolveDeepSeekCommand(options.command, options.environment ?? process.env) !== null,
+        list: () => store.list(),
+        add: async (input) => {
+          try {
+            await store.addApiKey(input ?? {});
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message: error instanceof Error ? error.message : "DeepSeek account add failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+        select: async (accountId: string) => {
+          try {
+            await store.select(accountId);
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message: error instanceof Error ? error.message : "DeepSeek account select failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+        remove: async (accountId: string) => {
+          try {
+            await store.remove(accountId);
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message: error instanceof Error ? error.message : "DeepSeek account remove failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+      };
+    }
     this.#balance = new DeepSeekBalanceCache(() =>
       fetchDeepSeekBalances({
-        environment: options.environment ?? process.env,
+        environment: this.#effectiveEnvironment(),
         signal: this.#accountInspection.signal,
       }),
     );
@@ -163,7 +224,19 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
       dependencies.probeExecutable ?? ((input) => probeDeepSeekExecutableGeneration(input));
     this.#createModernAdapter =
       dependencies.createModernAdapter ??
-      ((modernOptions) => new ModernDeepSeekHarnessAdapter(modernOptions));
+      ((modernOptions) =>
+        new ModernDeepSeekHarnessAdapter({
+          ...modernOptions,
+          environment: this.#effectiveEnvironment(modernOptions.environment),
+        }));
+  }
+
+  #effectiveEnvironment(override?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+    return {
+      ...(this.#options.environment ?? process.env),
+      ...(this.#accounts?.environment() ?? {}),
+      ...(override ?? {}),
+    };
   }
 
   async inspect(input: InspectHarnessInput = {}): Promise<HarnessInspection> {

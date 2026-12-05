@@ -1,6 +1,7 @@
 import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
 
 import { createHarnessInstaller, npmInstallation } from "@codexhost/harness-discovery";
+import { adoptedDeepSeekHome, DeepSeekAccountStore, deepSeekDataDirectory } from "./accounts.js";
 import { deepSeekEnvironment, resolveDeepSeekCommand } from "./executable.js";
 import { DeepSeekHarnessAdapter } from "./deepseek-harness-adapter.js";
 import { createDeepSeekInstallation } from "./installation.js";
@@ -11,6 +12,11 @@ export const DEEPSEEK_HARNESS_ENDPOINT_ENV = "CODEXHOST_DEEPSEEK_HARNESS_ENDPOIN
 export function createHarnessAdapter(context: HarnessPluginContext): DeepSeekHarnessAdapter {
   const environment = { ...context.environment };
   const openLocalUrl = context.openLocalUrl;
+  const accountStore = new DeepSeekAccountStore(
+    deepSeekDataDirectory(environment),
+    adoptedDeepSeekHome(environment),
+    environment,
+  );
   return Object.assign(
     new DeepSeekHarnessAdapter({
       ...(environment[DEEPSEEK_HARNESS_COMMAND_ENV]
@@ -20,6 +26,7 @@ export function createHarnessAdapter(context: HarnessPluginContext): DeepSeekHar
         ? { endpoint: environment[DEEPSEEK_HARNESS_ENDPOINT_ENV] }
         : {}),
       environment,
+      accountStore,
       ...(!context.managedRemoteHost && openLocalUrl
         ? { openWebUi: (url: URL) => openLocalUrl(url.href) }
         : {}),

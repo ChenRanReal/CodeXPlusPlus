@@ -5,6 +5,7 @@ import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
+  type HarnessContextWindowOptionId,
   type HarnessModelRef,
   type HarnessPluginRoute,
   type HarnessPermissionModeId,
@@ -67,6 +68,7 @@ export interface CreateRoute {
   transportModelId: string;
   model?: HarnessModelRef;
   thinkingOptionId?: HarnessThinkingOptionId;
+  contextWindowOptionId?: HarnessContextWindowOptionId;
   permissionModeId?: HarnessPermissionModeId;
   prewarm?: true;
 }
@@ -85,6 +87,7 @@ export function transportModelIdForHarness(harnessId: ExternalHarnessId): string
 export interface ExternalConfigurationSelection {
   model?: HarnessModelRef;
   thinkingOptionId?: HarnessThinkingOptionId;
+  contextWindowOptionId?: HarnessContextWindowOptionId;
   permissionModeId?: HarnessPermissionModeId;
 }
 
@@ -369,11 +372,13 @@ export function encodeExternalTransportSelection(
 function pluginConfiguration({
   model,
   thinkingOptionId,
+  contextWindowOptionId,
   permissionModeId,
 }: HarnessPluginRoute): ExternalConfigurationSelection {
   return {
     ...(model ? { model } : {}),
     ...(thinkingOptionId ? { thinkingOptionId } : {}),
+    ...(contextWindowOptionId ? { contextWindowOptionId } : {}),
     ...(permissionModeId ? { permissionModeId } : {}),
   };
 }
@@ -435,6 +440,9 @@ export function decodeCreateRoute(request: JsonRpcRequest): CreateRoute | null {
       ...(prewarm ? { prewarm } : {}),
       ...(pluginRoute.model ? { model: pluginRoute.model } : {}),
       ...(pluginRoute.thinkingOptionId ? { thinkingOptionId: pluginRoute.thinkingOptionId } : {}),
+      ...(pluginRoute.contextWindowOptionId
+        ? { contextWindowOptionId: pluginRoute.contextWindowOptionId }
+        : {}),
       ...(pluginRoute.permissionModeId ? { permissionModeId: pluginRoute.permissionModeId } : {}),
     };
   }

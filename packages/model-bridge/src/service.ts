@@ -11,6 +11,7 @@ import {
   accountFromCallback,
   authorizationUrl,
   createDevice,
+  TraeAuthError,
   TraeCnClient,
   type TraeAccount,
   type TraeModelInfo,
@@ -98,6 +99,7 @@ export class ModelSourceService {
     this.#cancelLogin();
     const proxy = this.#proxy;
     this.#proxy = undefined;
+    this.#client.close();
     await proxy?.close();
   }
 
@@ -199,7 +201,33 @@ export class ModelSourceService {
     const account = await this.#usableAccount();
     if (!account) throw new Error("还没有登录 Trae CN");
     const model = this.#models.find((item) => item.id === request.model);
-    return this.#client.chat(account, request, model, signal);
+    return this.#chatWithRefresh(account, request, model, signal);
+  }
+
+  async *#chatWithRefresh(
+    account: TraeAccount,
+    request: ChatRequest,
+    model: TraeModelInfo | undefined,
+    signal: AbortSignal,
+  ): AsyncGenerator<ChatPart> {
+    let produced = false;
+    try {
+      for await (const part of this.#client.chat(account, request, model, signal)) {
+        if (part.type === "text" || part.type === "reasoning" || part.type === "tool") {
+          produced = true;
+        }
+        yield part;
+      }
+      return;
+    } catch (error) {
+      if (produced || signal.aborted || !(error instanceof TraeAuthError)) throw error;
+    }
+    const refreshed = await this.#client.refresh(account);
+    if (this.#state) {
+      this.#state = { ...this.#state, account: refreshed };
+      await this.#save(this.#state);
+    }
+    yield* this.#client.chat(refreshed, request, model, signal);
   }
 
   async #finishLogin(

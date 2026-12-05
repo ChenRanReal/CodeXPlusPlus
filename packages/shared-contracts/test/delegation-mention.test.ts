@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   delegationMentionPath,
   formatDelegationMentionLink,
+  formatWorkflowMentionLink,
   harnessCommandMentionPath,
   restoreHarnessCommandMentions,
   stripDelegationMentions,
+  stripWorkflowMentions,
+  workflowMentionPath,
 } from "../src/index.js";
 
 describe("delegation mention carrier", () => {
@@ -85,5 +88,24 @@ describe("Harness command carrier", () => {
     const text = "[@Claude Code](subagent://codexhost.claude-code) /usage";
     expect(restoreHarnessCommandMentions(text)).toBe(text);
     expect(stripDelegationMentions(`${link("/review")}`).mentions).toEqual([]);
+  });
+});
+
+describe("workflow mention carrier", () => {
+  it("formats and strips sequential workflow mention links", () => {
+    const carrier = formatWorkflowMentionLink({
+      workflowId: "plan-implement-test-accept",
+      label: "规划 → 实施 → 测试 → 验收",
+    });
+    expect(carrier).toBe(
+      "[@规划 → 实施 → 测试 → 验收](subagent://codexhost-workflow.plan-implement-test-accept)",
+    );
+    expect(() => workflowMentionPath("Bad ID!")).toThrow();
+    const stripped = stripWorkflowMentions(`${carrier} 新增 CSV 导出`);
+    expect(stripped).toEqual({
+      text: "#规划 → 实施 → 测试 → 验收 新增 CSV 导出",
+      mentions: [{ workflowId: "plan-implement-test-accept", label: "规划 → 实施 → 测试 → 验收" }],
+    });
+    expect(stripDelegationMentions(carrier).mentions).toEqual([]);
   });
 });

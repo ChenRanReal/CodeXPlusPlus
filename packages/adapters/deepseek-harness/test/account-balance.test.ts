@@ -6,10 +6,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   DeepSeekBalanceCache,
   DEEPSEEK_BALANCE_ENDPOINT,
+  DEEPSEEK_PLATFORM_ORIGIN,
   fetchDeepSeekBalances,
   projectDeepSeekBalances,
   readCredentialRef,
   readDeepSeekApiKey,
+  readDeepSeekPlatformGrantFromText,
 } from "../src/account-balance.js";
 import { DeepSeekHarnessAdapter } from "../src/deepseek-harness-adapter.js";
 
@@ -306,4 +308,70 @@ it("caches the Composer balance, dedupes requests and throttles refreshes", asyn
   cache.close();
   expect(cache.read()).toBeNull();
   expect(await cache.inspect()).toEqual([]);
+});
+
+it("reads official DeepSeek Platform login grant and queries wallet balance", async () => {
+  const platformCredentials = [
+    "version: 1",
+    "records:",
+    "  deepseek-account-platform/default:",
+    "    kind: grant",
+    "    payload:",
+    "      version: 1",
+    "      token: dsh-platform-token",
+    "      issuer: https://platform.deepseek.com",
+    "",
+  ].join("\n");
+  expect(readDeepSeekPlatformGrantFromText(platformCredentials)).toEqual({
+    token: "dsh-platform-token",
+    issuer: DEEPSEEK_PLATFORM_ORIGIN,
+  });
+  expect(
+    readDeepSeekPlatformGrantFromText(
+      platformCredentials.replace("https://platform.deepseek.com", "https://proxy.example"),
+    ),
+  ).toBeUndefined();
+
+  await writeFile(path.join(home, ".credentials.yaml"), platformCredentials);
+  const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+    const target = String(url);
+    expect((init?.headers as Record<string, string>)["x-dsh-auth-token"]).toBe(
+      "dsh-platform-token",
+    );
+    expect(init?.redirect).toBe("error");
+    if (target.endsWith("/api/v0/users/get_user_summary")) {
+      return Response.json({
+        code: 0,
+        data: {
+          biz_code: 0,
+          biz_data: {
+            normal_wallets: [{ currency: "CNY", balance: "33.0197" }],
+            bonus_wallets: [{ currency: "CNY", balance: "1.5" }],
+          },
+        },
+      });
+    }
+    return Response.json({
+      code: 0,
+      data: {
+        biz_code: 0,
+        biz_data: {
+          email: "10*****en@gmail.com",
+          id_profile: { name: "测试用户" },
+        },
+      },
+    });
+  });
+
+  const accounts = await fetchDeepSeekBalances({
+    environment: { DSH_HOME: home },
+    fetch: fetchMock as unknown as typeof fetch,
+  });
+  expect(accounts).toEqual([
+    {
+      email: "10*****en@gmail.com",
+      label: "测试用户",
+      balance: { amount: 34.5197, currency: "CNY", label: "DeepSeek 账号" },
+    },
+  ]);
 });

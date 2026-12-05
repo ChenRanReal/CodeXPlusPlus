@@ -5,8 +5,8 @@ import type { HostAgentMessageItem, HostItem, HostItemOutcome } from "@codexhost
  * whose phase is `final_answer`. An Adapter omits the phase when its Harness
  * cannot distinguish progress from the answer; for a Turn Desktop shows as
  * completed, an Agent Message that is the last Item Desktop shows is that
- * Turn's final answer. History without native terminal evidence (`unknown`) is
- * shown as completed and qualifies too; the Turn outcome itself is unchanged.
+ * Turn's final answer. History from Harnesses that do not record terminal
+ * events can also qualify when shown as completed.
  * An explicit Adapter phase always wins, so `commentary` opts a message out.
  */
 export function inferredFinalAnswer(

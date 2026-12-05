@@ -26,6 +26,7 @@ export * from "./web-tool-output.js";
 export {
   CONSOLE_HOST_METHODS,
   CONSOLE_OPEN_METHOD,
+  HOST_RESTART_METHOD,
   isConsoleHostMethod,
   type ConsoleHostMethod,
   consoleAnnouncementSchema,
@@ -33,6 +34,9 @@ export {
   consoleOpenParamsSchema,
   consoleOpenResultSchema,
   type ConsoleOpenResult,
+  hostRestartParamsSchema,
+  hostRestartResultSchema,
+  type HostRestartResult,
 } from "./console.js";
 import { WORKSPACE_CONTRACT_VERSION } from "./version.js";
 export {
@@ -81,6 +85,7 @@ export type {
 } from "./model-sources.js";
 export {
   HOST_SCHEDULE_METHODS,
+  HOST_SCHEDULE_MAX_RETRIES,
   HOST_SCHEDULE_RUN_LIMIT,
   HOST_SCHEDULE_WEEKDAYS,
   HOST_SCHEDULES_DELETE_METHOD,
@@ -95,7 +100,12 @@ export {
   hostScheduleTaskSchema,
   isHostScheduleMethod,
 } from "./host-schedules.js";
-export type { HostScheduleDraft, HostScheduleList, HostScheduleTask } from "./host-schedules.js";
+export type {
+  HostScheduleDraft,
+  HostScheduleList,
+  HostScheduleResult,
+  HostScheduleTask,
+} from "./host-schedules.js";
 export {
   LOADED_SESSIONS_METHOD,
   loadedSessionsSchema,
@@ -180,6 +190,7 @@ export type {
 export * from "./harness-launch-settings.js";
 export * from "./harness-installation.js";
 export { codexhostErrorSchema } from "./errors.js";
+export * from "./task-board.js";
 export {
   codexAccountUsageParamsSchema,
   codexAccountUsageResultSchema,
@@ -287,12 +298,15 @@ export {
   harnessPermissionModeScopeSchema,
   harnessResolvedModelLabelSchema,
   harnessSessionCapabilitiesSchema,
+  harnessContextWindowOptionIdSchema,
+  harnessContextWindowOptionSchema,
   harnessThinkingOptionIdSchema,
   harnessThinkingOptionSchema,
   harnessWebUiCapabilitySchema,
   harnessWebUiOpenParamsSchema,
   harnessWebUiOpenResultSchema,
   permissionModeFixedAtCreate,
+  threadContextWindowSelectParamsSchema,
   threadInspectionParamsSchema,
   threadInspectionSchema,
   threadModelSelectParamsSchema,
@@ -320,11 +334,14 @@ export type {
   HarnessModelSelectionState,
   HarnessPermissionModeScope,
   HarnessSessionCapabilities,
+  HarnessContextWindowOption,
+  HarnessContextWindowOptionId,
   HarnessThinkingOption,
   HarnessThinkingOptionId,
   HarnessWebUiCapability,
   HarnessWebUiOpenParams,
   HarnessWebUiOpenResult,
+  ThreadContextWindowSelectParams,
   ThreadInspection,
   ThreadInspectionParams,
   ThreadModelSelectParams,
@@ -465,15 +482,72 @@ export const packageMetadata = {
 } as const;
 
 export {
+  WORKFLOWS_LIST_METHOD,
+  WORKFLOW_TEMPLATE_SAVE_METHOD,
+  WORKFLOW_TEMPLATE_DELETE_METHOD,
+  WORKFLOW_RUN_START_METHOD,
+  WORKFLOW_RUN_ACTION_METHOD,
+  WORKFLOW_METHODS,
+  WORKFLOW_TEMPLATE_LIMIT,
+  WORKFLOW_RUN_LIMIT,
+  WORKFLOW_STAGE_LIMIT,
+  WORKFLOW_FALLBACK_LIMIT,
+  isWorkflowMethod,
+  workflowTemplateIdSchema,
+  workflowStageIdSchema,
+  workflowStageTargetSchema,
+  workflowFallbackPolicySchema,
+  workflowGateModeSchema,
+  workflowStageSchema,
+  workflowTemplateSchema,
+  workflowTemplateDraftSchema,
+  workflowTemplateIdParamsSchema,
+  workflowStageStatusSchema,
+  workflowRunStatusSchema,
+  workflowVerdictSchema,
+  workflowStageAttemptSchema,
+  workflowRunStageSchema,
+  workflowReworkFeedbackSchema,
+  workflowRunSchema,
+  workflowRunStartParamsSchema,
+  workflowRunActionParamsSchema,
+  workflowSnapshotSchema,
+  defaultPlanImplementTestAcceptDraft,
+} from "./delegation-workflows.js";
+export type {
+  WorkflowStageTarget,
+  WorkflowFallbackPolicy,
+  WorkflowGateMode,
+  WorkflowStage,
+  WorkflowTemplate,
+  WorkflowTemplateDraft,
+  WorkflowStageStatus,
+  WorkflowRunStatus,
+  WorkflowVerdict,
+  WorkflowStageAttempt,
+  WorkflowRunStage,
+  WorkflowReworkFeedback,
+  WorkflowRun,
+  WorkflowRunStartParams,
+  WorkflowRunActionParams,
+  WorkflowSnapshot,
+} from "./delegation-workflows.js";
+export {
   DELEGATION_MENTION_PATH_PREFIX,
   HARNESS_COMMAND_MENTION_PATH_PREFIX,
+  WORKFLOW_MENTION_PATH_PREFIX,
   delegationMentionPath,
   harnessCommandMentionPath,
+  workflowMentionPath,
   restoreHarnessCommandMentions,
   formatDelegationMentionLink,
+  formatWorkflowMentionLink,
   stripDelegationMentions,
+  stripWorkflowMentions,
   type DelegationMention,
   type DelegationMentionRewrite,
+  type WorkflowMention,
+  type WorkflowMentionRewrite,
 } from "./delegation-mention.js";
 
 export { desktopImageAttachmentPaths } from "./desktop-attachments.js";

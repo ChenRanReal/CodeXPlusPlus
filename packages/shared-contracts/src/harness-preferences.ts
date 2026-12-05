@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { harnessAutoUpdateSettingsSchema } from "./harness-auto-update.js";
 import { idleReleaseSettingsSchema } from "./idle-release.js";
-import { harnessModelRefSchema, harnessThinkingOptionIdSchema } from "./harness-models.js";
+import {
+  harnessContextWindowOptionIdSchema,
+  harnessModelRefSchema,
+  harnessThinkingOptionIdSchema,
+} from "./harness-models.js";
 import { harnessPermissionModeIdSchema } from "./harness-permission-modes.js";
 import { harnessIdSchema } from "./ids.js";
 
@@ -14,10 +18,17 @@ export const harnessDefaultConfigurationSchema = z
   .strictObject({
     model: harnessModelRefSchema.optional(),
     thinkingOptionId: harnessThinkingOptionIdSchema.optional(),
+    contextWindowOptionId: harnessContextWindowOptionIdSchema.optional(),
     permissionModeId: harnessPermissionModeIdSchema.optional(),
   })
   .refine(
-    (value) => Boolean(value.model || value.thinkingOptionId || value.permissionModeId),
+    (value) =>
+      Boolean(
+        value.model ||
+        value.thinkingOptionId ||
+        value.contextWindowOptionId ||
+        value.permissionModeId,
+      ),
     "A default configuration must contain a preference",
   );
 export const newThreadDefaultsSchema = z.strictObject({

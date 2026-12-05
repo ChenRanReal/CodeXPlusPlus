@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { harnessModelRefSchema, harnessThinkingOptionIdSchema } from "./harness-models.js";
+import {
+  harnessContextWindowOptionIdSchema,
+  harnessModelRefSchema,
+  harnessThinkingOptionIdSchema,
+} from "./harness-models.js";
 import { harnessPermissionModeIdSchema } from "./harness-permission-modes.js";
 import { harnessPluginIdSchema } from "./harness-plugins.js";
 import { HARNESS_TRANSPORT_MODEL_ID_MAX_LENGTH } from "./harness-route-limit.js";
@@ -12,6 +16,7 @@ export const harnessPluginRouteSchema = z
     harnessId: harnessPluginIdSchema,
     model: harnessModelRefSchema.optional(),
     thinkingOptionId: harnessThinkingOptionIdSchema.optional(),
+    contextWindowOptionId: harnessContextWindowOptionIdSchema.optional(),
     permissionModeId: harnessPermissionModeIdSchema.optional(),
     /** A draft prewarm create: stays unsubmitted until the user's first Turn.
      * Desktop forwards only the Model of a main-process prewarm to thread/start. */

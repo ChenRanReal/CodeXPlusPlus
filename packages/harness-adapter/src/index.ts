@@ -29,6 +29,7 @@ export type {
 } from "./usage-statistics.js";
 export type {
   AutonomousTurnStartedEvent,
+  ContextWindowSelectCompleted,
   CreateSessionInput,
   ForkSessionInput,
   HarnessAccountDirectory,
@@ -59,6 +60,8 @@ export type {
   HarnessSubagentCapability,
   HarnessWebUiAction,
   HarnessSessionState,
+  HarnessContextWindowOption,
+  HarnessContextWindowOptionId,
   HarnessThinkingOption,
   HarnessThinkingOptionId,
   HostAgentMessageItem,

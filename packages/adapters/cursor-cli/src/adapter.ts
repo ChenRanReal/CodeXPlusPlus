@@ -73,12 +73,19 @@ import { cursorExecutionPolicy, cursorNativeSessionRef } from "./session-ref.js"
 import { cursorTurnsStartWith, forkCursorSession, validateCursorFork } from "./fork.js";
 import { cursorForkAvailable, cursorCheckpoint } from "./fork-support.js";
 import { type CursorSubagents, cursorTaskAddress } from "./subagents.js";
-import type { HarnessExecutionPolicy, HarnessSubagentCapability } from "@codexhost/harness-adapter";
+import type {
+  HarnessAccountDirectory,
+  HarnessExecutionPolicy,
+  HarnessSubagentCapability,
+} from "@codexhost/harness-adapter";
+import type { CursorAccountStore } from "./accounts.js";
+import { resolveCursorExecutable } from "./command.js";
 
 export interface CursorAdapterOptions {
   environment?: NodeJS.ProcessEnv;
   command?: string;
   timeoutMs?: number;
+  accountStore?: CursorAccountStore | null;
 }
 export function cursorError(error: unknown): HarnessError {
   const message = sanitizeDiagnosticTail(
@@ -143,6 +150,8 @@ export class CursorAdapter implements HarnessAdapter {
     },
   };
   readonly harnessId = harnessIdSchema.parse("cursor-cli");
+  readonly accountDirectory?: HarnessAccountDirectory;
+  readonly #accounts: CursorAccountStore | null;
   readonly #sessions = new Set<CursorSession>();
   readonly #forks = new Map<AbortController, Promise<HarnessResult<HarnessSession>>>();
   readonly #inspections = new Map<string, Promise<HarnessInspection>>();
@@ -150,16 +159,75 @@ export class CursorAdapter implements HarnessAdapter {
   #closed = false;
   readonly sessionImport: CursorSessionImport;
   constructor(readonly options: CursorAdapterOptions = {}) {
+    this.#accounts = options.accountStore ?? null;
     this.sessionImport = new CursorSessionImport(options.environment ?? process.env);
+    if (this.#accounts) {
+      const store = this.#accounts;
+      this.accountDirectory = {
+        addMode: "apiKey",
+        isInstalled: () => {
+          try {
+            resolveCursorExecutable(this.options.environment ?? process.env, this.options.command);
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        list: () => store.list(),
+        add: async (input) => {
+          try {
+            await store.addApiKey(input ?? {});
+            this.#inspections.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return rejected(
+              "invalidRequest",
+              error instanceof Error ? error.message : "Cursor account add failed",
+            );
+          }
+        },
+        select: async (accountId: string) => {
+          try {
+            await store.select(accountId);
+            this.#inspections.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return rejected(
+              "invalidRequest",
+              error instanceof Error ? error.message : "Cursor account select failed",
+            );
+          }
+        },
+        remove: async (accountId: string) => {
+          try {
+            await store.remove(accountId);
+            this.#inspections.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return rejected(
+              "invalidRequest",
+              error instanceof Error ? error.message : "Cursor account remove failed",
+            );
+          }
+        },
+      };
+    }
+  }
+  #effectiveEnvironment(override?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+    return {
+      ...(this.options.environment ?? process.env),
+      ...(this.#accounts?.environment() ?? {}),
+      ...(override ?? {}),
+    };
   }
   async inspectAccount() {
     if (this.#closed) return null;
-    return fetchCursorAccount({ environment: this.options.environment ?? process.env });
+    return fetchCursorAccount({ environment: this.#effectiveEnvironment() });
   }
   transportOptions(cwd: string, environment?: NodeJS.ProcessEnv): CursorTransportOptions {
     return {
       cwd: path.resolve(cwd),
-      environment: { ...(this.options.environment ?? process.env), ...environment },
+      environment: this.#effectiveEnvironment(environment),
       ...(this.options.command ? { command: this.options.command } : {}),
       ...(this.options.timeoutMs ? { timeoutMs: this.options.timeoutMs } : {}),
     };

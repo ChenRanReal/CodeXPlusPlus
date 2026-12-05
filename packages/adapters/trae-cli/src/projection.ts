@@ -17,6 +17,8 @@ import {
   type NativeTurnRef,
 } from "@codexhost/shared-contracts";
 
+import type { TraeRolloutTurn } from "./rollout-outcomes.js";
+
 const OUTPUT_LIMIT = 100_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -68,8 +70,10 @@ function fileChanges(content: ToolCallContent[] | null | undefined): HostFileCha
 
 export class TraeTurnOutput {
   readonly #items = new Map<string, HostItem>();
+  readonly #observedIds = new Set<string>();
   readonly #turnId: HostTurnId;
   #textId: string | undefined;
+  #explicitTurnId: string | undefined;
   #key: string | undefined;
 
   constructor(
@@ -79,12 +83,35 @@ export class TraeTurnOutput {
     this.#turnId = hostTurnIdSchema.parse(turnId);
   }
 
+  get explicitTurnId(): string | undefined {
+    return this.#explicitTurnId;
+  }
+
+  get observedIds(): ReadonlySet<string> {
+    return this.#observedIds;
+  }
+
   get nativeTurnKey(): string | undefined {
-    return this.#key;
+    return this.#explicitTurnId ?? this.#key;
   }
 
   observe(notification: SessionNotification): void {
     const update = notification.update as unknown as Record<string, unknown>;
+    const rawInput = isRecord(update.rawInput) ? update.rawInput : undefined;
+    const rawOutput = isRecord(update.rawOutput) ? update.rawOutput : undefined;
+    if (typeof rawInput?.turnId === "string" && rawInput.turnId.trim()) {
+      this.#explicitTurnId ??= rawInput.turnId;
+      this.#observedIds.add(rawInput.turnId);
+    }
+    if (typeof rawOutput?.turn_id === "string" && rawOutput.turn_id.trim()) {
+      this.#observedIds.add(rawOutput.turn_id);
+    }
+    if (typeof update.messageId === "string" && update.messageId.trim()) {
+      this.#observedIds.add(update.messageId);
+    }
+    if (typeof update.toolCallId === "string" && update.toolCallId.trim()) {
+      this.#observedIds.add(update.toolCallId);
+    }
     const key = traeTurnKey(update);
     if (key) this.#key ??= key;
     const kind = update.sessionUpdate;
@@ -207,9 +234,12 @@ export class TraeTurnOutput {
   }
 }
 
+/** Restores ACP items, using the latest correlated native turn as the source of terminal status. */
 export function traeHistory(
   sessionId: string,
   notifications: readonly SessionNotification[],
+  rolloutTurns?: ReadonlyMap<string, TraeRolloutTurn | null>,
+  knownTurnRefs?: readonly NativeTurnRef[],
 ): HostTurnSnapshot[] {
   const groups = new Map<string, SessionNotification[]>();
   const order: string[] = [];
@@ -222,6 +252,7 @@ export function traeHistory(
         : undefined;
     const messageId = typeof update.messageId === "string" ? update.messageId : undefined;
     if (turnId) current = turnId;
+    else if (update.sessionUpdate === "user_message_chunk" && messageId) current = messageId;
     else if (!current && messageId) current = messageId;
     if (!current) continue;
     const group = groups.get(current);
@@ -231,22 +262,62 @@ export function traeHistory(
       order.push(current);
     }
   }
+  const availableKnownKeys = new Set(
+    (knownTurnRefs ?? [])
+      .filter((ref) => ref.harnessId === "trae-cli" && ref.nativeSessionId === sessionId)
+      .map((ref) => ref.nativeTurnKey),
+  );
+  const usedKeys = new Set<string>();
   return order.map((key) => {
     const output = new TraeTurnOutput(key, () => undefined);
-    for (const notification of groups.get(key) ?? []) output.observe(notification);
+    let latest = rolloutTurns?.get(key);
+    let initial = latest;
+    let liveKey: string | undefined;
+    let userText = "";
+    for (const notification of groups.get(key) ?? []) {
+      output.observe(notification);
+      const update = notification.update as unknown as Record<string, unknown>;
+      if (update.sessionUpdate === "user_message_chunk") {
+        const content = isRecord(update.content) ? update.content : undefined;
+        if (typeof content?.text === "string") userText += content.text;
+      } else {
+        const candidate = traeTurnKey(update);
+        if (candidate) liveKey ??= candidate;
+      }
+      const rawOutput = isRecord(update.rawOutput) ? update.rawOutput : undefined;
+      for (const id of [
+        traeTurnKey(update),
+        rawOutput?.turn_id,
+        update.messageId,
+        update.toolCallId,
+      ]) {
+        const turn = typeof id === "string" ? rolloutTurns?.get(id) : undefined;
+        if (turn && (!latest || turn.order > latest.order)) latest = turn;
+        if (turn && (!initial || turn.order < initial.order)) initial = turn;
+      }
+    }
+    let resolvedKey = key;
+    if (availableKnownKeys.has(key) && !usedKeys.has(key)) {
+      resolvedKey = key;
+    } else if (liveKey && availableKnownKeys.has(liveKey) && !usedKeys.has(liveKey)) {
+      resolvedKey = liveKey;
+    }
+    usedKeys.add(resolvedKey);
     const nativeTurnRef: NativeTurnRef = nativeTurnRefSchema.parse({
       harnessId: "trae-cli",
       nativeSessionId: sessionId,
-      nativeTurnKey: key,
+      nativeTurnKey: resolvedKey,
       formatVersion: 1,
     });
+    const inputText = initial?.input ?? (userText || undefined);
     return {
       nativeTurnRef,
-      input: [],
+      input: inputText ? [{ type: "text", text: inputText }] : [],
       items: output.snapshots({ status: "succeeded" }),
-      outcome: {
+      outcome: latest?.outcome ?? {
         status: "unknown" as const,
-        reason: "TRAE replay does not include the turn result",
+        reason: "TRAE native rollout did not confirm how the turn ended",
+        expectsTerminalRecord: true,
       },
     };
   });

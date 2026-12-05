@@ -182,4 +182,17 @@ describe("final answer phase inference", () => {
       ],
     });
   });
+
+  it("keeps progress visible when the Harness's expected terminal record is missing", () => {
+    const outcome = {
+      status: "unknown",
+      reason: "no terminal record",
+      expectsTerminalRecord: true,
+    } as const;
+    expect(historicalTurn([progress], outcome)).toMatchObject({
+      status: "interrupted",
+      codexhostTurnOutcome: outcome,
+      items: [{ type: "userMessage" }, { id: "progress", phase: null }],
+    });
+  });
 });

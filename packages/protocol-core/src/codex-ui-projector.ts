@@ -752,9 +752,15 @@ function turnError(outcome: TurnCompletedEvent["outcome"]): JsonObject | null {
     : null;
 }
 
+/** Maps historical outcomes to Desktop's terminal statuses. */
 function historicalStatus(outcome: HistoricalTurnOutcome): "completed" | "interrupted" | "failed" {
   if (outcome.status === "failed") return "failed";
-  if (outcome.status === "cancelled") return "interrupted";
+  if (
+    outcome.status === "cancelled" ||
+    (outcome.status === "unknown" && outcome.expectsTerminalRecord)
+  ) {
+    return "interrupted";
+  }
   return "completed";
 }
 

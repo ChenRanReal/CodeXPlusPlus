@@ -6,6 +6,12 @@ import {
 import { codeBuddyDiscoverySpec } from "./command.js";
 import { CODEBUDDY_COMMAND_CATALOG } from "./slash-commands.js";
 import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import {
+  adoptedCodeBuddyHome,
+  CodeBuddyAccountStore,
+  codeBuddyDataDirectory,
+  defaultCodeBuddyAuthInfoPath,
+} from "./accounts.js";
 import { CodeBuddyAdapter } from "./codebuddy-adapter.js";
 import { createCodeBuddyInstallation } from "./installation.js";
 import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
@@ -41,7 +47,12 @@ export function createHarnessAdapter(context: HarnessPluginContext) {
       maintenance,
     );
   }
-  return Object.assign(new CodeBuddyAdapter({ environment }), {
+  const accountStore = new CodeBuddyAccountStore(
+    codeBuddyDataDirectory(environment),
+    adoptedCodeBuddyHome(environment),
+    defaultCodeBuddyAuthInfoPath(environment, context.platform),
+  );
+  return Object.assign(new CodeBuddyAdapter({ environment, accountStore }), {
     installation: createCodeBuddyInstallation(environment),
     ...maintenance,
   });

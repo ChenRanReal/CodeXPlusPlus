@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type {
+  ContextWindowSelectCompleted,
   HarnessError,
   HarnessOutput,
   HarnessResult,
@@ -55,6 +56,7 @@ import {
   nativeSessionRefSchema,
   nativeTurnRefSchema,
   type HarnessCommandCatalog,
+  type HarnessContextWindowOptionId,
   type HarnessId,
   type HarnessModelCatalog,
   type HarnessModelRef,
@@ -77,6 +79,8 @@ import { mapQoderSnapshot } from "./qoder-history.js";
 import {
   qoderModelValue,
   QODER_DEFAULT_MODEL_REF,
+  parseQoderContextWindowTokens,
+  qoderAvailableContextWindowOptions,
   qoderAvailableThinkingOptions,
 } from "./qoder-models.js";
 import {
@@ -177,6 +181,7 @@ export interface QoderSessionOptions {
   model?: HarnessModelRef;
   permissionModeId?: HarnessPermissionModeId;
   thinkingOptionId?: HarnessThinkingOptionId;
+  contextWindowOptionId?: HarnessContextWindowOptionId;
   catalog?: HarnessModelCatalog;
   resume?: string;
   queryFactory: QoderQueryFactory;
@@ -272,12 +277,44 @@ export class QoderSession implements HarnessSession {
       }
     }
 
+    const availableContextWindowOptions = qoderAvailableContextWindowOptions(
+      options.catalog,
+      effectiveModel,
+    );
+    let effectiveContextWindowOptionId: HarnessContextWindowOptionId | undefined;
+    let explicitContextWindowTokens: number | undefined;
+    if (options.contextWindowOptionId) {
+      if (
+        !availableContextWindowOptions ||
+        availableContextWindowOptions.some((o) => o.id === options.contextWindowOptionId)
+      ) {
+        effectiveContextWindowOptionId = options.contextWindowOptionId;
+        explicitContextWindowTokens = parseQoderContextWindowTokens(options.contextWindowOptionId);
+      }
+    } else if (availableContextWindowOptions && availableContextWindowOptions.length > 0) {
+      if (
+        options.catalog?.defaultContextWindowOptionId &&
+        availableContextWindowOptions.some(
+          (o) => o.id === options.catalog?.defaultContextWindowOptionId,
+        )
+      ) {
+        effectiveContextWindowOptionId = options.catalog.defaultContextWindowOptionId;
+      } else {
+        effectiveContextWindowOptionId = availableContextWindowOptions[0]?.id;
+      }
+    }
+
+    const selectContextWindow = options.catalog
+      ? (options.catalog.contextWindowOptions?.length ?? 0) > 0
+      : Boolean(effectiveContextWindowOptionId || options.contextWindowOptionId);
+
     this.capabilities = {
       configuration: {
         selectModel: true,
         selectThinkingOption: options.catalog
           ? options.catalog.thinkingOptions.length > 0
           : Boolean(effectiveThinkingOptionId || options.thinkingOptionId),
+        ...(selectContextWindow ? { selectContextWindow: true } : {}),
         selectPermissionMode: true,
         permissionModeScope: "live",
       },
@@ -296,6 +333,10 @@ export class QoderSession implements HarnessSession {
       ...(availableThinkingOptions && availableThinkingOptions.length > 0
         ? { availableThinkingOptions }
         : {}),
+      ...(effectiveContextWindowOptionId ? { effectiveContextWindowOptionId } : {}),
+      ...(availableContextWindowOptions && availableContextWindowOptions.length > 0
+        ? { availableContextWindowOptions }
+        : {}),
     };
     this.initialState = { ...this.#state };
 
@@ -310,6 +351,9 @@ export class QoderSession implements HarnessSession {
     const extraArgs: Record<string, string | null> = {};
     if (effectiveThinkingOptionId) {
       extraArgs["reasoning-effort"] = effectiveThinkingOptionId;
+    }
+    if (explicitContextWindowTokens !== undefined) {
+      extraArgs["context-window"] = String(explicitContextWindowTokens);
     }
 
     const qoderOptions: QoderOptions = {
@@ -1560,12 +1604,36 @@ export class QoderSession implements HarnessSession {
           effectiveThinkingOptionId = undefined;
         }
 
+        const availableContextWindowOptions = this.#catalog
+          ? qoderAvailableContextWindowOptions(this.#catalog, command.model)
+          : this.#state.availableContextWindowOptions;
+
+        let effectiveContextWindowOptionId = this.#state.effectiveContextWindowOptionId;
+        if (availableContextWindowOptions && availableContextWindowOptions.length > 0) {
+          if (
+            !effectiveContextWindowOptionId ||
+            !availableContextWindowOptions.some((o) => o.id === effectiveContextWindowOptionId)
+          ) {
+            effectiveContextWindowOptionId =
+              (this.#catalog?.defaultContextWindowOptionId &&
+              availableContextWindowOptions.some(
+                (o) => o.id === this.#catalog?.defaultContextWindowOptionId,
+              )
+                ? this.#catalog.defaultContextWindowOptionId
+                : undefined) ?? availableContextWindowOptions[0]?.id;
+          }
+        } else {
+          effectiveContextWindowOptionId = undefined;
+        }
+        const contextWindowTokens = parseQoderContextWindowTokens(effectiveContextWindowOptionId);
+
         if (typeof this.#query.request === "function") {
           try {
             await this.#query.request({
               type: "set_model",
               model: nativeModel,
               ...(effectiveThinkingOptionId ? { reasoningEffort: effectiveThinkingOptionId } : {}),
+              ...(contextWindowTokens !== undefined ? { contextWindow: contextWindowTokens } : {}),
             });
           } catch (err) {
             return {
@@ -1597,6 +1665,16 @@ export class QoderSession implements HarnessSession {
           nextState.availableThinkingOptions = availableThinkingOptions;
         } else {
           delete nextState.availableThinkingOptions;
+        }
+        if (effectiveContextWindowOptionId) {
+          nextState.effectiveContextWindowOptionId = effectiveContextWindowOptionId;
+        } else {
+          delete nextState.effectiveContextWindowOptionId;
+        }
+        if (availableContextWindowOptions && availableContextWindowOptions.length > 0) {
+          nextState.availableContextWindowOptions = availableContextWindowOptions;
+        } else {
+          delete nextState.availableContextWindowOptions;
         }
         this.#state = nextState;
         this.#usageModelRevision += 1;
@@ -1766,6 +1844,75 @@ export class QoderSession implements HarnessSession {
           },
         };
     }
+  }
+
+  async selectContextWindow(
+    contextWindowOptionId: HarnessContextWindowOptionId,
+  ): Promise<HarnessResult<ContextWindowSelectCompleted>> {
+    if (this.#closed) {
+      return {
+        ok: false,
+        error: { code: "invalidState", message: "Qoder session is closed", retryable: false },
+      };
+    }
+    if (this.#activeTurn) {
+      return {
+        ok: false,
+        error: {
+          code: "sessionBusy",
+          message: "Cannot switch context window during active turn",
+          retryable: true,
+        },
+      };
+    }
+    if (this.#catalog) {
+      const available = qoderAvailableContextWindowOptions(
+        this.#catalog,
+        this.#state.effectiveModel,
+      );
+      if (available && !available.some((o) => o.id === contextWindowOptionId)) {
+        return {
+          ok: false,
+          error: {
+            code: "invalidRequest",
+            message: `Context window '${contextWindowOptionId}' is not supported by current model`,
+            retryable: false,
+          },
+        };
+      }
+    }
+    const tokens = parseQoderContextWindowTokens(contextWindowOptionId);
+    if (tokens === undefined) {
+      return {
+        ok: false,
+        error: {
+          code: "invalidRequest",
+          message: `Invalid Qoder context window '${contextWindowOptionId}'`,
+          retryable: false,
+        },
+      };
+    }
+    if (typeof this.#query.request === "function") {
+      try {
+        await this.#query.request({
+          type: "set_context_window",
+          contextWindow: tokens,
+        });
+      } catch (err) {
+        return { ok: false, error: mapQoderException(err) };
+      }
+    }
+    this.#state = {
+      ...this.#state,
+      effectiveContextWindowOptionId: contextWindowOptionId,
+    };
+    this.#emitEvent({
+      type: "session.state.changed",
+      state: { ...this.#state },
+    });
+    void this.#loadConfiguredContextWindows();
+    void this.refreshUsage();
+    return { ok: true, value: { completed: true } };
   }
 
   async #executeHarnessCommand(

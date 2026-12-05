@@ -10,6 +10,8 @@ export interface QoderDaemonConfig {
   auth: NonNullable<QoderOptions["auth"]>;
   env: Record<string, string | undefined>;
   pathToQoderCLIExecutable?: string;
+  launchMode?: "worker";
+  pathToQoderWorkerRuntime?: string;
   stderr?: (data: string) => void;
 }
 
@@ -38,6 +40,8 @@ export function qoderDaemonConfigKey(config: QoderDaemonConfig): string {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return JSON.stringify({
     pathToQoderCLIExecutable: config.pathToQoderCLIExecutable ?? null,
+    launchMode: config.launchMode ?? "process",
+    pathToQoderWorkerRuntime: config.pathToQoderWorkerRuntime ?? null,
     auth: config.auth,
     env,
   });

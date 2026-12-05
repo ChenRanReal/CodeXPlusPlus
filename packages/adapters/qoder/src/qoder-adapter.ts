@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type {
+  HarnessAccountDirectory,
   HarnessAdapter,
   HarnessError,
   HarnessInspection,
@@ -17,6 +18,7 @@ import {
   type HarnessId,
 } from "@codexhost/shared-contracts";
 import { qoderEnvironment, resolveQoderExecutable } from "./qoder-command.js";
+import type { QoderAccountStore } from "./accounts.js";
 import { projectQoderAccount } from "./qoder-account.js";
 import { mapQoderException } from "./qoder-errors.js";
 import { checkQoderLogin, qoderLoginRequired } from "./qoder-login-check.js";
@@ -59,6 +61,7 @@ export interface QoderAdapterOptions {
   variant?: QoderVariant;
   commandOverride?: string;
   environment?: Record<string, string | undefined>;
+  accountStore?: QoderAccountStore | null;
   platform?: NodeJS.Platform;
   queryFactory?: QoderQueryFactory;
   forkSession?: (sessionId: string, options?: ForkSessionOptions) => Promise<ForkSessionResult>;
@@ -73,6 +76,7 @@ export interface QoderAdapterOptions {
   listSessions?: () => Promise<SDKSessionInfo[]>;
   getAvailableModels?: () => Promise<QoderModelInfo[]>;
   resolveExecutable?: typeof resolveQoderExecutable;
+  accountWorkerPath?: string;
   /**
    * Starts a config-scoped SDK daemon. Defaults to the SDK's startDaemon() when no
    * queryFactory is injected; an injected queryFactory runs without daemons unless
@@ -91,11 +95,13 @@ export class QoderAdapter implements HarnessAdapter {
   readonly #variant: QoderVariant;
   readonly commandCatalog = QODER_FALLBACK_COMMAND_CATALOG;
   readonly liveCommandCatalog = true;
+  readonly accountDirectory?: HarnessAccountDirectory;
   readonly sessionImport: QoderSessionImport;
   readonly usageStatistics: ReturnType<typeof createQoderUsageStatistics>;
 
   readonly #commandOverride: string | undefined;
   readonly #environment: Record<string, string | undefined>;
+  readonly #accounts: QoderAccountStore | null;
   readonly #platform: NodeJS.Platform;
   readonly #queryFactory: QoderQueryFactory;
   readonly #forkSession: (
@@ -112,6 +118,7 @@ export class QoderAdapter implements HarnessAdapter {
   ) => Promise<SDKSessionInfo | undefined>;
   readonly #getAvailableModels: (() => Promise<QoderModelInfo[]>) | undefined;
   readonly #resolveExecutable: typeof resolveQoderExecutable;
+  readonly #accountWorkerPath: string | undefined;
 
   readonly #sessions = new Set<HarnessSession>();
   readonly #inspections = new Map<string, Extract<HarnessInspection, { status: "ready" }>>();
@@ -128,11 +135,13 @@ export class QoderAdapter implements HarnessAdapter {
     this.#commandOverride =
       options.commandOverride ?? options.environment?.[runtime.commandEnvironmentVariable];
     this.#environment = qoderEnvironment(options.environment);
+    this.#accounts = options.accountStore ?? null;
     this.usageStatistics = createQoderUsageStatistics(
       { ...process.env, ...options.environment },
       this.#variant,
     );
     this.#platform = options.platform ?? process.platform;
+    this.#accountWorkerPath = options.accountWorkerPath;
     const startDaemon =
       options.startDaemon ??
       (options.queryFactory === undefined && typeof runtime.sdk.startDaemon === "function"
@@ -154,12 +163,106 @@ export class QoderAdapter implements HarnessAdapter {
       options.resolveExecutable ??
       ((input, dependencies) =>
         resolveQoderExecutable({ ...input, variant: this.#variant }, dependencies));
+    if (this.#accounts) {
+      const store = this.#accounts;
+      this.accountDirectory = {
+        addMode: "login",
+        isInstalled: () => {
+          try {
+            this.#resolveExecutable({
+              ...(this.#commandOverride ? { command: this.#commandOverride } : {}),
+              environment: this.#environment as NodeJS.ProcessEnv,
+              platform: this.#platform,
+            });
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        list: () => store.list(),
+        add: async () => {
+          let executable: string;
+          try {
+            executable = this.#resolveExecutable({
+              ...(this.#commandOverride ? { command: this.#commandOverride } : {}),
+              environment: this.#environment as NodeJS.ProcessEnv,
+              platform: this.#platform,
+            });
+          } catch {
+            return {
+              ok: false,
+              error: {
+                code: "notInstalled",
+                message:
+                  this.#variant === "cn"
+                    ? "Qoder CN CLI is not installed"
+                    : "Qoder CLI is not installed",
+                retryable: false,
+              },
+            };
+          }
+          try {
+            await store.beginLogin(executable, this.#environment as NodeJS.ProcessEnv);
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "nativeFailure",
+                message: error instanceof Error ? error.message : "Qoder login launch failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+        select: async (accountId: string) => {
+          try {
+            await store.select(accountId);
+            this.#inspections.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message: error instanceof Error ? error.message : "Qoder account selection failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+        remove: async (accountId: string) => {
+          try {
+            await store.remove(accountId);
+            this.#inspections.clear();
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message: error instanceof Error ? error.message : "Qoder account removal failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+      };
+    }
+  }
+
+  #effectiveEnvironment(): Record<string, string | undefined> {
+    return {
+      ...this.#environment,
+      ...(this.#accounts?.environment() ?? {}),
+    };
   }
 
   /** Leases a daemon owning this launch config, or undefined when daemons are not managed. */
   async #leaseDaemon(input: {
     environment: Record<string, string | undefined>;
     pathToQoderCLIExecutable?: string;
+    pathToQoderWorkerRuntime?: string;
   }): Promise<QoderDaemonLease | undefined> {
     if (!this.#daemons) return undefined;
     return this.#daemons.acquire({
@@ -167,6 +270,9 @@ export class QoderAdapter implements HarnessAdapter {
       env: input.environment,
       ...(input.pathToQoderCLIExecutable
         ? { pathToQoderCLIExecutable: input.pathToQoderCLIExecutable }
+        : {}),
+      ...(input.pathToQoderWorkerRuntime
+        ? { launchMode: "worker", pathToQoderWorkerRuntime: input.pathToQoderWorkerRuntime }
         : {}),
     });
   }
@@ -177,10 +283,11 @@ export class QoderAdapter implements HarnessAdapter {
     executable: string | undefined,
   ): Partial<QoderOptions> {
     if (lease) return { daemon: lease.daemon };
+    const env = this.#effectiveEnvironment();
     return {
       ...(executable ? { pathToQoderCLIExecutable: executable } : {}),
-      env: this.#environment,
-      auth: qoderAuthForEnvironment(this.#variant, this.#environment),
+      env,
+      auth: qoderAuthForEnvironment(this.#variant, env),
     };
   }
 
@@ -189,26 +296,35 @@ export class QoderAdapter implements HarnessAdapter {
     let lease: QoderDaemonLease | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
+      const env = this.#effectiveEnvironment();
+      // The Windows CN CLI's native process can open a visible terminal during startup.
+      const accountWorkerPath = this.#daemons ? this.#accountWorkerPath : undefined;
       const executable = this.#resolveExecutable({
         ...(this.#commandOverride ? { command: this.#commandOverride } : {}),
-        environment: this.#environment as NodeJS.ProcessEnv,
+        environment: env as NodeJS.ProcessEnv,
         platform: this.#platform,
       });
       lease = await this.#leaseDaemon({
-        environment: this.#environment,
+        environment: env,
         pathToQoderCLIExecutable: executable,
+        ...(accountWorkerPath ? { pathToQoderWorkerRuntime: accountWorkerPath } : {}),
       });
-      probe = this.#queryFactory({
-        prompt: "",
-        options: {
-          cwd: process.cwd(),
-          ...this.#probeLaunchOptions(lease, executable),
-        },
-      });
+      if (!accountWorkerPath) {
+        probe = this.#queryFactory({
+          prompt: "",
+          options: {
+            cwd: process.cwd(),
+            ...this.#probeLaunchOptions(lease, executable),
+          },
+        });
+      }
+      const account = probe ?? lease?.daemon;
+      if (!account) return null;
       return await Promise.race([
-        Promise.all([probe.getUsageInfo?.(), probe.accountInfo?.().catch(() => undefined)]).then(
-          ([usage, identity]) => projectQoderAccount(usage, identity),
-        ),
+        Promise.all([
+          account.getUsageInfo?.(),
+          account.accountInfo?.().catch(() => undefined),
+        ]).then(([usage, identity]) => projectQoderAccount(usage, identity)),
         new Promise<null>((resolve) => {
           timer = setTimeout(() => resolve(null), 10_000);
         }),
@@ -335,6 +451,9 @@ export class QoderAdapter implements HarnessAdapter {
             configuration: {
               selectModel: true,
               selectThinkingOption: catalog.thinkingOptions.length > 0,
+              ...((catalog.contextWindowOptions?.length ?? 0) > 0
+                ? { selectContextWindow: true }
+                : {}),
               selectPermissionMode: true,
               permissionModeScope: "live",
             },
@@ -625,6 +744,9 @@ export class QoderAdapter implements HarnessAdapter {
         ...(permissionModeId ? { permissionModeId } : {}),
         ...("thinkingOptionId" in input && input.thinkingOptionId
           ? { thinkingOptionId: input.thinkingOptionId }
+          : {}),
+        ...("contextWindowOptionId" in input && input.contextWindowOptionId
+          ? { contextWindowOptionId: input.contextWindowOptionId }
           : {}),
         ...(catalog ? { catalog } : {}),
         ...(openResumeId ? { resume: openResumeId } : {}),

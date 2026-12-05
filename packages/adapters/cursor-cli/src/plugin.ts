@@ -3,6 +3,7 @@ import { CURSOR_COMMAND_CATALOG } from "./slash-commands.js";
 import { createCursorInstallation } from "./installation.js";
 import { resolveCursorUninstaller } from "./uninstall.js";
 import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import { CursorAccountStore, cursorDataDirectory } from "./accounts.js";
 import { CursorAdapter } from "./adapter.js";
 import { CursorNotInstalledError, resolveCursorExecutable } from "./command.js";
 import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
@@ -39,7 +40,12 @@ export function createHarnessAdapter(context: HarnessPluginContext): HarnessAdap
       maintenance,
     );
   }
-  return Object.assign(new CursorAdapter({ environment }), {
+  const accountStore = new CursorAccountStore(
+    cursorDataDirectory(environment),
+    environment,
+    context.platform,
+  );
+  return Object.assign(new CursorAdapter({ environment, accountStore }), {
     installation: createCursorInstallation(environment),
     ...maintenance,
   });

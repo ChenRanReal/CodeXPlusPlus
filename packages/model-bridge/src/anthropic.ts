@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import type { ChatPart } from "./events.js";
 
 export interface ChatTool {
@@ -39,7 +41,12 @@ function blockText(value: unknown): string {
     .map((block) => {
       const record = asRecord(block);
       if (!record) return "";
-      if (record.type === "text" && typeof record.text === "string") return record.text;
+      if (
+        (record.type === "text" || record.type === "input_text" || record.type === "output_text") &&
+        typeof record.text === "string"
+      ) {
+        return record.text;
+      }
       return "";
     })
     .filter(Boolean)
@@ -127,9 +134,20 @@ export function openAiToChat(body: unknown): ChatRequest {
   for (const message of rawMessages) {
     const item = asRecord(message);
     if (!item) continue;
-    const role =
-      item.role === "assistant" ? "assistant" : item.role === "system" ? "system" : "user";
+    const rawRole = item.role;
+    const role: ChatMessage["role"] =
+      rawRole === "assistant"
+        ? "assistant"
+        : rawRole === "system" || rawRole === "developer"
+          ? "system"
+          : "user";
     const content = blockText(item.content);
+    if (rawRole === "tool") {
+      const toolName = typeof item.name === "string" ? item.name.trim() : "";
+      const prefix = toolName ? `Tool result (${toolName}): ` : "Tool result: ";
+      messages.push({ role: "user", content: `${prefix}${content || "(empty output)"}` });
+      continue;
+    }
     const calls = Array.isArray(item.tool_calls)
       ? item.tool_calls
           .map((call) => {
@@ -137,7 +155,7 @@ export function openAiToChat(body: unknown): ChatRequest {
             if (!tool || typeof tool.name !== "string") return "";
             return `<tool_call>${JSON.stringify({
               name: tool.name,
-              arguments: tool.arguments ?? {},
+              arguments: parseToolArguments(tool.arguments),
             })}</tool_call>`;
           })
           .filter(Boolean)
@@ -161,6 +179,17 @@ export function openAiToChat(body: unknown): ChatRequest {
     stream: record.stream !== false,
     ...(maxTokens && maxTokens > 0 ? { maxTokens } : {}),
   };
+}
+
+function parseToolArguments(value: unknown): unknown {
+  if (typeof value !== "string") return value ?? {};
+  const trimmed = value.trim();
+  if (!trimmed) return {};
+  try {
+    return JSON.parse(trimmed) as unknown;
+  } catch {
+    return value;
+  }
 }
 
 function openAiTools(value: unknown): ChatTool[] {
@@ -191,6 +220,7 @@ export async function collectAnthropicMessage(
   model: string,
   parts: AsyncIterable<ChatPart>,
 ): Promise<unknown> {
+  const runId = randomBytes(4).toString("hex");
   const content: unknown[] = [];
   let text = "";
   let thinking = "";
@@ -235,7 +265,7 @@ export async function collectAnthropicMessage(
     }
     content.push({
       type: "tool_use",
-      id: `toolu_${content.length.toString(36)}`,
+      id: `toolu_${runId}_${content.length.toString(36)}`,
       name: part.name,
       input,
     });
@@ -243,7 +273,7 @@ export async function collectAnthropicMessage(
   flush("thinking");
   flush("text");
   return {
-    id: `msg_${Date.now().toString(36)}`,
+    id: `msg_${Date.now().toString(36)}_${runId}`,
     type: "message",
     role: "assistant",
     model,
@@ -260,7 +290,8 @@ export async function writeAnthropicStream(
   model: string,
   parts: AsyncIterable<ChatPart>,
 ): Promise<void> {
-  const id = `msg_${Date.now().toString(36)}`;
+  const runId = randomBytes(4).toString("hex");
+  const id = `msg_${Date.now().toString(36)}_${runId}`;
   write(
     event("message_start", {
       type: "message_start",
@@ -341,7 +372,7 @@ export async function writeAnthropicStream(
     stop = "tool_use";
     stopBlock();
     index += 1;
-    const toolId = `toolu_${index.toString(36)}`;
+    const toolId = `toolu_${runId}_${index.toString(36)}`;
     write(
       event("content_block_start", {
         type: "content_block_start",

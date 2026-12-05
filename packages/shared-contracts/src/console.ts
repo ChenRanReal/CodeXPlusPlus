@@ -28,6 +28,17 @@ export const consoleOpenResultSchema = z.strictObject({
 
 export type ConsoleOpenResult = z.infer<typeof consoleOpenResultSchema>;
 
+/** Restarts the local CodeX++ Desktop and background Host service. Local Host only. */
+export const HOST_RESTART_METHOD = "codexhost/restart";
+
+export const hostRestartParamsSchema = z.strictObject({});
+
+export const hostRestartResultSchema = z.strictObject({
+  restarting: z.literal(true),
+});
+
+export type HostRestartResult = z.infer<typeof hostRestartResultSchema>;
+
 /**
  * Host methods the local console may call through the Host Runtime's console
  * channel: the settings Codex exposes, never Thread or Turn operations.
@@ -50,6 +61,10 @@ export const CONSOLE_HOST_METHODS = Object.freeze([
   "codexhost/harness/accounts/sources",
   "codexhost/harness/accounts/list",
   "codexhost/harness/accounts/inspect",
+  "codexhost/harness/account-directory/list",
+  "codexhost/harness/account-directory/add",
+  "codexhost/harness/account-directory/select",
+  "codexhost/harness/account-directory/remove",
   "codexhost/harness/credential-imports",
   "codexhost/harness/session-import/sources",
   "codexhost/harness/session-import/list",
@@ -72,9 +87,15 @@ export const CONSOLE_HOST_METHODS = Object.freeze([
   "codexhost/host-schedules/save",
   "codexhost/host-schedules/delete",
   "codexhost/host-schedules/run",
+  "codexhost/workflows/list",
+  "codexhost/workflows/template/save",
+  "codexhost/workflows/template/delete",
+  "codexhost/workflows/run/start",
+  "codexhost/workflows/run/action",
   "codexhost/update/check",
   "codexhost/update/start",
   "codexhost/update/status",
+  HOST_RESTART_METHOD,
 ] as const);
 
 export type ConsoleHostMethod = (typeof CONSOLE_HOST_METHODS)[number];

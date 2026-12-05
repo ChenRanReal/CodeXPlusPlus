@@ -7,6 +7,7 @@ import {
   hostExtensionRevisionSchema,
 } from "./host-extension-management.js";
 import { HOST_SCHEDULE_METHODS } from "./host-schedules.js";
+import { WORKFLOW_METHODS } from "./delegation-workflows.js";
 import { MODEL_SOURCE_METHODS } from "./model-sources.js";
 import { THREAD_ARCHIVE_CONFIRM_METHOD } from "./thread-archive-confirm.js";
 
@@ -63,6 +64,7 @@ export const CLIENT_CHANNEL_METHODS = [
   "codexhost/thread/ownership/list",
   "codexhost/thread/model/select",
   "codexhost/thread/thinking/select",
+  "codexhost/thread/context-window/select",
   "codexhost/thread/permission-mode/select",
   "codexhost/thread/commands/inspect",
   "codexhost/harness/commands/inspect",
@@ -82,6 +84,10 @@ export const CLIENT_CHANNEL_METHODS = [
   "codexhost/harness/accounts/sources",
   "codexhost/harness/accounts/list",
   "codexhost/harness/accounts/inspect",
+  "codexhost/harness/account-directory/list",
+  "codexhost/harness/account-directory/add",
+  "codexhost/harness/account-directory/select",
+  "codexhost/harness/account-directory/remove",
   "codexhost/harness/credential-imports",
   "codexhost/account/list",
   "codexhost/account/refresh",
@@ -98,6 +104,7 @@ export const CLIENT_CHANNEL_METHODS = [
   "codexhost/sessions/loaded/list",
   ...MODEL_SOURCE_METHODS,
   ...HOST_SCHEDULE_METHODS,
+  ...WORKFLOW_METHODS,
 ] as const;
 /** Native custom sections in the order returned by the official app-server. */
 export const clientThreadSectionsSchema = z

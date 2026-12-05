@@ -20,6 +20,8 @@ import {
   liveHarnessCommandPrompt,
   mergeLiveHarnessCommands,
   validateHostApprovalResponse,
+  type ContextWindowSelectCompleted,
+  type HarnessAccountDirectory,
   type HarnessAdapter,
   type HarnessCommandAccepted,
   type HarnessCommandCapability,
@@ -67,6 +69,8 @@ import { LocalMediaMarkdownStream } from "@codexhost/harness-adapter/local-media
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
+  type HarnessContextWindowOptionId,
+  harnessContextWindowOptionIdSchema,
   harnessIdSchema,
   type HarnessPermissionModeId,
   harnessPermissionModeIdSchema,
@@ -95,6 +99,8 @@ import {
   type GrokPermissionRequest,
   type GrokTransportEvent,
 } from "./acp-transport.js";
+import { resolveGrokExecutable } from "./command.js";
+import type { GrokAccountStore } from "./accounts.js";
 import { GrokSessionImport } from "./session-import.js";
 import {
   GrokQuestions,
@@ -137,6 +143,7 @@ import {
   normalizeStoredGrokModelRef,
   modelStateFromInitialize,
   modelStateFromSessionResponse,
+  parseGrokContextWindowTokens,
   stateForGrokModel,
   type GrokModelState,
 } from "./grok-models.js";
@@ -160,6 +167,7 @@ import {
 export interface GrokAdapterOptions {
   command?: string;
   environment?: NodeJS.ProcessEnv;
+  accountStore?: GrokAccountStore | null;
   commandTimeoutMs?: number;
   closeTimeoutMs?: number;
   toolOutputLimit?: number;
@@ -256,6 +264,9 @@ function capabilitiesForModels(modelState: GrokModelState): HarnessSessionCapabi
     configuration: {
       selectModel: modelState.catalog.models.length > 0,
       selectThinkingOption: modelState.catalog.thinkingOptions.length > 0,
+      ...((modelState.catalog.contextWindowOptions?.length ?? 0) > 0
+        ? { selectContextWindow: true }
+        : {}),
       selectPermissionMode: true,
       permissionModeScope: "live",
     },
@@ -412,6 +423,7 @@ class GrokHarnessSession implements HarnessSession {
       modelState.currentModel,
       modelState.currentThinkingOptionId,
       options.initialPermissionModeId,
+      modelState.currentContextWindowOptionId,
     );
     this.initialState = this.#state;
     this.#snapshot = {
@@ -432,12 +444,16 @@ class GrokHarnessSession implements HarnessSession {
   currentConfiguration(): {
     model: HarnessModelRef;
     thinkingOptionId?: HarnessThinkingOptionId;
+    contextWindowOptionId?: HarnessContextWindowOptionId;
     permissionModeId?: HarnessPermissionModeId;
   } {
     return {
       model: this.#state.effectiveModel ?? this.#modelState.currentModel,
       ...(this.#state.effectiveThinkingOptionId
         ? { thinkingOptionId: this.#state.effectiveThinkingOptionId }
+        : {}),
+      ...(this.#state.effectiveContextWindowOptionId
+        ? { contextWindowOptionId: this.#state.effectiveContextWindowOptionId }
         : {}),
       ...(this.#state.effectivePermissionModeId
         ? { permissionModeId: this.#state.effectivePermissionModeId }
@@ -805,7 +821,18 @@ class GrokHarnessSession implements HarnessSession {
         error: { code: "invalidRequest", message: "Grok Model is unavailable", retryable: false },
       };
     }
-    return this.#configure(command.model, this.#state.effectiveThinkingOptionId);
+    const nextContextWindowOptionId =
+      this.#state.effectiveContextWindowOptionId &&
+      available.supportedContextWindowOptionIds?.includes(
+        this.#state.effectiveContextWindowOptionId,
+      )
+        ? this.#state.effectiveContextWindowOptionId
+        : undefined;
+    return this.#configure(
+      command.model,
+      this.#state.effectiveThinkingOptionId,
+      nextContextWindowOptionId,
+    );
   }
 
   async #selectThinking(
@@ -828,13 +855,50 @@ class GrokHarnessSession implements HarnessSession {
         },
       };
     }
-    return this.#configure(model, parsed.data);
+    return this.#configure(model, parsed.data, this.#state.effectiveContextWindowOptionId);
+  }
+
+  async selectContextWindow(
+    contextWindowOptionId: HarnessContextWindowOptionId,
+  ): Promise<HarnessResult<ContextWindowSelectCompleted>> {
+    if (this.#closePromise) return { ok: false, error: invalidState("Grok Session is closed") };
+    if (this.#active) {
+      return {
+        ok: false,
+        error: {
+          code: "sessionBusy",
+          message: "Grok Session cannot switch Context Window during an active Turn",
+          retryable: true,
+        },
+      };
+    }
+    const parsed = harnessContextWindowOptionIdSchema.safeParse(contextWindowOptionId);
+    const model = this.#state.effectiveModel;
+    const available = this.#modelState.catalog.models.find(({ ref }) => ref.id === model?.id);
+    if (
+      !parsed.success ||
+      !model ||
+      !available?.supportedContextWindowOptionIds?.includes(parsed.data)
+    ) {
+      return {
+        ok: false,
+        error: {
+          code: "invalidRequest",
+          message: "Grok Context Window option is unavailable",
+          retryable: false,
+        },
+      };
+    }
+    return this.#configure(model, this.#state.effectiveThinkingOptionId, parsed.data);
   }
 
   async #configure(
     model: HarnessModelRef,
     thinkingOptionId?: HarnessThinkingOptionId,
-  ): Promise<HarnessResult<ModelSelectCompleted | ThinkingSelectCompleted>> {
+    contextWindowOptionId?: HarnessContextWindowOptionId,
+  ): Promise<
+    HarnessResult<ModelSelectCompleted | ThinkingSelectCompleted | ContextWindowSelectCompleted>
+  > {
     if (this.#configuring) {
       return {
         ok: false,
@@ -847,7 +911,14 @@ class GrokHarnessSession implements HarnessSession {
     }
     this.#configuring = true;
     try {
-      const contextWindow = this.#modelState.defaultContextWindowTokensByModel.get(model.id);
+      const requestedTokens = parseGrokContextWindowTokens(contextWindowOptionId);
+      const defaultTokens = this.#modelState.defaultContextWindowTokensByModel.get(model.id);
+      const contextWindow = requestedTokens ?? defaultTokens;
+      const effectiveContextWindowOptionId =
+        contextWindowOptionId ??
+        (defaultTokens !== undefined
+          ? harnessContextWindowOptionIdSchema.safeParse(String(defaultTokens)).data
+          : undefined);
       await this.#transport.setModel(model.id, thinkingOptionId, contextWindow);
       if (contextWindow !== undefined) {
         this.#modelState.contextWindowTokensByModel = new Map([
@@ -861,6 +932,7 @@ class GrokHarnessSession implements HarnessSession {
         model,
         thinkingOptionId,
         this.#state.effectivePermissionModeId,
+        effectiveContextWindowOptionId,
       );
       this.#event({ type: "session.state.changed", state: this.#state });
       const selectedWindow = this.#modelState.contextWindowTokensByModel.get(model.id);
@@ -1583,10 +1655,9 @@ export class GrokAdapter implements HarnessAdapter {
   readonly normalizeStoredModelRef = normalizeStoredGrokModelRef;
   readonly credentialExport = {
     read: () =>
-      this.#closePromise
-        ? Promise.resolve([])
-        : readGrokCredentials(this.#environment ?? process.env),
+      this.#closePromise ? Promise.resolve([]) : readGrokCredentials(this.#effectiveEnvironment()),
   };
+  readonly accountDirectory?: HarnessAccountDirectory;
   readonly commandCatalog = grokCommandCatalog;
   readonly liveCommandCatalog = true;
   readonly harnessId: HarnessId = grokHarnessId;
@@ -1634,6 +1705,8 @@ export class GrokAdapter implements HarnessAdapter {
   readonly #closeTimeoutMs: number;
   readonly #dependencies: GrokAdapterDependencies;
   readonly #environment: NodeJS.ProcessEnv | undefined;
+  readonly #accounts: GrokAccountStore | null;
+  readonly #command: string | undefined;
   readonly #fetchCredits: (input: {
     environment?: NodeJS.ProcessEnv;
   }) => Promise<GrokCreditsSnapshot | null>;
@@ -1651,30 +1724,111 @@ export class GrokAdapter implements HarnessAdapter {
   constructor(options: GrokAdapterOptions = {}, dependencies?: GrokAdapterDependencies) {
     this.#closeTimeoutMs = options.closeTimeoutMs ?? DEFAULT_CLOSE_TIMEOUT_MS;
     this.#environment = options.environment;
+    this.#command = options.command;
+    this.#accounts = options.accountStore ?? null;
     this.sessionImport = new GrokSessionImport(options.environment);
     this.usageStatistics = createGrokUsageStatistics(options.environment ?? process.env);
     this.#toolOutputLimit = options.toolOutputLimit ?? DEFAULT_GROK_TOOL_OUTPUT_LIMIT;
+    if (this.#accounts) {
+      const store = this.#accounts;
+      this.accountDirectory = {
+        addMode: "login",
+        isInstalled: () =>
+          Boolean(
+            resolveGrokExecutable({
+              ...(this.#command ? { command: this.#command } : {}),
+              environment: this.#environment ?? process.env,
+            }),
+          ),
+        list: () => store.list(),
+        add: async () => {
+          const env = this.#environment ?? process.env;
+          const executable = resolveGrokExecutable({
+            ...(this.#command ? { command: this.#command } : {}),
+            environment: env,
+          });
+          if (!executable) {
+            return {
+              ok: false,
+              error: {
+                code: "notInstalled",
+                message: "Grok CLI is not installed",
+                retryable: false,
+              },
+            };
+          }
+          try {
+            await store.beginLogin(executable, env);
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return { ok: false, error: normalizeError(error, "nativeFailure") };
+          }
+        },
+        select: async (accountId: string) => {
+          try {
+            await store.select(accountId);
+            this.#inspectionCache.clear();
+            this.#credits = null;
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message: error instanceof Error ? error.message : "Grok account selection failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+        remove: async (accountId: string) => {
+          try {
+            await store.remove(accountId);
+            this.#inspectionCache.clear();
+            this.#credits = null;
+            return { ok: true, value: await store.list() };
+          } catch (error) {
+            return {
+              ok: false,
+              error: {
+                code: "invalidRequest",
+                message: error instanceof Error ? error.message : "Grok account removal failed",
+                retryable: false,
+              },
+            };
+          }
+        },
+      };
+    }
     this.#dependencies = dependencies ?? {
       randomUUID,
       createTransport: (transportOptions) =>
-        new GrokAcpTransport({ ...options, ...transportOptions }),
+        new GrokAcpTransport({
+          ...options,
+          ...transportOptions,
+          environment: this.#effectiveEnvironment(transportOptions.environment),
+        }),
     };
     this.#fetchCredits =
       this.#dependencies.fetchCredits ??
       ((input) =>
-        fetchGrokCredits(
-          input.environment
-            ? { environment: input.environment }
-            : this.#environment
-              ? { environment: this.#environment }
-              : {},
-        ));
+        fetchGrokCredits({
+          environment: this.#effectiveEnvironment(input.environment),
+        }));
+  }
+
+  #effectiveEnvironment(override?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+    return {
+      ...(this.#environment ?? process.env),
+      ...(this.#accounts?.environment() ?? {}),
+      ...(override ?? {}),
+    };
   }
 
   async inspectAccount(): Promise<HarnessAccountSnapshot | null> {
     if (this.#closePromise) return null;
     const account = await (this.#dependencies.fetchAccount ?? fetchGrokAccount)({
-      ...(this.#environment ? { environment: this.#environment } : {}),
+      environment: this.#effectiveEnvironment(),
       signal: this.#accountAbort.signal,
     });
     // The account overview reports the shared plan cap. Product breakdowns
@@ -1821,6 +1975,7 @@ export class GrokAdapter implements HarnessAdapter {
       | {
           model: HarnessModelRef;
           thinkingOptionId?: HarnessThinkingOptionId;
+          contextWindowOptionId?: HarnessContextWindowOptionId;
           permissionModeId?: HarnessPermissionModeId;
         }
       | undefined;
@@ -1932,6 +2087,7 @@ export class GrokAdapter implements HarnessAdapter {
         throw new GrokTransportError("protocolError", "Grok returned an invalid Model catalog");
       const nativeModelId = modelState.currentModel.id;
       const nativeThinkingOptionId = modelState.currentThinkingOptionId;
+      const nativeContextWindowOptionId = modelState.currentContextWindowOptionId;
       const retainedConfiguration = sourceConfiguration;
       if ((input.kind === "rollbackLastTurn" || input.kind === "fork") && retainedConfiguration) {
         const operation = input.kind === "rollbackLastTurn" ? "Rewind" : "Fork";
@@ -1956,8 +2112,20 @@ export class GrokAdapter implements HarnessAdapter {
           );
         }
         if (
+          retainedConfiguration.contextWindowOptionId &&
+          !catalogModel.supportedContextWindowOptionIds?.includes(
+            retainedConfiguration.contextWindowOptionId,
+          )
+        ) {
+          throw new GrokTransportError(
+            "protocolError",
+            `Grok Context Window option is unavailable after ${operation}`,
+          );
+        }
+        if (
           retainedConfiguration.model.id !== modelState.currentModel.id ||
-          retainedConfiguration.thinkingOptionId !== modelState.currentThinkingOptionId
+          retainedConfiguration.thinkingOptionId !== modelState.currentThinkingOptionId ||
+          retainedConfiguration.contextWindowOptionId !== modelState.currentContextWindowOptionId
         ) {
           modelState.currentModel = retainedConfiguration.model;
           if (retainedConfiguration.thinkingOptionId) {
@@ -1965,11 +2133,18 @@ export class GrokAdapter implements HarnessAdapter {
           } else {
             delete modelState.currentThinkingOptionId;
           }
+          if (retainedConfiguration.contextWindowOptionId) {
+            modelState.currentContextWindowOptionId = retainedConfiguration.contextWindowOptionId;
+          } else {
+            delete modelState.currentContextWindowOptionId;
+          }
         }
       }
       if (input.kind === "create") {
         const selectedModel = input.model ?? modelState.currentModel;
         const selectedThinking = input.thinkingOptionId ?? modelState.currentThinkingOptionId;
+        const selectedContextWindow =
+          input.contextWindowOptionId ?? modelState.currentContextWindowOptionId;
         const catalogModel = modelState.catalog.models.find(
           ({ ref }) => ref.id === selectedModel.id,
         );
@@ -1985,12 +2160,32 @@ export class GrokAdapter implements HarnessAdapter {
           );
         }
         if (
+          input.contextWindowOptionId &&
+          !catalogModel.supportedContextWindowOptionIds?.includes(input.contextWindowOptionId)
+        ) {
+          throw new GrokTransportError(
+            "protocolError",
+            "Requested Grok Context Window option is unavailable",
+          );
+        }
+        const effectiveSelectedContextWindow =
+          selectedContextWindow &&
+          catalogModel.supportedContextWindowOptionIds?.includes(selectedContextWindow)
+            ? selectedContextWindow
+            : undefined;
+        if (
           selectedModel.id !== modelState.currentModel.id ||
-          selectedThinking !== modelState.currentThinkingOptionId
+          selectedThinking !== modelState.currentThinkingOptionId ||
+          effectiveSelectedContextWindow !== modelState.currentContextWindowOptionId
         ) {
           modelState.currentModel = selectedModel;
           if (selectedThinking) modelState.currentThinkingOptionId = selectedThinking;
           else delete modelState.currentThinkingOptionId;
+          if (effectiveSelectedContextWindow) {
+            modelState.currentContextWindowOptionId = effectiveSelectedContextWindow;
+          } else {
+            delete modelState.currentContextWindowOptionId;
+          }
         }
       }
       const savedModel =
@@ -2003,14 +2198,29 @@ export class GrokAdapter implements HarnessAdapter {
         if (thinking && !savedModel.supportedThinkingOptionIds?.includes(thinking)) {
           delete modelState.currentThinkingOptionId;
         }
+        const savedContext = input.kind === "resume" ? input.contextWindowOptionId : undefined;
+        if (savedContext && savedModel.supportedContextWindowOptionIds?.includes(savedContext)) {
+          modelState.currentContextWindowOptionId = savedContext;
+        } else if (
+          modelState.currentContextWindowOptionId &&
+          !savedModel.supportedContextWindowOptionIds?.includes(
+            modelState.currentContextWindowOptionId,
+          )
+        ) {
+          delete modelState.currentContextWindowOptionId;
+        }
       }
-      const contextWindow = modelState.defaultContextWindowTokensByModel.get(
-        modelState.currentModel.id,
+      const explicitContextWindow = parseGrokContextWindowTokens(
+        modelState.currentContextWindowOptionId,
       );
+      const contextWindow =
+        explicitContextWindow ??
+        modelState.defaultContextWindowTokensByModel.get(modelState.currentModel.id);
       if (
         savedModel ||
         modelState.currentModel.id !== nativeModelId ||
         modelState.currentThinkingOptionId !== nativeThinkingOptionId ||
+        modelState.currentContextWindowOptionId !== nativeContextWindowOptionId ||
         (contextWindow !== undefined &&
           modelState.contextWindowTokensByModel.get(modelState.currentModel.id) !== contextWindow)
       ) {

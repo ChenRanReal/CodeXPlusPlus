@@ -12,6 +12,7 @@ import { threadUsageSnapshotSchema } from "./thread-usage.js";
 export const HARNESS_MODEL_REF_MAX_LENGTH = 512;
 export const HARNESS_MODEL_LABEL_MAX_LENGTH = 256;
 export const HARNESS_THINKING_OPTION_ID_MAX_LENGTH = 128;
+export const HARNESS_CONTEXT_WINDOW_OPTION_ID_MAX_LENGTH = 128;
 export const THREAD_OWNERSHIP_LIST_MAX_LENGTH = 100;
 
 const nonBlankTextSchema = z.string().refine((value) => value.trim().length > 0, {
@@ -78,6 +79,22 @@ export const harnessThinkingOptionSchema = z
 
 export type HarnessThinkingOption = z.infer<typeof harnessThinkingOptionSchema>;
 
+export const harnessContextWindowOptionIdSchema = nonBlankTextSchema
+  .max(HARNESS_CONTEXT_WINDOW_OPTION_ID_MAX_LENGTH)
+  .regex(/^[A-Za-z0-9._~-]+$/u, "Context Window option ID must use transport-safe characters")
+  .brand<"HarnessContextWindowOptionId">();
+
+export type HarnessContextWindowOptionId = z.infer<typeof harnessContextWindowOptionIdSchema>;
+
+export const harnessContextWindowOptionSchema = z
+  .object({
+    id: harnessContextWindowOptionIdSchema,
+    label: nonBlankTextSchema.max(HARNESS_MODEL_LABEL_MAX_LENGTH),
+  })
+  .strict();
+
+export type HarnessContextWindowOption = z.infer<typeof harnessContextWindowOptionSchema>;
+
 export const harnessModelSchema = z
   .object({
     ref: harnessModelRefSchema,
@@ -86,6 +103,7 @@ export const harnessModelSchema = z
     /** Optional opaque selection for this same Model with priority processing enabled. */
     fastModel: harnessModelRefSchema.optional(),
     supportedThinkingOptionIds: z.array(harnessThinkingOptionIdSchema).optional(),
+    supportedContextWindowOptionIds: z.array(harnessContextWindowOptionIdSchema).optional(),
   })
   .strict()
   .refine(
@@ -125,17 +143,36 @@ const harnessThinkingOptionsSchema = z
     }
   });
 
+const harnessContextWindowOptionsSchema = z
+  .array(harnessContextWindowOptionSchema)
+  .superRefine((options, context) => {
+    const ids = new Set<string>();
+    for (const [index, option] of options.entries()) {
+      if (ids.has(option.id)) {
+        context.addIssue({
+          code: "custom",
+          message: "Context Window option IDs must be unique",
+          path: [index, "id"],
+        });
+      }
+      ids.add(option.id);
+    }
+  });
+
 export const harnessModelCatalogSchema = z
   .object({
     models: z.array(harnessModelSchema),
     defaultModel: harnessModelRefSchema.optional(),
     thinkingOptions: harnessThinkingOptionsSchema,
     defaultThinkingOptionId: harnessThinkingOptionIdSchema.optional(),
+    contextWindowOptions: harnessContextWindowOptionsSchema.optional(),
+    defaultContextWindowOptionId: harnessContextWindowOptionIdSchema.optional(),
   })
   .strict()
   .superRefine((catalog, context) => {
     const refs: HarnessModelRef[] = [];
     const thinkingIds = new Set(catalog.thinkingOptions.map(({ id }) => id));
+    const contextWindowIds = new Set((catalog.contextWindowOptions ?? []).map(({ id }) => id));
     for (const [index, model] of catalog.models.entries()) {
       if (refs.some((ref) => sameHarnessModelRef(ref, model.ref))) {
         context.addIssue({
@@ -173,6 +210,26 @@ export const harnessModelCatalogSchema = z
           });
         }
       }
+      const supportedContextIds = new Set<string>();
+      for (const [optionIndex, optionId] of (
+        model.supportedContextWindowOptionIds ?? []
+      ).entries()) {
+        if (supportedContextIds.has(optionId)) {
+          context.addIssue({
+            code: "custom",
+            message: "Supported Context Window option IDs must be unique per Model",
+            path: ["models", index, "supportedContextWindowOptionIds", optionIndex],
+          });
+        }
+        supportedContextIds.add(optionId);
+        if (!contextWindowIds.has(optionId)) {
+          context.addIssue({
+            code: "custom",
+            message: "Supported Context Window option must exist in the catalog",
+            path: ["models", index, "supportedContextWindowOptionIds", optionIndex],
+          });
+        }
+      }
     }
     if (catalog.defaultModel && !catalogModelForRef(catalog, catalog.defaultModel)) {
       context.addIssue({
@@ -186,6 +243,16 @@ export const harnessModelCatalogSchema = z
         code: "custom",
         message: "Default Thinking option must exist in the catalog",
         path: ["defaultThinkingOptionId"],
+      });
+    }
+    if (
+      catalog.defaultContextWindowOptionId &&
+      !contextWindowIds.has(catalog.defaultContextWindowOptionId)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Default Context Window option must exist in the catalog",
+        path: ["defaultContextWindowOptionId"],
       });
     }
   });
@@ -220,6 +287,7 @@ export const harnessSessionCapabilitiesSchema = z
       .object({
         selectModel: z.boolean(),
         selectThinkingOption: z.boolean(),
+        selectContextWindow: z.boolean().optional(),
         selectPermissionMode: z.boolean(),
         permissionModeScope: harnessPermissionModeScopeSchema.default("live"),
       })
@@ -256,6 +324,8 @@ export const harnessConfigurationStateSchema = z
     resolvedModelLabel: harnessResolvedModelLabelSchema.optional(),
     effectiveThinkingOptionId: harnessThinkingOptionIdSchema.optional(),
     availableThinkingOptions: harnessThinkingOptionsSchema.optional(),
+    effectiveContextWindowOptionId: harnessContextWindowOptionIdSchema.optional(),
+    availableContextWindowOptions: harnessContextWindowOptionsSchema.optional(),
     effectivePermissionModeId: harnessPermissionModeIdSchema.optional(),
   })
   .strict()
@@ -269,6 +339,19 @@ export const harnessConfigurationStateSchema = z
         code: "custom",
         message: "Effective Thinking option must be currently available",
         path: ["effectiveThinkingOptionId"],
+      });
+    }
+    if (
+      state.effectiveContextWindowOptionId &&
+      state.availableContextWindowOptions &&
+      !state.availableContextWindowOptions.some(
+        ({ id }) => id === state.effectiveContextWindowOptionId,
+      )
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Effective Context Window option must be currently available",
+        path: ["effectiveContextWindowOptionId"],
       });
     }
   });
@@ -365,6 +448,15 @@ export const threadThinkingSelectParamsSchema = z
 
 export type ThreadThinkingSelectParams = z.infer<typeof threadThinkingSelectParamsSchema>;
 
+export const threadContextWindowSelectParamsSchema = z
+  .object({
+    threadId: hostThreadIdSchema,
+    contextWindowOptionId: harnessContextWindowOptionIdSchema,
+  })
+  .strict();
+
+export type ThreadContextWindowSelectParams = z.infer<typeof threadContextWindowSelectParamsSchema>;
+
 export const threadInspectionParamsSchema = z
   .object({
     threadId: hostThreadIdSchema,
@@ -396,6 +488,8 @@ const externalThreadInspectionSchema = z
     resolvedModelLabel: harnessResolvedModelLabelSchema.optional(),
     effectiveThinkingOptionId: harnessThinkingOptionIdSchema.optional(),
     availableThinkingOptions: harnessThinkingOptionsSchema.optional(),
+    effectiveContextWindowOptionId: harnessContextWindowOptionIdSchema.optional(),
+    availableContextWindowOptions: harnessContextWindowOptionsSchema.optional(),
     effectivePermissionModeId: harnessPermissionModeIdSchema.optional(),
     /** Live Session catalog when it, not the Adapter inspection, contains `effectiveModel`. */
     catalog: harnessModelCatalogSchema.optional(),

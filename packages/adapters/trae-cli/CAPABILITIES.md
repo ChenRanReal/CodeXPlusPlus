@@ -21,7 +21,7 @@
 | A4 | 创建 Session | 必做 | P0 | 支持 | src/adapter.ts、src/transport.ts | test/adapter.test.ts | `session/new`，工作目录只在本次进程标为受信任 |
 | A5 | 执行 Turn | 必做 | P0 | 支持 | src/session.ts | test/adapter.test.ts | 文本 prompt |
 | A6 | 取消 | 必做 | P0 | 支持 | src/session.ts、src/transport.ts | `session/cancel` | |
-| A7 | 只读快照 | 必做 | P0 | 支持 | src/projection.ts、src/session.ts | 从 ACP replay 的 `turnId` 分组 | 回放轮次结果标为 unknown |
+| A7 | 只读快照 | 必做 | P0 | 支持 | src/projection.ts、src/session.ts、src/rollout-outcomes.ts | 从 ACP 回放分组，使用本机会话日志的终止事件恢复轮次状态 | 无法验证终止事件时保留未知结果 |
 | A8 | 持久身份 + resume | 必做 | P0 | 支持 | src/adapter.ts、src/transport.ts | `session/load`；已知 Turn 对不上则拒绝 | |
 | A9 | 错误与并发 | 必做 | P0 | 支持 | src/session.ts | 忙碌时 `sessionBusy`，关闭后 `invalidState` | |
 | A10 | 关闭 | 必做 | P0 | 支持 | src/adapter.ts、src/session.ts、src/transport.ts | test/adapter.test.ts | 结束输出并关掉 CLI 进程 |
@@ -59,7 +59,7 @@
 
 - Fork 在 initialize 的 `sessionCapabilities.fork` 里出现，但没有已验证的 `session/fork` 请求。打开 fork 返回 `unsupported`。
 - initialize 声明支持 steering。当前没有对应请求记录，`turn.steer` 返回 `unsupported`，由 Host 取消后作为下一轮发送。
-- 回放快照能按 `turnId` 分组，但不能从 replay 恢复轮次成败，结果是 `unknown`。
+- 历史快照使用 ACP 回放内容，并以当前 TRAE 账号的会话日志确认轮次结束状态。`turn_aborted` 恢复为已中断。缺少可验证的终止事件时保留未知结果，Desktop 以未完成状态显示，并沿用既有状态翻译。
 - 接收委派只确认了无人值守会选择 `bypass_permissions`，没有对真实模型做过委派。
 - 请求级计量和向下委派尚未接入。
 - TRAE CN 个人用量接口提供积分包到期日。各包余额与账户余额对账后显示到期明细，CLI 余额 RPC 提供回退。

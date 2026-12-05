@@ -107,9 +107,16 @@ function* partsFromEvent(
     name === "error" ||
     (name !== "output" && record.code && record.message && !record.response)
   ) {
+    const nestedError = asRecord(record.error);
+    const message =
+      textField(record, "message") ||
+      textField(record, "msg") ||
+      (nestedError ? textField(nestedError, "message") : "") ||
+      (typeof data === "string" && data.trim() ? data.trim() : "") ||
+      "Trae 返回了错误";
     yield {
       type: "error",
-      message: textField(record, "message") || "Trae 返回了错误",
+      message,
     };
     return;
   }
@@ -134,7 +141,7 @@ function* partsFromEvent(
   if (Array.isArray(calls)) {
     for (const call of calls) {
       const item = asRecord(call);
-      const fn = asRecord(item?.function_call);
+      const fn = asRecord(item?.function_call) ?? asRecord(item?.function);
       if (fn && typeof item?.index === "number") {
         appendNativeTool(nativeTools, item.index, fn);
         continue;

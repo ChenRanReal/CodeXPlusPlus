@@ -62,7 +62,7 @@ export class CodeBuddyAcpClient implements CodeBuddyClient {
 
   constructor(
     readonly options: Parameters<CodeBuddyClientFactory>[0],
-    readonly operationTimeoutMs = 15_000,
+    readonly operationTimeoutMs = 30_000,
     readonly invocationFactory: CodeBuddyInvocationFactory = codeBuddyInvocation,
   ) {
     void this.#failed.catch(() => {});
@@ -167,7 +167,7 @@ export class CodeBuddyAcpClient implements CodeBuddyClient {
           clientCapabilities: { _meta: { "codebuddy.ai": { question: true } } },
         }),
       "ACP initialize",
-      15_000,
+      30_000,
     );
     if (result.protocolVersion !== 1 || !result.agentCapabilities?.loadSession) {
       throw new CodeBuddyError("unsupported", "ACP v1 with session/load is required");
@@ -183,7 +183,7 @@ export class CodeBuddyAcpClient implements CodeBuddyClient {
             ? this.#connection.loadSession({ cwd, sessionId, mcpServers: [] })
             : this.#connection.newSession({ cwd, mcpServers: [] }),
         "ACP Session open",
-        20_000,
+        60_000,
       ),
     );
   }

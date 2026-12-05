@@ -2,6 +2,19 @@ import { createSign, generateKeyPairSync, randomBytes, randomInt, randomUUID } f
 
 import type { ChatMessage, ChatRequest } from "./anthropic.js";
 import { parseTraeSse, type ChatPart } from "./events.js";
+import { createResilientFetch, type ResilientFetch } from "./resilient-fetch.js";
+
+const MAX_CHAT_ATTEMPTS = 3;
+const MAX_LIST_ATTEMPTS = 3;
+const DEFAULT_RETRY_DELAY_MS = 300;
+const RETRYABLE_HTTP_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+
+export class TraeAuthError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "TraeAuthError";
+  }
+}
 
 const AUTH_HOST = "https://api.trae.cn";
 const WEB_HOST = "https://www.trae.cn";
@@ -43,6 +56,7 @@ export interface TraeModelInfo {
 
 export interface TraeClientOptions {
   fetch?: typeof fetch;
+  retryDelayMs?: number;
 }
 
 function digits(length: number): string {
@@ -223,9 +237,21 @@ async function readError(response: Response): Promise<string> {
 
 export class TraeCnClient {
   readonly #fetch: typeof fetch;
+  readonly #ownedFetch: ResilientFetch | undefined;
+  readonly #retryDelayMs: number;
 
   constructor(options: TraeClientOptions = {}) {
-    this.#fetch = options.fetch ?? fetch;
+    if (options.fetch) {
+      this.#fetch = options.fetch;
+    } else {
+      this.#ownedFetch = createResilientFetch();
+      this.#fetch = this.#ownedFetch.fetch;
+    }
+    this.#retryDelayMs = options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS;
+  }
+
+  close(): void {
+    this.#ownedFetch?.close();
   }
 
   async refresh(account: TraeAccount): Promise<TraeAccount> {
@@ -263,22 +289,45 @@ export class TraeCnClient {
 
   /** Lists selectable model names and their catalog-provided chat routing. */
   async listModels(account: TraeAccount): Promise<readonly TraeModelInfo[]> {
-    const response = await this.#fetch(
-      `${account.apiHost ?? MODEL_HOST}/api/ide/v1/batch_get_detail_param`,
-      {
-        method: "POST",
-        headers: this.#headers(account),
-        body: JSON.stringify({
-          functions: FUNCTIONS,
-          agent_type: "",
-          current_config_info: { config_name: "", is_custom_model: false },
-          mode_type: 0,
-          access_type: 0,
-          show_custom_model: true,
-        }),
-      },
-    );
-    if (!response.ok) throw new Error(`读取模型失败：${await readError(response)}`);
+    let response: Response | undefined;
+    let lastError = "读取模型失败";
+    for (let attempt = 1; attempt <= MAX_LIST_ATTEMPTS; attempt += 1) {
+      try {
+        const res = await this.#fetch(
+          `${account.apiHost ?? MODEL_HOST}/api/ide/v1/batch_get_detail_param`,
+          {
+            method: "POST",
+            headers: this.#headers(account),
+            body: JSON.stringify({
+              functions: FUNCTIONS,
+              agent_type: "",
+              current_config_info: { config_name: "", is_custom_model: false },
+              mode_type: 0,
+              access_type: 0,
+              show_custom_model: true,
+            }),
+          },
+        );
+        if (res.ok) {
+          response = res;
+          break;
+        }
+        const detail = await readError(res);
+        if (res.status === 401 || res.status === 403) {
+          throw new TraeAuthError(`读取模型失败：${detail}`);
+        }
+        lastError = `读取模型失败：${detail}`;
+        if (!RETRYABLE_HTTP_STATUS.has(res.status) || attempt >= MAX_LIST_ATTEMPTS) {
+          throw new Error(lastError);
+        }
+      } catch (error) {
+        if (error instanceof TraeAuthError) throw error;
+        lastError = `读取模型失败：${describeNetworkError(error)}`;
+        if (attempt >= MAX_LIST_ATTEMPTS) throw new Error(lastError);
+      }
+      await sleep(this.#retryDelayMs * attempt);
+    }
+    if (!response) throw new Error(lastError);
     const body = asRecord(await response.json()) ?? {};
     const groups = body.function_configs ?? asRecord(body.data)?.function_configs;
     if (!Array.isArray(groups)) throw new Error("Trae CN 没有返回模型列表");
@@ -336,34 +385,106 @@ export class TraeCnClient {
     const functions = chatFunctions(model);
     let lastError = "Trae CN 没有返回模型结果";
     for (const functionName of functions) {
-      const response = await this.#fetch(
-        `${account.apiHost ?? MODEL_HOST}/api/agent/v3/llm_utils_chat`,
-        {
-          method: "POST",
-          headers: { ...this.#headers(account), Accept: "text/event-stream" },
-          body: JSON.stringify(chatBody(request, functionName, model)),
-          ...(signal ? { signal } : {}),
-        },
-      );
-      if (!response.ok) {
-        lastError = await readError(response);
-        if (response.status === 400) continue;
-        throw new Error(lastError);
+      for (let attempt = 1; attempt <= MAX_CHAT_ATTEMPTS; attempt += 1) {
+        if (signal?.aborted) throw abortReason(signal);
+        let response: Response;
+        try {
+          response = await this.#fetch(
+            `${account.apiHost ?? MODEL_HOST}/api/agent/v3/llm_utils_chat`,
+            {
+              method: "POST",
+              headers: { ...this.#headers(account), Accept: "text/event-stream" },
+              body: JSON.stringify(chatBody(request, functionName, model)),
+              ...(signal ? { signal } : {}),
+            },
+          );
+        } catch (error) {
+          if (signal?.aborted) throw error;
+          lastError = describeNetworkError(error);
+          if (attempt < MAX_CHAT_ATTEMPTS) {
+            await sleep(this.#retryDelayMs * attempt, signal);
+            continue;
+          }
+          break;
+        }
+        if (!response.ok) {
+          lastError = await readError(response);
+          if (response.status === 401 || response.status === 403) {
+            throw new TraeAuthError(lastError);
+          }
+          if (response.status === 400) break;
+          if (RETRYABLE_HTTP_STATUS.has(response.status) && attempt < MAX_CHAT_ATTEMPTS) {
+            await sleep(this.#retryDelayMs * attempt, signal);
+            continue;
+          }
+          throw new Error(lastError);
+        }
+        const contentType = response.headers.get("content-type") ?? "";
+        if (!contentType.includes("event-stream")) {
+          lastError = errorMessage(await response.text()) || "Trae CN 没有返回流式结果";
+          if (attempt < MAX_CHAT_ATTEMPTS) {
+            await sleep(this.#retryDelayMs * attempt, signal);
+            continue;
+          }
+          break;
+        }
+        if (!response.body) {
+          lastError = "Trae CN 没有返回内容";
+          if (attempt < MAX_CHAT_ATTEMPTS) {
+            await sleep(this.#retryDelayMs * attempt, signal);
+            continue;
+          }
+          break;
+        }
+        let produced = false;
+        let preOutputError: string | undefined;
+        let pendingUsage: ChatPart | undefined;
+        try {
+          for await (const part of parseTraeSse(decodeStream(response.body))) {
+            if (part.type === "error") {
+              if (produced) {
+                yield part;
+                return;
+              }
+              preOutputError = part.message;
+              break;
+            }
+            if (part.type === "usage") {
+              if (produced) yield part;
+              else pendingUsage = part;
+              continue;
+            }
+            if (!produced) {
+              produced = true;
+              if (pendingUsage) {
+                yield pendingUsage;
+                pendingUsage = undefined;
+              }
+            }
+            yield part;
+          }
+        } catch (error) {
+          if (produced || signal?.aborted) throw error;
+          lastError = describeNetworkError(error);
+          if (attempt < MAX_CHAT_ATTEMPTS) {
+            await sleep(this.#retryDelayMs * attempt, signal);
+            continue;
+          }
+          break;
+        }
+        if (produced) return;
+        lastError = preOutputError || "Trae CN 没有返回模型结果";
+        if (
+          preOutputError &&
+          /token|auth|unauthorized|unauthenticated|登录/iu.test(preOutputError)
+        ) {
+          throw new TraeAuthError(preOutputError);
+        }
+        if (attempt < MAX_CHAT_ATTEMPTS) {
+          await sleep(this.#retryDelayMs * attempt, signal);
+          continue;
+        }
       }
-      const contentType = response.headers.get("content-type") ?? "";
-      if (!contentType.includes("event-stream")) {
-        lastError = errorMessage(await response.text()) || "Trae CN 没有返回流式结果";
-        continue;
-      }
-      if (!response.body) throw new Error("Trae CN 没有返回内容");
-      let produced = false;
-      for await (const part of parseTraeSse(decodeStream(response.body))) {
-        if (part.type === "text" || part.type === "reasoning" || part.type === "tool")
-          produced = true;
-        yield part;
-      }
-      if (produced) return;
-      lastError = "Trae CN 没有返回模型结果";
     }
     throw new Error(lastError);
   }
@@ -538,4 +659,37 @@ export function deviceProof(
   const text = ["POST", path, clientId, refresh, String(timestamp), nonce].join("\n");
   const signature = createSign("sha256").update(text).sign(privateKey).toString("base64");
   return { Signature: signature, Timestamp: timestamp, Nonce: nonce };
+}
+
+function describeNetworkError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const cause = (error as { cause?: unknown }).cause;
+  if (cause instanceof Error && cause.message) {
+    return `${error.message} (${cause.message})`;
+  }
+  return error.message || "Trae CN 网络请求失败";
+}
+
+function abortReason(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  if (reason instanceof Error) return reason;
+  const error = new Error(typeof reason === "string" && reason ? reason : "请求已取消");
+  error.name = "AbortError";
+  return error;
+}
+
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  if (signal?.aborted) return Promise.reject(abortReason(signal));
+  return new Promise((resolve, reject) => {
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      reject(abortReason(signal as AbortSignal));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
 }

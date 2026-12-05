@@ -12,6 +12,8 @@ import type {
   HarnessPermissionModeId,
   HarnessSessionCapabilities,
   HarnessSessionImportCandidate,
+  HarnessContextWindowOption,
+  HarnessContextWindowOptionId,
   HarnessThinkingOption,
   HarnessThinkingOptionId,
   HostInteractionId,
@@ -38,6 +40,8 @@ export type {
   HarnessPermissionModeId,
   HarnessSessionCapabilities,
   HarnessSessionImportCandidate,
+  HarnessContextWindowOption,
+  HarnessContextWindowOptionId,
   HarnessThinkingOption,
   HarnessThinkingOptionId,
 } from "@codexhost/shared-contracts";
@@ -96,6 +100,7 @@ export interface CreateSessionInput {
   prewarm?: true;
   model?: HarnessModelRef;
   thinkingOptionId?: HarnessThinkingOptionId;
+  contextWindowOptionId?: HarnessContextWindowOptionId;
   permissionModeId?: HarnessPermissionModeId;
 }
 
@@ -106,6 +111,7 @@ export interface ResumeSessionInput {
    */
   model?: HarnessModelRef;
   thinkingOptionId?: HarnessThinkingOptionId;
+  contextWindowOptionId?: HarnessContextWindowOptionId;
   kind: "resume";
   nativeRef: NativeSessionRef;
   cwd: string;
@@ -127,6 +133,7 @@ export interface RollbackLastTurnSessionInput {
   /** Current settings required by a derived Session before it can start native work. */
   model?: HarnessModelRef;
   thinkingOptionId?: HarnessThinkingOptionId;
+  contextWindowOptionId?: HarnessContextWindowOptionId;
   permissionModeId?: HarnessPermissionModeId;
   kind: "rollbackLastTurn";
   sourceRef: NativeSessionRef;
@@ -143,6 +150,8 @@ export interface HarnessSessionState {
   resolvedModelLabel?: string;
   effectiveThinkingOptionId?: HarnessThinkingOptionId;
   availableThinkingOptions?: HarnessThinkingOption[];
+  effectiveContextWindowOptionId?: HarnessContextWindowOptionId;
+  availableContextWindowOptions?: HarnessContextWindowOption[];
   effectivePermissionModeId?: HarnessPermissionModeId;
 }
 
@@ -315,6 +324,10 @@ export interface ThinkingSelectCompleted {
   completed: true;
 }
 
+export interface ContextWindowSelectCompleted {
+  completed: true;
+}
+
 export interface PermissionModeSelectCompleted {
   completed: true;
 }
@@ -473,7 +486,12 @@ export type HistoricalTurnOutcome =
   | { status: "succeeded" }
   | { status: "failed"; error: HarnessError }
   | { status: "cancelled"; reason?: string }
-  | { status: "unknown"; reason: string };
+  | {
+      status: "unknown";
+      reason: string;
+      /** The Harness normally records a terminal event, but none could be verified. */
+      expectsTerminalRecord?: true;
+    };
 
 export interface HostTurnSnapshot {
   nativeTurnRef: NativeTurnRef;
@@ -702,6 +720,9 @@ export interface HarnessSession {
   execute(
     command: PermissionModeSelectCommand,
   ): Promise<HarnessResult<PermissionModeSelectCompleted>>;
+  selectContextWindow?(
+    contextWindowOptionId: HarnessContextWindowOptionId,
+  ): Promise<HarnessResult<ContextWindowSelectCompleted>>;
   close(): Promise<void>;
 }
 

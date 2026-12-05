@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 
 import {
@@ -7,8 +8,8 @@ import {
   openAiToChat,
   writeAnthropicStream,
 } from "./anthropic.js";
-import { splitToolCalls, type ChatPart } from "./events.js";
 import type { ChatRequest } from "./anthropic.js";
+import { splitToolCalls, type ChatPart } from "./events.js";
 
 export interface ProxyModel {
   readonly id: string;
@@ -36,11 +37,19 @@ export async function startModelProxy(
   const server = createServer((request, response) => {
     void handle(request, response, apiKey, handlers).catch((error: unknown) => {
       if (response.headersSent) {
-        response.end();
+        if (!response.writableEnded) {
+          response.destroy(error instanceof Error ? error : undefined);
+        }
         return;
       }
       const message = error instanceof Error ? error.message : "模型来源请求失败";
-      sendJson(response, 502, anthropicError(message));
+      const pathname = requestPathname(request);
+      sendError(
+        response,
+        502,
+        message,
+        pathname === "/v1/chat/completions" ? "openai" : "anthropic",
+      );
     });
   });
   const port = await listen(server, preferredPort);
@@ -87,12 +96,13 @@ async function handle(
     sendJson(response, 200, { ok: true });
     return;
   }
+  const pathname = requestPathname(request);
+  const errorFormat = pathname === "/v1/chat/completions" ? "openai" : "anthropic";
   if (!authorized(request, apiKey)) {
-    sendJson(response, 401, anthropicError("API Key 不正确", 401));
+    sendError(response, 401, "API Key 不正确", errorFormat);
     return;
   }
-  const url = new URL(request.url ?? "/", "http://127.0.0.1");
-  if (request.method === "GET" && url.pathname === "/v1/models") {
+  if (request.method === "GET" && pathname === "/v1/models") {
     const models = await handlers.listModels();
     sendJson(response, 200, {
       object: "list",
@@ -106,15 +116,15 @@ async function handle(
     return;
   }
   if (request.method !== "POST") {
-    sendJson(response, 404, anthropicError("没有这个接口", 404));
+    sendError(response, 404, "没有这个接口", errorFormat);
     return;
   }
   const body = JSON.parse(await readBody(request)) as unknown;
-  const signal = abortOnClose(request);
-  if (url.pathname === "/v1/messages") {
+  const signal = abortOnClose(response);
+  if (pathname === "/v1/messages") {
     const chat = anthropicToChat(body);
     const stream = await handlers.chat(chat, signal);
-    const parts = splitToolCalls(stream);
+    const parts = await primeParts(splitToolCalls(stream));
     if (!chat.stream) {
       sendJson(response, 200, await collectAnthropicMessage(chat.model, parts));
       return;
@@ -133,13 +143,26 @@ async function handle(
     response.end();
     return;
   }
-  if (url.pathname === "/v1/chat/completions") {
+  if (pathname === "/v1/chat/completions") {
     const chat = openAiToChat(body);
     const stream = await handlers.chat(chat, signal);
-    await writeOpenAi(response, chat.model, splitToolCalls(stream));
+    const parts = await primeParts(splitToolCalls(stream));
+    if (!chat.stream) {
+      sendJson(response, 200, await collectOpenAiCompletion(chat.model, parts));
+      return;
+    }
+    await writeOpenAi(response, chat.model, parts);
     return;
   }
-  sendJson(response, 404, anthropicError("没有这个接口", 404));
+  sendError(response, 404, "没有这个接口", errorFormat);
+}
+
+function requestPathname(request: IncomingMessage): string {
+  try {
+    return new URL(request.url ?? "/", "http://127.0.0.1").pathname;
+  } catch {
+    return "/";
+  }
 }
 
 function authorized(request: IncomingMessage, apiKey: string): boolean {
@@ -168,15 +191,139 @@ function readBody(request: IncomingMessage): Promise<string> {
   });
 }
 
-function abortOnClose(request: IncomingMessage): AbortSignal {
+function abortOnClose(response: ServerResponse): AbortSignal {
   const controller = new AbortController();
-  request.on("close", () => controller.abort());
+  response.on("close", () => {
+    if (!response.writableFinished) controller.abort();
+  });
   return controller.signal;
 }
 
 function sendJson(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   response.end(JSON.stringify(body));
+}
+
+function sendError(
+  response: ServerResponse,
+  status: number,
+  message: string,
+  format: "openai" | "anthropic",
+): void {
+  if (format === "openai") {
+    sendJson(response, status, {
+      error: {
+        message,
+        type: status === 401 ? "authentication_error" : "api_error",
+        code: status === 401 ? "invalid_api_key" : "upstream_error",
+      },
+    });
+    return;
+  }
+  sendJson(response, status, {
+    type: "error",
+    error: { type: status === 401 ? "authentication_error" : "api_error", message },
+  });
+}
+
+/**
+ * Pulls from upstream until the first non-empty output part arrives so upstream
+ * connection/empty-stream failures return an HTTP error instead of an empty 200 SSE stream.
+ */
+async function primeParts(parts: AsyncIterable<ChatPart>): Promise<AsyncIterable<ChatPart>> {
+  const iterator = parts[Symbol.asyncIterator]();
+  const buffered: ChatPart[] = [];
+  let produced = false;
+  try {
+    while (!produced) {
+      const next = await iterator.next();
+      if (next.done) break;
+      const part = next.value;
+      if (part.type === "error") throw new Error(part.message);
+      buffered.push(part);
+      if (
+        part.type === "tool" ||
+        (part.type === "text" && part.text.length > 0) ||
+        (part.type === "reasoning" && part.text.length > 0)
+      ) {
+        produced = true;
+      }
+    }
+    if (!produced) throw new Error("Trae CN 没有返回模型结果");
+  } catch (error) {
+    await iterator.return?.().catch(() => undefined);
+    throw error;
+  }
+  return (async function* () {
+    try {
+      for (const part of buffered) yield part;
+      for (;;) {
+        const next = await iterator.next();
+        if (next.done) break;
+        yield next.value;
+      }
+    } finally {
+      await iterator.return?.().catch(() => undefined);
+    }
+  })();
+}
+
+async function collectOpenAiCompletion(
+  model: string,
+  parts: AsyncIterable<ChatPart>,
+): Promise<unknown> {
+  const runId = randomBytes(4).toString("hex");
+  const id = `chatcmpl_${Date.now().toString(36)}_${runId}`;
+  const created = Math.floor(Date.now() / 1000);
+  let content = "";
+  let reasoning = "";
+  const toolCalls: {
+    id: string;
+    type: "function";
+    function: { name: string; arguments: string };
+  }[] = [];
+  let inputTokens = 0;
+  let outputTokens = 0;
+  for await (const part of parts) {
+    if (part.type === "error") throw new Error(part.message);
+    if (part.type === "usage") {
+      inputTokens = part.inputTokens;
+      outputTokens = part.outputTokens;
+    } else if (part.type === "text") {
+      content += part.text;
+    } else if (part.type === "reasoning") {
+      reasoning += part.text;
+    } else if (part.type === "tool") {
+      toolCalls.push({
+        id: `call_${runId}_${toolCalls.length.toString(36)}`,
+        type: "function",
+        function: { name: part.name, arguments: part.arguments },
+      });
+    }
+  }
+  return {
+    id,
+    object: "chat.completion",
+    created,
+    model,
+    choices: [
+      {
+        index: 0,
+        message: {
+          role: "assistant",
+          content: content || (toolCalls.length > 0 ? null : ""),
+          ...(reasoning ? { reasoning_content: reasoning } : {}),
+          ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
+        },
+        finish_reason: toolCalls.length > 0 ? "tool_calls" : "stop",
+      },
+    ],
+    usage: {
+      prompt_tokens: inputTokens,
+      completion_tokens: outputTokens,
+      total_tokens: inputTokens + outputTokens,
+    },
+  };
 }
 
 async function writeOpenAi(
@@ -187,13 +334,22 @@ async function writeOpenAi(
   response.writeHead(200, {
     "Content-Type": "text/event-stream; charset=utf-8",
     "Cache-Control": "no-cache",
+    Connection: "keep-alive",
   });
-  const id = `chatcmpl_${Date.now().toString(36)}`;
+  const runId = randomBytes(4).toString("hex");
+  const id = `chatcmpl_${Date.now().toString(36)}_${runId}`;
   const created = Math.floor(Date.now() / 1000);
   let toolIndex = 0;
   let sawTool = false;
+  let inputTokens = 0;
+  let outputTokens = 0;
   for await (const part of parts) {
     if (part.type === "error") throw new Error(part.message);
+    if (part.type === "usage") {
+      inputTokens = part.inputTokens;
+      outputTokens = part.outputTokens;
+      continue;
+    }
     if (part.type === "text" && part.text) {
       response.write(openAiChunk(id, created, model, { content: part.text }));
     } else if (part.type === "reasoning" && part.text) {
@@ -205,7 +361,7 @@ async function writeOpenAi(
           tool_calls: [
             {
               index: toolIndex,
-              id: `call_${toolIndex.toString(36)}`,
+              id: `call_${runId}_${toolIndex.toString(36)}`,
               type: "function",
               function: { name: part.name, arguments: part.arguments },
             },
@@ -215,7 +371,15 @@ async function writeOpenAi(
       toolIndex += 1;
     }
   }
-  response.write(openAiChunk(id, created, model, {}, sawTool ? "tool_calls" : "stop"));
+  const usage =
+    inputTokens > 0 || outputTokens > 0
+      ? {
+          prompt_tokens: inputTokens,
+          completion_tokens: outputTokens,
+          total_tokens: inputTokens + outputTokens,
+        }
+      : undefined;
+  response.write(openAiChunk(id, created, model, {}, sawTool ? "tool_calls" : "stop", usage));
   response.write("data: [DONE]\n\n");
   response.end();
 }
@@ -226,6 +390,7 @@ function openAiChunk(
   model: string,
   delta: unknown,
   finish: string | null = null,
+  usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number },
 ): string {
   return `data: ${JSON.stringify({
     id,
@@ -233,5 +398,6 @@ function openAiChunk(
     created,
     model,
     choices: [{ index: 0, delta, finish_reason: finish }],
+    ...(usage ? { usage } : {}),
   })}\n\n`;
 }

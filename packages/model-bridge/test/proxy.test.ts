@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { anthropicToChat } from "../src/anthropic.js";
+import { anthropicToChat, openAiToChat } from "../src/anthropic.js";
 import { parseTraeSse, splitToolCalls } from "../src/events.js";
 import { startModelProxy } from "../src/proxy.js";
 import { ModelSourceService } from "../src/service.js";
@@ -301,5 +301,173 @@ describe("Trae CN model source", () => {
     expect(provider?.accountLabel).toBe("小明");
     expect(provider?.baseUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/u);
     expect(provider?.apiKey?.startsWith("chm_")).toBe(true);
+  });
+
+  it("returns HTTP 502 instead of an empty 200 SSE stream when upstream fails before output", async () => {
+    let mode: "throw" | "empty" | "errorPart" = "throw";
+    const proxy = await startModelProxy(
+      "secret",
+      {
+        listModels: async () => [{ id: "deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash" }],
+        chat: async () =>
+          (async function* () {
+            if (mode === "throw") throw new Error("connect timeout");
+            if (mode === "errorPart") {
+              yield { type: "error" as const, message: "upstream busy" };
+              return;
+            }
+            yield { type: "usage" as const, inputTokens: 1, outputTokens: 0 };
+          })(),
+      },
+      0,
+    );
+    closers.push(() => proxy.close());
+
+    for (const nextMode of ["throw", "empty", "errorPart"] as const) {
+      mode = nextMode;
+      const openAi = await fetch(`${proxy.baseUrl}/v1/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: "Bearer secret", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "deepseek-v4.1-flash",
+          stream: true,
+          messages: [{ role: "user", content: "hi" }],
+        }),
+      });
+      expect(openAi.status).toBe(502);
+      const openAiBody = (await openAi.json()) as { error?: { message?: string } };
+      expect(openAiBody.error?.message).toBeTruthy();
+
+      const anthropic = await fetch(`${proxy.baseUrl}/v1/messages`, {
+        method: "POST",
+        headers: { "x-api-key": "secret", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "deepseek-v4.1-flash",
+          max_tokens: 16,
+          stream: true,
+          messages: [{ role: "user", content: "hi" }],
+        }),
+      });
+      expect(anthropic.status).toBe(502);
+      const anthropicBody = (await anthropic.json()) as {
+        type?: string;
+        error?: { message?: string };
+      };
+      expect(anthropicBody.type).toBe("error");
+      expect(anthropicBody.error?.message).toBeTruthy();
+    }
+  });
+
+  it("retries transient network, 5xx, and empty SSE failures before producing output", async () => {
+    let attempts = 0;
+    const client = new TraeCnClient({
+      retryDelayMs: 0,
+      fetch: async () => {
+        attempts += 1;
+        if (attempts === 1) throw new TypeError("fetch failed");
+        if (attempts === 2) {
+          return new Response("event: done\ndata: {}\n\n", {
+            status: 200,
+            headers: { "content-type": "text/event-stream" },
+          });
+        }
+        return new Response('event: output\ndata: {"response":"恢复成功"}\n\n', {
+          status: 200,
+          headers: { "content-type": "text/event-stream" },
+        });
+      },
+    });
+    const account: TraeAccount = {
+      token: "t",
+      refresh: "r",
+      expires: 0,
+      uid: "u",
+      name: "n",
+      clientId: "c",
+      deviceId: "1",
+      machineId: "m",
+      devicePublicKey: "pub",
+      devicePrivateKey: "priv",
+    };
+    const chat = openAiToChat({
+      model: "deepseek-v4.1-flash",
+      messages: [
+        { role: "developer", content: "follow rules" },
+        { role: "user", content: "hi" },
+        {
+          role: "assistant",
+          content: "",
+          tool_calls: [{ function: { name: "PowerShell", arguments: '{"command":"ls"}' } }],
+        },
+        { role: "tool", name: "PowerShell", content: "" },
+      ],
+    });
+    expect(chat.messages[0]).toEqual({ role: "system", content: "follow rules" });
+    expect(chat.messages[2]?.content).toBe(
+      '<tool_call>{"name":"PowerShell","arguments":{"command":"ls"}}</tool_call>',
+    );
+    expect(chat.messages[3]).toEqual({
+      role: "user",
+      content: "Tool result (PowerShell): (empty output)",
+    });
+
+    const parts = [];
+    for await (const part of client.chat(account, chat, {
+      id: "deepseek-v4.1-flash",
+      name: "DeepSeek V4.1 Flash",
+      functionName: "chat_v3",
+      chatV3: { modelName: "deepseek-v4.1-flash__dev", configSource: 1 },
+    })) {
+      parts.push(part);
+    }
+    expect(attempts).toBe(3);
+    expect(parts).toEqual([{ type: "text", text: "恢复成功" }]);
+  });
+
+  it("supports non-streaming OpenAI chat completions and unique tool call IDs across turns", async () => {
+    const proxy = await startModelProxy(
+      "secret",
+      {
+        listModels: async () => [{ id: "deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash" }],
+        chat: async () =>
+          (async function* () {
+            yield { type: "tool" as const, name: "PowerShell", arguments: '{"command":"pwd"}' };
+            yield { type: "usage" as const, inputTokens: 12, outputTokens: 8 };
+          })(),
+      },
+      0,
+    );
+    closers.push(() => proxy.close());
+
+    const callOnce = async () => {
+      const response = await fetch(`${proxy.baseUrl}/v1/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: "Bearer secret", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "deepseek-v4.1-flash",
+          stream: false,
+          messages: [{ role: "user", content: "pwd" }],
+        }),
+      });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain("application/json");
+      return (await response.json()) as {
+        choices: {
+          finish_reason: string;
+          message: { tool_calls?: { id: string; function: { name: string; arguments: string } }[] };
+        }[];
+        usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number };
+      };
+    };
+
+    const first = await callOnce();
+    const second = await callOnce();
+    expect(first.choices[0]?.finish_reason).toBe("tool_calls");
+    expect(first.usage).toEqual({ prompt_tokens: 12, completion_tokens: 8, total_tokens: 20 });
+    const firstId = first.choices[0]?.message.tool_calls?.[0]?.id;
+    const secondId = second.choices[0]?.message.tool_calls?.[0]?.id;
+    expect(firstId).toBeTruthy();
+    expect(secondId).toBeTruthy();
+    expect(firstId).not.toBe(secondId);
   });
 });

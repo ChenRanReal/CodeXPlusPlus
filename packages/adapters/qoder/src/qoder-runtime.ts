@@ -1,3 +1,7 @@
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+
 import * as globalSdk from "@qoder-ai/qoder-agent-sdk";
 import * as cnSdk from "@qodercn-ai/qodercn-agent-sdk";
 
@@ -19,6 +23,17 @@ export const QODER_RUNTIMES = {
     accessTokenEnvironmentVariable: "QODERCN_PERSONAL_ACCESS_TOKEN",
   },
 } as const;
+
+/** The prebuilt SDK Worker is separate from the SDK code bundled into the plugin. */
+export function resolveQoderCnAccountWorker(): string | undefined {
+  try {
+    const entry = createRequire(import.meta.url).resolve("@qodercn-ai/qodercn-agent-sdk");
+    const worker = path.join(path.dirname(entry), "_worker", "qoder-worker-runtime.obf.mjs");
+    return existsSync(worker) ? worker : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export function qoderAuthForEnvironment(
   variant: QoderVariant,

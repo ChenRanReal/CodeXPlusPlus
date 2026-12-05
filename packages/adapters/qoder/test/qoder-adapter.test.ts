@@ -3,6 +3,7 @@ import type { HarnessOutput } from "@codexhost/harness-adapter";
 import {
   harnessInspectionSchema,
   harnessPermissionModeIdSchema,
+  harnessContextWindowOptionIdSchema,
   harnessThinkingOptionIdSchema,
   hostTurnIdSchema,
   jsonValueSchema,
@@ -1530,6 +1531,63 @@ describe("QoderAdapter", () => {
         type: "set_model",
         model: "reasoning-model",
         reasoningEffort: "medium",
+      });
+
+      await opened.value.close();
+      await adapter.close();
+    });
+
+    it("parses context_config, passes --context-window on create, and supports live selectContextWindow", async () => {
+      let capturedOptions: QoderOptions | undefined;
+      const fakeQuery = new FakeQoderQuery();
+      fakeQuery.getAvailableModels.mockResolvedValueOnce([
+        {
+          value: "qoder-ctx",
+          displayName: "Qoder Context Model",
+          description: "Model with context tiers",
+          context_config: {
+            "200K": { token_count: 200_000, is_default: true },
+            "1M": { token_count: 1_000_000 },
+          },
+        } as unknown as QoderModelInfo,
+      ]);
+      const adapter = new QoderAdapter({
+        resolveExecutable: () => "D:/tools/qodercli.exe",
+        queryFactory: (input) => {
+          capturedOptions = input.options;
+          return fakeQuery;
+        },
+        getAvailableModels: fakeQuery.getAvailableModels,
+      });
+
+      const inspection = await adapter.inspect({ cwd: "D:/project" });
+      expect(inspection.status).toBe("ready");
+      if (inspection.status !== "ready") return;
+      expect(inspection.capabilities.configuration.selectContextWindow).toBe(true);
+      expect(inspection.catalog.contextWindowOptions).toEqual([
+        { id: "200000", label: "200K" },
+        { id: "1000000", label: "1M" },
+      ]);
+      expect(inspection.catalog.defaultContextWindowOptionId).toBe("200000");
+
+      const opened = await adapter.open({
+        kind: "create",
+        cwd: "D:/project",
+        model: encodeQoderModelRef("qoder-ctx"),
+        contextWindowOptionId: harnessContextWindowOptionIdSchema.parse("1000000"),
+      });
+      expect(opened.ok).toBe(true);
+      if (!opened.ok) return;
+      expect(capturedOptions?.extraArgs).toEqual({ "context-window": "1000000" });
+      expect(opened.value.initialState.effectiveContextWindowOptionId).toBe("1000000");
+
+      const switched = await opened.value.selectContextWindow?.(
+        harnessContextWindowOptionIdSchema.parse("200000"),
+      );
+      expect(switched?.ok).toBe(true);
+      expect(fakeQuery.request).toHaveBeenCalledWith({
+        type: "set_context_window",
+        contextWindow: 200_000,
       });
 
       await opened.value.close();

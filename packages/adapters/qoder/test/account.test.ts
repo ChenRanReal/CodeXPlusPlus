@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { projectQoderAccount } from "../src/qoder-account.js";
 import { QoderAdapter } from "../src/qoder-adapter.js";
+import type { QoderSdkDaemon, QoderStartDaemon } from "../src/qoder-daemon-pool.js";
 import type { QoderQuery } from "../src/qoder-sdk-types.js";
 
 describe("Qoder account quota", () => {
@@ -64,6 +65,39 @@ describe("Qoder account quota", () => {
     expect(projectQoderAccount({}, {})).toBeNull();
   });
 
+  it("reads Windows Qoder CN quota from the native worker's account plane", async () => {
+    const workerPath = "C:\\test\\qoder-worker-runtime.obf.mjs";
+    const startDaemon: QoderStartDaemon = async ({ launchMode, pathToQoderWorkerRuntime }) => {
+      expect(launchMode).toBe("worker");
+      expect(pathToQoderWorkerRuntime).toBe(workerPath);
+      return {
+        async getUsageInfo() {
+          return { userQuota: { used: 20, total: 100, percentage: 20 } };
+        },
+        async accountInfo() {
+          return { email: "dev@example.com" };
+        },
+        async stop() {},
+      } as unknown as QoderSdkDaemon;
+    };
+    const adapter = new QoderAdapter({
+      variant: "cn",
+      platform: "win32",
+      accountWorkerPath: workerPath,
+      startDaemon,
+      resolveExecutable: () => "C:\\test\\qoderclicn.exe",
+    });
+
+    try {
+      await expect(adapter.inspectAccount()).resolves.toMatchObject({
+        email: "dev@example.com",
+        credits: { used: 20, limit: 100, usedPercent: 20 },
+      });
+    } finally {
+      await adapter.close();
+    }
+  });
+
   it("keeps a zero plan cap instead of dropping the quantity", () => {
     expect(
       projectQoderAccount(
@@ -98,6 +132,45 @@ describe("Qoder account quota", () => {
           },
         ],
       },
+    });
+  });
+
+  it("projects Qoder CN account name identity and addOnQuota credits", () => {
+    expect(
+      projectQoderAccount(
+        {
+          userType: "personal_standard",
+          totalUsagePercentage: 0,
+          userQuota: { used: 0, total: 0, percentage: 0, unit: "credits" },
+          addOnQuota: { used: 0, total: 400, percentage: 0, unit: "credits" },
+        },
+        { userId: "uid-1", name: "dev@example.com" },
+      ),
+    ).toMatchObject({
+      email: "dev@example.com",
+      plan: "personal_standard",
+      credits: {
+        used: 0,
+        limit: 0,
+        label: "Plan credits",
+        productUsage: [
+          {
+            product: "Add-on credits",
+            used: 0,
+            limit: 400,
+            unit: "credits",
+            usagePercent: 0,
+          },
+        ],
+      },
+    });
+    expect(
+      projectQoderAccount(
+        { userQuota: { used: 10, total: 100, percentage: 10, unit: "credits" } },
+        { userId: "uid-2", name: "Alice" },
+      ),
+    ).toMatchObject({
+      label: "Alice",
     });
   });
 });

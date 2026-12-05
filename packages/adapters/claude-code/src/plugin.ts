@@ -2,6 +2,7 @@ import type { HarnessAdapter } from "@codexhost/harness-adapter";
 import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
 import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
 
+import { adoptedClaudeConfigDir, ClaudeAccountStore, claudeDataDirectory } from "./accounts.js";
 import { applyClaudeModelSourceEnv } from "./claude-settings-env.js";
 import { ClaudeCodeAdapter, claudeCommandCatalog } from "./claude-code-adapter.js";
 import { resolveClaudeConfigDirectory } from "./model-catalog.js";
@@ -55,12 +56,17 @@ export async function createHarnessAdapter(context: HarnessPluginContext): Promi
       modelSource,
     );
   }
+  const accountStore = new ClaudeAccountStore(
+    claudeDataDirectory(environment),
+    adoptedClaudeConfigDir(environment),
+  );
   return Object.assign(
     new ClaudeCodeAdapter({
       ...(environment[CLAUDE_CODE_COMMAND_ENV]
         ? { command: environment[CLAUDE_CODE_COMMAND_ENV] }
         : {}),
       environment,
+      accountStore,
     }),
     {
       installation: createClaudeInstallation(environment, environment[CLAUDE_CODE_COMMAND_ENV]),
