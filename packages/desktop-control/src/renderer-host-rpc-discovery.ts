@@ -49,14 +49,27 @@ export function findRendererAppScopeStore(root: RendererHostRpcRoot): RendererHo
   );
   const first = key ? container[key] : null;
   if (!record(first)) return null;
-  const isScopeHandle = (value: unknown): value is { node: Record<string, unknown> } =>
-    record(value) &&
-    record(value.node) &&
-    "chain" in value &&
-    "scope" in value &&
-    typeof value.get === "function" &&
-    typeof value.set === "function" &&
-    typeof value.watch === "function";
+  const hasFamilyBindings = (value: unknown): boolean => {
+    const bindings = record(value) ? value.familyBindings : undefined;
+    return (
+      record(bindings) &&
+      typeof bindings.get === "function" &&
+      typeof bindings.entries === "function"
+    );
+  };
+  const isScopeHandle = (value: unknown): value is { node: Record<string, unknown> } => {
+    if (!record(value) || !record(value.node) || !("chain" in value)) return false;
+    // Earlier builds store the `useScope` handle itself. Desktop 26.1201 stores
+    // `{ chain, node, parent, parentChain, retainedEntry }`, so the scope node is
+    // the only remaining evidence that this ref owns the app scope store.
+    return (
+      ("scope" in value &&
+        typeof value.get === "function" &&
+        typeof value.set === "function" &&
+        typeof value.watch === "function") ||
+      hasFamilyBindings(value.node)
+    );
+  };
   const stack: Record<string, unknown>[] = [first];
   const seen = new Set<unknown>();
   while (stack.length && seen.size < MAX_VISITED_FIBERS) {
@@ -74,12 +87,7 @@ export function findRendererAppScopeStore(root: RendererHostRpcRoot): RendererHo
           nodes.add(node);
           node = node.parent;
         }
-        const bindings = node.familyBindings;
-        return record(bindings) &&
-          typeof bindings.get === "function" &&
-          typeof bindings.entries === "function"
-          ? (node as unknown as RendererHostRpcStore)
-          : null;
+        return hasFamilyBindings(node) ? (node as unknown as RendererHostRpcStore) : null;
       }
       hook = hook.next;
     }

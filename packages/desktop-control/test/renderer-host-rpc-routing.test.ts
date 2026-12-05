@@ -6,6 +6,7 @@ import {
 } from "@codexhost/shared-contracts";
 import { expect, it, vi } from "vitest";
 import { installRendererDraftPrewarmPolicyDirect } from "../src/renderer-draft-prewarm-policy.js";
+import { findRendererAppScopeStore } from "../src/renderer-host-rpc-discovery.js";
 import type { RendererHostRouting as Routing } from "../src/renderer-host-routing.js";
 
 const carrier = encodeHarnessPluginRoute(
@@ -24,6 +25,7 @@ function setup(
     nativeManager?: boolean;
     unavailableNativeRegistry?: boolean;
     hosts?: string[];
+    scopeLayout?: "handle" | "scope-ref";
   } = {},
 ) {
   const rpc = {
@@ -51,14 +53,19 @@ function setup(
     );
   }
   const store = { familyBindings, parent: undefined };
-  const handle = {
-    chain: {},
-    node: { parent: store },
-    scope: {},
-    get: vi.fn(),
-    set: vi.fn(),
-    watch: vi.fn(),
-  };
+  // Desktop 26.1201 keeps the scope ref as { chain, node, parent, parentChain,
+  // retainedEntry }; earlier builds keep the scope handle with get/set/watch.
+  const handle =
+    options.scopeLayout === "scope-ref"
+      ? { chain: {}, node: store, parent: undefined, parentChain: [], retainedEntry: undefined }
+      : {
+          chain: {},
+          node: { parent: store },
+          scope: {},
+          get: vi.fn(),
+          set: vi.fn(),
+          watch: vi.fn(),
+        };
   const rootFiber = {
     memoizedState: { memoizedState: { current: handle }, next: null },
     child: null,
@@ -109,13 +116,14 @@ function setup(
     }
   }
   const target: Record<string, unknown> = {};
+  const document = {
+    querySelectorAll: queryEditors,
+    getElementById: (id: string) => (id === "root" ? container : null),
+  };
   const renderer = {
     async evaluate<T>(expression: string): Promise<T> {
       return await runInNewContext(expression, {
-        document: {
-          querySelectorAll: queryEditors,
-          getElementById: (id: string) => (id === "root" ? container : null),
-        },
+        document,
         window: target,
         MessagePort,
         crypto: globalThis.crypto,
@@ -134,6 +142,7 @@ function setup(
     );
   return {
     renderer,
+    document,
     target,
     rpc,
     connections,
@@ -823,6 +832,17 @@ it("restores the native port when routing is disposed", async () => {
   );
   routing.dispose();
   expect((fixture.MessagePort.prototype as { postMessage: unknown }).postMessage).toBe(original);
+});
+
+it("finds the app scope store through the Desktop 26.1201 scope ref", async () => {
+  const fixture = setup({ scopeLayout: "scope-ref" });
+  expect(findRendererAppScopeStore(fixture.document)).not.toBeNull();
+  const routing = await install(fixture);
+  try {
+    expect(routing.forHost("local")?.manager).toMatchObject({ kind: "main-process-rpc" });
+  } finally {
+    routing.dispose();
+  }
 });
 
 it("stays unavailable when Host connection values are ambiguous", async () => {

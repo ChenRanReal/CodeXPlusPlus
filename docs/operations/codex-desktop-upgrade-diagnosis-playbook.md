@@ -325,6 +325,8 @@ React 根 useRef -> app scope handle { node, chain, scope, get, set, watch }
     某个 signal-family: hostId -> { status: "ready", client: { hostId, rpc } }
 ```
 
+`26.1201` 起 ref 只保留 `{ chain, node, parent, parentChain, retainedEntry }`，`node` 本身即 scope 节点并持有 `familyBindings`；连接值的 `client` 另外带 `directPortGeneration`，但识别只依赖 `hostId` 与 `rpc`。发现逻辑同时接受这两种 ref 形状。
+
 `rpc` 是主进程 Host 服务的 capnweb stub：`rpc.sendRequest("codexhost/...")` 经主进程到达 Host；主进程把每条 app-server 通知以 `{ type: "mcp-notification", hostId, method, params }` 广播到窗口。Renderer 对主进程的调用（`startConversation`、`prewarmConversation`、`compactThread` 等）以 `["push", ["pipeline", id, [method], args]]` 经 `MessagePort.postMessage` 发出。
 
 识别与路由：
