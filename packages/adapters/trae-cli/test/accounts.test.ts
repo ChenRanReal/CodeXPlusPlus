@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TraeAccountStore, TraeAdapter } from "../src/index.js";
+import { checkinTraeAccount, registeredTraeCheckinDeviceId } from "../src/account-checkin.js";
 import { readTraeEntitlementCredits } from "../src/account-entitlements.js";
+import { TraeDailyCheckin } from "../src/daily-checkin.js";
 
 const tempRoots: string[] = [];
 
@@ -23,6 +25,25 @@ function writeSignedHome(home: string, name: string): void {
   );
 }
 
+function makePersonalHome(userId = "user-one"): string {
+  const home = makeTempRoot();
+  mkdirSync(path.join(home, "cli"));
+  writeFileSync(
+    path.join(home, "cli", "auth.json"),
+    JSON.stringify({
+      trae: {
+        region: "CN",
+        credential_kind: "cloud_ide_jwt",
+        login_method: "trae_personal_browser",
+        access_token: "example-token",
+        user_id: userId,
+        personal_device: { device_id: "registered-device", machine_id: "registered-machine" },
+      },
+    }),
+  );
+  return home;
+}
+
 afterEach(() => {
   for (const dir of tempRoots.splice(0)) {
     rmSync(dir, { recursive: true, force: true });
@@ -30,6 +51,390 @@ afterEach(() => {
 });
 
 describe("TraeAccountStore", () => {
+  it.each([
+    { before: { code: 0, checked_in: true, enable: true }, result: "alreadySigned" },
+    { before: { code: 0, checked_in: false, enable: false }, result: "ineligible" },
+    { before: { code: 1, checked_in: false, enable: true }, result: "unavailable" },
+  ])("only claims when the provider explicitly allows it ($result)", async ({ before, result }) => {
+    const requests: string[] = [];
+    const fetcher: typeof fetch = async (url) => {
+      requests.push(String(url));
+      return Response.json(before);
+    };
+    expect(
+      await checkinTraeAccount(
+        makePersonalHome(),
+        new AbortController().signal,
+        () => true,
+        fetcher,
+      ),
+    ).toEqual({ status: result });
+    expect(requests.map((url) => new URL(url).pathname.split("/").at(-1))).toEqual(["status"]);
+  });
+
+  it.each([
+    { confirmed: true, code: 0, expected: { status: "claimed", credits: 100 } },
+    { confirmed: false, code: 0, expected: { status: "unconfirmed" } },
+    { confirmed: false, code: 9074, expected: { status: "busy" } },
+    { confirmed: false, code: 9004, expected: { status: "rejected" } },
+  ])(
+    "verifies a sent claim and preserves its outcome ($expected.status)",
+    async ({ confirmed, code, expected }) => {
+      const requests: string[] = [];
+      const fetcher: typeof fetch = async (url, init) => {
+        expect(new URL(String(url)).origin).toBe("https://api.trae.cn");
+        expect(new Headers(init?.headers).get("authorization")).toBe("Cloud-IDE-JWT example-token");
+        expect(new Headers(init?.headers).get("x-device-id")).toBe("registered-device");
+        expect(new Headers(init?.headers).get("x-machine-id")).toBe("registered-machine");
+        const action = new URL(String(url)).pathname.split("/").at(-1)!;
+        requests.push(action);
+        if (action === "claim") return Response.json({ code, credits: 100 });
+        return Response.json({
+          code: 0,
+          enable: true,
+          checked_in: requests.length > 1 && confirmed,
+        });
+      };
+      expect(
+        await checkinTraeAccount(
+          makePersonalHome(),
+          new AbortController().signal,
+          () => true,
+          fetcher,
+          async () => undefined,
+        ),
+      ).toEqual(expected);
+      expect(requests).toEqual(["status", "claim", "status"]);
+    },
+  );
+
+  it("claims with the device id registered by the Trae CN client", async () => {
+    let statusReads = 0;
+    const fetcher: typeof fetch = async (url, init) => {
+      expect(new Headers(init?.headers).get("x-device-id")).toBe("7482910365472819");
+      expect(new Headers(init?.headers).get("x-machine-id")).toBe("registered-machine");
+      const action = new URL(String(url)).pathname.split("/").at(-1);
+      if (action === "claim") return Response.json({ code: 0, credits: 100 });
+      statusReads += 1;
+      return Response.json({ code: 0, enable: true, checked_in: statusReads > 1 });
+    };
+    expect(
+      await checkinTraeAccount(
+        makePersonalHome(),
+        new AbortController().signal,
+        () => true,
+        fetcher,
+        async () => "7482910365472819",
+      ),
+    ).toEqual({ status: "claimed", credits: 100 });
+  });
+
+  it("reads only one Trae CN registered device id", () => {
+    expect(
+      registeredTraeCheckinDeviceId({
+        "iCubeAuthInfo://icube-dc:7482910365472819": {},
+        "telemetry.devDeviceId": "not-this",
+      }),
+    ).toBe("7482910365472819");
+    expect(
+      registeredTraeCheckinDeviceId({
+        "iCubeAuthInfo://icube-dc:1111111111111111": {},
+        "iCubeAuthInfo://icube-dc:2222222222222222": {},
+      }),
+    ).toBeUndefined();
+    expect(registeredTraeCheckinDeviceId(null)).toBeUndefined();
+  });
+
+  it("keeps TRAE's short crowded-activity reason", async () => {
+    const fetcher: typeof fetch = async (url) => {
+      const action = new URL(String(url)).pathname.split("/").at(-1);
+      if (action === "claim") {
+        return Response.json({ code: 9074, message: "当前参与用户太多，请稍后再试" });
+      }
+      return Response.json({ code: 0, enable: true, checked_in: false });
+    };
+    expect(
+      await checkinTraeAccount(
+        makePersonalHome(),
+        new AbortController().signal,
+        () => true,
+        fetcher,
+      ),
+    ).toEqual({ status: "busy", detail: "当前参与用户太多，请稍后再试" });
+  });
+
+  it("updates a busy result after official-client check-in without sending a second claim", async () => {
+    const account = { id: "one", home: makePersonalHome() };
+    const root = path.join(makeTempRoot(), "checkins");
+    const now = Date.parse("2026-12-05T00:00:00Z") - 1;
+    const claim = vi.fn(async () => ({ status: "busy" as const }));
+    const checkedIn = vi.fn(async () => true);
+    const setup = new TraeDailyCheckin(
+      root,
+      () => [account],
+      claim,
+      () => now,
+      checkedIn,
+    );
+    let time = now;
+    try {
+      await setup.setEnabled(account.id, true);
+    } finally {
+      setup.close();
+    }
+    const runner = new TraeDailyCheckin(
+      root,
+      () => [account],
+      claim,
+      () => time,
+      checkedIn,
+    );
+    try {
+      time += 1;
+      await runner.runDue();
+      expect(runner.state(account.id, "user-one").today).toMatchObject({
+        status: "retryScheduled",
+      });
+      expect((await runner.refreshState(account, "user-one")).today).toEqual({
+        status: "alreadySigned",
+      });
+      await runner.runDue();
+      expect(checkedIn).toHaveBeenCalledOnce();
+      expect(claim).toHaveBeenCalledOnce();
+    } finally {
+      runner.close();
+    }
+  });
+
+  it("claims immediately before 08:00 and does not claim again after success", async () => {
+    const account = { id: "one", home: makePersonalHome() };
+    const root = path.join(makeTempRoot(), "checkins");
+    let time = Date.parse("2026-12-04T23:00:00Z");
+    let attempts = 0;
+    const runner = new TraeDailyCheckin(
+      root,
+      () => [account],
+      async () => {
+        attempts += 1;
+        return { status: "claimed" as const, credits: 100 };
+      },
+      () => time,
+    );
+    try {
+      await runner.runDue();
+      expect(attempts).toBe(0);
+      expect(await runner.claimNow(account)).toEqual({
+        enabled: false,
+        today: { status: "claimed", credits: 100 },
+      });
+      time += 60_000;
+      expect(await runner.claimNow(account)).toEqual({
+        enabled: false,
+        today: { status: "claimed", credits: 100 },
+      });
+      expect(attempts).toBe(1);
+    } finally {
+      runner.close();
+    }
+  });
+
+  it("retries an unreadable status later the same day and recovers a stuck ledger", async () => {
+    const account = { id: "one", home: makePersonalHome() };
+    const root = path.join(makeTempRoot(), "checkins");
+    const hour = 3_600_000;
+    const opening = Date.parse("2026-12-05T00:00:00Z");
+    let time = opening;
+    const attempts: number[] = [];
+    const runner = new TraeDailyCheckin(
+      root,
+      () => [account],
+      async () => {
+        attempts.push(time);
+        return attempts.length === 1
+          ? { status: "unavailable" as const }
+          : { status: "claimed" as const };
+      },
+      () => time,
+    );
+    try {
+      await runner.setEnabled(account.id, true);
+      expect(attempts).toEqual([opening]);
+      expect(runner.state(account.id, "user-one").today).toEqual({
+        status: "unavailable",
+        nextAttemptAt: new Date(opening + hour).toISOString(),
+      });
+      time = opening + hour - 1;
+      await runner.runDue();
+      expect(attempts).toHaveLength(1);
+      const ledger = readdirSync(root).find((name) => name.startsWith("daily-"));
+      writeFileSync(path.join(root, ledger!, "2026-12-05.json"), '{"status":"unavailable"}\n');
+      await runner.runDue();
+      expect(attempts).toEqual([opening, time]);
+      expect(runner.state(account.id, "user-one").today).toEqual({ status: "claimed" });
+    } finally {
+      runner.close();
+    }
+  });
+
+  it.each(["busy", "claimed"] as const)(
+    "retains server backoff across Host restarts and stops at %s",
+    async (lastStatus) => {
+      const account = { id: "one", home: makePersonalHome() };
+      const root = path.join(makeTempRoot(), "checkins");
+      const hour = 3_600_000;
+      const opening = Date.parse("2026-12-05T00:00:00Z");
+      let time = opening - 1;
+      const attempts: number[] = [];
+      const checkin = async () => {
+        attempts.push(time);
+        return attempts.length === 1
+          ? { status: "busy" as const, retryAfter: "5400" }
+          : { status: attempts.length === 3 ? lastStatus : ("busy" as const) };
+      };
+      const create = () =>
+        new TraeDailyCheckin(
+          root,
+          () => [account],
+          checkin,
+          () => time,
+        );
+      const first = create();
+      const second = create();
+      try {
+        await first.setEnabled(account.id, true);
+        time = opening;
+        await Promise.all([first.runDue(), second.runDue()]);
+        expect(attempts).toEqual([opening]);
+        expect(second.state(account.id, "user-one").today).toEqual({
+          status: "retryScheduled",
+          nextAttemptAt: new Date(opening + 1.5 * hour).toISOString(),
+        });
+      } finally {
+        first.close();
+        second.close();
+      }
+
+      const restarted = create();
+      const sibling = create();
+      try {
+        time = opening + hour;
+        await Promise.all([restarted.runDue(), sibling.runDue()]);
+        expect(attempts).toEqual([opening]);
+        time = opening + 1.5 * hour;
+        await Promise.all([restarted.runDue(), sibling.runDue()]);
+        expect(attempts).toEqual([opening, time]);
+        time += 2 * hour;
+        await Promise.all([restarted.runDue(), sibling.runDue()]);
+        expect(attempts).toEqual([opening, opening + 1.5 * hour, time]);
+        expect(restarted.state(account.id, "user-one").today).toEqual({ status: lastStatus });
+        time += 3 * hour;
+        await restarted.runDue();
+        expect(attempts).toHaveLength(3);
+      } finally {
+        restarted.close();
+        sibling.close();
+      }
+    },
+  );
+
+  it("reports an explicit status rate limit before sending a claim", async () => {
+    const methods: string[] = [];
+    const fetcher: typeof fetch = async (url) => {
+      methods.push(new URL(String(url)).pathname.split("/").at(-1)!);
+      return new Response(null, { status: 429, headers: { "Retry-After": "7200" } });
+    };
+    expect(
+      await checkinTraeAccount(
+        makePersonalHome(),
+        new AbortController().signal,
+        () => true,
+        fetcher,
+      ),
+    ).toEqual({ status: "busy", retryAfter: "7200" });
+    expect(methods).toEqual(["status"]);
+  });
+
+  it("honors Retry-After even when it extends into the next China calendar day", async () => {
+    const account = { id: "one", home: makePersonalHome() };
+    const root = path.join(makeTempRoot(), "checkins");
+    let time = Date.parse("2026-12-04T23:59:59Z");
+    const attempts: number[] = [];
+    const runner = new TraeDailyCheckin(
+      root,
+      () => [account],
+      async () => {
+        attempts.push(time);
+        return { status: "busy", retryAfter: "43200" };
+      },
+      () => time,
+    );
+    try {
+      await runner.setEnabled(account.id, true);
+      time = Date.parse("2026-12-05T15:00:00Z");
+      await runner.runDue();
+      expect(runner.state(account.id, "user-one").today).toEqual({ status: "busy" });
+      time = Date.parse("2026-12-06T00:00:00Z");
+      await runner.runDue();
+      expect(attempts).toHaveLength(1);
+      time = Date.parse("2026-12-06T03:00:00Z");
+      await runner.runDue();
+      expect(attempts).toHaveLength(2);
+    } finally {
+      runner.close();
+    }
+  });
+
+  it("runs only opted-in accounts once per China day across Host instances", async () => {
+    const accounts = [
+      { id: "one", home: makePersonalHome() },
+      { id: "two", home: makePersonalHome("user-two") },
+    ];
+    const stateRoot = path.join(makeTempRoot(), "checkins");
+    let now = Date.parse("2026-12-05T00:00:00Z") - 1;
+    const claims: string[] = [];
+    const checkin = async (
+      home: string,
+      _signal: AbortSignal,
+      mayClaim: (id: string) => boolean,
+    ) => {
+      if (mayClaim(home === accounts[0]!.home ? "user-one" : "user-two")) claims.push(home);
+      return { status: "claimed" as const };
+    };
+    const first = new TraeDailyCheckin(
+      stateRoot,
+      () => accounts,
+      checkin,
+      () => now,
+    );
+    const second = new TraeDailyCheckin(
+      stateRoot,
+      () => accounts,
+      checkin,
+      () => now,
+    );
+    try {
+      expect(await first.setEnabled("one", true)).toBe(true);
+      await first.runDue();
+      expect(claims).toEqual([]);
+      now += 1;
+      await Promise.all([first.runDue(), second.runDue()]);
+      expect(claims).toEqual([accounts[0]!.home]);
+      expect(second.state("one", "user-one")).toEqual({
+        enabled: true,
+        today: { status: "claimed" },
+      });
+      expect(second.state("one", "different-user")).toEqual({ enabled: false });
+      await second.runDue();
+      expect(claims).toHaveLength(1);
+      expect(await second.setEnabled("one", false)).toBe(true);
+      now += 86_400_000;
+      await first.runDue();
+      expect(claims).toHaveLength(1);
+    } finally {
+      first.close();
+      second.close();
+    }
+  });
   it("adopts ~/.trae, isolates new homes, reuses pending login slots, and preserves adopted home on remove", async () => {
     const root = makeTempRoot();
     const adopted = path.join(root, ".trae");

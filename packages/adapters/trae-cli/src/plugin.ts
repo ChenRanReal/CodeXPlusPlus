@@ -1,22 +1,29 @@
+import path from "node:path";
+
 import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
 import { createHarnessInstaller } from "@codexhost/harness-discovery";
 
 import { adoptedTraeHome, traeDataDirectory, TraeAccountStore } from "./accounts.js";
 import { TraeAdapter } from "./adapter.js";
 import { TRAE_COMMAND_ENV } from "./command.js";
+import { TraeDailyCheckin } from "./daily-checkin.js";
 import { createTraeInstallation } from "./installation.js";
 
 export function createHarnessAdapter(context: HarnessPluginContext): TraeAdapter {
   const environment = { ...context.environment };
   const command = environment[TRAE_COMMAND_ENV];
-  const accountStore = new TraeAccountStore(
-    traeDataDirectory(environment),
-    adoptedTraeHome(environment),
-  );
+  const dataDirectory = traeDataDirectory(environment);
+  const accountStore = new TraeAccountStore(dataDirectory, adoptedTraeHome(environment));
+  const dailyCheckin = context.managedRemoteHost
+    ? undefined
+    : new TraeDailyCheckin(path.join(dataDirectory, "trae-cli-accounts", "daily-checkin"), () =>
+        accountStore.checkinAccounts(),
+      );
   return Object.assign(
     new TraeAdapter({
       environment,
       accountStore,
+      ...(dailyCheckin ? { dailyCheckin } : {}),
       ...(command ? { command } : {}),
     }),
     {

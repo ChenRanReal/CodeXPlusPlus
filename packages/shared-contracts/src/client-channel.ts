@@ -2,6 +2,7 @@ import { jsonObjectSchema } from "./json-value.js";
 import { z } from "zod";
 import { harnessModelRefSchema, harnessThinkingOptionIdSchema } from "./harness-models.js";
 import { harnessPermissionModeIdSchema } from "./harness-permission-modes.js";
+import { HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD } from "./harness-account-directory.js";
 import {
   HOST_EXTENSION_MANAGEMENT_METHODS,
   hostExtensionRevisionSchema,
@@ -88,6 +89,7 @@ export const CLIENT_CHANNEL_METHODS = [
   "codexhost/harness/account-directory/add",
   "codexhost/harness/account-directory/select",
   "codexhost/harness/account-directory/remove",
+  HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
   "codexhost/harness/credential-imports",
   "codexhost/account/list",
   "codexhost/account/refresh",

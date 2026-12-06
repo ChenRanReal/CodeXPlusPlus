@@ -19,6 +19,10 @@
       "types": "./dist/local-media-markdown.d.ts",
       "import": "./dist/local-media-markdown.js"
     },
+    "./daily-checkin": {
+      "types": "./dist/daily-checkin.d.ts",
+      "import": "./dist/daily-checkin.js"
+    },
     "./session-import": {
       "types": "./dist/session-import.d.ts",
       "import": "./dist/session-import.js"

@@ -23,8 +23,65 @@ export function createConsoleConnectionDiagnostics(
   const listeners = new Set<() => void>();
   let pending: { promise: Promise<void>; refresh: boolean; credentialAccess?: "retry" } | null =
     null;
+  const inspections = new Map<string, { promise: Promise<void>; credentialAccess?: "retry" }>();
   const publish = (): void => {
     for (const listener of [...listeners]) listener();
+  };
+  /** Publish only the latest observation for a Harness when checks overlap. */
+  const inspectAgent = (
+    id: HarnessPluginDescriptor["id"],
+    refresh: boolean,
+    credentialAccess?: "retry",
+  ): Promise<void> => {
+    const active = inspections.get(id);
+    if (active && (!credentialAccess || active.credentialAccess)) return active.promise;
+    const promise = Promise.resolve()
+      .then(async () => {
+        try {
+          const inspection = await client.inspectHarness({
+            harnessId: id,
+            refresh,
+            purpose: "availability",
+            ...(credentialAccess ? { credentialAccess } : {}),
+          });
+          if (inspections.get(id) !== request) return;
+          availability.set(id, inspection.status);
+          webUi.set(id, inspection.status === "ready" && inspection.webUi?.open === true);
+          const error = inspection.status === "ready" ? null : inspection.error;
+          errors.set(
+            id,
+            error
+              ? {
+                  code: error.code,
+                  message: error.message,
+                  retryable: error.retryable,
+                  ...(error.diagnostic ? { diagnostic: error.diagnostic } : {}),
+                  ...(error.stage ? { stage: error.stage } : {}),
+                  ...(error.durationMs !== undefined ? { durationMs: error.durationMs } : {}),
+                  ...(error.stderrTail ? { stderrTail: error.stderrTail } : {}),
+                }
+              : null,
+          );
+        } catch (error) {
+          if (inspections.get(id) !== request) return;
+          availability.set(id, "error");
+          webUi.set(id, false);
+          errors.set(id, {
+            code: "internalError",
+            message: error instanceof Error ? error.message : String(error),
+            retryable: true,
+            stage: "request",
+          });
+        }
+      })
+      .finally(() => {
+        if (inspections.get(id) !== request) return;
+        inspections.delete(id);
+        publish();
+      });
+    const request = { promise, ...(credentialAccess ? { credentialAccess } : {}) };
+    inspections.set(id, request);
+    return promise;
   };
   const inspectAll = (refresh: boolean, credentialAccess?: "retry"): Promise<void> => {
     if (pending) {
@@ -47,45 +104,7 @@ export function createConsoleConnectionDiagnostics(
         }
         for (const { id } of plugins) availability.set(id, "checking");
         publish();
-        await Promise.all(
-          plugins.map(async ({ id }) => {
-            try {
-              const inspection = await client.inspectHarness({
-                harnessId: id,
-                refresh,
-                purpose: "availability",
-                ...(credentialAccess ? { credentialAccess } : {}),
-              });
-              availability.set(id, inspection.status);
-              webUi.set(id, inspection.status === "ready" && inspection.webUi?.open === true);
-              const error = inspection.status === "ready" ? null : inspection.error;
-              errors.set(
-                id,
-                error
-                  ? {
-                      code: error.code,
-                      message: error.message,
-                      retryable: error.retryable,
-                      ...(error.diagnostic ? { diagnostic: error.diagnostic } : {}),
-                      ...(error.stage ? { stage: error.stage } : {}),
-                      ...(error.durationMs !== undefined ? { durationMs: error.durationMs } : {}),
-                      ...(error.stderrTail ? { stderrTail: error.stderrTail } : {}),
-                    }
-                  : null,
-              );
-            } catch (error) {
-              availability.set(id, "error");
-              webUi.set(id, false);
-              errors.set(id, {
-                code: "internalError",
-                message: error instanceof Error ? error.message : String(error),
-                retryable: true,
-                stage: "request",
-              });
-            }
-            publish();
-          }),
-        );
+        await Promise.all(plugins.map(({ id }) => inspectAgent(id, refresh, credentialAccess)));
       })
       .finally(() => {
         pending = null;
@@ -139,6 +158,16 @@ export function createConsoleConnectionDiagnostics(
       };
     },
     refresh: (_hostId, credentialAccess) => inspectAll(true, credentialAccess),
+    async recheck(hostId, agent) {
+      const plugin = hostId === "local" ? plugins.find(({ id }) => id === agent) : undefined;
+      if (!plugin) return;
+      const promise = inspectAgent(plugin.id, true, "retry");
+      availability.set(agent, "checking");
+      errors.delete(agent);
+      webUi.delete(agent);
+      publish();
+      await promise;
+    },
     async openWebUi(_hostId, agent) {
       if (!client.openHarnessWebUi) throw new Error("Harness Web UI is unavailable");
       await client.openHarnessWebUi({ harnessId: harnessIdSchema.parse(agent) });

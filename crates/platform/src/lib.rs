@@ -59,7 +59,13 @@ mod windows_process;
 mod windows_proxy;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
+mod windows_start_menu;
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
 mod windows_taskbar;
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+mod windows_tray;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
 mod windows_ui;
@@ -123,9 +129,13 @@ pub use windows_desktop::resume_packaged_application;
 #[cfg(target_os = "windows")]
 pub use windows_installer::shutdown_processes_for_executables;
 #[cfg(target_os = "windows")]
+pub use windows_start_menu::remove_redundant_store_start_menu_shortcuts;
+#[cfg(target_os = "windows")]
 pub use windows_taskbar::{
     TaskbarIdentity, current_process_taskbar_identity, ensure_process_taskbar_identity,
 };
+#[cfg(target_os = "windows")]
+pub use windows_tray::{TrayCommand, start_tray_icon};
 #[cfg(target_os = "windows")]
 pub use windows_ui::{
     RunningDesktopChoice, hide_console_window, prompt_running_desktop, show_error_dialog,

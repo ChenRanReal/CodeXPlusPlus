@@ -31,6 +31,7 @@ import {
   RENDERER_SETTINGS_BRAND_NAME,
   type RendererSettingsMessages,
 } from "./localization.js";
+import { productBuildStamp } from "../product-build.js";
 import {
   createConnectionsSettingsPage,
   type RendererConnectionDiagnostics,
@@ -270,6 +271,12 @@ function aboutPage(
       const product = document.createElement("strong");
       product.className = "settings-about-product";
       product.textContent = RENDERER_SETTINGS_BRAND_NAME;
+      const buildStamp = productBuildStamp();
+      const build = document.createElement("p");
+      build.className = "settings-about-build";
+      build.hidden = buildStamp.length === 0;
+      build.textContent = buildStamp;
+      build.title = buildStamp;
       const tagline = document.createElement("strong");
       tagline.className = "settings-about-tagline";
       tagline.textContent = messages.aboutTagline;
@@ -300,7 +307,7 @@ function aboutPage(
         repositoryUrl,
       );
       repositorySection.append(openSource, repository);
-      panel.append(product, tagline, introduction, starCallout, repositorySection);
+      panel.append(product, build, tagline, introduction, starCallout, repositorySection);
       const consoleEntry = consoleSection(document, messages, getClient());
       if (consoleEntry) panel.append(consoleEntry);
       context.content.append(heading, panel);

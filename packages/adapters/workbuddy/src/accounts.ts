@@ -5,6 +5,9 @@ import path from "node:path";
 
 import type { CodeBuddyAccountStoreLike } from "@codexhost/adapter-codebuddy";
 import type { HarnessDirectoryAccount } from "@codexhost/harness-adapter";
+import { DailyCheckinScheduler } from "@codexhost/harness-adapter/daily-checkin";
+
+import { checkinWorkBuddyAccount, workBuddyAccountCheckedIn } from "./account-checkin.js";
 
 interface StoredWorkBuddyApiKeyAccount {
   readonly id: string;
@@ -26,10 +29,12 @@ export interface WorkBuddyNativeIdentity {
 }
 
 const ADOPTED_ID = "adopted";
+const ADOPTED_ACCOUNT = { id: ADOPTED_ID };
 
 /** A native personal login for the shared WorkBuddy/CodeBuddy CN points account. */
 export interface WorkBuddyBillingLogin {
   readonly accountId: string;
+  readonly userId: string;
   readonly token: string;
   readonly origin: string;
 }
@@ -105,10 +110,11 @@ function billingUid(info: Record<string, unknown> | null): string | undefined {
 function billingLogin(
   info: Record<string, unknown> | null,
   origin: string,
+  userId: string,
 ): WorkBuddyBillingLogin | undefined {
   const token = nonEmptyString(record(info?.auth)?.accessToken);
   return token && /^[\w.~+/-]+=*$/u.test(token)
-    ? { accountId: ADOPTED_ID, token, origin }
+    ? { accountId: ADOPTED_ID, userId, token, origin }
     : undefined;
 }
 
@@ -219,6 +225,7 @@ export class WorkBuddyAccountStore implements CodeBuddyAccountStoreLike {
   readonly #adoptedHome: string;
   readonly #authInfoPath: string | undefined;
   readonly #siblingAuthInfoPath: string | undefined;
+  readonly #dailyCheckin: DailyCheckinScheduler<typeof ADOPTED_ACCOUNT> | undefined;
   #queue: Promise<void> = Promise.resolve();
 
   constructor(
@@ -226,11 +233,25 @@ export class WorkBuddyAccountStore implements CodeBuddyAccountStoreLike {
     adoptedHome: string,
     authInfoPath?: string,
     siblingAuthInfoPath?: string,
+    scheduleDailyCheckin = false,
   ) {
     this.#root = path.join(dataDirectory, "workbuddy-accounts");
     this.#adoptedHome = path.resolve(adoptedHome);
     this.#authInfoPath = authInfoPath ? path.resolve(authInfoPath) : undefined;
     this.#siblingAuthInfoPath = siblingAuthInfoPath ? path.resolve(siblingAuthInfoPath) : undefined;
+    if (scheduleDailyCheckin) {
+      this.#dailyCheckin = new DailyCheckinScheduler({
+        root: path.join(this.#root, "checkin"),
+        accounts: () => [ADOPTED_ACCOUNT],
+        identity: () => this.#nativeBillingLogin()?.userId,
+        checkin: (_account, signal, mayClaim) =>
+          checkinWorkBuddyAccount(() => this.#nativeBillingLogin(), signal, mayClaim),
+        checkedIn: async (_account, userId, signal) => {
+          const login = this.#nativeBillingLogin();
+          return login?.userId === userId && workBuddyAccountCheckedIn(login, signal);
+        },
+      });
+    }
   }
 
   environment(): Record<string, string> {
@@ -246,22 +267,51 @@ export class WorkBuddyAccountStore implements CodeBuddyAccountStoreLike {
   }
 
   async list(): Promise<HarnessDirectoryAccount[]> {
-    return this.#run(() => this.#view(this.#read()));
+    const accounts = await this.#run(() => this.#view(this.#read()));
+    const checkin = this.#dailyCheckin;
+    if (!checkin) return accounts;
+    const login = this.#nativeBillingLogin();
+    if (!login) return accounts;
+    const dailyCheckin = await checkin.refreshState(ADOPTED_ACCOUNT, login.userId);
+    return accounts.map((account) =>
+      account.id === login.accountId ? { ...account, dailyCheckin } : account,
+    );
   }
 
-  /** Use the adopted personal login, or a shared CodeBuddy login for the exact same UID. */
+  /** Report the balance only for the selected native account. */
   personalBillingLogin(): WorkBuddyBillingLogin | undefined {
-    if (this.#read().currentId !== ADOPTED_ID || !this.#authInfoPath) return undefined;
+    return this.#read().currentId === ADOPTED_ID ? this.#nativeBillingLogin() : undefined;
+  }
+
+  /** Set daily check-in consent for the native personal account. */
+  async setDailyCheckin(accountId: string, enabled: boolean): Promise<boolean> {
+    return (await this.#dailyCheckin?.setEnabled(accountId, enabled)) ?? false;
+  }
+
+  /** Claim today's check-in for the native personal account without waiting for the schedule. */
+  async claimDailyCheckin(accountId: string): Promise<boolean> {
+    const checkin = this.#dailyCheckin;
+    if (accountId !== ADOPTED_ID || !checkin) return false;
+    return (await checkin.claimNow(ADOPTED_ACCOUNT)) !== undefined;
+  }
+
+  close(): void {
+    this.#dailyCheckin?.close();
+  }
+
+  /** Use the native personal login or a shared CodeBuddy login for the exact same UID. */
+  #nativeBillingLogin(): WorkBuddyBillingLogin | undefined {
+    if (!this.#authInfoPath) return undefined;
     const workBuddy = readJsonRecord(this.#authInfoPath);
     const uid = billingUid(workBuddy);
     const origin = billingOrigin(record(workBuddy?.auth)?.domain);
     if (!uid || !origin) return undefined;
-    const ownLogin = billingLogin(workBuddy, origin);
+    const ownLogin = billingLogin(workBuddy, origin, uid);
     if (ownLogin || !this.#siblingAuthInfoPath) return ownLogin;
     const sibling = readJsonRecord(this.#siblingAuthInfoPath);
     const siblingOrigin = billingOrigin(record(sibling?.auth)?.domain);
     return siblingOrigin && billingUid(sibling) === uid
-      ? billingLogin(sibling, siblingOrigin)
+      ? billingLogin(sibling, siblingOrigin, uid)
       : undefined;
   }
 

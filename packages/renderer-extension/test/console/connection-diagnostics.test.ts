@@ -122,6 +122,52 @@ describe("console connection diagnostics", () => {
     },
   );
 
+  it("rechecks the failed Harness while another Harness is still being checked", async () => {
+    const otherCheck = Promise.withResolvers<{ status: "ready" }>();
+    const retry = Promise.withResolvers<{ status: "ready" }>();
+    const listHarnessPlugins = vi.fn(client({}).listHarnessPlugins!);
+    const inspectHarness = vi.fn(async (input: { harnessId: string; refresh?: boolean }) => {
+      if (input.harnessId === "pi") return otherCheck.promise;
+      if (input.harnessId === "hermes") return { status: "ready" as const };
+      if (input.refresh) return retry.promise;
+      throw new Error("Connection closed");
+    });
+    const diagnostics = createConsoleConnectionDiagnostics(
+      client({ listHarnessPlugins, inspectHarness: inspectHarness as never }),
+    );
+    const agents = () => diagnostics.snapshot().hosts[0]?.agents;
+    await vi.waitFor(() => {
+      expect(agents()).toMatchObject([
+        { agent: "pi", availability: "checking" },
+        { agent: "grok", availability: "error", error: { message: "Connection closed" } },
+        { agent: "hermes", availability: "ready" },
+      ]);
+    });
+    inspectHarness.mockClear();
+    const recheck = diagnostics.recheck!("local", "grok");
+    const duplicate = diagnostics.recheck!("local", "grok");
+    expect(agents()).toMatchObject([
+      { agent: "pi", availability: "checking" },
+      { agent: "grok", availability: "checking", error: null },
+      { agent: "hermes", availability: "ready" },
+    ]);
+    retry.resolve({ status: "ready" });
+    await Promise.all([recheck, duplicate]);
+    expect(inspectHarness).toHaveBeenCalledExactlyOnceWith({
+      harnessId: "grok",
+      refresh: true,
+      purpose: "availability",
+      credentialAccess: "retry",
+    });
+    expect(listHarnessPlugins).toHaveBeenCalledTimes(1);
+    expect(agents()).toMatchObject([
+      { agent: "pi", availability: "checking" },
+      { agent: "grok", availability: "ready", error: null },
+      { agent: "hermes", availability: "ready" },
+    ]);
+    otherCheck.resolve({ status: "ready" });
+  });
+
   it.each(["install", "check", "update"] as const)(
     "forwards %s to the local Host",
     async (action) => {

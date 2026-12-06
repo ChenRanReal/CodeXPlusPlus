@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readWorkBuddyCreditBalance } from "../src/account-credits.js";
+import { checkinWorkBuddyAccount } from "../src/account-checkin.js";
 import { WorkBuddyAccountStore } from "../src/accounts.js";
 import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 
@@ -133,6 +134,106 @@ describe("WorkBuddyAccountStore", () => {
     }
   });
 
+  it("claims the reward for the opted-in native account while an API Key is selected", async () => {
+    const root = makeTempRoot();
+    const auth = path.join(root, "workbuddy-desktop.info");
+    const writeLogin = (uid: string) =>
+      writeFileSync(
+        auth,
+        JSON.stringify({
+          account: { uid },
+          auth: { accessToken: "example-faux-access", domain: "www.codebuddy.cn" },
+        }),
+      );
+    writeLogin("example-uid");
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-05T02:00:00Z"));
+    const store = new WorkBuddyAccountStore(root, path.join(root, "home"), auth, undefined, true);
+    const adapter = new WorkBuddyAdapter({ accountStore: store });
+    const directory = adapter.accountDirectory!;
+    let checkedIn = false;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      expect(init.redirect).toBe("error");
+      expect(new Headers(init.headers).get("authorization")).toBe("Bearer example-faux-access");
+      switch (url) {
+        case "https://www.codebuddy.cn/v2/billing/meter/checkin-activity-status":
+          return Response.json({ code: 0, data: { active: true, today_checked_in: checkedIn } });
+        case "https://www.codebuddy.cn/v2/billing/meter/daily-checkin":
+          if (checkedIn) throw new Error("Duplicate reward claim");
+          checkedIn = true;
+          return Response.json({ code: 0, data: { credit: "100" } });
+        default:
+          throw new Error("Unexpected WorkBuddy request");
+      }
+    });
+    try {
+      expect(await directory.list()).toMatchObject([
+        { id: "adopted", dailyCheckin: { enabled: false } },
+      ]);
+      expect(checkedIn).toBe(false);
+
+      await store.addApiKey({ apiKey: "example-api-key" });
+      const accounts = await directory.list();
+      const apiKey = accounts.find((account) => account.id !== "adopted")!;
+      expect(apiKey.current).toBe(true);
+      expect(apiKey.dailyCheckin).toBeUndefined();
+      expect(await directory.setDailyCheckin!(apiKey.id, true)).toMatchObject({ ok: false });
+      expect(await directory.setDailyCheckin!("adopted", true)).toMatchObject({
+        ok: true,
+        value: [
+          { dailyCheckin: { enabled: true, today: { status: "claimed", credits: 100 } } },
+          {},
+        ],
+      });
+
+      writeLogin("different-uid");
+      expect((await directory.list())[0]?.dailyCheckin).toEqual({ enabled: false });
+      writeLogin("example-uid");
+      expect(await directory.setDailyCheckin!("adopted", false)).toMatchObject({
+        ok: true,
+        value: [{ dailyCheckin: { enabled: false } }, {}],
+      });
+    } finally {
+      await adapter.close();
+      vi.unstubAllGlobals();
+      clock.mockRestore();
+    }
+  });
+
+  it.each([
+    { active: true, today_checked_in: true, expected: "alreadySigned", changesLogin: false },
+    { active: false, today_checked_in: false, expected: "ineligible", changesLogin: false },
+    { active: true, today_checked_in: undefined, expected: "unavailable", changesLogin: false },
+    { active: true, today_checked_in: false, expected: "unavailable", changesLogin: true },
+  ])("skips the reward write when a claim is blocked ($expected)", async (test) => {
+    let login = {
+      accountId: "adopted",
+      userId: "example-uid",
+      origin: "https://www.codebuddy.cn",
+      token: "example-faux-access",
+    };
+    let claimed = false;
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.endsWith("/daily-checkin")) claimed = true;
+      if (test.changesLogin) login = { ...login, userId: "different-uid" };
+      return Response.json({
+        code: 0,
+        data: { active: test.active, today_checked_in: test.today_checked_in },
+      });
+    });
+    try {
+      expect(
+        await checkinWorkBuddyAccount(
+          () => login,
+          new AbortController().signal,
+          () => true,
+        ),
+      ).toEqual({ status: test.expected });
+      expect(claimed).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("groups all pages of expiry data and uses the current cycle end for monthly credits", async () => {
     const early = "2098-12-10T00:00:00.000Z";
     const cycleEnd = "2098-12-31T15:59:59.000Z";
@@ -170,6 +271,7 @@ describe("WorkBuddyAccountStore", () => {
     };
     const login = {
       accountId: "adopted",
+      userId: "example-uid",
       token: "example-faux-access",
       origin: "https://www.codebuddy.cn",
     };

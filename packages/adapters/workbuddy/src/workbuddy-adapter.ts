@@ -43,6 +43,57 @@ export class WorkBuddyAdapter extends CodeBuddyAdapter {
       invocationFactory: workBuddyInvocation,
     });
     this.#billingAccountStore = options.accountStore;
+    const { accountStore } = options;
+    if (accountStore && this.accountDirectory) {
+      this.accountDirectory.setDailyCheckin = async (accountId, enabled) => {
+        try {
+          if (await accountStore.setDailyCheckin(accountId, enabled)) {
+            return { ok: true, value: await accountStore.list() };
+          }
+          return {
+            ok: false,
+            error: {
+              code: "invalidRequest",
+              message: "WorkBuddy CN personal sign-in is required for daily check-in",
+              retryable: false,
+            },
+          };
+        } catch {
+          return {
+            ok: false,
+            error: {
+              code: "internalError",
+              message: "Could not save WorkBuddy daily check-in settings",
+              retryable: true,
+            },
+          };
+        }
+      };
+      this.accountDirectory.claimDailyCheckin = async (accountId) => {
+        try {
+          if (await accountStore.claimDailyCheckin(accountId)) {
+            return { ok: true, value: await accountStore.list() };
+          }
+          return {
+            ok: false,
+            error: {
+              code: "invalidRequest",
+              message: "WorkBuddy CN personal sign-in is required for daily check-in",
+              retryable: false,
+            },
+          };
+        } catch {
+          return {
+            ok: false,
+            error: {
+              code: "internalError",
+              message: "Could not check in the WorkBuddy account",
+              retryable: true,
+            },
+          };
+        }
+      };
+    }
     this.#productModels =
       platform === "win32"
         ? (productModels ?? (() => loadWorkBuddyProductModels(environment)))
@@ -57,9 +108,10 @@ export class WorkBuddyAdapter extends CodeBuddyAdapter {
     return login ? readWorkBuddyCreditBalance(login, signal) : null;
   }
 
-  /** Cancel pending billing reads together with WorkBuddy's native sessions. */
+  /** Cancel billing and scheduled check-ins together with WorkBuddy's native sessions. */
   override async close(): Promise<void> {
     this.#billingLifetime.abort();
+    this.#billingAccountStore?.close();
     await super.close();
   }
 

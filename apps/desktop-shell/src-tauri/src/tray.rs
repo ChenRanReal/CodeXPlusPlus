@@ -110,6 +110,7 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
     )?;
     let console = item("console", label("诊断与日志", "Diagnostics & Logs"))?;
     let update_item = item("update", label("检查更新", "Check for Updates"))?;
+    let restart_item = item("restart", label("重新启动 CodeX++", "Restart CodeX++"))?;
     let quit_item = item(
         "quit",
         label("完全退出 CodeX++", "Quit CodeX++ & Stop Services"),
@@ -127,6 +128,7 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
             &second_separator,
             &console,
             &update_item,
+            &restart_item,
             &quit_item,
         ],
     )?;
@@ -157,6 +159,7 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
             }
             "console" => run_action(app, |launcher| launcher.run(&["console"])),
             "update" => update(app),
+            "restart" => run_action(app, |launcher| launcher.run(&["restart", "--detach"])),
             "quit" => quit(app),
             _ => (),
         })

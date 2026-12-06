@@ -29,7 +29,15 @@ function makeDirectoryResult(
         harnessId: harnessIdSchema.parse("trae-cli"),
         harnessName: "TRAE CLI",
         addMode: "login",
-        accounts: [{ id: "adopted", label: "alice@example.com", signedIn: true, current: true }],
+        accounts: [
+          {
+            id: "adopted",
+            label: "alice@example.com",
+            signedIn: true,
+            current: true,
+            dailyCheckin: { enabled: false },
+          },
+        ],
       },
       {
         harnessId: harnessIdSchema.parse("codebuddy"),
@@ -174,6 +182,15 @@ describe("Accounts page unified account & quota view", () => {
     );
     const selectHarnessDirectoryAccount = vi.fn(async () => makeDirectoryResult());
     const removeHarnessDirectoryAccount = vi.fn(async () => makeDirectoryResult());
+    const setHarnessDailyCheckin = vi.fn(async () => {
+      const result = makeDirectoryResult();
+      const group = result.groups.find(({ harnessId }) => harnessId === "trae-cli")!;
+      group.accounts[0]!.dailyCheckin = {
+        enabled: true,
+        today: { status: "claimed", credits: 100 },
+      };
+      return result;
+    });
 
     const client = {
       listCodexAccounts: vi.fn(async () => ({
@@ -194,6 +211,7 @@ describe("Accounts page unified account & quota view", () => {
       addHarnessDirectoryAccount,
       selectHarnessDirectoryAccount,
       removeHarnessDirectoryAccount,
+      setHarnessDailyCheckin,
     };
 
     const controller = new AbortController();
@@ -235,6 +253,21 @@ describe("Accounts page unified account & quota view", () => {
     const expirations = traeRow.querySelector("details.settings-account-credit-expirations");
     expect(expirations?.querySelector("summary time")?.textContent).toContain("3.5");
     expect(expirations?.querySelector("li time")?.textContent).toContain("9");
+    const checkinControl = '.settings-agent-accounts__checkin input[type="checkbox"]';
+    const checkinToggle = traeRow.querySelector<HTMLInputElement>(checkinControl)!;
+    expect(checkinToggle.checked).toBe(false);
+    checkinToggle.click();
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain(
+        messages.accountDailyCheckinReward.replace("{amount}", "100"),
+      ),
+    );
+    expect(setHarnessDailyCheckin).toHaveBeenCalledWith({
+      harnessId: "trae-cli",
+      accountId: "adopted",
+      enabled: true,
+    });
+    expect(root.querySelector<HTMLInputElement>(checkinControl)?.checked).toBe(true);
 
     // Total count is deduplicated: Codex (1) + Antigravity (2) + CodeBuddy (1) + Qoder (1) + TRAE (1) = 6.
     const countValue = root.querySelector(".settings-account-count > :last-child")!.textContent;

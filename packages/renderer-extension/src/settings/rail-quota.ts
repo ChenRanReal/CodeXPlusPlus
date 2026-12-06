@@ -3,6 +3,7 @@ import {
   formatAccountCreditsCompactCountdown,
   harnessIdSchema,
   type AccountCreditsSnapshot,
+  type HarnessAccountDirectoryListResult,
   type HarnessAccountInspectResult,
   type HarnessPluginDescriptor,
 } from "@codexhost/shared-contracts";
@@ -24,6 +25,7 @@ import {
   creditsPeriodLabel,
   upcomingCreditExpirations,
 } from "./accounts-usage.js";
+import { dailyCheckinClaimable, formatDailyCheckinStatus } from "./external-agent-accounts.js";
 import { publishHarnessAccountResult, subscribeHarnessAccountResults } from "./harness-accounts.js";
 import { createRendererSettingsIcon } from "./icons.js";
 import { rendererSettingsMessages, type RendererSettingsLocale } from "./localization.js";
@@ -303,6 +305,12 @@ export function installRendererRailQuota(
   let periodicTimer: number | null = null;
   let activeHarnessId: string | null = null;
   let activeButton: HTMLButtonElement | null = null;
+  let checkinDirectory: HarnessAccountDirectoryListResult | null = null;
+  let checkinLoadedAt = 0;
+  let checkinBusy = false;
+  let checkinError: string | null = null;
+  let checkinNotice: string | null = null;
+  let checkinRequest = 0;
   let pinned = false;
   let closeTimer: number | null = null;
   let disposed = false;
@@ -642,6 +650,109 @@ export function installRendererRailQuota(
     }
     const panel = popover;
     panel.replaceChildren();
+    const popoverButton = (label: string): HTMLButtonElement => {
+      const button = ownerDocument.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.style.padding = "3px 8px";
+      button.style.border = "1px solid color-mix(in srgb, currentColor 16%, transparent)";
+      button.style.borderRadius = "7px";
+      button.style.background = "transparent";
+      button.style.color = "inherit";
+      button.style.fontSize = "11px";
+      button.style.cursor = "pointer";
+      button.style.whiteSpace = "nowrap";
+      return button;
+    };
+    const appendCheckinActions = (section: HTMLElement): void => {
+      const directoryGroup = checkinDirectory?.groups.find(
+        (entry) => entry.harnessId === group.harnessId,
+      );
+      const account =
+        directoryGroup?.accounts.find((entry) => entry.dailyCheckin && entry.current) ??
+        directoryGroup?.accounts.find((entry) => entry.dailyCheckin);
+      if (!account?.dailyCheckin) return;
+      const today = account.dailyCheckin.today;
+      const row = ownerDocument.createElement("div");
+      row.style.display = "flex";
+      row.style.flexWrap = "wrap";
+      row.style.alignItems = "center";
+      row.style.gap = "6px";
+      row.style.marginTop = "8px";
+
+      const claim = popoverButton(messages.accountDailyCheckinNow);
+      claim.disabled = checkinBusy || !dailyCheckinClaimable(today);
+      claim.style.opacity = claim.disabled ? "0.45" : "1";
+      const startClaim = (): void => {
+        const client = options.getAccountClient();
+        const claimCheckin = client?.setHarnessDailyCheckin;
+        const parsed = harnessIdSchema.safeParse(group.harnessId);
+        if (!client || !claimCheckin || !parsed.success || checkinBusy) {
+          if (!checkinBusy) {
+            checkinNotice = null;
+            checkinError = messages.accountDailyCheckinStatuses.unavailable.replace(
+              "{harness}",
+              group.harnessName,
+            );
+            renderPopoverContent(group, anchor);
+          }
+          return;
+        }
+        const request = ++checkinRequest;
+        checkinBusy = true;
+        checkinError = null;
+        checkinNotice = messages.accountDailyCheckinStatuses.pending;
+        const task = claimCheckin({
+          harnessId: parsed.data,
+          accountId: account.id,
+          claim: true,
+        });
+        renderPopoverContent(group, anchor);
+        void Promise.resolve(task)
+          .then((result) => {
+            if (disposed || request !== checkinRequest) return;
+            checkinDirectory = result;
+            checkinLoadedAt = Date.now();
+            return refreshSingleHarness(client, group.harnessId, true);
+          })
+          .catch((error: unknown) => {
+            if (request !== checkinRequest) return;
+            checkinError =
+              error instanceof Error ? error.message : messages.accountDailyCheckinIdle;
+          })
+          .finally(() => {
+            if (request !== checkinRequest) return;
+            checkinBusy = false;
+            checkinNotice = null;
+            const current = buildGroups().find((entry) => entry.harnessId === group.harnessId);
+            if (current && activeButton) renderPopoverContent(current, activeButton);
+          });
+      };
+      claim.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        startClaim();
+      });
+
+      const status = popoverButton(messages.accountDailyCheckinStatusAction);
+      status.disabled = checkinBusy;
+      status.style.opacity = status.disabled ? "0.45" : "1";
+      status.addEventListener("click", (event) => {
+        event.stopPropagation();
+        void reloadCheckinDirectory(true);
+      });
+
+      const detail = ownerDocument.createElement("span");
+      detail.textContent =
+        checkinNotice ??
+        checkinError ??
+        formatDailyCheckinStatus(messages, group.harnessName, account.dailyCheckin.enabled, today);
+      detail.style.flex = "1 1 100%";
+      detail.style.fontSize = "11px";
+      detail.style.color = "color-mix(in srgb, currentColor 62%, transparent)";
+      row.append(claim, status, detail);
+      section.append(row);
+    };
     panel.setAttribute(
       "aria-label",
       `${group.harnessName} ${messages.accountCreditsRemainingQuota}`,
@@ -747,6 +858,7 @@ export function installRendererRailQuota(
       emptyEl.style.color = "color-mix(in srgb, currentColor 62%, transparent)";
       emptyEl.style.padding = "4px 0 2px";
       section.append(emptyEl);
+      appendCheckinActions(section);
       panel.append(section);
       positionPopover(anchor, panel);
       return;
@@ -944,8 +1056,40 @@ export function installRendererRailQuota(
       section.append(block);
     });
 
+    appendCheckinActions(section);
     panel.append(section);
     positionPopover(anchor, panel);
+  };
+
+  const reloadCheckinDirectory = async (interactive: boolean): Promise<void> => {
+    const list = options.getAccountClient()?.listHarnessAccountDirectory;
+    if (!list) return;
+    const request = ++checkinRequest;
+    if (interactive) {
+      checkinBusy = true;
+      checkinError = null;
+      const current = buildGroups().find((entry) => entry.harnessId === activeHarnessId);
+      if (current && activeButton) renderPopoverContent(current, activeButton);
+    }
+    try {
+      const result = await list();
+      if (disposed || request !== checkinRequest) return;
+      checkinDirectory = result;
+      checkinLoadedAt = Date.now();
+    } catch (error) {
+      if (request !== checkinRequest) return;
+      if (interactive) {
+        checkinError =
+          error instanceof Error
+            ? error.message
+            : rendererSettingsMessages(locale).accountDailyCheckinIdle;
+      }
+    } finally {
+      if (request === checkinRequest) checkinBusy = false;
+    }
+    if (disposed || request !== checkinRequest || !activeButton) return;
+    const current = buildGroups().find((entry) => entry.harnessId === activeHarnessId);
+    if (current) renderPopoverContent(current, activeButton);
   };
 
   const openPopoverFor = (
@@ -959,6 +1103,17 @@ export function installRendererRailQuota(
     if (pin) pinned = true;
     renderPopoverContent(group, button);
     updateButtonEmphasis();
+    const cached = checkinDirectory?.groups
+      .find((entry) => entry.harnessId === group.harnessId)
+      ?.accounts.find((entry) => entry.dailyCheckin);
+    if (
+      !checkinDirectory ||
+      (cached?.dailyCheckin &&
+        dailyCheckinClaimable(cached.dailyCheckin.today) &&
+        Date.now() - checkinLoadedAt >= 30_000)
+    ) {
+      void reloadCheckinDirectory(false);
+    }
   };
 
   const renderRail = (): void => {

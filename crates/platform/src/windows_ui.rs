@@ -126,7 +126,7 @@ pub(super) fn reveal_file(path: &Path) -> io::Result<()> {
     }
 }
 
-fn user_locale_name() -> String {
+pub(crate) fn user_locale_name() -> String {
     let mut locale = [0_u16; LOCALE_NAME_MAX_LENGTH];
     let length = unsafe {
         GetUserDefaultLocaleName(

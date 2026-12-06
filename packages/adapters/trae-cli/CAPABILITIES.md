@@ -48,7 +48,7 @@
 | C5 | 自定义启动路径 | 条件必做 | P1 | 不适用 | src/command.ts | CLI 安装到 PATH；`CODEXHOST_TRAE_COMMAND` 只作显式覆盖 | |
 | C6 | 会话导入 | 可选 | P2 | 不支持 | — | 未提供 `sessionImport` | |
 | C7 | 全局用量统计 | 可选 | P2 | 不支持 | — | 未接入本机历史用量 | |
-| C8 | 账号额度 / 多账号 | 可选 | P2 | 支持个人余额、到期积分与多账号 | src/accounts.ts、src/account-entitlements.ts、src/account-credits.ts、src/adapter.ts | CN 个人用量接口与 `traecli` 0.218.0 的余额 RPC；test/accounts.test.ts | 各账号使用独立 `TRAE_HOME` |
+| C8 | 账号额度 / 多账号 | 可选 | P2 | 支持个人余额、到期积分、多账号及自选每日签到 | src/accounts.ts、src/account-entitlements.ts、src/account-credits.ts、src/daily-checkin.ts | CN 个人用量和签到接口；test/accounts.test.ts | 各账号使用独立 `TRAE_HOME`，签到默认关闭 |
 | D1 | Workspace / 构建 | 预装时必做 | P1 | 支持 | package.json、tsconfig.json、/tsconfig.json | `npx tsc -b packages/adapters/trae-cli` | |
 | D2 | 预装清单 | 预装时必做 | P1 | 支持 | /scripts/release/harness-plugins.json | 清单包含 `packages/adapters/trae-cli` | |
 | D3 | 加载测试 | 预装时必做 | P1 | 支持 | src/plugin.ts | /packages/host-runtime/test/installed-harness-plugins.test.ts | 已构建并纳入加载测试 |

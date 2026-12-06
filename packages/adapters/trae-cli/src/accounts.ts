@@ -50,6 +50,11 @@ export class TraeAccountStore {
     return file.accounts.find((account) => account.id === file.currentId);
   }
 
+  /** Snapshot the native homes managed by this account directory. */
+  checkinAccounts(): readonly StoredTraeAccount[] {
+    return this.#read().accounts;
+  }
+
   currentHome(): string {
     const file = this.#read();
     const current = file.accounts.find((account) => account.id === file.currentId);

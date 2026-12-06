@@ -31,9 +31,30 @@ export function CodexHostMark({
   );
 }
 
+/** `v0.26.1 · 2026-12-06 21:50:07` from the Web bundle stamp. Empty when unset. */
+function clientBuildStamp(): string {
+  const versionValue = process.env.DSH_CLIENT_VERSION;
+  const builtAtValue = process.env.DSH_CLIENT_BUILT_AT;
+  const version =
+    typeof versionValue === "string" ? versionValue.trim().replace(/^v(?=\d)/u, "") : "";
+  const builtAt = typeof builtAtValue === "string" ? builtAtValue.trim() : "";
+  return [version ? `v${version}` : "", builtAt].filter((part) => part.length > 0).join(" · ");
+}
+
 /**
- * Returns the product name for the sidebar brand slot.
+ * Returns the product name for the sidebar brand slot, with the compile stamp
+ * under it so a running window can be matched to the build that produced it.
  */
 export function CodexHostName() {
-  return <span className={css.wordmark}>CodeX++</span>;
+  const stamp = clientBuildStamp();
+  return (
+    <span className={css.wordmark}>
+      <span className={css.productName}>CodeX++</span>
+      {stamp ? (
+        <span className={css.buildStamp} title={stamp}>
+          {stamp}
+        </span>
+      ) : null}
+    </span>
+  );
 }

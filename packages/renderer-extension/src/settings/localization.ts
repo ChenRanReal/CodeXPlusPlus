@@ -180,6 +180,17 @@ export interface RendererSettingsMessages {
   readonly accountCreditBalanceExpiration: string;
   /** Link to the provider's credit expiry details. */
   readonly accountCreditBalanceExpiryDetails: string;
+  readonly accountDailyCheckin: string;
+  readonly accountDailyCheckinNow: string;
+  readonly accountDailyCheckinStatusAction: string;
+  readonly accountDailyCheckinIdle: string;
+  readonly accountDailyCheckinSchedule: string;
+  readonly accountDailyCheckinReward: string;
+  /** Shown while a failed status read still has another attempt today. */
+  readonly accountDailyCheckinReadRetry: string;
+  readonly accountDailyCheckinStatuses: Readonly<
+    Record<import("@codexhost/shared-contracts").HarnessDailyCheckinResult["status"], string>
+  >;
   readonly accountCreditsLoading: string;
   readonly accountCreditsEmpty: string;
   readonly accountCreditsFailed: string;
@@ -210,6 +221,8 @@ export interface RendererSettingsMessages {
   readonly connectionReason: string;
   readonly connectionRefresh: string;
   readonly connectionRefreshing: string;
+  /** Action to repeat the check for one Harness. */
+  readonly connectionRecheck: string;
   readonly connectionViewError: string;
   readonly connectionCopyDetails: string;
   readonly connectionCopied: string;
@@ -547,6 +560,25 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountCreditBalanceRemaining: "{amount} credits remaining",
   accountCreditBalanceExpiration: "{amount} credits expire {date}",
   accountCreditBalanceExpiryDetails: "View credit expirations",
+  accountDailyCheckin: "Daily check-in",
+  accountDailyCheckinNow: "Check in now",
+  accountDailyCheckinStatusAction: "Check-in status",
+  accountDailyCheckinIdle: "No check-in recorded today",
+  accountDailyCheckinSchedule: "Runs daily from 08:00 China time while the Host is running.",
+  accountDailyCheckinReward: "Checked in and earned {amount} credits today",
+  accountDailyCheckinReadRetry:
+    "Today's check-in status could not be read. The Host will try again later.",
+  accountDailyCheckinStatuses: {
+    pending: "Checking in…",
+    claimed: "Checked in today",
+    alreadySigned: "Already checked in today",
+    ineligible: "Daily check-in is unavailable for this account today",
+    unavailable: "Could not read today's check-in status. Check your {harness} sign-in.",
+    unconfirmed: "Today's check-in result could not be confirmed. Check in {harness}.",
+    busy: "The check-in service is busy. Try again later.",
+    retryScheduled: "The check-in service is busy. The Host will retry later.",
+    rejected: "{harness} rejected today's automatic check-in.",
+  },
   accountCreditsLoading: "Loading limits…",
   accountCreditsEmpty: "No limit data available",
   accountCreditsFailed: "Could not load limits",
@@ -577,6 +609,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   connectionReason: "Reason",
   connectionRefresh: "Run connection diagnostics",
   connectionRefreshing: "Running diagnostics...",
+  connectionRecheck: "Check again",
   connectionViewError: "View error",
   connectionCopyDetails: "Copy diagnostics",
   connectionCopied: "Copied",
@@ -967,6 +1000,24 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountCreditBalanceRemaining: "剩余 {amount} 积分",
   accountCreditBalanceExpiration: "{date} 到期 {amount} 积分",
   accountCreditBalanceExpiryDetails: "查看积分到期明细",
+  accountDailyCheckin: "每日自动签到",
+  accountDailyCheckinNow: "立即签到",
+  accountDailyCheckinStatusAction: "签到状态",
+  accountDailyCheckinIdle: "今天还没有签到记录",
+  accountDailyCheckinSchedule: "Host 运行时，每天北京时间 08:00 后执行。",
+  accountDailyCheckinReward: "今日已签到，领取 {amount} 积分",
+  accountDailyCheckinReadRetry: "暂时无法读取今天的签到状态，Host 稍后会再试。",
+  accountDailyCheckinStatuses: {
+    pending: "正在签到…",
+    claimed: "今日已签到",
+    alreadySigned: "今天已经签到",
+    ineligible: "此账号今天无法参加签到",
+    unavailable: "无法读取今天的签到状态，请检查 {harness} 登录。",
+    unconfirmed: "无法确认今天的签到结果，请在 {harness} 中查看。",
+    busy: "签到服务当前繁忙，请稍后再试。",
+    retryScheduled: "签到服务当前繁忙，Host 稍后会自动重试。",
+    rejected: "{harness} 拒绝了今天的自动签到请求。",
+  },
   accountCreditsLoading: "正在读取额度…",
   accountCreditsEmpty: "暂无额度数据",
   accountCreditsFailed: "额度读取失败",
@@ -997,6 +1048,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   connectionReason: "原因",
   connectionRefresh: "重新诊断连接",
   connectionRefreshing: "正在诊断...",
+  connectionRecheck: "重新检查",
   connectionViewError: "查看错误",
   connectionCopyDetails: "复制诊断信息",
   connectionCopied: "已复制",

@@ -41,6 +41,31 @@ TRAE app-server's `account/rateLimits/read` response. If the card has no confirm
 it links to the [official usage page](https://www.trae.cn/dashboard#usage). The left navigation
 quota popover shows the amount and time of the next unexpired batch alongside the balance.
 
+## Daily check-in
+
+Enable **Daily check-in** on a TRAE CN personal account in **Settings → Accounts**. The
+Host starts checking that profile from 08:00 China time while the Host is running.
+If the Host starts later that day, it can still run that day's check-in. The setting is
+off by default and belongs to the selected row, even when a different profile becomes current.
+
+The Adapter reuses the existing personal CLI login and checks today's activity before a claim.
+The claim sends the device id the Trae CN desktop client registered on this machine: the
+numeric suffix of the `iCubeAuthInfo://icube-dc:` key in that client's local storage. A
+device id created only by CLI login is rejected. The client can stay closed once that id
+is present.
+When TRAE responds that the service is busy, it can retry up to twice that day, after at
+least one hour and then two hours. It also honors any longer `Retry-After` interval.
+A short reason from TRAE, such as the activity being crowded, is shown on the account card
+and in the left quota popover. A status
+read that fails before a claim uses the same two retries; until they are exhausted, the account
+card says the Host will try again. Each retry reads the activity status before claiming, and
+the ledger prevents duplicate attempts across Host restarts. Rejected or unconfirmed claims
+require a status read for confirmation.
+Automatic check-in runs while the Host is running,
+without launching a CLI or opening a model session. **Check in now** on the account card and
+in the left quota popover claims immediately, and does not send another claim after today's
+check-in is already recorded. The popover also shows today's check-in status.
+
 ### Localization
 
 The Desktop account card uses the existing English and Simplified Chinese settings messages.

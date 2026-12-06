@@ -23,6 +23,7 @@ import {
   RENDERER_SETTINGS_BRAND_NAME,
   type RendererSettingsMessages,
 } from "./localization.js";
+import { productBuildStamp } from "../product-build.js";
 import { createDefaultRendererSettingsRegistry } from "./pages.js";
 import { attachRendererSettingsRailPage, type RendererSettingsRailPage } from "./rail-page.js";
 import { RELEASE_ANNOUNCEMENT_DIALOG_ATTRIBUTE } from "./release-announcement-dialog.js";
@@ -116,6 +117,14 @@ export function mountRendererSettingsShell(
   brandTitle.textContent = messages.title;
   brandCopy.append(brandName, brandTitle);
   brand.append(brandCopy);
+  const buildStamp = productBuildStamp();
+  if (buildStamp) {
+    const build = ownerDocument.createElement("span");
+    build.className = "settings-brand__build";
+    build.textContent = buildStamp;
+    build.title = buildStamp;
+    brand.append(build);
+  }
 
   const headerActions = ownerDocument.createElement("div");
   headerActions.className = "settings-header-actions";

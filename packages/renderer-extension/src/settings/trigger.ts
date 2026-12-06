@@ -1,3 +1,4 @@
+import { productBuildStamp } from "../product-build.js";
 import { createRendererSettingsBrandGlyph } from "./icons.js";
 import {
   DEFAULT_RENDERER_SETTINGS_MESSAGES,
@@ -132,12 +133,16 @@ export function mountRendererSettingsTrigger(
   button.append(updateBadge);
 
   let updateAvailable = false;
+  const buildStamp = productBuildStamp();
   const renderTitle = (): void => {
-    button.title = !available
+    const title = !available
       ? messages.settingsUnavailableTitle
       : updateAvailable
         ? `${messages.settingsButtonTitle} · ${messages.updateAvailable}`
         : messages.settingsButtonTitle;
+    const accessible = !available ? messages.settingsUnavailableTitle : messages.openSettings;
+    button.title = buildStamp ? `${title} · ${buildStamp}` : title;
+    button.setAttribute("aria-label", buildStamp ? `${accessible} · ${buildStamp}` : accessible);
   };
   renderTitle();
 

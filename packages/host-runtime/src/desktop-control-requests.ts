@@ -31,10 +31,12 @@ import {
   HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD,
+  HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD,
   harnessAccountDirectoryListParamsSchema,
   harnessAccountDirectoryListResultSchema,
   harnessAccountDirectoryMutationParamsSchema,
+  harnessDailyCheckinParamsSchema,
   harnessDisplayGetSchema,
   harnessDisplaySetSchema,
   harnessLaunchSettingsGetSchema,
@@ -450,7 +452,8 @@ export class DesktopControlRequests {
       request.method === HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD ||
       request.method === HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD ||
       request.method === HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD ||
-      request.method === HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD
+      request.method === HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD ||
+      request.method === HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD
     ) {
       this.#host.dispatchReply(request, () => this.#accountDirectory(request));
       return true;
@@ -596,7 +599,9 @@ export class DesktopControlRequests {
     const params = (
       listing
         ? harnessAccountDirectoryListParamsSchema
-        : harnessAccountDirectoryMutationParamsSchema
+        : request.method === HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD
+          ? harnessDailyCheckinParamsSchema
+          : harnessAccountDirectoryMutationParamsSchema
     ).safeParse(request.params);
     if (!params.success) {
       await this.#host.writeJson(
@@ -657,7 +662,14 @@ export class DesktopControlRequests {
     request: JsonRpcRequest,
     directory: NonNullable<HarnessAdapter["accountDirectory"]>,
     method: string,
-    params: { harnessId?: string; accountId?: string; label?: string; apiKey?: string },
+    params: {
+      harnessId?: string;
+      accountId?: string;
+      label?: string;
+      apiKey?: string;
+      enabled?: boolean;
+      claim?: true;
+    },
   ): Promise<
     | readonly {
         id: string;
@@ -684,7 +696,13 @@ export class DesktopControlRequests {
           ? await directory.select(accountId)
           : accountId && method === HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD
             ? await directory.remove(accountId)
-            : null;
+            : accountId && method === HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD && params.claim === true
+              ? await directory.claimDailyCheckin?.(accountId)
+              : accountId &&
+                  method === HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD &&
+                  typeof params.enabled === "boolean"
+                ? await directory.setDailyCheckin?.(accountId, params.enabled)
+                : null;
     if (!updated) {
       await this.#host.writeJson(
         rpcError(request, -32602, "Invalid Harness account directory params"),

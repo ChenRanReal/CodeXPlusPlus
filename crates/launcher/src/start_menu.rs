@@ -3,6 +3,10 @@
 
 #[cfg(target_os = "windows")]
 const CONSOLE_ARGUMENT: &str = "--console";
+#[cfg(target_os = "windows")]
+const LAUNCH_ARGUMENT: &str = "launch";
+#[cfg(target_os = "windows")]
+const RUN_SCRIPT_ARGUMENT: &str = "--run-script";
 
 #[cfg(target_os = "windows")]
 fn launcher_command() -> Result<std::process::Command, Box<dyn std::error::Error>> {
@@ -45,6 +49,50 @@ fn run_autostart() -> Result<std::process::ExitStatus, Box<dyn std::error::Error
     Ok(launcher_command()?.args(["web", "--background"]).status()?)
 }
 
+/// Forwards a launch to the console Launcher without creating a console window
+/// for it. Scripts that launch codexhost from Explorer can start this
+/// GUI-subsystem executable instead of `codexhost.exe` to avoid the console
+/// flash that `Start-Process -WindowStyle Hidden` still produces for a console
+/// application.
+#[cfg(target_os = "windows")]
+fn run_launch() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> {
+    let mut command = launcher_command()?;
+    command.args(std::env::args_os().skip(1));
+    Ok(command.status()?)
+}
+
+/// Runs a PowerShell script in a windowless process. Shortcuts that need a
+/// graphics or status window can point here instead of launching `pwsh.exe`
+/// directly, which creates a console window before `-WindowStyle Hidden` runs.
+#[cfg(target_os = "windows")]
+fn run_script() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> {
+    use std::process::Command;
+
+    use codexhost_platform::configure_background_command;
+
+    let mut arguments = std::env::args_os().skip(2);
+    let powershell = arguments
+        .next()
+        .ok_or("--run-script requires a PowerShell executable")?;
+    let script = arguments
+        .next()
+        .ok_or("--run-script requires a script path")?;
+    let mut command = Command::new(powershell);
+    command
+        .args([
+            "-NoLogo",
+            "-NoProfile",
+            "-Sta",
+            "-WindowStyle",
+            "Hidden",
+            "-File",
+        ])
+        .arg(script)
+        .args(arguments);
+    configure_background_command(&mut command);
+    Ok(command.status()?)
+}
+
 #[cfg(target_os = "windows")]
 fn main() {
     let argument = std::env::args().nth(1);
@@ -60,6 +108,12 @@ fn main() {
             ));
         }
         return;
+    }
+    if argument.as_deref() == Some(LAUNCH_ARGUMENT) {
+        std::process::exit(run_launch().map_or(1, |status| status.code().unwrap_or(1)));
+    }
+    if argument.as_deref() == Some(RUN_SCRIPT_ARGUMENT) {
+        std::process::exit(run_script().map_or(1, |status| status.code().unwrap_or(1)));
     }
     if let Err(error) = run() {
         codexhost_platform::show_error_dialog(&format!("codexhost could not start: {error}"));

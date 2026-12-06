@@ -51,6 +51,16 @@
   font-size: 12px;
 }
 
+.console-brand__build {
+  overflow: hidden;
+  color: var(--settings-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .console-status-card {
   display: grid;
   gap: 4px;

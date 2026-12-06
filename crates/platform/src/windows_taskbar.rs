@@ -16,11 +16,11 @@ use windows::core::{BOOL, GUID, PWSTR};
 
 use super::PlatformError;
 
-const APP_USER_MODEL: GUID = GUID::from_u128(0x9F4C2855_9F79_4B39_A8D0_E1D42DE1D5F3);
+pub(crate) const APP_USER_MODEL: GUID = GUID::from_u128(0x9F4C2855_9F79_4B39_A8D0_E1D42DE1D5F3);
 const RELAUNCH_COMMAND: u32 = 2;
 const RELAUNCH_ICON_RESOURCE: u32 = 3;
 const RELAUNCH_DISPLAY_NAME: u32 = 4;
-const APP_USER_MODEL_ID: u32 = 5;
+pub(crate) const APP_USER_MODEL_ID: u32 = 5;
 const DISPLAY_NAME: &str = "CodeX++";
 const APP_MODEL_ID: &str = "ChenRan.CodeXPlusPlus.Desktop";
 
@@ -45,7 +45,8 @@ pub fn codex_plus_taskbar_identity(
 ) -> TaskbarIdentity {
     let assets = launch_window_assets(host_runtime).or_else(|| launch_window_assets(launcher));
     let (relaunch_command, icon_resource) = if let Some(assets) = assets {
-        let command = powershell.and_then(|powershell| launch_window_command(powershell, &assets));
+        let command =
+            powershell.and_then(|powershell| launch_window_command(powershell, launcher, &assets));
         (
             command.unwrap_or_else(|| quoted_path(launcher)),
             format!("{},0", path_text(&assets.icon)),
@@ -103,14 +104,33 @@ fn launch_window_assets(start: &Path) -> Option<LaunchWindowAssets> {
     None
 }
 
-fn launch_window_command(powershell: &Path, assets: &LaunchWindowAssets) -> Option<String> {
+fn launch_window_command(
+    powershell: &Path,
+    launcher: &Path,
+    assets: &LaunchWindowAssets,
+) -> Option<String> {
     let root = assets.script.parent()?.parent()?.parent()?;
+    let runtime = root.join(".work/CodeXPlusPlus");
+    if let Some(starter) = starter_executable(launcher) {
+        return Some(format!(
+            "\"{}\" --run-script \"{}\" \"{}\" -RuntimeDirectory \"{}\"",
+            path_text(&starter),
+            path_text(powershell),
+            path_text(&assets.script),
+            path_text(&runtime),
+        ));
+    }
     Some(format!(
         "\"{}\" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File \"{}\" -RuntimeDirectory \"{}\"",
         path_text(powershell),
         path_text(&assets.script),
-        path_text(&root.join(".work/CodeXPlusPlus")),
+        path_text(&runtime),
     ))
+}
+
+fn starter_executable(launcher: &Path) -> Option<PathBuf> {
+    let candidate = launcher.parent()?.join("codexhost-start.exe");
+    candidate.is_file().then_some(candidate)
 }
 
 fn powershell_executable() -> Option<PathBuf> {
@@ -133,12 +153,12 @@ fn windows_error(context: &str, error: windows::core::Error) -> PlatformError {
     PlatformError::Invalid(format!("{context}: {error}"))
 }
 
-struct ComApartment {
+pub(crate) struct ComApartment {
     uninitialize: bool,
 }
 
 impl ComApartment {
-    fn initialize() -> Result<Self, PlatformError> {
+    pub(crate) fn initialize() -> Result<Self, PlatformError> {
         let result = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
         if result.is_ok() {
             Ok(Self { uninitialize: true })
@@ -180,7 +200,7 @@ unsafe extern "system" fn collect_window(window: HWND, parameter: LPARAM) -> BOO
     true.into()
 }
 
-fn titled_windows(process_id: u32) -> Result<Vec<HWND>, PlatformError> {
+pub(crate) fn titled_windows(process_id: u32) -> Result<Vec<HWND>, PlatformError> {
     let mut search = WindowSearch {
         process_id,
         windows: Vec::new(),
@@ -246,14 +266,14 @@ fn string_propvariant(text: &str) -> Result<PROPVARIANT, PlatformError> {
     Ok(value)
 }
 
-fn property_key(id: u32) -> PROPERTYKEY {
+pub(crate) fn property_key(id: u32) -> PROPERTYKEY {
     PROPERTYKEY {
         fmtid: APP_USER_MODEL,
         pid: id,
     }
 }
 
-fn propvariant_string(value: &PROPVARIANT) -> Option<String> {
+pub(crate) fn propvariant_string(value: &PROPVARIANT) -> Option<String> {
     unsafe {
         let inner = &value.Anonymous.Anonymous;
         if inner.vt != VT_LPWSTR {
@@ -273,7 +293,7 @@ fn propvariant_string(value: &PROPVARIANT) -> Option<String> {
     }
 }
 
-fn wide_null(value: &str) -> Vec<u16> {
+pub(crate) fn wide_null(value: &str) -> Vec<u16> {
     value.encode_utf16().chain([0]).collect()
 }
 
@@ -305,19 +325,43 @@ mod tests {
         let script = root.join("scripts/windows/Show-CodeXPlusPlusLaunch.ps1");
         std::fs::write(&icon, b"icon").unwrap();
         std::fs::write(&script, b"script").unwrap();
+        let launcher = root.join("target/debug/codexhost.exe");
+        let starter = root.join("target/debug/codexhost-start.exe");
         let powershell = Path::new(r"C:\Program Files\PowerShell\7\pwsh.exe");
+
+        let without_starter = codex_plus_taskbar_identity(
+            &launcher,
+            &root.join("packages/host-runtime/dist/main.js"),
+            Some(powershell),
+        );
+        std::fs::create_dir_all(starter.parent().unwrap()).unwrap();
+        std::fs::write(&starter, b"stub").unwrap();
         let identity = codex_plus_taskbar_identity(
-            &root.join("target/debug/codexhost.exe"),
+            &launcher,
             &root.join("packages/host-runtime/dist/main.js"),
             Some(powershell),
         );
         std::fs::remove_dir_all(&root).unwrap();
 
+        assert_eq!(
+            without_starter.relaunch_command,
+            format!(
+                "\"{}\" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File \"{}\" -RuntimeDirectory \"{}\"",
+                powershell.display(),
+                script.display(),
+                root.join(".work/CodeXPlusPlus").display(),
+            )
+        );
         assert_eq!(identity.icon_resource, format!("{},0", icon.display()));
         assert_eq!(
             identity.relaunch_command,
             format!(
-                "\"{}\" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File \"{}\" -RuntimeDirectory \"{}\"",
+                "\"{}\" --run-script \"{}\" \"{}\" -RuntimeDirectory \"{}\"",
+                launcher
+                    .parent()
+                    .unwrap()
+                    .join("codexhost-start.exe")
+                    .display(),
                 powershell.display(),
                 script.display(),
                 root.join(".work/CodeXPlusPlus").display(),

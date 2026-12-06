@@ -23,6 +23,7 @@ import {
   type RendererSettingsPageDefinition,
 } from "../settings/core.js";
 import { createRendererSettingsIcon } from "../settings/icons.js";
+import { productBuildStamp } from "../product-build.js";
 import { createRendererColoredBrandMark } from "../renderer-brand-mark.js";
 import coloredBrandCss from "../renderer-brand-mark.css";
 import {
@@ -243,6 +244,7 @@ export function startConsoleApp(document: Document): void {
     ),
   );
 
+  const buildStamp = productBuildStamp();
   const brand = h(
     document,
     "div",
@@ -254,6 +256,9 @@ export function startConsoleApp(document: Document): void {
       { className: "console-brand__copy" },
       h(document, "span", { className: "console-brand__name" }, "CodeX++"),
       h(document, "span", { className: "console-brand__subtitle" }, messages.title),
+      buildStamp
+        ? h(document, "span", { className: "console-brand__build", title: buildStamp }, buildStamp)
+        : false,
     ),
   );
   const announcement = h(document, "aside", { className: "console-announcement", hidden: true });

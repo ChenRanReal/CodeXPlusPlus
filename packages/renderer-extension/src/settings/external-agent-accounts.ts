@@ -3,6 +3,8 @@ import type {
   HarnessAccountDirectoryListResult,
   HarnessAccountDirectoryMutationParams,
   HarnessAccountListResult,
+  HarnessDailyCheckinParams,
+  HarnessDailyCheckinResult,
   HarnessId,
   HarnessPluginDescriptor,
 } from "@codexhost/shared-contracts";
@@ -32,6 +34,9 @@ export interface RendererAgentAccountClient {
   removeHarnessDirectoryAccount(
     input: HarnessAccountDirectoryMutationParams,
   ): Promise<HarnessAccountDirectoryListResult>;
+  setHarnessDailyCheckin?(
+    input: HarnessDailyCheckinParams,
+  ): Promise<HarnessAccountDirectoryListResult>;
 }
 
 type DirectoryGroup = HarnessAccountDirectoryListResult["groups"][number];
@@ -57,6 +62,42 @@ export interface ExternalAgentDirectoryController {
   ): Promise<boolean>;
   selectAccount(harnessId: HarnessId, accountId: string): Promise<boolean>;
   removeAccount(harnessId: HarnessId, accountId: string): Promise<boolean>;
+  setDailyCheckin(input: HarnessDailyCheckinParams): Promise<boolean>;
+  claimDailyCheckin(input: { harnessId: HarnessId; accountId: string }): Promise<boolean>;
+}
+
+const finishedCheckin = new Set<HarnessDailyCheckinResult["status"]>([
+  "pending",
+  "claimed",
+  "alreadySigned",
+]);
+
+/** The account-card sentence for today's check-in result. */
+export function formatDailyCheckinStatus(
+  messages: RendererSettingsMessages,
+  harnessName: string,
+  enabled: boolean,
+  today: HarnessDailyCheckinResult | undefined,
+): string {
+  if (!today) {
+    return enabled ? messages.accountDailyCheckinSchedule : messages.accountDailyCheckinIdle;
+  }
+  if (today.status === "claimed" && today.credits !== undefined) {
+    return messages.accountDailyCheckinReward.replace(
+      "{amount}",
+      today.credits.toLocaleString(messages.locale),
+    );
+  }
+  if (today.detail) return today.detail;
+  return (
+    today.status === "unavailable" && today.nextAttemptAt
+      ? messages.accountDailyCheckinReadRetry
+      : messages.accountDailyCheckinStatuses[today.status]
+  ).replace("{harness}", harnessName);
+}
+
+export function dailyCheckinClaimable(today: HarnessDailyCheckinResult | undefined): boolean {
+  return !today || !finishedCheckin.has(today.status);
 }
 
 export interface UnifiedAccountsRenderInput {
@@ -124,6 +165,7 @@ export function createExternalAgentDirectory(
     harnessId: string,
     action: () => Promise<HarnessAccountDirectoryListResult>,
     successNotice?: string,
+    refreshQuota = true,
   ): Promise<boolean> => {
     busy = true;
     errorByHarness.delete(harnessId);
@@ -134,7 +176,7 @@ export function createExternalAgentDirectory(
       if (signal.aborted) return false;
       groups = result.groups;
       if (successNotice) noticeByHarness.set(harnessId, successNotice);
-      onMutated?.();
+      if (refreshQuota) onMutated?.();
       return true;
     } catch (error) {
       if (!signal.aborted) {
@@ -234,6 +276,22 @@ export function createExternalAgentDirectory(
         const remove = client()?.removeHarnessDirectoryAccount;
         return remove ? remove({ harnessId, accountId }) : rejectClosed();
       });
+    },
+    setDailyCheckin(input) {
+      return run(
+        input.harnessId,
+        () => client()?.setHarnessDailyCheckin?.(input) ?? rejectClosed(),
+        undefined,
+        false,
+      );
+    },
+    claimDailyCheckin(input) {
+      return run(
+        input.harnessId,
+        () => client()?.setHarnessDailyCheckin?.({ ...input, claim: true }) ?? rejectClosed(),
+        undefined,
+        false,
+      );
     },
   };
 }
@@ -881,6 +939,52 @@ function renderExternalGroup(
           input.usageDisplay,
         );
         if (usagePanel) row.append(usagePanel);
+      }
+
+      if (account.dailyCheckin) {
+        const { enabled, today } = account.dailyCheckin;
+        const settings = document.createElement("div");
+        settings.className = "settings-agent-accounts__checkin";
+        const label = document.createElement("label");
+        const toggle = document.createElement("input");
+        toggle.type = "checkbox";
+        toggle.dataset.accountFocus = `${row.dataset.accountId}:daily-checkin`;
+        toggle.checked = enabled;
+        toggle.disabled = input.directory.busy;
+        toggle.addEventListener("change", () => {
+          void input.directory.setDailyCheckin({
+            harnessId: directoryGroup.harnessId,
+            accountId: account.id,
+            enabled: toggle.checked,
+          });
+        });
+        label.append(toggle, input.messages.accountDailyCheckin);
+        settings.append(label);
+        if (enabled || today) {
+          const detail = document.createElement("span");
+          detail.className = "settings-agent-accounts__detail";
+          detail.textContent = formatDailyCheckinStatus(
+            input.messages,
+            directoryGroup.harnessName,
+            enabled,
+            today,
+          );
+          settings.append(detail);
+        }
+        const claim = document.createElement("button");
+        claim.type = "button";
+        claim.className =
+          "settings-command-button settings-command-button--secondary settings-agent-accounts__checkin-now";
+        claim.textContent = input.messages.accountDailyCheckinNow;
+        claim.disabled = input.directory.busy || !dailyCheckinClaimable(today);
+        claim.addEventListener("click", () => {
+          void input.directory.claimDailyCheckin({
+            harnessId: directoryGroup.harnessId,
+            accountId: account.id,
+          });
+        });
+        settings.append(claim);
+        row.append(settings);
       }
 
       card.append(row);

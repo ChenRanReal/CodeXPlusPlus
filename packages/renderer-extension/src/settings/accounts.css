@@ -755,6 +755,24 @@
   margin: 4px 0;
   padding-inline-start: 24px;
 }
+.settings-agent-accounts__checkin {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.settings-agent-accounts__checkin label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.settings-agent-accounts__checkin-now {
+  margin-left: auto;
+  min-height: 26px;
+  padding: 3px 8px;
+}
 .settings-account-usage__missing {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

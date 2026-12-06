@@ -210,6 +210,14 @@ Web 按内容寻址快照的 runtime 路径（或 `--ch-host-runtime` 覆盖值�
 
 `build:web` 编译当前工作树的 CH 包并调用已有插件构建器，构建原生 Launcher，随后编译前端和打包。插件输入为 `packages/host-runtime/dist/plugins`，不是已安装的 CH.app 或另一个仓库。用量统计专用插件不作为聊天 Harness；官方 Codex 使用共享 Host 的官方后台。
 
+### 版本与编译时间
+
+侧栏产品名下方和浏览器标签显示 `v<版本> · <编译时间>`。版本来自仓库根 `package.json` 的 `version`。编译时间是编译机的本地时间，格式 `YYYY-MM-DD HH:mm:ss`，写在这次界面构建里。
+
+同一串也出现在设置顶栏、关于页、控制台品牌区，以及 Codex Desktop 里 CodeX++ 入口按钮的提示。设置页和控制台来自 `renderer-extension` 的构建；侧栏和标签标题来自 Web 界面构建。`npm start` 与 `npm start web` 会先构建 renderer，Web 界面再沿用刚刚写下的时间，所以两边一致。只重新构建其中一边时，另一边仍显示自己上次的编译时间。
+
+前端热更新不改这个时间。要确认当前窗口已经换成新构建，重新执行 `npm start` 或 `npm start web`，再对照侧栏、标签或关于页上的时间。
+
 发行目录为 `packages/web-server/dist/codexhost-web`，包含 Node 网关、Web 界面、同一 Host bundle、当前平台的原生 Launcher 和自包含插件；网关与 Host bundle 使用既有安装资源布局 `app/server.mjs`、`app/host-runtime.mjs`，原生 CLI 无须 Web 专用路径回退，根目录 `preview.mjs` 仍为隔离启动入口；外部会话与用量插件在后台显式启用，官方 Codex 不作为插件注册。整体目录可以移动到仓库外运行，无需源码目录或仓库的 node_modules，但原生 Launcher 不能跨 OS/CPU 使用。默认共享模式也不要求 Desktop 运行：Web、Desktop 均可独立使用，同时开启时共享后台，晚开启的一端读取最新事实；关闭任意界面不停止另一端或后台任务。需要本机受支持的 Node，Harness CLI 和其认证仍由用户安装、配置。
 
 打包版 Web 在连接 Host 前，将随包的 Host bundle、原生 Launcher 与完整插件目录复制到 `<ch-data>/host-builds/<内容哈希>/`，完成后原子发布；相同内容复用同一路径。后台与 Web 自动重连始终引用这份快照，重新打包 Web 不会删除或替换运行中的 Host 文件，延迟加载的插件资源仍可读取。显式指定的外部运行入口、Launcher 或插件目录由调用方维护，不会自动复制。快照不包含用户凭据或会话数据，不自动清理；需要回收磁盘时，先停止相关 Web 与 Host，再清理不使用的构建。直接运行打包入口仍按共享生命周期复用已有后台；仓库开发命令 `npm start` 和 `npm start web` 重启对应界面，并按上述内容变化与另一端运行状态决定是否重启后台。

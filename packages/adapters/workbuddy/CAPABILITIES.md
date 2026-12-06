@@ -43,6 +43,7 @@
 | C6 | 會話匯入 | 可選 | P2 | 支持 | 共用 CodeBuddy 匯入與 WorkBuddy 歷史路徑 |
 | C7 | 全域用量統計 | 可選 | P2 | 支持 | 共用 CodeBuddy 用量統計與 WorkBuddy 原生資料根目錄 |
 | C8 | 帳號額度 | 可選 | P2 | 支援國內個人餘額與到期積分 | `src/accounts.ts`、`src/account-credits.ts`、`test/accounts.test.ts`。從資源包取得本期精確餘額與到期時間 |
+| C9 | 每日簽到 | 可選 | P2 | 支援國內個人帳號授權後由 Host 自動簽到 | `src/accounts.ts`、`src/account-checkin.ts`、`test/accounts.test.ts`。使用原生簽到活動及同一登入確認結果 |
 | D1 | Workspace／建置 | 預裝時必做 | P1 | 支持 | `package.json`、`tsconfig.json` |
 | D2 | 預裝清單 | 預裝時必做 | P1 | 支持 | `scripts/release/harness-plugins.json` |
 | D3 | 載入測試 | 預裝時必做 | P1 | 支持 | Host 公共插件 Loader |

@@ -19,13 +19,25 @@ function escapeHtmlText(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+/** `v0.26.1 · 2026-12-06 21:50:07` when the Web build stamped both halves. */
+function clientBuildStamp(): string {
+  const versionValue = process.env.DSH_CLIENT_VERSION;
+  const builtAtValue = process.env.DSH_CLIENT_BUILT_AT;
+  const version =
+    typeof versionValue === "string" ? versionValue.trim().replace(/^v(?=\d)/u, "") : "";
+  const builtAt = typeof builtAtValue === "string" ? builtAtValue.trim() : "";
+  return [version ? `v${version}` : "", builtAt].filter((part) => part.length > 0).join(" · ");
+}
+
 /** Project the public build title into the initial HTML document. */
 function clientDocumentTitle(): Plugin {
-  const title = escapeHtmlText(process.env.DSH_CLIENT_TITLE ?? DEFAULT_CLIENT_TITLE);
+  const product = process.env.DSH_CLIENT_TITLE ?? DEFAULT_CLIENT_TITLE;
+  const stamp = clientBuildStamp();
+  const title = escapeHtmlText(stamp ? `${product} · ${stamp}` : product);
   return {
     name: "dsh-client-document-title",
     transformIndexHtml(html) {
-      return html.replace("<title>DSH Local Build</title>", `<title>${title}</title>`);
+      return html.replace(/<title>[^<]*<\/title>/u, `<title>${title}</title>`);
     },
   };
 }

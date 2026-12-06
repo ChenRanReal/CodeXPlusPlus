@@ -8,6 +8,7 @@ import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapt
 import { decodeExternalTransportSelection, type JsonObject } from "@codexhost/protocol-core";
 import {
   encodeHarnessPluginRoute,
+  HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
   HARNESS_PREFERENCES_GET_METHOD,
   HARNESS_PREFERENCES_PATCH_METHOD,
   harnessPluginRouteSchema,
@@ -469,6 +470,92 @@ describe("AppServerHost official forwarding", () => {
       await stopFixture(fixture);
     }
   });
+});
+
+it("routes a daily check-in preference to the selected Harness account", async () => {
+  const harnessId = harnessIdSchema.parse("trae-cli");
+  const adapter = new FakeHarnessAdapter(harnessId);
+  let enabled = false;
+  let claimed = false;
+  const list = async () => [
+    {
+      id: "personal",
+      label: "Demo",
+      signedIn: true,
+      current: true,
+      dailyCheckin: {
+        enabled,
+        ...(claimed ? { today: { status: "claimed" as const } } : {}),
+      },
+    },
+  ];
+  const fixture = createFixture({
+    externalAdapters: new Map([
+      [
+        harnessId,
+        Object.assign(adapter, {
+          accountDirectory: {
+            list,
+            add: async () => ({ ok: true as const, value: await list() }),
+            select: async () => ({ ok: true as const, value: await list() }),
+            remove: async () => ({ ok: true as const, value: await list() }),
+            async setDailyCheckin(id: string, value: boolean) {
+              expect(id).toBe("personal");
+              enabled = value;
+              return { ok: true as const, value: await list() };
+            },
+            async claimDailyCheckin(id: string) {
+              expect(id).toBe("personal");
+              claimed = true;
+              return { ok: true as const, value: await list() };
+            },
+          },
+        }),
+      ],
+    ]),
+  });
+  try {
+    await fixture.ready;
+    writeRequest(fixture.desktopInput, {
+      id: 917,
+      method: HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
+      params: { harnessId, accountId: "personal", enabled: true },
+    });
+    expect(await fixture.collector.waitFor((message) => requestId(message, 917))).toMatchObject({
+      result: {
+        groups: [{ harnessId, accounts: [{ id: "personal", dailyCheckin: { enabled: true } }] }],
+      },
+    });
+    await expect(
+      fixture.host.handleClientRequest(HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD, {
+        harnessId,
+        accountId: "personal",
+        enabled: false,
+      }),
+    ).resolves.toMatchObject({
+      result: {
+        groups: [{ harnessId, accounts: [{ id: "personal", dailyCheckin: { enabled: false } }] }],
+      },
+    });
+    await expect(
+      fixture.host.handleClientRequest(HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD, {
+        harnessId,
+        accountId: "personal",
+        claim: true,
+      }),
+    ).resolves.toMatchObject({
+      result: {
+        groups: [
+          {
+            harnessId,
+            accounts: [{ id: "personal", dailyCheckin: { today: { status: "claimed" } } }],
+          },
+        ],
+      },
+    });
+  } finally {
+    await stopFixture(fixture);
+  }
 });
 
 describe("AppServerHost installed Harness plugins", () => {

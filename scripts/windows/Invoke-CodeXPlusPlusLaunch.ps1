@@ -8,9 +8,19 @@ $ErrorActionPreference = 'Stop'
 
 function Read-LaunchJson([string]$Path) {
     try {
-        if (Test-Path -LiteralPath $Path -PathType Leaf) {
-            Get-Content -Raw -Encoding utf8 -LiteralPath $Path | ConvertFrom-Json
+        if (!(Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
+        # Share delete so the Controller can replace this file while it is open.
+        $stream = [IO.FileStream]::new(
+            $Path, [IO.FileMode]::Open, [IO.FileAccess]::Read,
+            [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+        try {
+            $reader = [IO.StreamReader]::new($stream)
+            $text = $reader.ReadToEnd()
+        } finally {
+            $stream.Dispose()
         }
+        if ([string]::IsNullOrWhiteSpace($text)) { return $null }
+        return $text | ConvertFrom-Json
     } catch {
         # A supervisor can replace its diagnostic file during a launch.
         return $null
@@ -86,9 +96,41 @@ function Write-LaunchStatus([string]$State, [string]$Detail = '', [int]$DesktopP
         stage = $stageText
         log = ($script:statusLog -join "`n")
     } | ConvertTo-Json -Compress
-    $next = "$StatusPath.next"
-    [IO.File]::WriteAllText($next, $payload)
-    [IO.File]::Move($next, $StatusPath, $true)
+    # The window reads this file continuously. A replace that loses the race
+    # must not become the launch failure.
+    try { Write-AtomicLaunchStatus $StatusPath $payload } catch { }
+}
+
+function Write-AtomicLaunchStatus([string]$Path, [string]$Payload) {
+    $next = "$Path.next"
+    [IO.File]::WriteAllText($next, $Payload)
+    for ($attempt = 1; $attempt -le 8; $attempt++) {
+        try {
+            [IO.File]::Move($next, $Path, $true)
+            return
+        } catch {
+            $inner = $_.Exception
+            while ($inner.InnerException) { $inner = $inner.InnerException }
+            $sharing = $inner -is [IO.IOException] -or $inner -is [UnauthorizedAccessException]
+            if (-not $sharing -or $attempt -eq 8) { break }
+            Start-Sleep -Milliseconds (25 * $attempt)
+        }
+    }
+    try {
+        $stream = [IO.FileStream]::new(
+            $Path, [IO.FileMode]::Create, [IO.FileAccess]::Write,
+            [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+        try {
+            $writer = [IO.StreamWriter]::new($stream)
+            $writer.Write($Payload)
+            $writer.Flush()
+        } finally {
+            $stream.Dispose()
+        }
+    } catch {
+        # Progress publication is diagnostic. Launch continues either way.
+    }
+    Remove-Item -LiteralPath $next -ErrorAction SilentlyContinue
 }
 
 function Convert-LaunchReminder([string]$Message) {
@@ -149,12 +191,13 @@ try {
     Write-LaunchStatus 'checking' '正在确认本机文件与 Codex Desktop。'
     $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
     $launcher = Join-Path $root 'target/debug/codexhost.exe'
+    $starter = Join-Path $root 'target/debug/codexhost-start.exe'
     $node = Join-Path $RuntimeDirectory 'node24/node.exe'
     $shim = Join-Path $root 'target/debug/codexhost-shim.exe'
     $runtime = Join-Path $root 'packages/host-runtime/dist/main.js'
     $controller = Join-Path $root 'packages/desktop-control/dist/release-main.js'
     $renderer = Join-Path $root 'packages/renderer-extension/dist/production.js'
-    foreach ($file in @($launcher, $node, $shim, $runtime, $controller, $renderer)) {
+    foreach ($file in @($launcher, $starter, $node, $shim, $runtime, $controller, $renderer)) {
         if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "找不到啟動檔案 $file" }
     }
 
@@ -202,14 +245,14 @@ try {
         '--renderer', ('"' + $renderer + '"')
     )
     $launchRequestedAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-    $process = Start-Process -FilePath $launcher -ArgumentList $launchArguments -WorkingDirectory $root -WindowStyle Hidden -PassThru
+    $process = Start-Process -FilePath $starter -ArgumentList $launchArguments -WorkingDirectory $root -WindowStyle Hidden -PassThru
     $deadline = [System.Diagnostics.Stopwatch]::StartNew()
     $controllerReported = $false
         $lastPublished = [DateTime]::MinValue
     $publishedStage = ''
     do {
         $record = (Read-LaunchJson $startupPath).records |
-            Where-Object { $_.pid -eq $process.Id -and $_.startedAtMs -ge $launchRequestedAt } |
+            Where-Object { $_.startedAtMs -ge $launchRequestedAt } |
             Select-Object -First 1
         $diagnostics = Read-LaunchJson $controllerPath
         $stage = if ($record.stages) { [string]$record.stages[-1].name } else { '' }
@@ -222,7 +265,7 @@ try {
             if ($diagnostics.renderer.lastError) { $rendererNote = "$rendererNote；$($diagnostics.renderer.lastError)" }
             if (!$controllerReported) { $controllerReported = $true }
             if ($record.outcome -eq 'ready' -and $rendererState -eq 'installed') {
-                $owned = Get-DesktopRoots | Where-Object ParentProcessId -eq $process.Id | Select-Object -First 1
+                $owned = Get-DesktopRoots | Where-Object ParentProcessId -eq $record.pid | Select-Object -First 1
                 if ($owned) {
                     Write-LaunchStatus 'ready' 'Host 已连上，桌面扩展已加载。' $owned.ProcessId $stage
                     return

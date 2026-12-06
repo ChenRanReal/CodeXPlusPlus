@@ -11,6 +11,7 @@ import { pathToFileURL } from "node:url";
 import { build as buildShell } from "vite";
 import { build } from "tsdown";
 import type { TsdownBundle, UserConfig } from "tsdown";
+import { readProductBuildStamp } from "../../../scripts/product-build-stamp.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const { values } = parseArgs({
@@ -22,6 +23,12 @@ const { plugins } = JSON.parse(readFileSync(resolve(root, "import-manifest.json"
   plugins: string[];
 };
 process.env.DSH_CLIENT_TITLE = "CodeX++";
+const productStamp = readProductBuildStamp(resolve(import.meta.dirname, "../../.."), {
+  // Watch keeps the time written by the renderer build that just finished.
+  maxAgeMs: watch ? Infinity : undefined,
+});
+process.env.DSH_CLIENT_VERSION = productStamp.version;
+process.env.DSH_CLIENT_BUILT_AT = productStamp.builtAt;
 const directories = new Map<string, string>();
 for (const file of globSync("packages/*/*/package.json", { cwd: root })) {
   const manifest = JSON.parse(readFileSync(resolve(root, file), "utf8")) as { name: string };

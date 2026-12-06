@@ -14,6 +14,7 @@ import {
   harnessIdSchema,
   permissionModeFixedAtCreate,
   type HarnessCommandDescriptor,
+  type HarnessDailyCheckinParams,
   type HarnessContextWindowOptionId,
   type HarnessPluginDescriptor,
   type HarnessModelCatalog,
@@ -943,7 +944,11 @@ export function installRendererBindingProbe(
   // composerId belongs to the logical draft and survives DOM replacement.
   const pendingDefaultPreferences = new Map<string, boolean>();
   const catalogRequests = new WeakMap<MountedComposer, MountedCatalogRequest>();
-  const harnessAvailabilityRechecks = new Map<string, number>();
+  // Retain the latest recheck identity until earlier bulk observations settle.
+  const harnessAvailabilityRechecks = new Map<
+    string,
+    { pending: { client: RendererModelClient; promise: Promise<boolean> } | null }
+  >();
   const draftUsageRequests = new WeakMap<
     MountedComposer,
     { client: RendererModelClient | null; generation: number; pending: boolean }
@@ -2355,11 +2360,78 @@ export function installRendererBindingProbe(
     }
   };
 
-  /**
-   * Retry a failed first catalog whose Harness availability is not ready. Only
-   * this Harness is rechecked, so an observation already in flight for the Host
-   * cannot absorb the retry, and the Composer shows loading until it settles.
-   */
+  /** Checks only the requested Harness and publishes its result if the Host client still owns it. */
+  const recheckHarnessAvailability = (
+    client: RendererModelClient,
+    hostId: string,
+    agent: string,
+  ): Promise<boolean> => {
+    const key = `${hostId}\u0000${agent}`;
+    const inFlight = harnessAvailabilityRechecks.get(key)?.pending;
+    if (inFlight?.client === client) return inFlight.promise;
+    const state = hostHarnessAvailabilityState(hostId);
+    const promise = Promise.resolve()
+      .then(async () => {
+        if (disposed || modelClientForHost(hostId) !== client) return false;
+        let status: RendererAgentAvailability = "error";
+        let nextError: CodexhostError | undefined;
+        let webUiAvailable = false;
+        try {
+          const inspection = await client.inspectHarness({
+            harnessId: harnessIdSchema.parse(agent),
+            refresh: true,
+            purpose: "availability",
+            credentialAccess: "retry",
+          });
+          status = inspection.status === "ready" ? "ready" : inspection.status;
+          webUiAvailable =
+            hostId === "local" && inspection.status === "ready" && inspection.webUi?.open === true;
+          if (inspection.status !== "ready") {
+            const error = inspection.error;
+            nextError = {
+              code: error.code,
+              message: error.message,
+              retryable: error.retryable,
+              ...(error.diagnostic ? { diagnostic: error.diagnostic } : {}),
+              ...(error.stage ? { stage: error.stage } : {}),
+              ...(error.durationMs !== undefined ? { durationMs: error.durationMs } : {}),
+              ...(error.stderrTail ? { stderrTail: error.stderrTail } : {}),
+            };
+          }
+        } catch (error) {
+          nextError = {
+            code: error instanceof RendererMethodUnavailableError ? "unavailable" : "internalError",
+            message: error instanceof Error ? error.message : String(error),
+            retryable: !(error instanceof RendererMethodUnavailableError),
+            stage: "request",
+          };
+        }
+        const current =
+          !disposed &&
+          harnessAvailabilityRechecks.get(key) === recheck &&
+          modelClientForHost(hostId) === client;
+        if (current) {
+          state.errors[agent] = nextError;
+          state.availability = { ...state.availability, [agent]: status };
+          state.webUi = { ...state.webUi, [agent]: webUiAvailable };
+        }
+        return current && status === "ready";
+      })
+      .finally(() => {
+        recheck.pending = null;
+        if (!disposed && harnessAvailabilityRechecks.get(key) === recheck) {
+          publishConnectionStatus();
+        }
+      });
+    const recheck: { pending: NonNullable<typeof inFlight> | null } = {
+      pending: { client, promise },
+    };
+    harnessAvailabilityRechecks.set(key, recheck);
+    publishConnectionStatus();
+    return promise;
+  };
+
+  /** Keep the Composer loading while its failed availability and catalog are refreshed. */
   const recheckFailedHarnessCatalog = async (
     mounted: MountedComposer,
     hostId: string,
@@ -2373,57 +2445,11 @@ export function installRendererBindingProbe(
     };
     mounted.modelView = loadingView;
     renderMounted(mounted);
-    const key = `${hostId}\u0000${agent}`;
-    const recheck = (harnessAvailabilityRechecks.get(key) ?? 0) + 1;
-    harnessAvailabilityRechecks.set(key, recheck);
-    const state = hostHarnessAvailabilityState(hostId);
-    let status: RendererAgentAvailability = "error";
-    let nextError: CodexhostError | undefined;
-    let webUiAvailable = false;
-    try {
-      const inspection = await client.inspectHarness({
-        harnessId: harnessIdSchema.parse(agent),
-        refresh: true,
-        purpose: "availability",
-        credentialAccess: "retry",
-      });
-      status = inspection.status === "ready" ? "ready" : inspection.status;
-      webUiAvailable =
-        hostId === "local" && inspection.status === "ready" && inspection.webUi?.open === true;
-      if (inspection.status !== "ready") {
-        const error = inspection.error;
-        nextError = {
-          code: error.code,
-          message: error.message,
-          retryable: error.retryable,
-          ...(error.diagnostic ? { diagnostic: error.diagnostic } : {}),
-          ...(error.stage ? { stage: error.stage } : {}),
-          ...(error.durationMs !== undefined ? { durationMs: error.durationMs } : {}),
-          ...(error.stderrTail ? { stderrTail: error.stderrTail } : {}),
-        };
-      }
-    } catch (error) {
-      nextError = {
-        code: error instanceof RendererMethodUnavailableError ? "unavailable" : "internalError",
-        message: error instanceof Error ? error.message : String(error),
-        retryable: !(error instanceof RendererMethodUnavailableError),
-        stage: "request",
-      };
-    }
-    const current =
-      !disposed &&
-      harnessAvailabilityRechecks.get(key) === recheck &&
-      modelClientForHost(hostId) === client;
-    if (current) {
-      state.errors[agent] = nextError;
-      state.availability = { ...state.availability, [agent]: status };
-      state.webUi = { ...state.webUi, [agent]: webUiAvailable };
-      publishConnectionStatus();
-    }
+    const ready = await recheckHarnessAvailability(client, hostId, agent);
     // Something else (a Harness switch, a newer load) already replaced the loading view.
     if (mounted.modelView !== loadingView || !isMountedComposer(mounted.composer)) return;
     // Not ready: the load settles the Composer back on a pressable error.
-    void loadExternalCatalog(mounted, undefined, current && status === "ready");
+    void loadExternalCatalog(mounted, undefined, ready);
   };
 
   const refreshExternalModels = async (mounted: MountedComposer): Promise<void> => {
@@ -3591,6 +3617,10 @@ export function installRendererBindingProbe(
           const before = state.availability[agent];
           const recheckKey = `${hostId}\u0000${agent}`;
           const recheck = harnessAvailabilityRechecks.get(recheckKey);
+          if (recheck?.pending?.client === client) {
+            await recheck.pending.promise;
+            return;
+          }
           let status: RendererAgentAvailability = "error";
           let nextError: CodexhostError | undefined;
           let webUiAvailable = false;
@@ -3845,6 +3875,7 @@ export function installRendererBindingProbe(
         adapter: { ...adapterStatus },
         hosts: hostIds.map((hostId) => {
           const state = hostHarnessAvailabilityState(hostId);
+          const client = modelClientForHost(hostId);
           const directoryError = currentHarnessDirectoryError(hostId);
           return {
             hostId,
@@ -3853,13 +3884,17 @@ export function installRendererBindingProbe(
             ...(directoryError instanceof RendererMethodUnavailableError
               ? { directoryUnsupported: true as const }
               : {}),
-            agents: (state.plugins ?? EMPTY_PLUGINS).map((plugin) => ({
-              agent: plugin.id,
-              plugin: pluginForHost(hostId, plugin.id) ?? plugin,
-              availability: state.availability[plugin.id] ?? "checking",
-              error: state.errors[plugin.id] ?? null,
-              ...(state.webUi[plugin.id] ? { webUiAvailable: true as const } : {}),
-            })),
+            agents: (state.plugins ?? EMPTY_PLUGINS).map((plugin) => {
+              const recheck = harnessAvailabilityRechecks.get(`${hostId}\u0000${plugin.id}`);
+              const checking = recheck?.pending?.client === client;
+              return {
+                agent: plugin.id,
+                plugin: pluginForHost(hostId, plugin.id) ?? plugin,
+                availability: checking ? "checking" : (state.availability[plugin.id] ?? "checking"),
+                error: checking ? null : (state.errors[plugin.id] ?? null),
+                ...(!checking && state.webUi[plugin.id] ? { webUiAvailable: true as const } : {}),
+              };
+            }),
           };
         }),
       };
@@ -3882,6 +3917,26 @@ export function installRendererBindingProbe(
           ? (target) => hostHarnessAvailabilityState(target).request?.promise
           : undefined,
       );
+    },
+    async recheck(hostId, agent) {
+      const client = modelClientForHost(hostId);
+      const state = hostHarnessAvailabilityState(hostId);
+      if (
+        !client ||
+        state.directoryClient !== client ||
+        !state.plugins?.some(({ id }) => id === agent)
+      ) {
+        return;
+      }
+      const ready = await recheckHarnessAvailability(client, hostId, agent);
+      if (disposed || modelClientForHost(hostId) !== client) return;
+      for (const mounted of mountedByComposer.values()) {
+        if (mounted.hostId !== hostId) continue;
+        if (ready && controller.get(mounted.composer).agent === agent) {
+          void loadExternalCatalog(mounted, undefined, true);
+        }
+        renderMounted(mounted);
+      }
     },
     async installation(hostId, agent, action, confirmedVersion) {
       const client = isHarnessDirectoryUnsupported(hostId) ? null : modelClientForHost(hostId);
@@ -3975,6 +4030,16 @@ export function installRendererBindingProbe(
       return client.removeHarnessDirectoryAccount({
         harnessId: harnessIdSchema.parse(input.harnessId),
         ...(input.accountId ? { accountId: input.accountId } : {}),
+      });
+    },
+    async setHarnessDailyCheckin(input: HarnessDailyCheckinParams) {
+      const client = modelClientForHost("local");
+      if (!client?.setHarnessDailyCheckin) throw new Error("Daily check-in is unavailable");
+      return client.setHarnessDailyCheckin({
+        accountId: input.accountId,
+        harnessId: harnessIdSchema.parse(input.harnessId),
+        ...(input.claim ? { claim: true as const } : {}),
+        ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
       });
     },
     async openWebUi(hostId: string, agent: ExternalRendererAgent): Promise<void> {

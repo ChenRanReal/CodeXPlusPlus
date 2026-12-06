@@ -68,6 +68,8 @@ export interface RendererConnectionDiagnostics extends Partial<RendererAgentAcco
   snapshot(): RendererConnectionSnapshot;
   /** With a Host, wait for existing diagnostics and start a fresh post-mutation inspection. */
   refresh(hostId?: string, credentialAccess?: "retry"): Promise<void>;
+  /** Force a fresh connection check for one Harness on the selected Host. */
+  recheck?(hostId: string, agent: ExternalRendererAgent): Promise<void>;
   openWebUi?(hostId: string, agent: ExternalRendererAgent): Promise<void>;
   installation?(
     hostId: string,
@@ -310,6 +312,7 @@ function inspectorRenderSignature(
     plugin?.installation ?? null,
     Boolean(item.openWebUi),
     hasLaunchControls,
+    Boolean(diagnostics?.recheck),
     item.error ? diagnosticText(hostId, item) : "",
   ]);
 }
@@ -328,6 +331,7 @@ function renderConnectionInspector(
   inspector.replaceChildren(createInspectorHeader(document, item, messages));
   const body = document.createElement("div");
   body.className = "settings-connection-inspector__body";
+  const agent = item.agentSnapshot?.agent;
   if (item.installError) {
     const error = document.createElement("div");
     error.className = "settings-connection-error-summary";
@@ -398,6 +402,29 @@ function renderConnectionInspector(
         ? messages.connectionConfigurationDescription
         : item.error.message;
     summary.append(title, description);
+    if (agent && diagnostics?.recheck) {
+      const check = document.createElement("button");
+      check.type = "button";
+      check.className = "settings-command-button settings-command-button--secondary";
+      check.dataset.connectionAction = "recheck";
+      check.append(createRendererSettingsIcon("diagnose", 16), messages.connectionRecheck);
+      check.disabled =
+        item.availability === "checking" ||
+        item.availability === "installing" ||
+        item.availability === "updating";
+      check.addEventListener("click", async () => {
+        if (check.disabled) return;
+        check.disabled = true;
+        try {
+          await diagnostics.recheck?.(hostId, agent);
+        } catch (error) {
+          description.textContent = error instanceof Error ? error.message : String(error);
+        } finally {
+          check.disabled = false;
+        }
+      });
+      summary.append(check);
+    }
 
     const logHeader = document.createElement("div");
     logHeader.className = "settings-connection-error-log-header";
@@ -429,7 +456,7 @@ function renderConnectionInspector(
     issueNote.className = "settings-connection-issue-note";
     issueNote.textContent = messages.connectionIssueDescription;
     body.append(summary, logHeader, log, actions, issueNote);
-  } else if (item.availability !== "uninstalling") {
+  } else if (item.availability !== "uninstalling" && item.availability !== "checking") {
     const status = document.createElement("div");
     status.className = "settings-connection-state-summary";
     const title = document.createElement("strong");
@@ -480,7 +507,6 @@ function renderConnectionInspector(
   }
 
   let launchControls: HTMLElement | null = null;
-  const agent = item.agentSnapshot?.agent;
   const getModelSource = diagnostics?.getModelSource?.bind(diagnostics);
   const setModelSource = diagnostics?.setModelSource?.bind(diagnostics);
   if (hostId === "local" && agent && agent !== "codex" && getModelSource && setModelSource) {

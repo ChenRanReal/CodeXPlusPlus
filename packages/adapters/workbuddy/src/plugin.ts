@@ -56,6 +56,7 @@ export function createHarnessAdapter(context: HarnessPluginContext) {
     adoptedWorkBuddyHome(environment),
     defaultWorkBuddyAuthInfoPath(environment, context.platform),
     defaultSiblingCodeBuddyAuthInfoPath(environment, context.platform),
+    true,
   );
   return Object.assign(
     new WorkBuddyAdapter({

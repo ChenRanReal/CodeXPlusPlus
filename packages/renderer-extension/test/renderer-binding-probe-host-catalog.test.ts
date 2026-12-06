@@ -391,6 +391,88 @@ describe("Renderer binding native draft routing", () => {
 });
 
 describe("Renderer binding Harness directory diagnostics", () => {
+  it("rechecks only the failed Harness on the selected Host and keeps its newer result", async () => {
+    installFakeBrowser();
+    const hostId = "remote-ssh-discovered:linux";
+    const plugins = ["workbuddy", "pi"].map((id) =>
+      harnessPluginDescriptorSchema.parse({ id, name: id, version: "1" }),
+    );
+    const failure = {
+      status: "unavailable" as const,
+      error: { code: "nativeFailure", message: "ACP connection closed", retryable: false },
+    };
+    const stale = Promise.withResolvers<typeof failure>();
+    const retry = Promise.withResolvers<ReturnType<typeof readyInspection>>();
+    const local = {
+      listHarnessPlugins: vi.fn(async () => ({ plugins })),
+      inspectHarness: vi.fn(async () => readyInspection()),
+    };
+    const remote = {
+      listHarnessPlugins: vi.fn(async () => ({ plugins })),
+      inspectHarness: vi.fn(
+        async (input: { harnessId: string; refresh?: boolean; credentialAccess?: string }) => {
+          if (input.harnessId === "pi") return readyInspection();
+          if (input.credentialAccess === "retry") return retry.promise;
+          return input.refresh ? stale.promise : failure;
+        },
+      ),
+      inspectThread: async () => ({ owner: "codex", locked: true }),
+    };
+    const { installRendererBindingProbe } = await import("../src/renderer-binding-probe.js");
+    const probe = installRendererBindingProbe({});
+    probe.setAdapter(
+      { state: "ready", reason: "ready", modelUpdates: 0, hook: "request-bridge" },
+      undefined,
+      undefined,
+      {
+        currentHostId: () => hostId,
+        clientForHost: (target: string) => (target === hostId ? remote : local),
+      } as never,
+    );
+    const diagnostics = testState.getConnectionDiagnostics?.();
+    assert(diagnostics?.recheck);
+    const agents = () =>
+      diagnostics.snapshot().hosts.find((host) => host.hostId === hostId)?.agents;
+    await vi.waitFor(() => {
+      expect(agents()).toMatchObject([
+        { agent: "workbuddy", availability: "unavailable", error: failure.error },
+        { agent: "pi", availability: "ready" },
+      ]);
+    });
+
+    const bulk = diagnostics.refresh(hostId);
+    await vi.waitFor(() =>
+      expect(remote.inspectHarness).toHaveBeenCalledWith(
+        { harnessId: "workbuddy", refresh: true, purpose: "availability" },
+        { priority: "background" },
+      ),
+    );
+    remote.inspectHarness.mockClear();
+    remote.listHarnessPlugins.mockClear();
+    local.inspectHarness.mockClear();
+    const recheck = diagnostics.recheck(hostId, "workbuddy");
+    expect(agents()).toMatchObject([
+      { agent: "workbuddy", availability: "checking", error: null },
+      { agent: "pi", availability: "ready" },
+    ]);
+    retry.resolve(readyInspection());
+    await recheck;
+    stale.resolve(failure);
+    await bulk;
+    expect(agents()).toMatchObject([
+      { agent: "workbuddy", availability: "ready", error: null },
+      { agent: "pi", availability: "ready" },
+    ]);
+    expect(remote.inspectHarness).toHaveBeenCalledExactlyOnceWith({
+      harnessId: "workbuddy",
+      refresh: true,
+      purpose: "availability",
+      credentialAccess: "retry",
+    });
+    expect(remote.listHarnessPlugins).not.toHaveBeenCalled();
+    expect(local.inspectHarness).not.toHaveBeenCalled();
+  });
+
   it("lets a user select a Harness whose background probe requires authorization", async () => {
     installFakeBrowser();
     testState.modelTarget = ["default"];

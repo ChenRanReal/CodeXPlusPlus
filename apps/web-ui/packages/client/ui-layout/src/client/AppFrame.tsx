@@ -360,6 +360,15 @@ export function AppFrame({
     [actions],
   );
   const productTitle = process.env.DSH_CLIENT_TITLE ?? t("brand.localBuild");
+  const versionValue = process.env.DSH_CLIENT_VERSION;
+  const builtAtValue = process.env.DSH_CLIENT_BUILT_AT;
+  const version =
+    typeof versionValue === "string" ? versionValue.trim().replace(/^v(?=\d)/u, "") : "";
+  const builtAt = typeof builtAtValue === "string" ? builtAtValue.trim() : "";
+  const buildStamp = [version ? `v${version}` : "", builtAt]
+    .filter((part) => part.length > 0)
+    .join(" · ");
+  const documentTitle = buildStamp ? `${productTitle} · ${buildStamp}` : productTitle;
   // The rendered template lets the grid solve the squeeze natively: the centre
   // declares its protected minimum and the right column bids up to the clamped
   // preference, so a window resize lands in the same layout pass as the frame
@@ -429,7 +438,7 @@ export function AppFrame({
       data-animating={animating > 0 || undefined}
       data-cx-region="app"
     >
-      <DocumentTitle productTitle={productTitle} />
+      <DocumentTitle productTitle={documentTitle} />
       {phone ? (
         <>
           <div className={css.phoneSidebarTrack} />

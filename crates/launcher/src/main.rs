@@ -46,7 +46,8 @@ use active_update::update_waiting_for_launcher_exit;
 #[cfg(target_os = "windows")]
 use codexhost_platform::{
     APPX_RESUME_ARGUMENT, DesktopProcess, current_process_taskbar_identity,
-    ensure_process_taskbar_identity, launch_desktop, resume_packaged_application,
+    ensure_process_taskbar_identity, launch_desktop, remove_redundant_store_start_menu_shortcuts,
+    resume_packaged_application,
 };
 use codexhost_platform::{
     DesktopIdentity, DesktopInstallation, DesktopLaunchMode, SupervisedChild,
@@ -989,6 +990,57 @@ fn supervise_desktop(
 }
 
 #[cfg(target_os = "windows")]
+struct StoreStartMenuCleanupGuard {
+    enabled: bool,
+}
+
+#[cfg(target_os = "windows")]
+impl Drop for StoreStartMenuCleanupGuard {
+    fn drop(&mut self) {
+        if self.enabled {
+            let _ = remove_redundant_store_start_menu_shortcuts();
+        }
+    }
+}
+
+/// Adds the CodeX++ notification-area icon. Restart and quit run through a
+/// detached Launcher process so the tray does not depend on this thread.
+#[cfg(target_os = "windows")]
+fn start_tray(desktop_process_id: u32) {
+    let executable = env::current_exe().map(|path| path.canonicalize().unwrap_or(path));
+    let data = startup_record::data_directory();
+    let result = codexhost_platform::start_tray_icon(
+        desktop_process_id,
+        move |command: codexhost_platform::TrayCommand| {
+            let Ok(executable) = &executable else {
+                return;
+            };
+            let mut child = Command::new(executable);
+            match command {
+                codexhost_platform::TrayCommand::Restart => {
+                    child.arg("restart").arg("--detach");
+                }
+                codexhost_platform::TrayCommand::Quit => {
+                    child.arg("stop");
+                }
+            }
+            if let Some(data) = &data {
+                child.env("CODEXHOST_DATA_DIR", data);
+            }
+            child
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null());
+            let _ = configure_background_command(&mut child);
+            let _ = child.spawn();
+        },
+    );
+    if let Err(error) = result {
+        eprintln!("codexhost launcher: could not add the CodeX++ tray icon: {error}");
+    }
+}
+
+#[cfg(target_os = "windows")]
 fn supervise_desktop(
     installation: &DesktopInstallation,
     options: &ResolvedLaunchOptions,
@@ -998,6 +1050,19 @@ fn supervise_desktop(
     descriptor_path: &Path,
     windows_direct: bool,
 ) -> Result<(), Box<dyn Error>> {
+    let store_package = matches!(
+        installation.identity,
+        DesktopIdentity::WindowsPackage {
+            appx_activation: Some(_),
+            ..
+        }
+    );
+    let _start_menu_cleanup = StoreStartMenuCleanupGuard {
+        enabled: store_package,
+    };
+    if store_package {
+        let _ = remove_redundant_store_start_menu_shortcuts();
+    }
     let mode = if windows_direct {
         startup_trace("launching Codex Desktop via --windows-direct");
         DesktopLaunchMode::WindowsDirect
@@ -1106,12 +1171,14 @@ fn supervise_desktop(
     };
     startup_trace("runtime descriptor published");
     notify_ready_and_detach()?;
+    start_tray(desktop_pid);
     let taskbar_identity = current_process_taskbar_identity(&options.host_runtime);
     let mut taskbar_checked = Instant::now()
         .checked_sub(Duration::from_secs(3))
         .unwrap_or_else(Instant::now);
     let mut taskbar_matched = false;
     let mut taskbar_error_logged = false;
+    let mut start_menu_error_logged = false;
     let mut started_update_request = None;
     loop {
         if let Err(error) = start_pending_update(&mut started_update_request) {
@@ -1166,6 +1233,16 @@ fn supervise_desktop(
                             "codexhost launcher: could not apply the CodeX++ taskbar icon: {error}"
                         );
                         taskbar_error_logged = true;
+                    }
+                }
+            }
+            if store_package {
+                if let Err(error) = remove_redundant_store_start_menu_shortcuts() {
+                    if !start_menu_error_logged {
+                        eprintln!(
+                            "codexhost launcher: could not remove redundant ChatGPT Start Menu shortcut: {error}"
+                        );
+                        start_menu_error_logged = true;
                     }
                 }
             }

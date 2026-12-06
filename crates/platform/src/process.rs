@@ -564,7 +564,7 @@ pub fn desktop_process_ids() -> Result<Vec<u32>, PlatformError> {
 }
 
 #[cfg(target_os = "windows")]
-fn is_windows_store_desktop_path(key: &str) -> bool {
+pub(crate) fn is_windows_store_desktop_path(key: &str) -> bool {
     key.contains("\\windowsapps\\openai.codex_") && key.ends_with("\\app\\chatgpt.exe")
 }
 

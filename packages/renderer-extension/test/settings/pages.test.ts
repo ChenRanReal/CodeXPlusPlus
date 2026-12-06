@@ -3423,6 +3423,40 @@ describe("Renderer Updates page", () => {
     scope.dispose();
   });
 
+  it("shows the product version and compile time on the About page", () => {
+    const previousVersion = process.env.DSH_CLIENT_VERSION;
+    const previousBuiltAt = process.env.DSH_CLIENT_BUILT_AT;
+    process.env.DSH_CLIENT_VERSION = "0.26.1";
+    process.env.DSH_CLIENT_BUILT_AT = "2026-12-06 21:50:07";
+    try {
+      const page = createDefaultRendererSettingsPages(rendererSettingsMessages("zh-CN")).find(
+        ({ id }) => id === "about",
+      );
+      if (!page) throw new Error("About page is not registered");
+      const document = new FakeDocument();
+      const content = document.createElement("main");
+      const scope = new RendererSettingsPageScope();
+      const cleanup = page.mount({
+        content: content as unknown as HTMLElement,
+        signal: scope.signal,
+        runLatest: (operation, handlers) => scope.runLatest(operation, handlers),
+      });
+
+      const build = elementWithClass(content, "settings-about-build");
+      expect(build.hidden).toBe(false);
+      expect(build.textContent).toBe("v0.26.1 · 2026-12-06 21:50:07");
+      expect(build.title).toBe("v0.26.1 · 2026-12-06 21:50:07");
+
+      cleanup?.();
+      scope.dispose();
+    } finally {
+      if (previousVersion === undefined) delete process.env.DSH_CLIENT_VERSION;
+      else process.env.DSH_CLIENT_VERSION = previousVersion;
+      if (previousBuiltAt === undefined) delete process.env.DSH_CLIENT_BUILT_AT;
+      else process.env.DSH_CLIENT_BUILT_AT = previousBuiltAt;
+    }
+  });
+
   it.each([
     {
       locale: "zh-CN",

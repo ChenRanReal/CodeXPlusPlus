@@ -1,7 +1,6 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
 import type { HarnessAccountSnapshot } from "@codexhost/shared-contracts";
+
+import { readTraePersonalSession } from "./account-auth.js";
 
 type CreditBalance = NonNullable<HarnessAccountSnapshot["creditBalance"]>;
 
@@ -111,18 +110,8 @@ export async function readTraeEntitlementCredits(
   fetcher: typeof fetch = fetch,
 ): Promise<CreditBalance | undefined> {
   try {
-    const input: unknown = JSON.parse(await readFile(path.join(home, "cli", "auth.json"), "utf8"));
-    const auth = record(record(input)?.trae);
-    const accessToken = auth?.access_token;
-    if (
-      auth?.region !== "CN" ||
-      auth.credential_kind !== "cloud_ide_jwt" ||
-      auth.login_method !== "trae_personal_browser" ||
-      typeof accessToken !== "string" ||
-      !/^[\w.-]+$/u.test(accessToken)
-    ) {
-      return undefined;
-    }
+    const accessToken = (await readTraePersonalSession(home))?.accessToken;
+    if (!accessToken) return undefined;
     const reply = await fetcher(TRAE_CREDIT_USAGE_URL, {
       method: "POST",
       headers: {

@@ -1746,39 +1746,38 @@ describe("inspection and errors", () => {
       code: "authenticationRequired",
     });
   });
-  it.skipIf(process.platform === "win32")(
-    "checks version without a Session, caches by cwd, and refreshes explicitly",
-    async () => {
-      const home = await mkdtemp(path.join(os.tmpdir(), "agy-inspect-"));
-      directories.push(home);
-      const command = path.join(home, "agy");
-      const calls = path.join(home, "calls");
-      await writeFile(
-        command,
-        `#!/bin/sh\nprintf '%s\\n' "$1" >> '${calls}'\nif [ "$1" = '--version' ]; then echo 'agy 1.5.8'; else printf 'gemini-high\\tGemini High\\n'; fi\n`,
-      );
-      await chmod(command, 0o755);
-      const { adapter, transports } = fixture({ command });
-      expect((await adapter.inspect({ cwd: home, purpose: "availability" })).status).toBe("ready");
-      expect(await readFile(calls, "utf8")).toBe("--version\n");
-      expect((await adapter.inspect({ cwd: home })).status).toBe("ready");
-      await adapter.inspect({ cwd: home });
-      expect((await readFile(calls, "utf8")).split("\n").filter(Boolean)).toEqual([
-        "--version",
-        "--version",
-        "models",
-      ]);
-      await adapter.inspect({ cwd: home, refresh: true });
-      await adapter.inspect({ cwd: process.cwd() });
-      expect((await readFile(calls, "utf8")).split("models")).toHaveLength(4);
-      expect(transports).toHaveLength(0);
-      await writeFile(command, "#!/bin/sh\necho 'agy 1.5.7'\n");
-      expect(await adapter.inspect({ cwd: home, refresh: true })).toMatchObject({
-        status: "unavailable",
-        error: { message: expect.stringContaining("1.5.8") },
-      });
-    },
-  );
+  it("shares the CLI version check with the model catalog and revalidates on refresh", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "agy-inspect-"));
+    directories.push(home);
+    const windows = process.platform === "win32";
+    const command = path.join(home, windows ? "agy.cmd" : "agy");
+    const calls = path.join(home, "calls");
+    await writeFile(
+      command,
+      windows
+        ? `@echo off\r\n>>"${calls}" echo %~1\r\nif "%~1"=="--version" (echo agy 1.5.8) else (echo gemini-high\tGemini High)\r\n`
+        : `#!/bin/sh\nprintf '%s\\n' "$1" >> '${calls}'\nif [ "$1" = '--version' ]; then echo 'agy 1.5.8'; else printf 'gemini-high\\tGemini High\\n'; fi\n`,
+    );
+    await chmod(command, 0o755);
+    const { adapter, transports } = fixture({ command });
+    expect((await adapter.inspect({ cwd: home, purpose: "availability" })).status).toBe("ready");
+    expect((await readFile(calls, "utf8")).trim()).toBe("--version");
+    expect((await adapter.inspect({ cwd: home })).status).toBe("ready");
+    await adapter.inspect({ cwd: home });
+    expect((await readFile(calls, "utf8")).trim().split(/\r?\n/u)).toEqual(["--version", "models"]);
+    await adapter.inspect({ cwd: home, refresh: true });
+    await adapter.inspect({ cwd: process.cwd() });
+    expect((await readFile(calls, "utf8")).split("models")).toHaveLength(4);
+    expect(transports).toHaveLength(0);
+    await writeFile(
+      command,
+      windows ? "@echo off\r\necho agy 1.5.7\r\n" : "#!/bin/sh\necho 'agy 1.5.7'\n",
+    );
+    expect(await adapter.inspect({ cwd: home, refresh: true })).toMatchObject({
+      status: "unavailable",
+      error: { message: expect.stringContaining("1.5.8") },
+    });
+  });
   it.skipIf(process.platform === "win32")(
     "refreshing project availability invalidates the default model catalog without mixing directories",
     async () => {
@@ -1834,6 +1833,81 @@ describe("inspection and errors", () => {
       await adapter.close();
     },
   );
+
+  it("stops launching agy after one quota network failure until the token endpoint answers", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "agy-quota-net-"));
+    directories.push(home);
+    const windows = process.platform === "win32";
+    const command = path.join(home, windows ? "agy.cmd" : "agy");
+    const countFile = path.join(home, "count.txt").replaceAll("\\", "/");
+    const quotaLine = JSON.stringify({
+      event: "command_result",
+      command: {
+        name: "usage",
+        data: {
+          groups: [
+            { name: "Gemini Models", buckets: [{ window: "5h", remaining_fraction: 0.75 }] },
+          ],
+        },
+      },
+    });
+    const writeCommand = async (mode: "ok" | "network") => {
+      const script = windows
+        ? mode === "ok"
+          ? `@echo off\r\necho x>>"${countFile}"\r\necho ${quotaLine}\r\n`
+          : `@echo off\r\necho x>>"${countFile}"\r\necho token refresh failed due to network error: TLS handshake timeout 1>&2\r\nexit /b 1\r\n`
+        : mode === "ok"
+          ? `#!/bin/sh\nprintf 'x\\n' >> '${countFile}'\nprintf '%s\\n' '${quotaLine}'\n`
+          : `#!/bin/sh\nprintf 'x\\n' >> '${countFile}'\necho 'token refresh failed due to network error: TLS handshake timeout' >&2\nexit 1\n`;
+      await writeFile(command, script);
+      if (!windows) await chmod(command, 0o755);
+    };
+    const launches = async () => {
+      try {
+        return (await readFile(countFile, "utf8")).split(/\r?\n/u).filter(Boolean).length;
+      } catch {
+        return 0;
+      }
+    };
+    let now = 1_000_000;
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
+    let online = false;
+    const probeQuotaNetwork = vi.fn(async () => online);
+    const { adapter } = fixture({ command, probeQuotaNetwork });
+    try {
+      await writeCommand("ok");
+      expect(await adapter.refreshCredits()).toMatchObject({
+        usedPercent: 25,
+        periodType: "five_hour",
+      });
+      expect(await launches()).toBe(1);
+      expect(probeQuotaNetwork).not.toHaveBeenCalled();
+
+      await writeCommand("network");
+      now += 61_000;
+      expect(await adapter.refreshCredits()).toMatchObject({ usedPercent: 25 });
+      expect(await launches()).toBe(2);
+
+      now += 10_000;
+      expect((await adapter.inspectAccount())?.credits).toMatchObject({ usedPercent: 25 });
+      expect(await launches()).toBe(2);
+      expect(probeQuotaNetwork).not.toHaveBeenCalled();
+
+      now += 60_000;
+      expect(await adapter.refreshCredits()).toMatchObject({ usedPercent: 25 });
+      expect(await launches()).toBe(2);
+      expect(probeQuotaNetwork).toHaveBeenCalledOnce();
+
+      online = true;
+      await writeCommand("ok");
+      now += 61_000;
+      expect(await adapter.refreshCredits()).toMatchObject({ usedPercent: 25 });
+      expect(await launches()).toBe(3);
+    } finally {
+      clock.mockRestore();
+      await adapter.close();
+    }
+  });
 });
 
 describe("Antigravity foreground native commits", () => {

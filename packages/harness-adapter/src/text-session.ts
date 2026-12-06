@@ -773,6 +773,7 @@ export interface HarnessDirectoryAccount {
   readonly signedIn: boolean;
   readonly current: boolean;
   readonly removable?: boolean;
+  readonly dailyCheckin?: import("@codexhost/shared-contracts").HarnessDirectoryAccount["dailyCheckin"];
 }
 
 export interface HarnessAccountDirectoryAddInput {
@@ -789,6 +790,12 @@ export interface HarnessAccountDirectory {
   ): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
   select(accountId: string): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
   remove(accountId: string): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
+  setDailyCheckin?(
+    accountId: string,
+    enabled: boolean,
+  ): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
+  /** Claim today's check-in immediately. A completed claim is not sent again. */
+  claimDailyCheckin?(accountId: string): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
 }
 
 export interface HarnessAdapter {

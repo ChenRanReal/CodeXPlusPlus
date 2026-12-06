@@ -39,8 +39,14 @@ $view.Header.Add_MouseLeftButtonDown({
 
 $pwsh = (Get-Process -Id $PID).Path
 $scriptFile = $MyInvocation.MyCommand.Path
-$openCommand = '"{0}" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File "{1}" -RuntimeDirectory "{2}"' -f
-    $pwsh, $scriptFile, $RuntimeDirectory
+$starter = Join-Path (Join-Path $PSScriptRoot '../..') 'target/debug/codexhost-start.exe'
+$openCommand = if (Test-Path -LiteralPath $starter -PathType Leaf) {
+    '"{0}" --run-script "{1}" "{2}" -RuntimeDirectory "{3}"' -f
+        $starter, $pwsh, $scriptFile, $RuntimeDirectory
+} else {
+    '"{0}" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File "{1}" -RuntimeDirectory "{2}"' -f
+        $pwsh, $scriptFile, $RuntimeDirectory
+}
 $shellIcon = "$iconPath,0"
 $statusPath = Join-Path ([IO.Path]::GetTempPath()) "codex-plus-launch-$PID.json"
 $workerPath = Join-Path $PSScriptRoot 'Invoke-CodeXPlusPlusLaunch.ps1'
@@ -200,10 +206,24 @@ $window.Add_SourceInitialized({
     try { [CodeXPlusPlusTaskbar]::Apply($handle, $openCommand, $shellIcon) }
     catch { Write-Warning "工作列圖示設定失敗：$($_.Exception.Message)" }
 })
+function Read-LaunchStatus([string]$Path) {
+    if (!(Test-Path -LiteralPath $Path)) { return $null }
+    # Share delete so the worker can replace the file while this read is open.
+    $stream = [IO.FileStream]::new(
+        $Path, [IO.FileMode]::Open, [IO.FileAccess]::Read,
+        [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+    try {
+        $reader = [IO.StreamReader]::new($stream)
+        return ($reader.ReadToEnd() | ConvertFrom-Json)
+    } finally {
+        $stream.Dispose()
+    }
+}
+
 $poll.Add_Tick({
     $status = $null
     if (Test-Path -LiteralPath $statusPath) {
-        try { $status = Get-Content -LiteralPath $statusPath -Raw | ConvertFrom-Json }
+        try { $status = Read-LaunchStatus $statusPath }
         catch { return }
     }
     if ($status) {

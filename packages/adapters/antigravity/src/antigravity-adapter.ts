@@ -111,7 +111,12 @@ import {
   decodeAntigravityPermissionModeId,
 } from "./permission-modes.js";
 import {
+  AntigravityQuotaNetworkError,
+  AntigravityQuotaNetworkGate,
+  ANTIGRAVITY_QUOTA_NETWORK_RETRY_MS,
   fetchAntigravityQuota,
+  isAntigravityQuotaNetworkFailure,
+  probeAntigravityQuotaNetwork,
   projectAntigravityQuota,
   type AntigravityQuotaReading,
   type AntigravityQuotaSnapshot,
@@ -148,6 +153,8 @@ export interface AntigravityAdapterOptions {
   closeTimeoutMs?: number;
   printTimeout?: string;
   toolOutputLimit?: number;
+  /** Replaces the Google token-endpoint probe used after a quota network failure. */
+  probeQuotaNetwork?(signal?: AbortSignal): Promise<boolean>;
   subagentObservationTimeoutMs?: number;
   turnCleanupWaitMs?: number;
   createTransport?: (options: AntigravityAcpTransportOptions) => AntigravityAcpTransportLike;
@@ -219,12 +226,16 @@ function runQuotaCli(
   return new Promise((resolve, reject) => {
     const child = spawn(invocation.command, invocation.arguments, {
       cwd,
-      env: environment,
-      stdio: ["ignore", "pipe", "ignore"],
+      env: {
+        ...environment,
+        GLOG_stderrthreshold: environment.GLOG_stderrthreshold || "WARNING",
+      },
+      stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
       windowsVerbatimArguments: invocation.windowsVerbatimArguments,
     });
     let stdout = "";
+    let stderr = "";
     let settled = false;
     const maxBytes = 4 * 1024 * 1024;
     const finish = (done: () => void) => {
@@ -248,9 +259,18 @@ function runQuotaCli(
         finish(() => reject(signal.reason ?? new Error("Aborted")));
       });
     };
-    const timer = setTimeout(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const rejectNetwork = () => {
+      if (timer) clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
       child.kill("SIGKILL");
-      finish(() => reject(new Error("Antigravity quota command timed out")));
+      finish(() => reject(new AntigravityQuotaNetworkError(stderr.trim().slice(-2_000))));
+    };
+    timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      if (isAntigravityQuotaNetworkFailure(stderr) && !stdout.includes('"command_result"'))
+        rejectNetwork();
+      else finish(() => reject(new Error("Antigravity quota command timed out")));
     }, timeout);
     timer.unref?.();
     signal.addEventListener("abort", onAbort, { once: true });
@@ -258,6 +278,14 @@ function runQuotaCli(
       clearTimeout(timer);
       signal.removeEventListener("abort", onAbort);
       finish(() => reject(error));
+    });
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk: string) => {
+      if (settled) return;
+      stderr += chunk;
+      if (stderr.length > 32_000) stderr = stderr.slice(-32_000);
+      if (isAntigravityQuotaNetworkFailure(stderr) && !stdout.includes('"command_result"'))
+        rejectNetwork();
     });
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk: string) => {
@@ -284,7 +312,9 @@ function runQuotaCli(
     child.on("close", (code) => {
       clearTimeout(timer);
       signal.removeEventListener("abort", onAbort);
-      if (code === 0) finish(() => resolve(stdout));
+      if (stdout.includes('"command_result"')) finish(() => resolve(stdout));
+      else if (isAntigravityQuotaNetworkFailure(stderr)) rejectNetwork();
+      else if (code === 0) finish(() => resolve(stdout));
       else finish(() => reject(new Error(`Antigravity quota exited with code ${code ?? "null"}`)));
     });
   });
@@ -1617,6 +1647,7 @@ export class AntigravityAdapter implements HarnessAdapter {
   #quota: AntigravityQuotaReading | null = null;
   #quotaFetchedAt = Number.NEGATIVE_INFINITY;
   #quotaRefresh: Promise<AntigravityQuotaReading | null> | undefined;
+  readonly #quotaNetwork: AntigravityQuotaNetworkGate;
   #accountsInspection: Promise<readonly HarnessAccountSnapshot[]> | undefined;
   readonly #cachedAccountSnapshots = new Map<
     string,
@@ -1625,6 +1656,10 @@ export class AntigravityAdapter implements HarnessAdapter {
   #quotaCwd = process.cwd();
   constructor(readonly options: AntigravityAdapterOptions = {}) {
     this.#environment = options.environment ?? process.env;
+    this.#quotaNetwork = new AntigravityQuotaNetworkGate(
+      ANTIGRAVITY_QUOTA_NETWORK_RETRY_MS,
+      (signal) => options.probeQuotaNetwork?.(signal) ?? probeAntigravityQuotaNetwork(signal),
+    );
     this.#accounts = options.accountStore ?? null;
     if (this.#accounts) {
       const store = this.#accounts;
@@ -1715,6 +1750,10 @@ export class AntigravityAdapter implements HarnessAdapter {
   }
   async #inspect(cwd: string, purpose?: "availability"): Promise<HarnessInspection> {
     try {
+      if (purpose !== "availability") {
+        const availability = await this.inspect({ cwd, purpose: "availability" });
+        if (availability.status !== "ready") return availability;
+      }
       const command = resolveAntigravityExecutable({
         ...(this.options.command ? { command: this.options.command } : {}),
         environment: this.#environment,
@@ -1728,32 +1767,34 @@ export class AntigravityAdapter implements HarnessAdapter {
             retryable: false,
           },
         };
-      const versionOutput = await runCli(
-        command,
-        ["--version"],
-        cwd,
-        this.#environment,
-        this.options.inspectTimeoutMs ?? 20_000,
-        this.#abort.signal,
-      );
-      const version = /\b(\d+)\.(\d+)\.(\d+)\b/u.exec(versionOutput);
-      const minimum = ANTIGRAVITY_MIN_ACP_VERSION.split(".").map(Number);
-      const supported =
-        version &&
-        [1, 2, 3].reduce(
-          (comparison, index) =>
-            comparison || Math.sign(Number(version[index]) - Number(minimum[index - 1])),
-          0,
-        ) >= 0;
-      if (!supported)
-        return {
-          status: "unavailable",
-          error: {
-            code: "unsupported",
-            message: `Antigravity ACP requires agy >= ${ANTIGRAVITY_MIN_ACP_VERSION}; upgrade the CLI. Detected: ${version?.[0] ?? "unknown"}`,
-            retryable: false,
-          },
-        };
+      if (purpose === "availability") {
+        const versionOutput = await runCli(
+          command,
+          ["--version"],
+          cwd,
+          this.#environment,
+          this.options.inspectTimeoutMs ?? 20_000,
+          this.#abort.signal,
+        );
+        const version = /\b(\d+)\.(\d+)\.(\d+)\b/u.exec(versionOutput);
+        const minimum = ANTIGRAVITY_MIN_ACP_VERSION.split(".").map(Number);
+        const supported =
+          version &&
+          [1, 2, 3].reduce(
+            (comparison, index) =>
+              comparison || Math.sign(Number(version[index]) - Number(minimum[index - 1])),
+            0,
+          ) >= 0;
+        if (!supported)
+          return {
+            status: "unavailable",
+            error: {
+              code: "unsupported",
+              message: `Antigravity ACP requires agy >= ${ANTIGRAVITY_MIN_ACP_VERSION}; upgrade the CLI. Detected: ${version?.[0] ?? "unknown"}`,
+              retryable: false,
+            },
+          };
+      }
       this.#quotaCwd = cwd;
       const catalog =
         purpose === "availability"
@@ -1925,26 +1966,36 @@ export class AntigravityAdapter implements HarnessAdapter {
     return this.#quota ? projectAntigravityQuota(this.#quota) : null;
   }
   async refreshCredits(): Promise<AntigravityQuotaSnapshot | null> {
-    const quota = await this.#refreshQuota();
+    const quota = (await this.#refreshQuota()) ?? (this.#quotaNetwork.offline ? this.#quota : null);
     return quota ? projectAntigravityQuota(quota) : null;
   }
   #withActiveAccount<T>(work: () => Promise<T>): Promise<T> {
     return this.#accounts ? this.#accounts.runWithActiveAccount(work) : work();
   }
-  #fetchQuotaOnce(command: string, signal?: AbortSignal): Promise<AntigravityQuotaReading | null> {
+  async #fetchQuotaOnce(
+    command: string,
+    signal?: AbortSignal,
+  ): Promise<AntigravityQuotaReading | null> {
+    if (!(await this.#quotaNetwork.allow(signal))) return null;
+    if (this.#closed || signal?.aborted || this.#abort.signal.aborted) return null;
     const effectiveSignal = signal
       ? AbortSignal.any([this.#abort.signal, signal])
       : this.#abort.signal;
-    return fetchAntigravityQuota((args) =>
-      runQuotaCli(
-        command,
-        args,
-        this.#quotaCwd,
-        this.#environment,
-        this.options.inspectTimeoutMs ?? 20_000,
-        effectiveSignal,
-      ),
-    );
+    try {
+      return await fetchAntigravityQuota((args) =>
+        runQuotaCli(
+          command,
+          args,
+          this.#quotaCwd,
+          this.#environment,
+          this.options.inspectTimeoutMs ?? 20_000,
+          effectiveSignal,
+        ),
+      );
+    } catch (error) {
+      if (error instanceof AntigravityQuotaNetworkError) this.#quotaNetwork.markOffline();
+      return null;
+    }
   }
   #projectAccountSnapshot(
     quota: AntigravityQuotaReading | null,
@@ -1981,7 +2032,7 @@ export class AntigravityAdapter implements HarnessAdapter {
       const quota = command
         ? await this.#withActiveAccount(() => this.#fetchQuotaOnce(command))
         : null;
-      if (!this.#closed) this.#quota = quota;
+      if (!this.#closed && (quota || !this.#quotaNetwork.offline)) this.#quota = quota;
       return this.#closed ? null : quota;
     })().finally(() => {
       if (!this.#closed) this.#quotaFetchedAt = Date.now();
@@ -1993,7 +2044,8 @@ export class AntigravityAdapter implements HarnessAdapter {
       this.#refreshQuota(true),
       this.#accounts?.activeEmail().catch(() => null) ?? Promise.resolve(null),
     ]);
-    return this.#projectAccountSnapshot(quota, email);
+    const reading = quota ?? (this.#quotaNetwork.offline ? this.#quota : null);
+    return this.#projectAccountSnapshot(reading, email);
   }
   inspectAccounts(): Promise<readonly HarnessAccountSnapshot[]> {
     if (this.#closed) return Promise.resolve([]);
@@ -2015,9 +2067,22 @@ export class AntigravityAdapter implements HarnessAdapter {
         async (account, probeSignal) => {
           if (this.#closed || probeSignal?.aborted) return null;
           const quota = await this.#fetchQuotaOnce(command, probeSignal);
-          if (account.current && !this.#closed && !probeSignal?.aborted) {
+          if (
+            account.current &&
+            !this.#closed &&
+            !probeSignal?.aborted &&
+            (quota || !this.#quotaNetwork.offline)
+          ) {
             this.#quota = quota;
             this.#quotaFetchedAt = Date.now();
+          }
+          if (!quota && this.#quotaNetwork.offline) {
+            return (
+              this.#cachedAccountSnapshots.get(account.id)?.snapshot ??
+              (account.current && this.#quota
+                ? this.#projectAccountSnapshot(this.#quota, account.email)
+                : null)
+            );
           }
           const snapshot = this.#projectAccountSnapshot(quota, account.email);
           if (snapshot) {

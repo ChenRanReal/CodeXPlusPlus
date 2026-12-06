@@ -244,6 +244,96 @@ export function parseAntigravityUsageCommand(
   return reading ? projectAntigravityQuota(reading, modelId) : null;
 }
 
+/** agy opens a browser login when a quota probe cannot refresh its Google token. */
+export class AntigravityQuotaNetworkError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AntigravityQuotaNetworkError";
+  }
+}
+
+const QUOTA_NETWORK_FAILURE =
+  /token refresh failed due to network error|token validation failed due to network error|TLS handshake timeout|network is unreachable|\bno such host\b|dial tcp|connection reset by peer|i\/o timeout|keyringAuth: timed out|Opening browser to authenticate/iu;
+
+/** True when quota output shows the token endpoint is unreachable or agy is about to open a login page. */
+export function isAntigravityQuotaNetworkFailure(text: string): boolean {
+  return QUOTA_NETWORK_FAILURE.test(text);
+}
+
+/** How long to keep quota probes from launching agy after one token-endpoint failure. */
+export const ANTIGRAVITY_QUOTA_NETWORK_RETRY_MS = 60_000;
+
+const QUOTA_NETWORK_PROBE_URL = "https://oauth2.googleapis.com/token";
+const QUOTA_NETWORK_PROBE_TIMEOUT_MS = 4_000;
+
+/**
+ * The quota CLI refreshes tokens at this host before it falls back to a browser login.
+ * Any HTTP response means the path is reachable again; the body is not an auth attempt.
+ */
+export async function probeAntigravityQuotaNetwork(signal?: AbortSignal): Promise<boolean> {
+  if (signal?.aborted) return false;
+  try {
+    await fetch(QUOTA_NETWORK_PROBE_URL, {
+      method: "GET",
+      redirect: "manual",
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(QUOTA_NETWORK_PROBE_TIMEOUT_MS)])
+        : AbortSignal.timeout(QUOTA_NETWORK_PROBE_TIMEOUT_MS),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Remembers one quota network failure and allows another agy launch only after the probe succeeds. */
+export class AntigravityQuotaNetworkGate {
+  #offlineUntil = 0;
+  #probeFlight: Promise<boolean> | undefined;
+
+  constructor(
+    private readonly retryMs = ANTIGRAVITY_QUOTA_NETWORK_RETRY_MS,
+    private readonly probe: (
+      signal?: AbortSignal,
+    ) => Promise<boolean> = probeAntigravityQuotaNetwork,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  markOffline(now = this.now()): void {
+    this.#offlineUntil = now + this.retryMs;
+  }
+
+  get offline(): boolean {
+    return this.now() < this.#offlineUntil;
+  }
+
+  async allow(signal?: AbortSignal): Promise<boolean> {
+    if (this.now() < this.#offlineUntil) return false;
+    if (this.#offlineUntil === 0) return true;
+    const flight = (this.#probeFlight ??= this.#resolveProbe(signal));
+    try {
+      return await flight;
+    } finally {
+      if (this.#probeFlight === flight) this.#probeFlight = undefined;
+    }
+  }
+
+  async #resolveProbe(signal?: AbortSignal): Promise<boolean> {
+    let online = false;
+    try {
+      online = signal?.aborted ? false : await this.probe(signal);
+    } catch {
+      online = false;
+    }
+    if (online && !signal?.aborted) {
+      this.#offlineUntil = 0;
+      return true;
+    }
+    this.markOffline();
+    return false;
+  }
+}
+
 /** Runs `/usage` and returns its quota buckets, or null when unavailable. */
 export async function fetchAntigravityQuota(
   run: AntigravityCommandRunner,
@@ -252,7 +342,8 @@ export async function fetchAntigravityQuota(
   let stdout: string;
   try {
     stdout = await run(USAGE_ARGUMENTS);
-  } catch {
+  } catch (error) {
+    if (error instanceof AntigravityQuotaNetworkError) throw error;
     return null;
   }
   const fetchedAt = now.toISOString();

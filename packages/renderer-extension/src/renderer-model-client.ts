@@ -117,12 +117,15 @@ import {
   HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD,
+  HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD,
   harnessAccountDirectoryListParamsSchema,
   harnessAccountDirectoryListResultSchema,
   harnessAccountDirectoryMutationParamsSchema,
+  harnessDailyCheckinParamsSchema,
   type HarnessAccountDirectoryListResult,
   type HarnessAccountDirectoryMutationParams,
+  type HarnessDailyCheckinParams,
   codexAccountUsageParamsSchema,
   codexAccountUsageResultSchema,
   type CodexAccountUsageParams,
@@ -443,6 +446,9 @@ export interface RendererModelClient extends Partial<RendererSessionImportClient
   ): Promise<HarnessAccountDirectoryListResult>;
   removeHarnessDirectoryAccount?(
     input: HarnessAccountDirectoryMutationParams,
+  ): Promise<HarnessAccountDirectoryListResult>;
+  setHarnessDailyCheckin?(
+    input: HarnessDailyCheckinParams,
   ): Promise<HarnessAccountDirectoryListResult>;
   credentialImports?(
     request: CredentialImportsRequest,
@@ -1227,6 +1233,16 @@ export function createRendererModelClient(
         await manager.sendRequest(
           HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD,
           harnessAccountDirectoryMutationParamsSchema.parse(input),
+        ),
+      );
+    },
+    async setHarnessDailyCheckin(
+      input: HarnessDailyCheckinParams,
+    ): Promise<HarnessAccountDirectoryListResult> {
+      return harnessAccountDirectoryListResultSchema.parse(
+        await manager.sendRequest(
+          HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
+          harnessDailyCheckinParamsSchema.parse(input),
         ),
       );
     },

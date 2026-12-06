@@ -149,6 +149,8 @@
 .settings-brand {
   display: flex;
   align-items: center;
+  flex: 1;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -176,6 +178,18 @@
   font-size: 13px;
   font-weight: 400;
   border-left: 1px solid var(--settings-border);
+}
+
+.settings-brand__build {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--settings-muted);
+  font-size: 12px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .settings-nav {
@@ -1594,6 +1608,10 @@
   border-radius: 10px;
 }
 
+.settings-connection-error-summary .settings-command-button {
+  margin-top: 10px;
+}
+
 .settings-connection-error-log-header {
   display: flex;
   align-items: center;
@@ -1695,6 +1713,14 @@
   font-size: 24px;
   font-weight: 700;
   line-height: 32px;
+}
+
+.settings-about-build {
+  margin: 0;
+  color: var(--settings-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
 }
 
 .settings-about-tagline {

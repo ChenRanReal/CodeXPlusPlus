@@ -8,6 +8,40 @@ vi.mock("../src/command.js", () => ({ resolveGrokExecutable: mocks.resolve }));
 import { createGrokInstallation } from "../src/installation.js";
 
 describe("Grok native version maintenance", () => {
+  it("keeps the installed version when the native update check cannot find the latest version", async () => {
+    mocks.run.mockReset();
+    mocks.resolve.mockReturnValue("/chosen/grok");
+    mocks.run.mockResolvedValue(
+      JSON.stringify({
+        currentVersion: "1.0.92",
+        latestVersion: null,
+        updateAvailable: false,
+        installer: "npm",
+        error: "program not found",
+      }),
+    );
+    const installation = createGrokInstallation({});
+
+    await expect(installation("check")).resolves.toMatchObject({
+      currentVersion: "1.0.92",
+      latestVersion: "Unknown",
+      latestVersionKind: "unknown",
+      updateAvailable: false,
+      canUpdate: false,
+    });
+    mocks.run.mockClear();
+    await expect(installation("update")).resolves.toMatchObject({
+      currentVersion: "1.0.92",
+      canUpdate: false,
+    });
+    expect(mocks.run).toHaveBeenCalledExactlyOnceWith(
+      "/chosen/grok",
+      ["update", "--check", "--json"],
+      {},
+      undefined,
+    );
+  });
+
   it.each(["native", "npm"])(
     "preserves the %s installer and verifies version after updating",
     async (installer) => {

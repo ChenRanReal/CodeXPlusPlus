@@ -7,6 +7,7 @@ import { resolveGrokExecutable } from "./command.js";
 
 const GROK_NPM_PACKAGE = "@xai-official/grok";
 
+/** Checks and updates the selected Grok CLI through its native updater. */
 export function createGrokInstallation(environment: NodeJS.ProcessEnv, command?: string) {
   const run = (args: string[], timeout?: number, extra?: NodeJS.ProcessEnv) =>
     runInstallationCommand(
@@ -22,11 +23,24 @@ export function createGrokInstallation(environment: NodeJS.ProcessEnv, command?:
         string,
         unknown
       >;
-      if (state.error || typeof state.updateAvailable !== "boolean")
-        throw new Error("Grok update check failed");
+      const currentVersion = installationVersion(state.currentVersion);
+      if (state.error || state.latestVersion == null) {
+        return {
+          currentVersion,
+          latestVersion: "Unknown",
+          latestVersionKind: "unknown",
+          updateAvailable: false,
+          canUpdate: false,
+          notice: {
+            en: "Grok could not check for updates.",
+            "zh-CN": "Grok 未能检查更新。",
+          },
+        };
+      }
+      if (typeof state.updateAvailable !== "boolean") throw new Error("Grok update check failed");
       installer = typeof state.installer === "string" ? state.installer : "";
       return {
-        currentVersion: installationVersion(state.currentVersion),
+        currentVersion,
         latestVersion: installationVersion(state.latestVersion),
         updateAvailable: state.updateAvailable,
         canUpdate: true,

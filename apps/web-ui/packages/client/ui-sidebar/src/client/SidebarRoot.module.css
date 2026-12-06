@@ -68,6 +68,10 @@
   padding: 0;
 }
 
+:global([data-windows-titlebar]) .root:not(.collapsed) .logoRow {
+  height: 40px;
+}
+
 :global([data-windows-titlebar]) .toggle {
   position: fixed;
   top: calc((var(--dsh-windows-titlebar-height) - 28px) / 2);
@@ -299,7 +303,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 24px;
+  height: 34px;
   min-width: 0;
 }
 
@@ -315,7 +319,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  height: 24px;
+  height: 34px;
   font-size: 18px;
   font-weight: 600;
   line-height: 24px;

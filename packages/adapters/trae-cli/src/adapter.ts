@@ -16,6 +16,7 @@ import {
 } from "@codexhost/shared-contracts";
 
 import { readTraeCreditBalance } from "./account-credits.js";
+import { readTraePersonalSession } from "./account-auth.js";
 import { readTraeEntitlementCredits } from "./account-entitlements.js";
 import { adoptedTraeHome, traeDataDirectory, TraeAccountStore } from "./accounts.js";
 import {
@@ -24,6 +25,7 @@ import {
   traePersonalLoginCommand,
   TRAE_MINIMUM_VERSION,
 } from "./command.js";
+import type { TraeDailyCheckin } from "./daily-checkin.js";
 import {
   traeAvailabilityCapabilities,
   traeCapabilities,
@@ -43,6 +45,7 @@ export interface TraeAdapterOptions {
   command?: string;
   environment?: NodeJS.ProcessEnv;
   accountStore?: TraeAccountStore | null;
+  dailyCheckin?: TraeDailyCheckin;
 }
 
 export interface TraeAdapterDependencies {
@@ -67,6 +70,24 @@ export class TraeAdapter implements HarnessAdapter {
     this.#accounts = options.accountStore ?? null;
     if (this.#accounts) {
       const store = this.#accounts;
+      const checkin = options.dailyCheckin;
+      const list = async () => {
+        const accounts = await store.list();
+        if (!checkin) return accounts;
+        const homes = new Map(store.checkinAccounts().map(({ id, home }) => [id, home]));
+        return Promise.all(
+          accounts.map(async (account) => {
+            const home = homes.get(account.id);
+            const userId = home && (await readTraePersonalSession(home))?.userId;
+            return home && userId
+              ? {
+                  ...account,
+                  dailyCheckin: await checkin.refreshState({ id: account.id, home }, userId),
+                }
+              : account;
+          }),
+        );
+      };
       this.accountDirectory = {
         addMode: "login",
         isInstalled: () => {
@@ -77,7 +98,36 @@ export class TraeAdapter implements HarnessAdapter {
             return false;
           }
         },
-        list: () => store.list(),
+        list,
+        ...(checkin
+          ? {
+              setDailyCheckin: async (accountId: string, enabled: boolean) => {
+                try {
+                  return (await checkin.setEnabled(accountId, enabled))
+                    ? { ok: true as const, value: await list() }
+                    : rejected(
+                        "invalidRequest",
+                        "TRAE CN personal sign-in is required for daily check-in",
+                      );
+                } catch (error) {
+                  return { ok: false as const, error: traeError(error) };
+                }
+              },
+              claimDailyCheckin: async (accountId: string) => {
+                const account = store.checkinAccounts().find((entry) => entry.id === accountId);
+                try {
+                  return account && (await checkin.claimNow(account))
+                    ? { ok: true as const, value: await list() }
+                    : rejected(
+                        "invalidRequest",
+                        "TRAE CN personal sign-in is required for daily check-in",
+                      );
+                } catch (error) {
+                  return { ok: false as const, error: traeError(error) };
+                }
+              },
+            }
+          : {}),
         add: async () => {
           const env = this.#environment();
           let command: string;
@@ -107,6 +157,7 @@ export class TraeAdapter implements HarnessAdapter {
         remove: async (accountId: string) => {
           try {
             await store.remove(accountId);
+            checkin?.disable(accountId);
             return { ok: true, value: await store.list() };
           } catch (error) {
             return rejected(
@@ -303,6 +354,7 @@ export class TraeAdapter implements HarnessAdapter {
   }
 
   async close(): Promise<void> {
+    this.options.dailyCheckin?.close();
     if (this.#closed) return;
     this.#closed = true;
     this.#accountProbeLifetime.abort();

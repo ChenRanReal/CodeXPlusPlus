@@ -142,12 +142,15 @@ export type {
 export {
   HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
+  HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD,
   HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD,
   harnessAccountDirectoryAddModeSchema,
   harnessAccountDirectoryListParamsSchema,
   harnessAccountDirectoryListResultSchema,
   harnessAccountDirectoryMutationParamsSchema,
+  harnessDailyCheckinParamsSchema,
+  harnessDailyCheckinResultSchema,
   harnessDirectoryAccountSchema,
 } from "./harness-account-directory.js";
 export type {
@@ -155,6 +158,8 @@ export type {
   HarnessAccountDirectoryGroup,
   HarnessAccountDirectoryListResult,
   HarnessAccountDirectoryMutationParams,
+  HarnessDailyCheckinParams,
+  HarnessDailyCheckinResult,
   HarnessDirectoryAccount,
 } from "./harness-account-directory.js";
 
