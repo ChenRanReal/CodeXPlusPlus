@@ -45,9 +45,9 @@ use active_update::start_pending_update;
 use active_update::update_waiting_for_launcher_exit;
 #[cfg(target_os = "windows")]
 use codexhost_platform::{
-    APPX_RESUME_ARGUMENT, DesktopProcess, current_process_taskbar_identity,
-    ensure_process_taskbar_identity, launch_desktop, remove_redundant_store_start_menu_shortcuts,
-    resume_packaged_application,
+    APPX_RESUME_ARGUMENT, DesktopProcess, align_codex_plus_shortcuts,
+    current_process_taskbar_identity, ensure_process_taskbar_identity, launch_desktop,
+    remove_redundant_store_start_menu_shortcuts, resume_packaged_application,
 };
 use codexhost_platform::{
     DesktopIdentity, DesktopInstallation, DesktopLaunchMode, SupervisedChild,
@@ -1179,6 +1179,7 @@ fn supervise_desktop(
     let mut taskbar_matched = false;
     let mut taskbar_error_logged = false;
     let mut start_menu_error_logged = false;
+    let mut shortcut_error_logged = false;
     let mut started_update_request = None;
     loop {
         if let Err(error) = start_pending_update(&mut started_update_request) {
@@ -1244,6 +1245,16 @@ fn supervise_desktop(
                         );
                         start_menu_error_logged = true;
                     }
+                }
+            }
+            if let Err(error) =
+                align_codex_plus_shortcuts(&installation.desktop_executable, &taskbar_identity)
+            {
+                if !shortcut_error_logged {
+                    eprintln!(
+                        "codexhost launcher: could not update the CodeX++ shortcut icon: {error}"
+                    );
+                    shortcut_error_logged = true;
                 }
             }
         }

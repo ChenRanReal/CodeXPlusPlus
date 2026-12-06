@@ -129,7 +129,9 @@ pub use windows_desktop::resume_packaged_application;
 #[cfg(target_os = "windows")]
 pub use windows_installer::shutdown_processes_for_executables;
 #[cfg(target_os = "windows")]
-pub use windows_start_menu::remove_redundant_store_start_menu_shortcuts;
+pub use windows_start_menu::{
+    align_codex_plus_shortcuts, remove_redundant_store_start_menu_shortcuts,
+};
 #[cfg(target_os = "windows")]
 pub use windows_taskbar::{
     TaskbarIdentity, current_process_taskbar_identity, ensure_process_taskbar_identity,

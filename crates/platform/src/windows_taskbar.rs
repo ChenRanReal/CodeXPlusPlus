@@ -23,6 +23,9 @@ const RELAUNCH_DISPLAY_NAME: u32 = 4;
 pub(crate) const APP_USER_MODEL_ID: u32 = 5;
 const DISPLAY_NAME: &str = "CodeX++";
 const APP_MODEL_ID: &str = "ChenRan.CodeXPlusPlus.Desktop";
+/// `System.AppUserModel.RelaunchCommand` fails with `0x8007007A` past this length,
+/// and that failure prevents the icon and AppUserModelID from being committed.
+const MAX_SHELL_PROPERTY_UNITS: usize = 259;
 
 /// Window properties applied by `scripts/windows/CodeXPlusPlusTaskbar.cs`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -111,21 +114,25 @@ fn launch_window_command(
 ) -> Option<String> {
     let root = assets.script.parent()?.parent()?.parent()?;
     let runtime = root.join(".work/CodeXPlusPlus");
+    let script = path_text(&assets.script);
+    let runtime = path_text(&runtime);
+    let powershell = path_text(powershell);
+    let with_runtime = format!("-RuntimeDirectory \"{runtime}\"");
     if let Some(starter) = starter_executable(launcher) {
-        return Some(format!(
-            "\"{}\" --run-script \"{}\" \"{}\" -RuntimeDirectory \"{}\"",
-            path_text(&starter),
-            path_text(powershell),
-            path_text(&assets.script),
-            path_text(&runtime),
-        ));
+        let starter = path_text(&starter);
+        return Some(first_fitting_shell_property([
+            format!("\"{starter}\" --run-script \"{powershell}\" \"{script}\" {with_runtime}"),
+            format!("\"{starter}\" --run-script \"{powershell}\" \"{script}\""),
+            format!("\"{starter}\" --launch-window"),
+        ]));
     }
-    Some(format!(
-        "\"{}\" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File \"{}\" -RuntimeDirectory \"{}\"",
-        path_text(powershell),
-        path_text(&assets.script),
-        path_text(&runtime),
-    ))
+    Some(first_fitting_shell_property([
+        format!(
+            "\"{powershell}\" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File \"{script}\" {with_runtime}"
+        ),
+        format!("\"{powershell}\" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File \"{script}\""),
+        quoted_path(launcher),
+    ]))
 }
 
 fn starter_executable(launcher: &Path) -> Option<PathBuf> {
@@ -145,8 +152,34 @@ fn quoted_path(path: &Path) -> String {
     format!("\"{}\"", path_text(path))
 }
 
-fn path_text(path: &Path) -> String {
-    path.to_string_lossy().into_owned()
+pub(crate) fn path_text(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    let text = if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{rest}")
+    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
+        rest.to_owned()
+    } else {
+        text.into_owned()
+    };
+    text.replace('/', "\\")
+}
+
+fn fits_shell_property(value: &str) -> bool {
+    value.encode_utf16().count() <= MAX_SHELL_PROPERTY_UNITS
+}
+
+fn first_fitting_shell_property(candidates: impl IntoIterator<Item = String>) -> String {
+    let mut shortest = String::new();
+    for candidate in candidates {
+        if fits_shell_property(&candidate) {
+            return candidate;
+        }
+        if shortest.is_empty() || candidate.encode_utf16().count() < shortest.encode_utf16().count()
+        {
+            shortest = candidate;
+        }
+    }
+    shortest
 }
 
 fn windows_error(context: &str, error: windows::core::Error) -> PlatformError {
@@ -341,34 +374,60 @@ mod tests {
             &root.join("packages/host-runtime/dist/main.js"),
             Some(powershell),
         );
+        let prefixed_runtime = PathBuf::from(format!(
+            r"\\?\{}",
+            root.join("packages/host-runtime/dist/main.js").display()
+        ));
+        let prefixed = codex_plus_taskbar_identity(&launcher, &prefixed_runtime, Some(powershell));
         std::fs::remove_dir_all(&root).unwrap();
 
-        assert_eq!(
-            without_starter.relaunch_command,
-            format!(
-                "\"{}\" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File \"{}\" -RuntimeDirectory \"{}\"",
-                powershell.display(),
-                script.display(),
-                root.join(".work/CodeXPlusPlus").display(),
-            )
+        let icon_resource = format!("{},0", path_text(&icon));
+        assert_eq!(without_starter.icon_resource, icon_resource);
+        assert_eq!(identity.icon_resource, icon_resource);
+        assert_eq!(prefixed.icon_resource, icon_resource);
+        for command in [
+            &without_starter.relaunch_command,
+            &identity.relaunch_command,
+            &prefixed.relaunch_command,
+        ] {
+            assert!(
+                command.encode_utf16().count() <= MAX_SHELL_PROPERTY_UNITS,
+                "{command}"
+            );
+            assert!(!command.contains(r"\\?\"), "{command}");
+        }
+        assert!(
+            without_starter
+                .relaunch_command
+                .contains("Show-CodeXPlusPlusLaunch.ps1"),
+            "{}",
+            without_starter.relaunch_command
         );
-        assert_eq!(identity.icon_resource, format!("{},0", icon.display()));
-        assert_eq!(
-            identity.relaunch_command,
-            format!(
-                "\"{}\" --run-script \"{}\" \"{}\" -RuntimeDirectory \"{}\"",
-                launcher
-                    .parent()
-                    .unwrap()
-                    .join("codexhost-start.exe")
-                    .display(),
-                powershell.display(),
-                script.display(),
-                root.join(".work/CodeXPlusPlus").display(),
-            )
+        assert!(
+            identity.relaunch_command.contains("codexhost-start.exe"),
+            "{}",
+            identity.relaunch_command
         );
         assert_eq!(identity.display_name, "CodeX++");
         assert_eq!(identity.app_user_model_id, "ChenRan.CodeXPlusPlus.Desktop");
+    }
+
+    #[test]
+    fn keeps_shell_properties_usable_when_paths_are_extended_or_long() {
+        assert_eq!(
+            path_text(Path::new(r"\\?\D:\Project\Codex++\CodeXPlusPlus.ico")),
+            r"D:\Project\Codex++\CodeXPlusPlus.ico"
+        );
+        assert_eq!(
+            path_text(Path::new(r"\\?\UNC\server\share\CodeXPlusPlus.ico")),
+            r"\\server\share\CodeXPlusPlus.ico"
+        );
+        let long_script = format!(r#""{}""#, "x".repeat(280));
+        let flag = r#""D:\codexhost-start.exe" --launch-window"#.to_owned();
+        assert_eq!(
+            first_fitting_shell_property([long_script, flag.clone()]),
+            flag
+        );
     }
 
     #[test]

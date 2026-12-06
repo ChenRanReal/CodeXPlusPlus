@@ -37,15 +37,26 @@ $view.Header.Add_MouseLeftButtonDown({
     }
 })
 
-$pwsh = (Get-Process -Id $PID).Path
-$scriptFile = $MyInvocation.MyCommand.Path
-$starter = Join-Path (Join-Path $PSScriptRoot '../..') 'target/debug/codexhost-start.exe'
+function ConvertTo-ShellPath([string]$Path) {
+    if ($Path.StartsWith('\\?\UNC\')) { return '\\' + $Path.Substring(8) }
+    if ($Path.StartsWith('\\?\')) { return $Path.Substring(4) }
+    return $Path
+}
+
+$pwsh = ConvertTo-ShellPath (Get-Process -Id $PID).Path
+$scriptFile = ConvertTo-ShellPath $MyInvocation.MyCommand.Path
+$starter = ConvertTo-ShellPath (Join-Path (Join-Path $PSScriptRoot '../..') 'target/debug/codexhost-start.exe')
+$RuntimeDirectory = ConvertTo-ShellPath $RuntimeDirectory
+$iconPath = ConvertTo-ShellPath (Join-Path $PSScriptRoot 'CodeXPlusPlus.ico')
 $openCommand = if (Test-Path -LiteralPath $starter -PathType Leaf) {
     '"{0}" --run-script "{1}" "{2}" -RuntimeDirectory "{3}"' -f
         $starter, $pwsh, $scriptFile, $RuntimeDirectory
 } else {
     '"{0}" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File "{1}" -RuntimeDirectory "{2}"' -f
         $pwsh, $scriptFile, $RuntimeDirectory
+}
+if ($openCommand.Length -gt 259 -and (Test-Path -LiteralPath $starter -PathType Leaf)) {
+    $openCommand = '"{0}" --launch-window' -f $starter
 }
 $shellIcon = "$iconPath,0"
 $statusPath = Join-Path ([IO.Path]::GetTempPath()) "codex-plus-launch-$PID.json"
