@@ -9,7 +9,6 @@ import {
 } from "./host-extension-management.js";
 import { HOST_SCHEDULE_METHODS } from "./host-schedules.js";
 import { WORKFLOW_METHODS } from "./delegation-workflows.js";
-import { MODEL_SOURCE_METHODS } from "./model-sources.js";
 import { THREAD_ARCHIVE_CONFIRM_METHOD } from "./thread-archive-confirm.js";
 
 /** Authenticated local owner channel. Notifications invalidate state; they are
@@ -104,7 +103,6 @@ export const CLIENT_CHANNEL_METHODS = [
   "codexhost/announcement/get",
   "codexhost/announcement/acknowledge",
   "codexhost/sessions/loaded/list",
-  ...MODEL_SOURCE_METHODS,
   ...HOST_SCHEDULE_METHODS,
   ...WORKFLOW_METHODS,
 ] as const;

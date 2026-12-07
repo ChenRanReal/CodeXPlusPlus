@@ -21,11 +21,18 @@ import type {
 } from "@codexhost/shared-contracts";
 
 import {
+  HIDDEN_COMPOSER_ACCOUNT_PICKER,
+  mountModelMenuAccountLayer,
+  type ComposerAccountPickerView,
+  type ModelMenuAccountLayer,
+} from "./renderer-account-picker.js";
+import {
   rendererModelPickerMainMenuPlacement,
   rendererModelPickerModelMenuPlacement,
   rendererModelPickerStandaloneModelMenuPlacement,
   RENDERER_MODEL_PICKER_MAIN_MENU_WIDTH,
   RENDERER_MODEL_PICKER_MODEL_MENU_MAX_HEIGHT,
+  type RendererMenuPlacement,
 } from "./renderer-model-picker-positioning.js";
 import {
   applyRendererTriggerChipSqueezeRoot,
@@ -123,6 +130,8 @@ export interface RendererModelPickerControl {
   lastSelectionErrorId: number;
   menu: HTMLElement;
   modelMenu: HTMLElement;
+  accountLayer: ModelMenuAccountLayer;
+  accountView: ComposerAccountPickerView;
   modelButton: HTMLButtonElement;
   modelHeading: HTMLElement;
   refreshButton?: HTMLButtonElement;
@@ -353,32 +362,56 @@ function positionMainMenu(control: RendererModelPickerControl): void {
   control.menu.style.bottom = `${placement.bottom}px`;
 }
 
+function applySubmenuPlacement(submenu: HTMLElement, placement: RendererMenuPlacement): void {
+  submenu.style.setProperty("width", `${placement.width}px`, "important");
+  submenu.style.left = `${placement.left}px`;
+  submenu.style.maxWidth = `${placement.width}px`;
+  submenu.style.maxHeight = placement.maxHeight === undefined ? "" : `${placement.maxHeight}px`;
+  submenu.style.right = "auto";
+  submenu.style.top = placement.top === undefined ? "auto" : `${placement.top}px`;
+  submenu.style.bottom = placement.bottom === undefined ? "auto" : `${placement.bottom}px`;
+}
+
 function positionAdvancedMenus(control: RendererModelPickerControl): void {
   positionMainMenu(control);
   positionModelMenu(control);
+  if (control.accountLayer.isOpen()) positionAccountMenu(control);
 }
 
 function positionModelMenu(control: RendererModelPickerControl, standalone = false): void {
   const anchorRect = standalone
     ? control.trigger.getBoundingClientRect()
     : control.menu.getBoundingClientRect();
-  const placement = standalone
-    ? rendererModelPickerStandaloneModelMenuPlacement(anchorRect, {
-        width: window.innerWidth,
-        height: window.innerHeight,
-      })
-    : rendererModelPickerModelMenuPlacement(anchorRect, {
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-  control.modelMenu.style.setProperty("width", `${placement.width}px`, "important");
-  control.modelMenu.style.left = `${placement.left}px`;
-  control.modelMenu.style.maxWidth = `${placement.width}px`;
-  control.modelMenu.style.maxHeight = `${placement.maxHeight}px`;
-  control.modelMenu.style.right = "auto";
-  control.modelMenu.style.top = placement.top === undefined ? "auto" : `${placement.top}px`;
-  control.modelMenu.style.bottom =
-    placement.bottom === undefined ? "auto" : `${placement.bottom}px`;
+  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  applySubmenuPlacement(
+    control.modelMenu,
+    standalone
+      ? rendererModelPickerStandaloneModelMenuPlacement(anchorRect, viewport)
+      : rendererModelPickerModelMenuPlacement(anchorRect, viewport),
+  );
+}
+
+function positionAccountMenu(control: RendererModelPickerControl): void {
+  applySubmenuPlacement(
+    control.accountLayer.menu,
+    rendererModelPickerModelMenuPlacement(control.menu.getBoundingClientRect(), {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    }),
+  );
+}
+
+function placeAccountLayer(control: RendererModelPickerControl): void {
+  const layer = control.accountLayer;
+  if (!control.accountView.visible || !control.menu.contains(control.modelButton)) {
+    layer.heading.remove();
+    layer.button.remove();
+    layer.divider.remove();
+    return;
+  }
+  control.menu.insertBefore(layer.heading, control.modelButton);
+  control.menu.insertBefore(layer.button, control.modelButton);
+  control.menu.insertBefore(layer.divider, control.modelButton);
 }
 
 export function syncRendererModelTriggerClass(control: RendererModelPickerControl): void {
@@ -454,6 +487,8 @@ export function mountRendererModelPicker(
   onSelectThinking: (thinkingOptionId: string) => void,
   onRefreshModels?: () => void,
   onSelectContextWindow?: (contextWindowOptionId: string) => void,
+  onSelectAccount?: (accountId: string) => void,
+  onOpenAccountMenu?: () => void,
 ): RendererModelPickerControl {
   ensureRendererTriggerChipStyle(document);
   ensureModelOptionStyle(document);
@@ -652,6 +687,15 @@ export function mountRendererModelPicker(
     });
   };
   searchInput.addEventListener("blur", onSearchBlur);
+  const accountLayer = mountModelMenuAccountLayer(
+    composerId,
+    (accountId) => {
+      close();
+      trigger.focus();
+      onSelectAccount?.(accountId);
+    },
+    onOpenAccountMenu,
+  );
   const closeModelMenu = (): void => {
     if (popoverOpen(modelMenu)) modelMenu.hidePopover();
     modelButton.setAttribute("aria-expanded", "false");
@@ -660,13 +704,16 @@ export function mountRendererModelPicker(
       applyModelSearchFilter(control);
     }
   };
-  const pickerOpen = (): boolean => popoverOpen(menu) || popoverOpen(modelMenu);
+  const menusOpen = (): boolean =>
+    popoverOpen(menu) || popoverOpen(modelMenu) || accountLayer.isOpen();
   const close = (): void => {
+    accountLayer.close();
     closeModelMenu();
     if (popoverOpen(menu)) menu.hidePopover();
   };
   const openModelMenu = (standalone = false): void => {
     if ((!standalone && !popoverOpen(menu)) || popoverOpen(modelMenu)) return;
+    accountLayer.close();
     control.favorites = readModelFavorites(control.harnessId);
     orderModelFavorites(control);
     modelMenu.scrollTop = 0;
@@ -674,10 +721,21 @@ export function mountRendererModelPicker(
     positionModelMenu(control, standalone);
     modelButton.setAttribute("aria-expanded", "true");
   };
+  const openAccountMenu = (): void => {
+    if (!popoverOpen(menu) || accountLayer.button.disabled || accountLayer.button.hidden) return;
+    if (accountLayer.isOpen()) return;
+    closeModelMenu();
+    accountLayer.open();
+    positionAccountMenu(control);
+  };
   const open = (): void => {
-    if (trigger.disabled || pickerOpen()) return;
+    if (trigger.disabled || menusOpen()) return;
     selectionNotice.hide();
-    if (control.thinkingOptions.size === 0 && control.contextWindowOptions.size === 0) {
+    if (
+      control.thinkingOptions.size === 0 &&
+      control.contextWindowOptions.size === 0 &&
+      !control.accountView.visible
+    ) {
       openModelMenu(true);
       return;
     }
@@ -689,14 +747,17 @@ export function mountRendererModelPicker(
       onRefreshModels?.();
       return;
     }
-    if (pickerOpen()) close();
+    if (menusOpen()) close();
     else open();
   };
   const onToggle = (): void => {
     const openState = popoverOpen(menu);
     trigger.setAttribute("aria-expanded", String(openState || popoverOpen(modelMenu)));
     trigger.setAttribute("data-state", openState ? "open" : "closed");
-    if (!openState) closeModelMenu();
+    if (!openState) {
+      closeModelMenu();
+      accountLayer.close();
+    }
   };
   const onModelToggle = (): void => {
     const openState = popoverOpen(modelMenu);
@@ -707,6 +768,10 @@ export function mountRendererModelPicker(
   const onRootClick = (event: MouseEvent): void => {
     const target =
       event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button") : null;
+    if (target?.dataset.openAccountMenu) {
+      openAccountMenu();
+      return;
+    }
     if (target?.dataset.openModelMenu) {
       openModelMenu();
       if (!searchInput.hidden) searchInput.focus();
@@ -780,16 +845,22 @@ export function mountRendererModelPicker(
   };
   const onModelHover = (): void => openModelMenu();
   const onDocumentPointerDown = (event: PointerEvent): void => {
-    if (!popoverOpen(menu) && !popoverOpen(modelMenu)) return;
+    if (!menusOpen()) return;
     const target = event.target instanceof Node ? event.target : null;
-    if (target && (root.contains(target) || menu.contains(target) || modelMenu.contains(target))) {
+    if (
+      target &&
+      (root.contains(target) ||
+        menu.contains(target) ||
+        modelMenu.contains(target) ||
+        accountLayer.menu.contains(target))
+    ) {
       return;
     }
     close();
   };
   const onDocumentKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== "Escape") return;
-    if (!popoverOpen(menu) && !popoverOpen(modelMenu)) return;
+    if (!menusOpen()) return;
     event.preventDefault();
     close();
     trigger.focus();
@@ -797,11 +868,13 @@ export function mountRendererModelPicker(
   const onViewportChange = (): void => {
     if (popoverOpen(menu)) positionAdvancedMenus(control);
     else if (popoverOpen(modelMenu)) positionModelMenu(control, true);
+    else if (accountLayer.isOpen()) positionAccountMenu(control);
   };
   trigger.addEventListener("click", onTriggerClick);
   menu.addEventListener("toggle", onToggle);
   modelMenu.addEventListener("toggle", onModelToggle);
   modelButton.addEventListener("mouseenter", onModelHover);
+  accountLayer.button.addEventListener("mouseenter", openAccountMenu);
   menu.addEventListener("click", onRootClick);
   modelMenu.addEventListener("click", onModelMenuClick);
   document.addEventListener("pointerdown", onDocumentPointerDown, true);
@@ -827,6 +900,8 @@ export function mountRendererModelPicker(
     lastSelectionErrorId: latestPresentedSelectionErrorId,
     menu,
     modelMenu,
+    accountLayer,
+    accountView: HIDDEN_COMPOSER_ACCOUNT_PICKER,
     modelButton,
     modelHeading,
     ...(refreshButton ? { refreshButton } : {}),
@@ -846,6 +921,8 @@ export function mountRendererModelPicker(
       menu.removeEventListener("toggle", onToggle);
       modelMenu.removeEventListener("toggle", onModelToggle);
       modelButton.removeEventListener("mouseenter", onModelHover);
+      accountLayer.button.removeEventListener("mouseenter", openAccountMenu);
+      accountLayer.dispose();
       menu.removeEventListener("click", onRootClick);
       modelMenu.removeEventListener("click", onModelMenuClick);
       searchInput.removeEventListener("input", onSearchInput);
@@ -1025,6 +1102,7 @@ export function renderRendererModelPicker(
   visible: boolean,
   harnessId = "",
   locale: RendererSettingsLocale = "en",
+  accountView: ComposerAccountPickerView = HIDDEN_COMPOSER_ACCOUNT_PICKER,
 ): void {
   if (control.harnessId !== harnessId) {
     control.close();
@@ -1039,7 +1117,10 @@ export function renderRendererModelPicker(
   control.root.style.height = "28px";
   control.root.style.verticalAlign = "middle";
   applyRendererTriggerChipSqueezeRoot(control.root, rendererModelTriggerMaxWidth());
+  control.accountView = accountView;
+  control.accountLayer.sync(accountView);
   if (!visible) {
+    placeAccountLayer(control);
     control.close();
     control.fast.close();
     control.selectionNotice.hide();
@@ -1076,6 +1157,7 @@ export function renderRendererModelPicker(
     rebuildOptions(control, view, locale);
     control.root.dataset.catalogSignature = catalogSignature;
   }
+  placeAccountLayer(control);
 
   syncRendererLabelText(control.label, presentation.modelLabel);
   control.label.title = presentation.modelLabel;

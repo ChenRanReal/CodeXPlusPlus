@@ -2,8 +2,8 @@
 
 TRAE CLI runs as a preinstalled built-in Harness through `traecli acp serve`. The adapter is
 `packages/adapters/trae-cli` and is registered in `scripts/release/harness-plugins.json`.
-Host Runtime loads it through the public plugin contract and does not send model traffic
-through the Trae CN reverse proxy in Settings.
+Host Runtime loads it through the public plugin contract. Sessions use the CLI's own
+login and model catalog.
 
 Each TRAE CLI account owns an isolated `TRAE_HOME` directory managed by `TraeAccountStore`
 (`packages/adapters/trae-cli/src/accounts.ts`). The existing `~/.trae` login is adopted in place

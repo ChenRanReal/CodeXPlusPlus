@@ -45,6 +45,7 @@ ChatGPT 登录的 Codex 订阅额度耗尽时，Desktop 在 Renderer 中用两�
 - **同 Harness 自动轮换**：开启「优先在同智能体内自动切换到下一个有额度的账号」后，当支持多账号的外部 Harness 当前账号额度耗尽（排除已过重置时间的窗口与 `0 / 0` 空上限占位），自动选择同 Harness 下剩余额度最高的已登录账号，并刷新当前账号与左侧栏圆环。
 - **跨智能体 / 指定账号切换规则**：支持按顺序配置多条规则（如「当 Codex 没额度时 → 切到 Antigravity CLI · 指定账号」或「当 Cursor CLI 没额度时 → 切到 TRAE CLI」）。草稿会话直接切换当前 Composer 的智能体并同步切换目标账号；已有会话保持当前对话不被打断，同时更新新会话默认智能体与目标账号并弹出提示。
 - **冷却与全耗尽兜底**：同一目标附带 60 秒冷却防抖，避免在多个已耗尽目标间循环跳动；若所有候选账号均无剩余额度，提示等待最早的额度重置时间。
+- **选模型时选账号**：某个 Harness 至少有两个已登录账号时，模型菜单在模型项前面多一层账号。点选另一个账号会把它设为当前，并丢掉草稿里按旧账号预热的会话，下一次发送使用新账号。已经打开的对话仍使用启动时的账号；在该对话里改选账号会开始一个新对话。设置页「设为当前」同样更新当前账号，并让尚未发送的草稿丢掉旧预热。
 
 ## 左侧导航栏外部 Harness 剩余额度
 
@@ -63,7 +64,7 @@ Codex Desktop 左侧导航栏底部（原生 Codex 额度圆环上方）会为**
 - **Qoder / Qoder CN**：自动收编 `~/.qoder` / `~/.qoder-cn`（额度快照可用时自动补全真实邮箱展示），支持通过 `QODER_CONFIG_DIR` + `QODER_CLI_HOME`（CN 为 `QODERCN_CONFIG_DIR` + `QODERCN_CLI_HOME`）隔离配置目录运行原生 `--config-dir <dir> login` 添加与切换多个账号。
 - **Cursor CLI**：保留本机原生 Cursor 登录（额度快照可用时自动展示登录邮箱），支持添加多个独立 `CURSOR_API_KEY` 账号并按当前激活项注入会话环境。
 - **DeepSeek Harness（DSH）**：收编 `~/.dsh` 本机配置，支持添加多个独立 `DSH_HOME` + 官方 `DEEPSEEK_API_KEY` 账号并在可用时查询对应官方余额。
-- **TRAE CLI**：每个账号对应一份独立的 `TRAE_HOME`，已登录的 `~/.trae` 自动收编为当前账号且移除时不删除原目录；新增账号通过 `traecli --enable personal_user_login login --personal` 登录，直接运行 `traecli acp serve`，不走设置里的 Trae CN 反代。
+- **TRAE CLI**：每个账号对应一份独立的 `TRAE_HOME`，已登录的 `~/.trae` 自动收编为当前账号且移除时不删除原目录；新增账号通过 `traecli --enable personal_user_login login --personal` 登录，直接运行 `traecli acp serve`。
 - **Claude Code**：每个账号对应一份独立的 `CLAUDE_CONFIG_DIR`，收编 `~/.claude` 为本机账号；新增账号通过 `claude auth login` 在隔离目录登录。
 - **CodeBuddy**：保留 `~/.codebuddy` 本机账号（不可移除，自动读取本地已登录的昵称/手机号和域名），支持通过原生 `CODEBUDDY_AUTH_FILE_PATH` + `CODEBUDDY_CONFIG_DIR` 隔离添加多个 OAuth 登录账号（同时兼容已保存的 `CODEBUDDY_API_KEY` 账号），互不覆盖本机登录。
 - **WorkBuddy**：保留本机 WorkBuddy 桌面登录账号（不可移除，通过 `workbuddy-desktop.info` 识别登录状态，并在同 UID 命中本机 CodeBuddy 认证信息时展示昵称与脱敏手机号，不解密加密字段），支持添加多个独立 `CODEBUDDY_API_KEY` 账号（附带隔离 `WORKBUDDY_CONFIG_DIR`），密钥仅保存在本地 Host 数据目录，不返回给 Renderer。

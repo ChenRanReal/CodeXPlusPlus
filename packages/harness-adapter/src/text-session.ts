@@ -873,14 +873,6 @@ export interface HarnessAdapter {
     ref: HarnessModelRef,
     catalog: HarnessModelCatalog,
   ): HarnessModelRef | undefined | Promise<HarnessModelRef | undefined>;
-  /**
-   * Write the agent's own user config for a model source. `null` restores the
-   * values saved before the last write. Other settings in that file stay put.
-   */
-  applyModelSourceEnv?(
-    env: Readonly<Record<string, string>> | null,
-    backupFile: string,
-  ): Promise<void>;
   open(input: OpenSessionInput): Promise<HarnessResult<HarnessSession>>;
   close(): Promise<void>;
 }

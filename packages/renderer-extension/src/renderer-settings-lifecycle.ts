@@ -3,7 +3,10 @@ import type { RendererUsageStatisticsHostsProvider } from "./console/usage/usage
 import type { RemoteConnectionsControl } from "./remote-connections-control.js";
 import type { LoadedSessionsClient } from "./settings/loaded-sessions-table.js";
 import type { HarnessSchedulesPageOptions } from "./settings/harness-schedules-page.js";
-import type { RendererHostScheduleThreadOpener } from "./settings/host-schedules-page.js";
+import type {
+  RendererHostScheduleThreadOpener,
+  RendererHostSchedulesClient,
+} from "./settings/host-schedules-page.js";
 import { RendererMethodUnavailableError } from "./renderer-request-sender.js";
 import { readCodexLocaleSettings, type CodexLocaleSettings } from "./codex-locale-adapter.js";
 import {
@@ -21,7 +24,6 @@ import {
   type RendererCodexAccountClient,
   type RendererDelegationClient,
   type RendererDesktopExtensionsClient,
-  type RendererModelSourcesClient,
   type RendererUpdateClient,
 } from "./settings/pages.js";
 import type {
@@ -50,7 +52,6 @@ const PLUGIN_PAGES_SYNC_INTERVAL_MS = 5_000;
 const DESKTOP_SETTINGS_PAGE_IDS = new Set([
   "connections",
   "accounts",
-  "model-sources",
   "host-schedules",
   "workflows",
   "delegation",
@@ -64,7 +65,7 @@ export interface RendererSettingsLifecycleOptions {
   getConnectionDiagnostics?(): RendererConnectionDiagnostics | null;
   getAccountClient?(): RendererCodexAccountClient | null;
   getDelegationClient?(): RendererDelegationClient | null;
-  getModelSourcesClient?(): Partial<RendererModelSourcesClient> | null;
+  getHostSchedulesClient?(): Partial<RendererHostSchedulesClient> | null;
   getRestartClient?(): RendererHostRestartClient | null;
   getSessionImportClient?(hostId?: string): RendererSessionImportClient | null;
   getLoadedSessionsClient?(): LoadedSessionsClient | null;
@@ -224,7 +225,7 @@ export function installRendererSettingsLifecycle(
       getDesktopExtensionsClient,
       nextPluginPages,
       options.getDelegationClient ?? (() => null),
-      options.getModelSourcesClient ?? (() => null),
+      options.getHostSchedulesClient ?? (() => null),
       openScheduledThread
         ? async (threadId, signal) => {
             await openScheduledThread(threadId, signal);

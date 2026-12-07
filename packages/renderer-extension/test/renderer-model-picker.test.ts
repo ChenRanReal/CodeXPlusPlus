@@ -638,6 +638,58 @@ describe("Renderer Model selection rejection notice", () => {
     }
   });
 
+  it("lists accounts ahead of the model and keeps the email out of the footer", () => {
+    const onSelectAccount = vi.fn();
+    const control = mountRendererModelPicker(
+      "account-layer",
+      vi.fn(),
+      vi.fn(),
+      undefined,
+      undefined,
+      onSelectAccount,
+    );
+    try {
+      renderRendererModelPicker(
+        control,
+        {
+          status: "ready",
+          catalog: catalog(["high"]),
+          selected: model,
+          selectedThinkingOptionId: harnessThinkingOptionIdSchema.parse("high"),
+          thinkingSelectionSupported: true,
+        },
+        true,
+        "antigravity",
+        "zh-CN",
+        {
+          visible: true,
+          disabled: false,
+          label: "recovered@example.com",
+          title: "账号：recovered@example.com",
+          hint: "",
+          menuLabel: "账号",
+          choices: [
+            { id: "a", label: "recovered@example.com", current: true },
+            { id: "b", label: "backup@example.com", current: false },
+          ],
+        },
+      );
+      expect(control.trigger.textContent ?? "").not.toContain("recovered@");
+      expect(control.accountLayer.button.textContent).toContain("recovered@example.com");
+      expect(control.menu.contains(control.accountLayer.button)).toBe(true);
+      expect(
+        control.accountLayer.button.compareDocumentPosition(control.modelButton) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      control.accountLayer.menu
+        .querySelector<HTMLButtonElement>('button[data-account-id="b"]')
+        ?.click();
+      expect(onSelectAccount).toHaveBeenCalledWith("b");
+    } finally {
+      control.dispose();
+    }
+  });
+
   it("places the notice just above the Model trigger with right edges aligned", () => {
     expect(
       rendererModelSelectionNoticePlacement(

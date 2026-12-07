@@ -548,7 +548,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountQuotaSectionTitle: "Quota & native identities",
   accountSwitchFaqTitle: "How does switching accounts affect sessions?",
   accountSwitchFaqBody:
-    "New sessions start with the account marked Current. Existing or active sessions keep the account and credentials they were launched with. Credentials stay locally in each agent's own home directory.",
+    "New sessions start with the account marked Current. Existing or active sessions keep the account and credentials they were launched with. When a Harness has more than one signed-in account, the model menu lists accounts before the model: a draft switches to the selected account, and an open chat starts a new chat on it. Credentials stay locally in each agent's own home directory.",
   accountNoMatches: "No matching accounts.",
   accountNativeManagementHint:
     "This account comes from {harness}'s native authentication. This page only displays identity and limits; manage sign-in, sign-out and switching in the native client.",
@@ -828,7 +828,6 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   aboutConsoleFailed: "The console could not be opened",
   pageLabels: Object.freeze({
     connections: "External Agents",
-    "model-sources": "Model sources",
     "host-schedules": "Automatic tasks",
     workflows: "Workflows",
     "mobile-web": "Phone & browser",
@@ -988,7 +987,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   accountQuotaSectionTitle: "额度与原生登录",
   accountSwitchFaqTitle: "账号切换如何影响会话？",
   accountSwitchFaqBody:
-    "新建会话会自动使用标为“当前”的账号；已经打开或运行中的会话会继续使用启动时的账号和配置目录，互不干扰。凭据仅保存在本地原生目录中。",
+    "新建会话会自动使用标为“当前”的账号；已经打开或运行中的会话会继续使用启动时的账号和配置目录，互不干扰。某个 Harness 有多个已登录账号时，选模型菜单会在模型项之前列出账号：草稿改用所选账号，已打开的对话会另开一个使用所选账号的新对话。凭据仅保存在本地原生目录中。",
   accountNoMatches: "没有匹配的账号。",
   accountNativeManagementHint:
     "此账号来自 {harness} 的原生登录。这里只读展示身份与额度；登录、退出和切换请在其原生客户端中完成。",
@@ -1240,7 +1239,6 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   aboutConsoleFailed: "控制台打开失败",
   pageLabels: Object.freeze({
     connections: "外部智能体",
-    "model-sources": "模型来源",
     "host-schedules": "自动任务",
     workflows: "工作流",
     "mobile-web": "手机与浏览器",

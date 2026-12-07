@@ -1,6 +1,4 @@
 import type { HarnessAdapter } from "@codexhost/harness-adapter";
-import type { ModelSourceService } from "@codexhost/model-bridge";
-import type { HarnessModelSourceStore } from "./harness-model-sources.js";
 import {
   HarnessPreferenceConflict,
   type HarnessLaunchSettingsStore,
@@ -54,7 +52,6 @@ import {
   RELEASE_ANNOUNCEMENT_ACKNOWLEDGE_METHOD,
   USAGE_STATISTICS_METHOD,
   usageStatisticsParamsSchema,
-  isModelSourceMethod,
   isHostScheduleMethod,
   isWorkflowMethod,
   TASK_BOARD_METHOD,
@@ -76,19 +73,6 @@ import {
   hostScheduleDraftSchema,
   hostScheduleIdSchema,
   hostScheduleListSchema,
-  MODEL_SOURCES_GET_METHOD,
-  MODEL_SOURCES_LOGIN_START_METHOD,
-  MODEL_SOURCES_LOGIN_CANCEL_METHOD,
-  MODEL_SOURCES_LOGOUT_METHOD,
-  MODEL_SOURCES_REFRESH_METHOD,
-  MODEL_SOURCES_HARNESS_GET_METHOD,
-  MODEL_SOURCES_HARNESS_SET_METHOD,
-  modelSourceAckSchema,
-  harnessModelSourceGetSchema,
-  harnessModelSourceSchema,
-  harnessModelSourceSetSchema,
-  modelSourceLoginResultSchema,
-  modelSourceStatusSchema,
   type HarnessModelCatalog,
   type HarnessAccountInspectResult,
   type HarnessPluginDescriptor,
@@ -153,8 +137,6 @@ export interface DesktopControlRequestHost {
   inspectHarness(request: JsonRpcRequest): Promise<void>;
   openHarnessWebUi(request: JsonRpcRequest): Promise<void>;
   handleSessionImport(request: JsonRpcRequest): Promise<void>;
-  modelSources?: ModelSourceService;
-  harnessModelSources?: HarnessModelSourceStore;
   notifyHarnessInspectionChanged?(harnessId: string): void;
   hostSchedules?: HostSchedules;
   delegationWorkflows?: DelegationWorkflowApi;
@@ -546,10 +528,6 @@ export class DesktopControlRequests {
       });
       return true;
     }
-    if (isModelSourceMethod(request.method)) {
-      this.#host.dispatchReply(request, () => this.#handleModelSource(request));
-      return true;
-    }
     if (isHostScheduleMethod(request.method)) {
       this.#host.dispatchReply(request, () => this.#handleHostSchedule(request));
       return true;
@@ -791,69 +769,6 @@ export class DesktopControlRequests {
         return;
       }
       await this.#host.writeJson(rpcError(request, -32601, "Unknown workflow method"));
-    } catch (error) {
-      await this.#host.writeJson(rpcError(request, -32000, errorMessage(error)));
-    }
-  }
-
-  async #handleModelSource(request: JsonRpcRequest): Promise<void> {
-    const sources = this.#host.modelSources;
-    if (!sources) {
-      await this.#host.writeJson(rpcError(request, -32601, "Model sources are unavailable"));
-      return;
-    }
-    await sources.start();
-    try {
-      if (request.method === MODEL_SOURCES_GET_METHOD) {
-        const result = modelSourceStatusSchema.parse(sources.status());
-        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
-        return;
-      }
-      if (request.method === MODEL_SOURCES_LOGIN_START_METHOD) {
-        const result = modelSourceLoginResultSchema.parse(await sources.startLogin());
-        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
-        return;
-      }
-      if (request.method === MODEL_SOURCES_LOGIN_CANCEL_METHOD) {
-        sources.cancelLogin();
-        await this.#host.writeJson(
-          rpcEnvelope(request, { result: modelSourceAckSchema.parse({ ok: true }) }),
-        );
-        return;
-      }
-      if (request.method === MODEL_SOURCES_LOGOUT_METHOD) {
-        await sources.logout();
-        await this.#host.writeJson(
-          rpcEnvelope(request, { result: modelSourceAckSchema.parse({ ok: true }) }),
-        );
-        return;
-      }
-      if (request.method === MODEL_SOURCES_REFRESH_METHOD) {
-        const result = modelSourceStatusSchema.parse(await sources.refreshModels());
-        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
-        return;
-      }
-      const selections = this.#host.harnessModelSources;
-      if (!selections) {
-        await this.#host.writeJson(rpcError(request, -32601, "Model sources are unavailable"));
-        return;
-      }
-      if (request.method === MODEL_SOURCES_HARNESS_GET_METHOD) {
-        const params = harnessModelSourceGetSchema.parse(request.params);
-        const result = harnessModelSourceSchema.parse(await selections.get(params.harnessId));
-        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
-        return;
-      }
-      if (request.method === MODEL_SOURCES_HARNESS_SET_METHOD) {
-        const params = harnessModelSourceSetSchema.parse(request.params);
-        const result = harnessModelSourceSchema.parse(
-          await selections.set(params.harnessId, params.sourceId),
-        );
-        this.#host.notifyHarnessInspectionChanged?.(params.harnessId);
-        await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
-        return;
-      }
-      await this.#host.writeJson(rpcError(request, -32601, "Unknown model source method"));
     } catch (error) {
       await this.#host.writeJson(rpcError(request, -32000, errorMessage(error)));
     }

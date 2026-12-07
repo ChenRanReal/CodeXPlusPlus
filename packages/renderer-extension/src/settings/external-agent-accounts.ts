@@ -23,6 +23,14 @@ import {
 } from "./accounts-usage.js";
 import type { RendererSettingsMessages } from "./localization.js";
 
+export const HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT =
+  "codexhost:harness-account-directory-changed";
+
+export function dispatchHarnessAccountDirectoryChanged(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT));
+}
+
 export interface RendererAgentAccountClient {
   listHarnessAccountDirectory(): Promise<HarnessAccountDirectoryListResult>;
   addHarnessDirectoryAccount(
@@ -175,6 +183,7 @@ export function createExternalAgentDirectory(
       const result = await action();
       if (signal.aborted) return false;
       groups = result.groups;
+      dispatchHarnessAccountDirectoryChanged();
       if (successNotice) noticeByHarness.set(harnessId, successNotice);
       if (refreshQuota) onMutated?.();
       return true;
@@ -205,6 +214,21 @@ export function createExternalAgentDirectory(
       })
       .catch(() => undefined);
   };
+
+  if (typeof window !== "undefined") {
+    const onDirectoryChanged = (): void => {
+      if (busy || signal.aborted) return;
+      refresh();
+    };
+    window.addEventListener(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT, onDirectoryChanged);
+    signal.addEventListener(
+      "abort",
+      () => {
+        window.removeEventListener(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT, onDirectoryChanged);
+      },
+      { once: true },
+    );
+  }
 
   return {
     get groups() {

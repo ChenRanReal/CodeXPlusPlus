@@ -13,6 +13,10 @@ import type {
   ThreadUsageSnapshot,
 } from "@codexhost/shared-contracts";
 import {
+  HIDDEN_COMPOSER_ACCOUNT_PICKER,
+  type ComposerAccountPickerView,
+} from "./renderer-account-picker.js";
+import {
   CONTROL_ATTRIBUTE,
   mountRendererAgentPicker,
   renderRendererAgentPicker,
@@ -135,6 +139,7 @@ function isOwnedRendererControl(element: Element): boolean {
   return (
     element.hasAttribute(CONTROL_ATTRIBUTE) ||
     element.hasAttribute("data-codexhost-model-control") ||
+    element.hasAttribute("data-codexhost-account-control") ||
     element.hasAttribute("data-codexhost-permission-mode-control") ||
     element.hasAttribute("data-codexhost-usage-control") ||
     element.hasAttribute("data-codexhost-credits-control") ||
@@ -249,6 +254,7 @@ export function isNativeModelControlCandidate(element: Element): boolean {
   if (
     element.hasAttribute(CONTROL_ATTRIBUTE) ||
     element.hasAttribute("data-codexhost-model-control") ||
+    element.hasAttribute("data-codexhost-account-control") ||
     !element.matches('button[aria-haspopup="menu"]')
   ) {
     return false;
@@ -699,6 +705,8 @@ export function mountComposerAgentControl(
   onOpenCommandMenu: () => void,
   onRefreshModels?: () => void,
   onSelectContextWindow?: (contextWindowOptionId: string) => void,
+  onSelectAccount?: (accountId: string) => void,
+  onOpenAccountMenu?: () => void,
 ): ComposerAgentControl {
   // External Harnesses inject more footer chips than native Codex. Let the
   // thread column shrink under sidebar / narrow-window pressure so those chips
@@ -727,6 +735,8 @@ export function mountComposerAgentControl(
     onSelectThinking,
     onRefreshModels,
     onSelectContextWindow,
+    onSelectAccount,
+    onOpenAccountMenu,
   );
   const permissionModePicker = mountRendererPermissionModePicker(
     composerId,
@@ -833,6 +843,7 @@ export function renderComposerAgentControl(
   currentCodexAccount: CodexAccountSummary | null = null,
   ownershipError = false,
   accountBalance: AccountBalanceSnapshot | null = null,
+  accountPickerView: ComposerAccountPickerView = HIDDEN_COMPOSER_ACCOUNT_PICKER,
 ): boolean {
   if (control.usage === null) {
     control.usage = mountRendererUsageControl(control.composerId, locale);
@@ -893,6 +904,7 @@ export function renderComposerAgentControl(
     state.agent !== "codex",
     state.agent,
     locale,
+    accountPickerView,
   );
   const permissionModeVisible =
     state.agent !== "codex" &&

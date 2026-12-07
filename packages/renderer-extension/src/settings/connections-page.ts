@@ -35,7 +35,6 @@ import { harnessHasInstallCommands } from "./harness-installation-guides.js";
 import { createHarnessInstallationPanel } from "./harness-installation-panel.js";
 import { confirmHarnessAction } from "./harness-update-confirmation.js";
 import { createHarnessLaunchControls } from "./harness-launch-controls.js";
-import { createConnectionModelSource } from "./connection-model-source.js";
 import type { RendererAgentAccountClient } from "./external-agent-accounts.js";
 import { createRendererSettingsIcon } from "./icons.js";
 import type { RendererSettingsMessages } from "./localization.js";
@@ -77,15 +76,6 @@ export interface RendererConnectionDiagnostics extends Partial<RendererAgentAcco
     action: HarnessInstallationParams["action"],
     confirmedVersion?: string,
   ): Promise<HarnessInstallationState>;
-  getModelSource?(
-    hostId: string,
-    agent: ExternalRendererAgent,
-  ): Promise<{ sourceId: "official" | "trae-cn"; options: { id: "official" | "trae-cn" }[] }>;
-  setModelSource?(
-    hostId: string,
-    agent: ExternalRendererAgent,
-    sourceId: "official" | "trae-cn",
-  ): Promise<{ sourceId: "official" | "trae-cn"; options: { id: "official" | "trae-cn" }[] }>;
   getLaunchSettings?(hostId: string, agent: ExternalRendererAgent): Promise<HarnessLaunchSettings>;
   setLaunchSettings?(
     hostId: string,
@@ -507,20 +497,6 @@ function renderConnectionInspector(
   }
 
   let launchControls: HTMLElement | null = null;
-  const getModelSource = diagnostics?.getModelSource?.bind(diagnostics);
-  const setModelSource = diagnostics?.setModelSource?.bind(diagnostics);
-  if (hostId === "local" && agent && agent !== "codex" && getModelSource && setModelSource) {
-    const slot = document.createComment("Model source");
-    body.append(slot);
-    void createConnectionModelSource(document, messages, {
-      get: () => getModelSource(hostId, agent),
-      set: (sourceId) => setModelSource(hostId, agent, sourceId),
-      saved: refresh,
-    }).then((control) => {
-      if (control) slot.replaceWith(control);
-      else slot.remove();
-    });
-  }
   if (
     hostId === "local" &&
     agent &&

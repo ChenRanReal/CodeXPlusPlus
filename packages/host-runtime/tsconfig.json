@@ -15,7 +15,6 @@
     { "path": "../harness-broker/tsconfig.json" },
     { "path": "../harness-plugin-files/tsconfig.json" },
     { "path": "../mapping-store/tsconfig.json" },
-    { "path": "../model-bridge/tsconfig.json" },
     { "path": "../protocol-core/tsconfig.json" },
     { "path": "../shared-contracts/tsconfig.json" },
     { "path": "../skill-library/tsconfig.json" },

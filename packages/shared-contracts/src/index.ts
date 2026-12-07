@@ -59,31 +59,6 @@ export {
   type IdleReleaseSettings,
 } from "./idle-release.js";
 export {
-  MODEL_SOURCE_METHODS,
-  MODEL_SOURCES_GET_METHOD,
-  MODEL_SOURCES_LOGIN_START_METHOD,
-  MODEL_SOURCES_LOGIN_CANCEL_METHOD,
-  MODEL_SOURCES_LOGOUT_METHOD,
-  MODEL_SOURCES_REFRESH_METHOD,
-  MODEL_SOURCES_HARNESS_GET_METHOD,
-  MODEL_SOURCES_HARNESS_SET_METHOD,
-  isModelSourceMethod,
-  modelSourceAckSchema,
-  modelSourceLoginResultSchema,
-  modelSourceProviderSchema,
-  modelSourceStatusSchema,
-  harnessModelSourceGetSchema,
-  harnessModelSourceIdSchema,
-  harnessModelSourceSchema,
-  harnessModelSourceSetSchema,
-} from "./model-sources.js";
-export type {
-  HarnessModelSource,
-  HarnessModelSourceId,
-  ModelSourceLoginResult,
-  ModelSourceStatus,
-} from "./model-sources.js";
-export {
   HOST_SCHEDULE_METHODS,
   HOST_SCHEDULE_MAX_RETRIES,
   HOST_SCHEDULE_RUN_LIMIT,

@@ -3,9 +3,7 @@ import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
 import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
 
 import { adoptedClaudeConfigDir, ClaudeAccountStore, claudeDataDirectory } from "./accounts.js";
-import { applyClaudeModelSourceEnv } from "./claude-settings-env.js";
 import { ClaudeCodeAdapter, claudeCommandCatalog } from "./claude-code-adapter.js";
-import { resolveClaudeConfigDirectory } from "./model-catalog.js";
 import { ClaudeCodeExecutableError, resolveClaudeCodeExecutable } from "./command.js";
 import { createClaudeInstallation } from "./installation.js";
 
@@ -24,10 +22,6 @@ export async function createHarnessAdapter(context: HarnessPluginContext): Promi
       posix: "https://claude.ai/install.sh",
       windows: "https://claude.ai/install.ps1",
     }),
-  };
-  const modelSource = {
-    applyModelSourceEnv: (env: Readonly<Record<string, string>> | null, backupFile: string) =>
-      applyClaudeModelSourceEnv(env, backupFile, resolveClaudeConfigDirectory(environment)),
   };
   if (context.platform === "darwin" && context.managedRemoteHost) {
     return Object.assign(
@@ -53,7 +47,6 @@ export async function createHarnessAdapter(context: HarnessPluginContext): Promi
         ...(context.brokerDescriptorPath ? { descriptorPath: context.brokerDescriptorPath } : {}),
       }),
       maintenance,
-      modelSource,
     );
   }
   const accountStore = new ClaudeAccountStore(
@@ -71,7 +64,6 @@ export async function createHarnessAdapter(context: HarnessPluginContext): Promi
     {
       installation: createClaudeInstallation(environment, environment[CLAUDE_CODE_COMMAND_ENV]),
       ...maintenance,
-      ...modelSource,
     },
   );
 }

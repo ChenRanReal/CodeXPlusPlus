@@ -27,6 +27,7 @@ import {
   type HostThreadId,
   type AccountBalanceSnapshot,
   type AccountCreditsSnapshot,
+  type HarnessAccountDirectoryGroup,
   type ThreadInspection,
   type ThreadUsageInspection,
   type ThreadUsageSnapshot,
@@ -164,6 +165,14 @@ import {
 } from "./settings/account-auto-switch.js";
 import { publishHarnessAccountResult } from "./settings/harness-accounts.js";
 import { formatRendererCreditsReset } from "./renderer-credits-control.js";
+import {
+  changedCurrentAccountHarnesses,
+  composerAccountPickerView,
+  composerAccountSwitchFailed,
+  composerAccountSwitchNotice,
+  planComposerAccountSwitch,
+} from "./renderer-account-picker.js";
+import { HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT } from "./settings/external-agent-accounts.js";
 
 const EMPTY_PLUGINS: readonly HarnessPluginDescriptor[] = [];
 type HarnessAvailability = Partial<Record<ExternalRendererAgent, RendererAgentAvailability>>;
@@ -1045,7 +1054,7 @@ export function installRendererBindingProbe(
     getConnectionDiagnostics: () => connectionDiagnostics,
     getAccountClient: () => modelClientForHost("local"),
     getDelegationClient: () => modelClientForHost("local"),
-    getModelSourcesClient: () => modelClientForHost("local"),
+    getHostSchedulesClient: () => modelClientForHost("local"),
     getRestartClient: () => modelClientForHost("local"),
     async openHostScheduleThread(threadId, signal) {
       signal.throwIfAborted();
@@ -1300,9 +1309,19 @@ export function installRendererBindingProbe(
     const refreshing =
       catalogRequest?.refreshing &&
       controller.isCurrentModelRequest(mounted.composer, catalogRequest.generation);
+    const accountAgent = controller.get(mounted.composer);
+    if (
+      accountAgent.agent !== "codex" &&
+      mounted.hostId &&
+      !directoryGroupsByHost.has(mounted.hostId) &&
+      !directoryAttemptedHosts.has(mounted.hostId)
+    ) {
+      directoryAttemptedHosts.add(mounted.hostId);
+      void reloadHarnessDirectory(mounted.hostId);
+    }
     const externalSubmissionReady = renderComposerAgentControl(
       mounted.control,
-      controller.get(mounted.composer),
+      accountAgent,
       composerAdapterState(mounted),
       controller.isSwitching(mounted.composer) || mounted.ownershipStatus === "loading",
       pickerAvailability(mounted),
@@ -1314,6 +1333,21 @@ export function installRendererBindingProbe(
       currentCodexAccount ?? null,
       mounted.ownershipStatus === "error",
       mounted.accountBalance,
+      composerAccountPickerView({
+        agent: accountAgent.agent,
+        phase: accountAgent.phase,
+        locale: settingsLifecycle.locale,
+        disabled:
+          controller.isSwitching(mounted.composer) ||
+          controller.isSubmissionPending(mounted.composer) ||
+          mounted.ownershipStatus === "loading" ||
+          accountSelectInFlight.has(mounted.composer),
+        accounts: mounted.hostId
+          ? directoryGroupsByHost
+              .get(mounted.hostId)
+              ?.find((group) => group.harnessId === accountAgent.agent)?.accounts
+          : undefined,
+      }),
     );
     if (mounted.control.usage) {
       mounted.control.usage.onOpen = () => {
@@ -1465,6 +1499,11 @@ export function installRendererBindingProbe(
   };
 
   const autoSwitchInFlight = new WeakSet<Element>();
+  const accountSelectInFlight = new WeakSet<Element>();
+  const directoryGroupsByHost = new Map<string, readonly HarnessAccountDirectoryGroup[]>();
+  const directoryLoadByHost = new Map<string, Promise<void>>();
+  const directoryEpochByHost = new Map<string, number>();
+  const directoryAttemptedHosts = new Set<string>();
   const autoSwitchCooldown = new Map<string, number>();
   const AUTO_SWITCH_COOLDOWN_MS = 60_000;
 
@@ -1558,7 +1597,15 @@ export function installRendererBindingProbe(
               ? `${sourceLabel} quota exhausted. Automatically switched to ${targetDetail}.`
               : `${sourceLabel} quota exhausted. Next new session switched to ${targetDetail}.`;
         showAccountAutoSwitchNotice(document, message, locale);
+        if (mounted.hostId) {
+          directoryEpochByHost.set(
+            mounted.hostId,
+            (directoryEpochByHost.get(mounted.hostId) ?? 0) + 1,
+          );
+        }
+        window.dispatchEvent(new CustomEvent(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT));
         if (outcome.kind === "same-harness" && controller.get(mounted.composer).phase === "draft") {
+          void clearDraftPrewarm(mounted.composer).catch(() => undefined);
           void refreshDraftUsage(mounted);
         }
       } else if (outcome.status === "all-exhausted") {
@@ -1809,6 +1856,119 @@ export function installRendererBindingProbe(
   const clearDraftPrewarm = async (composer: Element): Promise<void> => {
     const policy = await waitForRendererDraftPrewarmPolicy(window, composer);
     await policy.clear();
+  };
+
+  const applyDirectoryGroups = (
+    hostId: string,
+    groups: readonly HarnessAccountDirectoryGroup[],
+  ): void => {
+    const previous = directoryGroupsByHost.get(hostId);
+    directoryGroupsByHost.set(hostId, groups);
+    if (previous) {
+      const changed = new Set(changedCurrentAccountHarnesses(previous, groups));
+      for (const candidate of mountedByComposer.values()) {
+        if (candidate.hostId !== hostId) continue;
+        const state = controller.get(candidate.composer);
+        if (state.phase !== "draft" || !changed.has(state.agent)) continue;
+        void clearDraftPrewarm(candidate.composer).catch(() => undefined);
+        void refreshDraftUsage(candidate);
+      }
+    }
+    for (const candidate of mountedByComposer.values()) {
+      if (candidate.hostId === hostId && candidate.composer.isConnected) renderMounted(candidate);
+    }
+  };
+
+  const reloadHarnessDirectory = (hostId: string): Promise<void> => {
+    const epoch = directoryEpochByHost.get(hostId) ?? 0;
+    const previous = directoryLoadByHost.get(hostId) ?? Promise.resolve();
+    const request = previous
+      .catch(() => undefined)
+      .then(async () => {
+        if (disposed || (directoryEpochByHost.get(hostId) ?? 0) !== epoch) return;
+        const client = modelClientForHost(hostId);
+        if (!client?.listHarnessAccountDirectory) {
+          directoryGroupsByHost.set(hostId, []);
+          return;
+        }
+        const result = await client.listHarnessAccountDirectory();
+        if (disposed || (directoryEpochByHost.get(hostId) ?? 0) !== epoch) return;
+        if (directoryLoadByHost.get(hostId) !== request) return;
+        if (!result?.groups) return;
+        applyDirectoryGroups(hostId, result.groups);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (directoryLoadByHost.get(hostId) === request) directoryLoadByHost.delete(hostId);
+      });
+    directoryLoadByHost.set(hostId, request);
+    return request;
+  };
+
+  const selectComposerAccount = async (
+    mounted: MountedComposer,
+    accountId: string,
+  ): Promise<void> => {
+    if (disposed || !mounted.composer.isConnected || !mounted.hostId) return;
+    const state = controller.get(mounted.composer);
+    const currentAccountId = directoryGroupsByHost
+      .get(mounted.hostId)
+      ?.find((group) => group.harnessId === state.agent)
+      ?.accounts.find((account) => account.current)?.id;
+    const plan = planComposerAccountSwitch({
+      agent: state.agent,
+      phase: state.phase,
+      switching:
+        controller.isSwitching(mounted.composer) ||
+        controller.isSubmissionPending(mounted.composer) ||
+        accountSelectInFlight.has(mounted.composer),
+      ...(currentAccountId ? { currentAccountId } : {}),
+      accountId,
+    });
+    if (plan === "ignore") return;
+    const client = composerClient(mounted);
+    const locale = settingsLifecycle.locale;
+    if (!client?.selectHarnessDirectoryAccount) {
+      showAccountAutoSwitchNotice(document, composerAccountSwitchFailed(locale), locale);
+      return;
+    }
+    directoryEpochByHost.set(mounted.hostId, (directoryEpochByHost.get(mounted.hostId) ?? 0) + 1);
+    accountSelectInFlight.add(mounted.composer);
+    renderMounted(mounted);
+    try {
+      const result = await client.selectHarnessDirectoryAccount({
+        harnessId: harnessIdSchema.parse(state.agent),
+        accountId,
+      });
+      if (disposed || mountedByComposer.get(mounted.composer) !== mounted || !mounted.hostId)
+        return;
+      applyDirectoryGroups(mounted.hostId, result.groups);
+      window.dispatchEvent(new CustomEvent(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT));
+      if (plan === "draft") {
+        await clearDraftPrewarm(mounted.composer);
+        void refreshDraftUsage(mounted);
+        return;
+      }
+      const label =
+        result.groups
+          .find((group) => group.harnessId === state.agent)
+          ?.accounts.find((account) => account.id === accountId)?.label ?? accountId;
+      controller.armNewThreadAgent(state.agent);
+      if (!clickNativeNewChat(document)) {
+        controller.clearArmedNewThreadAgent();
+        mounted.control.picker.showSwitchFailure("new-thread");
+        return;
+      }
+      showAccountAutoSwitchNotice(document, composerAccountSwitchNotice(locale, label), locale);
+    } catch {
+      if (!disposed) {
+        showAccountAutoSwitchNotice(document, composerAccountSwitchFailed(locale), locale);
+      }
+      if (mounted.hostId) void reloadHarnessDirectory(mounted.hostId);
+    } finally {
+      accountSelectInFlight.delete(mounted.composer);
+      if (!disposed && mountedByComposer.get(mounted.composer) === mounted) renderMounted(mounted);
+    }
   };
 
   const applyDraftAgentCarrier = (composer: Element, agent: RendererAgent): boolean => {
@@ -3953,27 +4113,6 @@ export function installRendererBindingProbe(
       if (!client?.getHarnessLaunchSettings) throw new Error("Launch settings are unavailable");
       return client.getHarnessLaunchSettings({ harnessId: harnessIdSchema.parse(agent) });
     },
-    async getModelSource(hostId, agent) {
-      const client = hostId === "local" ? modelClientForHost(hostId) : null;
-      if (!client?.getHarnessModelSource) throw new Error("Model sources are unavailable");
-      return client.getHarnessModelSource({ harnessId: agent });
-    },
-    async setModelSource(hostId, agent, sourceId) {
-      const client = hostId === "local" ? modelClientForHost(hostId) : null;
-      if (!client?.setHarnessModelSource) throw new Error("Model sources are unavailable");
-      const result = await client.setHarnessModelSource({ harnessId: agent, sourceId });
-      for (const mounted of mountedByComposer.values()) {
-        if (
-          mounted.hostId === hostId &&
-          controller.get(mounted.composer).agent === agent &&
-          controller.get(mounted.composer).phase !== "locked"
-        ) {
-          void refreshExternalModels(mounted);
-          break;
-        }
-      }
-      return result;
-    },
     async setLaunchSettings(hostId, agent, path) {
       const client =
         hostId === "local" && !isHarnessDirectoryUnsupported(hostId)
@@ -4176,6 +4315,15 @@ export function installRendererBindingProbe(
         if (!composer.isConnected || !mounted) return;
         pendingDefaultPreferences.set(controller.get(mounted.composer).composerId, false);
         void selectExternalContextWindow(mounted, contextWindowOptionId);
+      },
+      (accountId) => {
+        const mounted = mountedByComposer.get(composer);
+        if (!composer.isConnected || !mounted) return;
+        void selectComposerAccount(mounted, accountId);
+      },
+      () => {
+        const mounted = mountedByComposer.get(composer);
+        if (mounted?.hostId) void reloadHarnessDirectory(mounted.hostId);
       },
     );
     if (!pendingDefaultPreferences.has(state.composerId)) {
@@ -4596,6 +4744,16 @@ export function installRendererBindingProbe(
   const onWindowFocus = (): void => {
     reconcileHarnessAvailabilityHost(true);
     void loadCodexAccounts();
+    const hostsMissingDirectory = new Set<string>();
+    for (const mounted of mountedByComposer.values()) {
+      if (mounted.hostId && !directoryGroupsByHost.has(mounted.hostId)) {
+        hostsMissingDirectory.add(mounted.hostId);
+      }
+    }
+    for (const hostId of hostsMissingDirectory) {
+      directoryAttemptedHosts.delete(hostId);
+      void reloadHarnessDirectory(hostId);
+    }
     for (const mounted of mountedByComposer.values()) {
       if (
         mounted.hostId === activeModelHostId(mounted.composer) &&
@@ -4654,7 +4812,16 @@ export function installRendererBindingProbe(
   const onPreferencesChanged = (): void => {
     for (const mounted of mountedByComposer.values()) renderMounted(mounted);
   };
+  const onHarnessDirectoryChanged = (): void => {
+    if (disposed) return;
+    const hosts = new Set<string>();
+    for (const mounted of mountedByComposer.values()) {
+      if (mounted.hostId) hosts.add(mounted.hostId);
+    }
+    for (const hostId of hosts) void reloadHarnessDirectory(hostId);
+  };
   window.addEventListener(HARNESS_PREFERENCES_UPDATED_EVENT, onPreferencesChanged);
+  window.addEventListener(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT, onHarnessDirectoryChanged);
   window.addEventListener("codexhost:draft-prewarm-policy-changed", onHostRouteChange);
   window.addEventListener("codexhost:draft-workspace", onDraftWorkspace);
   window.addEventListener("codexhost:renderer-adapter-status", onAdapterStatus);
@@ -4975,6 +5142,10 @@ export function installRendererBindingProbe(
       unbindDesktopExtensions();
       pendingDefaultPreferences.clear();
       window.removeEventListener(HARNESS_PREFERENCES_UPDATED_EVENT, onPreferencesChanged);
+      window.removeEventListener(
+        HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT,
+        onHarnessDirectoryChanged,
+      );
       questions.dispose();
       usageNotificationDispose();
       adapterDispose?.();

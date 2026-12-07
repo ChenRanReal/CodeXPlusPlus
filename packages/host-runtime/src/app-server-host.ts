@@ -64,7 +64,6 @@ import {
   WORKFLOW_MENTION_PATH_PREFIX,
   IDLE_RELEASE_SETTINGS_METHOD,
   isHostScheduleMethod,
-  isModelSourceMethod,
   restoreHarnessCommandMentions,
   LOADED_SESSIONS_METHOD,
   RELEASE_ANNOUNCEMENT_ACKNOWLEDGE_METHOD,
@@ -90,8 +89,6 @@ import type { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { ModelSourceService } from "@codexhost/model-bridge";
-import { HarnessModelSourceStore } from "./harness-model-sources.js";
 import type { Readable, Writable } from "node:stream";
 
 import type {
@@ -918,8 +915,6 @@ export class AppServerHost {
   readonly #client: ClientChannelHost;
   readonly #installationTasks = new HarnessInstallationTasks();
   #autoUpdate: HarnessAutoUpdate | undefined;
-  readonly #modelSources: ModelSourceService;
-  readonly #harnessModelSources: HarnessModelSourceStore;
   readonly hostSchedules: HostSchedules;
   readonly delegationWorkflows: DelegationWorkflowApi | undefined;
   readonly #desktopControl: DesktopControlRequests;
@@ -1368,17 +1363,6 @@ export class AppServerHost {
             },
             diagnose: (error) => this.#diagnose(error),
           });
-    this.#modelSources = new ModelSourceService({
-      directory: path.join(codexhostDataDirectory(desktopEnvironment), "model-sources"),
-    });
-    void this.#modelSources
-      .start()
-      .then(() => this.#harnessModelSources.syncConfigured("claude-code"))
-      .catch((error: unknown) => this.#diagnose(error));
-    this.#harnessModelSources = new HarnessModelSourceStore({
-      directory: path.join(codexhostDataDirectory(desktopEnvironment), "model-sources"),
-      sources: () => this.#modelSources.status(),
-    });
     this.hostSchedules =
       options.hostSchedules ??
       new HostSchedules({
@@ -1433,8 +1417,6 @@ export class AppServerHost {
         openHarnessWebUi: (request) => this.#openHarnessWebUi(request),
         handleSessionImport: (request) =>
           this.#desktopRequests.run(undefined, () => this.#handleSessionImport(request)),
-        modelSources: this.#modelSources,
-        harnessModelSources: this.#harnessModelSources,
         notifyHarnessInspectionChanged: (harnessId) =>
           this.clientEvents.harnessInspectionChanged(harnessId),
         hostSchedules: this.hostSchedules,
@@ -1519,7 +1501,6 @@ export class AppServerHost {
     if (!this.#options.hostExtensions) void this.hostExtensions?.close();
     if (!this.#options.hostSchedules) this.hostSchedules.stop();
     this.#skills?.dispose();
-    void this.#modelSources.stop().catch((error: unknown) => this.#diagnose(error));
     this.#options.sharedThreads?.close();
     this.#externalRuntime.idleRelease.disable();
     this.#pluginLoadAbort.abort();
@@ -1605,9 +1586,8 @@ export class AppServerHost {
     this.#pluginDescriptors = plugins.list();
     this.#usageOnlyAdapters = [...plugins.usageAdapters.values()];
     for (const [id, adapter] of plugins.adapters) {
-      this.#externalAdapters.set(id, this.#harnessModelSources.bind(id, adapter));
+      this.#externalAdapters.set(id, adapter);
     }
-    await this.#harnessModelSources.syncConfigured("claude-code");
   }
 
   async #closeAdapters(): Promise<void> {
@@ -1731,7 +1711,6 @@ export class AppServerHost {
       await this.#desktopRequests.drain();
       this.#autoUpdate?.stop();
       if (!this.#options.hostSchedules) this.hostSchedules.stop();
-      void this.#modelSources.stop();
       this.#externalRuntime.idleRelease.stop();
       await this.#externalRuntime.idleRelease.drain();
       await this.#pluginLoading;
@@ -2251,7 +2230,6 @@ export class AppServerHost {
         request.method === RELEASE_ANNOUNCEMENT_GET_METHOD ||
         request.method === RELEASE_ANNOUNCEMENT_ACKNOWLEDGE_METHOD ||
         isModelPriceOverridesMethod(request.method) ||
-        isModelSourceMethod(request.method) ||
         isHostScheduleMethod(request.method) ||
         isHostExtensionManagementMethod(request.method)
       )

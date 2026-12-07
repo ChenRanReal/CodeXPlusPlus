@@ -203,6 +203,7 @@ describe("Renderer Agent picker presentation", () => {
     { name: "missing semantic target", navigation: null, expected: false },
     { name: "non-menu button", menu: false, expected: false },
     { name: "Host Model control", owned: "data-codexhost-model-control", expected: false },
+    { name: "Host Account control", owned: "data-codexhost-account-control", expected: false },
     { name: "Host Agent control", owned: "data-codexhost-agent-control", expected: false },
   ])("identifies a native power Model menu: $name", (testCase) => {
     const attributes: Record<string, string> = {

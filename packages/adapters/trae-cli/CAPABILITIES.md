@@ -7,7 +7,7 @@
 | Harness ID | `trae-cli` |
 | 原生接口与传输方式 | 会话使用 `traecli acp serve`，个人积分使用 `traecli app-server --listen stdio://` |
 | 已验证的原生版本 | 本机 `traecli` 0.218.0 的登录帮助；ACP 录制对照官方 0.217.0 |
-| 交付范围 | 仓库内预装插件。个人账号由 CLI 自己登录，不使用 Trae CN 反代 |
+| 交付范围 | 仓库内预装插件。个人账号由 CLI 自己登录 |
 | 参考插件 | Kimi 的 ACP elicitation；Devin 的会话打开、配置确认和 Turn 收尾 |
 | 最后验证 | Windows，`traecli` 0.218.0 帮助确认 `--personal` 只在 `--enable personal_user_login` 之后出现 |
 
@@ -72,7 +72,7 @@
 - `docs/index.md`、`docs/harnesses/capability-boundaries.md`、`docs/harnesses/trae/trae-cli-harness-integration.md`。
 - `shared-contracts` 与账号设置页支持仅剩余积分的快照和官方到期明细链接。账号目录使用快照的账号 ID 关联查询结果。
 
-没有 Host、Renderer 或公共契约的 Harness 专用分支。设置里的 Trae CN 反代保持原样，TRAE CLI 会话不使用它。
+没有 Host、Renderer 或公共契约的 Harness 专用分支。TRAE CLI 会话使用 CLI 自己的登录和模型目录。
 
 ## 验证记录
 

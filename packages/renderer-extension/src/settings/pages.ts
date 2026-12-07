@@ -55,10 +55,6 @@ import {
 } from "./release-announcement-dialog.js";
 import { createAccountsSettingsPage, type RendererCodexAccountClient } from "./accounts-page.js";
 import {
-  createModelSourcesSettingsPage,
-  type RendererModelSourcesClient,
-} from "./model-sources-page.js";
-import {
   createHostSchedulesSettingsPage,
   type RendererHostScheduleThreadOpener,
   type RendererHostSchedulesClient,
@@ -117,7 +113,6 @@ function windowsInstallerDownloadUrl(window: Window | null | undefined, version:
 export const DEFAULT_RENDERER_SETTINGS_PAGE_IDS = [
   "connections",
   "accounts",
-  "model-sources",
   "host-schedules",
   "workflows",
   "desktop-extensions",
@@ -801,16 +796,15 @@ export function createDefaultRendererSettingsPages(
   getDesktopExtensionsClient: () => RendererDesktopExtensionsClient | null = () => null,
   pluginPages?: RendererSettingsPluginPagesSource,
   getDelegationClient: () => RendererDelegationClient | null = () => null,
-  getModelSourcesClient: () => Partial<RendererModelSourcesClient> | null = () => null,
+  getHostSchedulesClient: () => Partial<RendererHostSchedulesClient> | null = () => null,
   openHostScheduleThread: RendererHostScheduleThreadOpener | null = null,
 ): readonly RendererSettingsPageDefinition[] {
   return Object.freeze([
     createConnectionsSettingsPage(messages, getDiagnostics, undefined, getRemoteConnections),
     createAccountsSettingsPage(messages, getAccountClient),
-    createModelSourcesSettingsPage(messages, getModelSourcesClient),
     createHostSchedulesSettingsPage(
       messages,
-      () => getModelSourcesClient() as Partial<RendererHostSchedulesClient> | null,
+      getHostSchedulesClient,
       getDiagnostics,
       openHostScheduleThread,
     ),
@@ -863,7 +857,7 @@ export function createDefaultRendererSettingsRegistry(
   usageStatisticsHosts?: RendererUsageStatisticsHostsProvider,
   getDesktopExtensionsClient?: () => RendererDesktopExtensionsClient | null,
   getDelegationClient?: () => RendererDelegationClient | null,
-  getModelSourcesClient?: () => Partial<RendererModelSourcesClient> | null,
+  getHostSchedulesClient?: () => Partial<RendererHostSchedulesClient> | null,
 ): RendererSettingsPageRegistry {
   return createRendererSettingsPageRegistry(
     createDefaultRendererSettingsPages(
@@ -881,13 +875,12 @@ export function createDefaultRendererSettingsRegistry(
       getDesktopExtensionsClient,
       undefined,
       getDelegationClient,
-      getModelSourcesClient,
+      getHostSchedulesClient,
     ),
   );
 }
 
 export type { RendererCodexAccountClient } from "./accounts-page.js";
-export type { RendererModelSourcesClient } from "./model-sources-page.js";
 export type { RendererHostSchedulesClient } from "./host-schedules-page.js";
 export type { RendererDelegationClient } from "./delegation-page.js";
 export type { RendererDesktopExtensionsClient } from "./desktop-extensions-page.js";

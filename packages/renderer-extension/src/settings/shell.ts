@@ -313,7 +313,7 @@ export function mountRendererSettingsShell(
       }
     }
 
-    const agentPageIds = new Set(["connections", "accounts", "model-sources"]);
+    const agentPageIds = new Set(["connections", "accounts"]);
     const agentPages = resolvedRegistry.pages.filter((definition) =>
       agentPageIds.has(definition.id),
     );
