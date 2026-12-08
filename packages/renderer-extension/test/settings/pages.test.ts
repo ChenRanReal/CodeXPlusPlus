@@ -3403,19 +3403,26 @@ describe("Renderer Updates page", () => {
       runLatest: (operation, handlers) => scope.runLatest(operation, handlers),
     });
 
-    expect(visibleText(content)).toContain("在 Codex Desktop 中运行 Pi 和其他 Harness");
-    expect(visibleText(content)).toContain(
-      "我们认为 Codex Desktop 提供了目前最好的桌面开发交互体验",
-    );
-    expect(visibleText(content)).toContain("Claude Code 和 Pi Agent");
-    expect(visibleText(content)).toContain("CodeX++ 是一个开源项目");
+    expect(visibleText(content)).toContain("在 Codex Desktop 中运行本机 Agent，并让它们协作");
+    expect(visibleText(content)).toContain("CodeX++ 是 CodexHost v0.26.1 上的个人分支");
+    expect(visibleText(content)).toContain("CodexHost 由 BytePioneer-AI 维护");
+    expect(visibleText(content)).toContain("本分支源码");
+    expect(visibleText(content)).toContain("参考项目");
     expect(visibleText(content)).toContain("请给我们一个 Star");
     const repository = descendants(content).find(
       ({ tagName, href }) =>
-        tagName === "a" && href === "https://github.com/BytePioneer-AI/codex-host",
+        tagName === "a" && href === "https://github.com/ChenRanReal/CodeXPlusPlus",
     );
     expect(repository).toMatchObject({ target: "_blank", rel: "noopener noreferrer" });
     expect(visibleNotesText(repository as FakeElement)).toContain(
+      "https://github.com/ChenRanReal/CodeXPlusPlus",
+    );
+    const upstream = descendants(content).find(
+      ({ tagName, href }) =>
+        tagName === "a" && href === "https://github.com/BytePioneer-AI/codex-host",
+    );
+    expect(upstream).toMatchObject({ target: "_blank", rel: "noopener noreferrer" });
+    expect(visibleNotesText(upstream as FakeElement)).toContain(
       "https://github.com/BytePioneer-AI/codex-host",
     );
 
@@ -3649,7 +3656,7 @@ describe("Renderer Updates page", () => {
     expect(visibleText(starBanner)).toContain("如果 CodeX++ 帮到了你，请在 GitHub 点个 Star");
     const starLink = descendants(starBanner).find(({ tagName }) => tagName === "a");
     expect(starLink).toMatchObject({
-      href: "https://github.com/BytePioneer-AI/codex-host",
+      href: "https://github.com/ChenRanReal/CodeXPlusPlus",
       target: "_blank",
       rel: "noopener noreferrer",
     });

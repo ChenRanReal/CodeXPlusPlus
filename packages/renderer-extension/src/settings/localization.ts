@@ -391,6 +391,8 @@ export interface RendererSettingsMessages {
   readonly aboutOpenSource: string;
   readonly aboutStarCallout: string;
   readonly aboutRepository: string;
+  readonly aboutUpstream: string;
+  readonly aboutUpstreamRepository: string;
   readonly aboutConsole: string;
   readonly aboutConsoleOpen: string;
   readonly aboutConsoleOpening: string;
@@ -812,15 +814,17 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   }),
   updateStarCallout: "If CodeX++ has helped you, please Star it on GitHub. It means a lot to us 👉",
   updateStarLink: "GitHub",
-  aboutTagline: "Run Pi and other Harnesses in Codex Desktop",
+  aboutTagline: "Run local Agents in Codex Desktop and let them collaborate",
   aboutParagraphs: Object.freeze([
-    "We believe Codex Desktop offers the best desktop development experience available today.",
-    "But Codex is not the only excellent Agent Harness. Some developers prefer Claude Code or Pi Agent.",
-    "CodeX++ lets you choose the Agent that actually executes tasks inside Codex Desktop, while preserving the native Codex experience and enabling them to collaborate.",
+    "CodeX++ is a personal branch of CodexHost v0.26.1. On Windows it opens Codex Desktop from its launcher and keeps data in .codexhost-lite.",
+    "CodexHost is maintained by BytePioneer-AI. It runs Pi, Claude Code, and other Agent Harnesses inside Codex Desktop, keeps the official interface and each Harness's native capabilities, and uses # to delegate a separate chat in the same project. This branch follows that design. Thanks to the original authors.",
+    "This branch includes the Harnesses adapted in that version, plus a task board, workflows, automatic tasks, quota display, and Harness account selection from the model menu. Each Agent uses the local program and its own login and model settings.",
   ]),
-  aboutOpenSource: "CodeX++ is an open-source project. The source code is available at:",
+  aboutOpenSource: "Source for this branch:",
   aboutStarCallout: "⭐ If this project helps you, please give us a Star! ⭐",
-  aboutRepository: "Open-source repository",
+  aboutRepository: "CodeX++ repository",
+  aboutUpstream: "Referenced project:",
+  aboutUpstreamRepository: "CodexHost",
   aboutConsole:
     "The CodeX++ console runs outside Codex Desktop. It shows startup diagnostics and logs, and can update CodeX++ even when Codex cannot start.",
   aboutConsoleOpen: "Open console",
@@ -1223,15 +1227,17 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   }),
   updateStarCallout: "如果 CodeX++ 帮到了你，请在 GitHub 点个 Star，这对我们意义重大 👉",
   updateStarLink: "GitHub",
-  aboutTagline: "在 Codex Desktop 中运行 Pi 和其他 Harness",
+  aboutTagline: "在 Codex Desktop 中运行本机 Agent，并让它们协作",
   aboutParagraphs: Object.freeze([
-    "我们认为 Codex Desktop 提供了目前最好的桌面开发交互体验。",
-    "但 Codex 并不是唯一优秀的 Agent Harness，也有人偏好 Claude Code 和 Pi Agent。",
-    "CodeX++ 让你在 Codex Desktop 中选择真正执行任务的 Agent，同时保留 Codex 的原生体验，并让它们协作完成任务。",
+    "CodeX++ 是 CodexHost v0.26.1 上的个人分支。当前在 Windows 上通过启动窗口打开 Codex Desktop，数据放在本机的 .codexhost-lite。",
+    "CodexHost 由 BytePioneer-AI 维护。它把 Pi、Claude Code 等 Agent Harness 放进 Codex Desktop，保留官方界面和各家原生能力，用 # 在同一项目里委派独立会话。本分支沿用这套方案，感谢原作者。",
+    "这个分支预装该版本已适配的 Harness，并包含任务看板、工作流、自动任务、额度显示，以及在模型菜单里切换 Harness 账号。各 Agent 使用本机程序和各自的登录、模型设置。",
   ]),
-  aboutOpenSource: "CodeX++ 是一个开源项目，开源地址：",
+  aboutOpenSource: "本分支源码：",
   aboutStarCallout: "⭐ 如果这个项目对你有帮助，请给我们一个 Star！⭐",
-  aboutRepository: "开源仓库",
+  aboutRepository: "CodeX++ 仓库",
+  aboutUpstream: "参考项目：",
+  aboutUpstreamRepository: "CodexHost",
   aboutConsole:
     "CodeX++ 控制台独立于 Codex Desktop 运行，可以查看启动诊断和日志；即使 Codex 无法启动，也能在控制台更新 CodeX++。",
   aboutConsoleOpen: "打开控制台",

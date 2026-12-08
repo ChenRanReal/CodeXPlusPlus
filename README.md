@@ -1,15 +1,24 @@
 ## CodeX++
 
-方案來自原版 [CodexHost](https://github.com/BytePioneer-AI/codex-host)，感謝原作者。此分支基於上游 `v0.26.1`，預裝上游已適配的全部 Harness：Pi、Claude Code、DeepSeek Harness、OpenCode、Grok、OMP、Qwen Code、Antigravity、Kiro CLI、CodeBuddy、WorkBuddy、Cursor、Devin、Hermes、Qoder、Qoder CN、Kimi Code、ZCode、Copilot，以及 Codex 用量。這些 Adapter 使用本機原生程式與各自的模型設定。
+CodeX++ 是 [CodexHost](https://github.com/BytePioneer-AI/codex-host) `v0.26.1` 上的个人分支，源码在 [ChenRanReal/CodeXPlusPlus](https://github.com/ChenRanReal/CodeXPlusPlus)。当前在 Windows 上使用：用自带启动窗口打开 Codex Desktop，数据目录固定为 `%USERPROFILE%\.codexhost-lite`。
 
-- 在 Codex Desktop 的輸入框選擇 Codex 或已就緒的本機 Agent。外部聊天可以使用該 Agent 提供的模型與權限設定。
-- 在主聊天輸入 `#` 選擇要委派的 Agent。委派會建立同專案內的獨立聊天，可以從主聊天連結或專案側欄開啟及續聊。例如在 Codex 主聊天裡用 GPT 規劃，再輸入 `#grok` 交給 Grok 實現，輸入 `#antigravity` 交給 AGY 驗收和修錯；完成後結果回到主聊天。
-- 桌面附加設定只顯示連線和委派。輸入框保留原生上下文指示和外部 Agent 的權限控制。
-- 介面沿用 Codex Desktop 的語系與上游既有翻譯，缺少對應翻譯時沿用上游的英文預設。
+### 参考项目
 
-### 從原始碼啟動
+[CodexHost](https://github.com/BytePioneer-AI/codex-host) 由 [BytePioneer-AI](https://github.com/BytePioneer-AI) 维护，项目站点是 [chost.dev](https://chost.dev)。它把多种 Agent Harness 放进 Codex Desktop，保留官方界面；每个 Harness 走自己的原生接口、本机程序和登录。在输入框选择 Codex 或已经就绪的本机 Agent，输入 `#` 可以把任务委派到同一项目里的独立会话，再从主会话或侧栏打开并续聊。本分支沿用这套方案，基线是上游 `v0.26.1`，感谢原作者。
 
-先安裝 Codex Desktop、[Node.js 24 LTS](https://nodejs.org/)、Rust，以及要使用的本機 CLI。DeepSeek Harness 需依本機安裝版本的 Node.js 要求啟動。使用 PowerShell 在本分支執行以下命令。資料目錄請固定使用同一路徑，以便恢復這個版本的外部聊天。啟動會重新開啟 Codex Desktop，請先等正在執行的任務結束。
+### 当前用法
+
+预装这一版上游已经适配的 Harness：Pi、Claude Code、DeepSeek Harness、OpenCode、Grok、Oh My Pi、Qwen Code、Antigravity CLI、Kiro CLI、CodeBuddy、WorkBuddy、Cursor CLI、Devin、Hermes、Qoder、Qoder CN、Kimi Code、ZCode、GitHub Copilot、TRAE CLI，以及 Codex 用量。各 Adapter 使用本机已安装的程序，以及各自的登录和模型设置。
+
+- 在 Codex Desktop 输入框选择执行任务的 Agent。外部会话使用该 Agent 自己的模型和权限。
+- 在主会话输入 `#` 选择委派对象。委派会建立同项目内的独立会话，可以从主会话链接或项目侧栏打开并续聊。子会话归入父会话所在的项目文件夹。
+- 左侧导航有任务看板，位于 CodeX++ 设置上方。任务按未执行、执行中、待验收、已完成推进。看板关闭时，导航按钮仍显示需要人处理的数量；悬停可看各状态数量，并在独立窗口打开看板。
+- 设置里可以管理外部 Agent 与账号、多 Agent 协作、工作流、自动任务、用量、插件、手机与浏览器、其他电脑（SSH）、更新和关于。模型菜单里可以切换 Harness 账号。左侧额度图标可以拖拽排序；TRAE 与 WorkBuddy 会显示余额和到期。已适配的 Harness 可以一键安装或卸载。
+- 界面沿用 Codex Desktop 的语言和上游翻译。没有对应翻译时使用英文。
+
+### 从源码启动
+
+先安装 Codex Desktop、[Node.js 24 LTS](https://nodejs.org/)、Rust，以及要使用的本机 CLI。DeepSeek Harness 需按本机安装版本的 Node.js 要求启动。在本仓库用 PowerShell 执行下面的命令。数据目录请一直使用同一路径，以便恢复已有的外部会话。启动会重新打开 Codex Desktop，请先等正在执行的任务结束。
 
 ```powershell
 npm ci
@@ -17,4 +26,4 @@ $env:CODEXHOST_DATA_DIR = Join-Path $env:USERPROFILE '.codexhost-lite'
 npm start
 ```
 
-Windows 捷徑可用 PowerShell 7 的 `-Sta` 模式開啟 [CodeX++ 啟動視窗](scripts/windows/Show-CodeXPlusPlusLaunch.ps1)。啟動過程會持續顯示目前階段、已等待時間，以及超過 12 秒沒有新進展的步驟。Host 接通且桌面擴充載入後才顯示就緒。CodeX++ 或 Codex 已經開啟時，會先確認是否重新啟動，並說明會關閉之前的視窗。啟動失敗時，視窗會留在最前面並給出提醒。失敗時可以複製這段狀態並重試。使用 `-RuntimeDirectory` 指定包含 `node24/node.exe` 的本機執行環境目錄。透過 `npm start` 或 `codexhost launch` 啟動時，Launcher 會在 Desktop 視窗套上與這個啟動視窗相同的 CodeX++ 工作列圖示。
+Windows 快捷方式可以用 PowerShell 7 的 `-Sta` 模式打开 [CodeX++ 启动窗口](scripts/windows/Show-CodeXPlusPlusLaunch.ps1)。启动过程会持续显示当前阶段、已等待时间，以及超过 12 秒没有新进展的步骤。Host 接通且桌面扩展加载后才显示就绪。CodeX++ 或 Codex 已经打开时，会先确认是否重新启动，并说明会关闭之前的窗口。启动失败时，窗口留在最前面并给出提醒，可以复制这段状态后重试。用 `-RuntimeDirectory` 指定包含 `node24/node.exe` 的本机运行环境目录。通过 `npm start` 或 `codexhost launch` 启动时，Launcher 会给 Desktop 窗口套上与这个启动窗口相同的 CodeX++ 任务栏图标。

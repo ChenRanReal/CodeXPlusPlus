@@ -24,7 +24,7 @@ import {
   type RendererSettingsMessages,
 } from "./localization.js";
 import { productBuildStamp } from "../product-build.js";
-import { createDefaultRendererSettingsRegistry } from "./pages.js";
+import { CODEX_PLUS_PLUS_REPOSITORY_URL, createDefaultRendererSettingsRegistry } from "./pages.js";
 import { attachRendererSettingsRailPage, type RendererSettingsRailPage } from "./rail-page.js";
 import { RELEASE_ANNOUNCEMENT_DIALOG_ATTRIBUTE } from "./release-announcement-dialog.js";
 
@@ -293,7 +293,7 @@ export function mountRendererSettingsShell(
 
   const starLink = ownerDocument.createElement("a");
   starLink.className = "settings-nav-button settings-nav-star-link";
-  starLink.href = "https://github.com/ChenRanReal/CodeXPlusPlus";
+  starLink.href = CODEX_PLUS_PLUS_REPOSITORY_URL;
   starLink.target = "_blank";
   starLink.rel = "noopener noreferrer";
   starLink.setAttribute("aria-label", messages.starOnGitHub);

@@ -82,6 +82,7 @@ import { describeUpdateFailure } from "./update-failure-messages.js";
 import { RendererRequestTransportError } from "../renderer-request-sender.js";
 
 export const CODEXHOST_GITHUB_REPOSITORY_URL = "https://github.com/BytePioneer-AI/codex-host";
+export const CODEX_PLUS_PLUS_REPOSITORY_URL = "https://github.com/ChenRanReal/CodeXPlusPlus";
 export const CODEXHOST_RELEASES_LATEST_URL = `${CODEXHOST_GITHUB_REPOSITORY_URL}/releases/latest`;
 export const CODEXHOST_NPM_MANUAL_UPDATE_COMMAND = "npm install -g @codexhost/cli@latest";
 
@@ -247,6 +248,28 @@ function consoleSection(
   return section;
 }
 
+function aboutRepositorySection(
+  document: Document,
+  intro: string,
+  label: string,
+  href: string,
+): HTMLElement {
+  const section = document.createElement("div");
+  section.className = "settings-about-repository";
+  const openSource = document.createElement("p");
+  openSource.textContent = intro;
+  const repository = document.createElement("a");
+  repository.className = "settings-about-repository-link";
+  repository.href = href;
+  repository.target = "_blank";
+  repository.rel = "noopener noreferrer";
+  const repositoryUrl = document.createElement("code");
+  repositoryUrl.textContent = href;
+  repository.append(createRendererSettingsIcon("external-link", 14), label, repositoryUrl);
+  section.append(openSource, repository);
+  return section;
+}
+
 function aboutPage(
   messages: RendererSettingsMessages,
   getClient: () => RendererUpdateClient | null = () => null,
@@ -285,24 +308,27 @@ function aboutPage(
       const starCallout = document.createElement("p");
       starCallout.className = "settings-about-star-callout";
       starCallout.textContent = messages.aboutStarCallout;
-      const repositorySection = document.createElement("div");
-      repositorySection.className = "settings-about-repository";
-      const openSource = document.createElement("p");
-      openSource.textContent = messages.aboutOpenSource;
-      const repository = document.createElement("a");
-      repository.className = "settings-about-repository-link";
-      repository.href = CODEXHOST_GITHUB_REPOSITORY_URL;
-      repository.target = "_blank";
-      repository.rel = "noopener noreferrer";
-      const repositoryUrl = document.createElement("code");
-      repositoryUrl.textContent = CODEXHOST_GITHUB_REPOSITORY_URL;
-      repository.append(
-        createRendererSettingsIcon("external-link", 14),
+      const repositorySection = aboutRepositorySection(
+        document,
+        messages.aboutOpenSource,
         messages.aboutRepository,
-        repositoryUrl,
+        CODEX_PLUS_PLUS_REPOSITORY_URL,
       );
-      repositorySection.append(openSource, repository);
-      panel.append(product, build, tagline, introduction, starCallout, repositorySection);
+      const upstreamSection = aboutRepositorySection(
+        document,
+        messages.aboutUpstream,
+        messages.aboutUpstreamRepository,
+        CODEXHOST_GITHUB_REPOSITORY_URL,
+      );
+      panel.append(
+        product,
+        build,
+        tagline,
+        introduction,
+        starCallout,
+        repositorySection,
+        upstreamSection,
+      );
       const consoleEntry = consoleSection(document, messages, getClient());
       if (consoleEntry) panel.append(consoleEntry);
       context.content.append(heading, panel);
@@ -319,7 +345,7 @@ function updateStarBanner(document: Document, messages: RendererSettingsMessages
   copy.textContent = messages.updateStarCallout;
   const link = document.createElement("a");
   link.className = "settings-update-link settings-update-star__link";
-  link.href = CODEXHOST_GITHUB_REPOSITORY_URL;
+  link.href = CODEX_PLUS_PLUS_REPOSITORY_URL;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   const star = createRendererSettingsIcon("star", 14);

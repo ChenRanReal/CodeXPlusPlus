@@ -31,7 +31,7 @@ import {
   rendererSettingsMessages,
 } from "../settings/localization.js";
 import {
-  CODEXHOST_GITHUB_REPOSITORY_URL,
+  CODEX_PLUS_PLUS_REPOSITORY_URL,
   createDefaultRendererSettingsPages,
 } from "../settings/pages.js";
 import settingsCss from "../settings/shell.css";
@@ -234,7 +234,7 @@ export function startConsoleApp(document: Document): void {
       "a",
       {
         className: "settings-nav-button settings-nav-star-link",
-        href: CODEXHOST_GITHUB_REPOSITORY_URL,
+        href: CODEX_PLUS_PLUS_REPOSITORY_URL,
         target: "_blank",
         rel: "noopener noreferrer",
       },
