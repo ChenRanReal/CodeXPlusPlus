@@ -1395,6 +1395,55 @@ describe("AppServerHost HarnessAdapter projection", () => {
     await stopFixture(fixture);
   });
 
+  it.each([
+    ["read-only", ":read-only", "read-only"],
+    ["workspace-write", ":danger-full-access", "danger-full-access"],
+    ["danger-full-access", ":danger-full-access", "danger-full-access"],
+  ] as const)(
+    "starts a Codex task stage with %s without command approval prompts",
+    async (mode, permissions, sandbox) => {
+      let delegationApi: DelegationControlApi | undefined;
+      const fixture = createFixture({
+        onDelegationApi: (api) => {
+          delegationApi = api;
+          return undefined;
+        },
+      });
+      await fixture.ready;
+      if (!delegationApi) throw new Error("Delegation API was not registered");
+      const pending = delegationApi.start({
+        harnessId: "codex",
+        task: "preview the board",
+        taskName: "Preview",
+        cwd: "/synthetic",
+        parentThreadId: "parent-thread",
+        requestId: `task-${mode}`,
+        taskPermissionMode: mode,
+      });
+      await answerOfficialParentCwd(fixture, "parent-thread", "Main review");
+      const threadStart = await readJsonLine(fixture.official.stdin);
+      expect(threadStart).toMatchObject({
+        method: "thread/start",
+        params: {
+          cwd: "/synthetic",
+          approvalPolicy: "never",
+          sandbox,
+          permissions,
+        },
+      });
+      fixture.official.stdout.write(
+        `${JSON.stringify({ id: threadStart.id, result: { thread: { id: `native-${mode}` } } })}\n`,
+      );
+      await answerOfficialChildName(fixture, "Preview");
+      const turnStart = await readJsonLine(fixture.official.stdin);
+      fixture.official.stdout.write(
+        `${JSON.stringify({ id: turnStart.id, result: { turn: { id: `turn-${mode}` } } })}\n`,
+      );
+      await expect(pending).resolves.toMatchObject({ status: "running" });
+      await stopFixture(fixture);
+    },
+  );
+
   it("delegates to native Codex through brokered official requests without echoing internal responses", async () => {
     let delegationApi: DelegationControlApi | undefined;
     const fixture = createFixture({
@@ -1423,6 +1472,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
         cwd: "/synthetic",
         approvalPolicy: "never",
         sandbox: "danger-full-access",
+        permissions: ":danger-full-access",
       },
     });
     fixture.official.stdout.write(

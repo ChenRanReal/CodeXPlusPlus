@@ -61,6 +61,7 @@ import {
   externalThreadValue,
   type ExternalThreadRepository,
 } from "./external-thread-repository.js";
+import { readNativeWorkspaceSnapshot } from "./native-workspace-snapshot.js";
 import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-runtime.js";
 
 const IMPLICIT_DEDUPLICATION_MS = 30_000;
@@ -69,7 +70,13 @@ const NATIVE_REF_TIMEOUT_MS = 10_000;
 const EVENT_WAIT_FALLBACK_POLL_MS = 2_000;
 const FALLBACK_ONLY_POLL_MS = 100;
 
-type ParentMetadata = { cwd?: string; title?: string };
+type ParentMetadata = { cwd?: string; title?: string; projectId?: string };
+type OfficialDelegationStart = DelegationStartInput & {
+  parentThreadId: string;
+  cwd: string;
+  title: string;
+  projectId?: string;
+};
 type ReadDelegationDefault = (
   harnessId: RoutedHarnessId,
 ) => Promise<HarnessDelegationDefault | undefined>;
@@ -178,7 +185,7 @@ export class HarnessDelegationCoordinator {
   readonly #sendOfficial: (input: ThreadSendInput) => Promise<ThreadSendResult>;
   readonly #cancelOfficial: (input: ThreadCancelInput) => Promise<ThreadCancelResult>;
   readonly #startOfficial: (
-    input: DelegationStartInput & { parentThreadId: string; cwd: string; title: string },
+    input: OfficialDelegationStart,
     resolveConfiguration: ResolveOfficialConfiguration,
   ) => Promise<DelegationStartResult>;
   readonly #listOfficial: (input: ThreadListInput) => Promise<DelegationThreadListResult>;
@@ -215,7 +222,7 @@ export class HarnessDelegationCoordinator {
     sendOfficial(input: ThreadSendInput): Promise<ThreadSendResult>;
     cancelOfficial(input: ThreadCancelInput): Promise<ThreadCancelResult>;
     startOfficial(
-      input: DelegationStartInput & { parentThreadId: string; cwd: string; title: string },
+      input: OfficialDelegationStart,
       resolveConfiguration: ResolveOfficialConfiguration,
     ): Promise<DelegationStartResult>;
     listOfficial(input: ThreadListInput): Promise<DelegationThreadListResult>;
@@ -292,7 +299,13 @@ export class HarnessDelegationCoordinator {
     const selectedCwd = input.cwd ?? parent.cwd ?? process.cwd();
     const title = delegationTitle(input);
     if (input.harnessId === "codex") {
-      const startInput = { ...input, parentThreadId, cwd: selectedCwd, title };
+      const startInput = {
+        ...input,
+        parentThreadId,
+        cwd: selectedCwd,
+        title,
+        ...(parent.projectId ? { projectId: parent.projectId } : {}),
+      };
       // The official owner resolves preferences only after checking the original request digest.
       const result = await this.#startOfficial(startInput, (model, inspected) =>
         this.#resolveConfiguration(startInput, model, inspected && Promise.resolve(inspected)),
@@ -389,6 +402,12 @@ export class HarnessDelegationCoordinator {
     let session: HarnessSession | null = null;
     return this.#externalRuntime.idleRelease.runOperation(childThreadId, async () => {
       try {
+        // Keep the child in the parent's project folder. A later parent move does not follow.
+        if (parent.projectId) {
+          record = await this.#repository.updateMetadata(record.hostThreadId, {
+            projectId: parent.projectId,
+          });
+        }
         delegation = await this.#repository.createDelegation({
           delegationId,
           parentHostThreadId: hostThreadIdSchema.parse(parentThreadId),
@@ -889,14 +908,28 @@ export class HarnessDelegationCoordinator {
     const client = originClientName(parentThreadId);
     if (client) return { harnessId: "codex", title: client };
     const record = await this.#repository.find(parentThreadId);
-    if (record)
+    if (record) {
+      const projectId = record.projectId ?? (await this.#desktopProjectId(parentThreadId));
       return {
         harnessId: record.harnessId as RoutedHarnessId,
         cwd: record.cwd,
         title: record.title.trim() || record.preview || "",
+        ...(projectId ? { projectId } : {}),
       };
+    }
     const metadata = await this.#officialThreadMetadata(parentThreadId).catch(() => ({}));
-    return { harnessId: "codex", ...metadata };
+    const projectId = (await this.#desktopProjectId(parentThreadId)) ?? metadata.projectId;
+    return { harnessId: "codex", ...metadata, ...(projectId ? { projectId } : {}) };
+  }
+
+  /** Desktop's project folder for a Thread, when the Thread record does not store one. */
+  async #desktopProjectId(threadId: string): Promise<string | undefined> {
+    try {
+      const assigned = (await readNativeWorkspaceSnapshot(this.#environment)).assignments[threadId];
+      return typeof assigned === "string" && assigned.trim().length > 0 ? assigned : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   async #existingResult(delegation: StoredDelegationRecordV1): Promise<DelegationStartResult> {

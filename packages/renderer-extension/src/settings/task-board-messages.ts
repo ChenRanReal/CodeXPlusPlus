@@ -77,6 +77,10 @@ export interface TaskBoardMessages {
   readonly noProject: string;
   readonly noAgentSelected: string;
   readonly updatedAtLabel: string;
+  readonly attentionLabel: string;
+  readonly openWindow: string;
+  readonly windowBlocked: string;
+  readonly railLabel: (attention: number, running: number) => string;
   readonly justNow: string;
   readonly minutesAgo: (count: number) => string;
   readonly hoursAgo: (count: number) => string;
@@ -162,6 +166,17 @@ const english: TaskBoardMessages = {
   noProject: "Add an absolute Git project path first before starting.",
   noAgentSelected: "Select at least one Agent permission to run this task.",
   updatedAtLabel: "Updated",
+  attentionLabel: "Needs attention",
+  openWindow: "Open in a window",
+  windowBlocked: "This view cannot open a new window.",
+  railLabel: (attention, running) =>
+    attention === 1
+      ? "Task board, 1 needs attention"
+      : attention > 1
+        ? `Task board, ${attention} need attention`
+        : running > 0
+          ? `Task board, ${running} in progress`
+          : "Task board",
   justNow: "Just now",
   minutesAgo: (count) => `${count}m ago`,
   hoursAgo: (count) => `${count}h ago`,
@@ -247,6 +262,15 @@ const chinese: TaskBoardMessages = {
   noProject: "请先编辑任务并填写 Git 项目的绝对路径。",
   noAgentSelected: "请至少为一个 Agent 选择可用权限。",
   updatedAtLabel: "更新于",
+  attentionLabel: "需要处理",
+  openWindow: "在新窗口打开",
+  windowBlocked: "当前界面无法打开新窗口。",
+  railLabel: (attention, running) =>
+    attention > 0
+      ? `任务看板，${attention} 项需要处理`
+      : running > 0
+        ? `任务看板，${running} 项执行中`
+        : "任务看板",
   justNow: "刚刚",
   minutesAgo: (count) => `${count} 分钟前`,
   hoursAgo: (count) => `${count} 小时前`,

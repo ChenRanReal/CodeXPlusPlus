@@ -789,6 +789,32 @@ function requestText(params: JsonObject): string {
   return externalTurnInputText(params.input);
 }
 
+/** Codex task stages run with a native profile and do not ask for each command. */
+function officialCodexTaskLaunch(permission: string | undefined): {
+  approvalPolicy: "never";
+  sandbox: "read-only" | "danger-full-access";
+  permissions: ":read-only" | ":danger-full-access";
+} {
+  if (permission === "read-only") {
+    return { approvalPolicy: "never", sandbox: "read-only", permissions: ":read-only" };
+  }
+  if (
+    permission === undefined ||
+    permission === "workspace-write" ||
+    permission === "danger-full-access"
+  ) {
+    return {
+      approvalPolicy: "never",
+      sandbox: "danger-full-access",
+      permissions: ":danger-full-access",
+    };
+  }
+  throw new DelegationControlError(
+    "INVALID_ARGUMENT",
+    "Invalid permission mode for a Codex task stage",
+  );
+}
+
 function sandboxResult(params: JsonObject): JsonObject {
   const sandbox = params.sandbox;
   if (sandbox === "read-only") return { type: "readOnly", networkAccess: false };
@@ -2874,7 +2900,9 @@ export class AppServerHost {
     return thread !== null || childDelegation !== null || delegation !== null;
   }
 
-  async #readOfficialThreadMetadata(threadId: string): Promise<{ cwd?: string; title?: string }> {
+  async #readOfficialThreadMetadata(
+    threadId: string,
+  ): Promise<{ cwd?: string; title?: string; projectId?: string }> {
     const response = await this.#requestOfficial("thread/read", { threadId, includeTurns: false });
     if (isRecord(response.error)) return {};
     const result = isRecord(response.result) ? response.result : null;
@@ -2882,9 +2910,11 @@ export class AppServerHost {
     if (!thread) return {};
     const title =
       typeof thread.name === "string" && thread.name.trim() ? thread.name : thread.preview;
+    const projectId = typeof thread.projectId === "string" ? thread.projectId.trim() : "";
     return {
       ...(typeof thread.cwd === "string" && thread.cwd.trim() ? { cwd: thread.cwd } : {}),
       ...(typeof title === "string" && title.trim() ? { title } : {}),
+      ...(projectId ? { projectId } : {}),
     };
   }
 
@@ -2992,7 +3022,12 @@ export class AppServerHost {
   }
 
   async #startOfficialDelegation(
-    input: DelegationStartInput & { parentThreadId: string; cwd: string; title: string },
+    input: DelegationStartInput & {
+      parentThreadId: string;
+      cwd: string;
+      title: string;
+      projectId?: string;
+    },
     resolveConfiguration: (
       model: HarnessModelRef | undefined,
       inspected?: HarnessInspectResult,
@@ -3056,18 +3091,10 @@ export class AppServerHost {
     const selection = await resolveConfiguration(explicitModel, inspected);
     const { model, thinkingOptionId } = selection;
     const nativeSelection = model ? officialCodexModelSelection(model) : undefined;
-    const permission = input.taskPermissionMode;
-    if (permission && permission !== "read-only" && permission !== "workspace-write") {
-      throw new DelegationControlError(
-        "INVALID_ARGUMENT",
-        "Invalid permission mode for a Codex task stage",
-      );
-    }
     const started = await this.#requestOfficial("thread/start", {
       cwd: input.cwd,
       ...nativeSelection,
-      approvalPolicy: permission ? "on-request" : "never",
-      sandbox: permission ?? "danger-full-access",
+      ...officialCodexTaskLaunch(input.taskPermissionMode),
       ephemeral: false,
       historyMode: "paginated",
     });
@@ -3114,6 +3141,7 @@ export class AppServerHost {
         ...(input.requestId ? { requestId: input.requestId } : {}),
         taskDigest: digest,
       });
+      if (input.projectId) await this.#assignOfficialDelegationProject(threadId, input.projectId);
       this.clientEvents.changed(threadId, "codexhost/thread/tree/changed");
       return {
         delegationId,
@@ -5673,6 +5701,39 @@ export class AppServerHost {
       this.#announcedExternalThreadIds.delete(id);
       throw error;
     }
+    const projectId = thread.projectId;
+    if (typeof projectId !== "string" || projectId.length === 0) return;
+    await this.#writer
+      .json({
+        method: "thread/project/updated",
+        params: { threadId: id, projectId },
+      })
+      .catch((error: unknown) => this.#diagnose(error));
+  }
+
+  /** Put a native delegated Thread in its parent's project without failing the task. */
+  async #assignOfficialDelegationProject(threadId: string, projectId: string): Promise<void> {
+    try {
+      const updated = await this.#requestOfficial("thread/metadata/update", {
+        threadId,
+        projectId,
+      });
+      if (isRecord(updated.error)) {
+        this.#diagnose(
+          typeof updated.error.message === "string"
+            ? updated.error.message
+            : "Delegated Thread project assignment was not saved",
+        );
+      }
+    } catch (error) {
+      this.#diagnose(error);
+    }
+    await this.#writer
+      .json({
+        method: "thread/project/updated",
+        params: { threadId, projectId },
+      })
+      .catch((error: unknown) => this.#diagnose(error));
   }
 
   async #revertExternalThread(

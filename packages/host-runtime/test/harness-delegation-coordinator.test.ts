@@ -37,6 +37,7 @@ async function fixture(
   externalThreadBusy: (thread: ExternalThread) => boolean = (thread) => thread.running,
 ) {
   const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-delegation-coordinator-"));
+  environment = { CODEX_HOME: directory, ...environment };
   const store = new MappingStore({ directory });
   const preferences = new HarnessPreferencesStore(directory);
   await store.initialize();
@@ -244,6 +245,51 @@ describe("HarnessDelegationCoordinator", () => {
       expect(value.notifications[0]).toMatchObject({ name: "Protocol review" });
     } finally {
       await server.close();
+      await value.close();
+    }
+  });
+
+  it("puts a new child in the parent project and leaves an unassigned parent alone", async () => {
+    const value = await fixture();
+    try {
+      const parent = await value.repository.createProvisional({
+        hostThreadId: hostThreadIdSchema.parse("project-parent"),
+        createRequestId: "project-parent",
+        harnessId: harnessIdSchema.parse("pi"),
+        cwd: "/synthetic",
+        title: "Parent",
+        transportModelId: "codexhost/pi-native",
+        ephemeral: false,
+        historyMode: "paginated",
+      });
+      await value.repository.updateMetadata(parent.hostThreadId, { projectId: "project-a" });
+      const child = await value.coordinator.start({
+        harnessId: "pi",
+        task: "Do the work",
+        parentThreadId: parent.hostThreadId,
+      });
+      expect(await value.repository.find(child.threadId)).toMatchObject({ projectId: "project-a" });
+      expect(value.notifications[0]).toMatchObject({ id: child.threadId, projectId: "project-a" });
+
+      const plain = await value.repository.createProvisional({
+        hostThreadId: hostThreadIdSchema.parse("plain-parent"),
+        createRequestId: "plain-parent",
+        harnessId: harnessIdSchema.parse("pi"),
+        cwd: "/synthetic",
+        title: "Plain",
+        transportModelId: "codexhost/pi-native",
+        ephemeral: false,
+        historyMode: "paginated",
+      });
+      const other = await value.coordinator.start({
+        harnessId: "pi",
+        task: "Unassigned work",
+        parentThreadId: plain.hostThreadId,
+        requestId: "plain-child",
+      });
+      expect(await value.repository.find(other.threadId)).not.toHaveProperty("projectId");
+      expect(value.notifications[1]).toMatchObject({ id: other.threadId, projectId: null });
+    } finally {
       await value.close();
     }
   });

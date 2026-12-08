@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type {
   HarnessSessionState,
@@ -708,5 +710,128 @@ describe("External Thread metadata updates", () => {
       fixture.mappingStore.getThread(hostThreadIdSchema.parse(threadId)),
     ).resolves.not.toHaveProperty("projectId");
     await stopFixture(fixture);
+  });
+});
+
+describe("delegated Thread project folders", () => {
+  it("files an external child in the parent's Desktop project", async () => {
+    let api: DelegationControlApi | undefined;
+    const fixture = createFixture({
+      onDelegationApi: (registration) => {
+        api = registration;
+      },
+    });
+    try {
+      await fixture.ready;
+      const codexHome = path.join(fixture.mappingStoreDirectory, ".codex");
+      await mkdir(codexHome, { recursive: true });
+      await writeFile(
+        path.join(codexHome, ".codex-global-state.json"),
+        JSON.stringify({
+          "project-order": ["project-a"],
+          "local-projects": {
+            "project-a": { id: "project-a", name: "Product", rootPaths: ["/product"] },
+          },
+          "thread-project-assignments": {
+            "parent-thread": { projectKind: "local", projectId: "project-a" },
+          },
+          "projectless-thread-ids": [],
+        }),
+      );
+      if (!api) throw new Error("No Delegation API");
+      const starting = api.start({
+        harnessId: "pi",
+        task: "work in the project",
+        cwd: "/tmp/worktree",
+        parentThreadId: "parent-thread",
+      });
+      await answerOfficialParentCwd(fixture);
+      const started = await starting;
+      const threadId = hostThreadIdSchema.parse(started.threadId);
+      await expect(fixture.mappingStore.getThread(threadId)).resolves.toMatchObject({
+        projectId: "project-a",
+      });
+      await expect(
+        fixture.collector.waitFor(
+          (message) =>
+            method(message, "thread/project/updated") &&
+            (message.params as JsonObject | undefined)?.threadId === started.threadId,
+        ),
+      ).resolves.toEqual({
+        method: "thread/project/updated",
+        params: { threadId: started.threadId, projectId: "project-a" },
+      });
+      expect(
+        fixture.collector.messages.find(
+          (message) =>
+            method(message, "thread/started") &&
+            (message.params as JsonObject | undefined)?.thread &&
+            ((message.params as JsonObject).thread as JsonObject).id === started.threadId,
+        ),
+      ).toMatchObject({
+        params: { thread: { id: started.threadId, projectId: "project-a" } },
+      });
+    } finally {
+      await stopFixture(fixture);
+    }
+  });
+
+  it("saves an official delegated child into the parent project", async () => {
+    let api: DelegationControlApi | undefined;
+    const fixture = createFixture({
+      onDelegationApi: (registration) => {
+        api = registration;
+      },
+    });
+    const updates: JsonObject[] = [];
+    try {
+      await fixture.ready;
+      const official = new JsonLineCollector(fixture.official.stdin);
+      fixture.official.stdin.on("data", () => {
+        for (const request of official.messages.splice(0)) {
+          const params = (request.params ?? {}) as JsonObject;
+          if (request.method === "thread/metadata/update") updates.push(params);
+          const response =
+            request.method === "thread/read"
+              ? {
+                  id: request.id,
+                  result: {
+                    thread: {
+                      id: params.threadId,
+                      cwd: "/synthetic",
+                      name: "Parent",
+                      projectId: "project-a",
+                    },
+                  },
+                }
+              : request.method === "thread/start"
+                ? {
+                    id: request.id,
+                    result: { thread: { id: "official-child", cwd: "/synthetic" } },
+                  }
+                : request.method === "turn/start"
+                  ? { id: request.id, result: { turn: { id: "official-turn" } } }
+                  : { id: request.id, result: {} };
+          fixture.official.stdout.write(`${JSON.stringify(response)}\n`);
+        }
+      });
+      if (!api) throw new Error("No Delegation API");
+      await expect(
+        api.start({
+          harnessId: "codex",
+          task: "official work",
+          parentThreadId: "parent-thread",
+        }),
+      ).resolves.toMatchObject({ threadId: "official-child", turnId: "official-turn" });
+      expect(updates).toEqual([{ threadId: "official-child", projectId: "project-a" }]);
+      await expect(
+        fixture.collector.waitFor((message) => method(message, "thread/project/updated")),
+      ).resolves.toEqual({
+        method: "thread/project/updated",
+        params: { threadId: "official-child", projectId: "project-a" },
+      });
+    } finally {
+      await stopFixture(fixture);
+    }
   });
 });

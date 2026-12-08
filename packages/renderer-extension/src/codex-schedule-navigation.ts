@@ -2,18 +2,25 @@ import { committedReactAncestors } from "@codexhost/desktop-control/renderer-bin
 import { loadCodexNativeServices } from "./codex-native-services.js";
 
 interface NativeNavigationBus {
-  handlers: Map<string, unknown>;
   dispatchHostMessage(message: { type: "navigate-to-route"; path: string }): void;
+}
+
+/** A live route bus has `dispatchHostMessage` and a `navigate-to-route` listener.
+ * Listeners live in a Map, or in a plain object whose value is a non-empty Set.
+ * An unused duplicate singleton has no listener for that message, so it is not selected. */
+function hasRouteListener(handlers: unknown): boolean {
+  if (handlers instanceof Map) return handlers.has("navigate-to-route");
+  if (typeof handlers !== "object" || handlers === null || Array.isArray(handlers)) return false;
+  const prototype = Object.getPrototypeOf(handlers);
+  if (prototype !== null && prototype !== Object.prototype) return false;
+  const listeners = (handlers as Record<string, unknown>)["navigate-to-route"];
+  return listeners instanceof Set && listeners.size > 0;
 }
 
 function isNavigationBus(value: unknown): value is NativeNavigationBus {
   if (typeof value !== "object" || value === null) return false;
-  const bus = value as NativeNavigationBus;
-  return (
-    bus.handlers instanceof Map &&
-    bus.handlers.has("navigate-to-route") &&
-    typeof bus.dispatchHostMessage === "function"
-  );
+  const bus = value as { handlers?: unknown; dispatchHostMessage?: unknown };
+  return typeof bus.dispatchHostMessage === "function" && hasRouteListener(bus.handlers);
 }
 
 /** Opens a local Thread through the same native route as the Desktop sidebar. */
@@ -21,9 +28,10 @@ export async function openCodexThread(
   threadId: string,
   signal: AbortSignal,
   ownerWindow: Window = window,
+  importModule?: (url: string) => Promise<Record<string, unknown>>,
 ): Promise<void> {
   signal.throwIfAborted();
-  const bus = await loadCodexNativeServices(ownerWindow, isNavigationBus);
+  const bus = await loadCodexNativeServices(ownerWindow, isNavigationBus, importModule);
   signal.throwIfAborted();
   if (!bus) throw new Error("Codex navigation is unavailable");
   bus.dispatchHostMessage({

@@ -49,7 +49,8 @@ const policySchema = z
 type ProjectPolicy = z.infer<typeof policySchema>[number];
 const codex = harnessIdSchema.parse("codex");
 const plan = harnessPermissionModeIdSchema.parse("read-only");
-const write = harnessPermissionModeIdSchema.parse("workspace-write");
+const full = harnessPermissionModeIdSchema.parse("danger-full-access");
+const legacyWrite = harnessPermissionModeIdSchema.parse("workspace-write");
 
 const standardStages = [
   {
@@ -349,8 +350,16 @@ export class TaskBoardService {
       {
         harnessId: codex,
         permissions: [
-          { id: plan, label: "Read only" },
-          { id: write, label: "Workspace write" },
+          {
+            id: plan,
+            label: "Read only",
+            localizations: { en: { label: "Read only" }, "zh-CN": { label: "只读" } },
+          },
+          {
+            id: full,
+            label: "Full access",
+            localizations: { en: { label: "Full access" }, "zh-CN": { label: "完全访问" } },
+          },
         ],
       },
       ...inspected.flat(),
@@ -365,20 +374,25 @@ export class TaskBoardService {
     const catalog = new Map(
       (await this.#agents(cwd)).map((agent) => [agent.harnessId, agent.permissions]),
     );
-    for (const agent of agents) {
+    const selected = agents.map((agent) =>
+      agent.harnessId === codex && agent.writePermission === legacyWrite
+        ? { ...agent, writePermission: full }
+        : agent,
+    );
+    for (const agent of selected) {
+      if (
+        agent.harnessId === codex &&
+        (agent.readPermission === full || agent.writePermission === plan)
+      ) {
+        throw new Error("Use Codex read-only for review and full access for implementation");
+      }
       for (const mode of [agent.readPermission, agent.writePermission]) {
         if (mode && !catalog.get(agent.harnessId)?.some(({ id }) => id === mode)) {
           throw new Error(`Permission '${mode}' is no longer available for ${agent.harnessId}`);
         }
       }
-      if (
-        agent.harnessId === codex &&
-        (agent.readPermission === write || agent.writePermission === plan)
-      ) {
-        throw new Error("Use Codex read-only for review and workspace-write for implementation");
-      }
     }
-    const approved = new Map(agents.map((entry) => [entry.harnessId, entry]));
+    const approved = new Map(selected.map((entry) => [entry.harnessId, entry]));
     const template =
       templateId && (await this.workflow.list()).templates.find(({ id }) => id === templateId);
     if (templateId && !template) throw new Error("Workflow template not found");
@@ -392,7 +406,7 @@ export class TaskBoardService {
           ? "writePermission"
           : "readPermission";
       const configured = "target" in stage ? [stage.target, ...stage.fallbacks] : [];
-      const automatic = agents.map((entry) => ({ harnessId: entry.harnessId }));
+      const automatic = selected.map((entry) => ({ harnessId: entry.harnessId }));
       const candidates = (configured.length ? configured : automatic).flatMap(
         (target, index, all) => {
           const permission = approved.get(target.harnessId)?.[mode];

@@ -4,6 +4,7 @@ import {
   type HostThreadId,
   hostThreadIdSchema,
   taskBoardSnapshotSchema,
+  type HarnessPermissionMode,
   type TaskBoardAgent,
   type TaskBoardRequest,
   type TaskBoardSnapshot,
@@ -18,11 +19,29 @@ import {
   projectBasename,
   taskBoardMessages,
 } from "./task-board-messages.js";
+import { installTaskBoardRailStatus } from "./task-board-rail-status.js";
+import {
+  placeTaskBoardWindow,
+  readTaskBoardWindowBounds,
+  TASK_BOARD_WINDOW_BOUNDS_KEY,
+  TASK_BOARD_WINDOW_NAME,
+  taskBoardWindowBoundsFrom,
+  taskBoardWindowFeatures,
+} from "./task-board-window.js";
 import taskBoardCss from "./task-board.css";
 
 type Card = TaskBoardSnapshot["cards"][number];
 type BoardState = "pending" | "running" | "review" | "done";
 type SortMode = "updated" | "created";
+
+function permissionOptionLabel(permission: HarnessPermissionMode, locale: string): string {
+  const language = locale.split("-")[0] ?? locale;
+  return (
+    permission.localizations?.[locale]?.label ??
+    permission.localizations?.[language]?.label ??
+    permission.label
+  );
+}
 
 const RAIL_ICON_COLOR =
   "var(--color-text-secondary-ghost, light-dark(rgba(26, 28, 31, 0.55), rgba(255, 255, 255, 0.55)))";
@@ -118,6 +137,7 @@ export function createTaskBoardPage(
   openThread: (threadId: HostThreadId, signal: AbortSignal) => void | Promise<void>,
   beforeOpen: () => void,
   getAgentPlugin?: (harnessId: string) => HarnessPluginDescriptor | undefined,
+  presentation: "rail" | "window" = "rail",
 ) {
   const copy = taskBoardMessages(locale);
   const rendererWindow = doc.defaultView;
@@ -239,7 +259,20 @@ export function createTaskBoardPage(
   closePageBtn.setAttribute("aria-label", copy.close);
   closePageBtn.append(createRendererSettingsIcon("close", 18));
 
-  headerRight.append(sortWrap, cancelledToggle, newTaskBtn, closePageBtn);
+  headerRight.append(sortWrap, cancelledToggle, newTaskBtn);
+  if (presentation === "rail") {
+    const popOutBtn = el("button", "tb-icon-btn");
+    popOutBtn.type = "button";
+    popOutBtn.title = copy.openWindow;
+    popOutBtn.setAttribute("aria-label", copy.openWindow);
+    popOutBtn.append(createRendererSettingsIcon("external-link", 16));
+    popOutBtn.onclick = () => {
+      const error = openBoardWindow();
+      if (error) showError(new Error(error));
+    };
+    headerRight.append(popOutBtn);
+  }
+  headerRight.append(closePageBtn);
   header.append(headerLeft, headerRight);
 
   // Dismissible error banner.
@@ -345,7 +378,7 @@ export function createTaskBoardPage(
       const signal = controller?.signal;
       if (!signal) return;
       await openThread(hostThreadIdSchema.parse(id), signal);
-      close();
+      if (presentation !== "window") close();
     };
   }
 
@@ -379,6 +412,7 @@ export function createTaskBoardPage(
     if (controller !== current) return;
     const previous = snapshot.cards.find(({ id }) => id === activeCardId);
     snapshot = value;
+    railStatus?.update(snapshot.cards);
     renderBoard();
     if (drawerMode === "detail" && !reworkOpen && activeCardId) {
       const next = value.cards.find(({ id }) => id === activeCardId);
@@ -887,7 +921,7 @@ export function createTaskBoardPage(
         skipOpt.value = "";
         select.append(skipOpt);
         for (const permission of permissions) {
-          const opt = el("option", undefined, permission.label);
+          const opt = el("option", undefined, permissionOptionLabel(permission, copy.locale));
           opt.value = permission.id;
           select.append(opt);
         }
@@ -900,7 +934,7 @@ export function createTaskBoardPage(
       };
 
       const read = makePermSelect(copy.read, "read-only");
-      const write = makePermSelect(copy.write, "workspace-write");
+      const write = makePermSelect(copy.write, "danger-full-access");
       const syncCardState = () => {
         agentCard.dataset.active = String(Boolean(read.value || write.value));
       };
@@ -1317,7 +1351,7 @@ export function createTaskBoardPage(
     clearError();
   }
 
-  button.onclick = () => {
+  function openPage() {
     if (controller) return;
     beforeOpen();
     controller = new AbortController();
@@ -1327,14 +1361,16 @@ export function createTaskBoardPage(
     attached = attachRendererSettingsRailPage({
       ownerDocument: doc,
       surface: page,
-      onNavigateAway: close,
+      onNavigateAway: presentation === "window" ? () => undefined : close,
     });
     doc.addEventListener("keydown", onKeyDown, true);
     clearError();
     renderBoard();
     void refresh().catch(showError);
     timer = win.setInterval(() => void refresh().catch(showError), 2500);
-  };
+  }
+
+  button.onclick = openPage;
 
   search.oninput = renderBoard;
   projects.onchange = renderBoard;
@@ -1347,7 +1383,125 @@ export function createTaskBoardPage(
     renderBoard();
   };
   newTaskBtn.onclick = () => openTaskModal();
-  closePageBtn.onclick = close;
+  closePageBtn.onclick = () => {
+    if (presentation === "window") {
+      win.close();
+      return;
+    }
+    close();
+  };
+
+  let disposed = false;
+  let railTimer: number | undefined;
+  let windowRememberTimer: number | undefined;
+  let boardWindow: Window | null = null;
+  let windowBoard: { dispose(): void } | null = null;
+  const railStatus =
+    presentation === "rail"
+      ? installTaskBoardRailStatus({
+          button,
+          ownerDocument: doc,
+          copy,
+          openWindow: openBoardWindow,
+        })
+      : undefined;
+
+  function rememberBoardWindow(child: Window) {
+    const next = taskBoardWindowBoundsFrom(child);
+    if (!next) return;
+    try {
+      win.localStorage.setItem(TASK_BOARD_WINDOW_BOUNDS_KEY, JSON.stringify(next));
+    } catch {
+      // Storage can reject the write; the window still opens.
+    }
+  }
+
+  function openBoardWindow(): string | void {
+    if (boardWindow && !boardWindow.closed) {
+      boardWindow.focus();
+      return;
+    }
+    let stored: ReturnType<typeof readTaskBoardWindowBounds>;
+    try {
+      stored = readTaskBoardWindowBounds(win.localStorage.getItem(TASK_BOARD_WINDOW_BOUNDS_KEY));
+    } catch {
+      stored = undefined;
+    }
+    const child = win.open("about:blank", TASK_BOARD_WINDOW_NAME, taskBoardWindowFeatures(stored));
+    if (!child) return copy.windowBlocked;
+    placeTaskBoardWindow(child, stored);
+    let board: { dispose(): void };
+    try {
+      if (!child.document.body) throw new Error(copy.windowBlocked);
+      boardWindow = child;
+      child.document.title = copy.title;
+      child.document.documentElement.lang = copy.locale === "zh-CN" ? "zh-CN" : "en";
+      child.document.documentElement.style.colorScheme =
+        win.getComputedStyle(doc.documentElement).colorScheme || "light dark";
+      child.document.body.style.margin = "0";
+      child.document.body.style.background = "Canvas";
+      board = createTaskBoardPage(
+        child.document,
+        locale,
+        request,
+        openThread,
+        () => undefined,
+        getAgentPlugin,
+        "window",
+      );
+    } catch (error) {
+      boardWindow = null;
+      if (!child.closed) child.close();
+      return error instanceof Error ? error.message : copy.windowBlocked;
+    }
+    windowBoard = board;
+    if (windowRememberTimer !== undefined) win.clearInterval(windowRememberTimer);
+    let armed = false;
+    win.setTimeout(() => {
+      armed = true;
+    }, 0);
+    windowRememberTimer = win.setInterval(() => {
+      if (child.closed) {
+        releaseWindow();
+        return;
+      }
+      rememberBoardWindow(child);
+    }, 2000);
+    const releaseWindow = () => {
+      if (!armed && !child.closed) return;
+      if (!child.closed) rememberBoardWindow(child);
+      if (windowRememberTimer !== undefined) {
+        win.clearInterval(windowRememberTimer);
+        windowRememberTimer = undefined;
+      }
+      board.dispose();
+      if (windowBoard === board) windowBoard = null;
+      if (boardWindow === child) boardWindow = null;
+    };
+    child.addEventListener("resize", () => rememberBoardWindow(child));
+    child.addEventListener("pagehide", releaseWindow);
+    close();
+    child.focus();
+  }
+
+  async function refreshRailCounts() {
+    if (disposed || controller) return;
+    try {
+      const value = taskBoardSnapshotSchema.parse(await request({ action: "list" }));
+      if (disposed || controller) return;
+      snapshot = value;
+      railStatus?.update(snapshot.cards);
+    } catch {
+      // The open board reports request failures. A closed rail retries on the next pass.
+    }
+  }
+
+  if (presentation === "rail") {
+    void refreshRailCounts();
+    railTimer = win.setInterval(() => void refreshRailCounts(), 15_000);
+  } else {
+    openPage();
+  }
 
   return {
     button,
@@ -1356,6 +1510,17 @@ export function createTaskBoardPage(
       return Boolean(controller);
     },
     dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (railTimer !== undefined) win.clearInterval(railTimer);
+      if (windowRememberTimer !== undefined) win.clearInterval(windowRememberTimer);
+      railStatus?.dispose();
+      const child = boardWindow;
+      const popped = windowBoard;
+      boardWindow = null;
+      windowBoard = null;
+      popped?.dispose();
+      if (child && !child.closed) child.close();
       close();
       button.removeEventListener("pointerenter", onButtonEnter);
       button.removeEventListener("pointerleave", onButtonLeave);

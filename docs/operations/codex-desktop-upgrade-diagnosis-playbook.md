@@ -327,6 +327,10 @@ React 根 useRef -> app scope handle { node, chain, scope, get, set, watch }
 
 `26.1201` 起 ref 只保留 `{ chain, node, parent, parentChain, retainedEntry }`，`node` 本身即 scope 节点并持有 `familyBindings`；连接值的 `client` 另外带 `directPortGeneration`，但识别只依赖 `hostId` 与 `rpc`。发现逻辑同时接受这两种 ref 形状。
 
+打开本机 Thread 使用宿主消息总线的 `dispatchHostMessage({ type: "navigate-to-route", path })`。监听表可以是已包含 `navigate-to-route` 的 `Map`，或把该消息注册为非空 `Set` 的普通对象（`26.1201` 使用 `Object.create(null)`）。没有这条监听的空单例不选用。
+
+任务看板的独立窗口也走 `window.open("about:blank", name)`。`26.1201` 的主窗口对任意窗口名返回 deny，只放行 `codex-renderer-window:presentationAudience:` 后接非空 session 的辅助窗口名。看板固定使用 session `codexhost-task-board`。窗口创建后主进程会拦截该窗口后续导航；记住的位置用 `moveTo` / `resizeTo` 写回。若悬停提示「当前界面无法打开新窗口」，先核对这个窗口名是否仍被放行。
+
 `rpc` 是主进程 Host 服务的 capnweb stub：`rpc.sendRequest("codexhost/...")` 经主进程到达 Host；主进程把每条 app-server 通知以 `{ type: "mcp-notification", hostId, method, params }` 广播到窗口。Renderer 对主进程的调用（`startConversation`、`prewarmConversation`、`compactThread` 等）以 `["push", ["pipeline", id, [method], args]]` 经 `MessagePort.postMessage` 发出。
 
 识别与路由：
