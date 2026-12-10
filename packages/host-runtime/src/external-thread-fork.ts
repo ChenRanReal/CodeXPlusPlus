@@ -23,7 +23,6 @@ import {
   externalThreadValue,
   type ExternalThreadRepository,
 } from "./external-thread-repository.js";
-import { DELEGATION_THREAD_ID_ENV } from "./delegation-types.js";
 import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-runtime.js";
 import { ownTurns } from "./external-thread-side-chat.js";
 
@@ -42,7 +41,6 @@ export async function executeExternalThreadFork(input: {
   adapters: Map<ExternalHarnessId, HarnessAdapter>;
   repository: ExternalThreadRepository;
   runtime: ExternalThreadRuntime;
-  environment?: NodeJS.ProcessEnv;
 }): Promise<ExternalThreadForkResult> {
   const { source, fork, adapters, repository, runtime } = input;
   const targetCwd = fork.cwd ?? source.cwd;
@@ -174,13 +172,9 @@ export async function executeExternalThreadFork(input: {
 
   let opened: Awaited<ReturnType<HarnessAdapter["open"]>>;
   try {
-    opened = await adapter.open({
+    opened = await runtime.openSession(adapter, provisional, {
       kind: "fork",
       cwd: targetCwd,
-      environment: {
-        ...(input.environment ?? process.env),
-        [DELEGATION_THREAD_ID_ENV]: provisional.hostThreadId,
-      },
       sourceRef: nativeSessionRef as NativeSessionRef,
       checkpoint: boundary.nativeCheckpointRef as NativeCheckpointRef,
     });
@@ -279,7 +273,6 @@ async function forkWithoutHistory(input: {
   adapters: Map<ExternalHarnessId, HarnessAdapter>;
   repository: ExternalThreadRepository;
   runtime: ExternalThreadRuntime;
-  environment?: NodeJS.ProcessEnv;
 }): Promise<ExternalThreadForkResult> {
   const { source, fork, cwd, repository, runtime } = input;
   const adapter = input.adapters.get(source.harnessId);
@@ -329,13 +322,9 @@ async function forkWithoutHistory(input: {
     persisted?.permissionModeId;
   let opened: Awaited<ReturnType<HarnessAdapter["open"]>>;
   try {
-    opened = await adapter.open({
+    opened = await runtime.openSession(adapter, record, {
       kind: "create",
       cwd,
-      environment: {
-        ...(input.environment ?? process.env),
-        [DELEGATION_THREAD_ID_ENV]: record.hostThreadId,
-      },
       ...(model ? { model } : {}),
       ...(thinkingOptionId ? { thinkingOptionId } : {}),
       ...(contextWindowOptionId ? { contextWindowOptionId } : {}),

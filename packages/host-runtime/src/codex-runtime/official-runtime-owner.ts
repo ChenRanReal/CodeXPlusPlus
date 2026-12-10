@@ -36,6 +36,7 @@ interface Client {
   role: "task" | "management";
   output: CodexRuntimeOutput;
   onBackendStopped?: () => void;
+  prepareResume?: (params: JsonObject) => Promise<JsonObject | undefined>;
   runtime?: CodexRuntime;
   connecting?: Promise<CodexRuntime>;
   initializing?: Promise<JsonObject>;
@@ -221,8 +222,12 @@ export class OfficialRuntimeOwner {
     return stopping;
   }
 
-  attach(output: CodexRuntimeOutput, onBackendStopped?: () => void): OfficialClientSession {
-    return this.#attach("task", output, onBackendStopped);
+  attach(
+    output: CodexRuntimeOutput,
+    onBackendStopped?: () => void,
+    prepareResume?: Client["prepareResume"],
+  ): OfficialClientSession {
+    return this.#attach("task", output, onBackendStopped, prepareResume);
   }
 
   attachManagement(output: CodexRuntimeOutput): OfficialClientSession {
@@ -233,12 +238,14 @@ export class OfficialRuntimeOwner {
     role: Client["role"],
     output: CodexRuntimeOutput,
     onBackendStopped?: () => void,
+    prepareResume?: Client["prepareResume"],
   ): OfficialClientSession {
     const client: Client = {
       id: randomUUID(),
       role,
       output,
       ...(onBackendStopped ? { onBackendStopped } : {}),
+      ...(prepareResume ? { prepareResume } : {}),
       pending: new Map(),
       serverRequests: new Map(),
       threads: new Map(),
@@ -619,7 +626,7 @@ export class OfficialRuntimeOwner {
     if (!subscription || subscription.generation === runtime.generation) return;
     if (subscription.restoring) return subscription.restoring;
     const restoring = (async () => {
-      const resume = subscription.params;
+      const resume = (await client.prepareResume?.(subscription.params)) ?? subscription.params;
       const response = await runtime.request("thread/resume", resume);
       if (
         response.error ||

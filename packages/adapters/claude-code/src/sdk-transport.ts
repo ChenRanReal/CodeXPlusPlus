@@ -12,6 +12,7 @@ import {
 import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
 import { claudeLaunchEnv } from "./anthropic-env.js";
 import type { HarnessAccountSnapshot, HarnessThinkingOptionId } from "@codexhost/shared-contracts";
+import { SESSION_TODO_INSTRUCTIONS_ENV } from "@codexhost/shared-contracts";
 import {
   parseClaudeSlashCommands,
   type ClaudeSlashCommand,
@@ -573,6 +574,7 @@ export class ClaudeSdkTransport implements ClaudeTurnTransport {
       environment: this.#environment,
     });
     const thinking = claudeThinkingConfiguration(this.#thinkingOptionId);
+    const startup = this.#environment[SESSION_TODO_INSTRUCTIONS_ENV];
     const activeQuery = this.#queryFactory({
       prompt: this.#input,
       options: {
@@ -593,6 +595,15 @@ export class ClaudeSdkTransport implements ClaudeTurnTransport {
           : { type: "disabled" },
         ...(thinking.effort ? { effort: thinking.effort } : {}),
         pathToClaudeCodeExecutable: executable,
+        ...(startup
+          ? {
+              systemPrompt: {
+                type: "preset" as const,
+                preset: "claude_code" as const,
+                append: startup,
+              },
+            }
+          : {}),
         // Omitted settingSources loads user, project and local settings like the
         // Claude Code CLI, so project CLAUDE.md and .claude/skills apply.
         permissionMode: this.#permissionMode,

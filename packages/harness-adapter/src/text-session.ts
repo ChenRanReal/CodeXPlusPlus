@@ -799,6 +799,8 @@ export interface HarnessAccountDirectory {
 }
 
 export interface HarnessAdapter {
+  /** Accepts Host startup instructions via the native system prompt. */
+  readonly startupInstructions?: true;
   /** Native CLI version checks and explicit updates. Never updates the Host plugin,
    * starts a model Turn, or restarts existing Sessions. Commands are Adapter-owned.
    */

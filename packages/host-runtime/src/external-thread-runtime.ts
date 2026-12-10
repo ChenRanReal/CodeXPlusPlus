@@ -24,6 +24,7 @@ import {
 } from "@codexhost/protocol-core";
 import { HarnessOutputChannel } from "@codexhost/harness-adapter";
 import {
+  SESSION_TODO_INSTRUCTIONS_ENV,
   hostTurnIdSchema,
   sameHarnessModelRef,
   type HarnessContextWindowOptionId,
@@ -40,6 +41,7 @@ import {
   type ExternalThreadRepository,
 } from "./external-thread-repository.js";
 import { DELEGATION_THREAD_ID_ENV } from "./delegation-types.js";
+import { SESSION_TODO_INSTRUCTIONS } from "./delegation-skill.js";
 import { normalizeStoredModelRef, storedModelCatalog } from "./stored-model-ref.js";
 import { SessionStateObserver } from "./session-state-observer.js";
 import { DesktopRequestQueue } from "./desktop-request-queue.js";
@@ -240,6 +242,8 @@ export class ExternalThreadRuntime {
   readonly #consumeOutputs: (thread: ExternalThread) => Promise<void>;
   readonly #diagnose: (error: unknown) => void;
   readonly #environment: NodeJS.ProcessEnv;
+  readonly #sessionTodosEnabled: (() => Promise<boolean>) | undefined;
+  readonly #pendingStartupNotes = new WeakSet<HarnessSession>();
   readonly #repository: ExternalThreadRepository;
   readonly #lifecycle = new ExternalThreadLifecycle();
   readonly #hasRunningDescendants: (threadId: string) => boolean;
@@ -256,6 +260,7 @@ export class ExternalThreadRuntime {
   constructor(input: {
     adapters: Map<ExternalHarnessId, HarnessAdapter>;
     environment?: NodeJS.ProcessEnv;
+    sessionTodosEnabled?(): Promise<boolean>;
     repository: ExternalThreadRepository;
     consumeOutputs(thread: ExternalThread): Promise<void>;
     onWorkspace?(cwd: string): void;
@@ -271,6 +276,7 @@ export class ExternalThreadRuntime {
   }) {
     this.#adapters = input.adapters;
     this.#environment = input.environment ?? process.env;
+    this.#sessionTodosEnabled = input.sessionTodosEnabled;
     this.#repository = input.repository;
     this.#consumeOutputs = input.consumeOutputs;
     this.#onWorkspace = input.onWorkspace;
@@ -298,6 +304,41 @@ export class ExternalThreadRuntime {
 
   get(threadId: string): ExternalThread | undefined {
     return this.#threads.get(threadId);
+  }
+
+  /** Open a regular external Thread with the current launch-scoped instructions. */
+  async openSession(
+    adapter: HarnessAdapter,
+    record: StoredThreadRecordV1,
+    input: Parameters<HarnessAdapter["open"]>[0],
+  ) {
+    const environment: NodeJS.ProcessEnv = {
+      ...this.#environment,
+      [DELEGATION_THREAD_ID_ENV]: record.hostThreadId,
+    };
+    delete environment[SESSION_TODO_INSTRUCTIONS_ENV];
+    const enabled =
+      !record.ephemeral &&
+      !record.attachedToThreadId &&
+      !record.subagent &&
+      (await this.#sessionTodosEnabled?.().catch(() => false)) === true &&
+      !(await this.#repository.getDelegationByChild(record.hostThreadId));
+    if (enabled && adapter.startupInstructions)
+      environment[SESSION_TODO_INSTRUCTIONS_ENV] = SESSION_TODO_INSTRUCTIONS;
+    const opened = await adapter.open({ ...input, environment });
+    if (opened.ok && enabled && !adapter.startupInstructions)
+      this.#pendingStartupNotes.add(opened.value);
+    return opened;
+  }
+
+  /** Text-only adapters carry the startup note with their first accepted input. */
+  startupNote(session: HarnessSession): string | undefined {
+    return this.#pendingStartupNotes.has(session) ? SESSION_TODO_INSTRUCTIONS : undefined;
+  }
+
+  /** Release the launch note after native input was accepted. */
+  releaseStartupNote(session: HarnessSession): void {
+    this.#pendingStartupNotes.delete(session);
   }
 
   #detach(threadId: string): void {
@@ -892,10 +933,9 @@ export class ExternalThreadRuntime {
       adapter,
       thread.record,
     );
-    const opened = await adapter.open({
+    const opened = await this.openSession(adapter, thread.record, {
       kind: "resume",
       cwd: thread.record.cwd,
-      environment: { ...this.#environment, [DELEGATION_THREAD_ID_ENV]: thread.record.hostThreadId },
       nativeRef: thread.record.nativeSessionRef as NativeSessionRef,
       knownTurnRefs: thread.record.turnMappings.map(({ nativeTurnRef }) => nativeTurnRef),
       ...(restoredSelection?.model ? { model: restoredSelection.model } : {}),
@@ -1295,10 +1335,9 @@ export class ExternalThreadRuntime {
     const { selection: restoredSelection, migrated } = await this.#storedSelection(adapter, record);
     const opened = preparedSession
       ? { ok: true as const, value: preparedSession }
-      : await adapter.open({
+      : await this.openSession(adapter, record, {
           kind: "resume",
           cwd: record.cwd,
-          environment: { ...this.#environment, [DELEGATION_THREAD_ID_ENV]: record.hostThreadId },
           nativeRef: record.nativeSessionRef as NativeSessionRef,
           knownTurnRefs: record.turnMappings.map(({ nativeTurnRef }) => nativeTurnRef),
           ...(restoredSelection?.model ? { model: restoredSelection.model } : {}),

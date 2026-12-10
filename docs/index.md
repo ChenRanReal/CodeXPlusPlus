@@ -9,6 +9,7 @@
 | [`PRIVACY.md`](PRIVACY.md) | 公开隐私政策：项目独立性、本地存储、Harness 集成、凭据处理与数据删除。 |
 | [`../README.md`](../README.md) | CodeX++ 的使用与源码启动说明。方案来自原版 CodexHost。 |
 | [`product/task-board.md`](product/task-board.md) | Desktop 任务看板、对话建卡、跨 Agent 调度与验收。 |
+| [`product/session-todos.md`](product/session-todos.md) | 主 Thread 待办、Agent 记录、检查器与未完成总览。 |
 | [`project/领域术语表.md`](project/领域术语表.md) | Harness、Model、Provider、Account、Thread 等领域术语；命名产品和代码概念前阅读。 |
 
 ## Harness 架构与公共能力

@@ -80,6 +80,7 @@ export function sharedHostDesktop(
     hostExtensions?: HostExtensionManager | undefined;
     hostSchedules?: HostSchedules | undefined;
     delegationWorkflows?: DelegationWorkflowApi | undefined;
+    sessionTodos?: import("./session-todos.js").SessionTodos | undefined;
     store: ExternalThreadStore;
     prices: ModelPriceCatalog;
     updateCoordinator?: HostUpdateCoordinator;
@@ -110,6 +111,7 @@ export function sharedHostDesktop(
       hostExtensions: options.hostExtensions,
       hostSchedules: options.hostSchedules,
       delegationWorkflows: options.delegationWorkflows,
+      sessionTodos: options.sessionTodos,
       desktopInput: streams.input,
       desktopOutput: streams.output,
       diagnosticOutput: streams.diagnosticOutput,

@@ -284,6 +284,7 @@ export function createFixture(
     /** Adapters without Fake Session state, e.g. a real plugin used by an integration test. */
     additionalAdapters?: ReadonlyMap<ExternalHarnessId, HarnessAdapter>;
     mappingStore?: AppServerHostOptions["mappingStore"];
+    sessionTodos?: AppServerHostOptions["sessionTodos"];
     mappingStoreDirectory?: string;
     closeMappingStoreOnExit?: boolean;
     desktopOutput?: PassThrough;
@@ -350,6 +351,7 @@ export function createFixture(
     desktopOutput,
     diagnosticOutput,
     mappingStore,
+    sessionTodos: options.sessionTodos,
     ...(options.closeMappingStoreOnExit !== undefined
       ? { closeMappingStoreOnExit: options.closeMappingStoreOnExit }
       : {}),

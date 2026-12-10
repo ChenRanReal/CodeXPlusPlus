@@ -174,6 +174,14 @@ function hasHelpOption(arguments_: readonly string[]): boolean {
 export function delegationCliHelp(arguments_: readonly string[]): string | undefined {
   const [group, command, ...rest] = arguments_;
   if (!group || group === "--help" || group === "-h") return DELEGATION_HELP;
+  if (command === "--help" || command === "-h") {
+    if (group === "user_todo_list")
+      return "codexhost user_todo_list\nList the calling Thread's todo groups, items and IDs.\n";
+    if (group === "user_todo_add")
+      return "codexhost user_todo_add --input-file <path|->\nRead UTF-8 JSON {title, note?, group?, items: [text | {text, owner?: user|agent}]}. Merge into an open group of the same title and skip duplicate item text.\n";
+    if (group === "user_todo_check")
+      return "codexhost user_todo_check --group <id> [--item <id>] [--done true|false]\nCheck one item or the entire group. Omitting --done means true.\n";
+  }
   if (group === "events" && hasHelpOption([command ?? "", ...rest]))
     return `${COMMAND_HELP.events}\n\n${COMMAND_TAIL}\n`;
   if (!command || command === "--help" || command === "-h" || command === "help") {

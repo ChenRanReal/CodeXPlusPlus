@@ -1,3 +1,5 @@
+import { SESSION_TODO_INSTRUCTIONS_ENV } from "@codexhost/shared-contracts";
+
 const DELEGATION_ENVIRONMENT_KEYS = [
   "CODEXHOST_CLI_PATH",
   "CODEXHOST_RUNTIME_ENDPOINT",
@@ -14,6 +16,8 @@ export function antigravityDelegationInstructions(
   environment: NodeJS.ProcessEnv,
 ): string | undefined {
   return DELEGATION_ENVIRONMENT_KEYS.every((key) => environment[key])
-    ? ANTIGRAVITY_DELEGATION_INSTRUCTIONS
+    ? [ANTIGRAVITY_DELEGATION_INSTRUCTIONS, environment[SESSION_TODO_INSTRUCTIONS_ENV]]
+        .filter(Boolean)
+        .join("\n\n")
     : undefined;
 }

@@ -210,6 +210,65 @@ export async function runDelegationCli(input: {
       output.write(help);
       return 0;
     }
+    if (group === "user_todo_list" || group === "user_todo_add" || group === "user_todo_check") {
+      const parsed = parseDelegationArguments(input.arguments.slice(1));
+      const threadId = callerThreadId(environment);
+      if (
+        !threadId ||
+        !environment[DELEGATION_RUNTIME_ENDPOINT_ENV] ||
+        (await usesExternalClient(environment))
+      )
+        throw new DelegationControlError(
+          "UNSUPPORTED",
+          "Session todos require the calling Host Thread",
+        );
+      const action =
+        group === "user_todo_list" ? "list" : group === "user_todo_add" ? "add" : "check";
+      const allowed =
+        action === "add"
+          ? ["--input-file"]
+          : action === "check"
+            ? ["--group", "--item", "--done"]
+            : [];
+      if (
+        parsed.positionals.length ||
+        [...parsed.options.keys()].some((key) => !allowed.includes(key))
+      )
+        throw new DelegationControlError("INVALID_ARGUMENT", `See codexhost ${group} --help`);
+      let fields: Record<string, unknown> = {};
+      if (action === "add") {
+        const source = await resolveCliTextInput(parsed.options, "--input", input.stdin);
+        try {
+          const value: unknown = JSON.parse(source?.replace(/^\uFEFF/u, "") ?? "");
+          if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error();
+          fields = value as Record<string, unknown>;
+        } catch {
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "--input-file requires a JSON object",
+          );
+        }
+      } else if (action === "check") {
+        const done = value(parsed, "--done");
+        if (done !== undefined && done !== "true" && done !== "false")
+          throw new DelegationControlError("INVALID_ARGUMENT", "--done must be true or false");
+        fields = {
+          group: value(parsed, "--group"),
+          item: value(parsed, "--item"),
+          done: done === undefined ? undefined : done === "true",
+        };
+      }
+      writeJson(
+        output,
+        await requestRuntime({
+          environment,
+          path: "/v1/user-todo",
+          body: { ...fields, action, threadId: normalizeThreadId(threadId) },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
     const parsed = parseDelegationArguments(group === "events" ? input.arguments.slice(1) : rest);
     const format = value(parsed, "--format") ?? "json";
     if (format !== "json" && format !== "compact" && format !== "text") {

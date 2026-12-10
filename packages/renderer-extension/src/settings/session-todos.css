@@ -1,0 +1,135 @@
+.session-todos-inspector,
+.session-todos-overview {
+  color: var(--color-text-primary, CanvasText);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.session-todos-inspector {
+  margin: 0 0 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-secondary, color-mix(in srgb, currentColor 18%, transparent));
+  border-radius: 10px;
+  background: var(--color-background-primary, Canvas);
+}
+.session-todos-inspector[hidden],
+.session-todos-overview[hidden] {
+  display: none;
+}
+.session-todos-inspector summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.session-todos-inspector-body {
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+.session-todos-overview {
+  margin-top: 24px;
+}
+.session-todos-overview h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.session-todos-thread {
+  margin-top: 16px;
+}
+.session-todos-thread h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.session-todos-thread h3 button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.session-todos-counts,
+.session-todos-setting,
+.session-todos-actions,
+.session-todos-form-row,
+.session-todos-group-title,
+.session-todos-item,
+.session-todos-item-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.session-todos-actions,
+.session-todos-counts {
+  flex-wrap: wrap;
+}
+.session-todos-counts {
+  gap: 16px;
+  margin: 0;
+}
+.session-todos-group-title,
+.session-todos-item-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.session-todos-group {
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid var(--color-border-secondary, color-mix(in srgb, currentColor 14%, transparent));
+  border-radius: 8px;
+}
+.session-todos-item {
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+.session-todos-item.is-done .session-todos-item-text span {
+  text-decoration: line-through;
+}
+.session-todos-owner,
+.session-todos-note {
+  color: var(--color-text-secondary, color-mix(in srgb, CanvasText 72%, Canvas));
+}
+.session-todos-owner {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  white-space: nowrap;
+  font-size: 11px;
+}
+.session-todos-note {
+  margin: 3px 0 3px 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.session-todos-inspector button {
+  font: inherit;
+  border-radius: 6px;
+  padding: 2px 7px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.session-todos-inspector button:hover {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.session-todos-inspector button:disabled {
+  opacity: 0.5;
+}
+.session-todos-inspector [role="alert"]:not(:empty),
+.session-todos-form [role="alert"]:not(:empty) {
+  margin: 6px 0;
+}
+.session-todos-form,
+.session-todos-form-items,
+.session-todos-form label {
+  display: grid;
+  gap: 6px;
+}
+.session-todos-form input,
+.session-todos-form select {
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 5px;
+  color: inherit;
+  background: var(--color-background-primary, Canvas);
+  border: 1px solid var(--color-border-secondary, color-mix(in srgb, currentColor 20%, transparent));
+}
+.session-todos-form-row input {
+  flex: 1;
+}

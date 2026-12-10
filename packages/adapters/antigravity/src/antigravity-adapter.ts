@@ -1631,6 +1631,7 @@ function promptParts(command: TurnStartCommand): AntigravityPromptInputPart[] {
 }
 
 export class AntigravityAdapter implements HarnessAdapter {
+  readonly startupInstructions = true;
   readonly harnessId = harnessId;
   readonly commandCatalog = ANTIGRAVITY_COMMAND_CATALOG;
   readonly liveCommandCatalog = true;

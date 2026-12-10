@@ -77,7 +77,8 @@ import {
   rewriteDelegationMentionInput,
   rewriteDelegationMentionText,
 } from "./delegation-mention-rewrite.js";
-import { managedDelegationSkillReference } from "./delegation-skill.js";
+import { managedDelegationSkillReference, SESSION_TODO_INSTRUCTIONS } from "./delegation-skill.js";
+import { SESSION_TODOS_CHANGED_METHOD, SESSION_TODOS_METHOD } from "@codexhost/shared-contracts";
 import { AccountRateLimits } from "./codex-runtime/account-rate-limits.js";
 import { NativeAccountObserver } from "./native-account-observer.js";
 import { nativeThreadSupportsReferences } from "./native-thread-reference-capability.js";
@@ -245,7 +246,6 @@ import {
   DELEGATION_CLI_PATH_ENV,
   DELEGATION_RUNTIME_ENDPOINT_ENV,
   DELEGATION_RUNTIME_TOKEN_ENV,
-  DELEGATION_THREAD_ID_ENV,
   DelegationControlError,
 } from "./delegation-types.js";
 import type { resolveDelegationConfiguration } from "./delegation-configuration.js";
@@ -430,6 +430,7 @@ export interface AppServerHostOptions {
   hostExtensions?: HostExtensionManager | undefined;
   hostSchedules?: HostSchedules | undefined;
   delegationWorkflows?: DelegationWorkflowApi | undefined;
+  sessionTodos?: import("./session-todos.js").SessionTodos | undefined;
   /** Private external-session owner: never forwards requests to native Codex. */
   externalOnly?: boolean;
   /** Shared service's live Desktop connection count, not native client subscriptions. */
@@ -895,6 +896,7 @@ export class AppServerHost {
   #sessionImportRequests: SessionImportRequests | undefined;
   readonly #delegationApi: DelegationControlRegistration;
   #unregisterDelegationApi: (() => void) | undefined;
+  #unsubscribeSessionTodos: (() => void) | undefined;
   #unsubscribeOfficialState: (() => void) | undefined;
   #activeOfficialTurns = new Map<string, string>();
   #threadIdleListeners = new Set<(threadId: string) => void>();
@@ -1104,6 +1106,12 @@ export class AppServerHost {
       }));
     this.#officialRuntime = new OfficialRuntimeClient({
       scope: this.#officialRuntimeScope,
+      ...(options.sessionTodos
+        ? {
+            prepareResume: (params: JsonObject) =>
+              this.#officialTodoStartupParams("thread/resume", params),
+          }
+        : {}),
       refreshBeforeRequests: !options.externalOnly,
       onBackendStopped: () => {
         this.#pendingOfficialTurnStarts.clear();
@@ -1195,6 +1203,9 @@ export class AppServerHost {
       repository: this.#repository,
       consumeOutputs: (thread) => this.#consumeHarnessOutputs(thread),
       onWorkspace: (cwd) => this.#skills?.prepare(cwd),
+      ...(options.sessionTodos
+        ? { sessionTodosEnabled: () => options.sessionTodos?.enabled() ?? Promise.resolve(false) }
+        : {}),
       diagnose: (error) => this.#diagnose(error),
       subagentRunning: (threadId) => this.#subagentThreadStatuses.get(threadId) === "active",
       hasRunningDescendants: (threadId) => this.#hasRunningSubagents(threadId),
@@ -1298,6 +1309,7 @@ export class AppServerHost {
         list: (input) => this.#waitForPlugins().then(() => this.#delegationCoordinator.list(input)),
         canHandleStart: (input) => this.#canHandleDelegationStart(input),
         ownsThread: (threadId) => this.#ownsDelegationThread(threadId),
+        sessionTodoThreadTitle: (threadId) => this.#sessionTodoThreadTitle(threadId),
         executionHostId: (threadId) => {
           const thread = this.#externalRuntime.get(threadId);
           return thread ? this.#executionHosts.get(thread) : undefined;
@@ -1397,6 +1409,13 @@ export class AppServerHost {
         },
       });
     this.delegationWorkflows = options.delegationWorkflows;
+    if (!options.externalOnly) {
+      this.#unsubscribeSessionTodos = options.sessionTodos?.subscribe(() => {
+        void this.#writer
+          .json({ method: SESSION_TODOS_CHANGED_METHOD, params: {} })
+          .catch((error: unknown) => this.#diagnose(error));
+      });
+    }
     this.#desktopControl = new DesktopControlRequests(
       {
         hostExtensions: this.hostExtensions,
@@ -1683,6 +1702,7 @@ export class AppServerHost {
       await this.#closeAdapters();
       this.#unregisterDelegationApi?.();
       this.#unregisterDelegationApi = undefined;
+      this.#unsubscribeSessionTodos?.();
       this.#unsubscribeOfficialState?.();
       this.#unsubscribeOfficialState = undefined;
       if (this.#options.closeMappingStoreOnExit !== false) {
@@ -1761,6 +1781,7 @@ export class AppServerHost {
       this.#routeObservationTracker.clear();
       this.#unregisterDelegationApi?.();
       this.#unregisterDelegationApi = undefined;
+      this.#unsubscribeSessionTodos?.();
       this.#unsubscribeOfficialState?.();
       this.#unsubscribeOfficialState = undefined;
       if (this.#options.closeMappingStoreOnExit !== false) {
@@ -1827,8 +1848,12 @@ export class AppServerHost {
     const threadId = this.#pendingOfficialDeletes.get(value.id);
     if (threadId === undefined) return;
     this.#pendingOfficialDeletes.delete(value.id);
-    if ("result" in value && !("error" in value))
+    if ("result" in value && !("error" in value)) {
+      void this.#options.sessionTodos
+        ?.forget(threadId)
+        .catch((error: unknown) => this.#diagnose(error));
       void this.#forgetDeletedThread(threadId).catch((error: unknown) => this.#diagnose(error));
+    }
   }
 
   /**
@@ -2101,6 +2126,21 @@ export class AppServerHost {
     origin: HostRequestOrigin,
   ): Promise<void> {
     if (this.#closeRequested) return;
+    if (request.method === SESSION_TODOS_METHOD) {
+      this.#dispatchDesktopReply(request, async () => {
+        try {
+          const todos = this.#options.sessionTodos;
+          if (!todos) throw new Error("Session todos are unavailable on this Host");
+          const result = await todos.request(request.params, undefined, (id) =>
+            this.#sessionTodoThreadTitle(id),
+          );
+          await this.#writer.json(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
+        } catch (error) {
+          await this.#writer.json(rpcError(request, -32000, errorMessage(error)));
+        }
+      });
+      return;
+    }
     // Desktop's extension create wraps the ordinary thread/start parameters.
     // Only unwrap an explicit external carrier; native extensions stay byte-transparent.
     if (
@@ -2482,13 +2522,16 @@ export class AppServerHost {
         ? this.#observedSessionUsage.requestOptions(request.method, request.params)
         : null;
       const titleParams = normalizeDesktopTitleMcp(request.method, request.params);
-      if (options || titleParams) {
+      const nativeParams = titleParams ?? (isRecord(request.params) ? request.params : undefined);
+      const startup =
+        nativeParams && (await this.#officialTodoStartupParams(request.method, nativeParams));
+      if (options || titleParams || startup) {
         const original = parseJsonFrame(frame);
         if (isRecord(original))
           frame = encodeJsonFrame({
             ...original,
             params: {
-              ...(titleParams ?? (isRecord(original.params) ? original.params : {})),
+              ...(startup ?? titleParams ?? (isRecord(original.params) ? original.params : {})),
               ...options,
             },
           });
@@ -2586,6 +2629,7 @@ export class AppServerHost {
       this.#nativeAccountObserver?.observe(parsed);
       return;
     }
+    this.#observeOfficialDeleteResponse(parsed);
     try {
       const privateTelemetry =
         isRecord(parsed) &&
@@ -2600,7 +2644,6 @@ export class AppServerHost {
     } finally {
       // A start response settles only its own request, after the response reaches Desktop.
       this.#observeOfficialTurnStartResponse(parsed);
-      this.#observeOfficialDeleteResponse(parsed);
       this.#finishOfficialTurn(parsed);
     }
     this.#nativeAccountObserver?.observe(parsed);
@@ -2673,7 +2716,8 @@ export class AppServerHost {
 
   async #requestClientNative(method: string, params: JsonObject): Promise<ConsoleHostReply> {
     try {
-      const response = await this.#requestOfficial(method, params, false);
+      const startup = await this.#officialTodoStartupParams(method, params);
+      const response = await this.#requestOfficial(method, startup ?? params, false);
       if (isRecord(response.error)) {
         return {
           error: {
@@ -2684,6 +2728,16 @@ export class AppServerHost {
                 : "Native Codex request failed",
           },
         };
+      }
+      if (
+        method === "thread/delete" &&
+        typeof params.threadId === "string" &&
+        "result" in response
+      ) {
+        await this.#options.sessionTodos
+          ?.forget(params.threadId)
+          .catch((error: unknown) => this.#diagnose(error));
+        await this.#forgetDeletedThread(params.threadId);
       }
       return { result: (response.result ?? null) as JsonValue };
     } catch (error) {
@@ -2908,6 +2962,94 @@ export class AppServerHost {
       ...(typeof thread.cwd === "string" && thread.cwd.trim() ? { cwd: thread.cwd } : {}),
       ...(typeof title === "string" && title.trim() ? { title } : {}),
     };
+  }
+
+  /** Resolve the Host identity and exclude delegated, attached and native child sessions. */
+  async #sessionTodoThreadTitle(threadId: string): Promise<string | null> {
+    const id = hostThreadIdSchema.safeParse(threadId);
+    if (!id.success || (await this.#repository.getDelegationByChild(id.data))) return null;
+    const record =
+      this.#externalRuntime.get(threadId)?.record ?? (await this.#repository.find(id.data));
+    if (record) {
+      if (record.ephemeral || record.subagent || record.attachedToThreadId) return null;
+      return record.title || record.preview || threadId;
+    }
+    const response = await this.#requestOfficial("thread/read", { threadId, includeTurns: false });
+    const thread =
+      isRecord(response.result) && isRecord(response.result.thread) ? response.result.thread : null;
+    if (
+      thread?.id !== threadId ||
+      thread.ephemeral === true ||
+      thread.attachedToThreadId ||
+      (isRecord(thread.source) && ("subAgent" in thread.source || "subagent" in thread.source))
+    )
+      return null;
+    return (
+      (typeof thread.name === "string" && thread.name) ||
+      (typeof thread.preview === "string" && thread.preview) ||
+      threadId
+    );
+  }
+
+  /** Append the startup note at native Codex's developer-instructions entry point. */
+  async #officialTodoStartupParams(
+    method: string,
+    params: JsonObject,
+  ): Promise<JsonObject | undefined> {
+    if (method !== "thread/start" && method !== "thread/resume" && method !== "thread/fork")
+      return undefined;
+    const store = this.#options.sessionTodos;
+    if (!store) return undefined;
+    if (isRecord(params.request)) {
+      const nested = await this.#officialTodoStartupParams(method, params.request);
+      return nested ? { ...params, request: nested } : undefined;
+    }
+    const existing =
+      typeof params.developerInstructions === "string" ? params.developerInstructions : "";
+    const suffix = `\n\n${SESSION_TODO_INSTRUCTIONS}`;
+    let base =
+      existing === SESSION_TODO_INSTRUCTIONS
+        ? ""
+        : existing.endsWith(suffix)
+          ? existing.slice(0, -suffix.length)
+          : existing;
+    const enabled =
+      params.ephemeral !== true &&
+      !params.attachToSource &&
+      !params.attachedToThreadId &&
+      params.history == null &&
+      params.path == null &&
+      (await store.enabled().catch(() => false));
+    const eligible =
+      enabled &&
+      (method === "thread/start" ||
+        (typeof params.threadId === "string" &&
+          (await this.#sessionTodoThreadTitle(params.threadId).catch(() => null)) !== null));
+    if (eligible && typeof params.developerInstructions !== "string") {
+      const override = isRecord(params.config) ? params.config.developer_instructions : undefined;
+      if (typeof override === "string") base = override;
+      else {
+        const reply = await this.#requestOfficial(
+          "config/read",
+          {
+            ...(typeof params.cwd === "string" ? { cwd: params.cwd } : {}),
+          },
+          false,
+        ).catch(() => null);
+        const config =
+          reply && isRecord(reply.result) && isRecord(reply.result.config)
+            ? reply.result.config
+            : null;
+        if (typeof config?.developer_instructions === "string")
+          base = config.developer_instructions;
+      }
+    }
+    const instructions = eligible
+      ? [base, SESSION_TODO_INSTRUCTIONS].filter(Boolean).join("\n\n")
+      : base;
+    return instructions === existing
+      ? undefined
+      : { ...params, developerInstructions: instructions || null };
   }
 
   async #inspectOfficialDelegationTarget(
@@ -5443,14 +5585,10 @@ export class AppServerHost {
       return;
     }
 
-    const sessionResult = await adapter.open({
+    const sessionResult = await this.#externalRuntime.openSession(adapter, record, {
       kind: "create",
       cwd,
       ...(prewarm ? { prewarm: true } : {}),
-      environment: {
-        ...(this.#options.environment ?? process.env),
-        [DELEGATION_THREAD_ID_ENV]: record.hostThreadId,
-      },
       ...(requestedModel ? { model: requestedModel } : {}),
       ...(requestedThinkingOptionId ? { thinkingOptionId: requestedThinkingOptionId } : {}),
       ...(requestedContextWindowOptionId
@@ -5626,7 +5764,6 @@ export class AppServerHost {
       adapters: this.#externalAdapters,
       repository: this.#repository,
       runtime: this.#externalRuntime,
-      environment: this.#options.environment ?? process.env,
     });
     if (!result.ok) {
       await this.#writer.json(rpcError(request, result.error.code, result.error.message));
@@ -5651,7 +5788,6 @@ export class AppServerHost {
       adapters: this.#externalAdapters,
       repository: this.#repository,
       runtime: this.#externalRuntime,
-      environment: this.#options.environment ?? process.env,
     });
     if (!result.ok) {
       await this.#writer.json(rpcError(request, result.error.code, result.error.message));
@@ -5715,7 +5851,6 @@ export class AppServerHost {
       adapters: this.#externalAdapters,
       repository: this.#repository,
       runtime: this.#externalRuntime,
-      environment: this.#options.environment ?? process.env,
     });
     if (!result.ok) {
       await this.#writer.json(rpcError(request, result.error.code, result.error.message));
@@ -5736,7 +5871,6 @@ export class AppServerHost {
       adapters: this.#externalAdapters,
       repository: this.#repository,
       runtime: this.#externalRuntime,
-      environment: this.#options.environment ?? process.env,
     });
     if (!result.ok) {
       await this.#writer.json(rpcError(request, result.error.code, result.error.message));
@@ -5834,6 +5968,9 @@ export class AppServerHost {
     this.#routeObservationTracker.forgetThread(location.record.hostThreadId);
     this.#externalQueue.clear(location.record.hostThreadId);
     this.#queuedTurnStarts.delete(location.record.hostThreadId);
+    await this.#options.sessionTodos
+      ?.forget(location.record.hostThreadId)
+      .catch((error: unknown) => this.#diagnose(error));
     await this.#writer.json(rpcEnvelope(request, { result: {} }));
     await this.#writer.json({
       method: "thread/deleted",
@@ -6162,7 +6299,7 @@ export class AppServerHost {
       if (!this.#externalSessionAvailable(thread)) {
         throw new Error("External Harness Session is no longer available");
       }
-      const injected = withInjectedText(stored, text);
+      const injected = withInjectedText(stored, text, await this.#externalTodoStartupNote(thread));
       const result = await thread.session.execute({
         type: "turn.start",
         turnId,
@@ -6174,6 +6311,7 @@ export class AppServerHost {
         }
         throw new Error(result.error.message);
       }
+      this.#externalRuntime.releaseStartupNote(thread.session);
       await this.#releaseInjectedText(thread, turnId, injected);
     } catch (error) {
       thread.running = false;
@@ -6894,7 +7032,11 @@ export class AppServerHost {
         await this.#notifyExternalThreadStarted(thread.thread);
       }
       const stored = await this.#repository.find(thread.id);
-      const injected = withInjectedText(stored, rewriteDelegationMentionText(text));
+      const injected = withInjectedText(
+        stored,
+        rewriteDelegationMentionText(text),
+        await this.#externalTodoStartupNote(thread),
+      );
       if (!this.#externalSessionAvailable(thread)) {
         throw new ExternalSteerError(-32073, "External Thread is no longer available");
       }
@@ -6904,6 +7046,7 @@ export class AppServerHost {
         input: [{ type: "text", text: injected.text }],
       });
       if (!result.ok) throw new ExternalSteerError(-32073, result.error.message);
+      this.#externalRuntime.releaseStartupNote(thread.session);
       await this.#releaseInjectedText(thread, turnId, injected);
       return { turnId, turn: projection.projector.pendingTurn(), gate };
     } catch (error) {
@@ -6916,6 +7059,14 @@ export class AppServerHost {
       this.#signalActiveWorkChanged();
       throw error;
     }
+  }
+
+  /** A prewarmed Session can wait for input across a setting change. */
+  async #externalTodoStartupNote(thread: ExternalThread): Promise<string | undefined> {
+    const note = this.#externalRuntime.startupNote(thread.session);
+    return note && (await this.#options.sessionTodos?.enabled().catch(() => false))
+      ? note
+      : undefined;
   }
 
   /**

@@ -77,6 +77,10 @@ import {
 } from "./renderer-transcript-dom.js";
 import { RendererCodexAccountState } from "./renderer-codex-account-state.js";
 import {
+  mountSessionTodoInspector,
+  type RendererSessionTodosClient,
+} from "./settings/session-todos.js";
+import {
   createRendererCodexUsageGate,
   type RendererCodexUsageGate,
   type RendererCodexUsageGateStatus,
@@ -734,6 +738,12 @@ interface MountedComposer {
   draftUsageClient: RendererModelClient | null;
   commandRequestGeneration: number;
   nativeInferenceRoute: RendererNativeInferenceRoute;
+  sessionTodos?: {
+    client: RendererSessionTodosClient;
+    threadId: string;
+    locale: string;
+    dispose(): void;
+  };
 }
 
 interface MountedCatalogRequest {
@@ -1041,10 +1051,17 @@ export function installRendererBindingProbe(
   );
   let connectionDiagnostics: RendererConnectionDiagnostics | null = null;
   const remoteConnections = createRemoteConnectionsControl(window, modelClientForHost);
+  const sessionTodosClient = (hostId: string): RendererSessionTodosClient | null => {
+    const client = modelClientForHost(hostId);
+    return client?.requestSessionTodos && client.subscribeSessionTodos
+      ? (client as RendererSessionTodosClient)
+      : null;
+  };
   const settingsLifecycle = installRendererSettingsLifecycle(window, {
     getConnectionDiagnostics: () => connectionDiagnostics,
     getAccountClient: () => modelClientForHost("local"),
     getDelegationClient: () => modelClientForHost("local"),
+    getSessionTodosClient: () => sessionTodosClient("local"),
     getModelSourcesClient: () => modelClientForHost("local"),
     getRestartClient: () => modelClientForHost("local"),
     async openHostScheduleThread(threadId, signal) {
@@ -1285,6 +1302,40 @@ export function installRendererBindingProbe(
     if (!isMountedComposer(mounted.composer)) return;
     restorePendingDraftPreference(mounted);
     const hostId = mounted.hostId;
+    const threadId = threadIdFromComposerModelTarget(mounted.modelTarget);
+    const todos = hostId && threadId ? sessionTodosClient(hostId) : null;
+    const locale = settingsLifecycle.locale;
+    if (
+      mounted.sessionTodos &&
+      (mounted.sessionTodos.threadId !== threadId ||
+        mounted.sessionTodos.client !== todos ||
+        mounted.sessionTodos.locale !== locale)
+    ) {
+      mounted.sessionTodos.dispose();
+      delete mounted.sessionTodos;
+    }
+    if (todos && threadId && !mounted.sessionTodos) {
+      mounted.sessionTodos = {
+        client: todos,
+        threadId,
+        locale,
+        dispose: mountSessionTodoInspector({
+          composer: mounted.composer,
+          threadId,
+          locale,
+          client: todos,
+          ...(hostId === "local"
+            ? { openOverview: () => settingsLifecycle.openSessionSettings() }
+            : {}),
+          isCurrent: () =>
+            mounted.composer.isConnected &&
+            threadIdFromComposerModelTarget(findComposerModelTarget(mounted.composer)) ===
+              threadId &&
+            mounted.composer.getClientRects().length > 0 &&
+            !mounted.composer.closest('[hidden], [inert], [aria-hidden="true"]'),
+        }),
+      };
+    }
     mounted.control.setPlugins(
       hostId
         ? (hostHarnessAvailabilityState(hostId).plugins ?? EMPTY_PLUGINS).map(
@@ -4298,6 +4349,7 @@ export function installRendererBindingProbe(
         mounted.codexUsageGate.dispose();
         mounted.codexUsageBanner.dispose();
         mounted.nativeInferenceRoute.dispose();
+        mounted.sessionTodos?.dispose();
         nativeDraftWorkspaces.delete(composer);
         disposeComposerAgentControl(mounted.control);
         ownershipRecovery.delete(mounted);
@@ -5013,6 +5065,7 @@ export function installRendererBindingProbe(
         mounted.codexUsageGate.dispose();
         mounted.codexUsageBanner.dispose();
         mounted.nativeInferenceRoute.dispose();
+        mounted.sessionTodos?.dispose();
         disposeComposerAgentControl(mounted.control);
       }
       nativeDraftWorkspaces.clear();

@@ -6,6 +6,9 @@ import path from "node:path";
 import { replaceFile } from "./atomic-replace.js";
 
 const SKILL_VERSION = 19;
+
+/** Launch-scoped instructions for main Threads with recording enabled. */
+export const SESSION_TODO_INSTRUCTIONS = `When your reply lists actions for the user to handle later (deployment, verification, configuration, coordination, or work deferred beyond this turn), record those actions in this Thread before replying. Use the executable in CODEXHOST_CLI_PATH with your native shell tool. First call user_todo_list. Then call user_todo_add --input-file <UTF-8 JSON path> with {"title":"...","items":["..."]}; optional note or group (group ID) may be supplied. Items default to owner user; use {"text":"...","owner":"agent"} for work an agent can handle later. Merge with an open group of the same title and skip existing text. Keep the user's language. When the user says an action is complete, find its IDs with user_todo_list and call user_todo_check --group <id> [--item <id>]. Keep steps you will do this turn in your native plan. These commands only maintain the Thread checklist.`;
 export const DELEGATION_SKILL_NAME = "codexhost-delegation";
 const SKILL_RELATIVE_PATH = path.join("skills", DELEGATION_SKILL_NAME, "SKILL.md");
 const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [

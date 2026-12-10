@@ -6,6 +6,7 @@ import {
   type HarnessDiscoverySpec,
 } from "@codexhost/harness-discovery";
 import { CodeBuddyError } from "./common.js";
+import { SESSION_TODO_INSTRUCTIONS_ENV } from "@codexhost/shared-contracts";
 
 export const codeBuddyDiscoverySpec: HarnessDiscoverySpec = {
   id: "codebuddy",
@@ -48,7 +49,12 @@ export function codeBuddyInvocation(
           "CODEXHOST_RUNTIME_TOKEN",
           "CODEXHOST_THREAD_ID",
         ].every((key) => environment[key])
-          ? ["--append-system-prompt", CODEBUDDY_DELEGATION_INSTRUCTIONS]
+          ? [
+              "--append-system-prompt",
+              [CODEBUDDY_DELEGATION_INSTRUCTIONS, environment[SESSION_TODO_INSTRUCTIONS_ENV]]
+                .filter(Boolean)
+                .join("\n\n"),
+            ]
           : []),
       ],
       env,

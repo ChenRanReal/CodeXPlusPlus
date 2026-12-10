@@ -153,6 +153,7 @@ export async function routeDelegationRequest(
     watchApi?: DelegationWatchApi;
     workflowApi?: DelegationWorkflowApi;
     inventory?: HostInventory;
+    sessionTodos?: import("./session-todos.js").SessionTodos;
   },
   route: string | undefined,
   body: Record<string, unknown>,
@@ -277,6 +278,21 @@ export async function routeDelegationRequest(
       }
       return board.request(request, sourceThreadId);
     }
+    case "/v1/user-todo": {
+      if (!handlers.sessionTodos)
+        throw new DelegationControlError(
+          "UNSUPPORTED",
+          "Session todos require the calling Host Thread",
+        );
+      const { threadId, ...request } = body;
+      if (typeof threadId !== "string" || !threadId)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "Session todos require the calling Thread",
+        );
+      const result = await handlers.sessionTodos.request(request, threadId);
+      return { groups: result.threads[0]?.groups ?? [] };
+    }
     case "/v1/workflow/list":
       return workflowApi(handlers.workflowApi).list();
     case "/v1/workflow/run":
@@ -294,6 +310,7 @@ export async function routeDelegationRequest(
 }
 
 export async function startDelegationControlServer(input: {
+  sessionTodos?: import("./session-todos.js").SessionTodos;
   token: string;
   api: DelegationControlApi;
   watchApi?: DelegationWatchApi;

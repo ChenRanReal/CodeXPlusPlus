@@ -388,6 +388,7 @@ export interface DelegationControlApi {
 }
 
 export interface DelegationControlRegistration extends DelegationControlApi {
+  sessionTodoThreadTitle?(threadId: string): Promise<string | null>;
   executionHostId?(threadId: string): string | undefined;
   onThreadIdle?(listener: (threadId: string) => void): () => void;
   canHandleStart(input: DelegationStartInput): boolean | Promise<boolean>;

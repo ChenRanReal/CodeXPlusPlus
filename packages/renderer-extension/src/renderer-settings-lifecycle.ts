@@ -57,6 +57,10 @@ const DESKTOP_SETTINGS_PAGE_IDS = new Set([
 ]);
 
 import { createTaskBoardPage } from "./settings/task-board-page.js";
+import {
+  createSessionTodosPage,
+  type RendererSessionTodosClient,
+} from "./settings/session-todos.js";
 
 export interface RendererSettingsLifecycleOptions {
   harnessSchedules?: HarnessSchedulesPageOptions;
@@ -64,6 +68,7 @@ export interface RendererSettingsLifecycleOptions {
   getConnectionDiagnostics?(): RendererConnectionDiagnostics | null;
   getAccountClient?(): RendererCodexAccountClient | null;
   getDelegationClient?(): RendererDelegationClient | null;
+  getSessionTodosClient?(): RendererSessionTodosClient | null;
   getModelSourcesClient?(): Partial<RendererModelSourcesClient> | null;
   getRestartClient?(): RendererHostRestartClient | null;
   getSessionImportClient?(hostId?: string): RendererSessionImportClient | null;
@@ -80,6 +85,7 @@ export interface RendererSettingsLifecycleOptions {
 
 export interface RendererSettingsLifecycleControl {
   readonly locale: RendererSettingsLocale;
+  openSessionSettings(): void;
   refresh(): boolean;
   dispose(): void;
 }
@@ -232,6 +238,22 @@ export function installRendererSettingsLifecycle(
           }
         : null,
     ).filter(({ id }) => DESKTOP_SETTINGS_PAGE_IDS.has(id));
+    if (options.getSessionTodosClient) {
+      definitions.push(
+        createSessionTodosPage({
+          locale: messages.locale,
+          getClient: options.getSessionTodosClient,
+          ...(openScheduledThread
+            ? {
+                async openThread(id, signal) {
+                  await openScheduledThread(id, signal);
+                  if (!signal.aborted) shell?.close();
+                },
+              }
+            : {}),
+        }),
+      );
+    }
     const nextShell = installRendererSettingsShell(definitions, messages, ownerWindow.document, {
       pluginPages: nextPluginPages,
       ...(options.getRestartClient ? { getRestartClient: options.getRestartClient } : {}),
@@ -486,6 +508,11 @@ export function installRendererSettingsLifecycle(
   checkReleaseAnnouncement();
 
   return {
+    openSessionSettings() {
+      if (!options.getSessionTodosClient) return;
+      taskBoard?.close();
+      shell?.openSettings(undefined, "sessions");
+    },
     get locale() {
       return locale;
     },

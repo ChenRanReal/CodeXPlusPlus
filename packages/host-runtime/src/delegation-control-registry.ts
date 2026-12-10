@@ -413,6 +413,12 @@ export class DelegationControlRegistry implements DelegationControlApi, Delegati
     return only(matches, message);
   }
 
+  /** Look up a main Thread through its owning Runtime. */
+  async sessionTodoThreadTitle(threadId: string): Promise<string | null> {
+    const owner = await this.#registrationForThread(threadId);
+    return (await owner.sessionTodoThreadTitle?.(threadId)) ?? null;
+  }
+
   async #registrationForThread(threadId: string): Promise<DelegationControlRegistration> {
     const registrations = [...this.#registrations];
     const matches = await this.#matching((registration) => registration.ownsThread(threadId));

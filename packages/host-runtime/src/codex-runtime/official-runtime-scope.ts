@@ -125,8 +125,12 @@ export class OfficialRuntimeScope {
     return transition?.then(() => this.start()).then(() => this.refreshBeforeRequest());
   }
 
-  attach(output: CodexRuntimeOutput, onBackendStopped?: () => void): OfficialClientSession {
-    return this.owner.attach(output, onBackendStopped);
+  attach(
+    output: CodexRuntimeOutput,
+    onBackendStopped?: () => void,
+    prepareResume?: (params: JsonObject) => Promise<JsonObject | undefined>,
+  ): OfficialClientSession {
+    return this.owner.attach(output, onBackendStopped, prepareResume);
   }
 
   /** Retire an idle generation without closing its clients or scheduling recovery. */
@@ -208,11 +212,12 @@ export class OfficialRuntimeClient {
     scope: OfficialRuntimeScope;
     output: CodexRuntimeOutput;
     onBackendStopped?: () => void;
+    prepareResume?: (params: JsonObject) => Promise<JsonObject | undefined>;
     refreshBeforeRequests?: boolean;
   }) {
     this.#scope = input.scope;
     this.#refreshBeforeRequests = input.refreshBeforeRequests ?? true;
-    this.#session = input.scope.attach(input.output, input.onBackendStopped);
+    this.#session = input.scope.attach(input.output, input.onBackendStopped, input.prepareResume);
   }
 
   initialize(): Promise<void> {

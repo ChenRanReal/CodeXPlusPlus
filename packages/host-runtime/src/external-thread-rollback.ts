@@ -22,7 +22,6 @@ import {
   externalThreadValue,
   type ExternalThreadRepository,
 } from "./external-thread-repository.js";
-import { DELEGATION_THREAD_ID_ENV } from "./delegation-types.js";
 import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-runtime.js";
 import { ownTurns } from "./external-thread-side-chat.js";
 
@@ -129,7 +128,6 @@ async function executeCurrentLastTurnRollback(input: {
   adapters: Map<ExternalHarnessId, HarnessAdapter>;
   repository: ExternalThreadRepository;
   runtime: ExternalThreadRuntime;
-  environment?: NodeJS.ProcessEnv;
 }): Promise<ExternalThreadRollbackResult> {
   const { current, adapters, repository, runtime } = input;
   // Keep the preparation version even if another Host operation replaces current.record.
@@ -152,13 +150,9 @@ async function executeCurrentLastTurnRollback(input: {
   const configuration = currentConfiguration(current);
   let opened: Awaited<ReturnType<HarnessAdapter["open"]>>;
   try {
-    opened = await adapter.open({
+    opened = await runtime.openSession(adapter, currentRecord, {
       kind: "rollbackLastTurn",
       cwd: current.cwd,
-      environment: {
-        ...(input.environment ?? process.env),
-        [DELEGATION_THREAD_ID_ENV]: current.id,
-      },
       sourceRef: currentNativeRef as NativeSessionRef,
       ...(configuration.effectiveModel ? { model: configuration.effectiveModel } : {}),
       ...(configuration.effectiveThinkingOptionId
@@ -252,7 +246,6 @@ export async function executeExternalThreadRollback(input: {
   repository: ExternalThreadRepository;
   runtime: ExternalThreadRuntime;
   expectedLastTurnId?: HostTurnId;
-  environment?: NodeJS.ProcessEnv;
 }): Promise<ExternalThreadRollbackResult> {
   const { derived, rollback, adapters, repository, runtime, expectedLastTurnId } = input;
   if (derived.running) {
@@ -307,7 +300,6 @@ export async function executeExternalThreadRollback(input: {
       adapters,
       repository,
       runtime,
-      ...(input.environment ? { environment: input.environment } : {}),
     });
   }
 
@@ -387,13 +379,9 @@ export async function executeExternalThreadRollback(input: {
 
   let opened: Awaited<ReturnType<HarnessAdapter["open"]>>;
   try {
-    opened = await adapter.open({
+    opened = await runtime.openSession(adapter, derivedRecord, {
       kind: "fork",
       cwd: derived.cwd,
-      environment: {
-        ...(input.environment ?? process.env),
-        [DELEGATION_THREAD_ID_ENV]: derived.id,
-      },
       sourceRef: sourceNativeRef as NativeSessionRef,
       checkpoint: boundary.nativeCheckpointRef as NativeCheckpointRef,
     });

@@ -634,7 +634,10 @@ if (userArguments.length === 0) {
   userArguments[0] === "delegate" ||
   userArguments[0] === "thread" ||
   userArguments[0] === "client" ||
-  userArguments[0] === "events"
+  userArguments[0] === "events" ||
+  userArguments[0] === "user_todo_list" ||
+  userArguments[0] === "user_todo_add" ||
+  userArguments[0] === "user_todo_check"
 ) {
   launchArguments = null;
   delegationArguments = userArguments;

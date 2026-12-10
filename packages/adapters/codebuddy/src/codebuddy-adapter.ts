@@ -72,6 +72,7 @@ interface CodeBuddyInspectionEntry {
 }
 
 export class CodeBuddyAdapter implements HarnessAdapter {
+  readonly startupInstructions = true;
   readonly normalizeStoredModelRef = normalizeStoredCodeBuddyModelRef;
   readonly harnessId;
   readonly commandCatalog?: HarnessCommandCatalog;
