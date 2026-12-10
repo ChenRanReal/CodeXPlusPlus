@@ -1,5 +1,5 @@
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { Readable, Writable } from "node:stream";
@@ -519,6 +519,58 @@ export async function locateGrokNativeSession(
   return matches.length === 1 ? (matches[0] ?? null) : null;
 }
 
+/**
+ * Identity of one Native history file. `ctimeNs` changes when the same file is rewritten and its
+ * mtime is restored. `dev` is compared only when both sides report a real device id.
+ */
+type GrokHistoryFingerprint = {
+  readonly dev: bigint;
+  readonly ino: bigint;
+  readonly mtimeNs: bigint;
+  readonly ctimeNs: bigint;
+  readonly size: bigint;
+};
+
+/** Fingerprint captured around one owning Session's history read. Absent when the read was unstable. */
+export interface OwnedGrokHistory {
+  readonly file: string;
+  readonly fingerprint: GrokHistoryFingerprint;
+}
+
+function sameHistoryFingerprint(
+  left: GrokHistoryFingerprint | undefined,
+  right: GrokHistoryFingerprint | undefined,
+): boolean {
+  if (left === undefined || right === undefined) return false;
+  if (
+    left.ino !== right.ino ||
+    left.mtimeNs !== right.mtimeNs ||
+    left.ctimeNs !== right.ctimeNs ||
+    left.size !== right.size
+  ) {
+    return false;
+  }
+  return left.dev === 0n || right.dev === 0n || left.dev === right.dev;
+}
+
+/** `undefined` means the identity cannot be trusted, including a missing file index. */
+async function historyFingerprint(file: string): Promise<GrokHistoryFingerprint | undefined> {
+  try {
+    const info = await stat(file, { bigint: true });
+    if (info.ino === 0n) return undefined;
+    return {
+      dev: info.dev,
+      ino: info.ino,
+      mtimeNs: info.mtimeNs,
+      ctimeNs: info.ctimeNs,
+      size: info.size,
+    };
+  } catch (error) {
+    if (isMissingFile(error)) return undefined;
+    return undefined;
+  }
+}
+
 export async function readGrokNativeHistory(
   options: GrokAcpTransportOptions,
   sessionId: string,
@@ -538,6 +590,36 @@ export async function readGrokNativeHistory(
       cause: error,
     });
   }
+}
+
+/**
+ * Read Native history for the Session that just opened. The fingerprint is kept only when the
+ * file identity is unchanged across the read, so the following recovery can reuse that result.
+ * Forks and other readers call `readGrokNativeHistory` and do not share this value.
+ */
+export async function readOwnedGrokHistory(
+  options: GrokAcpTransportOptions,
+  sessionId: string,
+): Promise<{ events: GrokTransportEvent[]; owned: OwnedGrokHistory | undefined }> {
+  const file = nativeHistoryPath({ ...options, cwd: path.resolve(options.cwd) }, sessionId);
+  const before = await historyFingerprint(file);
+  const events = await readGrokNativeHistory(options, sessionId);
+  const after = await historyFingerprint(file);
+  return {
+    events,
+    owned:
+      before && after && sameHistoryFingerprint(before, after)
+        ? { file, fingerprint: after }
+        : undefined,
+  };
+}
+
+/** True only when ino, mtimeNs, ctimeNs, size, and a usable device id still match. */
+export async function ownedGrokHistoryMatches(
+  owned: OwnedGrokHistory | undefined,
+): Promise<boolean> {
+  if (!owned) return false;
+  return sameHistoryFingerprint(await historyFingerprint(owned.file), owned.fingerprint);
 }
 
 function parseNativeHistory(contents: string, sessionId: string): GrokTransportEvent[] {
@@ -578,6 +660,9 @@ export class GrokAcpTransport {
   #sessionId: string | null = null;
   #availableCommands: GrokAvailableCommand[] | null = null;
   #startupModelId: string | undefined;
+  /** The open() history read is the only one that records a file fingerprint. */
+  #initialHistoryPending = true;
+  #ownedHistory: OwnedGrokHistory | undefined = undefined;
   #stderrTail = "";
 
   constructor(options: GrokAcpTransportOptions) {
@@ -634,7 +719,21 @@ export class GrokAcpTransport {
   }
 
   async getHistory(): Promise<GrokTransportEvent[]> {
-    return this.readHistory(this.sessionId);
+    if (!this.#initialHistoryPending) return readGrokNativeHistory(this.#options, this.sessionId);
+    this.#initialHistoryPending = false;
+    const loaded = await readOwnedGrokHistory(this.#options, this.sessionId);
+    this.#ownedHistory = loaded.owned;
+    return loaded.events;
+  }
+
+  /**
+   * One check of the fingerprint captured by the open() history read.
+   * The fingerprint is dropped whether it matches or the stat fails.
+   */
+  async matchesServedHistory(): Promise<boolean> {
+    const owned = this.#ownedHistory;
+    this.#ownedHistory = undefined;
+    return ownedGrokHistoryMatches(owned);
   }
 
   /** Native cumulative usage since this process attached, not persisted Session totals. */

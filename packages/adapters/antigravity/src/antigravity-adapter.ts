@@ -1612,6 +1612,7 @@ export class AntigravityAdapter implements HarnessAdapter {
   readonly #sessions = new Set<AntigravitySession>();
   readonly #cache = new Map<string, HarnessInspection>();
   readonly #inflight = new Map<string, Promise<HarnessInspection>>();
+  #inspectionEpoch = 0;
   readonly #abort = new AbortController();
   #closed = false;
   #quota: AntigravityQuotaReading | null = null;
@@ -1654,7 +1655,7 @@ export class AntigravityAdapter implements HarnessAdapter {
         select: async (accountId: string) => {
           try {
             await store.select(accountId);
-            this.#cache.clear();
+            this.#dropInspectionCache();
             this.#quota = null;
             this.#quotaFetchedAt = Number.NEGATIVE_INFINITY;
             return ok(await store.list());
@@ -1668,7 +1669,7 @@ export class AntigravityAdapter implements HarnessAdapter {
         remove: async (accountId: string) => {
           try {
             await store.remove(accountId);
-            this.#cache.clear();
+            this.#dropInspectionCache();
             this.#quota = null;
             this.#quotaFetchedAt = Number.NEGATIVE_INFINITY;
             this.#cachedAccountSnapshots.delete(accountId);
@@ -1697,13 +1698,21 @@ export class AntigravityAdapter implements HarnessAdapter {
     const inFlight = this.#inflight.get(key);
     if (!input.refresh && cached) return cached;
     if (!input.refresh && inFlight) return inFlight;
-    if (input.refresh) {
-      this.#cache.clear();
-      this.#inflight.clear();
-    }
+    if (input.refresh) this.#dropInspectionCache();
+    const epoch = this.#inspectionEpoch;
     const pending = this.#inspect(cwd, input.purpose)
       .then((result) => {
-        if (!this.#closed && this.#inflight.get(key) === pending && result.status === "ready")
+        if (this.#closed || epoch !== this.#inspectionEpoch) {
+          return {
+            status: "error" as const,
+            error: {
+              code: "unavailable" as const,
+              message: "Antigravity inspection was superseded; retry",
+              retryable: true,
+            },
+          };
+        }
+        if (this.#inflight.get(key) === pending && result.status === "ready")
           this.#cache.set(key, result);
         return result;
       })
@@ -1713,8 +1722,21 @@ export class AntigravityAdapter implements HarnessAdapter {
     this.#inflight.set(key, pending);
     return pending;
   }
+  /**
+   * Account changes and explicit refresh drop cached catalogs and fail inspections
+   * that started under the previous epoch, so their waiters cannot observe that result.
+   */
+  #dropInspectionCache(): void {
+    this.#inspectionEpoch += 1;
+    this.#cache.clear();
+    this.#inflight.clear();
+  }
   async #inspect(cwd: string, purpose?: "availability"): Promise<HarnessInspection> {
     try {
+      if (purpose !== "availability") {
+        const availability = await this.inspect({ cwd, purpose: "availability" });
+        if (availability.status !== "ready") return availability;
+      }
       const command = resolveAntigravityExecutable({
         ...(this.options.command ? { command: this.options.command } : {}),
         environment: this.#environment,
@@ -1728,32 +1750,34 @@ export class AntigravityAdapter implements HarnessAdapter {
             retryable: false,
           },
         };
-      const versionOutput = await runCli(
-        command,
-        ["--version"],
-        cwd,
-        this.#environment,
-        this.options.inspectTimeoutMs ?? 20_000,
-        this.#abort.signal,
-      );
-      const version = /\b(\d+)\.(\d+)\.(\d+)\b/u.exec(versionOutput);
-      const minimum = ANTIGRAVITY_MIN_ACP_VERSION.split(".").map(Number);
-      const supported =
-        version &&
-        [1, 2, 3].reduce(
-          (comparison, index) =>
-            comparison || Math.sign(Number(version[index]) - Number(minimum[index - 1])),
-          0,
-        ) >= 0;
-      if (!supported)
-        return {
-          status: "unavailable",
-          error: {
-            code: "unsupported",
-            message: `Antigravity ACP requires agy >= ${ANTIGRAVITY_MIN_ACP_VERSION}; upgrade the CLI. Detected: ${version?.[0] ?? "unknown"}`,
-            retryable: false,
-          },
-        };
+      if (purpose === "availability") {
+        const versionOutput = await runCli(
+          command,
+          ["--version"],
+          cwd,
+          this.#environment,
+          this.options.inspectTimeoutMs ?? 20_000,
+          this.#abort.signal,
+        );
+        const version = /\b(\d+)\.(\d+)\.(\d+)\b/u.exec(versionOutput);
+        const minimum = ANTIGRAVITY_MIN_ACP_VERSION.split(".").map(Number);
+        const supported =
+          version &&
+          [1, 2, 3].reduce(
+            (comparison, index) =>
+              comparison || Math.sign(Number(version[index]) - Number(minimum[index - 1])),
+            0,
+          ) >= 0;
+        if (!supported)
+          return {
+            status: "unavailable",
+            error: {
+              code: "unsupported",
+              message: `Antigravity ACP requires agy >= ${ANTIGRAVITY_MIN_ACP_VERSION}; upgrade the CLI. Detected: ${version?.[0] ?? "unknown"}`,
+              retryable: false,
+            },
+          };
+      }
       this.#quotaCwd = cwd;
       const catalog =
         purpose === "availability"
@@ -2053,8 +2077,7 @@ export class AntigravityAdapter implements HarnessAdapter {
   async close(): Promise<void> {
     this.#closed = true;
     this.#abort.abort();
-    this.#cache.clear();
-    this.#inflight.clear();
+    this.#dropInspectionCache();
     this.#quota = null;
     this.#quotaFetchedAt = Number.NEGATIVE_INFINITY;
     this.#accountsInspection = undefined;
