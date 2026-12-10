@@ -111,6 +111,8 @@ function rejected(code: HarnessError["code"], message: string): { ok: false; err
   return { ok: false, error: { code, message, retryable: false } };
 }
 export class CursorAdapter implements HarnessAdapter {
+  /** Cursor reloads this workspace rule on each process launch and does not store it in the user message. */
+  readonly supportsStartupInstructions = true;
   readonly commandCatalog = CURSOR_COMMAND_CATALOG;
   readonly liveCommandCatalog = true;
   readonly subagents: HarnessSubagentCapability = {

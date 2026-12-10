@@ -9,7 +9,10 @@ import {
   type SDKUserMessage,
   type SpawnOptions,
 } from "@anthropic-ai/claude-agent-sdk";
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import {
+  HARNESS_STARTUP_INSTRUCTIONS_ENV,
+  sanitizeDiagnosticTail,
+} from "@codexhost/harness-adapter";
 import { claudeLaunchEnv } from "./anthropic-env.js";
 import type { HarnessAccountSnapshot, HarnessThinkingOptionId } from "@codexhost/shared-contracts";
 import {
@@ -573,6 +576,9 @@ export class ClaudeSdkTransport implements ClaudeTurnTransport {
       environment: this.#environment,
     });
     const thinking = claudeThinkingConfiguration(this.#thinkingOptionId);
+    const startupInstructions = this.#environment[HARNESS_STARTUP_INSTRUCTIONS_ENV];
+    const launchEnvironment = { ...this.#environment };
+    delete launchEnvironment[HARNESS_STARTUP_INSTRUCTIONS_ENV];
     const activeQuery = this.#queryFactory({
       prompt: this.#input,
       options: {
@@ -580,6 +586,14 @@ export class ClaudeSdkTransport implements ClaudeTurnTransport {
         ...(this.#openMode === "resume"
           ? { resume: this.sessionId }
           : { sessionId: this.sessionId }),
+        // Render the Host note on this launch only. snapshot false keeps a later resume,
+        // after recording is turned off, from replaying the previous append.
+        systemPrompt: {
+          type: "preset",
+          preset: "claude_code",
+          snapshot: false,
+          ...(startupInstructions ? { append: startupInstructions } : {}),
+        },
         ...(this.#model ? { model: this.#model } : {}),
         // Adaptive Thinking is redacted by default: the API streams `thinking_delta`
         // frames carrying only token estimates and empty text, so no Reasoning Item
@@ -607,7 +621,7 @@ export class ClaudeSdkTransport implements ClaudeTurnTransport {
             // asked; they feed the Codex plan panel. A user-set value wins. CLAUDE_CODE_ENABLE_TASKS
             // stays unset because it hides these tools again.
             CLAUDE_CODE_ENABLE_TODO_TOOLS: "1",
-            ...this.#environment,
+            ...launchEnvironment,
             CLAUDE_CODE_ENTRYPOINT: SESSION_ENTRYPOINT,
             CLAUDE_AGENT_SDK_CLIENT_APP: CLIENT_APP,
           }),

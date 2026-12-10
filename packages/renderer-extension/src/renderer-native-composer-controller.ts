@@ -12,6 +12,7 @@ interface NativeEditorView {
   dom: Element;
   state: {
     doc: {
+      content?: { size: number };
       textBetween(from: number, to: number): string;
       cut?(from: number, to: number): unknown;
     };
@@ -23,7 +24,7 @@ interface NativeEditorView {
     selection: { from: number; to: number };
     tr: {
       delete(from: number, to: number): unknown;
-      insertText(text: string): unknown;
+      insertText(text: string, from?: number, to?: number): unknown;
       replaceWith?(from: number, to: number, content: readonly unknown[]): unknown;
     };
   };
@@ -109,6 +110,41 @@ export function insertNativeTextAtSelection(
   } catch {
     return false;
   }
+}
+
+/** Append a reference after the draft without deleting its text, selection, or mentions. */
+export function appendNativeComposerText(editor: HTMLElement, text: string): boolean {
+  const doc = editor.ownerDocument;
+  if (!editor.isConnected) return false;
+  if (editor instanceof HTMLTextAreaElement) {
+    editor.focus();
+    const end = editor.value.length;
+    editor.setSelectionRange(end, end);
+    return doc.execCommand("insertText", false, `${end ? "\n\n" : ""}${text}`);
+  }
+  if (!editor.isContentEditable) return false;
+  editor.focus();
+  const controller = findNativeComposerController(editor);
+  const view = controller?.view;
+  const size = view?.state.doc.content?.size;
+  if (view && size && size > 1) {
+    try {
+      const end = size - 1;
+      const prefix = editor.textContent?.trim() ? "\n\n" : "";
+      view.dispatch(view.state.tr.insertText(`${prefix}${text}`, end, end));
+      return true;
+    } catch {
+      // Native editor bindings can change independently of the browser editing surface.
+    }
+  }
+  const selection = doc.getSelection();
+  if (!selection) return false;
+  const range = doc.createRange();
+  range.selectNodeContents(editor);
+  range.collapse(false);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  return doc.execCommand("insertText", false, `${editor.textContent?.trim() ? "\n\n" : ""}${text}`);
 }
 
 /** Delete the DOM text range through the editor's own transaction. */

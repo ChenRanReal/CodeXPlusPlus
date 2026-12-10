@@ -57,6 +57,7 @@ const DESKTOP_SETTINGS_PAGE_IDS = new Set([
 ]);
 
 import { createTaskBoardPage } from "./settings/task-board-page.js";
+import { createSessionTodoUi, type SessionTodoTarget } from "./settings/session-todos.js";
 
 export interface RendererSettingsLifecycleOptions {
   harnessSchedules?: HarnessSchedulesPageOptions;
@@ -64,6 +65,11 @@ export interface RendererSettingsLifecycleOptions {
   getConnectionDiagnostics?(): RendererConnectionDiagnostics | null;
   getAccountClient?(): RendererCodexAccountClient | null;
   getDelegationClient?(): RendererDelegationClient | null;
+  /** The active local Thread composer and the authenticated connection for session reminders. */
+  sessionTodos?: {
+    getClient: Parameters<typeof createSessionTodoUi>[0]["getClient"];
+    getTarget(): SessionTodoTarget | null;
+  };
   getModelSourcesClient?(): Partial<RendererModelSourcesClient> | null;
   getRestartClient?(): RendererHostRestartClient | null;
   getSessionImportClient?(hostId?: string): RendererSessionImportClient | null;
@@ -95,6 +101,7 @@ export function installRendererSettingsLifecycle(
   let trigger: RendererSettingsRailTriggerControl | null = null;
   let railQuota: RendererRailQuotaControl | null = null;
   let taskBoard: ReturnType<typeof createTaskBoardPage> | null = null;
+  let sessionTodos: ReturnType<typeof createSessionTodoUi> | null = null;
   let localeRequest: Promise<void> | null = null;
   let checkedUpdateClient: RendererUpdateClient | null = null;
   let retryUpdateClient: RendererUpdateClient | null = null;
@@ -232,6 +239,15 @@ export function installRendererSettingsLifecycle(
           }
         : null,
     ).filter(({ id }) => DESKTOP_SETTINGS_PAGE_IDS.has(id));
+    sessionTodos = options.sessionTodos
+      ? createSessionTodoUi({
+          ...options.sessionTodos,
+          document: ownerWindow.document,
+          locale,
+          ...(openScheduledThread ? { openThread: openScheduledThread } : {}),
+        })
+      : null;
+    if (sessionTodos) definitions.push(sessionTodos.settingsPage);
     const nextShell = installRendererSettingsShell(definitions, messages, ownerWindow.document, {
       pluginPages: nextPluginPages,
       ...(options.getRestartClient ? { getRestartClient: options.getRestartClient } : {}),
@@ -266,7 +282,10 @@ export function installRendererSettingsLifecycle(
           )
         : null;
     const nextTrigger = installRendererSettingsRailTrigger({
-      ...(taskBoard ? { precedingButton: taskBoard.button } : {}),
+      precedingButtons: [
+        ...(taskBoard ? [taskBoard.button] : []),
+        ...(sessionTodos ? [sessionTodos.overview] : []),
+      ],
       available: nextShell.supported,
       messages,
       ownerDocument: ownerWindow.document,
@@ -300,6 +319,8 @@ export function installRendererSettingsLifecycle(
     const reopenBoard = preserveOpen && taskBoard?.open;
     taskBoard?.dispose();
     taskBoard = null;
+    sessionTodos?.dispose();
+    sessionTodos = null;
     locale = nextLocale;
     railQuota?.setLocale(nextLocale);
     settingsOpen = false;
@@ -491,6 +512,7 @@ export function installRendererSettingsLifecycle(
     },
     refresh() {
       const refreshed = trigger?.refresh() ?? false;
+      sessionTodos?.refresh();
       railQuota?.refresh();
       refreshUpdateIndicator();
       checkReleaseAnnouncement();
@@ -510,6 +532,8 @@ export function installRendererSettingsLifecycle(
       railQuota?.dispose();
       taskBoard?.dispose();
       taskBoard = null;
+      sessionTodos?.dispose();
+      sessionTodos = null;
       trigger?.dispose();
       shell?.dispose();
       pluginPages?.dispose?.();

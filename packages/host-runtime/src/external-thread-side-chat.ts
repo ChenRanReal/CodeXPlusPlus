@@ -65,11 +65,13 @@ export function withInjectedText(
   held:
     Pick<StoredThreadRecordV1, "pendingInjectedText" | "releasedInjectedTexts"> | null | undefined,
   text: string,
+  startup?: string,
 ): InjectedTurnText {
-  const pending = held?.pendingInjectedText;
+  const pending = held?.pendingInjectedText ?? [];
   const released = held?.releasedInjectedTexts ?? 0;
-  if (!pending?.length) return { text, through: released };
-  const prefix = `${pending.join("\n\n")}\n\n`;
+  const prefixes = startup ? [startup, ...pending] : pending;
+  if (!prefixes.length) return { text, through: released };
+  const prefix = `${prefixes.join("\n\n")}\n\n`;
   return {
     text: `${prefix}${text}`,
     through: released + pending.length,

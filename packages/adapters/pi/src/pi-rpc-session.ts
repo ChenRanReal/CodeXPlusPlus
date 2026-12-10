@@ -2,7 +2,12 @@ import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:chil
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 
-import { parseHostUsage, sanitizeDiagnosticTail, type HostUsage } from "@codexhost/harness-adapter";
+import {
+  HARNESS_STARTUP_INSTRUCTIONS_ENV,
+  parseHostUsage,
+  sanitizeDiagnosticTail,
+  type HostUsage,
+} from "@codexhost/harness-adapter";
 import {
   harnessThinkingOptionIdSchema,
   hostItemIdSchema,
@@ -30,6 +35,7 @@ import {
   type GotgenesObservationOwner,
 } from "./pi-gotgenes-subagents.js";
 import { ensurePiFastExtension, PI_FAST_ACK, PI_FAST_COMMAND } from "./pi-fast-mode.js";
+import { ensurePiLegacyContextFilter, ensurePiStartupPrompt } from "./pi-startup-prompt.js";
 import type { PiEmptySessionConfiguration } from "./pi-empty-session.js";
 import { resolvePiExecutable, withNodeRuntimeOnPath } from "./command.js";
 import { activePiEntries, mapPiSnapshot, type PiSessionHistory } from "./pi-history.js";
@@ -227,6 +233,9 @@ export interface PiRpcProcessOptions {
   cwd: string;
   fastExtension?: string;
   subagentExtension?: string;
+  legacyContextFilter?: string;
+  /** File appended to the native system prompt for this Pi process. */
+  startupPrompt?: string;
   command?: string;
   environment: NodeJS.ProcessEnv;
   sessionFile?: string;
@@ -558,6 +567,8 @@ export function piRpcProcessCommand(
   const arguments_ = [
     ...(options.fastExtension ? ["--extension", options.fastExtension] : []),
     ...(options.subagentExtension ? ["--extension", options.subagentExtension] : []),
+    ...(options.legacyContextFilter ? ["--extension", options.legacyContextFilter] : []),
+    ...(options.startupPrompt ? ["--append-system-prompt", options.startupPrompt] : []),
     "--mode",
     "rpc",
     ...modelArguments,
@@ -787,22 +798,34 @@ export class PiRpcSession {
 
   async start(): Promise<this> {
     if (this.#child || this.#closed) throw new Error("Pi RPC Session cannot be started twice");
+    const environment = { ...process.env, ...this.#options.environment };
+    const startupInstructions = this.#options.environment?.[HARNESS_STARTUP_INSTRUCTIONS_ENV];
+    delete environment[HARNESS_STARTUP_INSTRUCTIONS_ENV];
     const fastExtension =
       this.#processAdapter === nodeProcessAdapter
-        ? await ensurePiFastExtension({ ...process.env, ...this.#options.environment })
+        ? await ensurePiFastExtension(environment)
         : undefined;
     const subagentExtension =
       this.#processAdapter === nodeProcessAdapter
-        ? await ensureGotgenesExtension({ ...process.env, ...this.#options.environment })
+        ? await ensureGotgenesExtension(environment)
+        : undefined;
+    const startupPrompt = startupInstructions
+      ? await ensurePiStartupPrompt(startupInstructions, environment)
+      : undefined;
+    const legacyContextFilter =
+      this.#options.environment?.CODEXHOST_THREAD_ID &&
+      (this.#options.sessionFile || this.#options.forkSessionFile)
+        ? await ensurePiLegacyContextFilter(environment)
         : undefined;
     const child = this.#processAdapter.spawn({
       cwd: this.#options.cwd,
       ...(fastExtension ? { fastExtension } : {}),
       ...(subagentExtension ? { subagentExtension } : {}),
+      ...(legacyContextFilter ? { legacyContextFilter } : {}),
+      ...(startupPrompt ? { startupPrompt } : {}),
       ...(this.#options.command ? { command: this.#options.command } : {}),
       environment: withNodeRuntimeOnPath({
-        ...process.env,
-        ...this.#options.environment,
+        ...environment,
         PI_SKIP_VERSION_CHECK: "1",
         PI_TELEMETRY: "0",
       }),

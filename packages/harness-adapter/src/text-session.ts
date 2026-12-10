@@ -798,7 +798,12 @@ export interface HarnessAccountDirectory {
   claimDailyCheckin?(accountId: string): Promise<HarnessResult<readonly HarnessDirectoryAccount[]>>;
 }
 
+/** Prompt text scoped by Host to a single eligible Session launch. */
+export const HARNESS_STARTUP_INSTRUCTIONS_ENV = "CODEXHOST_STARTUP_INSTRUCTIONS";
+
 export interface HarnessAdapter {
+  /** Append Host startup instructions through the Harness's existing prompt channel. */
+  readonly supportsStartupInstructions?: boolean;
   /** Native CLI version checks and explicit updates. Never updates the Host plugin,
    * starts a model Turn, or restarts existing Sessions. Commands are Adapter-owned.
    */

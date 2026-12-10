@@ -8,6 +8,7 @@ import type {
   HostThreadSnapshot,
   HostTurnSnapshot,
   HostUsage,
+  OpenSessionInput,
   TurnCompletedEvent,
 } from "@codexhost/harness-adapter";
 import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
@@ -22,7 +23,7 @@ import {
   type JsonObject,
   type TodoPlan,
 } from "@codexhost/protocol-core";
-import { HarnessOutputChannel } from "@codexhost/harness-adapter";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV, HarnessOutputChannel } from "@codexhost/harness-adapter";
 import {
   hostTurnIdSchema,
   sameHarnessModelRef,
@@ -235,6 +236,8 @@ function recoveryError(error: unknown): ExternalThreadRpcError {
 }
 
 export class ExternalThreadRuntime {
+  readonly #startupInstructions:
+    ((record: StoredThreadRecordV1) => Promise<string | undefined>) | undefined;
   readonly idleRelease: ExternalThreadIdleRelease;
   readonly #adapters: Map<ExternalHarnessId, HarnessAdapter>;
   readonly #consumeOutputs: (thread: ExternalThread) => Promise<void>;
@@ -257,6 +260,7 @@ export class ExternalThreadRuntime {
     adapters: Map<ExternalHarnessId, HarnessAdapter>;
     environment?: NodeJS.ProcessEnv;
     repository: ExternalThreadRepository;
+    startupInstructions?(record: StoredThreadRecordV1): Promise<string | undefined>;
     consumeOutputs(thread: ExternalThread): Promise<void>;
     onWorkspace?(cwd: string): void;
     diagnose(error: unknown): void;
@@ -272,6 +276,7 @@ export class ExternalThreadRuntime {
     this.#adapters = input.adapters;
     this.#environment = input.environment ?? process.env;
     this.#repository = input.repository;
+    this.#startupInstructions = input.startupInstructions;
     this.#consumeOutputs = input.consumeOutputs;
     this.#onWorkspace = input.onWorkspace;
     this.#restoreBreaker = new ExternalRestoreCircuitBreaker(input.restoreCircuitBreaker);
@@ -298,6 +303,30 @@ export class ExternalThreadRuntime {
 
   get(threadId: string): ExternalThread | undefined {
     return this.#threads.get(threadId);
+  }
+
+  /** Use the Adapter's startup prompt on create and resume when it supports one. */
+  async openWithStartup(
+    adapter: HarnessAdapter,
+    record: StoredThreadRecordV1,
+    input: OpenSessionInput,
+  ): Promise<HarnessResult<HarnessSession>> {
+    const instructions = adapter.supportsStartupInstructions
+      ? await this.#startupInstructions?.(record)
+      : undefined;
+    return adapter.open(
+      instructions
+        ? {
+            ...input,
+            environment: { ...input.environment, [HARNESS_STARTUP_INSTRUCTIONS_ENV]: instructions },
+          }
+        : input,
+    );
+  }
+
+  /** Sessions with a native startup prompt need no leading note on the first Turn. */
+  supportsNativeStartupInstructions(harnessId: ExternalHarnessId): boolean {
+    return this.#adapters.get(harnessId)?.supportsStartupInstructions === true;
   }
 
   #detach(threadId: string): void {
@@ -892,7 +921,7 @@ export class ExternalThreadRuntime {
       adapter,
       thread.record,
     );
-    const opened = await adapter.open({
+    const opened = await this.openWithStartup(adapter, thread.record, {
       kind: "resume",
       cwd: thread.record.cwd,
       environment: { ...this.#environment, [DELEGATION_THREAD_ID_ENV]: thread.record.hostThreadId },
@@ -1295,7 +1324,7 @@ export class ExternalThreadRuntime {
     const { selection: restoredSelection, migrated } = await this.#storedSelection(adapter, record);
     const opened = preparedSession
       ? { ok: true as const, value: preparedSession }
-      : await adapter.open({
+      : await this.openWithStartup(adapter, record, {
           kind: "resume",
           cwd: record.cwd,
           environment: { ...this.#environment, [DELEGATION_THREAD_ID_ENV]: record.hostThreadId },

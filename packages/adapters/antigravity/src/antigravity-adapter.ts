@@ -1631,6 +1631,8 @@ function promptParts(command: TurnStartCommand): AntigravityPromptInputPart[] {
 }
 
 export class AntigravityAdapter implements HarnessAdapter {
+  /** Uses Antigravity's native ACP system prompt append. */
+  readonly supportsStartupInstructions = true;
   readonly harnessId = harnessId;
   readonly commandCatalog = ANTIGRAVITY_COMMAND_CATALOG;
   readonly liveCommandCatalog = true;

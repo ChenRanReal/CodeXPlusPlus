@@ -137,6 +137,9 @@ agent, status, and a labeled task link. Keep internal tracking IDs in tool calls
 
 const CURRENT_DIGEST = createHash("sha256").update(CODEXHOST_DELEGATION_SKILL).digest("hex");
 
+/** Instructions appended only to an eligible main Thread with recording enabled. */
+export const SESSION_TODO_INSTRUCTIONS = `Use the executable in CODEXHOST_CLI_PATH with your native shell to record session todos when your reply lists follow-up actions for the user, such as rollout preparation, verification, configuration, coordination, or work left for a future turn. Run user_todo_list first. Then run user_todo_add --input-file <UTF-8 JSON file> with {"title":"…","items":["…"]}. You can include "note" or an existing "group" ID. Items default to the user and can instead use {"text":"…","owner":"agent"} for follow-up work the Agent can do. Use the user's language. Merge matching open groups and skip existing text. When the user says an item is complete, run user_todo_check --input-file <UTF-8 JSON file> with {"group":"<group ID>","item":"<item ID>"}. Omit item only for the whole group and use "done":false to reopen. Keep this turn's own execution steps in your native plan. Session todos are reminders. Explicit assignments for Worktree execution use codexhost task add.`;
+
 function digest(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }

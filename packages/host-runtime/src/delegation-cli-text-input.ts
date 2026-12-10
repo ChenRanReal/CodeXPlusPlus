@@ -6,9 +6,10 @@ import { DelegationControlError } from "./delegation-types.js";
 /** Bounds raw input and leaves room for JSON escaping within the Runtime's 2 MiB request limit. */
 export const MAX_CLI_TEXT_INPUT_BYTES = 256 * 1024;
 
+/** Resolve a bounded UTF-8 argument from a literal, file or piped stdin. */
 export async function resolveCliTextInput(
   options: ReadonlyMap<string, string>,
-  name: "--task" | "--message",
+  name: "--task" | "--message" | "--input",
   stdin: Readable & { isTTY?: boolean } = process.stdin,
 ): Promise<string | undefined> {
   const fileOption = `${name}-file`;

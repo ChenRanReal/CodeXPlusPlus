@@ -97,6 +97,11 @@ import {
   workflowRunActionParamsSchema,
   workflowSnapshotSchema,
   TASK_BOARD_METHOD,
+  SESSION_TODOS_CHANGED,
+  SESSION_TODOS_METHOD,
+  sessionTodoSnapshotSchema,
+  type SessionTodoRequest,
+  type SessionTodoSnapshot,
   type TaskBoardRequest,
   workflowRunSchema,
   type WorkflowTemplateDraft,
@@ -316,6 +321,8 @@ export type NativeInferenceTarget = ThreadInspectionParams | { cwd: string };
 
 export interface RendererModelClient extends Partial<RendererSessionImportClient> {
   requestTaskBoard?(request: TaskBoardRequest): Promise<unknown>;
+  requestSessionTodos?(request: SessionTodoRequest): Promise<SessionTodoSnapshot>;
+  subscribeSessionTodos?(listener: () => void): () => void;
   watchThreadTree?(receive: (snapshot: ThreadTreeSnapshot) => void): () => void;
   hasDesktopThread?(id: string): Promise<boolean>;
   getHarnessPreferences?(scope?: string): Promise<HarnessPreferenceSnapshot>;
@@ -833,6 +840,17 @@ export function createRendererModelClient(
     },
     async requestTaskBoard(request: TaskBoardRequest): Promise<unknown> {
       return manager.sendRequest(TASK_BOARD_METHOD, request);
+    },
+    async requestSessionTodos(request: SessionTodoRequest): Promise<SessionTodoSnapshot> {
+      return sessionTodoSnapshotSchema.parse(
+        await manager.sendRequest(SESSION_TODOS_METHOD, request),
+      );
+    },
+    subscribeSessionTodos(listener: () => void) {
+      return (
+        notificationTarget(source)?.addNotificationCallback?.(SESSION_TODOS_CHANGED, listener) ??
+        (() => {})
+      );
     },
     async listWorkflows(): Promise<WorkflowSnapshot> {
       return workflowSnapshotSchema.parse(await manager.sendRequest(WORKFLOWS_LIST_METHOD, {}));

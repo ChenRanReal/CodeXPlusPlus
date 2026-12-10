@@ -388,6 +388,8 @@ export interface DelegationControlApi {
 }
 
 export interface DelegationControlRegistration extends DelegationControlApi {
+  /** Look up a main Thread that can own session todos on this Host. */
+  sessionTodoThread?(threadId: string): Promise<{ title: string } | undefined>;
   executionHostId?(threadId: string): string | undefined;
   onThreadIdle?(listener: (threadId: string) => void): () => void;
   canHandleStart(input: DelegationStartInput): boolean | Promise<boolean>;

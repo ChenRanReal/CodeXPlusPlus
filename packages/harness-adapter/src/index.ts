@@ -159,3 +159,4 @@ export {
   configureSubagentSnapshot,
   type SubagentConfiguration,
 } from "./subagent-configuration.js";
+export { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "./text-session.js";

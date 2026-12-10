@@ -2213,6 +2213,8 @@ class PiHarnessSession implements HarnessSession {
 }
 
 export class PiAdapter implements HarnessAdapter {
+  /** Pi loads this context into its native system prompt on each process launch. */
+  readonly supportsStartupInstructions = true;
   readonly normalizeStoredModelRef = normalizeStoredPiModelRef;
   readonly credentialImports: HarnessCredentialImports;
   readonly commandCatalog = piCommandCatalog;

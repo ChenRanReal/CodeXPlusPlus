@@ -3240,6 +3240,7 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
   readonly normalizeStoredModelRef = normalizeStoredClaudeModelRef;
   readonly commandCatalog = claudeCommandCatalog;
   readonly liveCommandCatalog = true;
+  readonly supportsStartupInstructions = true;
   readonly harnessId: HarnessId = claudeCodeHarnessId;
   readonly accountDirectory?: HarnessAccountDirectory;
   readonly sessionImport = Object.freeze({

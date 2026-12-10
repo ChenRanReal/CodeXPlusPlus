@@ -128,6 +128,7 @@ import {
   routeRendererHarnessCommandSelection,
 } from "./renderer-harness-command-claim.js";
 import { installRendererSettingsLifecycle } from "./renderer-settings-lifecycle.js";
+import { appendNativeComposerText } from "./renderer-native-composer-controller.js";
 import { installRendererSidebarThreadState } from "./renderer-sidebar-thread-state.js";
 import { createRendererSkillLibrary, type RendererSkillContext } from "./renderer-skill-library.js";
 import { installRendererSkillReferences } from "./renderer-skill-reference.js";
@@ -1045,6 +1046,32 @@ export function installRendererBindingProbe(
     getConnectionDiagnostics: () => connectionDiagnostics,
     getAccountClient: () => modelClientForHost("local"),
     getDelegationClient: () => modelClientForHost("local"),
+    sessionTodos: {
+      getClient: () => modelClientForHost("local"),
+      getTarget() {
+        const visible = [...mountedByComposer.values()].filter(
+          ({ composer }) =>
+            composer.getClientRects().length > 0 &&
+            window.getComputedStyle(composer).visibility === "visible" &&
+            !composer.closest('[hidden], [inert], [aria-hidden="true"]'),
+        );
+        const mounted = visible.length === 1 ? visible[0] : undefined;
+        if (!mounted || mounted.hostId !== "local") return null;
+        const { composer, control } = mounted;
+        const threadId = threadIdFromComposerModelTarget(findComposerModelTarget(composer));
+        if (!threadId || !control.root.isConnected) return null;
+        return {
+          threadId,
+          anchor: control.root,
+          appendReference(text) {
+            if (threadIdFromComposerModelTarget(findComposerModelTarget(composer)) !== threadId)
+              return false;
+            const editor = composer.querySelector<HTMLElement>(EDITOR_SELECTOR);
+            return editor ? appendNativeComposerText(editor, text) : false;
+          },
+        };
+      },
+    },
     getModelSourcesClient: () => modelClientForHost("local"),
     getRestartClient: () => modelClientForHost("local"),
     async openHostScheduleThread(threadId, signal) {
@@ -4253,7 +4280,6 @@ export function installRendererBindingProbe(
     const refreshTargets = refreshTargetsOnNextScan;
     refreshTargetsOnNextScan = false;
     if (disposed) return;
-    settingsLifecycle.refresh();
     const transferredComposers = new Set<Element>();
     for (const [target, replacement] of pendingReplacements) {
       const sourceState = controller.get(replacement.source.composer);
@@ -4336,6 +4362,7 @@ export function installRendererBindingProbe(
       const composer = composerForEditor(editor);
       if (composer) mount(composer);
     }
+    settingsLifecycle.refresh();
     const localState = hostHarnessAvailabilityState("local");
     if (
       localState.directoryClient !== modelClientForHost("local") ||

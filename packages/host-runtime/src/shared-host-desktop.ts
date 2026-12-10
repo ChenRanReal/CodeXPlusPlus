@@ -5,6 +5,7 @@ import { AppServerHost } from "./app-server-host.js";
 import type { HostExtensionManager } from "./host-extension-manager.js";
 import type { HostSchedules } from "./host-schedules.js";
 import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
+import type { SessionTodos } from "./session-todos.js";
 import { SharedThreadBridge } from "./shared-thread-bridge.js";
 import type { SharedThreadOwner } from "./shared-thread-owner.js";
 import type { ExternalThreadStore } from "./external-thread-repository.js";
@@ -80,6 +81,7 @@ export function sharedHostDesktop(
     hostExtensions?: HostExtensionManager | undefined;
     hostSchedules?: HostSchedules | undefined;
     delegationWorkflows?: DelegationWorkflowApi | undefined;
+    sessionTodos?: SessionTodos | undefined;
     store: ExternalThreadStore;
     prices: ModelPriceCatalog;
     updateCoordinator?: HostUpdateCoordinator;
@@ -110,6 +112,7 @@ export function sharedHostDesktop(
       hostExtensions: options.hostExtensions,
       hostSchedules: options.hostSchedules,
       delegationWorkflows: options.delegationWorkflows,
+      sessionTodos: options.sessionTodos,
       desktopInput: streams.input,
       desktopOutput: streams.output,
       diagnosticOutput: streams.diagnosticOutput,

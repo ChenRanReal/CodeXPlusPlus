@@ -205,6 +205,53 @@ export async function runDelegationCli(input: {
   const environment = input.environment ?? process.env;
   try {
     const [group, command, ...rest] = input.arguments;
+    if (group === "user_todo_list" || group === "user_todo_add" || group === "user_todo_check") {
+      const arguments_ = input.arguments.slice(1);
+      if (arguments_.length === 1 && ["--help", "-h"].includes(arguments_[0] ?? "")) {
+        output.write(
+          `codexhost ${group}${group === "user_todo_list" ? "" : " --input-file <json-file|->"}\n`,
+        );
+        return 0;
+      }
+      const threadId = callerThreadId(environment);
+      if (!threadId || (await usesExternalClient(environment)))
+        throw new DelegationControlError("FORBIDDEN", "Session todos require a main Thread");
+      let payload: Record<string, unknown> = {};
+      if (
+        group === "user_todo_list"
+          ? arguments_.length !== 0
+          : arguments_.length !== 2 || command !== "--input-file"
+      )
+        throw new DelegationControlError("INVALID_ARGUMENT", `See ${group} --help`);
+      if (group !== "user_todo_list") {
+        const options = parseDelegationArguments(arguments_);
+        const content = await resolveCliTextInput(options.options, "--input", input.stdin);
+        try {
+          const value: unknown = JSON.parse(content ?? "");
+          if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error();
+          payload = value as Record<string, unknown>;
+        } catch {
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "--input-file must contain a JSON object",
+          );
+        }
+      }
+      writeJson(
+        output,
+        await requestRuntime({
+          environment,
+          path: "/v1/session-todos",
+          body: {
+            ...payload,
+            action: group.slice("user_todo_".length),
+            threadId: normalizeThreadId(threadId),
+          },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
     const help = delegationCliHelp(input.arguments);
     if (help !== undefined) {
       output.write(help);

@@ -1,0 +1,288 @@
+.session-todo-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.session-todo-icon[hidden] {
+  display: none;
+}
+
+.session-todo-icon.session-todo-rail {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--color-text-secondary-ghost, currentColor);
+}
+
+.session-todo-dialog {
+  --todo-surface: light-dark(#fff, #212225);
+  --todo-muted: light-dark(#5e626c, #b1b4bd);
+  --todo-border: light-dark(#e2e4e9, #3b3e44);
+  --todo-hover: light-dark(#f2f4f7, #303239);
+  --todo-ink: light-dark(#17191e, #f1f1f4);
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(580px, calc(100vw - 36px));
+  max-height: min(780px, calc(100dvh - 52px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--todo-border);
+  border-radius: 16px;
+  background: var(--todo-surface);
+  color: var(--todo-ink);
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+  box-shadow: 0 24px 72px rgb(0 0 0 / 28%);
+}
+
+.session-todo-dialog[data-view="list"] {
+  width: min(500px, calc(100vw - 36px));
+  margin-inline: auto 18px;
+}
+
+.session-todo-dialog::backdrop {
+  background: rgb(17 19 24 / 26%);
+}
+
+.session-todo-dialog .session-todo-header,
+.session-todo-content {
+  padding: 14px 18px;
+}
+
+.session-todo-dialog .session-todo-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--todo-surface);
+  border-bottom: 1px solid var(--todo-border);
+}
+
+.session-todo-dialog :is(h2, h3, h4, p, ul) {
+  margin: 0;
+}
+.session-todo-dialog h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.session-todo-dialog h3 {
+  font-weight: 650;
+}
+.session-todo-dialog ul {
+  list-style: none;
+  padding: 0;
+}
+.session-todo-dialog :is(h3, h4, li, label, p) {
+  overflow-wrap: anywhere;
+}
+
+.session-todo-dialog :is(button, select, input, summary):focus-visible,
+.session-todo-icon:focus-visible {
+  outline: 2px solid light-dark(#2367b1, #81b4f0);
+  outline-offset: 2px;
+}
+
+.session-todo-dialog button:not(.session-todo-icon) {
+  padding: 4px 8px;
+  border: 1px solid var(--todo-border);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.session-todo-dialog button:hover,
+.session-todo-icon:hover {
+  background: var(--todo-hover, #64748b22);
+}
+.session-todo-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.session-todo-dialog button.session-todo-primary {
+  background: light-dark(#252930, #e6e9f0);
+  color: light-dark(#fff, #202228);
+}
+
+.session-todo-dialog .session-todo-status {
+  margin: 12px 18px 0;
+  color: var(--todo-muted);
+}
+.session-todo-status:empty {
+  display: none;
+}
+.session-todo-dialog .session-todo-note {
+  color: var(--todo-muted);
+  white-space: pre-wrap;
+}
+.session-todo-dialog .session-todo-group .session-todo-note {
+  padding: 0 0 6px;
+}
+.session-todo-content > .session-todo-note {
+  margin-top: 12px;
+}
+
+.session-todo-header,
+.session-todo-group-title,
+.session-todo-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.session-todo-group-title :is(button, h4) {
+  flex-shrink: 0;
+}
+.session-todo-group-title h4 {
+  max-width: 100%;
+  font-weight: 600;
+}
+
+.session-todo-group,
+.session-todo-thread {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--todo-border);
+  border-radius: 10px;
+}
+
+.session-todo-thread .session-todo-group {
+  margin-top: 0;
+  padding: 8px 0 0;
+  border: 0;
+}
+.session-todo-thread .session-todo-group + .session-todo-group {
+  margin-top: 8px;
+}
+
+.session-todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 0;
+  border-top: 1px solid var(--todo-border);
+}
+.session-todo-group ul {
+  margin-top: 8px;
+}
+.session-todo-item:last-child {
+  padding-bottom: 0;
+}
+.session-todo-item button {
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+.session-todo-item.is-done .session-todo-check span {
+  text-decoration: line-through;
+  color: var(--todo-muted);
+}
+.session-todo-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.session-todo-item :is(.session-todo-check, .session-todo-item-text) {
+  flex: 1;
+}
+.session-todo-check span,
+.session-todo-item-text {
+  white-space: pre-wrap;
+}
+.session-todo-check input {
+  margin: 3px 0 0;
+  accent-color: light-dark(#3263a3, #82b3f0);
+  flex: none;
+}
+
+.session-todo-owner {
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.session-todo-dialog .is-user {
+  background: light-dark(#fff0db, #403424);
+  color: light-dark(#784909, #f3cc90);
+}
+.session-todo-dialog .is-agent {
+  background: light-dark(#e9f1ff, #25354b);
+  color: light-dark(#28548d, #afcfff);
+}
+.session-todo-totals {
+  display: flex;
+  gap: 8px;
+}
+.session-todo-totals div {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.session-todo-totals strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.session-todo-completed {
+  margin-top: 15px;
+}
+.session-todo-completed summary {
+  color: var(--todo-muted);
+  cursor: pointer;
+}
+.session-todo-form,
+.session-todo-edit-items {
+  display: grid;
+  gap: 8px;
+}
+.session-todo-form label {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.session-todo-form :is(input, select) {
+  width: 100%;
+  min-height: 30px;
+  box-sizing: border-box;
+  padding: 4px 7px;
+  border: 1px solid var(--todo-border);
+  border-radius: 6px;
+  background: var(--todo-surface);
+  color: var(--todo-ink);
+  font: inherit;
+}
+.session-todo-edit-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 6px;
+}
+.session-todo-form-actions {
+  justify-content: end;
+}
+.session-todo-dialog button.session-todo-delete {
+  margin-inline-end: auto;
+  color: light-dark(#aa2121, #ff9f9f);
+}
+
+@media (max-width: 430px) {
+  .session-todo-item {
+    flex-wrap: wrap;
+  }
+  .session-todo-item :is(.session-todo-check, .session-todo-item-text) {
+    flex-basis: 100%;
+  }
+}
