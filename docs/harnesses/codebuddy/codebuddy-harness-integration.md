@@ -40,7 +40,7 @@ CodeBuddy 2.148.0 can retain cancellation state after returning a cancelled prom
 | Model, Thinking, Permission Mode | Live configuration, from the native catalog. At verification ACP exposed `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`, `fullAccess`, and `delegate`. This list is not hardcoded as a catalog. |
 | Unattended execution | Requests the advertised native `fullAccess` mode. `bypassPermissions` is not assumed to bypass CodeBuddy's high-risk checks. Policy acceptance is tested; destructive operations are not used for acceptance. |
 | Usage | Reads native model-request usage once per request, exposes context size/used, and reports CodeBuddy credits as credits, not USD. Account quota is not implemented. |
-| Native history | Read-only JSONL projection follows the current parent chain. A cache-expired automatic compaction's summary is reached through `logicalParentId`, so pre-compaction Turns stay visible and the summary projects as a compaction Item. Persisted user-message IDs identify Turns. Prompt completion and snapshots must agree on identity. A Tool result written before its call — CodeBuddy records a refused call and its result from separate writers — is applied when its call arrives; a result whose call never appears is dropped instead of failing the read. Missing, ambiguous, corrupt or oversized history produces an explicit error. Incomplete native history remains `unknown`; it is not labeled successful. |
+| Native history | Read-only JSONL projection follows the current parent chain. A cold open uses that file and does not start ACP; the next prompt or configuration change starts the process. A cache-expired automatic compaction's summary is reached through `logicalParentId`, so pre-compaction Turns stay visible and the summary projects as a compaction Item. Persisted user-message IDs identify Turns. Prompt completion and snapshots must agree on identity. A Tool result written before its call — CodeBuddy records a refused call and its result from separate writers — is applied when its call arrives; a result whose call never appears is dropped instead of failing the read. Missing, ambiguous, corrupt or oversized history produces an explicit error. Incomplete native history remains `unknown`; it is not labeled successful. |
 | File diffs | Standard ACP diff content is understood when supplied. Native tools still expose their calls/results when no diff is available. This is not a claim that every CodeBuddy Edit/Write supplies a complete historical diff. |
 | Fork / rollback | Native derived Sessions at a Turn boundary, in the same cwd. A model-free CLI copy isolates the source; native `/fork` gives the final Session independent native identities, then `_codebuddy.ai/session/rollback` retains the exact requested prefix. See the version-specific lifecycle below. |
 | Native Agent subagents | Running/completed collaboration cards and read-only child Threads, with real child messages/tools read from the native transcript. Native Agent IDs survive resume. A background launch acknowledgement completes its tool Item but not the child lifecycle; observation continues without mutating that completed Item, and becomes interrupted when the parent exits without a proven native child-completion signal. |
@@ -146,13 +146,17 @@ logical edge so the pre-compaction Turns remain readable, and projects the
 `<cb_summary>` row as the compaction Item rather than as a user prompt.
 Compaction Items start only from native evidence;
 a successful Item requires a newly persisted `isCompacted` summary, and native
-failure/cancellation preserves the corresponding Item outcome. Ordinary prompts still require
-exactly one persisted Native Turn.
+failure/cancellation preserves the corresponding Item outcome. An ordinary prompt
+binds to the persisted user message named by the ACP user message id. Another user
+message persisted during that same prompt remains its own Turn and does not fail
+this prompt when the ACP id matches one persisted user message. Without that id,
+a successful ordinary prompt still requires exactly one new persisted user Turn.
 
 Outside command and compaction records, history rows with
 `startsNewUserRequest: false` continue the active Turn. Explicit `isMeta: true`
 rows and rows consisting entirely of `<system-reminder data-role="user-context">`
-blocks are hidden, even when their contents quote `<user_query>`. Other continuation
+blocks are hidden, even when they omit `startsNewUserRequest` and even when their
+contents quote `<user_query>`. Other continuation
 text, including native steer messages, is retained in the active Turn's input
 without changing its native ID, checkpoint or pending Tools. An explicit
 `startsNewUserRequest: true` still opens a new Turn, including on meta rows;

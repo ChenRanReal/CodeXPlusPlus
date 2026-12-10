@@ -122,6 +122,48 @@ export function traeAvailabilityCapabilities(): HarnessSessionCapabilities {
   return EMPTY_CAPABILITIES;
 }
 
+/**
+ * A successful config call is the confirmation. TRAE often omits the new value
+ * from that response, and the create path must not discard the session for that.
+ */
+export function applyConfiguredSelection(
+  info: TraeSessionInfo,
+  configId: "model" | "mode",
+  value: string,
+): TraeSessionInfo {
+  const configOptions = info.configOptions?.map((option) =>
+    option.id === configId && option.type === "select"
+      ? { ...option, currentValue: value }
+      : option,
+  );
+  if (configId === "model") {
+    const available = info.models?.availableModels ?? [];
+    return {
+      ...info,
+      ...(configOptions ? { configOptions } : {}),
+      models: {
+        ...info.models,
+        currentModelId: value,
+        availableModels: available.some((model) => model.id === value)
+          ? available
+          : [...available, { id: value, name: value }],
+      },
+    };
+  }
+  const available = info.modes?.availableModes ?? [];
+  return {
+    ...info,
+    ...(configOptions ? { configOptions } : {}),
+    modes: {
+      ...info.modes,
+      currentModeId: value,
+      availableModes: available.some((mode) => mode.id === value)
+        ? available
+        : [...available, { id: value, name: value }],
+    },
+  };
+}
+
 export function traeState(info: TraeSessionInfo): HarnessSessionState {
   const catalog = traeCatalog(info);
   const mode = traeModes(info);

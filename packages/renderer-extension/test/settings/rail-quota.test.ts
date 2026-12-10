@@ -767,4 +767,165 @@ describe("Left rail Harness quota widget", () => {
     ).toEqual(["qoder-cn", "cursor-cli", "antigravity", "trae-cli"]);
     second.dispose();
   });
+
+  it("replaces a cached Cursor quota ring with Grok Build while Cursor remains installed", async () => {
+    const { footer } = setupRailDom();
+    const cursor = harnessIdSchema.parse("cursor-cli");
+    const grok = harnessIdSchema.parse("grok");
+    const sources = [
+      { harnessId: cursor, harnessName: "Cursor CLI" },
+      { harnessId: grok, harnessName: "Grok Build" },
+    ];
+    const cursorAccount = {
+      ...sources[0]!,
+      credits: { usedPercent: 40, periodType: "monthly" as const },
+    };
+    window.localStorage.setItem(
+      RAIL_QUOTA_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        pluginVersions: { [cursor]: "1", [grok]: "1" },
+        supportedHarnesses: [{ ...sources[0], pluginVersion: "1" }],
+        snapshotsByHarness: { [cursor]: [cursorAccount] },
+      }),
+    );
+    const inspectHarnessAccount = vi.fn(async () => ({
+      harnessId: grok,
+      harnessName: "Grok Build",
+      account: { credits: { usedPercent: 20, periodType: "monthly" as const } },
+    }));
+    const client = {
+      listHarnessPlugins: async () => ({
+        plugins: [
+          { id: cursor, name: "Cursor CLI", version: "1", supersededBy: grok },
+          { id: grok, name: "Grok Build", version: "1" },
+        ],
+      }),
+      listHarnessAccountSources: async () => ({ sources }),
+      listHarnessAccountDirectory: async () => ({
+        groups: sources.map((source) => ({ ...source, accounts: [] })),
+      }),
+      inspectHarnessAccount,
+    };
+    const control = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => client,
+      onOpenAccounts: vi.fn(),
+    });
+    const visible = () =>
+      [...footer.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]")].map(
+        (button) => button.dataset.railQuotaHarness,
+      );
+    try {
+      await vi.waitFor(() => expect(visible()).toEqual([grok]));
+      expect(inspectHarnessAccount).toHaveBeenCalledExactlyOnceWith({ harnessId: grok });
+      publishHarnessAccountResult(client, {
+        harnessId: cursor,
+        harnessName: cursorAccount.harnessName,
+        account: { credits: cursorAccount.credits },
+      });
+      expect(visible()).toEqual([grok]);
+      expect(
+        readPersistedRailQuotaState(window.localStorage).snapshotsByHarness,
+      ).not.toHaveProperty(cursor);
+    } finally {
+      control.dispose();
+    }
+  });
+
+  it("drops a persisted Harness once the account directory no longer lists it as installed", async () => {
+    const { footer } = setupRailDom();
+    // A previous run persisted Qoder CN's quota. The CLI is now uninstalled, so the
+    // directory lists only Cursor CLI while plugin versions stay unchanged.
+    window.localStorage.setItem(
+      RAIL_QUOTA_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        pluginVersions: { "cursor-cli": "1.0.0", "qoder-cn": "1.0.0" },
+        supportedHarnesses: [
+          { harnessId: "cursor-cli", harnessName: "Cursor CLI", pluginVersion: "1.0.0" },
+          { harnessId: "qoder-cn", harnessName: "Qoder CN", pluginVersion: "1.0.0" },
+        ],
+        snapshotsByHarness: {
+          "cursor-cli": [
+            {
+              harnessId: "cursor-cli",
+              harnessName: "Cursor CLI",
+              credits: { usedPercent: 40, periodType: "monthly" },
+            },
+          ],
+          "qoder-cn": [
+            {
+              harnessId: "qoder-cn",
+              harnessName: "Qoder CN",
+              credits: { usedPercent: 10, periodType: "monthly" },
+            },
+          ],
+        },
+        updatedAtByHarness: { "cursor-cli": Date.now(), "qoder-cn": Date.now() },
+        harnessOrder: ["qoder-cn", "cursor-cli"],
+      }),
+    );
+
+    const listHarnessAccountSources = vi.fn(async () => ({
+      sources: [
+        { harnessId: harnessIdSchema.parse("cursor-cli"), harnessName: "Cursor CLI" },
+        { harnessId: harnessIdSchema.parse("qoder-cn"), harnessName: "Qoder CN" },
+      ],
+    }));
+    const client = {
+      listCodexAccounts: vi.fn(async () => ({
+        phase: "ready" as const,
+        revision: 1,
+        accounts: [],
+        currentAccountId: null,
+      })),
+      listHarnessPlugins: vi.fn(async () => ({
+        plugins: [
+          { id: harnessIdSchema.parse("cursor-cli"), name: "Cursor CLI", version: "1.0.0" },
+          { id: harnessIdSchema.parse("qoder-cn"), name: "Qoder CN", version: "1.0.0" },
+        ],
+      })),
+      listHarnessAccountSources,
+      listHarnessAccountDirectory: vi.fn(async () => ({
+        groups: [
+          {
+            harnessId: harnessIdSchema.parse("cursor-cli"),
+            harnessName: "Cursor CLI",
+            accounts: [],
+          },
+        ],
+      })),
+      inspectHarnessAccount: vi.fn(async ({ harnessId }: { harnessId: string }) => ({
+        harnessId: harnessIdSchema.parse(harnessId),
+        harnessName: "Cursor CLI",
+        account: { credits: { usedPercent: 40, periodType: "monthly" as const } },
+      })),
+    };
+
+    const control = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => client,
+      onOpenAccounts: vi.fn(),
+    });
+
+    await vi.waitFor(() => {
+      const buttons = footer.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]");
+      expect([...buttons].map((b) => b.dataset.railQuotaHarness)).toEqual(["cursor-cli"]);
+    });
+    expect(
+      readPersistedRailQuotaState(window.localStorage).supportedHarnesses.map((h) => h.harnessId),
+    ).toEqual(["cursor-cli"]);
+    expect(
+      Object.keys(readPersistedRailQuotaState(window.localStorage).snapshotsByHarness),
+    ).toEqual(["cursor-cli"]);
+    expect(listHarnessAccountSources).not.toHaveBeenCalled();
+    control.dispose();
+  });
 });

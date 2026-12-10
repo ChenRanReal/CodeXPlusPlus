@@ -50,7 +50,10 @@ function stableId(
   return hostItemIdSchema.parse(`grok-history-${kind}-${turn}-${index}`);
 }
 
-function terminalOutcome(stopReason: string): HistoricalTurnOutcome {
+function terminalOutcome(stopReason: string | undefined): HistoricalTurnOutcome {
+  if (stopReason === undefined) {
+    return { status: "unknown", reason: "Grok did not report the persisted Turn outcome" };
+  }
   if (stopReason === "end_turn") return { status: "succeeded" };
   if (stopReason === "cancelled") return { status: "cancelled", reason: "Cancelled by user" };
   return {

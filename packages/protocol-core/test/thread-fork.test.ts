@@ -138,6 +138,24 @@ describe("Codex thread/fork protocol boundary", () => {
     ).toEqual({ code: -32080, message: "External Fork Checkpoint is unavailable" });
   });
 
+  it("keeps a path-free launch failure and hides filesystem diagnostics", () => {
+    expect(
+      mapExternalThreadHarnessError(
+        { code: "processExited", message: "TRAE CLI process exited (1)", retryable: false },
+        "create",
+      ),
+    ).toEqual({
+      code: -32076,
+      message: "External Thread create failed: TRAE CLI process exited (1)",
+    });
+    expect(
+      mapExternalThreadHarnessError(
+        { code: "nativeFailure", message: "D:/private/session.jsonl is missing", retryable: false },
+        "create",
+      ),
+    ).toEqual({ code: -32076, message: "External Thread create failed" });
+  });
+
   it("maps missing Harness configuration without exposing native diagnostics", () => {
     expect(
       mapExternalThreadHarnessError(

@@ -25,6 +25,7 @@ import {
 
 import { parseGrokAvailableCommands, type GrokAvailableCommand } from "./grok-slash-commands.js";
 import { parseGrokModelState } from "./grok-models.js";
+import { readGrokAcpTurnHistory } from "./grok-turn-history.js";
 import { GrokExecutableError, grokInvocation, resolveGrokExecutable } from "./command.js";
 import {
   GROK_SESSION_DELETE_METHOD,
@@ -120,7 +121,7 @@ export type GrokTransportEvent =
   | {
       type: "turn.completed";
       nativeTurnKey: string;
-      stopReason: string;
+      stopReason?: string;
       usage?: unknown;
       metadata?: Record<string, unknown>;
     }
@@ -572,6 +573,7 @@ export class GrokAcpTransport {
   #closing = false;
   #closePromise: Promise<void> | null = null;
   #permissionConfirmation: GrokPermissionConfirmation | null = null;
+  #historyRead: Promise<GrokTransportEvent[]> | null = null;
   #connection: ClientSideConnection | null = null;
   #initialize: InitializeResponse | null = null;
   #replay: GrokTransportEvent[] | null = null;
@@ -634,7 +636,44 @@ export class GrokAcpTransport {
   }
 
   async getHistory(): Promise<GrokTransportEvent[]> {
-    return this.readHistory(this.sessionId);
+    if (!this.#historyRead) {
+      this.#historyRead = this.#readAttachedHistory().finally(() => {
+        this.#historyRead = null;
+      });
+    }
+    return this.#historyRead;
+  }
+
+  async #readAttachedHistory(): Promise<GrokTransportEvent[]> {
+    const sessionId = this.sessionId;
+    const connection = this.#connection;
+    if (
+      !connection ||
+      this.#initialize?.agentCapabilities?._meta?.["x.ai/session/turns/list"] !== true
+    ) {
+      return this.readHistory(sessionId);
+    }
+    return readGrokAcpTurnHistory({
+      sessionId,
+      load: () =>
+        withTimeout(
+          connection.loadSession({
+            sessionId,
+            cwd: this.#options.cwd,
+            mcpServers: [],
+            _meta: { "x.ai/session/excludeTurns": true },
+          }),
+          this.#options.commandTimeoutMs,
+          "Grok Session history cursor",
+        ),
+      list: (cursor) =>
+        withTimeout(
+          connection.request("_x.ai/session/turns/list", { sessionId, cursor, limit: 10 }),
+          this.#options.commandTimeoutMs,
+          "Grok Session history page",
+        ),
+      project: transportEvent,
+    });
   }
 
   /** Native cumulative usage since this process attached, not persisted Session totals. */
@@ -1002,12 +1041,64 @@ export class GrokAcpTransport {
           : {}),
       },
     );
-    if (!isRecord(response) || !isRecord(response._meta) || !isRecord(response._meta.model)) {
+    const meta = isRecord(response) && isRecord(response._meta) ? response._meta : undefined;
+    const legacyModel = meta?.model;
+    if (isRecord(legacyModel)) {
+      const selected = legacyModel.Ok;
+      if (typeof selected === "string" && selected.trim().length > 0) return;
       throw new GrokTransportError("protocolError", "Grok rejected Model configuration");
     }
-    const selected = response._meta.model.Ok;
-    if (typeof selected !== "string" || selected.trim().length === 0) {
-      throw new GrokTransportError("protocolError", "Grok rejected Model configuration");
+
+    try {
+      const state = meta?.modelState;
+      const model = parseGrokModelState(state);
+      if (!model || model.currentModel.id !== modelId) {
+        throw new Error("Grok did not confirm the selected Model");
+      }
+      const models =
+        isRecord(state) && Array.isArray(state.availableModels) ? state.availableModels : [];
+      const selected: unknown = models.find(
+        (candidate: unknown) => isRecord(candidate) && candidate.modelId === modelId,
+      );
+      const details = isRecord(selected) && isRecord(selected._meta) ? selected._meta : undefined;
+      if (
+        contextWindowTokens !== undefined &&
+        (details?.contextWindow ?? details?.totalContextTokens) !== contextWindowTokens
+      ) {
+        throw new Error("Grok did not confirm the selected Context Window");
+      }
+      // Unified Grok confirms model and context in modelState, but can ignore legacy thinking args.
+      if (reasoningEffort && model.currentThinkingOptionId !== reasoningEffort) {
+        const result = await withTimeout(
+          connection.setSessionConfigOption({
+            sessionId: this.#sessionId,
+            configId: "reasoning_effort",
+            value: reasoningEffort,
+          }),
+          this.#options.commandTimeoutMs,
+          "Grok Thinking configuration",
+        );
+        if (
+          !result.configOptions.some(
+            (option) =>
+              option.id === "reasoning_effort" &&
+              option.type === "select" &&
+              option.currentValue === reasoningEffort,
+          )
+        ) {
+          throw new Error("Grok did not confirm the selected Thinking option");
+        }
+      }
+    } catch (cause) {
+      // The Model may already have changed. Reopen to read native state before accepting turns.
+      const error = new GrokTransportError(
+        "protocolError",
+        "Grok Model configuration could not be confirmed; reopen the Session to continue",
+        { cause },
+      );
+      this.#fault(error);
+      await this.close();
+      throw error;
     }
   }
 
@@ -1030,7 +1121,7 @@ export class GrokAcpTransport {
     if (this.#activePrompt || this.#activeCompact || this.#permissionConfirmation) {
       throw new GrokTransportError("unavailable", "Grok ACP Session has an active operation");
     }
-    const confirmation = new GrokPermissionConfirmation(mode);
+    const confirmation = new GrokPermissionConfirmation(mode, sessionId);
     this.#permissionConfirmation = confirmation;
     try {
       await withTimeout(
@@ -1039,6 +1130,7 @@ export class GrokAcpTransport {
           (async () => {
             const flags = grokPermissionModeSessionMeta(mode);
             await connection.notify(GROK_PERMISSION_MODE_METHOD, {
+              sessionId,
               yolo_mode: flags.yoloMode,
               auto_mode: flags.autoMode,
               permission_mode: mode,

@@ -75,7 +75,17 @@ export class HarnessPluginRegistry {
   }
 
   list(): HarnessPluginDescriptor[] {
-    return [...this.#entries.values()].map(({ descriptor }) => structuredClone(descriptor));
+    const replacements = new Map<HarnessId, HarnessId>();
+    for (const [id, { adapter }] of this.#entries) {
+      if (!("open" in adapter)) continue;
+      for (const replaced of adapter.supersedes ?? []) {
+        if (replaced !== id && this.#entries.has(replaced)) replacements.set(replaced, id);
+      }
+    }
+    return [...this.#entries.values()].map(({ descriptor }) => {
+      const supersededBy = replacements.get(descriptor.id);
+      return structuredClone({ ...descriptor, ...(supersededBy ? { supersededBy } : {}) });
+    });
   }
 
   close(): Promise<void> {

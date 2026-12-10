@@ -231,9 +231,10 @@ export function reorderRailQuotaOrder(
 }
 
 /**
- * Recompute the fixed set of left-rail quota Harnesses:
- * must both be installed (in account directory or already reporting quota) AND
- * advertise native quota/balance inspection (`sources`).
+ * Recompute the fixed set of left-rail quota Harnesses: must be installed (in
+ * the account directory) and advertise native quota/balance inspection
+ * (`sources`). Snapshot-only Harnesses survive only when the directory is
+ * unavailable, so an uninstalled Harness leaves the rail instead of lingering.
  */
 export function reconcileSupportedRailHarnesses(input: {
   readonly plugins: readonly HarnessPluginDescriptor[];
@@ -252,8 +253,7 @@ export function reconcileSupportedRailHarnesses(input: {
     if (seen.has(source.harnessId)) continue;
     const isInstalled =
       input.installedHarnessIds !== null
-        ? input.installedHarnessIds.has(source.harnessId) ||
-          input.knownQuotaHarnessIds.has(source.harnessId)
+        ? input.installedHarnessIds.has(source.harnessId)
         : input.knownQuotaHarnessIds.has(source.harnessId);
     if (!isInstalled) continue;
     seen.add(source.harnessId);
@@ -266,6 +266,7 @@ export function reconcileSupportedRailHarnesses(input: {
 
   // Also keep any Harness that actively reported quota even if sources omitted it (legacy fallback).
   for (const harnessId of input.knownQuotaHarnessIds) {
+    if (input.installedHarnessIds !== null && !input.installedHarnessIds.has(harnessId)) continue;
     if (seen.has(harnessId)) continue;
     seen.add(harnessId);
     result.push({
@@ -276,4 +277,35 @@ export function reconcileSupportedRailHarnesses(input: {
   }
 
   return sortHarnesses(result);
+}
+
+/**
+ * Drop every Harness and snapshot the account directory no longer lists.
+ * Persisted state is derivable telemetry: a Harness that was uninstalled must
+ * not keep its rail entry alive.
+ */
+export function pruneRailQuotaStateToInstalled(
+  state: PersistedRailQuotaState,
+  installedHarnessIds: ReadonlySet<string>,
+): PersistedRailQuotaState {
+  const supportedHarnesses = state.supportedHarnesses.filter((entry) =>
+    installedHarnessIds.has(entry.harnessId),
+  );
+  const snapshotsByHarness = Object.fromEntries(
+    Object.entries(state.snapshotsByHarness).filter(([harnessId]) =>
+      installedHarnessIds.has(harnessId),
+    ),
+  );
+  const updatedAtByHarness = Object.fromEntries(
+    Object.entries(state.updatedAtByHarness).filter(([harnessId]) =>
+      installedHarnessIds.has(harnessId),
+    ),
+  );
+  if (
+    supportedHarnesses.length === state.supportedHarnesses.length &&
+    Object.keys(snapshotsByHarness).length === Object.keys(state.snapshotsByHarness).length &&
+    Object.keys(updatedAtByHarness).length === Object.keys(state.updatedAtByHarness).length
+  )
+    return state;
+  return { ...state, supportedHarnesses, snapshotsByHarness, updatedAtByHarness };
 }

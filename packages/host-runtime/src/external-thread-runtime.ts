@@ -57,6 +57,7 @@ import {
   type ExternalRestoreCircuitBreakerOptions,
 } from "./external-restore-circuit-breaker.js";
 import { UsageMeter } from "@codexhost/session-runtime/usage-metering";
+import { StoredHistorySession } from "./stored-history-session.js";
 
 export interface TurnProjectionGate {
   promise: Promise<void>;
@@ -1292,23 +1293,54 @@ export class ExternalThreadRuntime {
         ...(snapshot.value.state ? { restoredState: snapshot.value.state } : {}),
       });
     }
+    if (!preparedSession && adapter.readStoredHistory) {
+      const nativeRef = record.nativeSessionRef as NativeSessionRef;
+      let stored: Awaited<ReturnType<NonNullable<HarnessAdapter["readStoredHistory"]>>> | undefined;
+      try {
+        stored = await adapter.readStoredHistory({
+          cwd: record.cwd,
+          nativeRef,
+          environment: {
+            ...this.#environment,
+            [DELEGATION_THREAD_ID_ENV]: record.hostThreadId,
+          },
+          knownTurnRefs: record.turnMappings.map(({ nativeTurnRef }) => nativeTurnRef),
+        });
+      } catch (error) {
+        this.#diagnose(error);
+      }
+      if (stored?.ok) {
+        const session = new StoredHistorySession({
+          harnessId: adapter.harnessId,
+          nativeRef,
+          snapshot: stored.value.snapshot,
+          capabilities: stored.value.capabilities,
+          openLive: () =>
+            this.#openResume(adapter, this.get(record.hostThreadId)?.record ?? record),
+        });
+        try {
+          return await this.#materializeRestoredThread(
+            record,
+            session,
+            stored.value.snapshot,
+            decodeExternalTransportSelection(harnessId, record.transportModelId),
+            false,
+          );
+        } catch (error) {
+          await session.close().catch(() => undefined);
+          if (
+            error instanceof ExternalSessionReleaseError ||
+            this.#threads.has(record.hostThreadId)
+          )
+            throw error;
+          this.#diagnose(error);
+        }
+      }
+    }
     const { selection: restoredSelection, migrated } = await this.#storedSelection(adapter, record);
     const opened = preparedSession
       ? { ok: true as const, value: preparedSession }
-      : await adapter.open({
-          kind: "resume",
-          cwd: record.cwd,
-          environment: { ...this.#environment, [DELEGATION_THREAD_ID_ENV]: record.hostThreadId },
-          nativeRef: record.nativeSessionRef as NativeSessionRef,
-          knownTurnRefs: record.turnMappings.map(({ nativeTurnRef }) => nativeTurnRef),
-          ...(restoredSelection?.model ? { model: restoredSelection.model } : {}),
-          ...(restoredSelection?.thinkingOptionId
-            ? { thinkingOptionId: restoredSelection.thinkingOptionId }
-            : {}),
-          ...(restoredSelection?.permissionModeId
-            ? { permissionModeId: restoredSelection.permissionModeId }
-            : {}),
-        });
+      : await adapter.open(this.#resumeInput(record, restoredSelection));
     if (!opened.ok) {
       throw new ExternalThreadOpenError(mapExternalThreadHarnessError(opened.error, "resume"));
     }
@@ -1318,58 +1350,90 @@ export class ExternalThreadRuntime {
       if (!snapshot.ok) {
         throw new ExternalThreadOpenError(mapExternalThreadHarnessError(snapshot.error, "read"));
       }
-      let aligned = await this.#repository.alignSnapshot(
+      return await this.#materializeRestoredThread(
         record,
-        snapshot.value,
-        this.#failedTurns(record),
-      );
-      const restoredState = snapshot.value.state;
-      const effectiveModel = restoredState
-        ? restoredState.effectiveModel
-        : restoredSelection?.model;
-      const effectiveThinkingOptionId = restoredState
-        ? restoredState.effectiveThinkingOptionId
-        : restoredSelection?.thinkingOptionId;
-      const effectiveContextWindowOptionId = restoredState
-        ? restoredState.effectiveContextWindowOptionId
-        : restoredSelection?.contextWindowOptionId;
-      const effectivePermissionModeId = restoredState
-        ? restoredState.effectivePermissionModeId
-        : restoredSelection?.permissionModeId;
-      const projected = await this.#restoredTransport(
-        aligned.record,
-        migrated,
-        restoredState,
-        restoredSelection,
-      );
-      aligned = { ...aligned, record: projected.record };
-      const { transportModelId } = projected;
-      const sessionId = await this.#repository.sessionTreeId(aligned.record);
-      const turns = this.#mergeFailedTurns(aligned.record, aligned.turns);
-      return this.register({
-        record: aligned.record,
         session,
-        sessionId,
-        thread: externalThreadValue({ record: aligned.record, turns, sessionId }),
-        turns,
-        historicalPlans: aligned.historicalPlans,
-        ...(effectiveModel ? { requestedModel: effectiveModel } : {}),
-        ...(effectiveThinkingOptionId
-          ? { requestedThinkingOptionId: effectiveThinkingOptionId }
-          : {}),
-        ...(effectiveContextWindowOptionId
-          ? { requestedContextWindowOptionId: effectiveContextWindowOptionId }
-          : {}),
-        ...(effectivePermissionModeId
-          ? { requestedPermissionModeId: effectivePermissionModeId }
-          : {}),
-        ...(restoredState ? { restoredState } : {}),
-        transportModelId,
-      });
+        snapshot.value,
+        restoredSelection,
+        migrated,
+      );
     } catch (error) {
       if (error instanceof ExternalSessionReleaseError) throw error;
       await this.#lifecycle.release(record.hostThreadId, session, Promise.resolve());
       throw error;
     }
+  }
+
+  #resumeInput(record: StoredThreadRecordV1, selection: ExternalConfigurationSelection | null) {
+    return {
+      kind: "resume" as const,
+      cwd: record.cwd,
+      environment: { ...this.#environment, [DELEGATION_THREAD_ID_ENV]: record.hostThreadId },
+      nativeRef: record.nativeSessionRef as NativeSessionRef,
+      knownTurnRefs: record.turnMappings.map(({ nativeTurnRef }) => nativeTurnRef),
+      ...(selection?.model ? { model: selection.model } : {}),
+      ...(selection?.thinkingOptionId ? { thinkingOptionId: selection.thinkingOptionId } : {}),
+      ...(selection?.permissionModeId ? { permissionModeId: selection.permissionModeId } : {}),
+    };
+  }
+
+  #openResume(
+    adapter: HarnessAdapter,
+    record: StoredThreadRecordV1,
+  ): Promise<HarnessResult<HarnessSession>> {
+    return this.#storedSelection(adapter, record).then(({ selection }) =>
+      adapter.open(this.#resumeInput(record, selection)),
+    );
+  }
+
+  async #materializeRestoredThread(
+    record: StoredThreadRecordV1,
+    session: HarnessSession,
+    snapshot: HostThreadSnapshot,
+    restoredSelection: ExternalConfigurationSelection | null,
+    migrated: boolean,
+  ): Promise<ExternalThread> {
+    let aligned = await this.#repository.alignSnapshot(record, snapshot, this.#failedTurns(record));
+    const restoredState = snapshot.state;
+    const effectiveModel = restoredState ? restoredState.effectiveModel : restoredSelection?.model;
+    const effectiveThinkingOptionId = restoredState
+      ? restoredState.effectiveThinkingOptionId
+      : restoredSelection?.thinkingOptionId;
+    const effectiveContextWindowOptionId = restoredState
+      ? restoredState.effectiveContextWindowOptionId
+      : restoredSelection?.contextWindowOptionId;
+    const effectivePermissionModeId = restoredState
+      ? restoredState.effectivePermissionModeId
+      : restoredSelection?.permissionModeId;
+    const projected = await this.#restoredTransport(
+      aligned.record,
+      migrated,
+      restoredState,
+      restoredSelection,
+    );
+    aligned = { ...aligned, record: projected.record };
+    const { transportModelId } = projected;
+    const sessionId = await this.#repository.sessionTreeId(aligned.record);
+    const turns = this.#mergeFailedTurns(aligned.record, aligned.turns);
+    return this.register({
+      record: aligned.record,
+      session,
+      sessionId,
+      thread: externalThreadValue({ record: aligned.record, turns, sessionId }),
+      turns,
+      historicalPlans: aligned.historicalPlans,
+      ...(effectiveModel ? { requestedModel: effectiveModel } : {}),
+      ...(effectiveThinkingOptionId
+        ? { requestedThinkingOptionId: effectiveThinkingOptionId }
+        : {}),
+      ...(effectiveContextWindowOptionId
+        ? { requestedContextWindowOptionId: effectiveContextWindowOptionId }
+        : {}),
+      ...(effectivePermissionModeId
+        ? { requestedPermissionModeId: effectivePermissionModeId }
+        : {}),
+      ...(restoredState ? { restoredState } : {}),
+      transportModelId,
+    });
   }
 }

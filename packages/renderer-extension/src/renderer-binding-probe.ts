@@ -11,6 +11,7 @@ import {
   harnessModelRefFromKey,
   sameHarnessModelRef,
   decodeHarnessPluginRoute,
+  createHarnessDiscovery,
   harnessIdSchema,
   permissionModeFixedAtCreate,
   type HarnessCommandDescriptor,
@@ -72,6 +73,7 @@ import {
   rendererHarnessMessages,
   rendererLiveCommandsPendingNotice,
 } from "./renderer-harness-localization.js";
+import { createRendererExternalResumeControl } from "./renderer-external-resume.js";
 import {
   installReasoningTranscriptSoftWrap,
   TRANSCRIPT_ITEM_SELECTOR,
@@ -108,7 +110,12 @@ import {
 } from "./versioned-renderer-adapter.js";
 import type { RendererModelClient } from "./renderer-model-client.js";
 import { RendererMethodUnavailableError } from "./renderer-request-sender.js";
-import { contextWindowOptionsForModel, thinkingOptionsForModel } from "./renderer-model-picker.js";
+import {
+  contextWindowOptionsForModel,
+  loadingModelViewKeepingSelection,
+  thinkingOptionsForModel,
+} from "./renderer-model-picker.js";
+import { RendererModelCatalogFrames } from "./renderer-model-catalog-frame.js";
 import { readClaudePermissionModePreference } from "./renderer-permission-mode-preference.js";
 import { isPermissionModeControlReady } from "./renderer-permission-mode-picker.js";
 import { clickNativeNewChat } from "./renderer-native-new-chat.js";
@@ -175,6 +182,7 @@ import {
 import { HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT } from "./settings/external-agent-accounts.js";
 
 const EMPTY_PLUGINS: readonly HarnessPluginDescriptor[] = [];
+const EMPTY_HARNESS_DISCOVERY = createHarnessDiscovery(EMPTY_PLUGINS);
 type HarnessAvailability = Partial<Record<ExternalRendererAgent, RendererAgentAvailability>>;
 type HarnessAvailabilityErrors = Partial<Record<ExternalRendererAgent, CodexhostError | undefined>>;
 type HarnessWebUiAvailability = Record<ExternalRendererAgent, boolean>;
@@ -228,6 +236,7 @@ export { resolveCurrentCodexAccountId } from "./renderer-codex-account-state.js"
 
 interface HostHarnessAvailabilityState {
   plugins: readonly HarnessPluginDescriptor[] | null;
+  discovery: ReturnType<typeof createHarnessDiscovery<HarnessPluginDescriptor>>;
   directoryClient: RendererModelClient | null;
   directoryError?: Error;
   codexAccounts: RendererCodexAccountState | null;
@@ -727,6 +736,7 @@ interface MountedComposer {
   control: ComposerAgentControl;
   codexUsageGate: RendererCodexUsageGate;
   codexUsageBanner: RendererNativeProviderUsageBanner;
+  externalResume: ReturnType<typeof createRendererExternalResumeControl>;
   modelTarget: readonly unknown[] | null;
   modelView: ExternalModelControlView;
   permissionModeView: ExternalPermissionModeControlView;
@@ -1082,6 +1092,7 @@ export function installRendererBindingProbe(
   };
   const createHostHarnessAvailabilityState = (): HostHarnessAvailabilityState => ({
     plugins: null,
+    discovery: EMPTY_HARNESS_DISCOVERY,
     directoryClient: null,
     codexAccounts: null,
     availability: {},
@@ -1269,6 +1280,7 @@ export function installRendererBindingProbe(
    * requires a workspace confirmed for this Composer's current draft identity.
    */
   const draftWorkspaces = new Map<string, string>();
+  const catalogFrames = new RendererModelCatalogFrames();
   const nativeDraftWorkspaces = createRendererNativeDraftWorkspaceStore();
   const draftIdFromComposerModelTarget = (target: readonly unknown[] | null): string | null =>
     target?.[0] === "default" && typeof target[1] === "string" && target[1].length > 0
@@ -1290,8 +1302,22 @@ export function installRendererBindingProbe(
       }
     }
   }
+  /** Use only ownership resolved for an existing External Thread. */
+  const externalResumeThread = (mounted: MountedComposer): string | null =>
+    mounted.ownershipStatus === "ready" &&
+    mounted.hostId &&
+    controller.get(mounted.composer).agent !== "codex"
+      ? threadIdFromComposerModelTarget(mounted.modelTarget)
+      : null;
+
+  /** Refresh the native action after ownership or the Composer footer changes. */
+  const updateExternalResume = (mounted: MountedComposer): void => {
+    mounted.externalResume.update(externalResumeThread(mounted) ? settingsLifecycle.locale : null);
+  };
+
   const renderMounted = (mounted: MountedComposer): void => {
     if (!isMountedComposer(mounted.composer)) return;
+    updateExternalResume(mounted);
     restorePendingDraftPreference(mounted);
     const hostId = mounted.hostId;
     mounted.control.setPlugins(
@@ -1891,7 +1917,7 @@ export function installRendererBindingProbe(
           directoryGroupsByHost.set(hostId, []);
           return;
         }
-        const result = await client.listHarnessAccountDirectory();
+        const result = await client.listHarnessAccountDirectory({ includeSuperseded: true });
         if (disposed || (directoryEpochByHost.get(hostId) ?? 0) !== epoch) return;
         if (directoryLoadByHost.get(hostId) !== request) return;
         if (!result?.groups) return;
@@ -2224,10 +2250,42 @@ export function installRendererBindingProbe(
       renderMounted(mounted);
       return;
     }
-    mounted.modelView = {
-      status: composerAdapterState(mounted) === "ready" ? "loading" : "waitingForAdapter",
-      thinkingSelectionSupported: false,
-    };
+    const catalogCwd = isDraft ? draftWorkspaces.get(requestHostId) : undefined;
+    const knownModel =
+      controller.get(mounted.composer).phase === "locked"
+        ? controller.modelForAgent(mounted.composer, agent)
+        : undefined;
+    const lockedCatalog =
+      knownModel && mounted.sessionCatalog && catalogModelForRef(mounted.sessionCatalog, knownModel)
+        ? mounted.sessionCatalog
+        : undefined;
+    const frame = isDraft ? catalogFrames.get(requestHostId, agent, catalogCwd) : undefined;
+    const controllerModel = controller.modelForAgent(mounted.composer, agent);
+    const frameModel =
+      frame && controllerModel && catalogModelForRef(frame.catalog, controllerModel)
+        ? controllerModel
+        : frame?.selected && catalogModelForRef(frame.catalog, frame.selected)
+          ? frame.selected
+          : undefined;
+    const paintedModel = lockedCatalog ? knownModel : frameModel;
+    const paintedCatalog = lockedCatalog ?? (frameModel ? frame?.catalog : undefined);
+    const paintedFromFrame = lockedCatalog === undefined && frameModel !== undefined;
+    const paintedThinking =
+      lockedCatalog ||
+      (frameModel && controllerModel && sameHarnessModelRef(controllerModel, frameModel))
+        ? controller.thinkingOptionForAgent(mounted.composer, agent)
+        : frame?.selectedThinkingOptionId;
+    mounted.modelView = loadingModelViewKeepingSelection({
+      adapterReady: composerAdapterState(mounted) === "ready",
+      ...(paintedCatalog ? { catalog: paintedCatalog } : {}),
+      ...(paintedModel ? { selected: paintedModel } : {}),
+      ...(paintedThinking !== undefined ? { selectedThinkingOptionId: paintedThinking } : {}),
+      ...(lockedCatalog && mounted.threadConfiguration?.resolvedModelLabel
+        ? { resolvedModelLabel: mounted.threadConfiguration.resolvedModelLabel }
+        : frame?.resolvedModelLabel
+          ? { resolvedModelLabel: frame.resolvedModelLabel }
+          : {}),
+    });
     mounted.permissionModeView = { status: "idle" };
     renderMounted(mounted);
     if (!composerClient(mounted)) return;
@@ -2245,6 +2303,7 @@ export function installRendererBindingProbe(
       catalogRequests.set(mounted, catalogRequest);
       const inspection = await client.inspectHarness({
         harnessId: harnessIdSchema.parse(agent),
+        ...(catalogCwd ? { cwd: catalogCwd } : {}),
         ...(refresh ? { refresh: true } : {}),
         ...(credentialAccess ? { credentialAccess } : {}),
       });
@@ -2361,11 +2420,20 @@ export function installRendererBindingProbe(
         }
         return;
       }
-      if (current.phase === "locked" && previousModel && !previousModelAvailable) {
+      const paintedAvailable =
+        paintedFromFrame &&
+        paintedModel !== undefined &&
+        catalogModelForRef(modelCatalog, paintedModel) !== undefined;
+      const paintedMissing = paintedFromFrame && paintedModel !== undefined && !paintedAvailable;
+      if (
+        (current.phase === "locked" && previousModel && !previousModelAvailable) ||
+        paintedMissing
+      ) {
+        const absentModel = previousModel ?? paintedModel;
         mounted.modelView = {
           status: "error",
           catalog: modelCatalog,
-          selected: previousModel,
+          ...(absentModel ? { selected: absentModel } : {}),
           thinkingSelectionSupported: inspection.capabilities.configuration.selectThinkingOption,
           contextWindowSelectionSupported:
             inspection.capabilities.configuration.selectContextWindow === true,
@@ -2384,7 +2452,9 @@ export function installRendererBindingProbe(
 
       const selected = previousModelAvailable
         ? previousModel
-        : (preferredConfiguration?.model ?? modelCatalog.defaultModel);
+        : paintedAvailable && paintedModel
+          ? paintedModel
+          : (preferredConfiguration?.model ?? modelCatalog.defaultModel);
       if (!selected) throw new Error("External Harness did not report its default Model");
       const effectiveCatalog =
         current.phase === "locked" && mounted.threadConfiguration
@@ -2393,7 +2463,11 @@ export function installRendererBindingProbe(
       const previousThinkingOptionId = controller.thinkingOptionForAgent(mounted.composer, agent);
       const requestedThinkingOptionId = previousModelAvailable
         ? previousThinkingOptionId
-        : preferredConfiguration?.thinkingOptionId;
+        : paintedAvailable && paintedModel && sameHarnessModelRef(controllerModel, paintedModel)
+          ? previousThinkingOptionId
+          : paintedAvailable
+            ? frame?.selectedThinkingOptionId
+            : preferredConfiguration?.thinkingOptionId;
       const selectedThinkingOptionId = inspection.capabilities.configuration.selectThinkingOption
         ? draftThinkingOptionForModel(effectiveCatalog, selected, requestedThinkingOptionId)
         : undefined;
@@ -2405,7 +2479,11 @@ export function installRendererBindingProbe(
       );
       const requestedContextWindowOptionId = previousModelAvailable
         ? previousContextWindowOptionId
-        : preferredConfiguration?.contextWindowOptionId;
+        : paintedAvailable && paintedModel && sameHarnessModelRef(controllerModel, paintedModel)
+          ? previousContextWindowOptionId
+          : paintedAvailable
+            ? undefined
+            : preferredConfiguration?.contextWindowOptionId;
       const selectedContextWindowOptionId = supportsContextWindow
         ? draftContextWindowOptionForModel(
             effectiveCatalog,
@@ -2471,6 +2549,14 @@ export function installRendererBindingProbe(
         thinkingSelectionSupported: inspection.capabilities.configuration.selectThinkingOption,
         contextWindowSelectionSupported: supportsContextWindow,
       };
+      catalogFrames.remember(requestHostId, agent, catalogCwd, {
+        catalog: effectiveCatalog,
+        selected,
+        ...(selectedThinkingOptionId ? { selectedThinkingOptionId } : {}),
+        ...(mounted.threadConfiguration?.resolvedModelLabel
+          ? { resolvedModelLabel: mounted.threadConfiguration.resolvedModelLabel }
+          : {}),
+      });
       if (selectedPermissionModeId && mounted.permissionModeView.catalog) {
         mounted.permissionModeView = {
           status: "ready",
@@ -2481,8 +2567,13 @@ export function installRendererBindingProbe(
       }
     } catch (error) {
       if (!isCurrentModelRequest(mounted, generation)) return;
-      const selected = controller.modelForAgent(mounted.composer, agent);
-      const selectedThinkingOptionId = controller.thinkingOptionForAgent(mounted.composer, agent);
+      const preserved = mounted.modelView;
+      const selected = controller.modelForAgent(mounted.composer, agent) ?? preserved.selected;
+      const selectedThinkingOptionId =
+        controller.thinkingOptionForAgent(mounted.composer, agent) ??
+        (preserved.thinkingSelectionSupported === true
+          ? preserved.selectedThinkingOptionId
+          : undefined);
       const selectedContextWindowOptionId = controller.contextWindowOptionForAgent(
         mounted.composer,
         agent,
@@ -2491,12 +2582,15 @@ export function installRendererBindingProbe(
       const message = error instanceof Error ? error.message : String(error);
       mounted.modelView = {
         status: "error",
-        ...(mounted.modelView.catalog ? { catalog: mounted.modelView.catalog } : {}),
+        ...(preserved.catalog ? { catalog: preserved.catalog } : {}),
         ...(selected ? { selected } : {}),
         ...(selectedThinkingOptionId ? { selectedThinkingOptionId } : {}),
         ...(selectedContextWindowOptionId ? { selectedContextWindowOptionId } : {}),
-        thinkingSelectionSupported: false,
-        contextWindowSelectionSupported: false,
+        ...(preserved.resolvedModelLabel
+          ? { resolvedModelLabel: preserved.resolvedModelLabel }
+          : {}),
+        thinkingSelectionSupported: preserved.thinkingSelectionSupported === true,
+        contextWindowSelectionSupported: preserved.contextWindowSelectionSupported === true,
         error: message,
       };
       if (
@@ -2669,10 +2763,14 @@ export function installRendererBindingProbe(
       catalogRequests.set(candidate, request);
       renderMounted(candidate);
     }
+    const catalogCwd = !threadIdFromComposerModelTarget(mounted.modelTarget)
+      ? draftWorkspaces.get(hostId)
+      : undefined;
     const harnessInspection = client.inspectHarness({
       harnessId: harnessIdSchema.parse(agent),
       refresh: true,
       credentialAccess: "retry",
+      ...(catalogCwd ? { cwd: catalogCwd } : {}),
     });
     await Promise.all(
       [...targets].map(async ([candidate, request]) => {
@@ -2723,6 +2821,17 @@ export function installRendererBindingProbe(
             contextWindowSelectionSupported:
               inspection.capabilities.configuration.selectContextWindow === true,
           };
+          if (!missingModel) {
+            const frameCwd = threadIdFromComposerModelTarget(candidate.modelTarget)
+              ? undefined
+              : draftWorkspaces.get(hostId);
+            catalogFrames.remember(hostId, agent, frameCwd, {
+              catalog,
+              ...(selected ? { selected } : {}),
+              ...(selectedThinkingOptionId ? { selectedThinkingOptionId } : {}),
+              ...(resolvedModelLabel ? { resolvedModelLabel } : {}),
+            });
+          }
         } catch {
           // Keep the usable catalog when the Host could not refresh it.
         } finally {
@@ -3516,6 +3625,15 @@ export function installRendererBindingProbe(
     }
   };
 
+  /** Applies the Host's discovery replacement to a new draft's preferred Harness. */
+  function newThreadAgentForHost(
+    hostId: string | null,
+    agent?: RendererAgent,
+  ): RendererAgent | undefined {
+    if (!hostId || !agent) return agent;
+    return hostHarnessAvailabilityState(hostId).discovery.replacementFor(agent) ?? agent;
+  }
+
   // A delayed initial snapshot may initialize only a pristine draft. User input,
   // explicit configuration and submission permanently take ownership of this draft.
   function restorePendingDraftPreference(mounted: MountedComposer): void {
@@ -3533,9 +3651,12 @@ export function installRendererBindingProbe(
     }
     const hostId = activeModelHostId(mounted.composer);
     if (!hostId || !rendererHarnessPreferences(hostId)) return;
-    const agent = readNewThreadAgentPreference(
-      new Set(enabledAgents),
-      rendererNewThreadPreferenceStorage(hostId),
+    const agent = newThreadAgentForHost(
+      hostId,
+      readNewThreadAgentPreference(
+        new Set(enabledAgents),
+        rendererNewThreadPreferenceStorage(hostId),
+      ),
     );
     if (agent && agent !== "codex" && composerAvailability(mounted)[agent] !== "ready") return;
     pendingDefaultPreferences.set(controller.get(mounted.composer).composerId, false);
@@ -3698,6 +3819,7 @@ export function installRendererBindingProbe(
     }
     if (state.directoryClient !== client) {
       state.plugins = null;
+      state.discovery = EMPTY_HARNESS_DISCOVERY;
       state.availability = {};
       state.errors = {};
       state.webUi = {};
@@ -3724,6 +3846,11 @@ export function installRendererBindingProbe(
             ({ id, kind }) =>
               kind !== "usage" && (!options.enabledAgents || options.enabledAgents.includes(id)),
           );
+          const discovery = createHarnessDiscovery(plugins);
+          state.discovery = {
+            ...discovery,
+            plugins: state.plugins.filter(({ id }) => discovery.includes(id)),
+          };
           delete state.directoryError;
           state.availability = Object.fromEntries(
             state.plugins.map(({ id }) => [id, state.availability[id] ?? "checking"]),
@@ -3755,6 +3882,7 @@ export function installRendererBindingProbe(
           if (state.directoryError instanceof RendererMethodUnavailableError) {
             resetHarnessAvailabilityRetry(hostId);
             state.plugins = null;
+            state.discovery = EMPTY_HARNESS_DISCOVERY;
             state.availability = {};
             state.errors = {};
             state.webUi = {};
@@ -3770,8 +3898,10 @@ export function installRendererBindingProbe(
         }
       }
       const agentsToInspect = force
-        ? state.plugins.map(({ id }) => id)
-        : passiveHarnessAvailabilityAgents(state.availability, state.errors);
+        ? state.discovery.plugins.map(({ id }) => id)
+        : passiveHarnessAvailabilityAgents(state.availability, state.errors).filter(
+            state.discovery.includes,
+          );
       await Promise.all(
         agentsToInspect.map(async (agent) => {
           const before = state.availability[agent];
@@ -4044,7 +4174,7 @@ export function installRendererBindingProbe(
             ...(directoryError instanceof RendererMethodUnavailableError
               ? { directoryUnsupported: true as const }
               : {}),
-            agents: (state.plugins ?? EMPTY_PLUGINS).map((plugin) => {
+            agents: state.discovery.plugins.map((plugin) => {
               const recheck = harnessAvailabilityRechecks.get(`${hostId}\u0000${plugin.id}`);
               const checking = recheck?.pending?.client === client;
               return {
@@ -4212,7 +4342,7 @@ export function installRendererBindingProbe(
       const client = modelClientForHost("local");
       const state = hostHarnessAvailabilityState("local");
       if (!client || state.directoryClient !== client) return [];
-      return (state.plugins ?? [])
+      return state.discovery.plugins
         .filter(
           (plugin) =>
             plugin.kind !== "usage" &&
@@ -4262,10 +4392,12 @@ export function installRendererBindingProbe(
       composer,
       controllerTarget(modelTarget, hostId),
       modelTarget?.[0] === "default"
-        ? (armedNewThreadAgent ??
-            readNewThreadAgentPreference(undefined, rendererNewThreadPreferenceStorage(hostId)) ??
-            options.defaultAgent ??
-            "codex")
+        ? (newThreadAgentForHost(
+            hostId,
+            armedNewThreadAgent ??
+              readNewThreadAgentPreference(undefined, rendererNewThreadPreferenceStorage(hostId)) ??
+              options.defaultAgent,
+          ) ?? "codex")
         : undefined,
     );
     const inherited = pendingReplacements.get(composer)?.source;
@@ -4340,6 +4472,7 @@ export function installRendererBindingProbe(
       control,
       codexUsageGate: createRendererCodexUsageGate(composer),
       codexUsageBanner: createRendererNativeProviderUsageBanner(composer),
+      externalResume: createRendererExternalResumeControl(composer),
       nativeInferenceRoute: createRendererNativeInferenceRoute(() => {
         if (!disposed && mountedByComposer.get(composer) === mounted && composer.isConnected) {
           renderMounted(mounted);
@@ -4445,6 +4578,7 @@ export function installRendererBindingProbe(
         }
         mounted.codexUsageGate.dispose();
         mounted.codexUsageBanner.dispose();
+        mounted.externalResume.dispose();
         mounted.nativeInferenceRoute.dispose();
         nativeDraftWorkspaces.delete(composer);
         disposeComposerAgentControl(mounted.control);
@@ -4455,7 +4589,10 @@ export function installRendererBindingProbe(
         continue;
       }
       // Unknown roots retain state, but cannot derive targets or retry requests.
-      if (kind === "unknown") continue;
+      if (kind === "unknown") {
+        mounted.externalResume.dispose();
+        continue;
+      }
       if (refreshTargets) refreshMountedConversationTarget(mounted);
       const ownershipGeneration = ownershipRecovery.get(mounted);
       const modelGeneration = modelRecovery.get(mounted);
@@ -4478,6 +4615,7 @@ export function installRendererBindingProbe(
       const state = controller.get(composer);
       const hideCodexControls = controller.isSwitching(composer) || state.agent !== "codex";
       reconcileComposerNativeControls(mounted.control, hideCodexControls, hideCodexControls);
+      updateExternalResume(mounted);
       showCodexUsageGateStatus(mounted, mounted.codexUsageGate.refresh());
     }
     for (const editor of document.querySelectorAll(EDITOR_SELECTOR)) {
@@ -4656,6 +4794,22 @@ export function installRendererBindingProbe(
     const composer = candidate && isMountedComposer(candidate) ? candidate : null;
     const mounted = composer ? mountedByComposer.get(composer) : undefined;
     if (mounted) pendingDefaultPreferences.set(controller.get(mounted.composer).composerId, false);
+    const threadId = mounted && externalResumeThread(mounted);
+    if (
+      mounted &&
+      composer &&
+      threadId &&
+      mounted.externalResume.prepareDraft(
+        button,
+        settingsLifecycle.locale,
+        () =>
+          threadIdFromComposerModelTarget(findComposerModelTarget(composer)) === threadId &&
+          activeModelHostId(composer) === mounted.hostId,
+      )
+    ) {
+      blockEvent(event);
+      return;
+    }
     if (!composer || !mounted || refreshSendButton(mounted.control) !== button) return;
     if (!prepareComposer(composer)) {
       blockEvent(event);
@@ -4873,8 +5027,14 @@ export function installRendererBindingProbe(
       const composer = composerForElement(editor);
       const mounted = composer ? mountedByComposer.get(composer) : undefined;
       const availability = mounted ? composerAvailability(mounted) : {};
+      const discovery = mounted?.hostId
+        ? hostHarnessAvailabilityState(mounted.hostId).discovery
+        : EMPTY_HARNESS_DISCOVERY;
       return enabledAgents
-        .filter((agent) => agent === "codex" || availability[agent] === "ready")
+        .filter(
+          (agent) =>
+            agent === "codex" || (discovery.includes(agent) && availability[agent] === "ready"),
+        )
         .map((agent) => {
           const plugin = mounted?.hostId ? pluginForHost(mounted.hostId, agent) : undefined;
           return { agent, label: rendererAgentLabel(agent, plugin), ...(plugin ? { plugin } : {}) };
@@ -5183,6 +5343,7 @@ export function installRendererBindingProbe(
         usageRefreshAttempts.delete(mounted.composer);
         mounted.codexUsageGate.dispose();
         mounted.codexUsageBanner.dispose();
+        mounted.externalResume.dispose();
         mounted.nativeInferenceRoute.dispose();
         disposeComposerAgentControl(mounted.control);
       }

@@ -94,6 +94,12 @@ Renderer 内 Manager 的接入点依据 Codex Desktop **26.901.51231 / build 810
 - 停止后重发时，旧轮和新轮在 Native Session 历史中是两个真实 Turn，不复用旧 ID、不伪造同轮注入，不合并 Fork/Rollback 身份。
 - 原生同轮插入的乐观消息结算依据 Codex Desktop **26.915.31945 / build 9922** 的只读 Bundle 核查：`clientId` 等于 `clientUserMessageId` 的 `userMessage` 会结算待定 `steeringUserMessage`。
 
+### 中断后接续
+
+外部 Thread 中断后，Desktop 输入框旁的 Resume 按钮显示「编写接续消息」。点击时，空输入框写入一条可编辑的接续草稿，已有草稿时只将焦点移入输入框。用户通过普通发送操作启动新 Turn，暂停中的跟进消息仍由队列操作处理。官方 Codex Thread 使用 Desktop 原生 Resume。无法识别 Desktop 按钮或输入框时，用户可以在原 Thread 输入消息继续。
+
+按钮与草稿沿用 Renderer 语言设置，支持简体中文和英语，其他语言显示英语。
+
 ## 跟进消息队列
 
 Shared Host 是外部 Thread 队列的唯一所有者，并实现 Codex Desktop 原生 `thread/queue/list|add|update|delete|reorder|start` 协议。`renderer-external-queue.ts` 只验证当前 Desktop 存在 server queue 绑定，不再把外部 Thread 排除在该绑定之外；Desktop 与 Web 因而读写同一组稳定 queued-submission ID。

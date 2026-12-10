@@ -1,4 +1,5 @@
 import {
+  createHarnessDiscovery,
   harnessIdSchema,
   type CodexhostError,
   type HarnessInstallationParams,
@@ -94,9 +95,9 @@ export function createConsoleConnectionDiagnostics(
         try {
           if (!client.listHarnessPlugins)
             throw new Error("This Host does not support Harness plugin discovery");
-          plugins = (await client.listHarnessPlugins()).plugins.filter(
-            ({ kind }) => kind !== "usage",
-          );
+          plugins = createHarnessDiscovery(
+            (await client.listHarnessPlugins()).plugins,
+          ).plugins.filter(({ kind }) => kind !== "usage");
           directoryError = undefined;
         } catch (error) {
           directoryError = error instanceof Error ? error.message : String(error);

@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import {
   commandInvocation,
+  environmentValue,
   resolveHarnessExecutable,
   targetPath,
   VERSION_MANAGER_ROOTS,
@@ -12,10 +14,12 @@ export class GrokExecutableError extends Error {
   readonly code = "GROK_NOT_FOUND";
 }
 
+const grokCommandEnvironmentVariable = "CODEXHOST_GROK_COMMAND";
+
 export const grokDiscoverySpec: HarnessDiscoverySpec = {
   id: "grok",
   command: "grok",
-  commandEnvironmentVariable: "CODEXHOST_GROK_COMMAND",
+  commandEnvironmentVariable: grokCommandEnvironmentVariable,
   installRoots: {
     posix: [
       "~/.grok/bin",
@@ -28,6 +32,26 @@ export const grokDiscoverySpec: HarnessDiscoverySpec = {
   },
 };
 
+/** Cursor's Windows migration writes this launcher beside legacy Grok executables. */
+const preferCursorManagedGrok: NonNullable<HarnessDiscoverySpec["runnableCandidate"]> = (
+  candidate,
+  { isExecutable },
+) => {
+  if (path.win32.basename(candidate).toLowerCase() !== "grok.exe") return candidate;
+  const directory = path.win32.dirname(candidate);
+  const launcher = path.win32.join(directory, "grok.cmd");
+  if (!isExecutable(launcher) || !isExecutable(path.win32.join(directory, "agent-host.exe")))
+    return candidate;
+  try {
+    if (/^rem cursor-agent-host-switch\s*$/imu.test(readFileSync(launcher, "utf8"))) {
+      return launcher;
+    }
+  } catch {
+    // A missing or unreadable launcher does not establish an active migration.
+  }
+  return candidate;
+};
+
 export function resolveGrokExecutable(
   input: {
     command?: string;
@@ -37,9 +61,19 @@ export function resolveGrokExecutable(
   } = {},
 ): string {
   const platform = input.platform ?? process.platform;
-  const resolution = resolveHarnessExecutable(grokDiscoverySpec, {
+  const environment = input.environment ?? process.env;
+  const configuredCommand =
+    input.command ?? environmentValue(environment, grokCommandEnvironmentVariable);
+  const spec =
+    platform === "win32" && configuredCommand === undefined
+      ? {
+          ...grokDiscoverySpec,
+          runnableCandidate: preferCursorManagedGrok,
+        }
+      : grokDiscoverySpec;
+  const resolution = resolveHarnessExecutable(spec, {
     ...(input.command ? { command: input.command } : {}),
-    environment: input.environment ?? process.env,
+    environment,
     ...(input.homeDirectory ? { homeDirectory: input.homeDirectory } : {}),
     platform,
   });

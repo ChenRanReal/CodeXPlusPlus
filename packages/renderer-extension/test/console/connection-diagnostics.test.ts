@@ -17,6 +17,30 @@ function client(overrides: Partial<RendererModelClient>): RendererModelClient {
 }
 
 describe("console connection diagnostics", () => {
+  it("lists and checks only the replacement when the Host offers it", async () => {
+    const grok = harnessIdSchema.parse("grok");
+    const cursor = harnessIdSchema.parse("cursor-cli");
+    const legacy = { id: cursor, name: "Cursor CLI", version: "1", supersededBy: grok };
+    let plugins = [legacy, { id: grok, name: "Grok Build", version: "2" }];
+    const inspectHarness = vi.fn(async () => ({ status: "ready" as const }));
+    const diagnostics = createConsoleConnectionDiagnostics(
+      client({
+        listHarnessPlugins: async () => ({ plugins }),
+        inspectHarness: inspectHarness as never,
+      }),
+    );
+    await diagnostics.refresh();
+    expect(diagnostics.snapshot().hosts[0]?.agents.map(({ agent }) => agent)).toEqual([grok]);
+    expect(inspectHarness).toHaveBeenCalledExactlyOnceWith({
+      harnessId: grok,
+      refresh: true,
+      purpose: "availability",
+    });
+    plugins = [legacy];
+    await diagnostics.refresh();
+    expect(diagnostics.snapshot().hosts[0]?.agents.map(({ agent }) => agent)).toEqual([cursor]);
+  });
+
   it("derives availability, errors and Web UI from Harness inspections", async () => {
     const inspectHarness = vi.fn(async ({ harnessId }: { harnessId: string }) => {
       if (harnessId === "pi") return { status: "ready", webUi: { open: true } };

@@ -706,16 +706,25 @@ export class CodeBuddySession implements HarnessSession {
       const added = snapshot.turns.filter(
         (turn) => !active.before.has(turn.nativeTurnRef.nativeTurnKey),
       );
+      // One prompt can also persist internal rows and a later user message.
+      // The ACP user message id selects this prompt; the other message stays its own Turn.
+      const userMessageId = text(response.userMessageId);
+      const matched = userMessageId
+        ? added.filter((turn) => turn.nativeTurnRef.nativeTurnKey === userMessageId)
+        : [];
+      const persistedTurn =
+        matched.length === 1 ? matched[0] : added.length === 1 ? added[0] : undefined;
       if (
-        added.length > 1 ||
-        (!active.nativeCommand && outcome.status === "succeeded" && added.length !== 1)
+        !persistedTurn &&
+        (added.length > 1 ||
+          (!active.nativeCommand && outcome.status === "succeeded" && added.length !== 1))
       )
         throw new CodeBuddyError(
           "protocolError",
           "Could not identify exactly one persisted Native Turn",
         );
-      const nativeTurnRef = added[0]?.nativeTurnRef;
-      if (response.userMessageId && nativeTurnRef?.nativeTurnKey !== response.userMessageId)
+      const nativeTurnRef = persistedTurn?.nativeTurnRef;
+      if (userMessageId && nativeTurnRef?.nativeTurnKey !== userMessageId)
         throw new CodeBuddyError(
           "protocolError",
           "ACP terminal and native history disagree on Turn identity",
@@ -727,7 +736,7 @@ export class CodeBuddySession implements HarnessSession {
       );
       if (active.nativeCommand)
         active.output.replayCommandResult(
-          (added[0]?.items ?? []).filter(({ item }) => !this.subagents.hasItem(item.itemId)),
+          (persistedTurn?.items ?? []).filter(({ item }) => !this.subagents.hasItem(item.itemId)),
         );
       const compactCommand =
         outcome.status !== "cancelled" &&
@@ -738,7 +747,7 @@ export class CodeBuddySession implements HarnessSession {
             .join("\n")
             .trim(),
         );
-      const persisted = compactCommand ? added[0]?.outcome : undefined;
+      const persisted = compactCommand ? persistedTurn?.outcome : undefined;
       if (compactCommand && (!persisted || persisted.status === "unknown"))
         throw new CodeBuddyError(
           "protocolError",
@@ -750,7 +759,7 @@ export class CodeBuddySession implements HarnessSession {
         active,
         {
           ...terminalOutcome,
-          ...(added[0]?.checkpoint ? { checkpoint: added[0].checkpoint } : {}),
+          ...(persistedTurn?.checkpoint ? { checkpoint: persistedTurn.checkpoint } : {}),
         },
         nativeTurnRef,
       );

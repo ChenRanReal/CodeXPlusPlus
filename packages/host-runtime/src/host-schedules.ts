@@ -21,6 +21,8 @@ import { rewriteDelegationMentionText } from "./delegation-mention-rewrite.js";
 
 const CHECK_INTERVAL_MS = 30_000;
 const RESULT_CHECK_INTERVAL_MS = 5 * 60_000;
+/** Repeats a start that never opened a thread. The prompt has not been sent. */
+const LAUNCH_RETRY_LIMIT = 2;
 
 /** Starts one attempt and returns its chat and accepted Turn IDs. */
 export interface HostScheduleStart {
@@ -62,11 +64,11 @@ export function observeHostScheduleRun(
     return { status: "running" };
   }
   const { data } = snapshot.turnsPage;
+  const soleTurn = data.length === 1 ? data[0] : undefined;
   const turn =
     data.find(({ id }) => id === attempt.turnId) ??
     (attempt.promptDigest &&
-    data.length === 1 &&
-    data[0]?.items.some(
+    soleTurn?.items.some(
       (item) =>
         item.type === "userMessage" &&
         Array.isArray(item.content) &&
@@ -76,8 +78,9 @@ export function observeHostScheduleRun(
         typeof item.content[0].text === "string" &&
         schedulePromptDigest(item.content[0].text) === attempt.promptDigest,
     )
-      ? data[0]
-      : undefined);
+      ? soleTurn
+      : undefined) ??
+    (!attempt.turnId && !attempt.promptDigest ? soleTurn : undefined);
   if (!turn || turn.codexhostTurnOutcome?.status === "unknown") return { status: "unknown" };
   switch (turn.status) {
     case "inProgress":
@@ -231,12 +234,29 @@ export class HostSchedules {
       const claimed = hostScheduleIsDue(task, now) ? { ...task, lastRunOn: localDate(now) } : task;
       if (claimed !== task) await this.#replaceTask(tasks, claimed);
       const at = now.toISOString();
+      const promptDigest = schedulePromptDigest(rewriteDelegationMentionText(task.prompt));
       let result: HostScheduleResult;
       try {
-        const { threadId } = await this.#start(claimed);
-        result = { status: "started", at, threadId };
+        const { threadId, turnId } = await this.#start(claimed);
+        result = {
+          status: "started",
+          at,
+          threadId,
+          promptDigest,
+          ...(turnId ? { turnId, checkAt: nextResultCheck(now) } : {}),
+        };
       } catch (error) {
-        result = { status: "failed", at, error: clip(error) };
+        result =
+          error instanceof UnconfirmedScheduleStart
+            ? {
+                status: "unknown",
+                at,
+                threadId: error.threadId,
+                promptDigest,
+                error: clip(error),
+                checkAt: nextResultCheck(now),
+              }
+            : { status: "failed", at, error: clip(error) };
       }
       return this.#replaceTask(tasks, recordAttempt(claimed, result));
     });
@@ -248,7 +268,10 @@ export class HostSchedules {
     try {
       const now = this.#now();
       const due = (await this.list()).tasks.filter(
-        (task) => hostScheduleIsDue(task, now) || resultCheckDue(latestAutomaticAttempt(task), now),
+        (task) =>
+          hostScheduleIsDue(task, now) ||
+          resultCheckDue(latestAutomaticAttempt(task), now) ||
+          unscheduledRunDue(task, now),
       );
       for (const task of due) {
         if (this.#stopped) return;
@@ -261,6 +284,61 @@ export class HostSchedules {
     }
   }
 
+  /**
+   * Settles an immediate run. Those runs are not automatic attempts, so a failed
+   * result is recorded and is not started again.
+   */
+  async #checkUnscheduledRuns(
+    tasks: HostScheduleTask[],
+    task: HostScheduleTask,
+    now: Date,
+  ): Promise<HostScheduleTask> {
+    let current = task;
+    const open = current.runs.find((run) => run.checkAt && run.scheduledFor === undefined);
+    if (open && resultCheckDue(open, now)) {
+      current = await this.#finishOpenRun(tasks, current, open, now);
+    }
+    const head = current.runs[0];
+    if (
+      head &&
+      head.status === "started" &&
+      head.threadId &&
+      !head.checkAt &&
+      head.scheduledFor === undefined
+    ) {
+      current = await this.#finishOpenRun(tasks, current, head, now);
+    }
+    return current;
+  }
+
+  /** Records the observed result of one immediate run and keeps watching while it is active. */
+  async #finishOpenRun(
+    tasks: HostScheduleTask[],
+    task: HostScheduleTask,
+    attempt: HostScheduleResult,
+    now: Date,
+  ): Promise<HostScheduleTask> {
+    const observation: HostScheduleObservation =
+      this.#observe && attempt.threadId
+        ? await this.#observe(attempt).catch((): HostScheduleObservation => ({ status: "unknown" }))
+        : { status: "unknown" };
+    const status = observation.status === "running" ? "started" : observation.status;
+    const wait =
+      observation.status === "running" ||
+      (status === "unknown" && localDate(new Date(attempt.at)) === localDate(now));
+    const error = observation.error ?? (status === "unknown" ? attempt.error : undefined);
+    const { checkAt: _previousCheck, error: _previousError, ...previous } = attempt;
+    const checked: HostScheduleResult = {
+      ...previous,
+      status,
+      ...(error ? { error: clip(error) } : {}),
+      ...(wait ? { checkAt: nextResultCheck(now) } : {}),
+    };
+    const updated = recordAttempt(task, checked, attempt);
+    await this.#replaceTask(tasks, updated);
+    return updated;
+  }
+
   /** Checks one automatic attempt and starts the next eligible attempt. Runs under the file queue. */
   async #advance(id: string): Promise<void> {
     if (this.#stopped) return;
@@ -268,7 +346,9 @@ export class HostSchedules {
     let task = tasks.find((entry) => entry.id === id);
     if (!task) return;
     const now = this.#now();
-    const day = localDate(now);
+    task = await this.#checkUnscheduledRuns(tasks, task, now);
+    if (this.#stopped) return;
+    const day = localDate(this.#now());
     let attempt = latestAutomaticAttempt(task);
     if (attempt?.checkAt) {
       if (!resultCheckDue(attempt, now)) return;
@@ -458,6 +538,20 @@ function latestAutomaticAttempt(task: HostScheduleTask): HostScheduleResult | un
   return task.runs.find(({ scheduledFor }) => scheduledFor !== undefined);
 }
 
+/** An immediate run is due when its check time has arrived, or it has never been checked. */
+function unscheduledRunDue(task: HostScheduleTask, now: Date): boolean {
+  const open = task.runs.find((run) => run.checkAt && run.scheduledFor === undefined);
+  if (open && resultCheckDue(open, now)) return true;
+  const head = task.runs[0];
+  return (
+    !!head &&
+    head.status === "started" &&
+    !!head.threadId &&
+    !head.checkAt &&
+    head.scheduledFor === undefined
+  );
+}
+
 /** Checks only attempts that reached their next polling or retry time. */
 function resultCheckDue(attempt: HostScheduleResult | undefined, now: Date): boolean {
   return !!attempt?.checkAt && Date.parse(attempt.checkAt) <= now.getTime();
@@ -468,13 +562,19 @@ function nextResultCheck(now: Date): string {
   return new Date(now.getTime() + RESULT_CHECK_INTERVAL_MS).toISOString();
 }
 
-/** Retries stay within the original local day and the task's current limit. */
+/**
+ * Retries stay on the original local day. A start that never opened a thread is
+ * repeated even when the task's retry limit is zero, because its prompt was not sent.
+ * A started thread still follows only the configured limit.
+ */
 function canRetry(task: HostScheduleTask, attempt: HostScheduleResult, day: string): boolean {
+  const configured = task.maxRetries ?? 0;
+  const limit = attempt.threadId ? configured : Math.max(configured, LAUNCH_RETRY_LIMIT);
   return (
     task.enabled &&
     !attempt.retrySuppressed &&
     attempt.scheduledFor === day &&
-    (attempt.retry ?? 0) < (task.maxRetries ?? 0)
+    (attempt.retry ?? 0) < limit
   );
 }
 

@@ -50,6 +50,7 @@ import {
 } from "@codexhost/harness-adapter";
 import { commandInvocation } from "@codexhost/harness-discovery";
 import {
+  catalogModelForRef,
   harnessIdSchema,
   harnessPermissionModeIdSchema,
   hostInteractionIdSchema,
@@ -1092,6 +1093,20 @@ export class AntigravitySession implements HarnessSession {
       if (this.#closed || this.#faulted) return err("invalidState", "Session is closed");
       if (this.#historyOperation)
         return err("sessionBusy", "Configuration or history is changing", true);
+      if (!this.#transport && !this.#opening && command.type === "model.select") {
+        if (this.#catalog && !catalogModelForRef(this.#catalog, command.model)) {
+          return err("invalidRequest", "Model is absent from the current catalog");
+        }
+        const previousModel = this.#requested.model;
+        const modelChanged = command.model.id !== previousModel?.id;
+        this.#requested.model = command.model;
+        if (modelChanged) this.#requested.thinkingOptionId = undefined;
+        const nextState: HarnessSessionState = { ...this.#state, effectiveModel: command.model };
+        if (modelChanged) delete nextState.effectiveThinkingOptionId;
+        this.#state = nextState;
+        this.#publishState();
+        return ok({ completed: true });
+      }
       if (this.#opening) {
         try {
           await this.#opening;

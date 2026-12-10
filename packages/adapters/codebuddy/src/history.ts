@@ -603,9 +603,27 @@ export function snapshotFromHistory(
       !manualCompactions.has(text(row.id))
     )
       continue;
-    // Native continuations include both internal context and real user steer messages.
-    // Only context-only wrappers and explicit meta rows are hidden; user text stays
-    // on the active Turn without changing its native identity or pending Tools.
+    // Internal rows stay out of the user input. Omitting startsNewUserRequest does
+    // not make a meta or context-only row a new Turn; only an explicit true does.
+    // Real continuation text, including a native steer, stays on the active Turn.
+    const contextOnly =
+      body.trim().length > 0 &&
+      body
+        .replace(
+          /<system-reminder\b[^>]*\sdata-role=(["'])user-context\1[^>]*>[\s\S]*?<\/system-reminder>/gu,
+          "",
+        )
+        .trim().length === 0;
+    if (
+      row.type === "message" &&
+      row.role === "user" &&
+      data.startsNewUserRequest !== true &&
+      !localCommand &&
+      data.agent !== "compact" &&
+      !isNativeCompactionSummary(row) &&
+      (data.isMeta === true || contextOnly)
+    )
+      continue;
     if (
       row.type === "message" &&
       row.role === "user" &&
@@ -614,15 +632,6 @@ export function snapshotFromHistory(
       data.agent !== "compact" &&
       !isNativeCompactionSummary(row)
     ) {
-      const contextOnly =
-        body.trim().length > 0 &&
-        body
-          .replace(
-            /<system-reminder\b[^>]*\sdata-role=(["'])user-context\1[^>]*>[\s\S]*?<\/system-reminder>/gu,
-            "",
-          )
-          .trim().length === 0;
-      if (data.isMeta === true || contextOnly) continue;
       if (current) {
         if (body) current.input.push({ type: "text", text: body });
         continue;

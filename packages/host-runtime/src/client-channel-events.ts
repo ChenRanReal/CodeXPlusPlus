@@ -8,7 +8,13 @@ export class ClientChannelEvents {
   private sequence = 0;
   private history: Array<Exclude<ClientChannelEvent, { type: "hello" }>> = [];
   private listeners = new Set<(event: ClientChannelEvent) => void>();
+  #harnessInspectionListener?: (harnessId: string) => void;
   constructor(private readonly capacity = 512) {}
+
+  /** Drops a process-local catalog when any caller reports that Harness changed. */
+  observeHarnessInspection(listener: (harnessId: string) => void): void {
+    this.#harnessInspectionListener = listener;
+  }
   get cursor(): ClientChannelCursor {
     return { epoch: this.epoch, sequence: this.sequence };
   }
@@ -29,6 +35,7 @@ export class ClientChannelEvents {
     });
   }
   harnessInspectionChanged(harnessId: string): void {
+    this.#harnessInspectionListener?.(harnessId);
     this.publish({
       type: "harness-inspection-changed",
       cursor: { epoch: this.epoch, sequence: ++this.sequence },

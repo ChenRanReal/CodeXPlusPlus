@@ -20,6 +20,8 @@ export interface RendererHarnessMessages {
   readonly permissionsUnavailable: string;
   readonly permissionModeFixedAtCreate: string;
   readonly codexUsageGateUnavailable: string;
+  readonly continueWithMessage: string;
+  readonly continuationDraft: string;
   readonly modelMenuTitle: string;
   readonly contextMenuTitle: string;
   readonly refreshModels: string;
@@ -44,6 +46,9 @@ const ENGLISH_HARNESS_MESSAGES: RendererHarnessMessages = Object.freeze({
     "This Permission Mode is fixed when the Session is created. Start a new Thread to change it.",
   codexUsageGateUnavailable:
     "Could not separate this Harness from the Codex usage limit in this Desktop version. Codex usage limits still apply to sending.",
+  continueWithMessage: "Continue with a message",
+  continuationDraft:
+    "Please continue the previous task. Check which actions already took effect, then finish the remaining work.",
   modelMenuTitle: "Model",
   contextMenuTitle: "Context",
   refreshModels: "Refresh models",
@@ -67,6 +72,8 @@ const CHINESE_HARNESS_MESSAGES: RendererHarnessMessages = Object.freeze({
   permissionModeFixedAtCreate: "此权限模式在会话创建时确定，如需更改请新建会话",
   codexUsageGateUnavailable:
     "当前 Desktop 版本无法将此 Harness 与 Codex 额度限制分离，发送仍受 Codex 额度限制",
+  continueWithMessage: "编写接续消息",
+  continuationDraft: "请继续上一轮任务。先核对哪些操作已经生效，再完成剩余工作。",
   modelMenuTitle: "模型",
   contextMenuTitle: "上下文长度",
   refreshModels: "刷新模型列表",

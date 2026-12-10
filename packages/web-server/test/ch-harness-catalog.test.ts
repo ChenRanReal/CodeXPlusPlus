@@ -31,6 +31,28 @@ function fixture() {
   return { host, catalog, emitted, invalidate, requests };
 }
 
+it("offers Grok Build for new Sessions and retains the legacy Cursor model catalog", async (t) => {
+  const { host, catalog } = fixture();
+  t.after(() => catalog.close());
+  const request = host.request.bind(host);
+  host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> =>
+    method === "codexhost/harness/plugins/list"
+      ? ({
+          plugins: [
+            { id: "cursor-cli", name: "Cursor CLI", version: "1", supersededBy: "grok" },
+            { id: "grok", name: "Grok Build", version: "2" },
+          ],
+        } as T)
+      : request<T>(method, params);
+  const result = await catalog.models();
+  assert.deepEqual(
+    result.routableProviders.filter((id) => id !== "codex"),
+    ["grok"],
+  );
+  assert.ok(result.groups.some(({ id }) => id === "cursor-cli"));
+  assert.equal(await catalog.name("cursor-cli"), "Cursor CLI");
+});
+
 it("caches failures until Host invalidation, then rereads all cwd entries only for that Harness", async (t) => {
   const { host, catalog, emitted, invalidate, requests } = fixture();
   t.after(() => catalog.close());

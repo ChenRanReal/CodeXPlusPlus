@@ -3,7 +3,7 @@
 ## 基本信息
 
 - Harness ID：`grok`；原生 ACP stdio + `x.ai/*` 扩展，每个 Host Session 使用独立 `--no-leader` 进程。
-- 原生验证：Grok `1.0.67`（`2fe064390d07`），2026-10-23，macOS，本机登录，隔离 GROK_HOME 与项目；权限探针未调用模型。
+- 原生验证：Grok `1.0.67`（`2fe064390d07`，macOS）与 Cursor CLI 渠道的 Grok Build `2.0.15 [unified]`（`f5c6f2a85b5a`，Windows）。权限验证使用隔离 GROK_HOME 和项目；统一版另经隔离 Host 完成一条真实对话。
 - 交付范围：现有预装插件的权限切换与原生提问接入；其他能力按既有实现与测试登记。提问使用隔离 ACP wire 和 Session 测试，不代表已重新做过安装版 CLI / Desktop 真实验收。
 - 参考实现：现有 Grok 模型配置的并发与状态发布流程；原生权限管理器的实际状态信号。
 
@@ -17,13 +17,13 @@
 | A4 | 创建 Session | 必做 | P0 | 支持 | src/grok-adapter.ts、src/acp-transport.ts | test/grok-adapter.test.ts |  |
 | A5 | 执行 Turn | 必做 | P0 | 支持 | src/grok-adapter.ts | test/grok-adapter.test.ts |  |
 | A6 | 取消 | 必做 | P0 | 支持 | src/grok-adapter.ts、src/acp-transport.ts | test/grok-adapter.test.ts |  |
-| A7 | 只读快照 | 必做 | P0 | 支持 | src/grok-history.ts | test/grok-history.test.ts |  |
+| A7 | 只读快照 | 必做 | P0 | 支持 | src/grok-history.ts、src/grok-turn-history.ts | test/grok-history.test.ts、test/grok-acp-usage.test.ts | 统一版使用原生 ACP Turn 历史及原生 Turn ID |
 | A8 | 持久身份 + resume | 必做 | P0 | 支持 | src/grok-adapter.ts、src/acp-transport.ts | test/grok-adapter.test.ts |  |
 | A9 | 错误与并发 | 必做 | P0 | 支持 | src/grok-adapter.ts | test/grok-adapter.test.ts |  |
 | A10 | 关闭 | 必做 | P0 | 支持 | src/grok-adapter.ts、src/acp-transport.ts | test/grok-adapter.test.ts |  |
 | B1 | 切换 Model | 原生有则必做 | P1 | 支持 | src/grok-adapter.ts、src/grok-models.ts | test/grok-adapter.test.ts |  |
 | B2 | 切换 Thinking | 原生有则必做 | P1 | 支持 | src/grok-adapter.ts、src/grok-models.ts | test/grok-adapter.test.ts |  |
-| B3 | 权限模式 | 原生有则必做 | P1 | 受限 | src/permission-modes.ts、src/acp-transport.ts、src/grok-adapter.ts | test/grok-acp-permissions.test.ts、test/grok-permission-confirmation.test.ts、test/grok-permission-live.test.ts | 空闲时可切换；依赖原生实际状态信号 |
+| B3 | 权限模式 | 原生有则必做 | P1 | 受限 | src/permission-modes.ts、src/acp-transport.ts、src/grok-adapter.ts | test/grok-acp-permissions.test.ts、test/grok-permission-confirmation.test.ts、test/grok-permission-live.test.ts | 空闲时可切换；使用原生日志确认生效，统一版按 Session 核对变更结果 |
 | B4 | 无人值守执行 | 必做（支持或明确拒绝） | P1 | 支持 | src/grok-adapter.ts | test/grok-adapter.test.ts | unattended-full-access 映射为 always-approve |
 | B5 | Fork | 原生有则必做 | P1 | 支持 | src/grok-fork.ts、src/grok-adapter.ts | test/grok-fork.test.ts、test/grok-adapter.test.ts |  |
 | B6 | 跨目录 Fork | 原生有则必做 | P2 | 支持 | src/grok-fork.ts、src/grok-adapter.ts | test/grok-adapter.test.ts |  |
@@ -41,7 +41,7 @@
 | C2 | 手动安装指引 | 必做 | P1 | 支持 | manifest.json | test/installation.test.ts |  |
 | C3 | 版本检查与更新 | 必做 | P1 | 支持 | src/installation.ts | test/installation.test.ts | 原生更新检查无法确认最新版本时，仍显示已确认的安装版本。 |
 | C4 | 首次安装 | 可选 | P2 | 支持 | src/plugin.ts | packages/host-runtime/test/installed-harness-plugins.test.ts |  |
-| C5 | 自定义启动路径 | 条件必做 | P1 | 支持 | src/command.ts、src/plugin.ts | test/grok-command.test.ts | CODEXHOST_GROK_COMMAND |
+| C5 | 自定义启动路径 | 条件必做 | P1 | 支持 | src/command.ts、src/plugin.ts | test/grok-command.test.ts | 支持 CODEXHOST_GROK_COMMAND；Windows 自动发现优先使用有 Cursor 迁移标记的同目录启动器 |
 | C6 | 会话导入 | 可选 | P2 | 支持 | src/session-import.ts | test/session-import.test.ts |  |
 | C7 | 全局用量统计 | 可选 | P2 | 支持 | src/usage-statistics.ts | test/usage-statistics.test.ts |  |
 | C8 | 账号额度 | 可选 | P2 | 支持 | src/grok-credits.ts、src/grok-adapter.ts | test/grok-credits.test.ts |  |
@@ -57,11 +57,24 @@
 
 检查结果按 cwd 缓存 30 秒，显式 `refresh` 绕过缓存。初始化可能早于认证后的目录恢复，原生目录再次变化后由后续检查取得；缓存过期本身不会轮询或主动刷新已经打开的 Picker。
 
+会话内配置使用原生 `session/set_model`。旧版以 `_meta.model.Ok` 确认，统一版返回 `_meta.modelState`。统一版回报的 Thinking 与请求不同时，通过 `session/set_config_option` 设置并核对返回值。无法确认已提交的配置时，关闭会话连接，重新打开后再读取原生状态。
+
+## Cursor CLI 迁移
+
+Host 加载插件时，Grok Build 核对 Cursor 的迁移记录和当前选定的 Grok 可执行文件。迁移已生效且可执行文件回报统一版时，智能体检查、自动更新、新对话选择和侧栏额度使用 Grok Build。已有 Cursor CLI 对话按原有 Harness ID 继续读写，显式配置独立 Cursor 命令的 Host 也可以继续使用它。
+
+显示名称 Grok Build 在英语与简体中文界面均使用产品名。其他界面文字、语言选择及回退规则沿用客户端设置。
+
+## 会话历史
+
+CLI 宣告支持 `_x.ai/session/turns/list` 时，插件用 `session/load` 取得游标并关闭重放，再分页读取原生 Turn 与内容。旧版读取原生 `updates.jsonl`。分页记录没有给出完成结果时，历史快照保留未知结果。当前 Turn 的结果仍来自 `session/prompt` 的原生回执。
+
 ## 受限与已知缺口
 
-- B3：Grok 1.0.67 的权限扩展没有 RPC 回执，`session/info` 和 `configOptions` 不包含权限。生效确认必须取自原生权限管理器的实际状态，不能由发送结果推断。仅在无活动 Turn 或压缩操作时切换；通知作用于独立进程内的匹配会话。原生受管策略和 Auto 功能开关始终生效。
+- B3：权限扩展没有 RPC 回执，`session/info` 和 `configOptions` 不包含权限。旧版通过权限管理器的两个实际开关确认生效，统一版通过对应 Session 的变更结果确认。仅在无活动 Turn 或压缩操作时切换。原生受管策略和 Auto 功能开关始终生效。
 - B10：`_x.ai/ask_user_question` 经 extMethod 接入；Grok 插件负责原生答案格式和生命周期。多选复用公共卡片，纯单选/文本保留原生 Desktop 提问。Grok 自行决定超时，Host 不自动作答；不显示倒计时、不发送活动续时，不提供 Plan 特殊动作和交互式预览。详见 `docs/harnesses/grok/questions.md`。
 - B12、B14、B15、B16：范围见表中备注；本次不扩展自主 Turn 或委派能力。
+- 统一版实机验证涵盖新建、聊天、会话恢复和权限切换。旧版会话导入、Fork、回滚和全局用量仍依赖各自的原生存储读取路径，未做统一版实机验收。
 
 ## 插件外改动
 
@@ -85,3 +98,4 @@
 | Desktop / 委派 | 权限接线无 UI 或委派改动 | 未做真实 Desktop、SSH、Windows CLI 或完整委派验收 |
 | 提问增量 | grok-questions.test.ts、grok-acp-questions.test.ts、grok-adapter.test.ts | 107 项通过（含既有 Adapter 回归）；使用隔离 ACP 子进程和 Session 夹具，不调用真实模型 |
 | 提问实机 | 安装版 Grok CLI / Desktop | 未执行；不把上述历史权限探针或浏览器 fixture 当作提问实机证据 |
+| 统一版实机 | Windows，Cursor CLI 渠道 Grok Build 2.0.15 | 权限切换、重复选择、同 ID Resume 通过；由独立 Host 动态加载插件，读取 Model 目录、建立 Thread 并完成一条真实对话 |

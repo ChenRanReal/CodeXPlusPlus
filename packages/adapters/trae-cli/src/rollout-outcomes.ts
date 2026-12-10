@@ -17,14 +17,9 @@ export interface TraeRolloutTurn {
   outcome?: HistoricalTurnOutcome;
 }
 
-/** Reads terminal events for an existing TRAE session in the active account's home. */
-export async function readTraeRolloutTurns(
-  home: string,
-  sessionId: string,
-): Promise<ReadonlyMap<string, TraeRolloutTurn | null>> {
-  if (!/^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[\da-f]{4}-[\da-f]{12}$/i.test(sessionId)) {
-    return new Map();
-  }
+/** Native rollout file for a session, or null when TRAE has not written one. */
+export async function findTraeRolloutFile(home: string, sessionId: string): Promise<string | null> {
+  if (!/^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[\da-f]{4}-[\da-f]{12}$/i.test(sessionId)) return null;
   // The UUID stores UTC time, while TRAE partitions the session files by local date.
   const date = new Date(Number.parseInt(sessionId.slice(0, 13).replace("-", ""), 16));
   for (const offset of [0, -1, 1]) {
@@ -37,9 +32,18 @@ export async function readTraeRolloutTurns(
     const file = entries.find(
       (entry) => entry.isFile() && entry.name.endsWith(`-${sessionId}.jsonl`),
     );
-    if (file) return readRollout(path.join(directory, file.name), sessionId).catch(() => new Map());
+    if (file) return path.join(directory, file.name);
   }
-  return new Map();
+  return null;
+}
+
+/** Reads terminal events for an existing TRAE session in the active account's home. */
+export async function readTraeRolloutTurns(
+  home: string,
+  sessionId: string,
+): Promise<ReadonlyMap<string, TraeRolloutTurn | null>> {
+  const file = await findTraeRolloutFile(home, sessionId);
+  return file ? readRollout(file, sessionId).catch(() => new Map()) : new Map();
 }
 
 /** Indexes events and unique item aliases after verifying the rollout's session header. */

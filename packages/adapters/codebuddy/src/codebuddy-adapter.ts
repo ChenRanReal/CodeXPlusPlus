@@ -10,6 +10,8 @@ import type {
   HarnessSession,
   InspectHarnessInput,
   OpenSessionInput,
+  ReadStoredHistoryInput,
+  StoredHistory,
 } from "@codexhost/harness-adapter";
 import { harnessInspectionSchema, type HarnessCommandCatalog } from "@codexhost/shared-contracts";
 
@@ -45,7 +47,12 @@ import {
   normalizeStoredCodeBuddyModelRef,
 } from "./configuration.js";
 import { deriveCodeBuddySession } from "./derivation.js";
-import { codeBuddyCanonicalCwd, validateNativeRef } from "./history.js";
+import {
+  codeBuddyCanonicalCwd,
+  readNativeHistory,
+  snapshotFromHistory,
+  validateNativeRef,
+} from "./history.js";
 import { addCodeBuddyThinkingOptions, readCodeBuddyNativeModels } from "./native-model-metadata.js";
 import { CodeBuddySessionImport } from "./session-import.js";
 import { CodeBuddySession, type CodeBuddyHistoryReader } from "./session.js";
@@ -296,6 +303,28 @@ export class CodeBuddyAdapter implements HarnessAdapter {
         await client.close().catch(() => {});
         this.#inspections.delete(client);
       }
+    }
+  }
+
+  /** Project the native JSONL without starting ACP. */
+  async readStoredHistory(input: ReadStoredHistoryInput): Promise<HarnessResult<StoredHistory>> {
+    if (this.#closed) return failure("invalidState", "Adapter is closed", this.#profile);
+    try {
+      const history = await (this.options.readHistory ?? readNativeHistory)(
+        input.cwd,
+        input.nativeRef,
+        this.#activeEnvironment(input.environment),
+        this.#profile,
+      );
+      return {
+        ok: true,
+        value: {
+          snapshot: snapshotFromHistory(history, input.nativeRef, input.cwd, this.#profile),
+          capabilities: capabilitiesForProfile(this.#profile),
+        },
+      };
+    } catch (error) {
+      return { ok: false, error: nativeError(error, this.#profile) };
     }
   }
 

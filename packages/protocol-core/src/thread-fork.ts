@@ -180,8 +180,16 @@ export function mapExternalThreadHarnessError(
     case "processExited":
     case "internalError":
     case "invalidState":
-      return { code: -32076, message: `External Thread ${operation} failed` };
+      return { code: -32076, message: externalFailureMessage(operation, error.message) };
   }
+}
+
+/** Keeps a short operational reason. Filesystem text stays off the Desktop error. */
+function externalFailureMessage(operation: string, detail: string): string {
+  const summary = `External Thread ${operation} failed`;
+  const text = detail.replace(/\s+/g, " ").trim();
+  if (!text || text === summary || /[\\/]/.test(text) || /[A-Za-z]:/.test(text)) return summary;
+  return `${summary}: ${text.slice(0, 180)}`;
 }
 
 export function threadRevertResult(thread: JsonObject): JsonObject {

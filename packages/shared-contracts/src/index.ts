@@ -149,6 +149,7 @@ export {
   HARNESS_PLUGIN_API_VERSION,
   HARNESS_PLUGIN_ICON_MAX_BYTES,
   HARNESS_PLUGIN_LIMIT,
+  createHarnessDiscovery,
   HARNESS_PLUGIN_MANIFEST_MAX_BYTES,
   harnessPluginConfigurationSchema,
   harnessPluginDescriptorSchema,

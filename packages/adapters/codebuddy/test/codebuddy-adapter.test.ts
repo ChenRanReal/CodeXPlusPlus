@@ -127,6 +127,55 @@ describe("CodeBuddy native Adapter", () => {
     expect(invocations).not.toContain("/init");
   });
 
+  it("binds the prompt to its ACP user message when the same run persists another user turn", async () => {
+    const { adapter, native } = setup({}, (client) => {
+      const prompt = client.prompt.bind(client);
+      client.prompt = async (sessionId, input) => {
+        const response = await prompt(sessionId, input);
+        const parentId = native.history.at(-1)?.id;
+        native.history.push(
+          {
+            type: "message",
+            role: "user",
+            id: "task-note",
+            parentId,
+            providerData: { isMeta: true },
+            content:
+              "<task-notification><task-id>task</task-id><summary>done</summary></task-notification>",
+          },
+          {
+            type: "message",
+            role: "user",
+            id: "later-user",
+            parentId: "task-note",
+            providerData: { startsNewUserRequest: true },
+            content: "next",
+          },
+        );
+        return response;
+      };
+    });
+    const session = await create(adapter);
+    const events = collect(session);
+    expect(await session.execute(turn("split"))).toMatchObject({ ok: true });
+    expect(await events.completed()).toMatchObject([
+      {
+        event: {
+          outcome: { status: "succeeded" },
+          nativeTurnRef: { nativeTurnKey: "user-1" },
+        },
+      },
+    ]);
+    expect(await session.readSnapshot()).toMatchObject({
+      value: {
+        turns: [
+          { nativeTurnRef: { nativeTurnKey: "user-1" }, input: [{ text: "hello" }] },
+          { nativeTurnRef: { nativeTurnKey: "later-user" }, input: [{ text: "next" }] },
+        ],
+      },
+    });
+  });
+
   it("completes PARTIAL_SUCCESS while retaining a recovered diagnostic Tool failure", async () => {
     const { adapter, native } = setup();
     const session = await create(adapter),

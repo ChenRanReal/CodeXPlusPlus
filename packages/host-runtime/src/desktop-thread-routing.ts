@@ -117,6 +117,8 @@ export interface DesktopThreadRoutingHost {
   executeThreadCommand(request: JsonRpcRequest): Promise<void>;
   sendQueuedExternalTurnNow(request: JsonRpcRequest, thread: ExternalThread): Promise<void>;
   handleExternalQueueRequest(request: JsonRpcRequest, thread: ExternalThread): Promise<void>;
+  /** Lists the in-memory queue without opening a Native Session. */
+  listExternalQueue(request: JsonRpcRequest, threadId: string): Promise<void>;
   listSectionThreads(
     request: JsonRpcRequest,
     frame: Buffer<ArrayBufferLike>,
@@ -304,6 +306,22 @@ export class DesktopThreadRouting {
         resolution.thread.id,
       );
       return true;
+    }
+    if (request.method === "thread/queue/list") {
+      const params = routingParams(request);
+      const location =
+        typeof params.threadId === "string"
+          ? await this.#host.locateExternalThread(params.threadId)
+          : ({ kind: "official" } as const);
+      if (await this.#host.writeResolutionError(request, location)) return true;
+      if (location.kind === "external") {
+        this.#host.dispatchReply(
+          request,
+          () => this.#host.listExternalQueue(request, location.record.hostThreadId),
+          location.record.hostThreadId,
+        );
+        return true;
+      }
     }
     if (request.method.startsWith("thread/queue/")) {
       const params = routingParams(request);

@@ -44,7 +44,6 @@ import { adoptedTraeHome } from "./accounts.js";
 import {
   traeCapabilities,
   traeCatalog,
-  traeModes,
   traeState,
   traeUsage,
   type TraeSessionInfo,
@@ -59,6 +58,7 @@ import {
   traeQuestions,
 } from "./questions.js";
 import { readTraeRolloutTurns, type TraeRolloutTurn } from "./rollout-outcomes.js";
+import { rememberTraeSnapshot } from "./stored-history.js";
 import type { TraeTransport } from "./transport.js";
 
 interface PendingApproval {
@@ -117,7 +117,15 @@ export class TraeSession implements HarnessSession {
 
   async readSnapshot(): Promise<HarnessResult<HostThreadSnapshot>> {
     if (this.#closed) return rejected("invalidState", "TRAE session is closed");
-    return { ok: true, value: { turns: this.#history, state: { ...this.initialState } } };
+    const value = { turns: this.#history, state: { ...this.initialState } };
+    const environment = this.transport.options.environment ?? process.env;
+    await rememberTraeSnapshot(
+      environment.TRAE_HOME ?? adoptedTraeHome(environment),
+      this.transport.sessionId,
+      value,
+      this.capabilities,
+    ).catch(() => undefined);
+    return { ok: true, value };
   }
 
   execute(command: TurnStartCommand): Promise<HarnessResult<TurnStartAccepted>>;
@@ -364,14 +372,7 @@ export class TraeSession implements HarnessSession {
   }
 
   async #selectModel(model: ModelSelectCommand["model"]): Promise<void> {
-    const catalog = traeCatalog(this.#info);
-    if (!catalog.models.some((entry) => entry.ref.id === model.id)) {
-      throw new TraeSessionError("invalidRequest", "Model is not in the TRAE CLI catalog");
-    }
     this.#info = await this.transport.configure("model", model.id);
-    const confirmed = traeState(this.#info).effectiveModel?.id;
-    if (confirmed !== model.id)
-      throw new TraeSessionError("protocolError", "TRAE CLI did not confirm the model");
     Object.assign(this.initialState, traeState(this.#info));
     this.#publishState();
   }
@@ -379,14 +380,7 @@ export class TraeSession implements HarnessSession {
   async #selectMode(
     permissionModeId: PermissionModeSelectCommand["permissionModeId"],
   ): Promise<void> {
-    const modes = traeModes(this.#info);
-    if (!modes?.modes.some((mode) => mode.id === permissionModeId)) {
-      throw new TraeSessionError("invalidRequest", "Unknown TRAE permission mode");
-    }
     this.#info = await this.transport.configure("mode", permissionModeId);
-    if (traeState(this.#info).effectivePermissionModeId !== permissionModeId) {
-      throw new TraeSessionError("protocolError", "TRAE CLI did not confirm the permission mode");
-    }
     Object.assign(this.initialState, traeState(this.#info));
     this.#publishState();
   }
@@ -457,7 +451,9 @@ export function traeError(error: unknown): HarnessError {
         ? "authenticationRequired"
         : kind === "protocolError"
           ? "protocolError"
-          : "nativeFailure";
+          : kind === "processExited"
+            ? "processExited"
+            : "nativeFailure";
   return { code, message, retryable: false };
 }
 

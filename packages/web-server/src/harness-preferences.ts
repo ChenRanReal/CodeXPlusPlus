@@ -87,16 +87,27 @@ export class WebHarnessPreferences {
     T extends {
       default: { provider: string; model: string; reasoningEffort?: string };
       groups: ModelGroup[];
+      routableProviders?: readonly string[];
     },
-  >(catalog: T, snapshot = this.get().catch(() => undefined)) {
+  >(
+    catalog: T,
+    snapshot = this.get().catch(() => undefined),
+    replacements: ReadonlyMap<string, string> = new Map(),
+  ) {
     const external = await snapshot;
     if (external) {
       const favorites = external.values.favorites;
       const configurationFor = (harnessId: string) =>
         external.values.newThread?.byHarness[harnessId];
+      const last = external.values.newThread?.lastHarness;
+      const preferredId = last ? (replacements.get(last) ?? last) : undefined;
       const preferred =
-        catalog.groups.find((group) => group.id === external.values.newThread?.lastHarness) ??
-        catalog.groups.find((group) => group.id === catalog.default.provider);
+        catalog.groups.find(
+          (group) =>
+            group.id === preferredId &&
+            (catalog.routableProviders === undefined ||
+              catalog.routableProviders.includes(group.id)),
+        ) ?? catalog.groups.find((group) => group.id === catalog.default.provider);
       const selectionFor = (
         group: ModelGroup,
         fallbackModelId?: string,

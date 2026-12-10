@@ -238,6 +238,36 @@ describe("CodeBuddy native history and output projection", () => {
     });
   });
 
+  it.each([
+    [
+      "meta notification",
+      { isMeta: true },
+      "<task-notification><task-id>task</task-id><summary>done</summary></task-notification>",
+    ],
+    ["context wrapper", {}, '<system-reminder data-role="user-context">injected</system-reminder>'],
+  ] as const)(
+    "keeps a %s that omits startsNewUserRequest inside the active turn",
+    (_label, providerData, content) => {
+      const snapshot = snapshotFromHistory(
+        lines([
+          user,
+          { ...user, id: "internal", parentId: "user", providerData, content },
+          { ...assistant, parentId: "internal" },
+        ]),
+        ref,
+        process.cwd(),
+      );
+      expect(snapshot.turns).toHaveLength(1);
+      expect(snapshot.turns[0]).toMatchObject({
+        nativeTurnRef: { nativeTurnKey: "user" },
+        input: [{ type: "text", text: "hi" }],
+        items: [{ item: { type: "agentMessage", text: "ok" } }],
+      });
+      expect(JSON.stringify(snapshot)).not.toContain("task-notification");
+      expect(JSON.stringify(snapshot)).not.toContain("injected");
+    },
+  );
+
   it.each([false, true])(
     "honors startsNewUserRequest=%s for meta rows containing user-query tags",
     (startsNewUserRequest) => {

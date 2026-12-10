@@ -918,6 +918,19 @@ describe("Antigravity ACP Session", () => {
         .map((event) => event.snapshot.item),
     ).toMatchObject([{ text: "new" }]);
   });
+  it("records a cold Model selection without starting the CLI", async () => {
+    const { adapter, transports } = fixture();
+    const { session } = await sessionOf(await adapter.open({ kind: "create", cwd: process.cwd() }));
+    expect(await session.execute({ type: "model.select", model: model("claude") })).toEqual({
+      ok: true,
+      value: { completed: true },
+    });
+    expect(transports).toHaveLength(0);
+    expect(session.initialState.effectiveModel).toEqual(model("claude"));
+    const transport = await start(session, transports);
+    expect(transport.setConfigOption).toHaveBeenCalledWith("model", "claude");
+    transport.result.resolve({ stopReason: "end_turn" });
+  });
   it("waits for config confirmation before publishing the effective selection", async () => {
     const { adapter, transports } = fixture();
     const { session } = await sessionOf(await adapter.open({ kind: "create", cwd: process.cwd() }));
@@ -958,10 +971,10 @@ describe("Antigravity ACP Session", () => {
     expect(session.initialState.effectiveModel).toEqual(model("claude"));
     expect(events(outputs).some((event) => event.type === "session.state.changed")).toBe(true);
   });
-  it("switches away from a retired resume Model when opening a cold Session", async () => {
+  it("records a cold resume Model switch and applies it when the Session opens", async () => {
     const { adapter, transports } = fixture();
     const nativeRef = ref();
-    const { session, outputs } = await sessionOf(
+    const { session } = await sessionOf(
       await adapter.open({
         kind: "resume",
         cwd: process.cwd(),
@@ -972,37 +985,27 @@ describe("Antigravity ACP Session", () => {
       }),
     );
     expect(transports).toHaveLength(0);
-    expect(
-      await session.execute({ type: "model.select", model: model("still-retired") }),
-    ).toMatchObject({
-      ok: false,
-      error: { code: "unsupported", message: expect.stringContaining("still-retired") },
+    expect(await session.execute({ type: "model.select", model: model("still-retired") })).toEqual({
+      ok: true,
+      value: { completed: true },
     });
-    expect(transports).toHaveLength(1);
-    expect(transports[0]?.close).toHaveBeenCalledTimes(1);
-
+    expect(transports).toHaveLength(0);
+    expect(session.initialState.effectiveModel).toEqual(model("still-retired"));
     expect(await session.execute({ type: "model.select", model: model("claude") })).toEqual({
       ok: true,
       value: { completed: true },
     });
-    expect(transports).toHaveLength(2);
-    expect(transports[1]?.skipPermissions).toBe(true);
-    expect(transports[1]?.setConfigOption.mock.calls).toEqual([["model", "claude"]]);
+    expect(transports).toHaveLength(0);
+    expect(session.initialState.effectiveModel).toEqual(model("claude"));
+
+    const transport = await start(session, transports);
+    expect(transport.skipPermissions).toBe(true);
+    expect(transport.setConfigOption).toHaveBeenCalledWith("model", "claude");
     expect(session.initialState).toMatchObject({
       effectiveModel: model("claude"),
-      effectiveThinkingOptionId: "low",
       effectivePermissionModeId: "dangerously-skip-permissions",
     });
-    expect(events(outputs).filter((event) => event.type === "session.state.changed")).toEqual([
-      expect.objectContaining({
-        type: "session.state.changed",
-        state: expect.objectContaining({
-          effectiveModel: model("claude"),
-          effectiveThinkingOptionId: "low",
-          effectivePermissionModeId: "dangerously-skip-permissions",
-        }),
-      }),
-    ]);
+    transport.result.resolve({ stopReason: "end_turn" });
   });
   it("does not publish or submit a prompt on the old Model when selection overlaps a successful cold open", async () => {
     const opening = deferred<undefined>();

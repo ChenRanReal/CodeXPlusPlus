@@ -109,10 +109,15 @@ describe.skipIf(process.platform === "win32")("Grok ACP permission wire", () => 
       expect(
         requests.filter((r) => r.method === "_x.ai/yolo_mode_changed").map((r) => r.params),
       ).toEqual([
-        { yolo_mode: false, auto_mode: false, permission_mode: "ask" },
-        { yolo_mode: true, auto_mode: false, permission_mode: "always-approve" },
-        { yolo_mode: false, auto_mode: true, permission_mode: "auto" },
-        { yolo_mode: false, auto_mode: false, permission_mode: "ask" },
+        { sessionId: "fixture", yolo_mode: false, auto_mode: false, permission_mode: "ask" },
+        {
+          sessionId: "fixture",
+          yolo_mode: true,
+          auto_mode: false,
+          permission_mode: "always-approve",
+        },
+        { sessionId: "fixture", yolo_mode: false, auto_mode: true, permission_mode: "auto" },
+        { sessionId: "fixture", yolo_mode: false, auto_mode: false, permission_mode: "ask" },
       ]);
       expect(requests.filter((r) => r.method === "session/new")).toHaveLength(1);
       expect(requests.some((r) => r.method === "session/prompt")).toBe(false);

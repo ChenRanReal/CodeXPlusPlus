@@ -245,6 +245,107 @@ describe("host automatic tasks", () => {
     schedules.stop();
   });
 
+  it("checks a manual run and does not replay it when the turn fails", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "host-schedule-manual-"));
+    roots.push(root);
+    const timers = vi.spyOn(globalThis, "setInterval");
+    let now = new Date(2026, 11, 1, 4, 0, 0);
+    let started = 0;
+    let observed: HostScheduleObservation["status"] = "running";
+    const schedules = new HostSchedules({
+      file: path.join(root, "host-schedules.json"),
+      now: () => now,
+      diagnose: () => undefined,
+      startRun: async () => ({ threadId: `thread-${++started}`, turnId: `turn-${started}` }),
+      observeRun: async () => ({
+        status: observed,
+        ...(observed === "failed" ? { error: "turn failed" } : {}),
+      }),
+    });
+    try {
+      const saved = await schedules.save(draft(root));
+      const task = saved.tasks[0];
+      if (!task) throw new Error("Task was not saved");
+      schedules.start();
+      const tick = timers.mock.calls.at(-1)?.[0];
+      if (!tick) throw new Error("Schedule timer was not installed");
+      await schedules.run(task.id);
+      expect((await schedules.list()).tasks[0]?.lastResult).toMatchObject({
+        status: "started",
+        threadId: "thread-1",
+        turnId: "turn-1",
+        checkAt: expect.any(String),
+      });
+      now = new Date(2026, 11, 1, 4, 4, 0);
+      await tick();
+      expect(started).toBe(1);
+      observed = "failed";
+      now = new Date(2026, 11, 1, 4, 5, 0);
+      await tick();
+      expect((await schedules.list()).tasks[0]?.lastResult).toMatchObject({
+        status: "failed",
+        error: "turn failed",
+        threadId: "thread-1",
+      });
+      now = new Date(2026, 11, 1, 4, 10, 0);
+      await tick();
+      expect(started).toBe(1);
+    } finally {
+      schedules.stop();
+      timers.mockRestore();
+    }
+  });
+
+  it("retries a create failure that never opened a thread when retries are off", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "host-schedule-launch-zero-"));
+    roots.push(root);
+    const timers = vi.spyOn(globalThis, "setInterval");
+    let now = new Date(2026, 11, 4, 0, 0, 0);
+    let started = 0;
+    const schedules = new HostSchedules({
+      file: path.join(root, "host-schedules.json"),
+      now: () => now,
+      diagnose: (error) => {
+        throw error;
+      },
+      startRun: async () => {
+        started += 1;
+        if (started < 3)
+          throw new Error("External Thread create failed: TRAE CLI process exited (1)");
+        return { threadId: "thread-1", turnId: "turn-1" };
+      },
+    });
+    try {
+      await schedules.save({ ...draft(root, 0), maxRetries: 0 });
+      schedules.start();
+      const tick = timers.mock.calls.at(-1)?.[0];
+      if (!tick) throw new Error("Schedule timer was not installed");
+      await expect
+        .poll(async () => (await schedules.list()).tasks[0]?.lastResult?.status)
+        .toBe("failed");
+      expect(started).toBe(1);
+      now = new Date(2026, 11, 4, 0, 5, 0);
+      await tick();
+      expect(started).toBe(2);
+      expect((await schedules.list()).tasks[0]?.lastResult?.status).toBe("failed");
+      now = new Date(2026, 11, 4, 0, 10, 0);
+      await tick();
+      expect((await schedules.list()).tasks[0]?.lastResult).toMatchObject({
+        status: "started",
+        retry: 2,
+        threadId: "thread-1",
+        turnId: "turn-1",
+      });
+      expect(started).toBe(3);
+      now = new Date(2026, 11, 4, 0, 20, 0);
+      await tick();
+      expect(started).toBe(3);
+    } finally {
+      schedules.stop();
+      timers.mockRestore();
+    }
+  });
+
   it("runs only on the selected weekdays and keeps each chat", async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "host-schedules-"));
     roots.push(root);
@@ -618,6 +719,12 @@ describe("observing recovered schedule turns", () => {
     expect(observeHostScheduleRun(snapshot, { ...attempt, promptDigest: "0".repeat(64) })).toEqual({
       status: "unknown",
     });
+    expect(
+      observeHostScheduleRun(snapshot, {
+        status: "started",
+        at: attempt.at,
+      }),
+    ).toEqual({ status: "interrupted" });
     expect(observeHostScheduleRun({ ...snapshot, activeTurnId: "restored" }, attempt)).toEqual({
       status: "running",
     });

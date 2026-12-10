@@ -16,9 +16,20 @@ import {
 import { commandInvocation } from "@codexhost/harness-discovery";
 
 import { traeInvocation, resolveTraeExecutable } from "./command.js";
-import { readTraeSession, type TraeSessionInfo } from "./models.js";
+import { applyConfiguredSelection, readTraeSession, type TraeSessionInfo } from "./models.js";
 
 const execute = promisify(execFile);
+
+/** Keeps the exit code and a path-free stderr tail. Filesystem text stays out of the Host error. */
+export function traeProcessExitMessage(code: number | null, stderr: string): string {
+  const summary = `TRAE CLI process exited (${code ?? "signal"})`;
+  const text = stderr
+    .replace(/[A-Za-z]:\\[^\s]+/g, "")
+    .replace(/\/[^\s]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text ? `${summary}: ${text.slice(0, 180)}` : summary;
+}
 
 export class TraeTransportError extends Error {
   constructor(
@@ -118,10 +129,14 @@ export class TraeTransport {
       windowsVerbatimArguments: invocation.windowsVerbatimArguments,
     });
     this.#child = child;
-    child.stderr.resume();
+    let stderr = "";
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk: string) => {
+      stderr = (stderr + chunk).slice(-2000);
+    });
     child.on("error", () => this.#fail("TRAE CLI process could not start"));
     child.on("exit", (code) => {
-      if (!this.#closed) this.#fail(`TRAE CLI process exited (${code ?? "signal"})`);
+      if (!this.#closed) this.#fail(traeProcessExitMessage(code, stderr));
     });
     const client: Client = {
       sessionUpdate: async (notification) => {
@@ -193,11 +208,8 @@ export class TraeTransport {
     );
     if (Array.isArray(result.configOptions))
       this.info = { ...this.info, configOptions: result.configOptions };
-    if (configId === "mode" && this.info.modes)
-      this.info = {
-        ...this.info,
-        modes: { ...this.info.modes, currentModeId: value },
-      };
+    if (configId === "model" || configId === "mode")
+      this.info = applyConfiguredSelection(this.info, configId, value);
     return this.info;
   }
 

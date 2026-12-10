@@ -72,7 +72,9 @@ const harnessAccountDirectoryGroupSchema = z
   .strict();
 export type HarnessAccountDirectoryGroup = z.infer<typeof harnessAccountDirectoryGroupSchema>;
 
-export const harnessAccountDirectoryListParamsSchema = z.object({}).strict();
+export const harnessAccountDirectoryListParamsSchema = z
+  .object({ includeSuperseded: z.literal(true).optional() })
+  .strict();
 export const harnessAccountDirectoryListResultSchema = z
   .object({ groups: z.array(harnessAccountDirectoryGroupSchema).max(32) })
   .strict();

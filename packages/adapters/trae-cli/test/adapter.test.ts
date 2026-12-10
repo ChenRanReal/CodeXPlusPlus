@@ -6,13 +6,19 @@ import type { SessionNotification } from "@agentclientprotocol/sdk";
 import { describe, expect, it } from "vitest";
 import {
   harnessModelRefSchema,
+  harnessPermissionModeIdSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
 } from "@codexhost/shared-contracts";
 
 import { TraeAdapter } from "../src/adapter.js";
-import type { TraeSessionInfo } from "../src/models.js";
-import type { TraePromptHandlers, TraeTransport, TraeTransportOptions } from "../src/transport.js";
+import { applyConfiguredSelection, traeState, type TraeSessionInfo } from "../src/models.js";
+import {
+  traeProcessExitMessage,
+  type TraePromptHandlers,
+  type TraeTransport,
+  type TraeTransportOptions,
+} from "../src/transport.js";
 
 function info(mode = "default"): TraeSessionInfo {
   return {
@@ -300,6 +306,106 @@ describe("TRAE adapter", () => {
       cwd: process.cwd(),
     } as never);
     expect(result).toMatchObject({ ok: false, error: { code: "unsupported" } });
+  });
+
+  it("keeps a session when the config response does not echo the selected model or mode", async () => {
+    const transports: Array<{ configured: Array<[string, string]>; closed: boolean }> = [];
+    const subject = new TraeAdapter(
+      {},
+      {
+        resolveExecutable: () => "traecli",
+        version: async () => "0.218.0",
+        signedIn: async () => true,
+        createTransport: (options) => {
+          let info: TraeSessionInfo = {
+            sessionId: "session-new",
+            configOptions: [
+              {
+                id: "model",
+                name: "Model",
+                category: "model",
+                type: "select",
+                currentValue: "other",
+                options: [{ value: "other", name: "Other" }],
+              },
+            ],
+          };
+          const transport = {
+            sessionId: "",
+            replay: [],
+            options,
+            configured: [] as Array<[string, string]>,
+            closed: false,
+            async open() {
+              this.sessionId = info.sessionId;
+              return info;
+            },
+            async configure(configId: string, value: string) {
+              this.configured.push([configId, value]);
+              if (configId === "model" || configId === "mode")
+                info = applyConfiguredSelection(info, configId, value);
+              return info;
+            },
+            async prompt() {
+              return { stopReason: "end_turn" };
+            },
+            async cancel() {},
+            async close() {
+              this.closed = true;
+            },
+          };
+          transports.push(transport);
+          return transport as unknown as TraeTransport;
+        },
+      },
+    );
+    const opened = await subject.open({
+      kind: "create",
+      cwd: process.cwd(),
+      model: harnessModelRefSchema.parse({ id: "DeepSeek-V4.1-Flash" }),
+      permissionModeId: harnessPermissionModeIdSchema.parse("bypass_permissions"),
+    });
+    expect(opened.ok).toBe(true);
+    expect(transports[0]?.configured).toEqual([
+      ["model", "DeepSeek-V4.1-Flash"],
+      ["mode", "bypass_permissions"],
+    ]);
+    expect(transports[0]?.closed).toBe(false);
+    if (!opened.ok) return;
+    const snapshot = await opened.value.readSnapshot();
+    expect(snapshot.ok && snapshot.value.state.effectiveModel?.id).toBe("DeepSeek-V4.1-Flash");
+    expect(snapshot.ok && snapshot.value.state.effectivePermissionModeId).toBe(
+      "bypass_permissions",
+    );
+    await opened.value.close();
+  });
+
+  it("keeps a path-free process exit reason", () => {
+    expect(traeProcessExitMessage(1, "startup failed D:\\secret\\trae.log")).toBe(
+      "TRAE CLI process exited (1): startup failed",
+    );
+    expect(traeProcessExitMessage(null, "   ")).toBe("TRAE CLI process exited (signal)");
+    expect(
+      traeState(
+        applyConfiguredSelection(
+          {
+            sessionId: "session-1",
+            configOptions: [
+              {
+                id: "model",
+                name: "Model",
+                category: "model",
+                type: "select",
+                currentValue: "other",
+                options: [{ value: "other", name: "Other" }],
+              },
+            ],
+          },
+          "model",
+          "DeepSeek-V4.1-Flash",
+        ),
+      ).effectiveModel?.id,
+    ).toBe("DeepSeek-V4.1-Flash");
   });
 
   it("selects a model from the native catalog", async () => {

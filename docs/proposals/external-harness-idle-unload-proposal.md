@@ -106,10 +106,10 @@
 
 ### 3.4 恢复
 
-- 恢复复用现有冷态路径：`resolve()` → `#restore()` → `adapter.open({ kind: "resume" })`，与 Host 重启后打开历史 Thread 相同。
+- 能投影已保存历史的 Adapter 在 `resolve()` 中直接返回该投影，不启动进程。发送、Steer 或修改配置才走 `adapter.open({ kind: "resume" })`。没有磁盘投影时，恢复仍是 `resolve()` → `#restore()` → `adapter.open({ kind: "resume" })`。
 - 恢复会创建新的 Session 对象，不复用已关闭的对象。
 - 现有恢复路径保证 Native Session 身份一致（`alignSnapshot()` 校验）；不保证 cwd、Model、Thinking 与释放前完全一致，例如 OMP、OpenCode 恢复时可能静默替换 Model 并持久化实际状态。这与 Host 重启后的恢复行为一致，本方案不额外承诺。
-- 不通知 Desktop：Desktop 中该 Thread 保持原状态；用户下一次操作触发恢复，期间等待 Harness 启动。
+- 不通知 Desktop：Desktop 中该 Thread 保持原状态。查看已保存历史直接返回投影；第一次需要可写 Session 的操作才等待 Harness 启动。没有磁盘投影时，打开历史本身就会等待启动。
 
 故障恢复不依赖自动释放开关。`ExternalThreadLifecycle` 在 Host 内按 Thread 串行协调故障 discard、关闭与输出 drain、子线程清理、resolve restore 和 refresh 原地 revival；等待者进入屏障后重新检查当前实例，不复用等待前取得的恢复判断。`session.faulted` 输出回调只启动 discard，不能等待包含自身 `outputTask` 的清理。定时空闲释放避开生命周期操作及故障实例，已开始的空闲释放则由恢复入口等待。
 

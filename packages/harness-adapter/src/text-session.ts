@@ -104,6 +104,20 @@ export interface CreateSessionInput {
   permissionModeId?: HarnessPermissionModeId;
 }
 
+/** Disk history for a Native Session that is not running. */
+export interface ReadStoredHistoryInput {
+  cwd: string;
+  nativeRef: NativeSessionRef;
+  environment: NodeJS.ProcessEnv;
+  knownTurnRefs?: readonly NativeTurnRef[];
+}
+
+/** History and the capabilities that apply until a writable Session replaces them. */
+export interface StoredHistory {
+  snapshot: HostThreadSnapshot;
+  capabilities: HarnessSessionCapabilities;
+}
+
 export interface ResumeSessionInput {
   /** Persisted configuration hints, not new user commands. The Adapter owns restoration:
    * initialize lazy configuration, restore a saved mode, or retain authoritative native state.
@@ -799,6 +813,8 @@ export interface HarnessAccountDirectory {
 }
 
 export interface HarnessAdapter {
+  /** Harnesses replaced by this verified local CLI for discovery and update scheduling. */
+  readonly supersedes?: readonly HarnessId[];
   /** Native CLI version checks and explicit updates. Never updates the Host plugin,
    * starts a model Turn, or restarts existing Sessions. Commands are Adapter-owned.
    */
@@ -873,6 +889,12 @@ export interface HarnessAdapter {
     ref: HarnessModelRef,
     catalog: HarnessModelCatalog,
   ): HarnessModelRef | undefined | Promise<HarnessModelRef | undefined>;
+  /**
+   * Project persisted history without starting a native process or a model Turn.
+   * Failure leaves history to {@link open}. The returned capabilities describe that
+   * stored projection; they are replaced once a writable Session is open.
+   */
+  readStoredHistory?(input: ReadStoredHistoryInput): Promise<HarnessResult<StoredHistory>>;
   open(input: OpenSessionInput): Promise<HarnessResult<HarnessSession>>;
   close(): Promise<void>;
 }

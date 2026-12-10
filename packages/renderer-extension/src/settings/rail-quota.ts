@@ -1,5 +1,6 @@
 import {
   accountCreditsWindowLabel,
+  createHarnessDiscovery,
   formatAccountCreditsCompactCountdown,
   harnessIdSchema,
   type AccountCreditsSnapshot,
@@ -34,6 +35,7 @@ import {
   hasPluginVersionsChanged,
   orderRailQuotaItems,
   pluginVersionMap,
+  pruneRailQuotaStateToInstalled,
   readPersistedRailQuotaState,
   reconcileSupportedRailHarnesses,
   reorderRailQuotaOrder,
@@ -297,7 +299,7 @@ export function installRendererRailQuota(
   let renderPendingAfterDrag = false;
   let popover: HTMLDivElement | null = null;
   let lastRailRenderKey: string | null = null;
-  let plugins: readonly HarnessPluginDescriptor[] = [];
+  let discovery = createHarnessDiscovery<HarnessPluginDescriptor>([]);
   let state: PersistedRailQuotaState = readPersistedRailQuotaState(storage);
   let loadedClient: RendererCodexAccountClient | null = null;
   let unsubscribeShared: (() => void) | null = null;
@@ -319,7 +321,7 @@ export function installRendererRailQuota(
     writePersistedRailQuotaState(storage, state);
   };
 
-  const pluginFor = (id: string) => plugins.find((plugin) => plugin.id === id);
+  const pluginFor = (id: string) => discovery.plugins.find((plugin) => plugin.id === id);
 
   const buildGroups = (): HarnessQuotaGroup[] => {
     const byId = new Map<string, HarnessQuotaGroup>();
@@ -340,7 +342,10 @@ export function installRendererRailQuota(
         accounts: rows,
       });
     }
-    return orderRailQuotaItems([...byId.values()], state.harnessOrder);
+    return orderRailQuotaItems(
+      [...byId.values()].filter(({ harnessId }) => discovery.includes(harnessId)),
+      state.harnessOrder,
+    );
   };
 
   const commitReorder = (draggedId: string, targetIndex: number, restoreFocus = false): void => {
@@ -367,7 +372,7 @@ export function installRendererRailQuota(
     rows: readonly RailQuotaAccountRow[],
     options?: { allowClear?: boolean },
   ): void => {
-    if (disposed) return;
+    if (disposed || !discovery.includes(harnessId)) return;
     const nextSnapshots = { ...state.snapshotsByHarness };
     const nextUpdatedAt = { ...state.updatedAtByHarness };
     let nextSupported: readonly PersistedRailQuotaHarness[] = state.supportedHarnesses;
@@ -466,7 +471,7 @@ export function installRendererRailQuota(
     harnessId: string,
     force: boolean,
   ): Promise<void> => {
-    if (disposed || refreshingHarnesses.has(harnessId)) return;
+    if (disposed || !discovery.includes(harnessId) || refreshingHarnesses.has(harnessId)) return;
     if (!client.inspectHarnessAccount) return;
     const parsedId = harnessIdSchema.safeParse(harnessId);
     if (!parsedId.success) return;
@@ -493,12 +498,37 @@ export function installRendererRailQuota(
     }
   };
 
+  /** Drop rail entries for Harnesses the account directory no longer lists as installed. */
+  const syncInstalledHarnesses = async (
+    client: RendererCodexAccountClient,
+  ): Promise<ReadonlySet<string> | null> => {
+    const list = client.listHarnessAccountDirectory;
+    if (!list) return null;
+    try {
+      const directory = await list();
+      if (disposed || client !== loadedClient) return null;
+      const installed = new Set(directory.groups.map((group) => group.harnessId));
+      const next = pruneRailQuotaStateToInstalled(state, installed);
+      if (next !== state) {
+        state = next;
+        persistState();
+        renderRail();
+      }
+      return installed;
+    } catch {
+      return null;
+    }
+  };
+
   /** Staggered, non-blocking refresh of pinned Harnesses so slow adapters never stutter the UI. */
   const refreshPinnedHarnesses = async (
     client: RendererCodexAccountClient,
     force: boolean,
     fallbackTargets: readonly { readonly harnessId: string; readonly harnessName: string }[] = [],
+    installedChecked = false,
   ): Promise<void> => {
+    if (disposed || client !== loadedClient) return;
+    if (!installedChecked) await syncInstalledHarnesses(client);
     if (disposed || client !== loadedClient) return;
     if (!client.inspectHarnessAccount) {
       if (!client.listHarnessAccounts) return;
@@ -532,6 +562,7 @@ export function installRendererRailQuota(
     const tasks: Promise<void>[] = [];
     let delayIndex = 0;
     for (const target of targets) {
+      if (!discovery.includes(target.harnessId)) continue;
       if (!force) {
         const lastUpdated = state.updatedAtByHarness[target.harnessId] ?? 0;
         const hasSnapshot = (state.snapshotsByHarness[target.harnessId]?.length ?? 0) > 0;
@@ -563,22 +594,25 @@ export function installRendererRailQuota(
 
   /**
    * Re-check which installed Harnesses support quota inspection ONLY when plugin versions change
-   * (e.g., after an update) or before the first persisted snapshot exists.
+   * (e.g., after an update) or before the first persisted snapshot exists. Installation itself is
+   * verified on every sync so an uninstalled Harness leaves the rail.
    */
   const syncCapabilitiesAndRefresh = async (client: RendererCodexAccountClient): Promise<void> => {
-    let nextPlugins: readonly HarnessPluginDescriptor[] = plugins;
     if (client.listHarnessPlugins) {
       try {
         const listed = await client.listHarnessPlugins();
         if (disposed || client !== loadedClient) return;
-        nextPlugins = listed.plugins;
-        plugins = nextPlugins;
+        discovery = createHarnessDiscovery(listed.plugins);
         renderRail();
       } catch {
         /* Continue with persisted capability list if plugin discovery is unavailable. */
       }
     }
 
+    const installedIds = await syncInstalledHarnesses(client);
+    if (disposed || client !== loadedClient) return;
+
+    const nextPlugins = discovery.plugins;
     const needsCapabilityCheck =
       state.supportedHarnesses.length === 0 ||
       (nextPlugins.length > 0 && hasPluginVersionsChanged(state.pluginVersions, nextPlugins));
@@ -587,18 +621,17 @@ export function installRendererRailQuota(
       [];
     if (needsCapabilityCheck && client.listHarnessAccountSources) {
       try {
-        const [sourcesResult, directoryResult] = await Promise.all([
-          client.listHarnessAccountSources(),
-          client.listHarnessAccountDirectory?.().catch(() => null) ?? Promise.resolve(null),
-        ]);
+        const sourcesResult = await client.listHarnessAccountSources();
         if (disposed || client !== loadedClient) return;
-        const installedIds = directoryResult
-          ? new Set(directoryResult.groups.map((group) => group.harnessId))
-          : null;
-        const knownQuotaIds = new Set(Object.keys(state.snapshotsByHarness));
+        const visibleSources = sourcesResult.sources.filter(({ harnessId }) =>
+          discovery.includes(harnessId),
+        );
+        const knownQuotaIds = new Set(
+          Object.keys(state.snapshotsByHarness).filter(discovery.includes),
+        );
         const reconciled = reconcileSupportedRailHarnesses({
           plugins: nextPlugins,
-          sources: sourcesResult.sources,
+          sources: visibleSources,
           installedHarnessIds: installedIds,
           knownQuotaHarnessIds: knownQuotaIds,
         });
@@ -618,7 +651,7 @@ export function installRendererRailQuota(
           persistState();
           renderRail();
         } else if (installedIds === null) {
-          fallbackTargets = sourcesResult.sources;
+          fallbackTargets = visibleSources;
         }
       } catch {
         /* Keep previously persisted supportedHarnesses if discovery fails. */
@@ -626,7 +659,7 @@ export function installRendererRailQuota(
     }
 
     if (disposed || client !== loadedClient) return;
-    await refreshPinnedHarnesses(client, false, fallbackTargets);
+    await refreshPinnedHarnesses(client, false, fallbackTargets, installedIds !== null);
   };
 
   const renderPopoverContent = (group: HarnessQuotaGroup, anchor: HTMLButtonElement): void => {

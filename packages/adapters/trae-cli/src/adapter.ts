@@ -8,6 +8,8 @@ import type {
   HarnessSession,
   InspectHarnessInput,
   OpenSessionInput,
+  ReadStoredHistoryInput,
+  StoredHistory,
 } from "@codexhost/harness-adapter";
 import {
   harnessIdSchema,
@@ -33,7 +35,8 @@ import {
   traeModes,
 } from "./models.js";
 import { readTraeRolloutTurns } from "./rollout-outcomes.js";
-import { rejected, TraeSession, traeError } from "./session.js";
+import { readTraeStoredHistory } from "./stored-history.js";
+import { rejected, TraeSession, TraeSessionError, traeError } from "./session.js";
 import {
   TraeTransport,
   traeSignedIn,
@@ -272,6 +275,11 @@ export class TraeAdapter implements HarnessAdapter {
     }
   }
 
+  /** Reuse a projection whose rollout file has not changed, without starting ACP. */
+  readStoredHistory(input: ReadStoredHistoryInput): Promise<HarnessResult<StoredHistory>> {
+    return readTraeStoredHistory(input);
+  }
+
   /** Opens a native ACP session and restores terminal history for resumed Threads. */
   async open(input: OpenSessionInput): Promise<HarnessResult<HarnessSession>> {
     if (this.#closed) return rejected("invalidState", "TRAE adapter is closed");
@@ -333,7 +341,7 @@ export class TraeAdapter implements HarnessAdapter {
       }
       if (input.model) {
         const selected = await opened.execute({ type: "model.select", model: input.model });
-        if (!selected.ok) throw new Error(selected.error.message);
+        if (!selected.ok) throw new TraeSessionError(selected.error.code, selected.error.message);
       }
       const permissionModeId =
         input.permissionModeId ??
@@ -342,7 +350,7 @@ export class TraeAdapter implements HarnessAdapter {
           : undefined);
       if (permissionModeId) {
         const selected = await opened.execute({ type: "permissionMode.select", permissionModeId });
-        if (!selected.ok) throw new Error(selected.error.message);
+        if (!selected.ok) throw new TraeSessionError(selected.error.code, selected.error.message);
       }
       this.#sessions.add(opened);
       return { ok: true, value: opened };

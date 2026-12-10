@@ -4,15 +4,16 @@ import { grokPermissionModeSessionMeta, type GrokPermissionMode } from "./permis
 
 export const GROK_PERMISSION_MODE_METHOD = "_x.ai/yolo_mode_changed";
 const permissionManagerLog = "xai_grok_workspace::permission::manager=info";
+const unifiedPermissionLog = "xai_grok_pager_agent_host=debug";
+const unifiedPermissionModes = { ask: "Ask", auto: "Auto", "always-approve": "AlwaysApprove" };
 
 export function grokPermissionLogFilter(existing: string | undefined): string {
-  return existing ? `${existing},${permissionManagerLog}` : permissionManagerLog;
+  return [existing, permissionManagerLog, unifiedPermissionLog].filter(Boolean).join(",");
 }
 
 /**
- * Grok 1.0.67 has no permission getter or notification reply. Its dedicated
- * process's permission manager reports the applied flags, including policy clamps.
- * Subagents inherit that manager. Missing or changed log output cannot confirm a mode.
+ * Confirms the effective permission mode through the native process's diagnostics.
+ * Legacy Grok reports two applied flags. Unified Grok reports the outcome for a Session.
  */
 export class GrokPermissionConfirmation {
   readonly #expected: { yoloMode: boolean; autoMode: boolean };
@@ -21,7 +22,10 @@ export class GrokPermissionConfirmation {
   #auto: boolean | undefined;
   #buffer = "";
 
-  constructor(mode: GrokPermissionMode) {
+  constructor(
+    private readonly mode: GrokPermissionMode,
+    private readonly sessionId?: string,
+  ) {
     this.#expected = grokPermissionModeSessionMeta(mode);
   }
 
@@ -35,6 +39,23 @@ export class GrokPermissionConfirmation {
     while ((newline = this.#buffer.indexOf("\n")) !== -1) {
       const line = stripVTControlCharacters(this.#buffer.slice(0, newline)).trimEnd();
       this.#buffer = this.#buffer.slice(newline + 1);
+      const unified =
+        /^\d{4}-\d{2}-\d{2}T\S+\s+DEBUG\s+(?:.*?: )?permission mode change from grok TUI session_id=(\S+) reach=(\S+) outcome=(.+)$/.exec(
+          line,
+        );
+      if (unified) {
+        if (unified[1] !== this.sessionId) continue;
+        if (
+          unified[2] === "AsRequested" &&
+          (unified[3] === "Unchanged" ||
+            unified[3]?.startsWith(`Set { mode: ${unifiedPermissionModes[this.mode]},`))
+        ) {
+          this.#completion.resolve(undefined);
+        } else {
+          this.reject(new Error("Grok did not apply the requested Permission Mode"));
+        }
+        continue;
+      }
       const match =
         /^\d{4}-\d{2}-\d{2}T\S+\s+INFO\s+(?:.*?: )?(always-approve|auto permission mode) set to: (true|false)$/.exec(
           line,

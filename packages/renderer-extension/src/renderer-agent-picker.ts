@@ -9,7 +9,11 @@ import {
   type RendererAgent,
   type PickerAgentAvailability,
 } from "./agent-selection-state.js";
-import type { CodexAccountSummary, HarnessPluginDescriptor } from "@codexhost/shared-contracts";
+import {
+  createHarnessDiscovery,
+  type CodexAccountSummary,
+  type HarnessPluginDescriptor,
+} from "@codexhost/shared-contracts";
 import { createRendererAgentIcon, rendererAgentLabel } from "./renderer-agent-icon.js";
 import {
   mountRendererModelSelectionNotice,
@@ -537,10 +541,11 @@ export function mountRendererAgentPicker(
   cta.addEventListener("click", () => openConnectionsSettings(trigger));
 
   let notInstalled = new Set<RendererAgent>();
-  let mainAgents: RendererAgent[] = [...enabledAgents];
+  const offeredAgents = enabledAgents.filter(createHarnessDiscovery(plugins).includes);
+  let mainAgents: RendererAgent[] = [...offeredAgents];
   let moreAgents: RendererAgent[] = [];
   const regroup = (): void => {
-    const enabledSet = new Set(enabledAgents);
+    const enabledSet = new Set(offeredAgents);
     const seen = new Set<RendererAgent>();
     const nextMain: RendererAgent[] = [];
     const nextMore: RendererAgent[] = [];
@@ -556,7 +561,7 @@ export function mountRendererAgentPicker(
     // Order follows `groupPreference.list()` — the same order the user just
     // dragged into on the Connections page — not `enabledAgents`'s fixed
     // (host-configured) order, so reordering actually shows up here too.
-    const catalog = enabledAgents.map((id) => ({
+    const catalog = offeredAgents.map((id) => ({
       id,
       name: plugins.find((plugin) => plugin.id === id)?.name ?? id,
     }));
@@ -570,7 +575,7 @@ export function mountRendererAgentPicker(
 
     // Defensive: an enabled Agent the preference store hasn't recorded yet
     // (should not normally happen) still needs to render somewhere.
-    for (const agent of enabledAgents) {
+    for (const agent of offeredAgents) {
       if (seen.has(agent)) continue;
       seen.add(agent);
       nextMain.push(agent);
@@ -594,7 +599,7 @@ export function mountRendererAgentPicker(
         .filter((el): el is HTMLDivElement => !!el),
     );
     const showMoreGroup = moreAgents.length > 0;
-    const showCta = !showMoreGroup && enabledAgents.length > AGENT_GROUP_CTA_THRESHOLD;
+    const showCta = !showMoreGroup && offeredAgents.length > AGENT_GROUP_CTA_THRESHOLD;
     moreToggle.style.display = showMoreGroup ? "flex" : "none";
     morePanel.style.display = showMoreGroup && moreOpen ? "flex" : "none";
     cta.style.display = showCta ? "flex" : "none";

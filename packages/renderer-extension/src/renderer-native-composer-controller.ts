@@ -14,6 +14,8 @@ interface NativeEditorView {
     doc: {
       textBetween(from: number, to: number): string;
       cut?(from: number, to: number): unknown;
+      childCount?: number;
+      firstChild?: { isTextblock: boolean; content: { size: number } } | null;
     };
     schema: {
       nodes: Record<string, unknown>;
@@ -105,6 +107,22 @@ export function insertNativeTextAtSelection(
     const { from } = controller.view.state.selection;
     const previous = from > 0 ? controller.view.state.doc.textBetween(from - 1, from) : "";
     controller.view.dispatch(controller.view.state.tr.insertText(build(previous)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Prefill an empty native Composer and focus it. A populated draft keeps all its nodes. */
+export function focusNativeComposerWithDraft(editor: HTMLElement, text: string): boolean {
+  const controller = findNativeComposerController(editor);
+  if (!controller || typeof controller.view.dispatch !== "function") return false;
+  try {
+    const { doc, tr } = controller.view.state;
+    if (doc.childCount === 1 && doc.firstChild?.isTextblock && doc.firstChild.content.size === 0) {
+      controller.view.dispatch(tr.insertText(text));
+    }
+    editor.focus();
     return true;
   } catch {
     return false;

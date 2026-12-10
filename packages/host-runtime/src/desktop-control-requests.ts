@@ -120,6 +120,9 @@ export interface DesktopControlRequestHost {
   readonly modelPrices: ModelPriceCatalog;
   readonly usageStatistics: UsageStatistics | undefined;
   readonly externalAdapters: ReadonlyMap<ExternalHarnessId, HarnessAdapter>;
+  /** Default targets for unscoped discovery and account operations. */
+  discoverableAdapters(): ReadonlyMap<ExternalHarnessId, HarnessAdapter>;
+  discoverablePluginDescriptors(): readonly HarnessPluginDescriptor[];
   pluginDescriptors(): readonly HarnessPluginDescriptor[];
   listLoadedSessions(): LoadedSession[];
   applyHarnessPreferences(snapshot: HarnessPreferenceSnapshot): void;
@@ -377,7 +380,7 @@ export class DesktopControlRequests {
         }
         await this.#host.waitForPlugins();
         const result = listHarnessAccountSources(
-          this.#host.externalAdapters.values(),
+          this.#host.discoverableAdapters().values(),
           this.#host.pluginDescriptors(),
         );
         await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
@@ -419,7 +422,7 @@ export class DesktopControlRequests {
         }
         await this.#host.waitForPlugins();
         const inspections = await Promise.all(
-          [...this.#host.externalAdapters.values()].map((adapter) =>
+          [...this.#host.discoverableAdapters().values()].map((adapter) =>
             this.#host.inspectHarnessAccount(adapter, params.data.refresh === true),
           ),
         );
@@ -551,15 +554,19 @@ export class DesktopControlRequests {
     }
     if (request.method === "codexhost/harness/plugins/list") {
       this.#host.dispatchReply(request, async () => {
-        if (!harnessPluginListParamsSchema.safeParse(request.params).success) {
+        const params = harnessPluginListParamsSchema.safeParse(request.params);
+        if (!params.success) {
           await this.#host.writeJson(
             rpcError(request, -32602, "Invalid Harness plugin list params"),
           );
           return;
         }
         await this.#host.waitForPlugins();
+        const descriptors = this.#host.pluginDescriptors();
         const result = harnessPluginListResultSchema.parse({
-          plugins: this.#host.pluginDescriptors(),
+          plugins: params.data.includeSupersession
+            ? descriptors
+            : this.#host.discoverablePluginDescriptors(),
         });
         await this.#host.writeJson(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
       });
@@ -588,11 +595,8 @@ export class DesktopControlRequests {
       return;
     }
     await this.#host.waitForPlugins();
-    const mutation =
-      "harnessId" in params.data
-        ? this.#host.externalAdapters.get(params.data.harnessId)?.accountDirectory
-        : undefined;
-    if (!listing) {
+    if ("harnessId" in params.data) {
+      const mutation = this.#host.externalAdapters.get(params.data.harnessId)?.accountDirectory;
       if (!mutation) {
         await this.#host.writeJson(
           rpcError(request, -32077, "Harness account directory is unavailable"),
@@ -606,13 +610,20 @@ export class DesktopControlRequests {
         params.data,
       );
       if (!updated) return;
-      if ("harnessId" in params.data) {
-        this.#host.notifyHarnessInspectionChanged?.(params.data.harnessId);
-      }
+      this.#host.notifyHarnessInspectionChanged?.(params.data.harnessId);
     }
     const descriptors = this.#host.pluginDescriptors();
     const groups = [];
-    for (const adapter of this.#host.externalAdapters.values()) {
+    const adapters =
+      "includeSuperseded" in params.data && params.data.includeSuperseded
+        ? this.#host.externalAdapters
+        : this.#host.discoverableAdapters();
+    const explicitId = "harnessId" in params.data ? params.data.harnessId : undefined;
+    const explicit =
+      explicitId && !adapters.has(explicitId)
+        ? this.#host.externalAdapters.get(explicitId)
+        : undefined;
+    for (const adapter of explicit ? [...adapters.values(), explicit] : adapters.values()) {
       const directory = adapter.accountDirectory;
       if (!directory) continue;
       try {
@@ -641,12 +652,11 @@ export class DesktopControlRequests {
     directory: NonNullable<HarnessAdapter["accountDirectory"]>,
     method: string,
     params: {
-      harnessId?: string;
-      accountId?: string;
-      label?: string;
-      apiKey?: string;
-      enabled?: boolean;
-      claim?: true;
+      accountId?: string | undefined;
+      label?: string | undefined;
+      apiKey?: string | undefined;
+      enabled?: boolean | undefined;
+      claim?: true | undefined;
     },
   ): Promise<
     | readonly {

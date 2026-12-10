@@ -216,6 +216,8 @@ RPC 的 `action: "install"` 调用 `HarnessAdapter.install()`。Host 先刷新�
 
 Antigravity 普通恢复只保留持久身份，查看历史通过独立原生 `session/load` 连接完成，不预先启动可写 `session/resume`。首次发送或修改配置时再恢复可写连接，并应用保存的配置提示；只读连接的配置不作为可写 Session 的确认状态返回，避免覆盖这些提示。只读进程按命令、权限与账号环境边界在 Adapter 内串行复用：每次重放后等待原生 `session/close` 确认即释放给后续读取，异常进程立即退役重建，Adapter 关闭时统一回收，不与可写连接混用，也不建立本地历史镜像。活动 Turn 的历史读取仍与写连接隔离，历史用量回放保持可用。Fork/回滚派生的 Session 在交付前确认目标目录与配置的可写恢复。
 
+实现 `readStoredHistory` 的 Adapter 在不启动原生进程的情况下投影已保存历史。Host 用这份投影打开 Thread，桌面端的队列列表和 `thread/read` 元数据也不等待进程启动。发送、Steer 或修改配置时才调用 `open({ kind: "resume" })`，并应用保存的配置提示。没有该能力或磁盘投影失败时，仍直接冷启动可写 Session。CodeBuddy 与 WorkBuddy 每次从原生 JSONL 投影。Cursor 与 TRAE 在成功读取后按原生修订号把投影记在会话文件旁；修订号不变时下次打开复用该投影，修订号变化后丢弃并重新打开进程。这不是一份替代原生历史的镜像。
+
 Mapping Store 允许 Thread 主记录及独立元数据文件出现未知的顶层字段：当前版本不使用它们，更新文件时原样保留，不因新增字段隔离会话。已知字段的类型、必填要求及身份和映射约束仍照常校验；已知元数据字段的清除不影响同文件中的未知字段。
 
 主记录和备份均无法恢复时，Mapping Store 先将独立元数据原样复制到 `quarantine/<id>.json.<时间戳>.invalid.metadata`，再将主记录移到同名的 `.invalid` 文件，不覆盖已有隔离文件。任一步失败只跳过该 Thread，保留源记录及元数据供后续启动重试，并将其元数据排除在孤儿清理之外；健康 Thread 仍可访问。成功隔离后才尽力清理源元数据，清理失败会在后续启动重试。隔离文件用于人工恢复，不会自动重新导入；Harness 原生会话不受此流程删除。
@@ -262,6 +264,8 @@ Qoder 的启动认证失败或消息流意外结束会终结活动 Turn、发布
 
 Qoder 沿用现有公共 Model Catalog 和工具投影契约，不增加专用分组、禁用状态或文件全文字段。模型目录保留 SDK 返回的模型及顺序，不因 `isEnabled` 字段过滤模型；模型选择是否成功由原生接口决定。两版 Adapter 均按工作目录缓存成功目录，不设时间有效期，显式 `refresh` 清除对应缓存；被替代的旧检查不能覆盖新缓存。未指定 `cwd` 的检查使用 Host 当前目录启动探测，但其缓存与显式项目目录分开；`open()` 始终读取或检查 `input.cwd` 对应的目录，不借用 Host 或其他项目的结果。首次检查和显式刷新均先等待 SDK Query 初始化完成，再通过一次 `fetchStrategy: "live"` 获取原生模型目录，不轮询或重试。初始化与模型查询共用 10 秒预算；超时返回不可用，不缓存失败结果，取消并释放探测资源。关闭 Adapter 会取消并等待全部在途检查（包括被刷新替代的旧检查），随后不会发布或缓存迟到结果。普通读取命中 Adapter 缓存时不启动 SDK 查询。不显式选择 Model 时，Session 的 `effectiveModel` 取项目目录的原生默认 Model，目录无默认值时才回落到 `auto`；启动 CLI 时仍省略 `model`，由 CLI 自己决定实际默认配置。Write/Edit 沿用 Pi/OMP 已使用的公共工具投影兼容路径，不增加 namespace 开关或原生 patch 门槛，也不改变其他 Harness 的历史状态投影。
 
+Desktop 草稿在同一 Host、Harness 和工作目录已经画出过成功目录时，下一次加载先显示那次的 Model，以及该 Model 仍支持的 Thinking；菜单保持不可用，直到这次 `inspectHarness` 结束。已锁定 Thread 仍优先使用该 Thread 自己的目录。工作目录不同的结果互不借用。新目录仍包含已显示的 Model 时保持它；该 Model 已经不在新目录中时保留显示并要求重选，不改成默认 Model。检查失败时按钮继续显示上一份目录，只有从未得到目录时才显示加载失败。Host 进程按 Harness 与 `cwd` 记住最近一次成功且非空的完整目录。普通读取命中时不再调用 Adapter `inspect`。`refresh: true` 和 `harnessInspectionChanged` 清掉该 Harness 的缓存，刷新失败则放回上一份成功目录。`purpose: "availability"`、空目录和带 `credentialAccess` 的结果不写入这份缓存。未提供 `cwd` 的读取单独成桶。Antigravity 在原生进程尚未连接、也没有进行中的打开时，`model.select` 只记录选择并发布已确认状态，不调用 `initialize()`；下一次发送按该选择启动。打开进行中或会话已连接时，仍等待 Harness 自己的确认。
+
 WorkBuddy 以独立的 `workbuddy` 预装插件接入 WorkBuddy AI 随应用分发的 CLI，普通 Session 使用该 CLI 公开的标准 `--acp` stdio 接口；精确 Fork 与修订组合公开 CLI 管理参数、原生命令和公开 rollback 扩展，跨目录时使用受来源与目标校验的临时历史桥接。它可以复用 CodeBuddy ACP 的协议实现，但拥有独立的 Harness ID 和固定安全命令目录；未显式配置时主动注入 `~/.workbuddy-ai`，避免内置 CLI 回退到 `~/.codebuddy`。插件不会自动改用 PATH 中的独立 CodeBuddy。它不连接 WorkBuddy Desktop 私有 owner runtime，不调用私有激活、admission 或 grant 接口，也不能接管 Desktop 已有任务、连接器或登录态。macOS App 已包含所需 CLI；首次 ACP 认证仍按需在 Host 外通过该内置 CLI 完成。详细能力和验证边界见 [WorkBuddy Harness 集成](../harnesses/workbuddy/workbuddy-harness-integration.md)。
 
 ## 公共查询和路由
@@ -277,6 +281,10 @@ WorkBuddy 以独立的 `workbuddy` 预装插件接入 WorkBuddy AI 随应用分�
 ```
 
 结果中的 `plugins` 包含该连接加载的所有插件描述，包括当前启用的预装 Harness：`id`、`name`、`version`、可选数据 URL `icon`、`iconStyle`、`links`、`installation`、`notice` 和 `launchCommand`。查询结果没有后端入口、文件路径、环境变量或 SDK 对象；是否可用和能力仍通过 `codexhost/harness/inspect` 获取。
+
+Host 根据已加载 Adapter 声明的替代关系生成可发现目录。新 Thread 选单、连接检查、自动更新、账号与额度来源、委派目标共享这份目录。Grok Build 确认接管 Cursor CLI 后，这些入口统一列出 Grok Build。
+
+已有 Thread 以原 Harness ID 路由。需要读取历史插件名称或解析已保存偏好的客户端通过 `includeSupersession: true` 取得包含 `supersededBy` 的完整插件目录。已有 Thread 的账号控件可通过 `includeSuperseded: true` 读取完整账号目录。额度列使用同一替代关系校验本地缓存。
 
 Renderer 的 `listHarnessPlugins()` 使用绑定的 RequestManager 发送此固定请求并校验结果；路由代理使用当前目标 Host，显式 `clientForHost` 使用对应 Host 的客户端。旧 Host 不支持此方法时，错误会传回调用者，不伪装成空目录。目录、可用性、名称和图标按 Host 隔离；连接替换后丢弃旧响应。没有插件时仍保留官方 Codex。缺失插件的已保存 Thread/偏好保留其身份并阻止误发，不静默改为 Codex。
 

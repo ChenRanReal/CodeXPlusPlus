@@ -204,8 +204,13 @@ export class ModelDirectory {
     const projected = modelSelectionProjection(this.projected.getSnapshot());
     const intended = projected?.next ?? catalog.value?.default;
     const boundHarnessId = projected?.lastUsed?.provider ?? null;
-    const harnesses = catalog.value?.groups ?? [];
-    const groups = harnesses.filter((group) => group.id === (boundHarnessId ?? intended?.provider));
+    const allHarnesses = catalog.value?.groups ?? [];
+    const harnesses = allHarnesses.filter(
+      ({ id }) => id === boundHarnessId || catalog.value?.routableProviders.includes(id),
+    );
+    const groups = allHarnesses.filter(
+      (group) => group.id === (boundHarnessId ?? intended?.provider),
+    );
     const reasoning = intended === undefined ? undefined : this.catalog.reasoningFor(intended);
     const effort = intended?.reasoningEffort ?? reasoning?.defaultEffort;
     const retainedEffort =

@@ -252,6 +252,38 @@ export function isRendererModelPickerDisabled(view: RendererModelControlView): b
 }
 
 /**
+ * A Thread the Host already named keeps that Model on the button while a fresher
+ * catalog is still being read. The menu stays disabled until that read settles.
+ */
+export function loadingModelViewKeepingSelection(input: {
+  adapterReady: boolean;
+  catalog?: HarnessModelCatalog;
+  selected?: HarnessModelRef;
+  selectedThinkingOptionId?: HarnessThinkingOptionId;
+  resolvedModelLabel?: string;
+}): RendererModelControlView {
+  const status = input.adapterReady ? "loading" : "waitingForAdapter";
+  const selectedModel = catalogModelForRef(input.catalog, input.selected);
+  if (!input.catalog || !input.selected || !selectedModel) {
+    return { status, thinkingSelectionSupported: false };
+  }
+  const thinkingId =
+    input.selectedThinkingOptionId !== undefined &&
+    selectedModel.supportedThinkingOptionIds?.includes(input.selectedThinkingOptionId)
+      ? input.selectedThinkingOptionId
+      : undefined;
+  return {
+    status,
+    catalog: input.catalog,
+    selected: input.selected,
+    ...(thinkingId
+      ? { selectedThinkingOptionId: thinkingId, thinkingSelectionSupported: true }
+      : { thinkingSelectionSupported: false }),
+    ...(input.resolvedModelLabel ? { resolvedModelLabel: input.resolvedModelLabel } : {}),
+  };
+}
+
+/**
  * A first load that failed has no catalog to open. The trigger stays pressable
  * and retries that load instead, so the Composer is not left without a Model.
  */

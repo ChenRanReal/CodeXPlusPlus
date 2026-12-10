@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { harnessIdSchema } from "./ids.js";
+import { harnessIdSchema, type HarnessId } from "./ids.js";
 
 export const HARNESS_PLUGIN_API_VERSION = 1;
 export const HARNESS_PLUGIN_MANIFEST_MAX_BYTES = 32 * 1024;
@@ -151,11 +151,33 @@ export const harnessPluginDescriptorSchema = z
   .object({
     ...pluginPresentationShape,
     icon: harnessPluginIconSchema.optional(),
+    /** A loaded replacement handles discovery and updates; existing sessions keep their ID. */
+    supersededBy: harnessPluginIdSchema.optional(),
   })
   .strict();
 export type HarnessPluginDescriptor = z.infer<typeof harnessPluginDescriptorSchema>;
 
-export const harnessPluginListParamsSchema = z.object({}).strict();
+/** Projects discovery without changing registered identities or accepting an absent replacement. */
+export function createHarnessDiscovery<
+  T extends Pick<HarnessPluginDescriptor, "id" | "supersededBy">,
+>(plugins: readonly T[]) {
+  const ids = new Set(plugins.map(({ id }) => id));
+  const replacements = new Map<string, HarnessId>();
+  for (const { id, supersededBy } of plugins) {
+    if (supersededBy && supersededBy !== id && ids.has(supersededBy))
+      replacements.set(id, supersededBy);
+  }
+  const includes = (id: string): boolean => !replacements.has(id);
+  return {
+    plugins: plugins.filter(({ id }) => includes(id)),
+    includes,
+    replacementFor: (id: string) => replacements.get(id),
+  };
+}
+
+export const harnessPluginListParamsSchema = z
+  .object({ includeSupersession: z.literal(true).optional() })
+  .strict();
 /** This is the Desktop/CH external plugin directory, not a Web execution registry. */
 export const harnessPluginListResultSchema = z
   .object({

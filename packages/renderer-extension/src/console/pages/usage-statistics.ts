@@ -1339,7 +1339,16 @@ export function createUsageStatisticsPage(
         const isCurrent = harnessNamesRead.begin(hostId);
         names.clear();
         try {
-          const value = await request(HARNESS_PLUGIN_LIST_METHOD, {}, hostId);
+          const value = await request(
+            HARNESS_PLUGIN_LIST_METHOD,
+            { includeSupersession: true },
+            hostId,
+          ).catch((error: unknown) => {
+            if (!(typeof error === "object" && error && "code" in error && error.code === -32602)) {
+              throw error;
+            }
+            return request(HARNESS_PLUGIN_LIST_METHOD, {}, hostId);
+          });
           // A slower response for an earlier machine must not name this one's Harnesses.
           if (!isCurrent()) return;
           for (const plugin of harnessPluginListResultSchema.parse(value).plugins) {

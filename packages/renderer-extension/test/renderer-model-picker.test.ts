@@ -17,6 +17,7 @@ import {
 import {
   canRetryRendererModelCatalog,
   isRendererModelPickerDisabled,
+  loadingModelViewKeepingSelection,
   mountRendererModelPicker,
   renderRendererModelPicker,
   rendererModelPickerPresentation,
@@ -459,6 +460,33 @@ describe("Renderer combined Model and Thinking picker presentation", () => {
     expect(isRendererModelPickerDisabled({ status: "error", error: "inspection failed" })).toBe(
       true,
     );
+  });
+
+  it("keeps a known Model and its Thinking level while the catalog reloads", () => {
+    const readyCatalog = catalog(["low", "high"]);
+    const high = harnessThinkingOptionIdSchema.parse("high");
+    const loading = loadingModelViewKeepingSelection({
+      adapterReady: true,
+      catalog: readyCatalog,
+      selected: model,
+      selectedThinkingOptionId: high,
+      resolvedModelLabel: "runtime-custom",
+    });
+    expect(loading.status).toBe("loading");
+    expect(isRendererModelPickerDisabled(loading)).toBe(true);
+    expect(rendererModelPickerPresentation(loading)).toMatchObject({
+      modelLabel: "provider / model",
+      resolvedModelLabel: "runtime-custom",
+      thinkingLabel: "High",
+      showThinkingSection: true,
+    });
+    expect(
+      loadingModelViewKeepingSelection({
+        adapterReady: false,
+        catalog: readyCatalog,
+        selected: harnessModelRefSchema.parse({ id: "missing" }),
+      }),
+    ).toEqual({ status: "waitingForAdapter", thinkingSelectionSupported: false });
   });
 
   it("uses stable loading and unsupported presentation without inventing options", () => {

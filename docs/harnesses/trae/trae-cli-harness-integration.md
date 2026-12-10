@@ -82,8 +82,10 @@ prefix, and reject. Questions come from `elicitation/create`; the extra Other
 field is not shown. Approving a plan (`switch_mode`) also sets the session mode
 back to `default`.
 
-Unattended full access selects native `bypass_permissions` and requires the CLI
-to confirm that value. Fork, rollback, and Thinking selection are refused:
+Unattended full access selects native `bypass_permissions`. A successful
+`setSessionConfigOption` keeps the session open even when the response does not
+echo the new model or mode; an empty initial catalog is not a create failure.
+The CLI rejecting the call still fails the open. Fork, rollback, and Thinking selection are refused:
 the recorded ACP surface advertises `session/fork`, but that call is not
 verified, and the session config has no Thinking selector. Steering is
 advertised on initialize and is still refused, so the Host cancels the turn

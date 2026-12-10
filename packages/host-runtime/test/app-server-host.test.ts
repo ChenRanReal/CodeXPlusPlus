@@ -9,6 +9,7 @@ import { decodeExternalTransportSelection, type JsonObject } from "@codexhost/pr
 import {
   encodeHarnessPluginRoute,
   HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
+  HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
   HARNESS_PREFERENCES_GET_METHOD,
   HARNESS_PREFERENCES_PATCH_METHOD,
   harnessPluginRouteSchema,
@@ -700,6 +701,112 @@ describe("AppServerHost installed Harness plugins", () => {
       } finally {
         rmSync(directory, { recursive: true, force: true });
       }
+    }
+  }, 15_000);
+
+  it("links discovery across Host entry points while preserving the replaced plugin's route", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-replaced-plugin-"));
+    const ids = ["cursor-cli", "grok", "sample-agent"];
+    writeFileSync(
+      path.join(directory, "enabled.json"),
+      JSON.stringify({ version: 1, enabled: ids }),
+    );
+    const fakeModule = pathToFileURL(path.resolve("packages/harness-adapter/dist/testing.js")).href;
+    for (const id of ids) {
+      const location = path.join(directory, id);
+      mkdirSync(location);
+      writeFileSync(
+        path.join(location, "manifest.json"),
+        JSON.stringify({
+          manifestVersion: 1,
+          id,
+          name: id,
+          version: "1.0.0",
+          adapterApiVersion: 1,
+          entry: "index.mjs",
+        }),
+      );
+      writeFileSync(
+        path.join(location, "index.mjs"),
+        `
+        import { FakeHarnessAdapter } from ${JSON.stringify(fakeModule)};
+        export function createHarnessAdapter() {
+          const id = ${JSON.stringify(id)};
+          const adapter = new FakeHarnessAdapter(id);
+          if (id === "grok") adapter.supersedes = ["cursor-cli"];
+          adapter.inspectAccount = async () => ({ credits: { usedPercent: 5, periodType: "weekly" } });
+          adapter.accountDirectory = { list: async () => [] };
+          return adapter;
+        }
+      `,
+      );
+    }
+    let delegationApi: DelegationControlApi | undefined;
+    const fixture = createFixture({
+      pluginDirectory: directory,
+      externalAdapters: new Map(),
+      onDelegationApi: (api) => {
+        delegationApi = api;
+        return undefined;
+      },
+    });
+    let id = 1300;
+    const request = async (method: string, params: JsonObject = {}) => {
+      const currentId = id++;
+      writeRequest(fixture.desktopInput, { id: currentId, method, params });
+      return fixture.collector.waitFor((message) => requestId(message, currentId));
+    };
+    try {
+      await fixture.ready;
+      expect(await request("codexhost/harness/plugins/list")).toMatchObject({
+        result: { plugins: [{ id: "grok" }, { id: "sample-agent" }] },
+      });
+      expect(
+        await request("codexhost/harness/plugins/list", { includeSupersession: true }),
+      ).toMatchObject({
+        result: {
+          plugins: [
+            { id: "cursor-cli", supersededBy: "grok" },
+            { id: "grok" },
+            { id: "sample-agent" },
+          ],
+        },
+      });
+      for (const [endpoint, field] of [
+        ["codexhost/harness/accounts/sources", "sources"],
+        ["codexhost/harness/accounts/list", "accounts"],
+        [HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD, "groups"],
+      ] as const) {
+        expect(await request(endpoint)).toMatchObject({
+          result: { [field]: [{ harnessId: "grok" }, { harnessId: "sample-agent" }] },
+        });
+      }
+      expect(
+        await request(HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD, { includeSuperseded: true }),
+      ).toMatchObject({
+        result: { groups: ids.map((harnessId) => ({ harnessId })) },
+      });
+      assert(delegationApi);
+      expect(await delegationApi.listHarnesses()).toEqual({
+        harnesses: ["codex", "grok", "sample-agent"],
+      });
+      expect(
+        await request("codexhost/harness/accounts/inspect", { harnessId: "cursor-cli" }),
+      ).toMatchObject({
+        result: { harnessId: "cursor-cli", account: { credits: { usedPercent: 5 } } },
+      });
+      const model = encodeHarnessPluginRoute(
+        harnessPluginRouteSchema.parse({ harnessId: "cursor-cli" }),
+      );
+      const threadId = await startExternalThread(fixture, model, id++);
+      expect(
+        await fixture.mappingStore.getThread(hostThreadIdSchema.parse(threadId)),
+      ).toMatchObject({
+        harnessId: "cursor-cli",
+      });
+    } finally {
+      await stopFixture(fixture);
+      rmSync(directory, { recursive: true, force: true });
     }
   }, 15_000);
 

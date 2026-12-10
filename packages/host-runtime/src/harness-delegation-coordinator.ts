@@ -917,7 +917,9 @@ export class HarnessDelegationCoordinator {
         ...(projectId ? { projectId } : {}),
       };
     }
-    const metadata = await this.#officialThreadMetadata(parentThreadId).catch(() => ({}));
+    const metadata: ParentMetadata = await this.#officialThreadMetadata(parentThreadId).catch(
+      () => ({}),
+    );
     const projectId = (await this.#desktopProjectId(parentThreadId)) ?? metadata.projectId;
     return { harnessId: "codex", ...metadata, ...(projectId ? { projectId } : {}) };
   }

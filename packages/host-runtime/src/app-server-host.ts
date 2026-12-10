@@ -24,6 +24,7 @@ import {
   threadArchiveConfirmParamsSchema,
   DEFAULT_HARNESS_AUTO_UPDATE_SETTINGS,
   HARNESS_AUTO_UPDATE_COMPLETED_METHOD,
+  createHarnessDiscovery,
 } from "@codexhost/shared-contracts";
 import { requestDesktopRemoteConnections } from "@codexhost/desktop-control";
 import type { RuntimeMaintenance } from "./runtime-maintenance.js";
@@ -247,6 +248,7 @@ import {
 } from "./delegation-types.js";
 import type { resolveDelegationConfiguration } from "./delegation-configuration.js";
 import { HarnessDelegationCoordinator } from "./harness-delegation-coordinator.js";
+import { HarnessInspectionCache } from "./harness-inspection-cache.js";
 import { loadHarnessPlugins } from "./harness-plugin-loader.js";
 import type { HarnessPluginRegistry } from "./harness-plugin-registry.js";
 import { DesktopRequestQueue } from "./desktop-request-queue.js";
@@ -380,6 +382,7 @@ import {
   externalThreadListEntries,
   type ExternalThreadListRuntimeState,
 } from "./external-thread-list.js";
+import { HOST_MODEL_PROVIDER, hostModelCatalog } from "./host-model-catalog.js";
 import { ModelPriceCatalog } from "./model-prices.js";
 import { UsageMeasurementsStore } from "./usage-measurements-store.js";
 import { ObservedSessionUsage } from "./observed-session-usage.js";
@@ -789,14 +792,13 @@ function requestText(params: JsonObject): string {
   return externalTurnInputText(params.input);
 }
 
-/** Codex task stages run with a native profile and do not ask for each command. */
+/** Selects the named Codex permission profile and approval policy for a delegated Thread. */
 function officialCodexTaskLaunch(permission: string | undefined): {
   approvalPolicy: "never";
-  sandbox: "read-only" | "danger-full-access";
   permissions: ":read-only" | ":danger-full-access";
 } {
   if (permission === "read-only") {
-    return { approvalPolicy: "never", sandbox: "read-only", permissions: ":read-only" };
+    return { approvalPolicy: "never", permissions: ":read-only" };
   }
   if (
     permission === undefined ||
@@ -805,7 +807,6 @@ function officialCodexTaskLaunch(permission: string | undefined): {
   ) {
     return {
       approvalPolicy: "never",
-      sandbox: "danger-full-access",
       permissions: ":danger-full-access",
     };
   }
@@ -883,6 +884,7 @@ export class AppServerHost {
   #nativeAccountObserver: NativeAccountObserver | undefined;
   #externalAdapters: Map<ExternalHarnessId, HarnessAdapter>;
   #pluginDescriptors: HarnessPluginDescriptor[] = [];
+  #harnessDiscovery = createHarnessDiscovery<HarnessPluginDescriptor>([]);
   #usageOnlyAdapters: HarnessUsageStatisticsAdapter[] = [];
   #plugins: HarnessPluginRegistry | undefined;
   readonly #launchSettings: HarnessLaunchSettingsStore;
@@ -938,6 +940,7 @@ export class AppServerHost {
   #nextOfficialServerRequestId = 0;
   #writer: OrderedWriter;
   readonly clientEvents = new ClientChannelEvents();
+  readonly #harnessInspectionCache = new HarnessInspectionCache();
   readonly #client: ClientChannelHost;
   readonly #installationTasks = new HarnessInstallationTasks();
   #autoUpdate: HarnessAutoUpdate | undefined;
@@ -980,6 +983,9 @@ export class AppServerHost {
   #desktopInputEnded = false;
 
   constructor(options: AppServerHostOptions) {
+    this.clientEvents.observeHarnessInspection((harnessId) =>
+      this.#harnessInspectionCache.invalidate(harnessId),
+    );
     this.#options = {
       desktopInput: process.stdin,
       desktopOutput: process.stdout,
@@ -1277,8 +1283,11 @@ export class AppServerHost {
       options.runtimeMaintenance ? options.runtimeMaintenance.operation(run) : run();
     this.#delegationApi = sharedDelegationRegistration(
       {
-        listHarnesses: () =>
-          this.#waitForPlugins().then(() => this.#delegationCoordinator.listHarnesses()),
+        listHarnesses: async () => {
+          await this.#waitForPlugins();
+          const { harnesses } = await this.#delegationCoordinator.listHarnesses();
+          return { harnesses: harnesses.filter(this.#harnessDiscovery.includes) };
+        },
         inspect: async (input) => {
           await this.#waitForPlugins();
           try {
@@ -1378,7 +1387,7 @@ export class AppServerHost {
         ? undefined
         : new HarnessAutoUpdate({
             directory: codexhostDataDirectory(desktopEnvironment),
-            adapters: () => this.#externalAdapters,
+            adapters: () => this.#discoverableAdapters(),
             waitForPlugins: () => this.#waitForPlugins(),
             tasks: this.#installationTasks,
             label: (id) => this.#pluginDescriptors.find((plugin) => plugin.id === id)?.name ?? id,
@@ -1428,6 +1437,8 @@ export class AppServerHost {
         modelPrices: this.#modelPrices,
         usageStatistics: this.#options.usageStatistics,
         externalAdapters: this.#externalAdapters,
+        discoverableAdapters: () => this.#discoverableAdapters(),
+        discoverablePluginDescriptors: () => this.#harnessDiscovery.plugins,
         pluginDescriptors: () => this.#pluginDescriptors,
         listLoadedSessions: () => this.#externalRuntime.idleRelease.list(),
         applyHarnessPreferences: (snapshot) => this.#applyHarnessPreferences(snapshot),
@@ -1481,6 +1492,7 @@ export class AppServerHost {
         this.#sendQueuedExternalTurnNow(request, thread),
       handleExternalQueueRequest: (request, thread) =>
         this.#handleExternalQueueRequest(request, thread),
+      listExternalQueue: (request, threadId) => this.#listExternalQueue(request, threadId),
       listSectionThreads: (request, frame, query) =>
         this.#listSectionThreads(request, frame, query),
       listThreads: (request, listRequest, origin) =>
@@ -1610,10 +1622,18 @@ export class AppServerHost {
     }
     this.#plugins = plugins;
     this.#pluginDescriptors = plugins.list();
+    this.#harnessDiscovery = createHarnessDiscovery(this.#pluginDescriptors);
     this.#usageOnlyAdapters = [...plugins.usageAdapters.values()];
     for (const [id, adapter] of plugins.adapters) {
       this.#externalAdapters.set(id, adapter);
     }
+  }
+
+  /** Lists default discovery and maintenance targets while retaining every explicit route. */
+  #discoverableAdapters(): ReadonlyMap<ExternalHarnessId, HarnessAdapter> {
+    return new Map(
+      [...this.#externalAdapters].filter(([id]) => this.#harnessDiscovery.includes(id)),
+    );
   }
 
   async #closeAdapters(): Promise<void> {
@@ -2033,8 +2053,16 @@ export class AppServerHost {
           : undefined;
       // Usage reads may wait on quota or history I/O. Track them for shutdown,
       // but do not let that optional inspection hold the Thread's routing queue.
+      // Metadata must answer while a cold Session restore is still running.
+      // Desktop abandons that read after about 30 seconds.
+      const readsMetadataOnly =
+        request.method === "thread/read" &&
+        isRecord(request.params) &&
+        request.params.includeTurns !== true;
       const queueThreadId =
-        request.method === "codexhost/thread/usage/inspect" ? undefined : threadId;
+        request.method === "codexhost/thread/usage/inspect" || readsMetadataOnly
+          ? undefined
+          : threadId;
       this.#dispatchDesktopRequest(() =>
         this.#desktopRequests.run(queueThreadId, () =>
           this.#externalRuntime.idleRelease.runOperation(threadId, () =>
@@ -2151,6 +2179,16 @@ export class AppServerHost {
       await this.#writer.json(
         rpcError(request, -32090, "Remote service is updating; reconnect shortly"),
       );
+      return;
+    }
+    // Desktop resolves a Thread's Model by provider. External Threads report the Host's
+    // provider, which native Codex cannot know, so the Host answers that catalog itself.
+    if (
+      request.method === "model/list" &&
+      isRecord(request.params) &&
+      request.params.modelProvider === HOST_MODEL_PROVIDER
+    ) {
+      this.#dispatchDesktopReply(request, () => this.#writeHostModelCatalog(request));
       return;
     }
     if (this.#options.externalOnly && request.method === SHARED_DELEGATION_METHOD) {
@@ -2918,6 +2956,16 @@ export class AppServerHost {
     };
   }
 
+  /**
+   * Official `model/list` for the Host's own provider: one entry per Transport Model its
+   * External Threads use. Desktop asks for a Thread's capabilities and service tiers here.
+   */
+  async #writeHostModelCatalog(request: JsonRpcRequest): Promise<void> {
+    const records = await this.#repository.listSummaries();
+    const data = hostModelCatalog(records.map((record) => record.transportModelId));
+    await this.#writer.json(rpcEnvelope(request, { result: { data, nextCursor: null } }));
+  }
+
   async #inspectOfficialDelegationTarget(
     input: HarnessInspectInput,
   ): Promise<HarnessInspectResult> {
@@ -3098,6 +3146,14 @@ export class AppServerHost {
       ephemeral: false,
       historyMode: "paginated",
     });
+    if (isRecord(started.error)) {
+      throw new DelegationControlError(
+        "DELEGATION_FAILED",
+        typeof started.error.message === "string"
+          ? started.error.message
+          : "Official thread/start failed",
+      );
+    }
     const startedResult = isRecord(started.result) ? started.result : null;
     const thread = startedResult && isRecord(startedResult.thread) ? startedResult.thread : null;
     const threadId = thread && typeof thread.id === "string" ? thread.id : null;
@@ -4210,28 +4266,54 @@ export class AppServerHost {
       );
       return;
     }
+    const { harnessId, cwd, refresh, purpose, credentialAccess } = params.data;
+    const cached =
+      !refresh && purpose === undefined && credentialAccess === undefined
+        ? this.#harnessInspectionCache.get(harnessId, cwd)
+        : undefined;
+    if (cached) {
+      await this.#writer.json(rpcEnvelope(request, { result: jsonValueSchema.parse(cached) }));
+      return;
+    }
+    const previous = this.#harnessInspectionCache.get(harnessId, cwd);
     let inspection: unknown;
+    let failed = false;
     try {
       inspection = await adapter.inspect({
-        ...(params.data.cwd ? { cwd: params.data.cwd } : {}),
-        ...(params.data.refresh !== undefined ? { refresh: params.data.refresh } : {}),
-        ...(params.data.purpose ? { purpose: params.data.purpose } : {}),
-        ...(params.data.credentialAccess ? { credentialAccess: params.data.credentialAccess } : {}),
+        ...(cwd ? { cwd } : {}),
+        ...(refresh !== undefined ? { refresh } : {}),
+        ...(purpose ? { purpose } : {}),
+        ...(credentialAccess ? { credentialAccess } : {}),
       });
     } catch (error) {
+      failed = true;
       await this.#writer.json(
         rpcError(request, -32077, `Harness inspection failed: ${errorMessage(error)}`),
       );
-      return;
     } finally {
-      if (params.data.refresh) this.clientEvents.harnessInspectionChanged(params.data.harnessId);
+      if (refresh) this.clientEvents.harnessInspectionChanged(harnessId);
+    }
+    if (failed) {
+      if (previous) this.#harnessInspectionCache.remember(harnessId, cwd, previous);
+      return;
     }
     const validated = harnessInspectionSchema.safeParse(inspection);
     if (!validated.success) {
+      if (previous) this.#harnessInspectionCache.remember(harnessId, cwd, previous);
       await this.#writer.json(
         rpcError(request, -32077, "Harness inspection returned an invalid result"),
       );
       return;
+    }
+    const cacheable =
+      purpose === undefined &&
+      credentialAccess === undefined &&
+      validated.data.status === "ready" &&
+      validated.data.catalog.models.length > 0;
+    if (cacheable) {
+      this.#harnessInspectionCache.remember(harnessId, cwd, validated.data);
+    } else if (previous && validated.data.status !== "ready") {
+      this.#harnessInspectionCache.remember(harnessId, cwd, previous);
     }
     await this.#writer.json(
       rpcEnvelope(request, { result: jsonValueSchema.parse(validated.data) }),
@@ -6376,6 +6458,24 @@ export class AppServerHost {
       this.#diagnose(`Queued External Turn failed to start: ${errorMessage(error)}`);
       if (this.#externalQueue.pause(thread.id, "failed"))
         await this.#publishExternalQueue(thread.id);
+    }
+  }
+
+  async #listExternalQueue(request: JsonRpcRequest, threadId: string): Promise<void> {
+    try {
+      await this.#writer.json(
+        rpcEnvelope(request, {
+          result: this.#externalQueue.list(threadId, requestObject(request)),
+        }),
+      );
+    } catch (error) {
+      await this.#writer.json(
+        rpcError(
+          request,
+          error instanceof ExternalQueueError ? error.code : -32072,
+          errorMessage(error),
+        ),
+      );
     }
   }
 

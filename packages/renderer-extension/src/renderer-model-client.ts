@@ -411,7 +411,9 @@ export interface RendererModelClient extends Partial<RendererSessionImportClient
   listHarnessAccountSources?(): Promise<HarnessAccountSourceListResult>;
   inspectHarnessAccount?(input: HarnessAccountInspectParams): Promise<HarnessAccountInspectResult>;
   listHarnessAccounts?(input?: HarnessAccountListParams): Promise<HarnessAccountListResult>;
-  listHarnessAccountDirectory?(): Promise<HarnessAccountDirectoryListResult>;
+  listHarnessAccountDirectory?(params?: {
+    includeSuperseded?: true;
+  }): Promise<HarnessAccountDirectoryListResult>;
   addHarnessDirectoryAccount?(
     input: HarnessAccountDirectoryMutationParams,
   ): Promise<HarnessAccountDirectoryListResult>;
@@ -828,7 +830,12 @@ export function createRendererModelClient(
     },
     async listHarnessPlugins(): Promise<HarnessPluginListResult> {
       return harnessPluginListResultSchema.parse(
-        await manager.sendRequest(HARNESS_PLUGIN_LIST_METHOD, {}),
+        await manager
+          .sendRequest(HARNESS_PLUGIN_LIST_METHOD, { includeSupersession: true })
+          .catch((error: unknown) => {
+            if (!isInvalidParams(error)) throw error;
+            return manager.sendRequest(HARNESS_PLUGIN_LIST_METHOD, {});
+          }),
       );
     },
     async openHarnessWebUi(input: HarnessWebUiOpenParams): Promise<void> {
@@ -1132,12 +1139,19 @@ export function createRendererModelClient(
         ),
       );
     },
-    async listHarnessAccountDirectory(): Promise<HarnessAccountDirectoryListResult> {
+    async listHarnessAccountDirectory(
+      params: { includeSuperseded?: true } = {},
+    ): Promise<HarnessAccountDirectoryListResult> {
       return harnessAccountDirectoryListResultSchema.parse(
-        await manager.sendRequest(
-          HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
-          harnessAccountDirectoryListParamsSchema.parse({}),
-        ),
+        await manager
+          .sendRequest(
+            HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD,
+            harnessAccountDirectoryListParamsSchema.parse(params),
+          )
+          .catch((error: unknown) => {
+            if (!params.includeSuperseded || !isInvalidParams(error)) throw error;
+            return manager.sendRequest(HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD, {});
+          }),
       );
     },
     async addHarnessDirectoryAccount(

@@ -132,6 +132,49 @@ describe("AppServerHost HarnessAdapter projection", () => {
     await stopFixture(fixture);
   });
 
+  it("reuses one directory's catalog and keeps it when a refresh fails", async () => {
+    const claude = new FakeHarnessAdapter(harnessIdSchema.parse("claude-code"));
+    const fixture = createFixture({
+      externalAdapters: new Map<ExternalHarnessId, FakeHarnessAdapter>([["claude-code", claude]]),
+    });
+    const inspect = (id: number, params: JsonObject) => {
+      writeRequest(fixture.desktopInput, {
+        id,
+        method: "codexhost/harness/inspect",
+        params,
+      });
+      return fixture.collector.waitFor((message) => requestId(message, id));
+    };
+
+    await expect(inspect(41, { harnessId: "claude-code", cwd: "/one" })).resolves.toMatchObject({
+      result: { status: "ready" },
+    });
+    expect(claude.inspectionCalls).toBe(1);
+    await expect(inspect(42, { harnessId: "claude-code", cwd: "/one" })).resolves.toMatchObject({
+      result: { status: "ready" },
+    });
+    expect(claude.inspectionCalls).toBe(1);
+    await expect(inspect(43, { harnessId: "claude-code", cwd: "/two" })).resolves.toMatchObject({
+      result: { status: "ready" },
+    });
+    expect(claude.inspectionCalls).toBe(2);
+
+    vi.spyOn(claude, "inspect").mockRejectedValueOnce(new Error("cli down"));
+    await expect(
+      inspect(44, { harnessId: "claude-code", cwd: "/one", refresh: true }),
+    ).resolves.toMatchObject({ error: { code: -32077 } });
+    await new Promise((resolve) => setImmediate(resolve));
+    await expect(inspect(45, { harnessId: "claude-code", cwd: "/one" })).resolves.toMatchObject({
+      result: { status: "ready" },
+    });
+    expect(claude.inspectionCalls).toBe(2);
+    await expect(inspect(46, { harnessId: "claude-code", cwd: "/two" })).resolves.toMatchObject({
+      result: { status: "ready" },
+    });
+    expect(claude.inspectionCalls).toBe(3);
+    await stopFixture(fixture);
+  });
+
   it("opens a Harness Web UI without returning or echoing its credential", async () => {
     const adapter = new WebUiHarnessAdapter(harnessIdSchema.parse("deepseek-harness"));
     const fixture = createFixture({
@@ -1396,12 +1439,12 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it.each([
-    ["read-only", ":read-only", "read-only"],
-    ["workspace-write", ":danger-full-access", "danger-full-access"],
-    ["danger-full-access", ":danger-full-access", "danger-full-access"],
+    ["read-only", ":read-only"],
+    ["workspace-write", ":danger-full-access"],
+    ["danger-full-access", ":danger-full-access"],
   ] as const)(
     "starts a Codex task stage with %s without command approval prompts",
-    async (mode, permissions, sandbox) => {
+    async (mode, permissions) => {
       let delegationApi: DelegationControlApi | undefined;
       const fixture = createFixture({
         onDelegationApi: (api) => {
@@ -1427,10 +1470,10 @@ describe("AppServerHost HarnessAdapter projection", () => {
         params: {
           cwd: "/synthetic",
           approvalPolicy: "never",
-          sandbox,
           permissions,
         },
       });
+      expect(threadStart.params).not.toHaveProperty("sandbox");
       fixture.official.stdout.write(
         `${JSON.stringify({ id: threadStart.id, result: { thread: { id: `native-${mode}` } } })}\n`,
       );
@@ -1443,6 +1486,40 @@ describe("AppServerHost HarnessAdapter projection", () => {
       await stopFixture(fixture);
     },
   );
+
+  it("returns the native thread/start rejection without starting a delegated Turn", async () => {
+    let delegationApi: DelegationControlApi | undefined;
+    const fixture = createFixture({
+      onDelegationApi: (api) => {
+        delegationApi = api;
+        return undefined;
+      },
+    });
+    await fixture.ready;
+    if (!delegationApi) throw new Error("Delegation API was not registered");
+
+    const pending = delegationApi.start({
+      harnessId: "codex",
+      task: "review auth",
+      cwd: "/synthetic",
+      parentThreadId: "parent-thread",
+    });
+    await answerOfficialParentCwd(fixture, "parent-thread", "Main review");
+    const threadStart = await readJsonLine(fixture.official.stdin);
+    expect(threadStart).toMatchObject({ method: "thread/start" });
+    fixture.official.stdout.write(
+      officialLine(threadStart.id, {
+        error: { code: -32600, message: "Permission profile is unavailable" },
+      }),
+    );
+
+    await expect(pending).rejects.toMatchObject({
+      code: "DELEGATION_FAILED",
+      message: "Permission profile is unavailable",
+    });
+    await expectNoFurtherOfficialRequest(fixture.official.stdin);
+    await stopFixture(fixture);
+  });
 
   it("delegates to native Codex through brokered official requests without echoing internal responses", async () => {
     let delegationApi: DelegationControlApi | undefined;
@@ -1471,10 +1548,10 @@ describe("AppServerHost HarnessAdapter projection", () => {
       params: {
         cwd: "/synthetic",
         approvalPolicy: "never",
-        sandbox: "danger-full-access",
         permissions: ":danger-full-access",
       },
     });
+    expect(threadStart.params).not.toHaveProperty("sandbox");
     fixture.official.stdout.write(
       `${JSON.stringify({ id: threadStart.id, result: { thread: { id: "native-child" } } })}\n`,
     );

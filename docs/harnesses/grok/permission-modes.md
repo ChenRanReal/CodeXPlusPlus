@@ -6,7 +6,10 @@ Grok 插件提供 `ask`（询问）、`auto`（自动）和 `always-approve`（�
 
 每个 Host Session 使用独立的 `grok agent --no-leader stdio` 进程。插件发送 ACP 扩展通知 `_x.ai/yolo_mode_changed`，包含 `yolo_mode`、`auto_mode` 和 `permission_mode`。线上的 `_` 前缀必需；Grok 分发给扩展处理器时会去掉此前缀。原生通知作用于进程内的匹配会话，Subagent 继承父会话的权限管理器，权限切换保持这一原生语义。
 
-Grok `1.0.67` 的 `session/set_config_option` 仅提供模型与 Thinking，`_x.ai/session/info` 不返回当前权限，权限通知也没有 RPC 回执。因此插件为子进程的 `RUST_LOG` 追加 `xai_grok_workspace::permission::manager=info`，保留已有日志过滤设置，读取该管理器输出的实际开关值：
+权限通知没有 RPC 回执，`_x.ai/session/info` 不返回当前权限。`session/set_config_option` 提供 Model 与 Thinking 等选项。插件保留子进程已有的 `RUST_LOG` 设置，额外读取下列模块的原生结果：
+
+- Grok Build 2.0.15 统一版使用 `xai_grok_pager_agent_host=debug`。插件传入 `sessionId`，核对该 Session 回报的 `AsRequested`，并区分已切换到目标权限与目标权限原本已生效。
+- 旧版使用 `xai_grok_workspace::permission::manager=info`，核对权限管理器输出的两个实际开关值。
 
 | 模式 | `always-approve set to` | `auto permission mode set to` |
 |---|---|---|

@@ -10,8 +10,36 @@ const log = (message: string) => `2026-10-23T02:24:56.741602Z  INFO ${message}\n
 describe("Grok native permission confirmation", () => {
   it("preserves the caller's logging filters and enables the native effective-state signal", () => {
     expect(grokPermissionLogFilter("warn,other=debug")).toBe(
-      "warn,other=debug,xai_grok_workspace::permission::manager=info",
+      "warn,other=debug,xai_grok_workspace::permission::manager=info,xai_grok_pager_agent_host=debug",
     );
+  });
+
+  it("confirms a repeated request when unified Grok reports that the mode is already applied", async () => {
+    const confirmation = new GrokPermissionConfirmation("ask", "target");
+    confirmation.accept(
+      "2026-12-09T16:00:17.730255Z DEBUG permission mode change from grok TUI session_id=target reach=AsRequested outcome=Unchanged\n",
+    );
+    await confirmation.completed;
+  });
+
+  it("confirms the unified result for the requested Session", async () => {
+    const confirmation = new GrokPermissionConfirmation("auto", "target");
+    confirmation.accept(
+      "2026-12-09T16:00:17.730254Z DEBUG permission mode change from grok TUI session_id=other reach=AsRequested outcome=Set { mode: Ask, notice: None }\n",
+    );
+    confirmation.accept(
+      "2026-12-09T16:00:17.730255Z DEBUG permission mode change from grok TUI session_id=target reach=AsRequested outcome=Set { mode: Auto, notice: None }\n",
+    );
+    await confirmation.completed;
+  });
+
+  it("rejects a unified outcome that retains a different mode", async () => {
+    const confirmation = new GrokPermissionConfirmation("auto", "target");
+    const result = expect(confirmation.completed).rejects.toThrow("did not apply");
+    confirmation.accept(
+      "2026-12-09T16:00:17.730255Z DEBUG permission mode change from grok TUI session_id=target reach=AsRequested outcome=Set { mode: Ask, notice: None }\n",
+    );
+    await result;
   });
 
   it("requires both actual flags and handles split, colored native log lines", async () => {

@@ -1,5 +1,6 @@
 /** Native plugin/model metadata from the same Host as the shared Threads, never local Adapter instances. */
 import {
+  createHarnessDiscovery,
   harnessInspectionSchema,
   harnessModelRefKey,
   harnessIdSchema,
@@ -95,7 +96,16 @@ export class ChHarnessCatalog {
     const generation = this.pluginsGeneration;
     this.pluginsEpoch = this.currentEpoch?.() ?? this.lastHelloEpoch;
     const plugins = this.host
-      .request("codexhost/harness/plugins/list", {})
+      .request("codexhost/harness/plugins/list", { includeSupersession: true })
+      .catch((error: unknown) => {
+        if (
+          !(error instanceof RpcError) ||
+          error.code !== "host/rejected" ||
+          (error.details as { hostCode?: unknown } | undefined)?.hostCode !== -32602
+        )
+          throw error;
+        return this.host.request("codexhost/harness/plugins/list", {});
+      })
       .then((value) => {
         const filtered = harnessPluginListResultSchema
           .parse(value)
@@ -216,6 +226,7 @@ export class ChHarnessCatalog {
   ) {
     const shouldRefresh = (id: string) => refresh && (harnessId === undefined || harnessId === id);
     const plugins = await this.list();
+    const discovery = createHarnessDiscovery(plugins);
     const values = await Promise.all(
       plugins.map(async ({ id, name }) => ({
         id,
@@ -240,10 +251,15 @@ export class ChHarnessCatalog {
         : [],
     );
     const first = values.find(
-      (value) => value.inspection.status === "ready" && value.inspection.catalog.models.length,
+      (value) =>
+        discovery.includes(value.id) &&
+        value.inspection.status === "ready" &&
+        value.inspection.catalog.models.length,
     );
     const failures = values.flatMap(({ id, name, inspection }) =>
-      inspection.status !== "ready" && inspection.status !== "notInstalled"
+      discovery.includes(id) &&
+      inspection.status !== "ready" &&
+      inspection.status !== "notInstalled"
         ? [
             {
               id,
@@ -269,13 +285,22 @@ export class ChHarnessCatalog {
       {
         ...(selection ? { default: selection } : {}),
         groups,
-        routableProviders: groups.map((group) => group.id),
+        routableProviders: groups.filter(({ id }) => discovery.includes(id)).map(({ id }) => id),
         failures,
       },
       await this.displayEntries(),
     );
     return this.preferences && selection
-      ? this.preferences.decorate({ ...catalog, default: selection }, preferences)
+      ? this.preferences.decorate(
+          { ...catalog, default: selection },
+          preferences,
+          new Map(
+            plugins.flatMap(({ id }) => {
+              const replacement = discovery.replacementFor(id);
+              return replacement ? [[id, replacement]] : [];
+            }),
+          ),
+        )
       : catalog;
   }
   async name(id: string): Promise<string> {

@@ -6,6 +6,7 @@ import {
 import path from "node:path";
 import { fetchCursorAccount } from "./account-usage.js";
 import { CursorSessionImport } from "./session-import.js";
+import { readCursorStoredHistory, rememberCursorSnapshot } from "./stored-history.js";
 import {
   unsupportedSteer,
   HarnessOutputChannel,
@@ -22,6 +23,8 @@ import {
   type HostThreadSnapshot,
   type InspectHarnessInput,
   type OpenSessionInput,
+  type ReadStoredHistoryInput,
+  type StoredHistory,
   type ForkSessionInput,
   type RollbackLastTurnSessionInput,
   type TurnOutcome,
@@ -517,6 +520,10 @@ export class CursorAdapter implements HarnessAdapter {
       release?.();
     }
   }
+  readStoredHistory(input: ReadStoredHistoryInput): Promise<HarnessResult<StoredHistory>> {
+    return Promise.resolve(readCursorStoredHistory(input));
+  }
+
   async close() {
     this.#closed = true;
     const importing = this.sessionImport.close();
@@ -679,13 +686,18 @@ export class CursorSession implements HarnessSession {
           snapshot: cursorSnapshot(this.transport.sessionId, after.turns, replay.replay),
         };
       }
-      return {
-        ok: true,
-        value: {
-          ...structuredClone(this.#snapshot.snapshot),
-          state: structuredClone(this.initialState),
-        },
+      const value = {
+        ...structuredClone(this.#snapshot.snapshot),
+        state: structuredClone(this.initialState),
       };
+      rememberCursorSnapshot(
+        this.transport.sessionId,
+        this.transport.options.environment ?? process.env,
+        this.#snapshot.revision,
+        value,
+        this.capabilities,
+      );
+      return { ok: true, value };
     } catch (error) {
       return { ok: false, error: cursorError(error) };
     } finally {

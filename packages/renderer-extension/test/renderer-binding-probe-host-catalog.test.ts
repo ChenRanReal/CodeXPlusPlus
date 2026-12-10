@@ -20,6 +20,7 @@ import {
 } from "../src/renderer-model-client.js";
 import {
   isRendererModelPickerDisabled,
+  rendererModelPickerPresentation,
   rendererModelSelectionFailed,
   type RendererModelControlView,
 } from "../src/renderer-model-picker.js";
@@ -194,6 +195,37 @@ function readyInspection(modelId = "claude-model-v1.b3B1cw") {
         permissionModeScope: "live" as const,
       },
       history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
+    },
+  };
+}
+
+function thinkingInspection(modelId: string, thinkingId = "high") {
+  const model = harnessModelRefSchema.parse({ id: modelId });
+  return {
+    status: "ready" as const,
+    catalog: {
+      models: [
+        {
+          ref: model,
+          label: modelId,
+          supportedThinkingOptionIds: ["low", "high"],
+        },
+      ],
+      defaultModel: model,
+      defaultThinkingOptionId: thinkingId,
+      thinkingOptions: [
+        { id: "low", label: "Low" },
+        { id: "high", label: "High" },
+      ],
+    },
+    capabilities: {
+      configuration: {
+        selectModel: true,
+        selectThinkingOption: true,
+        selectPermissionMode: false,
+        permissionModeScope: "live" as const,
+      },
+      history: { fork: false, forkAcrossCwd: false, rollbackLastTurn: false },
     },
   };
 }
@@ -626,7 +658,9 @@ describe("Renderer binding Harness directory diagnostics", () => {
       assert(notify);
       notify([{ type: "attributes", target: testState.editor } as unknown as MutationRecord]);
       for (const callback of testState.animationFrames.splice(0)) callback(performance.now());
-      expect(sendRequest).toHaveBeenCalledWith(HARNESS_PLUGIN_LIST_METHOD, {});
+      expect(sendRequest).toHaveBeenCalledWith(HARNESS_PLUGIN_LIST_METHOD, {
+        includeSupersession: true,
+      });
       await vi.waitFor(() => {
         expect(latestStatus?.hosts).toMatchObject([
           { hostId: "local", active: false },
@@ -871,6 +905,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
           transportModelId:
             "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
           effectiveModel: harnessModelRefSchema.parse({ id: "claude-model-v1.b3B1cw" }),
+          catalog: readyInspection().catalog,
           history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
           locked: true,
         })),
@@ -900,6 +935,12 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
           expect(testState.renderedModelViews.at(-1)).toMatchObject({
             status: modelFirst ? "ready" : "loading",
           });
+          expect(testState.renderedModelViews).toContainEqual(
+            expect.objectContaining({
+              status: "loading",
+              selected: expect.objectContaining({ id: "claude-model-v1.b3B1cw" }),
+            }),
+          );
         });
         expect(remote.inspectHarness).toHaveBeenCalledWith(
           { harnessId: "pi", refresh: false, purpose: "availability" },
@@ -2071,6 +2112,172 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
         selected: readyInspection().catalog.defaultModel,
       }),
     );
+  });
+
+  it("paints the remembered draft Model while the next catalog read is in flight", async () => {
+    installFakeBrowser();
+    testState.modelTarget = ["default"];
+    let hostId = "local";
+    let replaceLocal = false;
+    let localCatalogReads = 0;
+    const pending = Promise.withResolvers<ReturnType<typeof thinkingInspection>>();
+    const local = {
+      listHarnessPlugins,
+      inspectHarness: vi.fn(async (params: { purpose?: string; cwd?: string }) => {
+        if (params.purpose === "availability") return thinkingInspection("local-model");
+        localCatalogReads += 1;
+        if (!replaceLocal) return thinkingInspection("local-model");
+        return pending.promise;
+      }),
+    };
+    const remote = {
+      listHarnessPlugins,
+      inspectHarness: vi.fn(async (params: { purpose?: string }) =>
+        params.purpose === "availability"
+          ? thinkingInspection("remote-model")
+          : thinkingInspection("remote-model"),
+      ),
+    };
+    const { installRendererBindingProbe } = await import("../src/renderer-binding-probe.js");
+    const probe = installRendererBindingProbe({
+      enabledAgents: ["codex", "claude-code"],
+      defaultAgent: "claude-code",
+    });
+    window.dispatchEvent(
+      new CustomEvent("codexhost:draft-workspace", {
+        detail: { hostId: "local", cwd: "/work" },
+      }),
+    );
+    probe.setAdapter(
+      { state: "ready", reason: "ready", modelUpdates: 0, hook: "request-bridge" },
+      undefined,
+      () => true,
+      {
+        currentHostId: () => hostId,
+        clientForHost: (id: string) => (id === "local" ? local : remote),
+        subscribeThreadUsage: () => () => undefined,
+      } as never,
+    );
+    await vi.waitFor(() =>
+      expect(testState.renderedModelViews.at(-1)).toMatchObject({
+        status: "ready",
+        selected: { id: "local-model" },
+        selectedThinkingOptionId: "high",
+      }),
+    );
+    expect(local.inspectHarness).toHaveBeenCalledWith({
+      harnessId: "claude-code",
+      cwd: "/work",
+    });
+    const readsBeforeSwitch = localCatalogReads;
+    replaceLocal = true;
+
+    hostId = "remote";
+    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    await vi.waitFor(() =>
+      expect(testState.renderedModelViews.at(-1)).toMatchObject({
+        status: "ready",
+        selected: { id: "remote-model" },
+      }),
+    );
+
+    hostId = "local";
+    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    await vi.waitFor(() => {
+      const painted = testState.renderedModelViews.find(
+        (view) => view.status === "loading" && view.selected?.id === "local-model",
+      );
+      expect(painted?.selectedThinkingOptionId).toBe("high");
+      expect(rendererModelPickerPresentation(painted!).modelLabel).toBe("local-model");
+      expect(rendererModelPickerPresentation(painted!).thinkingLabel).toBe("High");
+    });
+    expect(localCatalogReads).toBeGreaterThan(readsBeforeSwitch);
+    pending.resolve(thinkingInspection("local-model"));
+    await vi.waitFor(() =>
+      expect(testState.renderedModelViews.at(-1)).toMatchObject({
+        status: "ready",
+        selected: { id: "local-model" },
+      }),
+    );
+  });
+
+  it("keeps a remembered draft Model when the fresh catalog drops it or the read fails", async () => {
+    installFakeBrowser();
+    testState.modelTarget = ["default"];
+    let hostId = "local";
+    let localMode: "ready" | "missing" | "fail" = "ready";
+    const local = {
+      listHarnessPlugins,
+      inspectHarness: vi.fn(async (params: { purpose?: string }) => {
+        if (params.purpose === "availability" || localMode === "ready") {
+          return thinkingInspection("model-a");
+        }
+        if (localMode === "missing") return readyInspection("model-b");
+        throw new Error("cli down");
+      }),
+    };
+    const remote = {
+      listHarnessPlugins,
+      inspectHarness: vi.fn(async () => readyInspection("remote-model")),
+    };
+    const { installRendererBindingProbe } = await import("../src/renderer-binding-probe.js");
+    const probe = installRendererBindingProbe({
+      enabledAgents: ["codex", "claude-code"],
+      defaultAgent: "claude-code",
+    });
+    probe.setAdapter(
+      { state: "ready", reason: "ready", modelUpdates: 0, hook: "request-bridge" },
+      undefined,
+      () => true,
+      {
+        currentHostId: () => hostId,
+        clientForHost: (id: string) => (id === "local" ? local : remote),
+        subscribeThreadUsage: () => () => undefined,
+      } as never,
+    );
+    await vi.waitFor(() =>
+      expect(testState.renderedModelViews.at(-1)).toMatchObject({
+        status: "ready",
+        selected: { id: "model-a" },
+      }),
+    );
+
+    const leaveAndReturn = async (): Promise<void> => {
+      hostId = "remote";
+      window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+      await vi.waitFor(() =>
+        expect(testState.renderedModelViews.at(-1)).toMatchObject({
+          status: "ready",
+          selected: { id: "remote-model" },
+        }),
+      );
+      hostId = "local";
+      window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    };
+
+    localMode = "missing";
+    await leaveAndReturn();
+    await vi.waitFor(() =>
+      expect(testState.renderedModelViews.at(-1)).toMatchObject({
+        status: "error",
+        selected: { id: "model-a" },
+        error: "Existing Thread Model is absent from the current Catalog",
+      }),
+    );
+    expect(testState.renderedModelViews.at(-1)?.selected?.id).not.toBe("model-b");
+
+    localMode = "fail";
+    await leaveAndReturn();
+    await vi.waitFor(() =>
+      expect(testState.renderedModelViews.at(-1)).toMatchObject({
+        status: "error",
+        selected: { id: "model-a" },
+        error: "cli down",
+      }),
+    );
+    const failed = testState.renderedModelViews.at(-1);
+    expect(failed?.catalog?.models.some((model) => model.ref.id === "model-a")).toBe(true);
+    expect(rendererModelPickerPresentation(failed!).modelLabel).toBe("model-a");
   });
 
   it("reapplies the selected carrier and clears destination prewarm when a draft changes Hosts", async () => {
