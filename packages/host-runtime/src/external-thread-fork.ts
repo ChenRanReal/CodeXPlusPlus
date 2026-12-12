@@ -1,6 +1,6 @@
 import nodePath from "node:path";
 
-import type { HarnessAdapter, HarnessSession } from "@codexhost/harness-adapter";
+import type { HarnessAdapter, HarnessError, HarnessSession } from "@codexhost/harness-adapter";
 import {
   decodeExternalTransportSelection,
   encodeExternalTransportSelection,
@@ -24,8 +24,23 @@ import {
   type ExternalThreadRepository,
 } from "./external-thread-repository.js";
 import { DELEGATION_THREAD_ID_ENV } from "./delegation-types.js";
-import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-runtime.js";
+import {
+  externalHarnessFailureLine,
+  type ExternalThread,
+  type ExternalThreadRuntime,
+} from "./external-thread-runtime.js";
 import { ownTurns } from "./external-thread-side-chat.js";
+
+/** Logs the native failure before mapping it to the Desktop RPC error. */
+function harnessFailure(
+  diagnose: ((error: unknown) => void) | undefined,
+  context: { harnessId: string; threadId: string; operation: string },
+  error: HarnessError,
+  mappedAs: "create" | "read" | "fork",
+): ExternalThreadRpcError {
+  diagnose?.(externalHarnessFailureLine({ ...context, error }));
+  return mapExternalThreadHarnessError(error, mappedAs);
+}
 
 export type ExternalThreadForkResult =
   | { ok: false; error: ExternalThreadRpcError }
@@ -43,6 +58,7 @@ export async function executeExternalThreadFork(input: {
   repository: ExternalThreadRepository;
   runtime: ExternalThreadRuntime;
   environment?: NodeJS.ProcessEnv;
+  diagnose?: (error: unknown) => void;
 }): Promise<ExternalThreadForkResult> {
   const { source, fork, adapters, repository, runtime } = input;
   const targetCwd = fork.cwd ?? source.cwd;
@@ -190,7 +206,19 @@ export async function executeExternalThreadFork(input: {
   }
   if (!opened.ok) {
     await repository.removeProvisional(provisional.hostThreadId).catch(() => undefined);
-    return { ok: false, error: mapExternalThreadHarnessError(opened.error, "fork") };
+    return {
+      ok: false,
+      error: harnessFailure(
+        input.diagnose,
+        {
+          harnessId: source.record.harnessId,
+          threadId: provisional.hostThreadId,
+          operation: "fork",
+        },
+        opened.error,
+        "fork",
+      ),
+    };
   }
 
   const session = opened.value;
@@ -208,7 +236,19 @@ export async function executeExternalThreadFork(input: {
     if (!snapshot.ok) {
       await session.close().catch(() => undefined);
       await repository.removeProvisional(provisional.hostThreadId).catch(() => undefined);
-      return { ok: false, error: mapExternalThreadHarnessError(snapshot.error, "read") };
+      return {
+        ok: false,
+        error: harnessFailure(
+          input.diagnose,
+          {
+            harnessId: source.record.harnessId,
+            threadId: provisional.hostThreadId,
+            operation: "read",
+          },
+          snapshot.error,
+          "read",
+        ),
+      };
     }
     // Persist the derived Session's actual Model, not a source-only runtime selection.
     // Do this while provisional so a persistence failure still removes the entire Fork.
@@ -280,6 +320,7 @@ async function forkWithoutHistory(input: {
   repository: ExternalThreadRepository;
   runtime: ExternalThreadRuntime;
   environment?: NodeJS.ProcessEnv;
+  diagnose?: (error: unknown) => void;
 }): Promise<ExternalThreadForkResult> {
   const { source, fork, cwd, repository, runtime } = input;
   const adapter = input.adapters.get(source.harnessId);
@@ -347,7 +388,15 @@ async function forkWithoutHistory(input: {
   }
   if (!opened.ok) {
     await repository.removeProvisional(record.hostThreadId).catch(() => undefined);
-    return { ok: false, error: mapExternalThreadHarnessError(opened.error, "create") };
+    return {
+      ok: false,
+      error: harnessFailure(
+        input.diagnose,
+        { harnessId: source.record.harnessId, threadId: record.hostThreadId, operation: "create" },
+        opened.error,
+        "create",
+      ),
+    };
   }
   const session = opened.value;
   try {

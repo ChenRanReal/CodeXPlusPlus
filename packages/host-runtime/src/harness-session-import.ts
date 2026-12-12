@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type {
   HarnessAdapter,
+  HarnessError,
   HarnessSession,
   HarnessSessionImportCapability,
   HarnessSessionImportSource,
@@ -28,6 +29,7 @@ import {
   type ExternalThreadRepository,
 } from "./external-thread-repository.js";
 import { DELEGATION_THREAD_ID_ENV } from "./delegation-types.js";
+import { externalHarnessFailureLine } from "./external-thread-runtime.js";
 
 export type HarnessSessionListOutcome =
   | { ok: true; candidates: HarnessSessionImportCandidate[]; total: number }
@@ -117,6 +119,24 @@ export class HarnessSessionImporter {
       : fixedError(-32077, "Harness is unavailable");
   }
 
+  /** Logs the native failure before it becomes a Desktop RPC error. */
+  #harnessFailure(
+    error: HarnessError,
+    operation: string,
+    mappedAs: "read" | "resume",
+    threadId?: string,
+  ): ExternalThreadRpcError {
+    this.#diagnose(
+      externalHarnessFailureLine({
+        harnessId: this.#harnessId,
+        ...(threadId ? { threadId } : {}),
+        operation,
+        error,
+      }),
+    );
+    return mapExternalThreadHarnessError(error, mappedAs);
+  }
+
   async list(
     input: Pick<HarnessSessionListParams, "query" | "offset" | "limit"> = {},
   ): Promise<HarnessSessionListOutcome> {
@@ -125,7 +145,7 @@ export class HarnessSessionImporter {
     try {
       const listed = await capability.listCandidates();
       if (!listed.ok)
-        return { ok: false, error: mapExternalThreadHarnessError(listed.error, "read") };
+        return { ok: false, error: this.#harnessFailure(listed.error, "list", "read") };
       // Adapter metadata is not a wire page: total storage must not be bounded by response size.
       const parsed = harnessSessionImportCandidateSchema.array().safeParse(listed.value);
       if (
@@ -224,7 +244,7 @@ export class HarnessSessionImporter {
         error:
           source.error.code === "sessionNotFound"
             ? fixedError(-32079, "Native Session is no longer available")
-            : mapExternalThreadHarnessError(source.error, "read"),
+            : this.#harnessFailure(source.error, "resolve", "read"),
       };
     const metadata = harnessSessionImportCandidateSchema.safeParse(source.value.candidate);
     const ref = nativeSessionRefSchema.safeParse(source.value.nativeRef);
@@ -318,7 +338,10 @@ export class HarnessSessionImporter {
     }
     if (!prepared.ok) {
       await this.#repository.removeProvisional(provisional.hostThreadId).catch(this.#diagnose);
-      return { ok: false, error: mapExternalThreadHarnessError(prepared.error, "resume") };
+      return {
+        ok: false,
+        error: this.#harnessFailure(prepared.error, "import", "resume", provisional.hostThreadId),
+      };
     }
     const { session } = prepared.value;
     const close = async () => {

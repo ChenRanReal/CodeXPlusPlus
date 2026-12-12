@@ -10,6 +10,7 @@ Host Runtime 的 stderr 由 Codex Desktop 接管，Desktop 只保留最后一行
 记录内容：
 
 - Runtime 写到 stderr 的诊断（`codexhost Host Runtime: ...` 等）；
+- 外部 Harness 的失败调用，逐条记录 `External Harness error (harnessId=..., threadId=..., operation=..., code=...)` 与原生错误信息，覆盖创建、读取历史、恢复、Fork、回滚与 Session 导入；有对应 Thread 时记录 `threadId`，Session 列表／解析阶段没有 Thread 则省略。`External Turn failed (...)` 同时记录该 Turn 的失败原因。成功的调用不记录；
 - 未捕获异常与未处理 Promise 拒绝的完整堆栈（`FATAL <来源>: ...`），记录后进程仍按原样退出，行为不变；
 - Runtime 启动与退出码。
 

@@ -1,5 +1,6 @@
 import type {
   HarnessAdapter,
+  HarnessError,
   HarnessSession,
   HarnessSessionState,
 } from "@codexhost/harness-adapter";
@@ -23,11 +24,28 @@ import {
   type ExternalThreadRepository,
 } from "./external-thread-repository.js";
 import { DELEGATION_THREAD_ID_ENV } from "./delegation-types.js";
-import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-runtime.js";
+import {
+  externalHarnessFailureLine,
+  type ExternalThread,
+  type ExternalThreadRuntime,
+} from "./external-thread-runtime.js";
 import { ownTurns } from "./external-thread-side-chat.js";
 
 export type ExternalThreadRollbackResult =
   { ok: false; error: ExternalThreadRpcError } | { ok: true; thread: JsonObject };
+
+type Diagnose = (error: unknown) => void;
+
+/** Logs the native failure before mapping it to the Desktop RPC error. */
+function harnessFailure(
+  diagnose: Diagnose | undefined,
+  context: { harnessId: string; threadId: string; operation: string },
+  error: HarnessError,
+  mappedAs: "read" | "fork",
+): ExternalThreadRpcError {
+  diagnose?.(externalHarnessFailureLine({ ...context, error }));
+  return mapExternalThreadHarnessError(error, mappedAs);
+}
 
 function currentConfiguration(current: ExternalThread): HarnessSessionState {
   const state = current.stateObserver.state;
@@ -72,6 +90,8 @@ function sameCurrentConfiguration(
 async function restoreCurrentConfiguration(
   session: HarnessSession,
   configuration: HarnessSessionState,
+  diagnose: Diagnose | undefined,
+  context: { harnessId: string; threadId: string },
 ): Promise<ExternalThreadRpcError | null> {
   if (configuration.effectiveModel) {
     if (!session.capabilities.configuration.selectModel) {
@@ -81,7 +101,13 @@ async function restoreCurrentConfiguration(
       type: "model.select",
       model: configuration.effectiveModel,
     });
-    if (!selected.ok) return mapExternalThreadHarnessError(selected.error, "fork");
+    if (!selected.ok)
+      return harnessFailure(
+        diagnose,
+        { ...context, operation: "rollback" },
+        selected.error,
+        "fork",
+      );
   }
   if (configuration.effectiveThinkingOptionId) {
     if (!session.capabilities.configuration.selectThinkingOption) {
@@ -91,7 +117,13 @@ async function restoreCurrentConfiguration(
       type: "thinking.select",
       thinkingOptionId: configuration.effectiveThinkingOptionId,
     });
-    if (!selected.ok) return mapExternalThreadHarnessError(selected.error, "fork");
+    if (!selected.ok)
+      return harnessFailure(
+        diagnose,
+        { ...context, operation: "rollback" },
+        selected.error,
+        "fork",
+      );
   }
   if (configuration.effectiveContextWindowOptionId) {
     if (!session.capabilities.configuration.selectContextWindow || !session.selectContextWindow) {
@@ -103,7 +135,13 @@ async function restoreCurrentConfiguration(
     const selected = await session.selectContextWindow(
       configuration.effectiveContextWindowOptionId,
     );
-    if (!selected.ok) return mapExternalThreadHarnessError(selected.error, "fork");
+    if (!selected.ok)
+      return harnessFailure(
+        diagnose,
+        { ...context, operation: "rollback" },
+        selected.error,
+        "fork",
+      );
   }
   if (
     configuration.effectivePermissionModeId &&
@@ -119,7 +157,13 @@ async function restoreCurrentConfiguration(
       type: "permissionMode.select",
       permissionModeId: configuration.effectivePermissionModeId,
     });
-    if (!selected.ok) return mapExternalThreadHarnessError(selected.error, "fork");
+    if (!selected.ok)
+      return harnessFailure(
+        diagnose,
+        { ...context, operation: "rollback" },
+        selected.error,
+        "fork",
+      );
   }
   return null;
 }
@@ -130,6 +174,7 @@ async function executeCurrentLastTurnRollback(input: {
   repository: ExternalThreadRepository;
   runtime: ExternalThreadRuntime;
   environment?: NodeJS.ProcessEnv;
+  diagnose?: Diagnose;
 }): Promise<ExternalThreadRollbackResult> {
   const { current, adapters, repository, runtime } = input;
   // Keep the preparation version even if another Host operation replaces current.record.
@@ -175,7 +220,15 @@ async function executeCurrentLastTurnRollback(input: {
     return { ok: false, error: { code: -32076, message: "External Thread rollback failed" } };
   }
   if (!opened.ok) {
-    return { ok: false, error: mapExternalThreadHarnessError(opened.error, "fork") };
+    return {
+      ok: false,
+      error: harnessFailure(
+        input.diagnose,
+        { harnessId: current.harnessId, threadId: current.id, operation: "rollback" },
+        opened.error,
+        "fork",
+      ),
+    };
   }
 
   const session = opened.value;
@@ -187,7 +240,15 @@ async function executeCurrentLastTurnRollback(input: {
       error: { code: -32076, message: "External rollback did not return a valid Session" },
     };
   }
-  const configurationError = await restoreCurrentConfiguration(session, configuration);
+  const configurationError = await restoreCurrentConfiguration(
+    session,
+    configuration,
+    input.diagnose,
+    {
+      harnessId: current.harnessId,
+      threadId: current.id,
+    },
+  );
   if (configurationError) {
     await session.close().catch(() => undefined);
     return { ok: false, error: configurationError };
@@ -195,7 +256,15 @@ async function executeCurrentLastTurnRollback(input: {
   const snapshot = await session.readSnapshot();
   if (!snapshot.ok) {
     await session.close().catch(() => undefined);
-    return { ok: false, error: mapExternalThreadHarnessError(snapshot.error, "read") };
+    return {
+      ok: false,
+      error: harnessFailure(
+        input.diagnose,
+        { harnessId: current.harnessId, threadId: current.id, operation: "read" },
+        snapshot.error,
+        "read",
+      ),
+    };
   }
   if (snapshot.value.turns.length !== currentRecord.turnMappings.length - 1) {
     await session.close().catch(() => undefined);
@@ -253,6 +322,7 @@ export async function executeExternalThreadRollback(input: {
   runtime: ExternalThreadRuntime;
   expectedLastTurnId?: HostTurnId;
   environment?: NodeJS.ProcessEnv;
+  diagnose?: Diagnose;
 }): Promise<ExternalThreadRollbackResult> {
   const { derived, rollback, adapters, repository, runtime, expectedLastTurnId } = input;
   if (derived.running) {
@@ -308,6 +378,7 @@ export async function executeExternalThreadRollback(input: {
       repository,
       runtime,
       ...(input.environment ? { environment: input.environment } : {}),
+      ...(input.diagnose ? { diagnose: input.diagnose } : {}),
     });
   }
 
@@ -401,7 +472,15 @@ export async function executeExternalThreadRollback(input: {
     return { ok: false, error: { code: -32076, message: "External Thread fork failed" } };
   }
   if (!opened.ok) {
-    return { ok: false, error: mapExternalThreadHarnessError(opened.error, "fork") };
+    return {
+      ok: false,
+      error: harnessFailure(
+        input.diagnose,
+        { harnessId: derived.harnessId, threadId: derived.id, operation: "fork" },
+        opened.error,
+        "fork",
+      ),
+    };
   }
 
   const session = opened.value;
@@ -420,7 +499,15 @@ export async function executeExternalThreadRollback(input: {
   const snapshot = await session.readSnapshot();
   if (!snapshot.ok) {
     await session.close().catch(() => undefined);
-    return { ok: false, error: mapExternalThreadHarnessError(snapshot.error, "read") };
+    return {
+      ok: false,
+      error: harnessFailure(
+        input.diagnose,
+        { harnessId: derived.harnessId, threadId: derived.id, operation: "read" },
+        snapshot.error,
+        "read",
+      ),
+    };
   }
   if (snapshot.value.turns.length !== retainedCount) {
     await session.close().catch(() => undefined);

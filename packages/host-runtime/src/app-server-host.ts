@@ -211,6 +211,7 @@ import {
 } from "./external-thread-repository.js";
 import {
   ExternalThreadRuntime,
+  externalHarnessFailureLine,
   type ExternalThread,
   type ExternalThreadLocation,
   type ExternalThreadResolution,
@@ -5549,6 +5550,14 @@ export class AppServerHost {
     if (!sessionResult.ok) {
       this.#routeObservationTracker.rejectCreate(request.id);
       await this.#repository.removeProvisional(record.hostThreadId).catch(() => undefined);
+      this.#diagnose(
+        externalHarnessFailureLine({
+          harnessId: adapter.harnessId,
+          threadId: record.hostThreadId,
+          operation: "create",
+          error: sessionResult.error,
+        }),
+      );
       const mapped = mapExternalThreadHarnessError(sessionResult.error, "create");
       await this.#writer.json(rpcError(request, mapped.code, mapped.message));
       return;
@@ -5715,6 +5724,7 @@ export class AppServerHost {
       repository: this.#repository,
       runtime: this.#externalRuntime,
       environment: this.#options.environment ?? process.env,
+      diagnose: (error) => this.#diagnose(error),
     });
     if (!result.ok) {
       await this.#writer.json(rpcError(request, result.error.code, result.error.message));
@@ -5740,6 +5750,7 @@ export class AppServerHost {
       repository: this.#repository,
       runtime: this.#externalRuntime,
       environment: this.#options.environment ?? process.env,
+      diagnose: (error) => this.#diagnose(error),
     });
     if (!result.ok) {
       await this.#writer.json(rpcError(request, result.error.code, result.error.message));
@@ -5837,6 +5848,7 @@ export class AppServerHost {
       repository: this.#repository,
       runtime: this.#externalRuntime,
       environment: this.#options.environment ?? process.env,
+      diagnose: (error) => this.#diagnose(error),
     });
     if (!result.ok) {
       await this.#writer.json(rpcError(request, result.error.code, result.error.message));
@@ -5858,6 +5870,7 @@ export class AppServerHost {
       repository: this.#repository,
       runtime: this.#externalRuntime,
       environment: this.#options.environment ?? process.env,
+      diagnose: (error) => this.#diagnose(error),
     });
     if (!result.ok) {
       await this.#writer.json(rpcError(request, result.error.code, result.error.message));

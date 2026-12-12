@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type {
   HarnessAdapter,
+  HarnessError,
   HarnessModelRef,
   HarnessResult,
   HarnessSession,
@@ -235,6 +236,18 @@ function recoveryError(error: unknown): ExternalThreadRpcError {
   return { code: -32076, message: "External Thread recovery failed; retry the request" };
 }
 
+/** One runtime-log line per failed Harness operation, with the Thread it belongs to. */
+export function externalHarnessFailureLine(input: {
+  harnessId: string;
+  threadId?: string;
+  operation: string;
+  error: { code: string; message: string };
+}): string {
+  const detail = input.error.message.replace(/\s+/gu, " ").trim();
+  const thread = input.threadId ? `, threadId=${input.threadId}` : "";
+  return `External Harness error (harnessId=${input.harnessId}${thread}, operation=${input.operation}, code=${input.error.code})${detail ? `: ${detail}` : ""}`;
+}
+
 export class ExternalThreadRuntime {
   readonly idleRelease: ExternalThreadIdleRelease;
   readonly #adapters: Map<ExternalHarnessId, HarnessAdapter>;
@@ -299,6 +312,17 @@ export class ExternalThreadRuntime {
 
   get(threadId: string): ExternalThread | undefined {
     return this.#threads.get(threadId);
+  }
+
+  /** Logs the native failure before it becomes a Desktop RPC error. */
+  #harnessFailure(
+    harnessId: string,
+    threadId: string,
+    operation: "create" | "read" | "resume" | "fork" | "turn",
+    error: HarnessError,
+  ): ExternalThreadRpcError {
+    this.#diagnose(externalHarnessFailureLine({ harnessId, threadId, operation, error }));
+    return mapExternalThreadHarnessError(error, operation);
   }
 
   #detach(threadId: string): void {
@@ -716,13 +740,14 @@ export class ExternalThreadRuntime {
           !this.#idleForRestore(thread) ||
           this.#threads.get(thread.id) !== thread
         ) {
-          return mapExternalThreadHarnessError(snapshot.error, "read");
+          return this.#harnessFailure(thread.harnessId, thread.id, "read", snapshot.error);
         }
         const revived = await this.#reviveIdleSession(thread);
         if (revived) return revived;
         recordAtRead = thread.record;
         snapshot = await thread.session.readSnapshot();
-        if (!snapshot.ok) return mapExternalThreadHarnessError(snapshot.error, "read");
+        if (!snapshot.ok)
+          return this.#harnessFailure(thread.harnessId, thread.id, "read", snapshot.error);
       }
       const read = snapshot.value;
       let stale = false;
@@ -912,7 +937,7 @@ export class ExternalThreadRuntime {
     });
     if (!opened.ok) {
       await this.#dropIdleSession(thread);
-      return mapExternalThreadHarnessError(opened.error, "resume");
+      return this.#harnessFailure(thread.harnessId, thread.id, "resume", opened.error);
     }
     const session = opened.value;
     if (this.#threads.get(thread.id) !== thread) {
@@ -924,7 +949,7 @@ export class ExternalThreadRuntime {
       if (!snapshot.ok) {
         await this.#lifecycle.release(thread.id, session, Promise.resolve());
         await this.#dropIdleSession(thread);
-        return mapExternalThreadHarnessError(snapshot.error, "read");
+        return this.#harnessFailure(thread.harnessId, thread.id, "read", snapshot.error);
       }
       let aligned = await this.#repository.alignSnapshot(
         thread.record,
@@ -1138,6 +1163,7 @@ export class ExternalThreadRuntime {
   ): Promise<void> {
     if (event.outcome.status !== "failed") return;
     const code = event.outcome.error.code;
+    const reason = event.outcome.error.message.replace(/\s+/gu, " ").trim();
     const error = code === "authenticationRequired" ? "authenticationRequired" : "executionFailed";
     await this.#historyWrites.run(thread.id, async () => {
       const afterTurnId = thread.record.turnMappings.findLast(
@@ -1160,7 +1186,7 @@ export class ExternalThreadRuntime {
       live.set(event.turnId, { failure, items });
       this.#liveFailures.set(thread.id, live);
       this.#diagnose(
-        `External Turn failed (harnessId=${thread.harnessId}, threadId=${thread.id}, turnId=${event.turnId}, phase=execute, code=${code})`,
+        `External Turn failed (harnessId=${thread.harnessId}, threadId=${thread.id}, turnId=${event.turnId}, phase=execute, code=${code})${reason ? `: ${reason}` : ""}`,
       );
       try {
         thread.record = await this.#repository.saveFailedTurn(thread.record, failure);
@@ -1268,7 +1294,9 @@ export class ExternalThreadRuntime {
         return this.#restore(latest);
       }
       if (!snapshot.ok) {
-        throw new ExternalThreadOpenError(mapExternalThreadHarnessError(snapshot.error, "read"));
+        throw new ExternalThreadOpenError(
+          this.#harnessFailure(record.harnessId, record.hostThreadId, "read", snapshot.error),
+        );
       }
       const session = new ReadonlySnapshotSession(
         record.harnessId,
@@ -1342,13 +1370,17 @@ export class ExternalThreadRuntime {
       ? { ok: true as const, value: preparedSession }
       : await adapter.open(this.#resumeInput(record, restoredSelection));
     if (!opened.ok) {
-      throw new ExternalThreadOpenError(mapExternalThreadHarnessError(opened.error, "resume"));
+      throw new ExternalThreadOpenError(
+        this.#harnessFailure(record.harnessId, record.hostThreadId, "resume", opened.error),
+      );
     }
     const session = opened.value;
     try {
       const snapshot = await session.readSnapshot();
       if (!snapshot.ok) {
-        throw new ExternalThreadOpenError(mapExternalThreadHarnessError(snapshot.error, "read"));
+        throw new ExternalThreadOpenError(
+          this.#harnessFailure(record.harnessId, record.hostThreadId, "read", snapshot.error),
+        );
       }
       return await this.#materializeRestoredThread(
         record,

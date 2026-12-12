@@ -936,3 +936,37 @@ describe("ExternalThreadRuntime unavailable Session recovery", () => {
     await adapter.close();
   });
 });
+
+describe("ExternalThreadRuntime harness diagnostics", () => {
+  it("logs a native history read failure with its Harness and Thread", async () => {
+    const adapter = new FakeHarnessAdapter(harnessId);
+    const opened = await adapter.open({ kind: "create", cwd: "/synthetic" });
+    if (!opened.ok) throw new Error(opened.error.message);
+    const diagnostics: unknown[] = [];
+    const runtime = new ExternalThreadRuntime({
+      adapters: new Map([["pi", adapter]]),
+      repository: {} as unknown as ExternalThreadRepository,
+      consumeOutputs: async () => undefined,
+      diagnose: (error) => diagnostics.push(error),
+    });
+    const thread = runtime.register({
+      record: record(),
+      session: opened.value,
+      sessionId: hostThreadId,
+      thread: { id: hostThreadId },
+      turns: [],
+    });
+    await opened.value.execute({
+      type: "turn.start",
+      turnId: hostTurnIdSchema.parse("active-turn"),
+      input: [{ type: "text", text: "work" }],
+    });
+
+    await expect(runtime.refresh(thread)).resolves.toMatchObject({ code: -32072 });
+    expect(diagnostics).toEqual([
+      "External Harness error (harnessId=pi, threadId=thread-1, operation=read, code=sessionBusy): Fake Harness Session cannot read history during an active Turn",
+    ]);
+
+    await adapter.close();
+  });
+});
