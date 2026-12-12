@@ -687,14 +687,20 @@ describe("CodeBuddy native history and output projection", () => {
     expect(configuration(configOptions()).catalog.defaultModel).toEqual({ id: "native/model" });
     expect(() => configuration([])).toThrow();
   });
-  it("follows the current branch, preserves stable IDs, and refuses damaged history", () => {
+  it("follows the current branch, preserves stable IDs, and bridges a dropped parent", () => {
     const old = { ...assistant, id: "discarded", content: [{ type: "output_text", text: "old" }] };
     const snapshot = snapshotFromHistory(lines([user, old, assistant]), ref, process.cwd());
     expect(snapshot.turns[0]?.items).toMatchObject([{ item: { text: "ok" } }]);
     expect(snapshot.turns[0]?.nativeTurnRef.nativeTurnKey).toBe("user");
-    expect(() =>
-      snapshotFromHistory(lines([user, { ...assistant, parentId: "missing" }]), ref, process.cwd()),
-    ).toThrow("parent is missing");
+    // A native write can reference a record it never persisted; the earlier record in the
+    // append-only file survives as the rest of that branch.
+    const thinking = { type: "reasoning", id: "thinking", parentId: "user", content: "plan" };
+    const bridged = lines([user, thinking, { ...assistant, parentId: "missing" }]);
+    expect(nativeHistoryRows(bridged).map((row) => row.id)).toEqual(["user", "thinking", "answer"]);
+    expect(snapshotFromHistory(bridged, ref, process.cwd()).turns[0]?.items).toMatchObject([
+      { item: { type: "reasoning", text: "plan" } },
+      { item: { type: "agentMessage", text: "ok" } },
+    ]);
     expect(() => snapshotFromHistory('{"incomplete":', ref, process.cwd())).toThrow(
       "invalid record",
     );

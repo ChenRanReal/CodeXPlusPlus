@@ -470,39 +470,71 @@ function nativeDisplayHistoryRows(contents: string) {
 }
 
 function collectNativeHistoryRows(contents: string, followCompactionParent: boolean) {
+  const rows = parseRows(contents);
   const entries = new Map<string, Record<string, unknown>>();
+  const positions = new Map<string, number>();
   let leaf = "";
-  for (const row of parseRows(contents)) {
+  let boundary = rows.length;
+  let rewindCursor = false;
+  for (const [index, row] of rows.entries()) {
     if (row.type === "resend-fork-notice") {
       // The notice records the desired branch, but native load may ignore it.
       // Session opening restores this cursor before allowing a new prompt.
       leaf = text(row.parentId);
+      boundary = index;
+      rewindCursor = true;
       continue;
     }
     if (!NATIVE_MESSAGE_TYPES.has(text(row.type))) continue;
-    if (!text(row.id))
-      throw new CodeBuddyError("protocolError", "Native message is missing its stable ID");
-    entries.set(text(row.id), row);
-    leaf = text(row.id);
+    const id = text(row.id);
+    if (!id) throw new CodeBuddyError("protocolError", "Native message is missing its stable ID");
+    entries.set(id, row);
+    positions.set(id, index);
+    leaf = id;
+    boundary = index;
+    rewindCursor = false;
   }
   const chain: Record<string, unknown>[] = [],
     seen = new Set<string>();
+  // Only the rewind cursor itself must name an exact row; later links may be damaged.
+  let strictLeaf = rewindCursor;
   while (leaf) {
     if (seen.has(leaf))
       throw new CodeBuddyError("protocolError", "Native history contains a parent cycle");
     seen.add(leaf);
     const row = entries.get(leaf);
-    if (!row) throw new CodeBuddyError("protocolError", "Native history parent is missing");
+    if (!row) {
+      if (strictLeaf) throw new CodeBuddyError("protocolError", "Native history parent is missing");
+      // A native write can reference a parent record it never persisted. The nearest
+      // earlier record in the append-only file is the surviving part of that branch.
+      const previous = previousNativeRow(rows, boundary, seen);
+      if (!previous) break;
+      leaf = text(previous.id);
+      boundary = positions.get(leaf) ?? boundary;
+      continue;
+    }
+    strictLeaf = false;
+    boundary = positions.get(leaf) ?? boundary;
     chain.push(row);
     leaf = text(row.parentId);
-    if (!leaf && followCompactionParent && isNativeCompactionSummary(row)) {
-      const logicalParent = text(row.logicalParentId);
-      if (logicalParent && !entries.has(logicalParent))
-        throw new CodeBuddyError("protocolError", "Native compaction parent is missing");
-      leaf = logicalParent;
-    }
+    if (!leaf && followCompactionParent && isNativeCompactionSummary(row))
+      leaf = text(row.logicalParentId);
   }
   return chain.reverse();
+}
+
+function previousNativeRow(
+  rows: readonly Record<string, unknown>[],
+  boundary: number,
+  seen: ReadonlySet<string>,
+) {
+  for (let index = boundary - 1; index >= 0; index--) {
+    const row = rows[index];
+    if (!row || !NATIVE_MESSAGE_TYPES.has(text(row.type))) continue;
+    const id = text(row.id);
+    if (id && !seen.has(id)) return row;
+  }
+  return undefined;
 }
 
 export function snapshotFromHistory(
