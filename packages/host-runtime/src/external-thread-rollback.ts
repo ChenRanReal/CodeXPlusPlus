@@ -197,7 +197,7 @@ async function executeCurrentLastTurnRollback(input: {
   const configuration = currentConfiguration(current);
   let opened: Awaited<ReturnType<HarnessAdapter["open"]>>;
   try {
-    opened = await adapter.open({
+    opened = await runtime.openWithStartup(adapter, currentRecord, {
       kind: "rollbackLastTurn",
       cwd: current.cwd,
       environment: {
@@ -458,7 +458,7 @@ export async function executeExternalThreadRollback(input: {
 
   let opened: Awaited<ReturnType<HarnessAdapter["open"]>>;
   try {
-    opened = await adapter.open({
+    opened = await runtime.openWithStartup(adapter, derivedRecord, {
       kind: "fork",
       cwd: derived.cwd,
       environment: {
