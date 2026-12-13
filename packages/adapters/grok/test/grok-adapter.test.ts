@@ -115,6 +115,9 @@ class FakeGrokTransport implements GrokAcpTransportLike {
   histories = new Map<string, GrokTransportEvent[]>();
   sessionLocations = new Map<string, { cwd: string; sourceWorkspaceDir?: string }>();
   replay: GrokTransportEvent[] = [];
+  historyReads = 0;
+  /** When true, readSnapshot reuses the history open() already mapped. */
+  serveStableHistory = false;
   signals: unknown;
   methodNotFound = false;
   forkImpl?: (input: Extract<GrokOpenInput, { kind: "fork" }>) => Promise<{ sessionId: string }>;
@@ -179,7 +182,12 @@ class FakeGrokTransport implements GrokAcpTransportLike {
   }
 
   async getHistory(): Promise<GrokTransportEvent[]> {
+    this.historyReads += 1;
     return this.readHistory(this.sessionId);
+  }
+
+  async matchesServedHistory(): Promise<boolean> {
+    return this.serveStableHistory;
   }
 
   async readHistory(sessionId: string): Promise<GrokTransportEvent[]> {
@@ -1051,6 +1059,52 @@ describe("Grok Adapter ACP projection", () => {
     }
     expect(snapshot.value.turns[0].nativeTurnRef).toEqual(completed.nativeTurnRef);
     await resumed.adapter.close();
+  });
+
+  it("reuses only the snapshot read that follows open", async () => {
+    const transport = new FakeGrokTransport();
+    const firstTurn = [
+      {
+        type: "user.text" as const,
+        text: "first",
+        metadata: { eventId: "grok-session-user-1" },
+      },
+      { type: "agent.text" as const, text: "answer-1", messageId: "agent-1" },
+      {
+        type: "turn.completed" as const,
+        nativeTurnKey: "grok-prompt-1",
+        stopReason: "end_turn",
+      },
+    ];
+    transport.replay = [...firstTurn];
+    transport.serveStableHistory = true;
+    const { adapter, session } = await openedSession(transport, "resume");
+    const readsAfterOpen = transport.historyReads;
+    const first = await session.readSnapshot();
+    if (!first.ok) throw new Error(first.error.message);
+    expect(transport.historyReads).toBe(readsAfterOpen);
+    expect(first.value.turns).toHaveLength(1);
+
+    transport.replay = [
+      ...firstTurn,
+      {
+        type: "user.text",
+        text: "second",
+        metadata: { eventId: "grok-session-user-2" },
+      },
+      { type: "agent.text", text: "answer-2", messageId: "agent-2" },
+      {
+        type: "turn.completed",
+        nativeTurnKey: "grok-prompt-2",
+        stopReason: "end_turn",
+      },
+    ];
+    const reread = await session.readSnapshot();
+    if (!reread.ok) throw new Error(reread.error.message);
+    expect(transport.historyReads).toBe(readsAfterOpen + 1);
+    expect(reread.value.turns).toHaveLength(2);
+    expect(reread.value.turns[0]?.nativeTurnRef).toEqual(first.value.turns[0]?.nativeTurnRef);
+    await adapter.close();
   });
 
   it("omits background-task control records without shifting persisted Turn identities", async () => {

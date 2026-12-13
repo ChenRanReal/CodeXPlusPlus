@@ -1781,6 +1781,83 @@ describe("inspection and errors", () => {
       error: { message: expect.stringContaining("1.5.8") },
     });
   });
+  it("shares one in-flight model catalog and drops it when the account changes", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "agy-inflight-"));
+    directories.push(home);
+    const windows = process.platform === "win32";
+    const command = path.join(home, windows ? "agy.cmd" : "agy");
+    const calls = path.join(home, "calls");
+    const gate = path.join(home, "go");
+    await writeFile(
+      command,
+      windows
+        ? `@echo off\r\n>>"${calls}" echo %~1\r\nif not "%~1"=="--version" goto models\r\necho agy 1.5.8\r\ngoto :eof\r\n:models\r\n:wait\r\nif exist "${gate}" goto ready\r\nping -n 2 127.0.0.1 >nul\r\ngoto wait\r\n:ready\r\necho gemini-high\tGemini High\r\n`
+        : `#!/bin/sh\nprintf '%s\\n' "$1" >> '${calls}'\nif [ "$1" = '--version' ]; then echo 'agy 1.5.8'; exit 0; fi\nwhile [ ! -f '${gate}' ]; do sleep 0.05; done\nprintf 'gemini-high\\tGemini High\\n'\n`,
+    );
+    await chmod(command, 0o755);
+    const store = {
+      async select() {
+        return undefined;
+      },
+      async list() {
+        return [];
+      },
+      async remove() {
+        return undefined;
+      },
+      async runWithActiveAccount<T>(work: () => Promise<T>) {
+        return work();
+      },
+    } as unknown as AntigravityAccountStore;
+    const { adapter } = fixture({ command, accountStore: store });
+    const modelCalls = async () =>
+      (await readFile(calls, "utf8"))
+        .trim()
+        .split(/\r?\n/u)
+        .filter((line) => line === "models");
+    const first = adapter.inspect({ cwd: home });
+    const second = adapter.inspect({ cwd: home });
+    await vi.waitFor(
+      async () => {
+        expect(await readFile(calls, "utf8")).toContain("models");
+      },
+      { timeout: 5_000 },
+    );
+    expect(await modelCalls()).toHaveLength(1);
+    await writeFile(gate, "go");
+    await expect(first).resolves.toMatchObject({ status: "ready" });
+    await adapter.inspect({ cwd: home });
+    expect(
+      (await readFile(calls, "utf8"))
+        .trim()
+        .split(/\r?\n/u)
+        .filter((line) => line === "models"),
+    ).toHaveLength(1);
+
+    await rm(gate, { force: true });
+    const switched = adapter.inspect({ cwd: home, refresh: true });
+    await vi.waitFor(async () => {
+      const lines = (await readFile(calls, "utf8")).trim().split(/\r?\n/u);
+      expect(lines.filter((line) => line === "models").length).toBeGreaterThan(1);
+    });
+    if (!adapter.accountDirectory) throw new Error("account directory missing");
+    await adapter.accountDirectory.select("account-2");
+    await writeFile(gate, "go");
+    await expect(switched).resolves.toMatchObject({
+      status: "error",
+      error: { retryable: true, message: expect.stringContaining("superseded") },
+    });
+    await expect(adapter.inspect({ cwd: home })).resolves.toMatchObject({
+      status: "ready",
+      catalog: { models: [{ ref: { id: "gemini-high" } }] },
+    });
+    expect(
+      (await readFile(calls, "utf8"))
+        .trim()
+        .split(/\r?\n/u)
+        .filter((line) => line === "models"),
+    ).toHaveLength(3);
+  });
   it.skipIf(process.platform === "win32")(
     "refreshing project availability invalidates the default model catalog without mixing directories",
     async () => {

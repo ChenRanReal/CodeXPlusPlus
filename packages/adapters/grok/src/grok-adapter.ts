@@ -189,6 +189,11 @@ export interface GrokAcpTransportLike {
   inspect(): Promise<GrokOpenResult["initialize"]>;
   open(input: GrokOpenInput): Promise<GrokOpenResult>;
   getHistory(): Promise<GrokTransportEvent[]>;
+  /**
+   * True when the Native history file still matches the stamp from the last
+   * `getHistory()`. Absent on test doubles, which always reread.
+   */
+  matchesServedHistory?(): Promise<boolean>;
   getUsage(): Promise<unknown>;
   readHistory(sessionId: string, cwd?: string): Promise<GrokTransportEvent[]>;
   locateSession(sessionId: string): Promise<GrokNativeSessionLocation | null>;
@@ -370,6 +375,10 @@ class GrokHarnessSession implements HarnessSession {
   readonly #refreshCredits: () => Promise<unknown>;
   readonly #randomUUID: () => string;
   readonly #snapshot: HostThreadSnapshot;
+  /** History mapped at open. Eligible only for the first recovery read. */
+  #servedHistory: GrokTransportEvent[];
+  /** Cleared before that first check so later reads always use the Native file. */
+  #reuseServedHistory: boolean;
   readonly #toolOutputLimit: number;
   readonly #transport: GrokAcpTransportLike;
   #active: ActiveTurn | null = null;
@@ -426,6 +435,8 @@ class GrokHarnessSession implements HarnessSession {
       modelState.currentContextWindowOptionId,
     );
     this.initialState = this.#state;
+    this.#servedHistory = options.history.slice();
+    this.#reuseServedHistory = true;
     this.#snapshot = {
       ...mapGrokReplay(
         options.history,
@@ -796,6 +807,13 @@ class GrokHarnessSession implements HarnessSession {
   }
 
   async #refreshSnapshot(): Promise<GrokTransportEvent[]> {
+    // The events mapped at open are used once, then dropped. A mismatch drops them too.
+    if (this.#reuseServedHistory) {
+      this.#reuseServedHistory = false;
+      const initial = this.#servedHistory;
+      this.#servedHistory = [];
+      if ((await this.#transport.matchesServedHistory?.()) === true) return initial;
+    }
     const history = await this.#transport.getHistory();
     const knownTurnRefs = this.#snapshot.turns.map((turn) => turn.nativeTurnRef);
     const refreshed = mapGrokReplay(
