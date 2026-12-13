@@ -145,6 +145,12 @@ codexhost launch --windows-direct
 
 `CODEXHOST_STOCK_CODEX_PATH` 指向官方 CLI，不是启动方式开关，不要将它设为 GUI exe。直启是绕行方式，不是 AppX 生命周期修复；不同 Store 版本的权限、包标识及数据目录行为仍需在 Windows 实机验证。
 
+### 启动方式决定数据根：不要用错 `CODEXHOST_DATA_DIR`
+
+Launcher 的数据目录只有两个来源：绝对路径的 `CODEXHOST_DATA_DIR`，否则回落到 `~/.codexhost`。本仓库的 CodeX++ 启动脚本（`.work/CodeXPlusPlus/Start-CodeXPlusPlus.ps1`）显式把它设成 `~/.codexhost-lite`，而 `npm start`（`tools/dev-desktop/run.mjs`）不设置，因此落到 `~/.codexhost`。
+
+用错数据根时不会有报错，只会「所有 Thread 都变成原生 Codex」：映射目录看不到外部 Thread，归属查询对每个 Thread 返回 `owner: "codex"`，侧栏图标全部变成 Codex，标题退化成 `codex://threads/…`，Harness 用量与账号展示也一起丢失。排查「Thread 归属丢了」「图标全变 codex」时，先核对 `desktop-launch-v1.json` 与 `mapping-store/threads` 的数量：现场见 `.codexhost` 只有 4 个映射，而 `.codexhost-lite` 有 189 个。以 `CODEXHOST_DATA_DIR` 指回用户日常使用的数据根重启即可恢复，不需要重建映射。
+
 ## 三、第二步：建立最小的真实反馈闭环
 
 排查前先建立一个能复现用户具体症状的闭环。不要只运行单元测试或只读取 Adapter status。
@@ -295,6 +301,27 @@ hook.memoizedState = { hostId, manager: outer manager, status }
 
 同一版本里，Composer draft 身份也可能从七槽 atom 变成更长 memo 元组里重复的 `client-new-thread:` 字符串。只认旧七槽时会出现 Agent 能选、但模型/权限显示不可用。详见 `docs/archive/codex-desktop-incidents/26.908-request-manager-wrapper.md`。
 
+`26.1209` 再次改动了同一契约：Model 上下文物件不再带 `usesAccountPreferences`，`modelSettingsPersistAsDefault` 由草稿自身的 `isManuallyChanged` 取代，且 Model 上下文与草稿身份已分处不同 memo 行（现场见长度 135/57/355 的模型行，draft id 只出现在长度 13/14 的短行）。症状是 Model 与权限 chip 的 `title` 同为 `External configuration could not be applied to the Composer`，点选外部 Agent 后 Console 出现 `codexhost draft Agent switch unavailable { reason: "draft-writer-unverified" }`，而 binding 仍报 `adapter: ready / request-bridge`，`availability` 全部 `ready`。改识别条件前必须先读主 Renderer 里 memo 行的长度、draft id 数量与对象键，不要按压缩名、行号或「模型行一定含 draft id」推断。
+
+### 26.1209.2770.0 实测矩阵（2026-12-12，Windows AppX）
+
+在该版本上逐项核对过的结论，修复或回归时优先复用：
+
+| 契约 | 现场结果 | 说明 |
+| --- | --- | --- |
+| Request bridge / Adapter | `ready / request-bridge` | 正常 |
+| 草稿 Model 身份 | `draft 1 / conversation 1 / missing 0 / ambiguous 0` | `findComposerModelTarget` 正常 |
+| 草稿 Harness 绑定 | `visibleDraft 1 / bound 1 / missingCreationMode 0` | `findScopedDraftModelBinding` 已按本版形状适配 |
+| Model / 权限 chip | `verifiedModelCandidate 1`、`permission 2/2` | 正常 |
+| 设置轨道 | `rail 1 / visible 1 / insertionPoint 1` | 正常 |
+| 侧栏 | `rows 42 / titleOwner 42 / resolved 42 / ambiguous 0` | 正常 |
+| 草稿内切换 Harness | 成功，chip 出现真实 Model，草稿 carrier 带 model/thinking/permission | 正常 |
+| Codex 额度门 | `composerCount 2 / ownerCount 0 / reserve 0 / account 0` | **本版渲染器已无该门**，见下 |
+| 主进程标题策略 | `titlePolicyState: absent` | 依赖主进程 Inspector，Windows AppX 启动无法注入 |
+| 原生 RPC 发现（可选） | `state: unavailable` | 路由仍走 `main-process-rpc`，只是备用发现未命中 |
+
+额度门在 `26.1209` 已整体搬离 Renderer：submit owner 的 props 从 `onLocalSubmitStart` + `submitDisabled`、`submitDisabledReasons` + `onSubmitLocal` 变成 `sendBlockReasons: string` + `handleSubmit`；在整棵 React 树（9562 个 fiber）中按字段扫描 `hardBlocked` / `rate_limit.allowed` 选择器，`reserve` 与 `account` 均为 0 个。因此不要用改名、放宽谓词或构造替代信号去「修」`renderer-codex-usage-gate.ts`：信号已不存在，正确做法是确认 Desktop 已按主进程/Thread 自行拦截后删除该模块，而不是伪造一道看起来等效的门。Console 的 `codexhost native inference route could not be verified; retaining Codex usage gate` 也源于同一背景（`thread/read` 报 `thread not loaded` 时 fail closed），属噪声。
+
 注意两点：
 
 1. `enqueueRequest` 可能在原型上，不一定出现在 `Object.keys()` 中。
@@ -403,6 +430,15 @@ qwen-code
 - policy 包装后函数源码是否改变了查找结果
 - Model client 是否每次调用重新查找 target
 - 注入的对象是否仍是当前 Fiber 中的同一个对象
+
+#### 情况 C：草稿 setter 绑定失败（`draft-writer-unverified`）
+
+Console 出现 `codexhost draft Agent switch unavailable { reason: "draft-writer-unverified" }` 时，问题在 `findScopedDraftModelBinding()`，不在 Harness。按当前 Desktop 实测重做识别条件：
+
+1. 读 draft 身份所在 memo 行：重复的 `client-new-thread:`、`updateDraftSettings` 是否在行内出现两次、`draftSettings` 是否在行内。
+2. 读 Model 上下文所在 memo 行：`setModelAndReasoningEffort` 是否在行内重复出现，该对象是否带 `modelSettings`。
+3. 只要求「Model 行包含草稿身份对象的 setter」，不要假设 Model 行含 draft id 或 `usesAccountPreferences`（`26.1209` 两者都不再成立）。
+4. 多个 setter 指向同一草稿对象仍可接受；指向不同草稿时必须 fail closed。
 
 ### 检查原生语言设置
 

@@ -48,7 +48,7 @@ pub(crate) fn open_browser(url: &Url) {
     tauri::async_runtime::spawn_blocking(move || {
         if codexhost_platform::open_external_url(url.as_str()).is_err() {
             // A link can contain credentials; don't write the URL to diagnostics.
-            eprintln!("CodexHost: could not open the system browser");
+            eprintln!("CodeX++: could not open the system browser");
         }
     });
 }

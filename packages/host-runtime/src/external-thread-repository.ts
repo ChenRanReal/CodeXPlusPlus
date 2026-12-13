@@ -14,6 +14,7 @@ import {
   type FindRecentDelegationInput,
   type InjectedTurnPrefix,
   type RebindSubagentSessionInput,
+  type RebindThreadHarnessInput,
   type ReplaceReadySessionAfterLastTurnInput,
   type ReplaceReadySessionInput,
   type StoredDelegationRecordV1,
@@ -70,6 +71,7 @@ export interface ExternalThreadStore {
   replaceReadySessionAfterLastTurn(
     input: ReplaceReadySessionAfterLastTurnInput,
   ): Promise<StoredThreadRecordV1>;
+  rebindThreadHarness(input: RebindThreadHarnessInput): Promise<StoredThreadRecordV1>;
   saveUsageMeasurements?(
     hostThreadId: HostThreadId,
     expectedNativeSessionRef: NativeSessionRef,
@@ -236,6 +238,10 @@ export class ExternalThreadRepository {
     turnMappings: StoredTurnMappingV1[] = [],
   ): Promise<StoredThreadRecordV1> {
     return this.store.commitReady({ hostThreadId, nativeSessionRef, turnMappings });
+  }
+
+  rebindThreadHarness(input: RebindThreadHarnessInput): Promise<StoredThreadRecordV1> {
+    return this.store.rebindThreadHarness(input);
   }
 
   setTitle(

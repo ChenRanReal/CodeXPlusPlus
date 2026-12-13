@@ -83,6 +83,13 @@ function withWatch(body: Record<string, unknown>): Record<string, unknown> {
 function withHttpDefaults(route: string, body: Record<string, unknown>): Record<string, unknown> {
   switch (route) {
     case "/v1/delegate/start": {
+      // Named agents are a local-CLI capability; their memory writes are attributed to a Thread the
+      // Runtime itself started, which an external client cannot claim to be.
+      if (body.agent !== undefined)
+        throw new DelegationControlError(
+          "UNSUPPORTED",
+          "Named agents are available to the local CLI only",
+        );
       // The CLI flag and the documented field are `harness`; the Runtime reads `harnessId`.
       const { harness, ...rest } = body;
       if (harness !== undefined && rest.harnessId !== undefined && harness !== rest.harnessId)

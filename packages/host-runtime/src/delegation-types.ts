@@ -202,6 +202,23 @@ export interface ThreadSendResult {
   next: { read: string; wait: string };
 }
 
+export interface ThreadHandoffInput {
+  threadId: string;
+  harnessId: string;
+  /** Shown as the Turn the user sent. The handoff file is delivered ahead of it. */
+  note?: string;
+}
+
+export interface ThreadHandoffResult {
+  threadId: string;
+  turnId: string;
+  harnessId: RoutedHarnessId;
+  status: "running";
+  /** True when the target Harness resumed the Native Session it already had for this Thread. */
+  resumed: boolean;
+  handoffPath: string;
+}
+
 export interface ThreadCancelInput {
   threadId: string;
 }
@@ -376,6 +393,8 @@ export interface DelegationControlApi {
   inspect(input: HarnessInspectInput): Promise<HarnessInspectResult>;
   start(input: DelegationStartInput): Promise<DelegationStartResult>;
   send(input: ThreadSendInput): Promise<ThreadSendResult>;
+  /** Keep the Thread and continue it on another external Harness. */
+  handoff?(input: ThreadHandoffInput): Promise<ThreadHandoffResult>;
   cancel(input: ThreadCancelInput): Promise<ThreadCancelResult>;
   read(input: ThreadReadInput): Promise<DelegationThreadSnapshot>;
   /** Optional for older control registrations that do not support debug exports. */

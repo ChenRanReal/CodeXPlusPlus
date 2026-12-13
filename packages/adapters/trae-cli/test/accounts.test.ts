@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TraeAccountStore, TraeAdapter } from "../src/index.js";
 import { checkinTraeAccount, registeredTraeCheckinDeviceId } from "../src/account-checkin.js";
 import { readTraeEntitlementCredits } from "../src/account-entitlements.js";
+import { formatDailyCheckinNotification } from "@codexhost/harness-adapter/daily-checkin";
 import { TraeDailyCheckin } from "../src/daily-checkin.js";
 
 const tempRoots: string[] = [];
@@ -211,6 +212,7 @@ describe("TraeAccountStore", () => {
     const root = path.join(makeTempRoot(), "checkins");
     let time = Date.parse("2026-12-04T23:00:00Z");
     let attempts = 0;
+    const notifyManual = vi.fn(async () => undefined);
     const runner = new TraeDailyCheckin(
       root,
       () => [account],
@@ -219,6 +221,8 @@ describe("TraeAccountStore", () => {
         return { status: "claimed" as const, credits: 100 };
       },
       () => time,
+      undefined,
+      notifyManual,
     );
     try {
       await runner.runDue();
@@ -227,6 +231,7 @@ describe("TraeAccountStore", () => {
         enabled: false,
         today: { status: "claimed", credits: 100 },
       });
+      expect(notifyManual).not.toHaveBeenCalled();
       time += 60_000;
       expect(await runner.claimNow(account)).toEqual({
         enabled: false,
@@ -400,17 +405,23 @@ describe("TraeAccountStore", () => {
       if (mayClaim(home === accounts[0]!.home ? "user-one" : "user-two")) claims.push(home);
       return { status: "claimed" as const };
     };
+    const notifyFirst = vi.fn(async () => undefined);
+    const notifySecond = vi.fn(async () => undefined);
     const first = new TraeDailyCheckin(
       stateRoot,
       () => accounts,
       checkin,
       () => now,
+      undefined,
+      notifyFirst,
     );
     const second = new TraeDailyCheckin(
       stateRoot,
       () => accounts,
       checkin,
       () => now,
+      undefined,
+      notifySecond,
     );
     try {
       expect(await first.setEnabled("one", true)).toBe(true);
@@ -419,6 +430,7 @@ describe("TraeAccountStore", () => {
       now += 1;
       await Promise.all([first.runDue(), second.runDue()]);
       expect(claims).toEqual([accounts[0]!.home]);
+      expect(notifyFirst.mock.calls.length + notifySecond.mock.calls.length).toBe(1);
       expect(second.state("one", "user-one")).toEqual({
         enabled: true,
         today: { status: "claimed" },
@@ -426,6 +438,34 @@ describe("TraeAccountStore", () => {
       expect(second.state("one", "different-user")).toEqual({ enabled: false });
       await second.runDue();
       expect(claims).toHaveLength(1);
+      expect(notifyFirst.mock.calls.length + notifySecond.mock.calls.length).toBe(1);
+      expect(
+        formatDailyCheckinNotification({
+          harnessName: "TRAE",
+          result: { status: "claimed", credits: 100 },
+          locale: "zh-TW",
+        }),
+      ).toEqual({
+        title: "每日自動簽到",
+        body: "TRAE 今日已簽到，領取 100 積分",
+      });
+      expect(
+        formatDailyCheckinNotification({
+          harnessName: "WorkBuddy",
+          result: { status: "alreadySigned" },
+          locale: "zh-CN",
+        }),
+      ).toEqual({
+        title: "每日自动签到",
+        body: "WorkBuddy 今日已签到",
+      });
+      expect(
+        formatDailyCheckinNotification({
+          harnessName: "TRAE",
+          result: { status: "busy" },
+          locale: "en-US",
+        }),
+      ).toBeNull();
       expect(await second.setEnabled("one", false)).toBe(true);
       now += 86_400_000;
       await first.runDue();

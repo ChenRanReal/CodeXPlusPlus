@@ -34,9 +34,10 @@ List Harnesses available in the active Runtime.`,
 Read available Models, native defaults, Thinking options, and configuration capabilities.
 Use the returned Model and Thinking IDs for explicit selections.
 Copy the displayed ID into --model. Advertised tiers use ~fast for Fast or ~ultrafast for Ultrafast. In JSON, a Fast variant is listed under fastModel.id.`,
-  "delegate start": `codexhost delegate start --harness <id> (--task <text> | --task-file <path|->) [--task-name <name>] [--cwd <path>] [--worktree <branch>] [--base <ref>] [--model <id>] [--thinking <option-id>] [--parent-thread <thread>] [--request-id <id>] [--ref <uri>]... [--watch true|false] [--watch-timeout-ms <n>] [--format json|compact|text]
+  "delegate start": `codexhost delegate start (--harness <id> | --agent <id>) (--task <text> | --task-file <path|->) [--task-name <name>] [--cwd <path>] [--worktree <branch>] [--base <ref>] [--model <id>] [--thinking <option-id>] [--parent-thread <thread>] [--request-id <id>] [--ref <uri>]... [--watch true|false] [--watch-timeout-ms <n>] [--format json|compact|text]
 Create an independent child Thread, submit the task, and return immediately.
 --task and --task-file are mutually exclusive. Prefer --task-file <path> (a UTF-8 file) for multiline or special-character text, especially on Windows. --task-file reads UTF-8 from a file, or piped stdin for -; maximum 262144 bytes (256 KiB) before removing one final LF or CRLF. Other whitespace and special characters are preserved; empty/whitespace-only input is rejected. Terminal stdin is rejected: pass a file path or pipe stdin (avoid shell heredocs on Windows). --task is unchanged.
+--agent starts the child as a named agent: the Harness comes from the agent unless --harness says otherwise, and the task is prefixed with the agent's instructions and its active memory. The task itself is passed last and unchanged. Options given explicitly win over the agent's own defaults. The child Thread may then write that agent's memory (as pending entries).
 --task-name supplies a short subtask name (1-120 characters); otherwise the first task line is used.
 The child title is the subtask name only, fixed at creation; parent titles are not appended. Existing Threads are not renamed.
 Use a Model ID from harness inspect. Suffixes such as gpt-6.2-sol~fast and gpt-6.2-sol~ultrafast select advertised tiers; otherwise the suffix is literal.
@@ -51,6 +52,9 @@ Reuse --request-id for an idempotent retry. Identical recent parent/target/task/
 --ref records where the work came from, such as an issue URL; repeat it for several. Absolute URIs only, at most 16 per Thread; credentials in a URI are removed. A child inherits its parent Thread's references.
 An external client that omits --parent-thread starts the work as itself (parent client:<name>) and must pass --cwd.
 The response confirms cwd and parent. Use its Thread reference with thread read, wait, send, cancel, or watch.`,
+  "thread handoff": `codexhost thread handoff <thread> --harness <id> [--note <text> | --note-file <path|->] [--format json|compact|text]
+Keep this external Thread and continue it on another external Harness in the same directory. The previous Harness's native session is parked. Handing back to it resumes that session and sends only what happened in between. The note is the visible Turn; the handoff file is context delivered ahead of it.
+Official Codex threads cannot change Harness in place. Stop a running turn and answer a pending question first. Subagent, side-chat and ephemeral threads cannot be handed off.`,
   "thread send": `codexhost thread send <thread> (--message <text> | --message-file <path|->) [--interrupt] [--steer true|false] [--expected-turn <turn-id>] [--watch true|false] [--watch-timeout-ms <n>] [--format json|compact|text]
 Start a new Turn in a writable Thread and return after submission.
 --message and --message-file are mutually exclusive. Prefer --message-file <path> (a UTF-8 file) for multiline or special-character text, especially on Windows. --message-file reads UTF-8 from a file, or piped stdin for -; maximum 262144 bytes (256 KiB) before removing one final LF or CRLF. Other whitespace and special characters are preserved; empty/whitespace-only input is rejected. Terminal stdin is rejected: pass a file path or pipe stdin (avoid shell heredocs on Windows). --message is unchanged.
@@ -120,12 +124,73 @@ Reject the current stage and loop the workflow back to its rework target stage (
 Retry a failed, cancelled, or paused workflow from its current stage (or --to-stage).`,
   "workflow cancel": `codexhost workflow cancel <run-id> [--format json|compact|text]
 Cancel an active workflow run and request cancellation of its currently running stage Thread.`,
+  "source list": `codexhost source list
+List configured issue sources. Tokens are never returned; hasToken reports whether one is stored.`,
+  "source add": `codexhost source add --id <id> --repo <owner/repo> --token <token> [--labels <a,b>] [--limit <n>] [--harness <id>] [--permission-mode <id>] [--cwd <path>] [--assignee <login>]
+Register a GitHub issue source. Reusing an id replaces that source. --labels keeps only issues carrying every listed label; --limit is 1-50 (default 20). --harness chooses the reviewing Harness (default codex).
+--permission-mode asks the Harness for a catalog-approved non-dangerous mode; for Codex, read-only maps to the native read-only sandbox. --cwd is the workspace the review Thread reads; without it the Thread cannot inspect real code.
+--assignee is the GitHub login used by source reconcile to detect reassignment.
+The token is stored owner-only in sources.json and never printed by source list.`,
+  "source remove": `codexhost source remove --id <id>
+Remove a configured source. Import history and existing review Threads are kept.`,
+  "source inbox": `codexhost source inbox
+List imported issues with their review Thread, status and issue key. The key is used by source writeback.`,
+  "source poll": `codexhost source poll [--id <id>]
+Fetch open issues now, deduplicate against the inbox, and open a read-only review Thread for each new issue. Without --id, every configured source is polled. Returns counts and per-source failures.`,
+  "source sync": `codexhost source sync [--key <owner/repo#n>]
+Fetch new comments on reviewing issues and inject them into the matching review Thread. Without --key, every reviewing import is checked.`,
+  "source reconcile": `codexhost source reconcile [--key <owner/repo#n>]
+Stop reviewing Threads whose issues closed, or lost the source --assignee. Marks the import stopped and cancels the review Turn when possible.`,
+  "source writeback": `codexhost source writeback --key <owner/repo#n> (--body <text> | --body-file <path|->)
+Post an analysis as a comment on the issue that produced the review. Only imported issues can be written back. --body-file reads UTF-8 from a file or piped stdin for -, up to 256 KiB.
+Returns the comment URL. Writeback is explicit: a review Thread never posts to GitHub on its own.`,
+  "schedule list": `codexhost schedule list
+List pending user-authored messages waiting for a set time or a known quota reset.`,
+  "schedule send": `codexhost schedule send --thread <thread> (--message <text> | --message-file <path|->) --mode at|quota [--at <iso>] [--resets-at <iso>]
+Hold a message on an existing Thread until --at (mode at) or until --resets-at (mode quota), then send it. Distinct from resume (fixed continuation after a failed Turn) and from Host schedules (new Thread). Never switches accounts.`,
+  "schedule cancel": `codexhost schedule cancel --id <id>
+Cancel a pending scheduled send.`,
+  "quota advice": `codexhost quota advice (--label <name> --used <percent> --resets-at <iso> --window-minutes <n> | --windows-file <path|->) [--locale zh-CN|en] [--now <iso>]
+Deterministic pace advice for one or more quota windows: wait-reset, slow-down, or use-more. Never suggests switching accounts or burning a reset card.`,
+  "review notes": `codexhost review notes --thread <thread> (--note <path:line:text>... | --notes-file <path|->)
+Send batched line-anchored review notes as one Turn. Prefer --notes-file with a JSON array of {path,line,note} for many notes.`,
+  "review ci": `codexhost review ci --thread <thread> --check <name> [--summary <text>] [--url <url>] [--context <text> | --context-file <path|->)
+Hand a CI failure back and ask the agent to propose a fix plan first, then wait for confirmation before editing.`,
+  "waiting list": `codexhost waiting list
+Summarize what is waiting on you: unanswered Questions, pending agent memories, source reviews stopped by reconcile, and queued scheduled sends.`,
+  "resume list": `codexhost resume list
+List scheduled Turns queued to resume after a usage limit, with their attempts and next check time.`,
+  "resume cancel": `codexhost resume cancel <thread>
+Drop a queued usage-limit resume, for a Thread the user continued or cancelled by hand.`,
+  "agent list": `codexhost agent list
+List configured named agents with their Harness, model, Thinking option, permission mode, workspace, role and whether memory is on.`,
+  "agent add": `codexhost agent add --id <id> --name <name> --harness <id> [--description <text>] [--instructions <text> | --instructions-file <path|->] [--model <id>] [--thinking <option-id>] [--permission-mode <id>] [--cwd <path>] [--role worker|coordinator] [--memory true|false]
+Create or replace a named agent: a reusable delegation preset with its own instructions and memory. Reusing an id replaces that agent; --id, --name and --harness are always required, and every other option left out keeps what the agent already has.
+--id uses lowercase letters, digits and hyphens (at most 64 characters). --instructions is prepended to every task the agent is given; prefer --instructions-file <path> (UTF-8, up to 256 KiB) for multiline text.
+--role coordinator injects coordinate-only instructions (no file edits; hand work to workers; permission prompts still reach the user). Default is worker.
+--memory false keeps the stored entries but starts the agent without them and refuses new writes. Memory is on by default.
+The profile is stored owner-only in agents.json in the Host data directory.`,
+  "agent remove": `codexhost agent remove --id <id>
+Remove a named agent together with its memory entries and Thread bindings. Threads it started keep running.`,
+  "memory list": `codexhost memory list --agent <id>
+List an agent's memory entries, oldest first, with id, scope, origin (user or agent), status (active or pending) and text.`,
+  "memory save": `codexhost memory save --agent <id> (--text <text> | --text-file <path|->) [--scope everywhere|project] [--cwd <path>]
+Save one memory entry for an agent. An entry is one line of at most 400 characters; text that looks like a key or token is refused.
+--scope everywhere (default) applies in every workspace; --scope project applies only in --cwd's repository, and requires --cwd.
+Saved from a Thread that was started as this agent, the entry is pending and is not given to the agent until memory accept. Saved with no calling Thread (the user), it is active at once. A Thread cannot write another agent's memory.
+--text-file reads UTF-8 from a file, or piped stdin for -, up to 256 KiB.`,
+  "memory accept": `codexhost memory accept --agent <id> --entry <entry-id>
+Accept a pending memory entry so it is given to the agent from then on. Rejected when the scope is already full.`,
+  "memory forget": `codexhost memory forget --agent <id> --entry <entry-id>
+Delete one memory entry.`,
+  "memory clear": `codexhost memory clear --agent <id>
+Delete every memory entry of an agent, active and pending.`,
 } as const;
 
 export type DelegationCliCommand = keyof typeof COMMAND_HELP;
 
 const COMMON_HELP = `Thread references accept a bare ID or codex://threads/<id>.
-Options accept --name <value> or --name=<value>. --task, --task-name, and --message take the next argument verbatim, even when it is empty or starts with --.
+Options accept --name <value> or --name=<value>. --task, --task-name, --message, --text, and --instructions take the next argument verbatim, even when it is empty or starts with --.
 --format json is the compatible full JSON output (default); --format compact returns concise JSON using task links instead of internal IDs.
 --format text returns readable key/value lines with unescaped Thread bodies and at least the compact fields. It is not supported by client or events commands; unsupported commands return an explicit error. Errors remain JSON on stderr in every format.
 Success is written to stdout; errors {"error":{"code":"...","message":"...","details":{...}}} go to stderr with exit code 1. Exit code 0 means the command succeeded, not that the delegated task succeeded.
@@ -133,7 +198,7 @@ read/wait are non-consuming. Native Codex callers need local Runtime access; RUN
 Native Codex shell commands also need the Host-provided CODEXHOST_* environment variables. If shell_environment_policy filters them, prefer inherit = "all" with ignore_default_excludes = true and a narrow include_only containing "CODEXHOST_RUNTIME_ENDPOINT" and "CODEXHOST_RUNTIME_TOKEN" plus the variables required by the platform and invoked tools. Avoid unconstrained inherit = "all", which forwards unrelated ambient variables.`;
 
 const COMMAND_TAIL = `Thread references accept a bare ID or codex://threads/<id>.
-Options accept --name <value> or --name=<value>. --task, --task-name, and --message take the next argument verbatim, even when it is empty or starts with --.
+Options accept --name <value> or --name=<value>. --task, --task-name, --message, --text, and --instructions take the next argument verbatim, even when it is empty or starts with --.
 Output formats, errors and environment requirements: codexhost delegate --help.`;
 
 export const DELEGATION_HELP = `usage:
@@ -142,7 +207,8 @@ export const DELEGATION_HELP = `usage:
   codexhost thread file <thread> --path <file>
   codexhost harness list
   codexhost harness inspect <harness>
-  codexhost delegate start --harness <id> (--task <text> | --task-file <path|->)
+  codexhost delegate start (--harness <id> | --agent <id>) (--task <text> | --task-file <path|->)
+  codexhost thread handoff <thread> --harness <id> [--note <text> | --note-file <path|->]
   codexhost thread send <thread> (--message <text> | --message-file <path|->) [--interrupt] [--steer true|false] [--watch true]
   codexhost thread cancel <thread>
   codexhost thread read <thread>
@@ -154,6 +220,14 @@ export const DELEGATION_HELP = `usage:
   codexhost thread list
   codexhost task add|update
   codexhost workflow list|run|status|approve|reject|retry|cancel
+  codexhost source list|add|remove|inbox|poll|sync|reconcile|writeback
+  codexhost schedule list|send|cancel
+  codexhost quota advice
+  codexhost review notes|ci
+  codexhost waiting list
+  codexhost resume list|cancel
+  codexhost agent list|add|remove
+  codexhost memory list|save|accept|forget|clear
   codexhost client add|list|set|remove
   codexhost events
 
@@ -185,6 +259,10 @@ export function delegationCliHelp(arguments_: readonly string[]): string | undef
       group === "thread" ||
       group === "workflow" ||
       group === "task" ||
+      group === "source" ||
+      group === "resume" ||
+      group === "agent" ||
+      group === "memory" ||
       group === "client"
     ) {
       const usages = Object.entries(COMMAND_HELP)

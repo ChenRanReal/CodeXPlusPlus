@@ -33,6 +33,8 @@ export interface DelegationMessages {
   readonly howtoAlt: string;
   readonly exampleTasks: readonly [string, string, string];
   readonly modelsTitle: string;
+  readonly thinkingTitle: string;
+  readonly manageDefaults: string;
   readonly priorityPrefix: string;
   readonly prioritySteps: readonly [string, string, string];
   readonly followAgentDefault: string;
@@ -89,6 +91,8 @@ export const delegationEnglish: DelegationMessages = Object.freeze({
     "check recent changes in this library",
   ] as const),
   modelsTitle: "Default models when delegated",
+  thinkingTitle: "Thinking level",
+  manageDefaults: "Manage delegation defaults",
   priorityPrefix: "Priority:",
   prioritySteps: Object.freeze(["Per-delegation", "Defaults here", "Agent's own default"] as const),
   followAgentDefault: "Follow Agent default",
@@ -141,6 +145,8 @@ export const delegationChinese: DelegationMessages = Object.freeze({
   howtoAlt: "也可直接自然语言让主 Agent 自行委派",
   exampleTasks: Object.freeze(["审查这次改动", "补全边界单测", "查这个库的最新变更"] as const),
   modelsTitle: "被委派时的默认模型",
+  thinkingTitle: "思考强度",
+  manageDefaults: "管理委派默认模型",
   priorityPrefix: "优先级：",
   prioritySteps: Object.freeze(["本次指定", "这里的默认", "Agent 自己的默认"] as const),
   followAgentDefault: "跟随 Agent 默认",

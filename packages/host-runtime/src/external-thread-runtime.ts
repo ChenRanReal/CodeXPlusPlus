@@ -342,6 +342,29 @@ export class ExternalThreadRuntime {
     this.#restoreBreaker.reset(threadId);
   }
 
+  /** Close an idle live Session so another Harness can own the same Thread. */
+  async releaseIdle(threadId: string): Promise<void> {
+    await this.#withLifecycle(threadId, async () => {
+      const thread = this.#threads.get(threadId);
+      if (!thread) return;
+      if (thread.running || thread.activeTurnId) {
+        throw new Error("Thread is busy");
+      }
+      await this.#dropIdleSession(thread);
+    });
+  }
+
+  /** Drop a Session a handoff registered but did not manage to start. */
+  async dropLive(threadId: string): Promise<void> {
+    await this.#withLifecycle(threadId, async () => {
+      const thread = this.#threads.get(threadId);
+      if (!thread) return;
+      thread.running = false;
+      thread.activeTurnId = null;
+      await this.#dropIdleSession(thread);
+    });
+  }
+
   /** Confirm release before forgetting either the Session owner or its persisted mapping. */
   async deleteThread(hostThreadId: StoredThreadRecordV1["hostThreadId"]): Promise<void> {
     await this.#withLifecycle(hostThreadId, async () => {

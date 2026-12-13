@@ -17,14 +17,14 @@ When your codebase, build toolchain, and signed-in agent CLIs (such as Claude Co
 
 1. In local Codex Desktop, open **codexhost Settings → Remote Connections** and click **Add Connection** (hosts already added under official **Settings → Connections → SSH** appear automatically).
 2. Enter a name and the SSH target (`user@host` or SSH config alias), then click **Save**.
-3. Click **Install & Connect**. CodexHost installs the matching remote service version over SSH and connects automatically.
+3. Click **Install & Connect**. CodeX++ installs the matching remote service version over SSH and connects automatically.
 4. Once it shows **Connected**, open a project directory on that remote server in Codex Desktop and pick any remote agent from the bottom-right selector.
 
-After updating CodexHost locally in the future, revisit **Remote Connections** and click **Update to Local Version**.
+After updating CodeX++ locally in the future, revisit **Remote Connections** and click **Update to Local Version**.
 
 ## Manual CLI setup on the remote host
 
-If you prefer setting up the remote host from a terminal, make sure both machines use the same CodexHost version and run on the server:
+If you prefer setting up the remote host from a terminal, make sure both machines use the same CodeX++ version and run on the server:
 
 ```bash
 npm install -g @codexhost/cli

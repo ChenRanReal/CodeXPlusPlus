@@ -398,3 +398,19 @@ export interface ReplaceReadySessionAfterLastTurnInput {
   nativeSessionRef: NativeSessionRef;
   turnMappings: StoredTurnMappingV1[];
 }
+
+/**
+ * Keep the Host Thread and point it at another Harness.
+ * Omit `nativeSessionRef` when the new Session does not exist yet; the Thread stays `creating`.
+ */
+export interface RebindThreadHarnessInput {
+  hostThreadId: HostThreadId;
+  expectedRevision: number;
+  /** Session being left. Null only while the Thread is still `creating` and has none. */
+  expectedNativeSessionRef: NativeSessionRef | null;
+  harnessId: HarnessId;
+  nativeSessionRef?: NativeSessionRef;
+  turnMappings: StoredTurnMappingV1[];
+  transportModelId: string;
+  injectedTurnPrefixes?: InjectedTurnPrefix[];
+}

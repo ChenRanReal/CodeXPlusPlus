@@ -49,7 +49,7 @@ ChatGPT 登录的 Codex 订阅额度耗尽时，Desktop 在 Renderer 中用两�
 
 ## 左侧导航栏外部 Harness 剩余额度
 
-Codex Desktop 左侧导航栏底部（原生 Codex 额度圆环上方）会为**每一个**已上报实时额度或余额的外部 Harness（如 Antigravity CLI、Cursor CLI、DeepSeek Harness、Qoder CN、Grok 等）分别渲染独立的环形进度图标（圆环内为各产品图标，多账号 Harness 在右下角标注账号数；不重复展示 Codex 原生额度）。悬停或点击某个 Harness 图标会向右侧展开该 Harness 的专属浮层，列出该智能体下所有账号的剩余额度条、重置倒计时或预付费余额（自动过滤有实际额度时的 `0 / 0` 空上限占位），并提供一键刷新与跳转「设置 → 账号」入口，无需在对话中切换模型即可随时查看。共享 Host 桥接并发转发所有 `codexhost/harness/accounts/*` 查询，避免慢查询阻塞其他智能体图标的加载。
+Codex Desktop 左侧导航会为每一个已上报实时额度或余额的外部 Harness（如 Antigravity CLI、Cursor CLI、DeepSeek Harness、Qoder CN、Grok 等）分别渲染独立的环形进度图标（圆环内为各产品图标，多账号 Harness 在右下角标注账号数；不重复展示 Codex 原生额度）。窄图标栏还在时，圆环排在栏底、原生 Codex 额度圆环上方；图标栏取消后，圆环改排在侧栏导航列表末尾，位于任务看板和 CodeX++ 设置之下。悬停或点击某个 Harness 图标会向右侧展开该 Harness 的专属浮层，列出该智能体下所有账号的剩余额度条、重置倒计时或预付费余额（自动过滤有实际额度时的 `0 / 0` 空上限占位），并提供一键刷新与跳转「设置 → 账号」入口，无需在对话中切换模型即可随时查看。共享 Host 桥接并发转发所有 `codexhost/harness/accounts/*` 查询，避免慢查询阻塞其他智能体图标的加载。
 
 ## 外部智能体的多个账号与统一视图
 
@@ -110,13 +110,15 @@ SSH 维持远端原生单账号，不传输本地凭据。
 
 ## 左侧导航栏外部 Harness 剩余额度
 
-左侧导航栏底部在 Codex 原生额度圆环上方为每个已安装且支持额度/余额查询的外部 Harness 渲染独立的环形图标（不重复展示当前 Codex 账号）。悬停或点击对应图标弹出该 Harness 的多账号额度/余额详情卡，点击「管理账号」直接跳转到「设置 → 账号」。
+左侧导航为每个已安装且支持额度/余额查询的外部 Harness 渲染独立的环形图标。窄图标栏还在时，圆环在栏底、原生 Codex 圆环上方，不重复展示当前 Codex 账号。图标栏取消后，圆环横向排在侧栏导航列表末尾，最左侧是当前 Codex 账号的额度环。悬停或点击弹出额度详情；「刷新额度」刷新这一项，「管理账号」打开「设置 → 账号」。
+
+Codex 详情卡展示当前窗口的剩余比例、重置倒计时，以及可用重置卡的张数和每张到期时间。这里只显示官方账号快照，不提供「使用重置」，也不调用官方消耗接口，也不估算全员重置概率。
 
 积分余额浮窗在余额下方显示最近一批尚未到期的积分数量和时间。账号页可展开查看其余到期批次。
 
 - **按插件版本持久化支持清单**：首次发现或检测到已安装插件集合/版本（`plugin.version`）发生变化时，以 `listHarnessAccountSources` 与已安装 `listHarnessAccountDirectory` 的交集计算支持额度查询的外部 Harness 清单，连同插件版本映射、用户自定义排序和最近一次有效额度快照持久化到浏览器 `localStorage`（仅包含展示用遥测，不含任何凭据或路径）。后续打开界面或切换进入「设置」时直接渲染固定图标，不重新逐个探测能力，也不因设置页刷新而隐藏或闪烁。
-- **拖拽与键盘自定义顺序**：存在多个外部 Harness 额度图标时，支持按住图标上下拖动（或聚焦后使用 `Alt + ↑ / ↓`）实时调整排列顺序并本地持久化；按 `Esc` 可取消拖拽，新发现的 Harness 默认追加在自定义顺序之后。
-- **错峰异步定时刷新与局部刷新**：挂载后与每 5 分钟（仅在窗口可见且距上次成功刷新超过 60 秒时）在后台按 120ms 错峰逐个异步刷新各固定 Harness 的额度（耗时较长的 Adapter 排在队列末尾），避免阻塞或卡顿；「设置 → 账号」与输入框额度查询到的新快照也会实时同步到左侧栏。弹窗右上角「刷新额度」仅刷新当前这一个 Harness，并保留其他图标与旧快照。
+- **拖拽与键盘自定义顺序**：存在多个外部 Harness 额度图标时，竖栏按住图标上下拖动（或 `Alt + ↑ / ↓`），横排按住左右拖动（或 `Alt + ← / →`，上下方向同样可用）调整顺序并本地持久化；按 `Esc` 可取消拖拽。Codex 额度环固定在横排最左侧，不参与这组排序。新发现的 Harness 默认追加在自定义顺序之后。
+- **错峰异步定时刷新与局部刷新**：挂载后与每 5 分钟（仅在窗口可见且距上次成功刷新超过 60 秒时）在后台按 120ms 错峰逐个异步刷新各固定 Harness 的额度（耗时较长的 Adapter 排在队列末尾），避免阻塞或卡顿；「设置 → 账号」与输入框额度查询到的新快照也会实时同步到左侧栏。横排上的 Codex 额度使用同一节奏刷新。弹窗里的「刷新额度」只刷新当前这一项，并保留其他图标与旧快照。动作挂在弹层上，额度重绘不会把这次点击丢掉。
 
 ## 用量浮窗
 
@@ -141,8 +143,9 @@ SSH 维持远端原生单账号，不传输本地凭据。
 - `packages/renderer-extension/src/settings/accounts-reset-time.ts`：紧凑重置时间与页面本地倒计时。
 - `packages/renderer-extension/src/settings/harness-accounts.ts`：其他 Harness 只读账号查询状态与跨视图快照发布/订阅。
 - `packages/renderer-extension/src/settings/rail-quota-store.ts`：左侧导航栏额度支持清单、自定义顺序与快照的版本化本地持久化。
-- `packages/renderer-extension/src/settings/rail-quota-drag.ts`：左侧导航栏额度图标纵向拖拽排序交互控制。
-- `packages/renderer-extension/src/settings/rail-quota.ts`：左侧导航栏分 Harness 环形图标、详情浮窗与错峰异步后台刷新。
+- `packages/renderer-extension/src/settings/rail-quota-drag.ts`：额度图标拖拽排序。竖栏沿纵向，横排沿横向。
+- `packages/renderer-extension/src/settings/rail-quota.ts`：导航栏分 Harness 环形图标、详情浮窗与错峰异步后台刷新。
+- `packages/renderer-extension/src/settings/rail-codex-quota.ts`：横排上的当前 Codex 额度、重置倒计时和重置卡到期信息。
 - `packages/host-runtime/src/harness-accounts.ts`：公共只读账号聚合与校验。
 - `packages/shared-contracts/src/harness-accounts.ts`：浏览器安全的只读快照与请求契约。
 - `packages/renderer-extension/src/settings/accounts.css`：明暗主题及窄窗口布局。

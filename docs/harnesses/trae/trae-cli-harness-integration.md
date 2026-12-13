@@ -45,7 +45,9 @@ quota popover shows the amount and time of the next unexpired batch alongside th
 
 Enable **Daily check-in** on a TRAE CN personal account in **Settings → Accounts**. The
 Host starts checking that profile from 08:00 China time while the Host is running.
-If the Host starts later that day, it can still run that day's check-in. The setting is
+If the Host starts later that day, it can still run that day's check-in. When a scheduled
+check-in confirms the account is checked in today (claimed or already signed), the Host
+posts a local OS notification. The setting is
 off by default and belongs to the selected row, even when a different profile becomes current.
 
 The Adapter reuses the existing personal CLI login and checks today's activity before a claim.
@@ -85,6 +87,11 @@ back to `default`.
 Unattended full access selects native `bypass_permissions`. A successful
 `setSessionConfigOption` keeps the session open even when the response does not
 echo the new model or mode; an empty initial catalog is not a create failure.
+The catalog reports the Model TRAE currently serves (the `model` select value,
+or `models.currentModelId`) as `defaultModel`, because Desktop requires one
+namable default for a draft and a stored per-Harness preference is not
+guaranteed to exist. Without it a draft shows `External Harness did not report
+its default Model` for both the Model and permission chips.
 The CLI rejecting the call still fails the open. Fork, rollback, and Thinking selection are refused:
 the recorded ACP surface advertises `session/fork`, but that call is not
 verified, and the session config has no Thinking selector. Steering is

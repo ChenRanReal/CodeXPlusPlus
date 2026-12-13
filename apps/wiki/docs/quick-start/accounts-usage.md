@@ -5,13 +5,13 @@ description: 查看各 Agent 的套餐余量、导入凭证到 Pi，以及统计
 
 # 账号与用量
 
-CodexHost 只读取你在各个 Agent CLI 中已经登录的本地凭证，不存储中央密码库，也不修改官方 Codex 的登录流程。
+CodeX++ 只读取你在各个 Agent CLI 中已经登录的本地凭证，不存储中央密码库，也不修改官方 Codex 的登录流程。
 
 ## 额度隔离
 
 在原版 Codex Desktop 中，ChatGPT / Codex 的 5 小时或 7 天额度耗尽后会锁定输入框。
 
-在 CodexHost 中，只有官方 Codex 会话受 Codex 额度限制。当 Codex 额度用完时，直接在输入框右下角切换到 Claude Code、Pi、OpenCode、Grok、DSH 等外部 Agent 即可继续发送消息，各工具使用各自的本地账号或 API Key。
+在 CodeX++ 中，只有官方 Codex 会话受 Codex 额度限制。当 Codex 额度用完时，直接在输入框右下角切换到 Claude Code、Pi、OpenCode、Grok、DSH 等外部 Agent 即可继续发送消息，各工具使用各自的本地账号或 API Key。
 
 ## 额度总览
 
@@ -43,4 +43,4 @@ CodexHost 只读取你在各个 Agent CLI 中已经登录的本地凭证，不�
 
 ### 全局统计
 
-打开 **「codexhost 设置 → 用量统计」**（或运行 `codexhost console` 打开控制台的「用量统计」页），CodexHost 会自动扫描并去重汇总本机官方 Codex 与各外部 Agent 的历史会话记录，按模型、Agent 和日期统计 Token 消耗与估算花费。
+打开 **「codexhost 设置 → 用量统计」**（或运行 `codexhost console` 打开控制台的「用量统计」页），CodeX++ 会自动扫描并去重汇总本机官方 Codex 与各外部 Agent 的历史会话记录，按模型、Agent 和日期统计 Token 消耗与估算花费。

@@ -6,7 +6,7 @@ aside: false
 
 # 能力矩阵
 
-CodexHost 通过每个 Agent 自己的原生接口（RPC / SDK / ACP）连接。思考深度（Thinking）、权限档位、斜杠命令与上下文压缩都直接映射自该工具本身的原生能力。
+CodeX++ 通过每个 Agent 自己的原生接口（RPC / SDK / ACP）连接。思考深度（Thinking）、权限档位、斜杠命令与上下文压缩都直接映射自该工具本身的原生能力。
 
 - **Edit Diff**：每轮修改文件后，在右侧审查面板汇总展示完整 Diff。
 - **工具审批 / 权限模式**：执行命令或修改文件前弹窗确认，或切换会话级权限档位（只读 / 询问 / 自动执行）。
@@ -38,7 +38,7 @@ CodexHost 通过每个 Agent 自己的原生接口（RPC / SDK / ACP）连接。
 | **Qwen Code** | ✅ | ✅ | — | ✅ | ✅ / — | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | **Devin CLI** | ✅ | ✅ | ✅ | — / ✅ | ✅ / ◐ | ✅ | ✅ | ◐ | — | ◐ | — | — | ◐ |
 
-除上表外，CodexHost 还内置了 **ZCode** 与 **Kiro CLI** 适配器，安装对应工具后即可在「设置 → 连接」页面启用。
+除上表外，CodeX++ 还内置了 **ZCode** 与 **Kiro CLI** 适配器，安装对应工具后即可在「设置 → 连接」页面启用。
 
 ## 各工具说明
 
@@ -47,4 +47,4 @@ CodexHost 通过每个 Agent 自己的原生接口（RPC / SDK / ACP）连接。
 - **Antigravity (AGY)**：需要 `agy >= 1.5.8`。支持 `default`、`accept-edits`、`auto`、`plan` 权限模式、工具审批与提问卡片；会话空闲时可 Fork。
 - **Kimi Code**：可选思考深度（Thinking）随当前模型动态切换；支持退出计划确认卡片与 `#` 委派。
 - **Hermes**：通过官方 Hermes Gateway 连接；在未执行过上下文压缩的历史范围内支持 Fork 与编辑上条消息。
-- **WorkBuddy 与 ZCode**：需先安装并登录对应的桌面应用（**WorkBuddy Desktop** / **ZCode Desktop**），CodexHost 直接调用其内置 CLI。
+- **WorkBuddy 与 ZCode**：需先安装并登录对应的桌面应用（**WorkBuddy Desktop** / **ZCode Desktop**），CodeX++ 直接调用其内置 CLI。

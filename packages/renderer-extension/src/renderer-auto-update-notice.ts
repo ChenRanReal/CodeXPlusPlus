@@ -88,15 +88,6 @@ function show(document: Document, body: string): void {
   notice.append(text, close);
   document.body.append(notice);
   document.defaultView?.setTimeout(remove, 15_000);
-  const title = chinese(document) ? "Harness 更新" : "Harness updates";
-  const notifier = globalThis.Notification;
-  if (typeof notifier === "function" && notifier.permission !== "denied") {
-    try {
-      new notifier(title, { body });
-    } catch {
-      /* The in-app notice is already visible. */
-    }
-  }
 }
 
 /** Desktop drops codexhost notifications from its own table; the window still receives them. */

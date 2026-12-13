@@ -5,7 +5,7 @@ description: "用 # 将子任务委派给其他 Agent 并行执行，或用 @ �
 
 # 多 Agent 委派
 
-CodexHost 支持在对话中直接跨 Agent 分配任务和传递上下文。原生子 Agent 只能调用同一个工具自己的模型，而 CodexHost 的委派可以跨不同 Agent 和账号运行。
+CodeX++ 支持在对话中直接跨 Agent 分配任务和传递上下文。原生子 Agent 只能调用同一个工具自己的模型，而 CodeX++ 的委派可以跨不同 Agent 和账号运行。
 
 ```text
 Claude Code ──▶ #pi (排查单测失败)
@@ -49,6 +49,6 @@ Grok        ──▶ @引用会话 ──▶ Pi (接力编写实现代码)
 
 ## 用 Worktree 隔离并行改动
 
-如果多个 Agent 需要同时修改同一个 Git 仓库，通过 CLI 或 MCP 发起委派时可以加上 `--worktree <分支名>`。CodexHost 会在 `.worktrees/` 下为每个子任务创建独立的分支与工作目录，互不覆盖文件。
+如果多个 Agent 需要同时修改同一个 Git 仓库，通过 CLI 或 MCP 发起委派时可以加上 `--worktree <分支名>`。CodeX++ 会在 `.worktrees/` 下为每个子任务创建独立的分支与工作目录，互不覆盖文件。
 
 详见 [CLI 参考](/docs/platform/cli) 与 [MCP 服务](/docs/platform/mcp)。

@@ -13,6 +13,13 @@ Codex Desktop 与独立 Web 设置共用「多 Agent 协作」页面（`packages
 - 首屏只读取偏好快照与已有本机连接状态，不并发探测全部模型目录；用户聚焦或点击某行下拉框时，按需对该 Harness 调用一次 `codexhost/harness/inspect`（默认 `refresh: false`），填充可用模型与所选模型支持的 `supportedThinkingOptionIds`。不支持 Thinking 选择或当前模型无可用档位时隐藏思考强度选择器。
 - 页面使用设置壳的 `@container codexhost-settings-page (max-width: 760px)` 切换宽屏与窄屏布局，Web 设置通过 `codexhost-settings.js` 复用同一页面实现。
 
+## 对话内就地设置
+
+- Composer 的 `#` 委派菜单在每个 Agent 行右侧显示当前默认 Model 标签；点该标签或按 `→` 打开旁侧的模型层（`packages/renderer-extension/src/renderer-delegation-default-picker.ts`），可改「跟随 Agent 默认」、Model 与 Thinking。点 Agent 行本身仍只插入 mention chip，行为不变。
+- 该层与设置页读写同一份 `values.delegation.byHarness`，同样只影响之后新建的委派会话；保存失败只在层内提示，不阻塞插入；Host 不提供委派偏好时不显示该入口。
+- 模型目录按 Host 与 Agent 缓存在 Renderer 内，用户展开才调用一次 `codexhost/harness/inspect`；已保存但目录不再返回的 Model 仍显示原值，不会被静默改写。
+- 菜单底部的「管理委派默认模型」跳转设置页 `delegation`，供批量配置。
+
 ## 委派启动解析
 
 新建委派在最终创建子 Thread 的 `HarnessDelegationCoordinator.start`（及官方 `codex` 路径）按「本次显式指定 › 委派默认设置 › Agent 原生默认」合并配置：

@@ -4,10 +4,17 @@ import {
   DEFAULT_RENDERER_SETTINGS_MESSAGES,
   type RendererSettingsMessages,
 } from "./localization.js";
+import {
+  findNavigationHost,
+  findSidebarDestinationList,
+  type NavigationHostLayout,
+} from "./navigation-host.js";
 
 export const SETTINGS_TRIGGER_ATTRIBUTE = "data-codexhost-settings-trigger";
 const SETTINGS_RAIL_SELECTOR = "nav[data-app-navigation-rail]";
 const SETTINGS_RAIL_DESTINATION_SELECTOR = "[data-sidebar-destination]";
+const NAV_ROW_LABEL_ATTRIBUTE = "data-codexhost-nav-label";
+const RAIL_QUOTA_ATTRIBUTE = "data-codexhost-rail-quota";
 const UPDATE_ACCENT = "#3b82f6";
 const RAIL_ICON_COLOR = "var(--color-text-secondary-ghost, rgba(26, 28, 31, 0.5))";
 const RAIL_ICON_HOVER_COLOR = "var(--color-text-secondary-ghost-hover, #1a1c1f)";
@@ -33,6 +40,7 @@ export interface RendererSettingsRailTriggerControl {
 interface RendererSettingsRailInsertionPoint {
   parent: HTMLElement;
   before: ChildNode | null;
+  layout: NavigationHostLayout;
 }
 
 export interface RendererSettingsContractInspection {
@@ -60,27 +68,88 @@ function hasDestination(element: Element): boolean {
  */
 function findRailInsertionPoint(rail: HTMLElement): RendererSettingsRailInsertionPoint | null {
   const column = [...rail.children].find(hasDestination) as HTMLElement | undefined;
-  return column ? { parent: column, before: null } : null;
+  return column ? { parent: column, before: null, layout: "rail" } : null;
+}
+
+function sidebarHosts(ownerDocument: Document): HTMLElement[] {
+  if (typeof ownerDocument.querySelectorAll !== "function") return [];
+  return [...ownerDocument.querySelectorAll<HTMLElement>("nav")].filter(
+    (nav) =>
+      !nav.hasAttribute("data-app-navigation-rail") &&
+      nav.querySelector(SETTINGS_RAIL_DESTINATION_SELECTOR) !== null,
+  );
 }
 
 export function inspectRendererSettingsContract(
   ownerDocument: Document = document,
 ): RendererSettingsContractInspection {
-  const rails = [...ownerDocument.querySelectorAll<HTMLElement>(SETTINGS_RAIL_SELECTOR)];
+  const rails = [
+    ...(typeof ownerDocument.querySelectorAll === "function"
+      ? ownerDocument.querySelectorAll<HTMLElement>(SETTINGS_RAIL_SELECTOR)
+      : []),
+    ...sidebarHosts(ownerDocument),
+  ];
   const visibleRails = rails.filter(isVisible);
   return {
     railCount: rails.length,
     visibleRailCount: visibleRails.length,
-    insertionPointCount: visibleRails.filter((rail) => findRailInsertionPoint(rail) !== null)
-      .length,
+    insertionPointCount: visibleRails.filter((rail) =>
+      rail.hasAttribute("data-app-navigation-rail")
+        ? findRailInsertionPoint(rail) !== null
+        : findSidebarDestinationList(rail) !== null,
+    ).length,
   };
 }
 
 function findRendererSettingsRailInsertionPoint(
   ownerDocument: Document,
 ): RendererSettingsRailInsertionPoint | null {
-  const rail = ownerDocument.querySelector<HTMLElement>(SETTINGS_RAIL_SELECTOR);
-  return rail && isVisible(rail) ? findRailInsertionPoint(rail) : null;
+  const host = findNavigationHost(ownerDocument);
+  if (!host) return null;
+  if (host.layout === "rail") return findRailInsertionPoint(host.element);
+  const list = findSidebarDestinationList(host.element);
+  if (!list) return null;
+  const quota = [...list.children].find(
+    (child) => child instanceof HTMLElement && child.hasAttribute(RAIL_QUOTA_ATTRIBUTE),
+  );
+  return { parent: list, before: quota ?? null, layout: "sidebar" };
+}
+
+function applyNavigationControlLayout(
+  button: HTMLElement,
+  layout: NavigationHostLayout,
+  label: string,
+): void {
+  const existing = button.querySelector<HTMLElement>(`[${NAV_ROW_LABEL_ATTRIBUTE}]`);
+  if (layout === "rail") {
+    button.style.width = "36px";
+    button.style.height = "36px";
+    button.style.justifyContent = "center";
+    button.style.padding = "0";
+    button.style.gap = "0";
+    button.style.marginInline = "auto";
+    existing?.remove();
+    return;
+  }
+  button.style.width = "100%";
+  button.style.height = "30px";
+  button.style.justifyContent = "flex-start";
+  button.style.padding = "0 10px";
+  button.style.gap = "8px";
+  button.style.marginInline = "0";
+  button.style.borderRadius = "8px";
+  let text = existing;
+  if (!text) {
+    text = button.ownerDocument.createElement("span");
+    text.setAttribute(NAV_ROW_LABEL_ATTRIBUTE, "");
+    text.style.fontSize = "13px";
+    text.style.lineHeight = "18px";
+    text.style.overflow = "hidden";
+    text.style.textOverflow = "ellipsis";
+    text.style.whiteSpace = "nowrap";
+    button.append(text);
+  }
+  text.textContent = label;
 }
 
 export function mountRendererSettingsTrigger(
@@ -232,6 +301,14 @@ export function installRendererSettingsRailTrigger(options: {
       trigger.setUpdateAvailable(updateAvailable);
       trigger.setSelected(selected);
     }
+    trigger.root.style.width = insertionPoint.layout === "sidebar" ? "100%" : "";
+    trigger.root.style.justifyContent = insertionPoint.layout === "sidebar" ? "stretch" : "center";
+    applyNavigationControlLayout(
+      trigger.button,
+      insertionPoint.layout,
+      options.messages?.settingsButtonTitle ??
+        DEFAULT_RENDERER_SETTINGS_MESSAGES.settingsButtonTitle,
+    );
     if (
       trigger.root.parentElement !== insertionPoint.parent ||
       trigger.root.nextSibling !== insertionPoint.before
@@ -239,8 +316,15 @@ export function installRendererSettingsRailTrigger(options: {
       insertionPoint.parent.insertBefore(trigger.root, insertionPoint.before);
     }
     const preceding = options.precedingButton;
-    if (preceding && preceding.nextSibling !== trigger.root) {
-      insertionPoint.parent.insertBefore(preceding, trigger.root);
+    if (preceding) {
+      applyNavigationControlLayout(
+        preceding,
+        insertionPoint.layout,
+        preceding.title || preceding.getAttribute("aria-label") || "",
+      );
+      if (preceding.nextSibling !== trigger.root) {
+        insertionPoint.parent.insertBefore(preceding, trigger.root);
+      }
     }
     return true;
   };

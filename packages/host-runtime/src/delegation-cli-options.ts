@@ -5,11 +5,16 @@ const FREE_TEXT_OPTIONS: ReadonlySet<string> = new Set([
   "--task",
   "--task-name",
   "--message",
+  "--body",
   "--feedback",
   "--name",
+  "--text",
+  "--instructions",
+  "--note",
+  "--context",
 ]);
 /** Options that may be given more than once; every value is kept in order. */
-const REPEATABLE_OPTIONS: ReadonlySet<string> = new Set(["--ref"]);
+const REPEATABLE_OPTIONS: ReadonlySet<string> = new Set(["--ref", "--note"]);
 
 export interface DelegationCliArguments {
   positionals: string[];

@@ -4,7 +4,7 @@ fn main() -> std::process::ExitCode {
     match codexhost_shell::run() {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("CodexHost: {error}");
+            eprintln!("CodeX++: {error}");
             std::process::ExitCode::FAILURE
         }
     }

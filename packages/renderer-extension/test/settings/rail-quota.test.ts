@@ -928,4 +928,218 @@ describe("Left rail Harness quota widget", () => {
     expect(listHarnessAccountSources).not.toHaveBeenCalled();
     control.dispose();
   });
+
+  it("reorders a horizontal quota row by dragging left and with Alt+ArrowLeft", async () => {
+    document.body.innerHTML = `
+      <nav>
+        <div data-sidebar-nav-list>
+          <button data-sidebar-destination="builtin:space">Space</button>
+          <button data-sidebar-destination="builtin:sites">Sites</button>
+        </div>
+      </nav>
+    `;
+    const nav = document.querySelector("nav")!;
+    nav.getBoundingClientRect = () => ({
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      bottom: 800,
+      right: 320,
+      width: 320,
+      height: 800,
+      toJSON() {},
+    });
+    const control = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => ({
+        listHarnessAccounts: async () => ({
+          accounts: [
+            {
+              harnessId: harnessIdSchema.parse("antigravity"),
+              harnessName: "Antigravity CLI",
+              credits: { usedPercent: 30, periodType: "five_hour" as const },
+            },
+            {
+              harnessId: harnessIdSchema.parse("cursor-cli"),
+              harnessName: "Cursor CLI",
+              credits: { usedPercent: 45, periodType: "monthly" as const },
+            },
+            {
+              harnessId: harnessIdSchema.parse("qoder-cn"),
+              harnessName: "Qoder CN",
+              credits: { usedPercent: 10, periodType: "monthly" as const },
+            },
+          ],
+        }),
+      }),
+      onOpenAccounts: vi.fn(),
+    });
+    const dispatchPointer = (
+      target: EventTarget,
+      type: "pointerdown" | "pointermove" | "pointerup",
+      clientX: number,
+    ) => {
+      const event = new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX,
+        clientY: 40,
+        button: 0,
+      });
+      Object.defineProperty(event, "pointerId", { value: 1 });
+      Object.defineProperty(event, "isPrimary", { value: true });
+      target.dispatchEvent(event);
+    };
+    try {
+      await vi.waitFor(() => {
+        expect(document.querySelectorAll("button[data-rail-quota-harness]")).toHaveLength(3);
+      });
+      const container = document.querySelector(`[${RAIL_QUOTA_ATTRIBUTE}]`)!;
+      expect(container.style.flexDirection).toBe("row");
+      const buttons = [
+        ...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]"),
+      ];
+      buttons.forEach((button, index) => {
+        const left = 20 + index * 40;
+        button.getBoundingClientRect = () => ({
+          x: left,
+          y: 20,
+          top: 20,
+          left,
+          bottom: 56,
+          right: left + 36,
+          width: 36,
+          height: 36,
+          toJSON() {},
+        });
+      });
+      dispatchPointer(buttons[2]!, "pointerdown", 120);
+      dispatchPointer(window, "pointermove", 30);
+      expect(buttons[0]!.style.transform).toBe("translateX(40px)");
+      expect(buttons[1]!.style.transform).toBe("translateX(40px)");
+      dispatchPointer(window, "pointerup", 30);
+      expect(
+        [...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]")].map(
+          (button) => button.dataset.railQuotaHarness,
+        ),
+      ).toEqual(["qoder-cn", "antigravity", "cursor-cli"]);
+
+      const cursor = container.querySelector<HTMLButtonElement>(
+        'button[data-rail-quota-harness="cursor-cli"]',
+      )!;
+      cursor.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, bubbles: true }),
+      );
+      expect(
+        [...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]")].map(
+          (button) => button.dataset.railQuotaHarness,
+        ),
+      ).toEqual(["qoder-cn", "cursor-cli", "antigravity"]);
+    } finally {
+      control.dispose();
+    }
+  });
+
+  it("opens the current Codex quota with reset cards and keeps popover actions after a redraw", async () => {
+    document.body.innerHTML = `
+      <nav>
+        <div data-sidebar-nav-list>
+          <button data-sidebar-destination="builtin:space">Space</button>
+        </div>
+      </nav>
+    `;
+    document.querySelector("nav")!.getBoundingClientRect = () => ({
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      bottom: 800,
+      right: 320,
+      width: 320,
+      height: 800,
+      toJSON() {},
+    });
+    const resetsAt = new Date(Date.now() + 6 * 86_400_000).toISOString();
+    const expiresAt = new Date(Date.now() + 13 * 86_400_000).toISOString();
+    const inspectCodexAccountUsage = vi.fn(async () => ({
+      accountId: "acc",
+      usage: null,
+      freshness: "live" as const,
+      observedAt: new Date().toISOString(),
+      accountCredits: {
+        usedPercent: 0,
+        periodType: "seven_day" as const,
+        resetsAt,
+        resetCredits: {
+          availableCount: 1,
+          nextExpiresAt: expiresAt,
+          expiresAt: [expiresAt],
+        },
+      },
+    }));
+    const onOpenAccounts = vi.fn();
+    const client = {
+      listCodexAccounts: async () => ({
+        version: 2 as const,
+        currentAccountId: "acc",
+        phase: "ready" as const,
+        revision: 1,
+        accounts: [{ accountId: "acc", label: "Codex", planType: "plus" as const }],
+      }),
+      inspectCodexAccountUsage,
+      listHarnessAccounts: async () => ({
+        accounts: [
+          {
+            harnessId: harnessIdSchema.parse("antigravity"),
+            harnessName: "Antigravity CLI",
+            credits: { usedPercent: 20, periodType: "five_hour" as const },
+          },
+        ],
+      }),
+    };
+    const control = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => client,
+      onOpenAccounts,
+    });
+    try {
+      await vi.waitFor(() => {
+        expect(document.querySelector("[data-rail-quota-codex]")).not.toBeNull();
+      });
+      const codex = document.querySelector<HTMLButtonElement>("[data-rail-quota-codex]")!;
+      const harness = document.querySelector<HTMLButtonElement>("[data-rail-quota-harness]")!;
+      expect(
+        codex.compareDocumentPosition(harness) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      codex.click();
+      const popover = document.querySelector("[data-codexhost-rail-quota-popover]")!;
+      expect(popover.textContent).toContain("Codex · Plus");
+      expect(popover.textContent).toContain("本周");
+      expect(popover.textContent).toContain("后重置");
+      expect(popover.textContent).toContain("可用重置卡 1 张");
+      expect(popover.textContent).toContain("过期");
+      expect(popover.textContent).not.toContain("使用");
+      const refresh = popover.querySelector<HTMLButtonElement>('button[aria-label="刷新额度"]')!;
+      refresh.click();
+      await vi.waitFor(() => {
+        expect(inspectCodexAccountUsage).toHaveBeenCalledWith({ accountId: "acc", refresh: true });
+      });
+
+      harness.click();
+      const manage = [...popover.querySelectorAll("button")].find((button) =>
+        button.textContent?.includes("管理账号"),
+      )!;
+      manage.dispatchEvent(new Event("pointerup", { bubbles: true }));
+      expect(onOpenAccounts).toHaveBeenCalledOnce();
+    } finally {
+      control.dispose();
+    }
+  });
 });

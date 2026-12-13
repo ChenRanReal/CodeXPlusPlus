@@ -5,7 +5,11 @@ import path from "node:path";
 
 import type { CodeBuddyAccountStoreLike } from "@codexhost/adapter-codebuddy";
 import type { HarnessDirectoryAccount } from "@codexhost/harness-adapter";
-import { DailyCheckinScheduler } from "@codexhost/harness-adapter/daily-checkin";
+import {
+  DailyCheckinScheduler,
+  formatDailyCheckinNotification,
+} from "@codexhost/harness-adapter/daily-checkin";
+import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
 
 import { checkinWorkBuddyAccount, workBuddyAccountCheckedIn } from "./account-checkin.js";
 
@@ -234,6 +238,7 @@ export class WorkBuddyAccountStore implements CodeBuddyAccountStoreLike {
     authInfoPath?: string,
     siblingAuthInfoPath?: string,
     scheduleDailyCheckin = false,
+    notifyLocal?: HarnessPluginContext["notifyLocal"],
   ) {
     this.#root = path.join(dataDirectory, "workbuddy-accounts");
     this.#adoptedHome = path.resolve(adoptedHome);
@@ -250,6 +255,17 @@ export class WorkBuddyAccountStore implements CodeBuddyAccountStoreLike {
           const login = this.#nativeBillingLogin();
           return login?.userId === userId && workBuddyAccountCheckedIn(login, signal);
         },
+        ...(notifyLocal
+          ? {
+              onAutoCheckinComplete: ({ result }) => {
+                const notification = formatDailyCheckinNotification({
+                  harnessName: "WorkBuddy",
+                  result,
+                });
+                return notification ? notifyLocal(notification) : undefined;
+              },
+            }
+          : {}),
       });
     }
   }

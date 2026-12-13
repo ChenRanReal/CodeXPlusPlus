@@ -35,7 +35,7 @@ Desktop 可能在 `thread/fork` 中省略 Model，原生 app-server 因此使用
 
 ## Desktop 创建入口
 
-Renderer 请求桥不使用 Host 上最后一次选择覆盖 `thread/start`。普通外部草稿通过当前 `client-new-thread` 身份绑定的原生草稿 setter 携带 transport Model，同时携带与该 setter 关联的当前 `usesAccountPreferences` 模式，设置 `modelSettingsPersistAsDefault: false`，不修改官方默认 Model；切回 Codex 时恢复该草稿的原始设置。无法验证草稿 setter、当前账号设置模式或原生创建接入时，外部草稿不可提交。同一草稿可以对应多个 Hook setter，绑定按每个 setter 的草稿身份及 Model 上下文验证，不要求整个 Composer 只有一个 setter。已有 Thread 继续依据持久化归属，不写入草稿设置。
+Renderer 请求桥不使用 Host 上最后一次选择覆盖 `thread/start`。普通外部草稿通过当前 `client-new-thread` 身份绑定的原生草稿 setter 携带 transport Model，写入 `modelSettings` 并把草稿标记为 `isManuallyChanged`，不修改官方默认 Model；切回 Codex 时按「草稿当前 Model 仍等于本次写入的 carrier」判断归属并恢复该草稿的原始 `modelSettings` 与 `isManuallyChanged`，用户之后自行选择的原生 Model 不会被覆盖。无法验证草稿 setter 或原生创建接入时，外部草稿不可提交。同一草稿可以对应多个 Hook setter，绑定按每个 setter 的草稿身份及同一 memo 行中共享的 Model setter 上下文验证，不要求整个 Composer 只有一个 setter。Desktop 26.1209 起该 Model 上下文不再携带 `usesAccountPreferences`，草稿也不再写 `modelSettingsPersistAsDefault`；Model 上下文与草稿身份可能分处不同 memo 行，绑定只按共享的草稿 setter 关联。已有 Thread 继续依据持久化归属，不写入草稿设置。
 
 选择策略先登记当前草稿的选择，再写入草稿模型；原生存储在写入时同步渲染新创建模式，也能读到本次选择。策略拒绝时不写草稿；草稿 setter 拒绝写入时（包括已执行 updater 后才拒绝提交），把该草稿的选择恢复为写入前草稿实际携带的 carrier（原本没有外部 carrier 时清除），不改动其他草稿。writer 只在 setter 正常返回后才记录新 carrier；updater 延迟执行时，连续外部选择共享首次写入前的原生设置，切回 Codex 或卸载时排队恢复该设置。
 

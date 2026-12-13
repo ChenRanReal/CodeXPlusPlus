@@ -5,7 +5,7 @@ description: 按固定时间在本地项目目录自动运行指定的外部 Age
 
 # 定时任务
 
-CodexHost 扩展了 Codex Desktop 内置的定时任务（Automations），支持将本地定时任务指定给外部 Agent、对应模型和本地项目文件夹。
+CodeX++ 扩展了 Codex Desktop 内置的定时任务（Automations），支持将本地定时任务指定给外部 Agent、对应模型和本地项目文件夹。
 
 ## 创建定时任务
 

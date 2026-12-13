@@ -54,7 +54,7 @@ function sidebar(en: boolean): DefaultTheme.SidebarItem[] {
 }
 
 export default defineConfig({
-  title: "CodexHost",
+  title: "CodeX++",
   description: "在 Codex Desktop 与 Web 中运行本机编码 Agent。",
   cleanUrls: true,
   srcExclude: ["README.md"],
@@ -89,7 +89,7 @@ export default defineConfig({
           linkLabel: "返回首页",
           linkText: "返回首页",
         },
-        footer: { message: 'CodexHost 文档 · <a href="/llms.txt">llms.txt</a>' },
+        footer: { message: 'CodeX++ 文档 · <a href="/llms.txt">llms.txt</a>' },
       },
     },
     en: {
@@ -112,12 +112,12 @@ export default defineConfig({
         ],
         sidebar: { "/en/docs/": sidebar(true) },
         outline: { label: "On this page", level: [2, 3] },
-        footer: { message: 'CodexHost Documentation · <a href="/llms.txt">llms.txt</a>' },
+        footer: { message: 'CodeX++ Documentation · <a href="/llms.txt">llms.txt</a>' },
       },
     },
   },
   themeConfig: {
-    logo: { src: "/logo.svg", alt: "CodexHost" },
+    logo: { src: "/logo.svg", alt: "CodeX++" },
     socialLinks: [{ icon: "github", link: "https://github.com/BytePioneer-AI/codex-host" }],
     search: {
       provider: "local",

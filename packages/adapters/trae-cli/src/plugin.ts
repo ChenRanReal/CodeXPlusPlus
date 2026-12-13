@@ -16,8 +16,13 @@ export function createHarnessAdapter(context: HarnessPluginContext): TraeAdapter
   const accountStore = new TraeAccountStore(dataDirectory, adoptedTraeHome(environment));
   const dailyCheckin = context.managedRemoteHost
     ? undefined
-    : new TraeDailyCheckin(path.join(dataDirectory, "trae-cli-accounts", "daily-checkin"), () =>
-        accountStore.checkinAccounts(),
+    : new TraeDailyCheckin(
+        path.join(dataDirectory, "trae-cli-accounts", "daily-checkin"),
+        () => accountStore.checkinAccounts(),
+        undefined,
+        undefined,
+        undefined,
+        context.notifyLocal,
       );
   return Object.assign(
     new TraeAdapter({

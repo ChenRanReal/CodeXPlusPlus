@@ -117,14 +117,14 @@ describe("delegation Skill installation", () => {
     expect(CODEXHOST_DELEGATION_SKILL).toContain("short task name that tells it apart");
   });
 
-  it("scopes delegation requests to CodexHost and points execution to the authoritative help", () => {
-    expect(CODEXHOST_DELEGATION_SKILL).toContain("version: 19");
+  it("scopes delegation requests to CodeX++ and points execution to the authoritative help", () => {
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("version: 20");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("task add --title");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("workflow run --template <id>");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("write the text to a UTF-8 file");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("instead of shell heredocs");
     expect(CODEXHOST_DELEGATION_SKILL).toContain("never start a duplicate task");
-    expect(CODEXHOST_DELEGATION_SKILL).toContain("Use in a CodexHost-managed session");
+    expect(CODEXHOST_DELEGATION_SKILL).toContain("Use in a CodeX++-managed session");
     expect(CODEXHOST_DELEGATION_SKILL).toContain(
       "when the user explicitly requests\n  delegation or Thread operations through the codexhost CLI bridge",
     );

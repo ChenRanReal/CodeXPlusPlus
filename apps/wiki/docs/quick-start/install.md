@@ -1,11 +1,11 @@
 ---
 title: 安装与运行
-description: 安装 CodexHost 并管理桌面端、Web 端与后台服务。
+description: 安装 CodeX++ 并管理桌面端、Web 端与后台服务。
 ---
 
 # 安装与运行
 
-CodexHost 提供三种安装方式：桌面安装包、npm 命令行与 WinGet。
+CodeX++ 提供三种安装方式：桌面安装包、npm 命令行与 WinGet。
 
 ## 安装
 
@@ -34,11 +34,7 @@ codexhost stop     # 停止全部后台服务
 
 ### WinGet（Windows x64 / ARM64）
 
-安装与后续升级均使用同一条命令：
-
-```powershell
-winget install --id BytePioneer-AI.CodexHost --exact
-```
+本分支没有发布 WinGet 包；请按仓库 README 的「从源码启动」安装。
 
 ## 前置条件
 

@@ -25,10 +25,13 @@ export interface RailQuotaDragController {
   dispose(): void;
 }
 
+type DragAxis = "x" | "y";
+
 interface DragSession {
   readonly pointerId: number;
   readonly startX: number;
   readonly startY: number;
+  readonly axis: DragAxis;
   readonly draggedButton: HTMLButtonElement;
   readonly draggedId: string;
   readonly buttons: readonly HTMLButtonElement[];
@@ -40,22 +43,32 @@ interface DragSession {
   previousBodyUserSelect: string;
 }
 
-function measureLayout(buttons: readonly HTMLButtonElement[]): {
+function dragAxis(root: HTMLElement): DragAxis {
+  return root.style.flexDirection === "row" ? "x" : "y";
+}
+
+function measureLayout(
+  buttons: readonly HTMLButtonElement[],
+  axis: DragAxis,
+): {
   readonly initialCenters: number[];
   readonly stepPx: number;
 } {
   const rects = buttons.map((button) =>
     typeof button.getBoundingClientRect === "function"
       ? button.getBoundingClientRect()
-      : { top: 0, height: 0 },
+      : { top: 0, left: 0, width: 0, height: 0 },
   );
+  const start = (rect: { top: number; left: number }) => (axis === "x" ? rect.left : rect.top);
+  const size = (rect: { width: number; height: number }) =>
+    axis === "x" ? rect.width : rect.height;
   const measured =
     rects.length >= 2 &&
-    rects.every((rect) => rect.height > 0) &&
-    rects[rects.length - 1]!.top > rects[0]!.top;
+    rects.every((rect) => size(rect) > 0) &&
+    start(rects[rects.length - 1]!) > start(rects[0]!);
 
   if (measured) {
-    const initialCenters = rects.map((rect) => rect.top + rect.height / 2);
+    const initialCenters = rects.map((rect) => start(rect) + size(rect) / 2);
     const totalSpan = initialCenters[initialCenters.length - 1]! - initialCenters[0]!;
     const stepPx = Math.max(1, totalSpan / (initialCenters.length - 1));
     return { initialCenters, stepPx };
@@ -91,9 +104,9 @@ function eventCoord(value: unknown): number {
 }
 
 /**
- * Attach vertical pointer-based drag-to-reorder behavior to the left-rail quota
- * icon container. Keeps single clicks intact for opening/pinning the popover
- * and animates sibling slots live while dragging.
+ * Drag-to-reorder for the quota icon strip. A vertical rail moves on Y; a
+ * horizontal sidebar row moves on X. Clicks that do not cross the drag
+ * threshold still open the popover.
  */
 export function attachRailQuotaDrag(options: RailQuotaDragOptions): RailQuotaDragController {
   const { root, ownerWindow } = options;
@@ -144,16 +157,18 @@ export function attachRailQuotaDrag(options: RailQuotaDragOptions): RailQuotaDra
     }
   };
 
-  const applyDragTransforms = (current: DragSession, clientY: number): void => {
-    const rawDeltaY = clientY - current.startY;
+  const applyDragTransforms = (current: DragSession, clientCoord: number): void => {
+    const origin = current.axis === "x" ? current.startX : current.startY;
+    const rawDelta = clientCoord - origin;
     const minDelta = -current.fromIndex * current.stepPx - EDGE_OVERSCROLL_PX;
     const maxDelta =
       (current.buttons.length - 1 - current.fromIndex) * current.stepPx + EDGE_OVERSCROLL_PX;
-    const clampedDeltaY = Math.max(minDelta, Math.min(maxDelta, rawDeltaY));
+    const clampedDelta = Math.max(minDelta, Math.min(maxDelta, rawDelta));
+    const shiftName = current.axis === "x" ? "translateX" : "translateY";
 
-    current.draggedButton.style.transform = `translateY(${Math.round(clampedDeltaY)}px) scale(1.06)`;
+    current.draggedButton.style.transform = `${shiftName}(${Math.round(clampedDelta)}px) scale(1.06)`;
 
-    const draggedCenterY = current.initialCenters[current.fromIndex]! + clampedDeltaY;
+    const draggedCenterY = current.initialCenters[current.fromIndex]! + clampedDelta;
     const targetIndex = computeTargetIndex(
       current.initialCenters,
       current.fromIndex,
@@ -174,7 +189,9 @@ export function attachRailQuotaDrag(options: RailQuotaDragOptions): RailQuotaDra
         shift = current.stepPx;
       }
       current.buttons[index]!.style.transform =
-        shift === 0 ? "" : `translateY(${Math.round(shift)}px)`;
+        shift === 0
+          ? ""
+          : `${current.axis === "x" ? "translateX" : "translateY"}(${Math.round(shift)}px)`;
     }
   };
 
@@ -245,12 +262,14 @@ export function attachRailQuotaDrag(options: RailQuotaDragOptions): RailQuotaDra
     if (!current.active) {
       const deltaX = Math.abs(clientX - current.startX);
       const deltaY = Math.abs(clientY - current.startY);
-      if (deltaY < DRAG_THRESHOLD_PX || deltaY < deltaX) return;
+      const primary = current.axis === "x" ? deltaX : deltaY;
+      const cross = current.axis === "x" ? deltaY : deltaX;
+      if (primary < DRAG_THRESHOLD_PX || primary < cross) return;
       activateSession(current);
     }
 
     event.preventDefault();
-    applyDragTransforms(current, clientY);
+    applyDragTransforms(current, current.axis === "x" ? clientX : clientY);
   };
 
   const onPointerUp = (event: PointerEvent): void => {
@@ -291,11 +310,13 @@ export function attachRailQuotaDrag(options: RailQuotaDragOptions): RailQuotaDra
     const fromIndex = buttons.indexOf(button);
     if (fromIndex < 0) return;
 
-    const { initialCenters, stepPx } = measureLayout(buttons);
+    const axis = dragAxis(root);
+    const { initialCenters, stepPx } = measureLayout(buttons, axis);
     session = {
       pointerId: eventPointerId(event),
       startX: eventCoord(event.clientX),
       startY: eventCoord(event.clientY),
+      axis,
       draggedButton: button,
       draggedId,
       buttons,

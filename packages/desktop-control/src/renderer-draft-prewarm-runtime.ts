@@ -334,7 +334,7 @@ export function createDraftPrewarmPolicyBridge(
       "$runtimePath = [string]$descriptor.runtimePath; " +
       "if (-not [System.IO.Path]::IsPathRooted($nodePath) -or -not [System.IO.Path]::IsPathRooted($runtimePath)) { throw 'Invalid codexhost Remote Control runtime path' }; " +
       "$owner = Get-Process -Id ([int]$descriptor.ownerPid) -ErrorAction SilentlyContinue; " +
-      "if ($null -eq $owner) { throw 'CodexHost Remote Control runtime is not running' }; " +
+      "if ($null -eq $owner) { throw 'CodeX++ Remote Control runtime is not running' }; " +
       "$env:CODEXHOST_REMOTE_CONTROL_BRIDGE_PIPE = [string]$descriptor.pipePath; " +
       "& $nodePath $runtimePath '--codexhost-remote-control-bridge'; " +
       "exit $LASTEXITCODE";

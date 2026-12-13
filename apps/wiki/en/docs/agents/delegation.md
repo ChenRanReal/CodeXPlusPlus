@@ -5,7 +5,7 @@ description: "Spawn parallel child tasks across agents with # or hand off sessio
 
 # Delegation
 
-CodexHost lets agents delegate tasks and share context across tool boundaries. Unlike native subagents that stay locked to a single provider, CodexHost delegation can route work to any installed agent.
+CodeX++ lets agents delegate tasks and share context across tool boundaries. Unlike native subagents that stay locked to a single provider, CodeX++ delegation can route work to any installed agent.
 
 ```text
 Claude Code ──▶ #pi (debug flaky test)
@@ -49,6 +49,6 @@ The new agent reads the referenced thread's transcript on demand and can even se
 
 ## Isolate parallel edits with Git worktrees
 
-When multiple agents edit the same repository at the same time, pass `--worktree <branch-name>` via the CLI or MCP `delegate_start` tool. CodexHost creates an isolated `.worktrees/` checkout and branch for each worker so files never collide.
+When multiple agents edit the same repository at the same time, pass `--worktree <branch-name>` via the CLI or MCP `delegate_start` tool. CodeX++ creates an isolated `.worktrees/` checkout and branch for each worker so files never collide.
 
 See [CLI Reference](/en/docs/platform/cli) and [MCP Server](/en/docs/platform/mcp).

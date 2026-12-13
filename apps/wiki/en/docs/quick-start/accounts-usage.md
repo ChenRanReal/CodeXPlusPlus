@@ -5,13 +5,13 @@ description: View live quotas across agents, import credentials into Pi, and tra
 
 # Accounts & Usage
 
-CodexHost reads your existing agent sign-ins in read-only mode. It does not store passwords centrally or modify official Codex login flows.
+CodeX++ reads your existing agent sign-ins in read-only mode. It does not store passwords centrally or modify official Codex login flows.
 
 ## Quota isolation
 
 In standard Codex Desktop, exhausting your 5-hour or 7-day ChatGPT / Codex allowance locks the message composer.
 
-With CodexHost, only native Codex threads use Codex quota. When Codex hits its limit, switch the bottom-right composer selector to Claude Code, Pi, OpenCode, Grok, DSH, or another installed agent to keep working—each uses its own local login or API key.
+With CodeX++, only native Codex threads use Codex quota. When Codex hits its limit, switch the bottom-right composer selector to Claude Code, Pi, OpenCode, Grok, DSH, or another installed agent to keep working—each uses its own local login or API key.
 
 ## Quota overview
 
@@ -43,4 +43,4 @@ In sessions that report usage metrics, click the usage indicator in the bottom s
 
 ### Global usage dashboard
 
-Open **Usage Statistics** in **codexhost Settings** or the **Local Console (`codexhost console`)**. CodexHost scans and deduplicates native session logs across Codex and external agents, breaking down token totals and estimated spend by model, agent, and date.
+Open **Usage Statistics** in **codexhost Settings** or the **Local Console (`codexhost console`)**. CodeX++ scans and deduplicates native session logs across Codex and external agents, breaking down token totals and estimated spend by model, agent, and date.

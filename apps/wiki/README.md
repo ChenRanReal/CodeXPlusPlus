@@ -1,4 +1,4 @@
-# CodexHost Wiki
+# CodeX++ Wiki
 
 独立的 VitePress 静态文档子工程，使用默认主题，不属于根 npm workspaces，也不依赖仓库外部文件。`public/images/hero-desktop-phone.png` 是仓库展示图的独立副本。
 

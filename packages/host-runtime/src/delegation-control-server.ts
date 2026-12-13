@@ -20,6 +20,15 @@ import {
 import { waitManyThreads } from "./delegation-wait-many.js";
 import { matchesBearerToken } from "./bearer-token.js";
 import type { HostInventory } from "./host-inventory.js";
+import type { AgentApi, MemoryScope } from "./agents/agent-service.js";
+import type { AgentProfileInput, AgentRole } from "./agents/agent-store.js";
+import type { GithubSourceSettings } from "./sources/github-source.js";
+import type { SourceApi } from "./sources/source-service.js";
+import type { UsageLimitResumeApi } from "./usage-limit-resume.js";
+import type { ScheduledSendApi } from "./scheduled-sends.js";
+import type { ThreadReviewApi } from "./thread-review.js";
+import type { WaitingSummaryApi } from "./waiting-summary.js";
+import { formatQuotaAdvice, quotaAdvice, type QuotaPaceWindow } from "./quota-pace.js";
 import { validateThreadExportInput, type ThreadExportInput } from "./delegation-thread-export.js";
 import { readThreadResultFile } from "./thread-result-file.js";
 import { validateReadOptions } from "./delegation-snapshot.js";
@@ -146,6 +155,300 @@ function workflowApi(api: DelegationWorkflowApi | undefined): DelegationWorkflow
   return api;
 }
 
+function sourceApi(api: SourceApi | undefined): SourceApi {
+  if (!api)
+    throw new DelegationControlError("UNSUPPORTED", "Sources are unavailable on this Runtime");
+  return api;
+}
+
+function resumeApi(api: UsageLimitResumeApi | undefined): UsageLimitResumeApi {
+  if (!api) throw new DelegationControlError("UNSUPPORTED", "Usage limit resumes are unavailable");
+  return api;
+}
+
+function agentApi(api: AgentApi | undefined): AgentApi {
+  if (!api)
+    throw new DelegationControlError("UNSUPPORTED", "Named agents are unavailable on this Runtime");
+  return api;
+}
+
+function scheduleApi(api: ScheduledSendApi | undefined): ScheduledSendApi {
+  if (!api)
+    throw new DelegationControlError(
+      "UNSUPPORTED",
+      "Scheduled sends are unavailable on this Runtime",
+    );
+  return api;
+}
+
+function reviewApi(api: ThreadReviewApi | undefined): ThreadReviewApi {
+  if (!api)
+    throw new DelegationControlError("UNSUPPORTED", "Thread review is unavailable on this Runtime");
+  return api;
+}
+
+function waitingApi(api: WaitingSummaryApi | undefined): WaitingSummaryApi {
+  if (!api)
+    throw new DelegationControlError(
+      "UNSUPPORTED",
+      "Waiting summary is unavailable on this Runtime",
+    );
+  return api;
+}
+
+function onlyKeys(body: Record<string, unknown>, allowed: readonly string[], name: string): void {
+  for (const key of Object.keys(body)) {
+    if (!allowed.includes(key))
+      throw new DelegationControlError("INVALID_ARGUMENT", `Unknown ${name} option: ${key}`);
+  }
+}
+
+function nonEmptyString(value: unknown, field: string): string {
+  if (typeof value !== "string" || !value.trim())
+    throw new DelegationControlError("INVALID_ARGUMENT", `${field} must be a non-empty string`);
+  return value;
+}
+
+/** Validates source settings at the Runtime boundary; a token is never echoed back. */
+function parseSourceSettings(body: Record<string, unknown>): GithubSourceSettings {
+  onlyKeys(
+    body,
+    [
+      "id",
+      "provider",
+      "repo",
+      "token",
+      "labels",
+      "limit",
+      "harnessId",
+      "permissionModeId",
+      "cwd",
+      "assignee",
+    ],
+    "source",
+  );
+  const id = nonEmptyString(body.id, "id");
+  if (!/^[a-z0-9][a-z0-9-]{0,63}$/u.test(id))
+    throw new DelegationControlError(
+      "INVALID_ARGUMENT",
+      "id must use lowercase letters, digits and hyphens (at most 64 characters)",
+    );
+  if (body.provider !== "github")
+    throw new DelegationControlError("INVALID_ARGUMENT", "provider must be github");
+  const repo = nonEmptyString(body.repo, "repo");
+  if (!/^[^/\s]+\/[^/\s]+$/u.test(repo))
+    throw new DelegationControlError("INVALID_ARGUMENT", "repo must be owner/repo");
+  const token = nonEmptyString(body.token, "token");
+  const settings: GithubSourceSettings = { id, provider: "github", repo, token };
+  if (body.labels !== undefined) {
+    if (
+      !Array.isArray(body.labels) ||
+      body.labels.length > 16 ||
+      body.labels.some((label) => typeof label !== "string" || !label.trim())
+    )
+      throw new DelegationControlError("INVALID_ARGUMENT", "labels must be an array of names");
+    settings.labels = body.labels as string[];
+  }
+  if (body.limit !== undefined) {
+    if (
+      typeof body.limit !== "number" ||
+      !Number.isInteger(body.limit) ||
+      body.limit < 1 ||
+      body.limit > 50
+    )
+      throw new DelegationControlError("INVALID_ARGUMENT", "limit must be an integer from 1 to 50");
+    settings.limit = body.limit;
+  }
+  if (body.harnessId !== undefined)
+    settings.harnessId = nonEmptyString(body.harnessId, "harnessId");
+  if (body.permissionModeId !== undefined) {
+    const mode = nonEmptyString(body.permissionModeId, "permissionModeId");
+    if (mode.length > 128 || !/^[A-Za-z0-9._~:-]+$/u.test(mode))
+      throw new DelegationControlError("INVALID_ARGUMENT", "permissionModeId is not a valid ID");
+    settings.permissionModeId = mode;
+  }
+  if (body.cwd !== undefined) settings.cwd = nonEmptyString(body.cwd, "cwd");
+  if (body.assignee !== undefined) settings.assignee = nonEmptyString(body.assignee, "assignee");
+  return settings;
+}
+
+const AGENT_INSTRUCTION_MAX = 20_000;
+
+/** Where a memory entry applies; a project entry is filed under its repository's main checkout. */
+function parseMemoryScope(value: unknown): MemoryScope {
+  if (value !== "everywhere" && value !== "project")
+    throw new DelegationControlError("INVALID_ARGUMENT", "scope must be everywhere or project");
+  return value;
+}
+
+/** Validates a named agent at the Runtime boundary; an id is what callers and Threads name it by. */
+function parseAgentProfile(body: Record<string, unknown>): AgentProfileInput {
+  onlyKeys(
+    body,
+    [
+      "id",
+      "name",
+      "description",
+      "instructions",
+      "harnessId",
+      "model",
+      "thinkingOptionId",
+      "permissionModeId",
+      "cwd",
+      "role",
+      "memoryEnabled",
+    ],
+    "agent",
+  );
+  const id = nonEmptyString(body.id, "id");
+  if (!/^[a-z0-9][a-z0-9-]{0,63}$/u.test(id))
+    throw new DelegationControlError(
+      "INVALID_ARGUMENT",
+      "id must use lowercase letters, digits and hyphens (at most 64 characters)",
+    );
+  const profile: AgentProfileInput = {
+    id,
+    name: nonEmptyString(body.name, "name"),
+    harnessId: nonEmptyString(body.harnessId, "harnessId"),
+  };
+  for (const field of ["description", "instructions"] as const) {
+    const value = body[field];
+    if (value === undefined) continue;
+    if (typeof value !== "string")
+      throw new DelegationControlError("INVALID_ARGUMENT", `${field} must be a string`);
+    if (value.length > AGENT_INSTRUCTION_MAX)
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        `${field} must be at most ${AGENT_INSTRUCTION_MAX} characters`,
+      );
+    profile[field] = value;
+  }
+  for (const field of ["model", "thinkingOptionId", "cwd"] as const) {
+    if (body[field] !== undefined) profile[field] = nonEmptyString(body[field], field);
+  }
+  if (body.permissionModeId !== undefined) {
+    const mode = nonEmptyString(body.permissionModeId, "permissionModeId");
+    if (mode.length > 128 || !/^[A-Za-z0-9._~:-]+$/u.test(mode))
+      throw new DelegationControlError("INVALID_ARGUMENT", "permissionModeId is not a valid ID");
+    profile.permissionModeId = mode;
+  }
+  if (body.memoryEnabled !== undefined) {
+    if (typeof body.memoryEnabled !== "boolean")
+      throw new DelegationControlError("INVALID_ARGUMENT", "memoryEnabled must be a boolean");
+    profile.memoryEnabled = body.memoryEnabled;
+  }
+  if (body.role !== undefined) {
+    if (body.role !== "worker" && body.role !== "coordinator")
+      throw new DelegationControlError("INVALID_ARGUMENT", "role must be worker or coordinator");
+    profile.role = body.role as AgentRole;
+  }
+  return profile;
+}
+
+function parseQuotaWindows(body: Record<string, unknown>): QuotaPaceWindow[] {
+  onlyKeys(body, ["windows", "locale", "now"], "quota advice");
+  if (!Array.isArray(body.windows) || body.windows.length === 0)
+    throw new DelegationControlError("INVALID_ARGUMENT", "windows must be a non-empty array");
+  if (body.windows.length > 16)
+    throw new DelegationControlError("INVALID_ARGUMENT", "at most 16 windows");
+  return body.windows.map((entry, index) => {
+    if (!entry || typeof entry !== "object")
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        `windows[${String(index)}] must be an object`,
+      );
+    const window = entry as Record<string, unknown>;
+    const label = nonEmptyString(window.label, `windows[${String(index)}].label`);
+    const usedPercent = window.usedPercent;
+    if (typeof usedPercent !== "number" || !Number.isFinite(usedPercent))
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        `windows[${String(index)}].usedPercent must be a number`,
+      );
+    const resetsAt =
+      typeof window.resetsAt === "number"
+        ? window.resetsAt
+        : typeof window.resetsAt === "string"
+          ? Date.parse(window.resetsAt)
+          : Number.NaN;
+    if (!Number.isFinite(resetsAt))
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        `windows[${String(index)}].resetsAt must be an ISO timestamp or epoch ms`,
+      );
+    const windowMinutes = window.windowMinutes;
+    if (typeof windowMinutes !== "number" || !Number.isFinite(windowMinutes) || windowMinutes <= 0)
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        `windows[${String(index)}].windowMinutes must be a positive number`,
+      );
+    return { label, usedPercent, resetsAt, windowMinutes };
+  });
+}
+
+function parseReviewNotes(body: Record<string, unknown>): {
+  threadId: string;
+  notes: Array<{ path: string; line: number; note: string }>;
+} {
+  onlyKeys(body, ["threadId", "notes"], "review notes");
+  const threadId = nonEmptyString(body.threadId, "threadId");
+  if (!Array.isArray(body.notes) || body.notes.length === 0)
+    throw new DelegationControlError("INVALID_ARGUMENT", "notes must be a non-empty array");
+  const notes = body.notes.map((entry, index) => {
+    if (!entry || typeof entry !== "object")
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        `notes[${String(index)}] must be an object`,
+      );
+    const note = entry as Record<string, unknown>;
+    const line = note.line;
+    if (typeof line !== "number" || !Number.isInteger(line) || line < 1)
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        `notes[${String(index)}].line must be a positive integer`,
+      );
+    return {
+      path: nonEmptyString(note.path, `notes[${String(index)}].path`),
+      line,
+      note: nonEmptyString(note.note, `notes[${String(index)}].note`),
+    };
+  });
+  return { threadId, notes };
+}
+
+function parseCiChecks(body: Record<string, unknown>): {
+  threadId: string;
+  checks: Array<{ name: string; summary?: string; url?: string }>;
+  context?: string;
+} {
+  onlyKeys(body, ["threadId", "checks", "context"], "review ci");
+  const threadId = nonEmptyString(body.threadId, "threadId");
+  if (!Array.isArray(body.checks) || body.checks.length === 0)
+    throw new DelegationControlError("INVALID_ARGUMENT", "checks must be a non-empty array");
+  const checks = body.checks.map((entry, index) => {
+    if (!entry || typeof entry !== "object")
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        `checks[${String(index)}] must be an object`,
+      );
+    const check = entry as Record<string, unknown>;
+    return {
+      name: nonEmptyString(check.name, `checks[${String(index)}].name`),
+      ...(check.summary !== undefined
+        ? { summary: nonEmptyString(check.summary, `checks[${String(index)}].summary`) }
+        : {}),
+      ...(check.url !== undefined
+        ? { url: nonEmptyString(check.url, `checks[${String(index)}].url`) }
+        : {}),
+    };
+  });
+  return {
+    threadId,
+    checks,
+    ...(body.context !== undefined ? { context: nonEmptyString(body.context, "context") } : {}),
+  };
+}
+
 /** The delegation routes shared by the Host control server and the external client listener. */
 export async function routeDelegationRequest(
   handlers: {
@@ -153,6 +456,12 @@ export async function routeDelegationRequest(
     watchApi?: DelegationWatchApi;
     workflowApi?: DelegationWorkflowApi;
     inventory?: HostInventory;
+    sourceApi?: SourceApi;
+    resumeApi?: UsageLimitResumeApi;
+    agentApi?: AgentApi;
+    scheduleApi?: ScheduledSendApi;
+    reviewApi?: ThreadReviewApi;
+    waitingApi?: WaitingSummaryApi;
   },
   route: string | undefined,
   body: Record<string, unknown>,
@@ -172,21 +481,59 @@ export async function routeDelegationRequest(
     case "/v1/harness/inspect":
       return handlers.api.inspect(body as unknown as HarnessInspectInput);
     case "/v1/delegate/start": {
-      const { worktree, base, ...start } = body;
+      const { worktree, base, agent, ...start } = body;
+      const agents = agent === undefined ? undefined : agentApi(handlers.agentApi);
+      const resolved = agents
+        ? await agents.resolveStart({
+            agentId: nonEmptyString(agent, "agent"),
+            task: nonEmptyString(start.task, "task"),
+            ...(typeof start.harnessId === "string" ? { harnessId: start.harnessId } : {}),
+            ...(typeof start.cwd === "string" ? { cwd: start.cwd } : {}),
+            ...(typeof start.model === "string" ? { model: start.model } : {}),
+            ...(typeof start.thinkingOptionId === "string"
+              ? { thinkingOptionId: start.thinkingOptionId }
+              : {}),
+            ...(typeof start.taskPermissionMode === "string"
+              ? { permissionModeId: start.taskPermissionMode }
+              : {}),
+          })
+        : undefined;
+      const request: Record<string, unknown> = resolved
+        ? {
+            ...start,
+            harnessId: resolved.harnessId,
+            task: resolved.task,
+            ...(resolved.cwd !== undefined ? { cwd: resolved.cwd } : {}),
+            ...(resolved.model !== undefined ? { model: resolved.model } : {}),
+            ...(resolved.thinkingOptionId !== undefined
+              ? { thinkingOptionId: resolved.thinkingOptionId }
+              : {}),
+            ...(resolved.permissionModeId !== undefined
+              ? { taskPermissionMode: resolved.permissionModeId }
+              : {}),
+          }
+        : start;
       return startWithDelegationWorktree(
         {
-          cwd: start.cwd as string | undefined,
+          cwd: request.cwd as string | undefined,
           branch: worktree as string | undefined,
           base: base as string | undefined,
         },
-        (cwd) => {
+        async (cwd) => {
           const input: Record<string, unknown> = {
-            ...start,
+            ...request,
             ...(cwd !== undefined ? { cwd } : {}),
           };
-          return input.watchTimeoutMs === undefined
-            ? handlers.api.start(input as unknown as DelegationStartInput)
-            : startWithWatch(handlers.api, watchApi(handlers.watchApi), input);
+          const result =
+            input.watchTimeoutMs === undefined
+              ? await handlers.api.start(input as unknown as DelegationStartInput)
+              : await startWithWatch(handlers.api, watchApi(handlers.watchApi), input);
+          // The Thread may write only the memory of the agent it was started as.
+          const threadId = (result as { threadId?: unknown } | null)?.threadId;
+          if (agents && resolved && typeof threadId === "string" && threadId) {
+            await agents.bindThread(threadId, resolved.agentId);
+          }
+          return result;
         },
       );
     }
@@ -194,6 +541,21 @@ export async function routeDelegationRequest(
       return body.watchTimeoutMs === undefined
         ? handlers.api.send(body as unknown as ThreadSendInput)
         : sendWithWatch(handlers.api, watchApi(handlers.watchApi), body);
+    case "/v1/thread/handoff": {
+      onlyKeys(body, ["threadId", "harnessId", "note"], "thread handoff");
+      if (!handlers.api.handoff) {
+        throw new DelegationControlError("UNSUPPORTED", "Thread handoff is unavailable");
+      }
+      const note = body.note;
+      if (note !== undefined && typeof note !== "string") {
+        throw new DelegationControlError("INVALID_ARGUMENT", "note must be a string");
+      }
+      return handlers.api.handoff({
+        threadId: nonEmptyString(body.threadId, "threadId"),
+        harnessId: nonEmptyString(body.harnessId, "harnessId"),
+        ...(note !== undefined ? { note } : {}),
+      });
+    }
     case "/v1/thread/cancel":
       return handlers.api.cancel(body as unknown as ThreadCancelInput);
     case "/v1/thread/export": {
@@ -288,6 +650,162 @@ export async function routeDelegationRequest(
     }
     case "/v1/workflow/action":
       return workflowApi(handlers.workflowApi).actionRun(workflowRunActionParamsSchema.parse(body));
+    case "/v1/source/list":
+      onlyKeys(body, [], "source list");
+      return { sources: await sourceApi(handlers.sourceApi).list() };
+    case "/v1/source/add": {
+      const settings = parseSourceSettings(body);
+      await sourceApi(handlers.sourceApi).add(settings);
+      return { id: settings.id, repo: settings.repo, hasToken: true };
+    }
+    case "/v1/source/remove": {
+      onlyKeys(body, ["id"], "source remove");
+      return { removed: await sourceApi(handlers.sourceApi).remove(nonEmptyString(body.id, "id")) };
+    }
+    case "/v1/source/inbox":
+      onlyKeys(body, [], "source inbox");
+      return { imports: await sourceApi(handlers.sourceApi).inbox() };
+    case "/v1/source/poll": {
+      onlyKeys(body, ["id"], "source poll");
+      const id = body.id === undefined ? undefined : nonEmptyString(body.id, "id");
+      return sourceApi(handlers.sourceApi).poll({ ...(id ? { id } : {}) });
+    }
+    case "/v1/source/writeback": {
+      onlyKeys(body, ["key", "body"], "source writeback");
+      return sourceApi(handlers.sourceApi).writeback({
+        key: nonEmptyString(body.key, "key"),
+        body: nonEmptyString(body.body, "body"),
+      });
+    }
+    case "/v1/source/sync": {
+      onlyKeys(body, ["key"], "source sync");
+      const key = body.key === undefined ? undefined : nonEmptyString(body.key, "key");
+      return sourceApi(handlers.sourceApi).sync({ ...(key ? { key } : {}) });
+    }
+    case "/v1/source/reconcile": {
+      onlyKeys(body, ["key"], "source reconcile");
+      const key = body.key === undefined ? undefined : nonEmptyString(body.key, "key");
+      return sourceApi(handlers.sourceApi).reconcile({ ...(key ? { key } : {}) });
+    }
+    case "/v1/schedule/list":
+      onlyKeys(body, [], "schedule list");
+      return { schedules: await scheduleApi(handlers.scheduleApi).list() };
+    case "/v1/schedule/send": {
+      onlyKeys(body, ["threadId", "message", "mode", "at", "resetsAt"], "schedule send");
+      const mode = body.mode;
+      if (mode !== "at" && mode !== "quota")
+        throw new DelegationControlError("INVALID_ARGUMENT", "mode must be at or quota");
+      return {
+        schedule: await scheduleApi(handlers.scheduleApi).schedule({
+          threadId: nonEmptyString(body.threadId, "threadId"),
+          message: nonEmptyString(body.message, "message"),
+          mode,
+          ...(body.at !== undefined ? { at: nonEmptyString(body.at, "at") } : {}),
+          ...(body.resetsAt !== undefined
+            ? { resetsAt: nonEmptyString(body.resetsAt, "resetsAt") }
+            : {}),
+        }),
+      };
+    }
+    case "/v1/schedule/cancel": {
+      onlyKeys(body, ["id"], "schedule cancel");
+      return {
+        cancelled: await scheduleApi(handlers.scheduleApi).cancel(nonEmptyString(body.id, "id")),
+      };
+    }
+    case "/v1/quota/advice": {
+      const windows = parseQuotaWindows(body);
+      const now =
+        typeof body.now === "number" && Number.isFinite(body.now)
+          ? body.now
+          : typeof body.now === "string"
+            ? Date.parse(body.now)
+            : Date.now();
+      if (!Number.isFinite(now))
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "now must be an ISO timestamp or epoch ms",
+        );
+      const locale = body.locale === "en" ? "en" : "zh-CN";
+      const advice = quotaAdvice(windows, now).map((item) => ({
+        ...item,
+        summary: formatQuotaAdvice(item, locale),
+      }));
+      return { advice, now };
+    }
+    case "/v1/review/notes":
+      return reviewApi(handlers.reviewApi).notes(parseReviewNotes(body));
+    case "/v1/review/ci":
+      return reviewApi(handlers.reviewApi).ci(parseCiChecks(body));
+    case "/v1/waiting/list":
+      onlyKeys(body, [], "waiting list");
+      return await waitingApi(handlers.waitingApi).list();
+    case "/v1/resume/list":
+      onlyKeys(body, [], "resume list");
+      return { resumes: await resumeApi(handlers.resumeApi).list() };
+    case "/v1/resume/cancel": {
+      onlyKeys(body, ["threadId"], "resume cancel");
+      return {
+        cancelled: await resumeApi(handlers.resumeApi).cancel(
+          nonEmptyString(body.threadId, "threadId"),
+        ),
+      };
+    }
+    case "/v1/agent/list":
+      onlyKeys(body, [], "agent list");
+      return { agents: await agentApi(handlers.agentApi).list() };
+    case "/v1/agent/add":
+      return { agent: await agentApi(handlers.agentApi).add(parseAgentProfile(body)) };
+    case "/v1/agent/remove": {
+      onlyKeys(body, ["id"], "agent remove");
+      return { removed: await agentApi(handlers.agentApi).remove(nonEmptyString(body.id, "id")) };
+    }
+    case "/v1/agent/memory/list": {
+      onlyKeys(body, ["agentId"], "memory list");
+      return await agentApi(handlers.agentApi).memories(nonEmptyString(body.agentId, "agentId"));
+    }
+    case "/v1/agent/memory/save": {
+      onlyKeys(body, ["agentId", "text", "scope", "cwd", "callerThreadId"], "memory save");
+      // A Thread that hides its identity would be taken for the user, so the CLI always sends the
+      // Thread it runs in when it can resolve one. This keeps an ordinary agent write pending; it
+      // does not stop a Thread that deliberately calls the route without its id.
+      const callerThreadId =
+        body.callerThreadId === undefined
+          ? undefined
+          : nonEmptyString(body.callerThreadId, "callerThreadId");
+      const write = await agentApi(handlers.agentApi).remember({
+        agentId: nonEmptyString(body.agentId, "agentId"),
+        text: nonEmptyString(body.text, "text"),
+        ...(body.scope !== undefined ? { scope: parseMemoryScope(body.scope) } : {}),
+        ...(body.cwd !== undefined ? { cwd: nonEmptyString(body.cwd, "cwd") } : {}),
+        ...(callerThreadId ? { callerThreadId } : {}),
+      });
+      return { memory: write.memory, outcome: write.outcome };
+    }
+    case "/v1/agent/memory/accept": {
+      onlyKeys(body, ["agentId", "entryId"], "memory accept");
+      return {
+        memory: await agentApi(handlers.agentApi).accept(
+          nonEmptyString(body.agentId, "agentId"),
+          nonEmptyString(body.entryId, "entryId"),
+        ),
+      };
+    }
+    case "/v1/agent/memory/forget": {
+      onlyKeys(body, ["agentId", "entryId"], "memory forget");
+      return {
+        forgotten: await agentApi(handlers.agentApi).forget(
+          nonEmptyString(body.agentId, "agentId"),
+          nonEmptyString(body.entryId, "entryId"),
+        ),
+      };
+    }
+    case "/v1/agent/memory/clear": {
+      onlyKeys(body, ["agentId"], "memory clear");
+      return {
+        cleared: await agentApi(handlers.agentApi).clear(nonEmptyString(body.agentId, "agentId")),
+      };
+    }
     default:
       throw new DelegationControlError("INVALID_ARGUMENT", "Unknown Runtime control route");
   }
@@ -299,6 +817,12 @@ export async function startDelegationControlServer(input: {
   watchApi?: DelegationWatchApi;
   workflowApi?: DelegationWorkflowApi;
   inventory?: HostInventory;
+  sourceApi?: SourceApi;
+  resumeApi?: UsageLimitResumeApi;
+  agentApi?: AgentApi;
+  scheduleApi?: ScheduledSendApi;
+  reviewApi?: ThreadReviewApi;
+  waitingApi?: WaitingSummaryApi;
 }): Promise<DelegationControlServer> {
   const server = createServer((request, response) => {
     void (async () => {

@@ -1,11 +1,11 @@
 ---
 title: MCP Server
-description: Connect CodexHost to Claude Desktop, Claude Code, or Cursor over MCP.
+description: Connect CodeX++ to Claude Desktop, Claude Code, or Cursor over MCP.
 ---
 
 # MCP Server
 
-CodexHost serves Streamable HTTP MCP at `http://127.0.0.1:4398/mcp`. Once connected, Claude Desktop, Claude Code, or Cursor can delegate test runs, research, or parallel branch edits to Pi, Grok, OpenCode, and any other installed agent.
+CodeX++ serves Streamable HTTP MCP at `http://127.0.0.1:4398/mcp`. Once connected, Claude Desktop, Claude Code, or Cursor can delegate test runs, research, or parallel branch edits to Pi, Grok, OpenCode, and any other installed agent.
 
 ## 1. Create a client token
 

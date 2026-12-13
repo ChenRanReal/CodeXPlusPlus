@@ -30,7 +30,7 @@
 | [`architecture/gui-web-shared-state-design.md`](architecture/gui-web-shared-state-design.md) | 共享 Host 的官方 Codex 与外部 Thread 所有权、存储边界、启动发现及生命周期；不提供旧 standalone 迁移。 |
 | [`architecture/external-thread-media.md`](architecture/external-thread-media.md) | 外部 Thread 中本地图片的 Desktop 加载条件、Agent 消息媒体路径改写和用户消息图片附件还原；修改媒体显示或排查图片不显示时阅读。 |
 | [`architecture/delegation-titles.md`](architecture/delegation-titles.md) | 委派子会话标题、子任务显示名、项目文件夹归属与重试边界。 |
-| [`architecture/delegation-defaults.md`](architecture/delegation-defaults.md) | 双端共用委派设置页的按需目录读取、共享偏好存储与委派默认模型解析优先级边界。 |
+| [`architecture/delegation-defaults.md`](architecture/delegation-defaults.md) | 委派设置页与 `#` 菜单就地设置共用的按需目录读取、共享偏好存储与委派默认模型解析优先级边界。 |
 | [`architecture/delegation-worktrees.md`](architecture/delegation-worktrees.md) | CLI 与 HTTP/MCP 委派创建独立 Git worktree 的目录、HEAD 基线、返回字段、状态校验与失败保留边界。 |
 | [`architecture/delegation-thread-list.md`](architecture/delegation-thread-list.md) | 委派 CLI 列表的共享 catalog、独立来源分页、查询绑定与活列表一致性边界。 |
 | [`architecture/desktop-ui-extensions.md`](architecture/desktop-ui-extensions.md) | 统一 Host 扩展架构：共享 Host 单实例后端、跨端 `page`、`desktop`/`web` 宿主注入、`manifestVersion: 2`、`codexhost/extensions/*` RPC 与安全边界。 |
@@ -168,7 +168,14 @@
 | [`product/multi-agent-delegation.md`](product/multi-agent-delegation.md) | 输入框 `#` 委派、跨会话引用与完成通知的使用介绍和截图；介绍多 Agent 协作用法时阅读。 |
 | [`product/delegation-playbooks.md`](product/delegation-playbooks.md) | 只读审查、对抗审查、跨 Harness 接力与多 Worktree 并行扇出的高频协作手册；编排多 Agent 工作流时参考。 |
 | [`product/harness-schedules.md`](product/harness-schedules.md) | 设置侧栏直达官方任务页，原生弹窗选择 Harness 与可选本地工作区，会话侧栏显示归属图标；复用 Desktop 本地固定聊天调度。 |
-| [`product/host-schedules.md`](product/host-schedules.md) | Host 自己的自动任务：按每天、工作日、每周或自定义星期到点新建外部 Harness 会话，并保留可打开的历史会话。 |
+| [`product/host-schedules.md`](product/host-schedules.md) | Host 自己的自动任务：按每天、工作日、每周或自定义星期到点新建外部 Harness 会话，保留历史会话，并处理额度耗尽后的续跑。 |
+| [`product/scheduled-sends.md`](product/scheduled-sends.md) | 预约发送：对已有 Thread 延迟发送用户消息（指定时间或已知额度重置），与续跑、自动任务的边界。 |
+| [`product/quota-pace.md`](product/quota-pace.md) | 额度节奏建议：按窗口已用比例给出等到恢复 / 放慢 / 多用，不换号、不烧重置卡。 |
+| [`product/thread-review-feedback.md`](product/thread-review-feedback.md) | Diff 行级批注批处理与 CI 失败先方案后改的回灌提示词。 |
+| [`product/issue-sources.md`](product/issue-sources.md) | GitHub Issues 来源接入：显式拉取、评论同步、关闭/改派停跑、只读审查与回写。 |
+| [`product/named-agents.md`](product/named-agents.md) | 具名智能体与记忆：可复用委派预设、只协调角色、Host 保管的记忆条目、作用域与容量。 |
+| [`product/waiting-on-you.md`](product/waiting-on-you.md) | 等你汇总：未答提问、待审记忆、停跑来源与排队预约的一览。 |
+| [`product/thread-handoff.md`](product/thread-handoff.md) | 同会话移交：外部 Thread 原地换 Harness，停放并恢复原生会话，只把离开期间的可见消息交给接手的 Harness。 |
 | [`product/codex-accounts.md`](product/codex-accounts.md) | 设置页中的原生账号与额度布局、选模型时的多账号选择、外部 Harness 不受 Codex 额度门限制、手动导入 Pi 及导入记录管理；修改账号 UI、发送额度门、查询或凭证导入链路时阅读。 |
 | [`product/usage-metering.md`](product/usage-metering.md) | 外部 Harness 与官方 Codex 的会话用量、插件可选能力、实时刷新、费用、缓存命中、首字延迟及速度限制；修改计量、价格表或 `pricing.json` 时阅读。 |
 | [`product/release-announcement.md`](product/release-announcement.md) | 升级后弹出的更新公告：内容来自当前版本 GitHub Release 正文的主题、两端共用的已读记录、离线与手动查看；修改公告或 Release Notes 模板时阅读。 |

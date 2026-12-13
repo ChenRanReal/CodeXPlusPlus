@@ -89,7 +89,7 @@ fn navigation_for(app: &AppHandle, url: &Url) -> Navigation {
 fn navigate(app: &AppHandle, url: Url) {
     if let Some(window) = app.get_webview_window(MAIN) {
         if window.navigate(url).is_err() {
-            eprintln!("CodexHost: could not navigate the desktop window");
+            eprintln!("CodeX++: could not navigate the desktop window");
         }
     }
 }

@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { replaceFile } from "./atomic-replace.js";
 
-const SKILL_VERSION = 19;
+const SKILL_VERSION = 20;
 export const DELEGATION_SKILL_NAME = "codexhost-delegation";
 const SKILL_RELATIVE_PATH = path.join("skills", DELEGATION_SKILL_NAME, "SKILL.md");
 const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
@@ -44,16 +44,18 @@ const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
   "112f34807620f49b327f32d34345c100f9bea5515602acdc71592f7021c0ebf4",
   // v17, before Host-managed sequential workflows.
   "0704cfeeee248e8ba1cfc78729c27d893ed86099ec46b1244fc0a598d0e057a4",
+  // v19, before the product name change from CodexHost to CodeX++.
+  "03532b1017e2b60bc0e617c4b4ba681bd17fc0a983245f27e3ddbd9d88b8068d",
 ];
 
 export const CODEXHOST_DELEGATION_SKILL = `---
 name: codexhost-delegation
 version: ${SKILL_VERSION}
 description: >
-  Use in a CodexHost-managed session, or when the user explicitly requests
+  Use in a CodeX++-managed session, or when the user explicitly requests
   delegation or Thread operations through the codexhost CLI bridge. Delegate
   tasks to other coding agents (including @agent), record an explicit assignment
-  on the CodeX++ task board, or view a CodexHost Thread's
+  on the CodeX++ task board, or view a CodeX++ Thread's
   content, progress, or results, send follow-up messages, answer questions,
   wait, or cancel a task. Not for recapping the current conversation,
   discussing or configuring agents, or role-playing.

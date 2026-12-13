@@ -26,6 +26,11 @@ export interface HarnessLocalPage {
   close(): Promise<void>;
 }
 
+export interface HarnessLocalNotification {
+  readonly title: string;
+  readonly body: string;
+}
+
 /** Per Host/connection construction context; never contains Host or Renderer internals. */
 export interface HarnessPluginContext {
   readonly environment: Readonly<Record<string, string | undefined>>;
@@ -37,6 +42,8 @@ export interface HarnessPluginContext {
   readonly openLocalUrl?: (url: string) => Promise<void>;
   /** Opens a background page in the local Desktop browser; owner must close it. */
   readonly openLocalPage?: (url: string) => Promise<HarnessLocalPage>;
+  /** Posts a notification to the local OS notification center. */
+  readonly notifyLocal?: (notification: HarnessLocalNotification) => Promise<void>;
 }
 
 /** A loaded module supplies a factory, not a global registration side effect. */

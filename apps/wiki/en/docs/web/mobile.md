@@ -5,7 +5,7 @@ description: Serve the bundled Web UI locally and connect from your phone or rem
 
 # Web & Mobile
 
-CodexHost includes a standalone browser Web UI that connects to the same background Host as Codex Desktop while using less memory. As long as your computer is awake and online, you can monitor threads, approve tool calls, and send messages from your phone, tablet, or another laptop.
+CodeX++ includes a standalone browser Web UI that connects to the same background Host as Codex Desktop while using less memory. As long as your computer is awake and online, you can monitor threads, approve tool calls, and send messages from your phone, tablet, or another laptop.
 
 ## Start the Web UI
 

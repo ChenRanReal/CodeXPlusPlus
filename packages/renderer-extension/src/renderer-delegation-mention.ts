@@ -25,11 +25,19 @@ import {
 
 import type {
   HarnessCommandDescriptor,
+  HarnessDelegationDefault,
+  HarnessModelCatalog,
   HarnessPluginDescriptor,
   LibrarySkill,
 } from "@codexhost/shared-contracts";
 
 import type { RendererAgent } from "./agent-selection-state.js";
+import {
+  createDelegationDefaultPill,
+  mountRendererDelegationDefaultPicker,
+  type RendererDelegationDefaultPicker,
+  type RendererDelegationDefaultView,
+} from "./renderer-delegation-default-picker.js";
 import { createRendererAgentIcon } from "./renderer-agent-icon.js";
 import { rendererHarnessCommandExecutesDirectly } from "./renderer-harness-command-claim.js";
 import { createHarnessCommandIcon } from "./renderer-harness-command-control.js";
@@ -40,7 +48,7 @@ import {
   insertNativeTextAtSelection,
   type NativeTextRange,
 } from "./renderer-native-composer-controller.js";
-import type { RendererSettingsLocale } from "./settings/localization.js";
+import { rendererSettingsMessages, type RendererSettingsLocale } from "./settings/localization.js";
 import { HASH_BOUNDARY, insideMarkdownCode } from "./renderer-reference-trigger.js";
 import { createSkillIcon, skillMention } from "./renderer-skill-reference.js";
 
@@ -78,6 +86,8 @@ export interface RendererDelegationTarget {
   agent: RendererAgent;
   label: string;
   plugin?: HarnessPluginDescriptor;
+  /** Present when the Agent row offers its delegation default for editing. */
+  delegationDefault?: RendererDelegationDefaultView;
 }
 
 export interface RendererDelegationWorkflowTarget {
@@ -313,6 +323,19 @@ export interface RendererDelegationMentionOptions {
   /** Native commands of the Composer's current Harness, if it has any. */
   readCommands(editor: HTMLElement): RendererDelegationCommandSource | null;
   readSkills?(editor: HTMLElement): RendererDelegationSkillSource | null;
+  /** Loads the Models and Thinking options for the inline delegation default layer. */
+  loadDelegationCatalog?(
+    agent: RendererAgent,
+    editor: HTMLElement,
+  ): Promise<HarnessModelCatalog | null>;
+  /** Persists this Agent's delegation default; `null` restores its native default. */
+  saveDelegationDefault?(
+    agent: RendererAgent,
+    configuration: HarnessDelegationDefault | null,
+    editor: HTMLElement,
+  ): Promise<void>;
+  /** Opens Settings → Multi-Agent Collaboration from the menu footer. */
+  manageDelegationDefaults?(): void;
   /** Called when the menu opens for an editor, e.g. to refresh live catalogs. */
   onOpen?(editor: HTMLElement): void;
   onClose?(): void;
@@ -362,6 +385,7 @@ type MenuEntry =
   | { kind: "agent"; target: RendererDelegationTarget }
   | { kind: "workflow"; workflow: RendererDelegationWorkflowTarget }
   | { kind: "librarySkill"; skill: LibrarySkill }
+  | { kind: "manageDelegationDefaults" }
   | { kind: "retrySkills"; retry(): void };
 
 export function installRendererDelegationMention(
@@ -393,6 +417,32 @@ export function installRendererDelegationMention(
   menu.append(list);
   ownerDocument.body.append(menu);
 
+  const defaultPicker: RendererDelegationDefaultPicker | null =
+    options.loadDelegationCatalog && options.saveDelegationDefault
+      ? mountRendererDelegationDefaultPicker({
+          ownerDocument,
+          readLocale: () => options.readLocale(),
+          loadCatalog: (agent, editor) =>
+            options.loadDelegationCatalog?.(agent, editor) ?? Promise.resolve(null),
+          save: (agent, configuration, editor) =>
+            options.saveDelegationDefault?.(agent, configuration, editor) ??
+            Promise.reject(new Error("Delegation defaults are unavailable")),
+        })
+      : null;
+  /** The Model pill per rendered Agent row, so `→` can open its layer. */
+  let agentPills = new Map<RendererAgent, HTMLButtonElement>();
+
+  const openDefaultPicker = (target: RendererDelegationTarget, editor: HTMLElement): void => {
+    if (!defaultPicker) return;
+    defaultPicker.open({
+      agent: target.agent,
+      label: target.label,
+      saved: target.delegationDefault,
+      editor,
+      anchor: menu,
+    });
+  };
+
   // The `flex` utility would override the `hidden` attribute, so visibility
   // is controlled inline.
   const isMenuOpen = (): boolean => menu.style.display !== "none";
@@ -415,6 +465,8 @@ export function installRendererDelegationMention(
     entries = [];
     setMenuOpen(false);
     list.replaceChildren();
+    agentPills = new Map();
+    defaultPicker?.close();
     options.onClose?.();
   };
 
@@ -516,17 +568,30 @@ export function installRendererDelegationMention(
     const locale = options.readLocale();
     const rows: HTMLElement[] = [];
     entries = [];
+    agentPills = new Map();
     if (targets.length > 0) {
       rows.push(sectionHeader(agentsTitle(locale)));
       for (const target of targets) {
+        const content = rowContent(
+          createRendererAgentIcon(target.agent, 16, ownerDocument, target.plugin),
+          target.label,
+          "",
+        );
+        const saved = target.delegationDefault;
+        if (defaultPicker && saved !== undefined) {
+          const pill = createDelegationDefaultPill(ownerDocument, target.agent, locale, saved, () =>
+            openDefaultPicker(target, trigger.editor),
+          );
+          content.append(pill);
+          agentPills.set(target.agent, pill);
+        }
+        rows.push(optionRow({ kind: "agent", target }, content));
+      }
+      if (options.manageDelegationDefaults) {
         rows.push(
           optionRow(
-            { kind: "agent", target },
-            rowContent(
-              createRendererAgentIcon(target.agent, 16, ownerDocument, target.plugin),
-              target.label,
-              "",
-            ),
+            { kind: "manageDelegationDefaults" },
+            rowContent(null, rendererSettingsMessages(locale).delegation.manageDefaults, ""),
           ),
         );
       }
@@ -801,6 +866,11 @@ export function installRendererDelegationMention(
       entry.retry();
       return;
     }
+    if (entry.kind === "manageDelegationDefaults") {
+      close();
+      options.manageDelegationDefaults?.();
+      return;
+    }
     const trigger = active;
     if (entry.kind === "librarySkill" && trigger && !options.readSkills?.(trigger.editor)) return;
     close();
@@ -828,12 +898,28 @@ export function installRendererDelegationMention(
 
   const onKeyDown = (event: KeyboardEvent): void => {
     if (!isMenuOpen() || !active || event.isComposing) return;
+    if (defaultPicker?.isOpen()) {
+      if (defaultPicker.handleKeyDown(event)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      // Any other key edits the trigger again; the layer no longer matches it.
+      // Do not also run this menu's own shortcut for the same key.
+      defaultPicker.close();
+      return;
+    }
     // With nothing selectable, only Escape belongs to the menu.
     if (entries.length === 0 && event.key !== "Escape") return;
     let handled = true;
     if (event.key === "ArrowDown") activeIndex = (activeIndex + 1) % entries.length;
     else if (event.key === "ArrowUp") {
       activeIndex = (activeIndex - 1 + entries.length) % entries.length;
+    } else if (event.key === "ArrowRight") {
+      const entry = entries[activeIndex];
+      const pill = entry?.kind === "agent" ? agentPills.get(entry.target.agent) : undefined;
+      if (pill && entry?.kind === "agent") openDefaultPicker(entry.target, active.editor);
+      else handled = false;
     } else if (event.key === "Enter" || event.key === "Tab") {
       const entry = entries[activeIndex];
       if (entry) void choose(entry);
@@ -853,10 +939,12 @@ export function installRendererDelegationMention(
     refresh();
   };
   const onPointerDown = (event: PointerEvent): void => {
-    if (isMenuOpen() && !menu.contains(event.target as Node)) close();
+    const target = event.target as Node;
+    if (isMenuOpen() && !menu.contains(target) && !defaultPicker?.contains(target)) close();
   };
   const onViewportChange = (): void => {
     if (active && isMenuOpen()) position(active);
+    defaultPicker?.reposition();
   };
 
   // Window capture runs before the Composer submit handlers registered on the
@@ -879,6 +967,7 @@ export function installRendererDelegationMention(
     ownerDocument.removeEventListener("pointerdown", onPointerDown, true);
     view.removeEventListener("resize", onViewportChange);
     view.removeEventListener("scroll", onViewportChange, true);
+    defaultPicker?.dispose();
     options.onClose?.();
     menu.remove();
     ownerDocument.querySelector(`style[${STYLE_ATTRIBUTE}]`)?.remove();
@@ -901,6 +990,7 @@ export function installRendererDelegationMention(
     openFor,
     refresh: () => {
       if (openedFor) refresh();
+      defaultPicker?.refresh();
     },
     dispose,
   };

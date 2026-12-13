@@ -83,6 +83,7 @@ import { NativeAccountObserver } from "./native-account-observer.js";
 import { nativeThreadSupportsReferences } from "./native-thread-reference-capability.js";
 import { normalizeDesktopTitleMcp } from "./native-title-mcp.js";
 import { HostSchedules, observeHostScheduleRun, runHostScheduleTurn } from "./host-schedules.js";
+import { UsageLimitResumeService } from "./usage-limit-resume.js";
 import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
 import { THREAD_REFERENCE_SOURCE_HOST_PARAM } from "@codexhost/shared-contracts";
 import { HarnessAccountInspectionCache } from "./harness-accounts.js";
@@ -315,6 +316,10 @@ import { handleHostExtensionRequest } from "./host-extension-requests.js";
 import { codexhostDataDirectory } from "./external-clients.js";
 import { DesktopControlRequests } from "./desktop-control-requests.js";
 import { HarnessAutoUpdate } from "./harness-auto-update.js";
+import {
+  createLauncherNotifier,
+  formatHarnessAutoUpdateDesktopNotification,
+} from "./launcher-notifier.js";
 import { HarnessInstallationTasks } from "./harness-installation-tasks.js";
 import { DesktopThreadRouting } from "./desktop-thread-routing.js";
 import { errorMessage, rpcEnvelope, rpcError, type HostRequestOrigin } from "./desktop-rpc.js";
@@ -430,6 +435,7 @@ import {
 export interface AppServerHostOptions {
   hostExtensions?: HostExtensionManager | undefined;
   hostSchedules?: HostSchedules | undefined;
+  usageLimitResume?: UsageLimitResumeService | undefined;
   delegationWorkflows?: DelegationWorkflowApi | undefined;
   /** Private external-session owner: never forwards requests to native Codex. */
   externalOnly?: boolean;
@@ -920,6 +926,8 @@ export class AppServerHost {
   #delegationCoordinator: HarnessDelegationCoordinator;
   #sessionImportRequests: SessionImportRequests | undefined;
   readonly #delegationApi: DelegationControlRegistration;
+  /** Resumes scheduled Turns that stopped on a Harness usage limit. */
+  readonly #usageLimitResume: UsageLimitResumeService;
   #unregisterDelegationApi: (() => void) | undefined;
   #unsubscribeOfficialState: (() => void) | undefined;
   #activeOfficialTurns = new Map<string, string>();
@@ -1383,8 +1391,11 @@ export class AppServerHost {
             (revision) => this.clientEvents.extensionsChanged(revision),
             (message) => this.#diagnose(message),
           ));
+    const notifyLocal =
+      options.pluginContext?.notifyLocal ?? createLauncherNotifier(desktopEnvironment);
     this.#autoUpdate =
-      desktopEnvironment.CODEXHOST_REMOTE_SSH_MANAGED === "1"
+      desktopEnvironment.CODEXHOST_REMOTE_SSH_MANAGED === "1" ||
+      (!options.externalOnly && options.sharedThreads?.options.delegateCreates === true)
         ? undefined
         : new HarnessAutoUpdate({
             directory: codexhostDataDirectory(desktopEnvironment),
@@ -1393,12 +1404,40 @@ export class AppServerHost {
             tasks: this.#installationTasks,
             label: (id) => this.#pluginDescriptors.find((plugin) => plugin.id === id)?.name ?? id,
             notify: (result) => {
+              const desktopNotice = formatHarnessAutoUpdateDesktopNotification(result);
+              if (desktopNotice) {
+                void notifyLocal?.(desktopNotice).catch((error: unknown) => this.#diagnose(error));
+              }
               void this.#writer
                 .json({ method: HARNESS_AUTO_UPDATE_COMPLETED_METHOD, params: result })
                 .catch((error: unknown) => this.#diagnose(error));
             },
             diagnose: (error) => this.#diagnose(error),
           });
+    this.#usageLimitResume =
+      options.usageLimitResume ??
+      new UsageLimitResumeService({
+        file: path.join(codexhostDataDirectory(desktopEnvironment), "usage-limit-resumes.json"),
+        read: async (threadId) => {
+          try {
+            const snapshot = await this.#delegationApi.read({ threadId, view: "result" });
+            return {
+              activeTurnId:
+                snapshot.status === "running" ? (snapshot.turn?.turnId ?? "running") : null,
+            };
+          } catch (error) {
+            // A Thread that disappeared stops the resume; any other read failure is retried.
+            if (error instanceof DelegationControlError && error.code === "THREAD_NOT_FOUND") {
+              return null;
+            }
+            throw error;
+          }
+        },
+        send: async (threadId, text) => {
+          await this.#delegationApi.send({ threadId, message: text });
+        },
+        diagnose: (error) => this.#diagnose(error),
+      });
     this.hostSchedules =
       options.hostSchedules ??
       new HostSchedules({
@@ -1406,14 +1445,26 @@ export class AppServerHost {
         diagnose: (error) => this.#diagnose(error),
         startRun: (task) => this.#startHostSchedule(task),
         observeRun: async (attempt) => {
-          if (!attempt.threadId) return { status: "unknown" };
-          const snapshot = await this.clientSnapshot(attempt.threadId, {
+          const threadId = attempt.threadId;
+          if (!threadId) return { status: "unknown" };
+          const snapshot = await this.clientSnapshot(threadId, {
             truncateToolOutput: true,
           });
-          if (this.#externalRuntime.get(attempt.threadId)?.session.hasBackgroundWork?.()) {
+          if (this.#externalRuntime.get(threadId)?.session.hasBackgroundWork?.()) {
             return { status: "running" };
           }
-          return observeHostScheduleRun(snapshot, attempt);
+          const observation = observeHostScheduleRun(snapshot, attempt);
+          if (observation.status === "failed") {
+            const errorMessage = observation.error ?? attempt.error;
+            void this.#usageLimitResume
+              .noteFailure({
+                threadId,
+                source: "schedule",
+                ...(errorMessage ? { errorMessage } : {}),
+              })
+              .catch((error: unknown) => this.#diagnose(error));
+          }
+          return observation;
         },
       });
     this.delegationWorkflows = options.delegationWorkflows;
@@ -1539,6 +1590,7 @@ export class AppServerHost {
     this.#closeRequested = true;
     if (!this.#options.hostExtensions) void this.hostExtensions?.close();
     if (!this.#options.hostSchedules) this.hostSchedules.stop();
+    this.#usageLimitResume.stop();
     this.#skills?.dispose();
     this.#options.sharedThreads?.close();
     this.#externalRuntime.idleRelease.disable();
@@ -1704,6 +1756,7 @@ export class AppServerHost {
       this.#diagnose(`Host initialization failed: ${errorMessage(error)}`);
       if (!this.#options.hostExtensions) await this.hostExtensions?.close();
       if (!this.#options.hostSchedules) this.hostSchedules.stop();
+      this.#usageLimitResume.stop();
       this.#skills?.dispose();
       this.#pluginLoadAbort.abort();
       await this.#pluginLoading;
@@ -1758,6 +1811,7 @@ export class AppServerHost {
       await this.#desktopRequests.drain();
       this.#autoUpdate?.stop();
       if (!this.#options.hostSchedules) this.hostSchedules.stop();
+      this.#usageLimitResume.stop();
       this.#externalRuntime.idleRelease.stop();
       await this.#externalRuntime.idleRelease.drain();
       await this.#pluginLoading;

@@ -9,7 +9,7 @@ export async function generateLlms(config: SiteConfig): Promise<void> {
   pages.sort((a, b) => a.url.localeCompare(b.url, "en"));
 
   const index = [
-    "# CodexHost",
+    "# CodeX++",
     "> Run local coding agents inside Codex Desktop and the Web UI.",
     ...[false, true].map((en) => {
       const links = pages

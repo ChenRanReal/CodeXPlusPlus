@@ -15,10 +15,10 @@ codexhost console
 
 **即使 Codex Desktop 无法启动，本地控制台也能独立运行**：
 
-- **总览**：显示当前 CodexHost 版本、Codex Desktop 版本，以及最近一次启动或注入失败的具体阶段与报错原文。
+- **总览**：显示当前 CodeX++ 版本、Codex Desktop 版本，以及最近一次启动或注入失败的具体阶段与报错原文。
 - **导出诊断包**：点击「导出诊断包（含日志）」可打包运行日志（自动将个人主目录路径替换为 `~`），用于提交 Issue。
 - **连接**：查看本机已检测到哪些 Agent CLI、哪些尚未安装或登录，支持在页面上直接点击安装或更新。
-- **更新与远程连接**：在 Codex Desktop 关闭时直接更新 CodexHost、配置手机远程访问或管理 SSH 主机。
+- **更新与远程连接**：在 Codex Desktop 关闭时直接更新 CodeX++、配置手机远程访问或管理 SSH 主机。
 
 ::: info 说明
 端口 `4399` 是诊断与设置控制台；如需在浏览器中与 Agent 对话，请运行 `codexhost web`（端口 `4400`）。
@@ -36,7 +36,7 @@ xattr -dr com.apple.quarantine /Applications/codexhost.app
 
 ### 输入框右下角找不到某个 Agent
 
-打开「codexhost 设置 → 连接」（或运行 `codexhost console` 查看连接页）。CodexHost 不打包第三方 Agent 本体，需先在本机安装对应的 CLI（如 `claude`、`pi`、`agy`）并完成登录。连接页会直接给出缺失工具的一键安装入口。
+打开「codexhost 设置 → 连接」（或运行 `codexhost console` 查看连接页）。CodeX++ 不打包第三方 Agent 本体，需先在本机安装对应的 CLI（如 `claude`、`pi`、`agy`）并完成登录。连接页会直接给出缺失工具的一键安装入口。
 
 ### Windows 使用解压版 Codex Desktop 提示找不到程序
 

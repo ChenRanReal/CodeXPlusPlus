@@ -202,7 +202,7 @@ function stageAt(run: WorkflowRun, index: number): WorkflowRunStage {
 function buildStagePrompt(run: WorkflowRun, stageIndex: number): string {
   const stage = stageAt(run, stageIndex);
   const sections: string[] = [
-    `[CodexHost Sequential Workflow]`,
+    `[CodeX++ Sequential Workflow]`,
     `Workflow: ${run.name}`,
     `Current Stage: ${stageIndex + 1}/${run.stages.length} — ${stage.name} (id: ${stage.id})`,
   ];
@@ -788,7 +788,7 @@ export class DelegationWorkflowService implements DelegationWorkflowApi {
         this.#queueNotification(
           run,
           [
-            `[CodexHost Workflow] Waiting for input in stage ${stageIndex + 1}/${run.stages.length} "${stage.name}" (${stage.activeHarnessId ?? stage.target.harnessId}).`,
+            `[CodeX++ Workflow] Waiting for input in stage ${stageIndex + 1}/${run.stages.length} "${stage.name}" (${stage.activeHarnessId ?? stage.target.harnessId}).`,
             `Thread: ${stage.deepLink ?? `codex://threads/${stage.threadId}`}`,
             `Open the child Thread or run \`codexhost thread read ${stage.threadId}\` and \`codexhost thread answer\` to continue the workflow.`,
           ].join("\n"),
@@ -919,7 +919,7 @@ export class DelegationWorkflowService implements DelegationWorkflowApi {
       this.#queueNotification(
         run,
         [
-          `[CodexHost Workflow] Stage ${stageIndex + 1}/${run.stages.length} "${stage.name}" completed and is awaiting approval before starting "${nextStage.name}" (${nextStage.target.harnessId}).`,
+          `[CodeX++ Workflow] Stage ${stageIndex + 1}/${run.stages.length} "${stage.name}" completed and is awaiting approval before starting "${nextStage.name}" (${nextStage.target.harnessId}).`,
           `Run ID: ${run.id}`,
           ...(stage.deepLink ? [`Stage Thread: ${stage.deepLink}`] : []),
           ...(stage.summary ? [`\nSummary:\n${truncate(stage.summary, 1_200)}`] : []),
@@ -1005,7 +1005,7 @@ export class DelegationWorkflowService implements DelegationWorkflowApi {
 
   #formatTerminalSummary(run: WorkflowRun): string {
     const lines = [
-      `[CodexHost Workflow] ${run.name} — ${run.status.toUpperCase()} (run ${run.id})`,
+      `[CodeX++ Workflow] ${run.name} — ${run.status.toUpperCase()} (run ${run.id})`,
       ...(run.reworkCount > 0 ? [`Rework rounds executed: ${run.reworkCount}`] : []),
       ...(run.error ? [`Error: ${run.error}`] : []),
       "",

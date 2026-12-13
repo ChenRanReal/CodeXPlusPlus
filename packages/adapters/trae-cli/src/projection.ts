@@ -70,6 +70,8 @@ function fileChanges(content: ToolCallContent[] | null | undefined): HostFileCha
 
 export class TraeTurnOutput {
   readonly #items = new Map<string, HostItem>();
+  readonly #outcomes = new Map<string, HostItemOutcome>();
+  readonly #settled = new Set<string>();
   readonly #observedIds = new Set<string>();
   readonly #turnId: HostTurnId;
   #textId: string | undefined;
@@ -170,29 +172,21 @@ export class TraeTurnOutput {
         snapshot: { item: change, outcome: { status: "succeeded" } },
       });
     }
-    if (update.status === "completed" || update.status === "failed") {
-      const outcome: HostItemOutcome =
-        update.status === "failed"
-          ? {
-              status: "failed",
-              error: { code: "nativeFailure", message: "TRAE tool failed", retryable: false },
-            }
-          : { status: "succeeded" };
-      this.emit({
-        type: "item.completed",
-        turnId: this.#turnId,
-        snapshot: { item: { ...item }, outcome },
-      });
-    }
+    const reported = reportedToolOutcome(update.status);
+    if (reported) this.#completeStored(toolCallId, item, reported);
   }
 
   finish(outcome: HostItemOutcome = { status: "succeeded" }): void {
     this.#finishText(outcome);
+    this.#settleOpenTools(outcome);
   }
 
   snapshots(outcome: HostItemOutcome): HostItemSnapshot[] {
-    this.#finishText(outcome);
-    return [...this.#items.values()].map((item) => ({ item: { ...item }, outcome }));
+    this.finish(outcome);
+    return [...this.#items.entries()].map(([key, item]) => ({
+      item: { ...item },
+      outcome: this.#outcomes.get(key) ?? outcome,
+    }));
   }
 
   #appendText(type: "agentMessage" | "reasoning", text: string): void {
@@ -223,15 +217,62 @@ export class TraeTurnOutput {
   }
 
   #finishText(outcome: HostItemOutcome = { status: "succeeded" }): void {
-    const item = this.#textId ? this.#items.get(this.#textId) : undefined;
-    if (!item) return;
+    const key = this.#textId;
+    const item = key ? this.#items.get(key) : undefined;
+    if (!key || !item) return;
+    this.#completeStored(key, item, outcome);
+    this.#textId = undefined;
+  }
+
+  /**
+   * TRAE can return from a prompt while a command is still open. The host
+   * rejects that turn and closes the session, so a scheduled run dies on the
+   * generic execution failure. Close the card here and keep TRAE's own turn result.
+   */
+  #settleOpenTools(turnOutcome: HostItemOutcome): void {
+    for (const [key, item] of this.#items) {
+      if (item.type !== "commandExecution" && item.type !== "toolExecution") continue;
+      this.#completeStored(key, item, unfinishedToolOutcome(item, turnOutcome));
+    }
+  }
+
+  #completeStored(key: string, item: HostItem, outcome: HostItemOutcome): void {
+    if (this.#settled.has(key)) return;
+    this.#settled.add(key);
+    this.#outcomes.set(key, outcome);
     this.emit({
       type: "item.completed",
       turnId: this.#turnId,
       snapshot: { item: { ...item }, outcome },
     });
-    this.#textId = undefined;
   }
+}
+
+function reportedToolOutcome(status: unknown): HostItemOutcome | undefined {
+  if (status === "completed") return { status: "succeeded" };
+  if (status === "failed") {
+    return {
+      status: "failed",
+      error: { code: "nativeFailure", message: "TRAE tool failed", retryable: false },
+    };
+  }
+  if (status === "cancelled" || status === "canceled") {
+    return { status: "cancelled", reason: "TRAE tool cancelled" };
+  }
+  return undefined;
+}
+
+function unfinishedToolOutcome(item: HostItem, turnOutcome: HostItemOutcome): HostItemOutcome {
+  if (turnOutcome.status !== "succeeded") return { status: "cancelled", reason: "TRAE turn ended" };
+  const exitCode = item.type === "commandExecution" ? item.exitCode : undefined;
+  if (exitCode === 0) return { status: "succeeded" };
+  if (typeof exitCode === "number") {
+    return {
+      status: "failed",
+      error: { code: "nativeFailure", message: "TRAE tool failed", retryable: false },
+    };
+  }
+  return { status: "cancelled", reason: "TRAE ended the turn before this tool finished" };
 }
 
 /** Restores ACP items, using the latest correlated native turn as the source of terminal status. */

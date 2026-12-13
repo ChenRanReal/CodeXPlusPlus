@@ -32,9 +32,11 @@ system-configuration = "0.7.0"
 windows = { version = "0.62.2", features = [
   "ApplicationModel",
   "ApplicationModel_Core",
+  "Data_Xml_Dom",
   "Foundation_Collections",
   "Management_Deployment",
   "Storage_Search",
+  "UI_Notifications",
   "Win32_Foundation",
   "Win32_Networking_WinHttp",
   "Win32_System_Com",

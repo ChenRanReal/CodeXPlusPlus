@@ -9,6 +9,7 @@ import {
   type HarnessInspectResult,
   type ThreadAnswerResult,
   type ThreadCancelResult,
+  type ThreadHandoffResult,
   type ThreadSendResult,
   type ThreadWaitManyResult,
   type ThreadWatchListResult,
@@ -183,6 +184,15 @@ export function compactDelegationOutput(
         harnessId: result.harnessId,
         status: result.status,
         ...watchOutput(result.watch),
+      };
+    }
+    case "thread handoff": {
+      const result = body as ThreadHandoffResult;
+      return {
+        thread: threadLink(result.threadId),
+        harnessId: result.harnessId,
+        resumed: result.resumed,
+        handoffPath: result.handoffPath,
       };
     }
     case "thread cancel": {

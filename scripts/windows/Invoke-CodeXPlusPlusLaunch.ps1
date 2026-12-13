@@ -237,7 +237,6 @@ try {
     }
     $launchArguments = @(
         'launch',
-        '--windows-direct',
         '--shim', ('"' + $shim + '"'),
         '--node', ('"' + $node + '"'),
         '--host-runtime', ('"' + $runtime + '"'),

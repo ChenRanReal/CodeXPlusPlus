@@ -21,8 +21,8 @@ const RELAUNCH_COMMAND: u32 = 2;
 const RELAUNCH_ICON_RESOURCE: u32 = 3;
 const RELAUNCH_DISPLAY_NAME: u32 = 4;
 pub(crate) const APP_USER_MODEL_ID: u32 = 5;
-const DISPLAY_NAME: &str = "CodeX++";
-const APP_MODEL_ID: &str = "ChenRan.CodeXPlusPlus.Desktop";
+pub(crate) const DISPLAY_NAME: &str = "CodeX++";
+pub(crate) const APP_MODEL_ID: &str = "ChenRan.CodeXPlusPlus.Desktop";
 /// `System.AppUserModel.RelaunchCommand` fails with `0x8007007A` past this length,
 /// and that failure prevents the icon and AppUserModelID from being committed.
 const MAX_SHELL_PROPERTY_UNITS: usize = 259;
@@ -91,6 +91,11 @@ pub fn ensure_process_taskbar_identity(
 struct LaunchWindowAssets {
     icon: PathBuf,
     script: PathBuf,
+}
+
+pub(crate) fn codex_plus_icon_path() -> Option<PathBuf> {
+    let launcher = env::current_exe().ok()?;
+    launch_window_assets(&launcher).map(|assets| assets.icon)
 }
 
 fn launch_window_assets(start: &Path) -> Option<LaunchWindowAssets> {

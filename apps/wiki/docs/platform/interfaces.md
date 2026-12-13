@@ -1,11 +1,11 @@
 ---
 title: 接入概览
-description: 从终端脚本、MCP 客户端或外部机器人调用 CodexHost 管理的所有 Agent。
+description: 从终端脚本、MCP 客户端或外部机器人调用 CodeX++ 管理的所有 Agent。
 ---
 
 # 接入概览
 
-只要本机正在运行 CodexHost（打开了桌面端或运行了 `codexhost web`），后台 Host 就会在 `127.0.0.1:4398` 暴露统一的编排接口。你可以从 Shell 脚本、Claude Desktop、Cursor 或飞书 / Telegram / Slack 机器人直接启动 Agent 会话、创建独立 Git Worktree、半路追加指令并监听完成事件。
+只要本机正在运行 CodeX++（打开了桌面端或运行了 `codexhost web`），后台 Host 就会在 `127.0.0.1:4398` 暴露统一的编排接口。你可以从 Shell 脚本、Claude Desktop、Cursor 或飞书 / Telegram / Slack 机器人直接启动 Agent 会话、创建独立 Git Worktree、半路追加指令并监听完成事件。
 
 ## 三种接入方式
 

@@ -14,7 +14,7 @@ It rides directly on Codex Desktop's official Remote Control channel:
 
 ## Prerequisites
 
-- Install the **same CodexHost version** on both computers, and **launch Codex Desktop via `codexhost` on both sides**.
+- Install the **same CodeX++ version** on both computers, and **launch Codex Desktop via `codexhost` on both sides**.
 - Sign in to the ChatGPT account required by official Remote Control on both machines.
 - Install and sign in to your target external agents (Claude Code, Pi, Grok, etc.) on the Windows PC.
 

@@ -35,6 +35,15 @@ import { cliCredentialsPath } from "./cli-credentials.js";
 import { externalClientMcp } from "./external-client-mcp.js";
 import { externalClientEventStream, externalClientRouter } from "./external-client-routes.js";
 import { HostInventory } from "./host-inventory.js";
+import { AgentService } from "./agents/agent-service.js";
+import { AgentStore } from "./agents/agent-store.js";
+import { SourceService } from "./sources/source-service.js";
+import { SourceStore } from "./sources/source-store.js";
+import { UsageLimitResumeService } from "./usage-limit-resume.js";
+import { ScheduledSendService } from "./scheduled-sends.js";
+import { ThreadReviewService } from "./thread-review.js";
+import { WaitingSummaryService } from "./waiting-summary.js";
+import type { HarnessPermissionModeId } from "@codexhost/shared-contracts";
 import { FileThreadRefsStore } from "./thread-refs.js";
 import {
   externalClientDescriptorPath,
@@ -50,6 +59,7 @@ import {
   DELEGATION_CLI_PATH_ENV,
   DELEGATION_RUNTIME_ENDPOINT_ENV,
   DELEGATION_RUNTIME_TOKEN_ENV,
+  DelegationControlError,
 } from "./delegation-types.js";
 import { createProductionExternalThreadStore } from "./external-thread-repository.js";
 import { SharedThreadOwner } from "./shared-thread-owner.js";
@@ -207,6 +217,7 @@ export async function prepareDelegationRuntime(input: {
     onDelegationApi: (api: DelegationControlRegistration) => (() => void) | undefined,
     registry: DelegationControlRegistry,
     workflows: DelegationWorkflowService,
+    usageLimitResume: UsageLimitResumeService,
   ): Promise<number>;
 }): Promise<number> {
   const diagnoseWatch = (error: unknown) =>
@@ -244,12 +255,84 @@ export async function prepareDelegationRuntime(input: {
   );
   const token = randomBytes(32).toString("hex");
   const inventory = new HostInventory(input.environment);
+  const usageLimitResume = new UsageLimitResumeService({
+    file: path.join(codexhostDataDirectory(input.environment), "usage-limit-resumes.json"),
+    read: async (threadId) => {
+      try {
+        const snapshot = await registry.read({ threadId, view: "result" });
+        return {
+          activeTurnId: snapshot.status === "running" ? (snapshot.turn?.turnId ?? "running") : null,
+        };
+      } catch (error) {
+        // A Thread that disappeared stops the resume; any other read failure is retried.
+        if (error instanceof DelegationControlError && error.code === "THREAD_NOT_FOUND")
+          return null;
+        throw error;
+      }
+    },
+    send: (threadId, text) => registry.send({ threadId, message: text }),
+    diagnose: diagnoseWatch,
+  });
+  const threadRead = async (threadId: string) => {
+    try {
+      const snapshot = await registry.read({ threadId, view: "result" });
+      return {
+        activeTurnId: snapshot.status === "running" ? (snapshot.turn?.turnId ?? "running") : null,
+      };
+    } catch (error) {
+      if (error instanceof DelegationControlError && error.code === "THREAD_NOT_FOUND") return null;
+      throw error;
+    }
+  };
+  const threadSend = (threadId: string, text: string) => registry.send({ threadId, message: text });
+  const sources = new SourceService({
+    store: new SourceStore(path.join(codexhostDataDirectory(input.environment), "sources.json")),
+    start: (request) =>
+      registry.start({
+        harnessId: request.harnessId,
+        task: request.task,
+        taskName: request.taskName,
+        ...(request.cwd ? { cwd: request.cwd } : {}),
+        ...(request.permissionModeId
+          ? { taskPermissionMode: request.permissionModeId as HarnessPermissionModeId }
+          : {}),
+        refs: request.refs,
+      }),
+    send: threadSend,
+    cancel: (threadId) => registry.cancel({ threadId }),
+    diagnose: (error) =>
+      process.stderr.write(
+        `codexhost sources: ${error instanceof Error ? error.message : String(error)}\n`,
+      ),
+  });
+  const agents = new AgentService({
+    store: new AgentStore(path.join(codexhostDataDirectory(input.environment), "agents.json")),
+  });
+  const scheduledSends = new ScheduledSendService({
+    file: path.join(codexhostDataDirectory(input.environment), "scheduled-sends.json"),
+    read: threadRead,
+    send: threadSend,
+    diagnose: diagnoseWatch,
+  });
+  const reviews = new ThreadReviewService({ send: threadSend });
+  const waiting = new WaitingSummaryService({
+    threads: registry,
+    agents,
+    sources,
+    schedules: scheduledSends,
+  });
   const server = await startDelegationControlServer({
     token,
     api: registry,
     watchApi: registry,
     workflowApi: workflows,
     inventory,
+    sourceApi: sources,
+    resumeApi: usageLimitResume,
+    agentApi: agents,
+    scheduleApi: scheduledSends,
+    reviewApi: reviews,
+    waitingApi: waiting,
   });
   const externalServer = await startExternalClients(
     input.environment,
@@ -293,8 +376,11 @@ export async function prepareDelegationRuntime(input: {
       (value) => registry.register(value),
       registry,
       workflows,
+      usageLimitResume,
     );
   } finally {
+    scheduledSends.stop();
+    usageLimitResume.stop();
     workflows.close();
     registry.close();
     await externalServer?.close();
@@ -445,7 +531,13 @@ export async function runHostRuntime(input: {
     return prepareDelegationRuntime({
       environment,
       ...(hostRuntimePath ? { hostRuntimePath } : {}),
-      createHost: async (delegationEnvironment, onDelegationApi, registry, workflows) => {
+      createHost: async (
+        delegationEnvironment,
+        onDelegationApi,
+        registry,
+        workflows,
+        usageLimitResume,
+      ) => {
         const official = await prepareLocalCodex({
           stockCodexPath,
           arguments: remoteControlPlan?.officialArguments ?? input.arguments,
@@ -459,6 +551,7 @@ export async function runHostRuntime(input: {
         if (!remoteControlPlan) {
           try {
             const host = new AppServerHost({
+              usageLimitResume,
               ...(runtimeMaintenance ? { runtimeMaintenance } : {}),
               modelPrices,
               usageStatistics,
@@ -513,6 +606,7 @@ export async function runHostRuntime(input: {
             ...(hostRestarter ? { hostRestarter } : {}),
           };
           const host = new AppServerHost({
+            usageLimitResume,
             ...(runtimeMaintenance ? { runtimeMaintenance } : {}),
             modelPrices,
             usageStatistics,
@@ -526,6 +620,7 @@ export async function runHostRuntime(input: {
             diagnosticOutput: process.stderr,
             createSession: ({ input: desktopInput, output: desktopOutput, diagnosticOutput }) =>
               new AppServerHost({
+                usageLimitResume,
                 ...(runtimeMaintenance ? { runtimeMaintenance } : {}),
                 modelPrices,
                 usageStatistics,
@@ -570,7 +665,13 @@ export async function runHostRuntime(input: {
   return prepareDelegationRuntime({
     environment: input.environment,
     ...(hostRuntimePath ? { hostRuntimePath } : {}),
-    createHost: async (delegationEnvironment, _onDelegationApi, registry, workflows) => {
+    createHost: async (
+      delegationEnvironment,
+      _onDelegationApi,
+      registry,
+      workflows,
+      usageLimitResume,
+    ) => {
       const socketPath = remoteAppServerSocketPath(delegationEnvironment, listenUrl);
       const officialPlan = createRemoteOfficialAppServerPlan(input.arguments, socketPath);
       const officialRuntimeScope = new OfficialRuntimeScope({
@@ -602,6 +703,7 @@ export async function runHostRuntime(input: {
       const sharedOwner = new SharedThreadOwner();
       let sharedDelegation: DelegationControlRegistration | undefined;
       const externalHost = new AppServerHost({
+        usageLimitResume,
         ...(runtimeMaintenance ? { runtimeMaintenance } : {}),
         modelPrices,
         usageStatistics,
@@ -640,6 +742,7 @@ export async function runHostRuntime(input: {
         diagnosticOutput: process.stderr,
         createSession: ({ input: desktopInput, output: desktopOutput, diagnosticOutput }) => {
           return new AppServerHost({
+            usageLimitResume,
             ...(runtimeMaintenance ? { runtimeMaintenance } : {}),
             modelPrices,
             usageStatistics,

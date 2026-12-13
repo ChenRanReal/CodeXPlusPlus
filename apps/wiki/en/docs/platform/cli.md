@@ -5,7 +5,7 @@ description: List agents, spawn tasks, read transcripts, and steer threads from 
 
 # CLI Reference
 
-Whenever CodexHost is running locally (via Codex Desktop or `codexhost web`), the Host writes short-lived `0600` credentials to `~/.codexhost/cli-credentials.json`. Any terminal or script under the same OS user can run `codexhost` commands immediately without tokens or environment variables.
+Whenever CodeX++ is running locally (via Codex Desktop or `codexhost web`), the Host writes short-lived `0600` credentials to `~/.codexhost/cli-credentials.json`. Any terminal or script under the same OS user can run `codexhost` commands immediately without tokens or environment variables.
 
 ::: info Info
 Orchestration subcommands do not auto-start the Host; make sure Codex Desktop or `codexhost web` is already running.

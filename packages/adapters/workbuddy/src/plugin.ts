@@ -57,6 +57,7 @@ export function createHarnessAdapter(context: HarnessPluginContext) {
     defaultWorkBuddyAuthInfoPath(environment, context.platform),
     defaultSiblingCodeBuddyAuthInfoPath(environment, context.platform),
     true,
+    context.managedRemoteHost ? undefined : context.notifyLocal,
   );
   return Object.assign(
     new WorkBuddyAdapter({

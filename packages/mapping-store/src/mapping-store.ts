@@ -44,6 +44,7 @@ import {
   type FindRecentDelegationInput,
   type InjectedTurnPrefix,
   type RebindSubagentSessionInput,
+  type RebindThreadHarnessInput,
   type ReplaceReadySessionAfterLastTurnInput,
   type ReplaceReadySessionInput,
   type StoredDelegationRecordV1,
@@ -771,6 +772,77 @@ export class MappingStore {
     });
   }
 
+  /**
+   * Point a Thread at another Harness without changing its Host id.
+   * The Session it leaves is remembered so import will not offer that Session as a new Thread.
+   */
+  async rebindThreadHarness(input: RebindThreadHarnessInput): Promise<StoredThreadRecordV1> {
+    if (input.nativeSessionRef && input.nativeSessionRef.harnessId !== input.harnessId) {
+      throw new MappingStoreError(
+        "MAPPING_CONFLICT",
+        "Native Session Harness must match the Thread Harness",
+      );
+    }
+    if (!input.nativeSessionRef && input.turnMappings.length > 0) {
+      throw new MappingStoreError(
+        "MAPPING_CONFLICT",
+        "A creating Thread cannot keep Turns from the Harness it is leaving",
+      );
+    }
+    const replaced = await this.#update(input.hostThreadId, (current) => {
+      if (current.archived || current.subagent || current.attachedToThreadId || current.ephemeral) {
+        throw new MappingStoreError(
+          "MAPPING_CONFLICT",
+          "Only an ordinary ready Thread can change Harness",
+        );
+      }
+      if (current.revision !== input.expectedRevision) {
+        throw new MappingStoreError(
+          "MAPPING_CONFLICT",
+          "Thread changed before the Harness handoff was stored",
+        );
+      }
+      const leaving = input.expectedNativeSessionRef;
+      if (leaving === null) {
+        if (current.state !== "creating" || current.nativeSessionRef) {
+          throw new MappingStoreError(
+            "MAPPING_CONFLICT",
+            "Thread no longer matches the Session the handoff left",
+          );
+        }
+      } else if (current.state !== "ready" || !sameJson(current.nativeSessionRef, leaving)) {
+        throw new MappingStoreError(
+          "MAPPING_CONFLICT",
+          "Thread no longer matches the Session the handoff left",
+        );
+      }
+      const next: StoredThreadRecordV1 = {
+        ...current,
+        harnessId: input.harnessId,
+        state: input.nativeSessionRef ? "ready" : "creating",
+        turnMappings: input.turnMappings,
+        transportModelId: input.transportModelId,
+      };
+      if (input.nativeSessionRef) next.nativeSessionRef = input.nativeSessionRef;
+      else delete next.nativeSessionRef;
+      if (input.injectedTurnPrefixes && input.injectedTurnPrefixes.length > 0) {
+        next.injectedTurnPrefixes = input.injectedTurnPrefixes;
+      } else delete next.injectedTurnPrefixes;
+      delete next.pendingInjectedText;
+      delete next.releasedInjectedTexts;
+      delete next.failedTurns;
+      delete next.usageMeasurements;
+      if (next.importSourceRef && next.importSourceRef.harnessId !== input.harnessId) {
+        delete next.importSourceRef;
+      }
+      return next;
+    });
+    if (input.expectedNativeSessionRef) {
+      await this.#rememberLeftSession(input.expectedNativeSessionRef, replaced);
+    }
+    return replaced;
+  }
+
   /** Optional telemetry updates only the existing metadata file, never activity or identity. */
   async saveUsageMeasurements(
     hostThreadId: HostThreadId,
@@ -1128,6 +1200,41 @@ export class MappingStore {
     return this.#supersededSessions
       .filter((session) => session.harnessId === harnessId)
       .map(({ nativeSessionId }) => nativeSessionId);
+  }
+
+  /**
+   * Remember a Session a handoff left, including one left before the replacement Session exists.
+   * A Session the Thread is now using is current again. Best effort, same as edit replacement.
+   */
+  async #rememberLeftSession(
+    previous: NativeSessionRef,
+    replaced: StoredThreadRecordV1,
+  ): Promise<void> {
+    const current = replaced.nativeSessionRef;
+    await this.#enqueue(async () => {
+      const kept = this.#supersededSessions.filter((session) => {
+        if (
+          current &&
+          session.harnessId === current.harnessId &&
+          session.nativeSessionId === current.nativeSessionId
+        ) {
+          return false;
+        }
+        return !(
+          session.harnessId === previous.harnessId &&
+          session.nativeSessionId === previous.nativeSessionId
+        );
+      });
+      this.#supersededSessions = await writeSupersededSessionsFile(this.#supersededSessionsPath, [
+        ...kept,
+        {
+          harnessId: previous.harnessId,
+          nativeSessionId: previous.nativeSessionId,
+          hostThreadId: replaced.hostThreadId,
+          supersededAt: this.#now().toISOString(),
+        },
+      ]);
+    }).catch(() => undefined);
   }
 
   /**

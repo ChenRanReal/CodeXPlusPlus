@@ -14,7 +14,7 @@ description: 用配对码从手头电脑远程使用另一台 Windows 主机上�
 
 ## 前置条件
 
-- 两台电脑安装**相同版本**的 CodexHost，且**两边都必须通过 `codexhost` 启动 Codex Desktop**。
+- 两台电脑安装**相同版本**的 CodeX++，且**两边都必须通过 `codexhost` 启动 Codex Desktop**。
 - 两边登录官方 Remote Control 要求的 ChatGPT 账号。
 - 要使用的外部 Agent（Claude Code、Pi、Grok 等）已在被控 Windows 电脑上安装并登录。
 

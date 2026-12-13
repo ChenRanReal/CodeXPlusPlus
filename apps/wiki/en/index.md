@@ -1,16 +1,16 @@
 ---
 layout: home
-title: CodexHost
+title: CodeX++
 titleTemplate: Unified Workspace for Local Coding Agents
 description: "Run Claude Code, Pi, Grok, OpenCode, and your local coding agents inside Codex Desktop and the Web UI—accessible from your phone, over SSH, or via CLI and MCP."
 
 hero:
-  name: CodexHost
+  name: CodeX++
   text: "Run Local Agents\nNatively in Codex"
   tagline: "18 preinstalled agents in one shared thread list across Desktop, Web, mobile, SSH, CLI, and MCP."
   image:
     src: /images/hero-desktop-phone.png
-    alt: "CodexHost desktop and mobile preview"
+    alt: "CodeX++ desktop and mobile preview"
   actions:
     - theme: brand
       text: Documentation
@@ -71,8 +71,7 @@ codexhost web      # Start Web UI at 127.0.0.1:4400
 ```
 
 ```powershell [WinGet]
-winget install --id BytePioneer-AI.CodexHost --exact
-codexhost
+# No WinGet package for this branch; start from source (see the repository README)
 ```
 
 ```bash [Common Commands]

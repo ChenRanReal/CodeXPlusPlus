@@ -15,10 +15,10 @@ This opens `http://127.0.0.1:4399/` in your browser (loopback-only, no login req
 
 **The Local Console works even when Codex Desktop cannot start**:
 
-- **Overview**: Shows your CodexHost version, Codex Desktop version, and the exact failure step and error message if startup or UI injection failed.
+- **Overview**: Shows your CodeX++ version, Codex Desktop version, and the exact failure step and error message if startup or UI injection failed.
 - **Export diagnostic bundle**: Packages Host logs into a zip with your home directory path automatically redacted to `~` for GitHub issues.
 - **Connections**: Lists which agent CLIs are detected and signed in on your machine, with one-click install and upgrade actions.
-- **Updates & remote hosts**: Update CodexHost while Desktop is closed, configure mobile Web access, or manage SSH hosts.
+- **Updates & remote hosts**: Update CodeX++ while Desktop is closed, configure mobile Web access, or manage SSH hosts.
 
 ::: info Info
 Port `4399` is the diagnostics and settings console. To chat with agents in a browser, run `codexhost web` (port `4400`).
@@ -36,7 +36,7 @@ xattr -dr com.apple.quarantine /Applications/codexhost.app
 
 ### An agent is missing from the composer selector
 
-Open **codexhost Settings → Connections** (or check Connections in `codexhost console`). CodexHost does not bundle third-party agent binaries—install and sign in to the corresponding CLI (`claude`, `pi`, `agy`, etc.), or install it directly from the Connections page.
+Open **codexhost Settings → Connections** (or check Connections in `codexhost console`). CodeX++ does not bundle third-party agent binaries—install and sign in to the corresponding CLI (`claude`, `pi`, `agy`, etc.), or install it directly from the Connections page.
 
 ### Windows: Using a portable / extracted Codex Desktop
 
@@ -67,4 +67,4 @@ Read-only check; prints the live state of the Host, Web service, versions, and l
 
 ## Local files and privacy
 
-Session mappings, logs, and settings live under `~/.codexhost` by default; CodexHost never uploads source code or transcripts. See [PRIVACY.md](https://github.com/BytePioneer-AI/codex-host/blob/main/docs/PRIVACY.md) for details.
+Session mappings, logs, and settings live under `~/.codexhost` by default; CodeX++ never uploads source code or transcripts. See [PRIVACY.md](https://github.com/BytePioneer-AI/codex-host/blob/main/docs/PRIVACY.md) for details.

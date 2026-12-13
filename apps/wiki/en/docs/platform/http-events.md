@@ -5,7 +5,7 @@ description: Control agent threads over localhost port 4398 and stream completio
 
 # HTTP API
 
-Whenever Codex Desktop or `codexhost web` is running, CodexHost serves its HTTP API on `http://127.0.0.1:4398`—ideal for Slack / Telegram / Discord / Feishu bots, webhooks, or custom backend services.
+Whenever Codex Desktop or `codexhost web` is running, CodeX++ serves its HTTP API on `http://127.0.0.1:4398`—ideal for Slack / Telegram / Discord / Feishu bots, webhooks, or custom backend services.
 
 ## 1. Issue a client token
 
@@ -56,7 +56,7 @@ curl -X POST http://127.0.0.1:4398/v1/delegate/start \
 
 ## 3. Completion events (`/v1/events`)
 
-When you pass `"watch": true` on `start` or `send`, CodexHost appends a record to your client's 7-day persistent event log as soon as the thread stops (completed, failed, or interrupted)—so bots can resume cleanly after a restart.
+When you pass `"watch": true` on `start` or `send`, CodeX++ appends a record to your client's 7-day persistent event log as soon as the thread stops (completed, failed, or interrupted)—so bots can resume cleanly after a restart.
 
 ### Server-Sent Events (Recommended for bots)
 

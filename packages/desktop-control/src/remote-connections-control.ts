@@ -112,7 +112,7 @@ export async function requestDesktopRemoteConnections(
           error: {
             code: -32096,
             message:
-              "Desktop Controller rejected the request. Check the connection configuration, update codexhost, and reopen CodexHost Desktop.",
+              "Desktop Controller rejected the request. Check the connection configuration, update codexhost, and reopen CodeX++.",
           },
         });
         return;

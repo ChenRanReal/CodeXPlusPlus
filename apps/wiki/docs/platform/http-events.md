@@ -5,7 +5,7 @@ description: 通过 4398 端口 HTTP 接口控制 Agent 会话，并通过 SSE �
 
 # HTTP API
 
-当桌面端或 `codexhost web` 正在运行时，CodexHost 默认在 `http://127.0.0.1:4398` 开启 HTTP API，适合在飞书 / Telegram / Slack 机器人、Webhook 或自研后端服务中直接调用。
+当桌面端或 `codexhost web` 正在运行时，CodeX++ 默认在 `http://127.0.0.1:4398` 开启 HTTP API，适合在飞书 / Telegram / Slack 机器人、Webhook 或自研后端服务中直接调用。
 
 ## 1. 注册客户端令牌
 
@@ -56,7 +56,7 @@ curl -X POST http://127.0.0.1:4398/v1/delegate/start \
 
 ## 3. 接收完成事件（`/v1/events`）
 
-在 `start` 或 `send` 时传入 `"watch": true` 后，只要目标会话结束当前轮次（完成、报错或被中断），CodexHost 就会往该客户端专属的本地事件日志里写入一条记录（保留 7 天，客户端重启后可按游标补读）。
+在 `start` 或 `send` 时传入 `"watch": true` 后，只要目标会话结束当前轮次（完成、报错或被中断），CodeX++ 就会往该客户端专属的本地事件日志里写入一条记录（保留 7 天，客户端重启后可按游标补读）。
 
 支持三种读取方式：
 

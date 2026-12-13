@@ -39,6 +39,8 @@ import {
   type ThreadCancelInput,
   type ThreadCancelResult,
   type ThreadListInput,
+  type ThreadHandoffInput,
+  type ThreadHandoffResult,
   type ThreadReadInput,
   type ThreadSendInput,
   type ThreadSendResult,
@@ -62,6 +64,8 @@ import {
   type ExternalThreadRepository,
 } from "./external-thread-repository.js";
 import { readNativeWorkspaceSnapshot } from "./native-workspace-snapshot.js";
+import { runThreadHandoff } from "./thread-handoff-run.js";
+import { codexhostDataDirectory } from "./external-clients.js";
 import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-runtime.js";
 
 const IMPLICIT_DEDUPLICATION_MS = 30_000;
@@ -593,6 +597,112 @@ export class HarnessDelegationCoordinator {
       );
     }
     return this.#turnResult(thread.id, turnId, thread.harnessId);
+  }
+
+  async handoff(input: ThreadHandoffInput): Promise<ThreadHandoffResult> {
+    const threadId = input.threadId?.trim();
+    const harnessId = input.harnessId?.trim();
+    if (!threadId) throw new DelegationControlError("INVALID_ARGUMENT", "threadId is required");
+    if (!harnessId) throw new DelegationControlError("INVALID_ARGUMENT", "harnessId is required");
+    if (input.note !== undefined && typeof input.note !== "string") {
+      throw new DelegationControlError("INVALID_ARGUMENT", "note must be a string");
+    }
+    return this.#externalRuntime.idleRelease.runOperation(threadId, () =>
+      runThreadHandoff(
+        {
+          now: () => new Date(),
+          dataDirectory: codexhostDataDirectory(this.#environment),
+          locate: (id) => this.#externalRuntime.locate(id),
+          readLive: async (id) => {
+            const { thread, turns, busy } = await this.#readExternalThread(id);
+            return {
+              record: thread.record,
+              turns,
+              busy: busy || this.#externalThreadBusy(thread),
+              pending: this.#pendingQuestions(id).length > 0,
+            };
+          },
+          open: async (open) => {
+            const adapter = this.#adapters.get(open.harnessId);
+            if (!adapter) {
+              throw new DelegationControlError(
+                "HARNESS_NOT_FOUND",
+                `Harness '${open.harnessId}' is not available`,
+              );
+            }
+            const environment = {
+              ...this.#environment,
+              [DELEGATION_THREAD_ID_ENV]: open.threadId,
+            };
+            const opened = await adapter.open(
+              open.resume
+                ? {
+                    kind: "resume",
+                    nativeRef: open.resume.nativeSessionRef,
+                    cwd: open.cwd,
+                    environment,
+                    knownTurnRefs: open.resume.turnMappings.map((mapping) => mapping.nativeTurnRef),
+                  }
+                : {
+                    kind: "create",
+                    cwd: open.cwd,
+                    environment,
+                    executionPolicy: "default",
+                  },
+            );
+            if (!opened.ok) {
+              throw new DelegationControlError("DELEGATION_FAILED", opened.error.message);
+            }
+            return opened.value;
+          },
+          releaseIdle: (id) => this.#externalRuntime.releaseIdle(id),
+          dropLive: (id) => this.#externalRuntime.dropLive(id),
+          rebind: (rebind) => this.#repository.rebindThreadHarness(rebind),
+          commitNative: (id, nativeSessionRef) =>
+            this.#repository.commitNative(hostThreadIdSchema.parse(id), nativeSessionRef),
+          register: (registration) =>
+            this.#registerExternalThread({
+              record: registration.record,
+              session: registration.session,
+              sessionId: registration.record.hostThreadId,
+              thread: externalThreadValue({
+                record: registration.record,
+                turns: [],
+                sessionId: registration.record.hostThreadId,
+                running: false,
+              }),
+              turns: [],
+              ...(registration.restoredState ? { restoredState: registration.restoredState } : {}),
+            }),
+          refresh: (thread) => this.#externalRuntime.refresh(thread),
+          appendInjected: async (id, texts) => {
+            await this.#repository.appendPendingInjectedText(hostThreadIdSchema.parse(id), texts);
+          },
+          startTurn: (thread, text, turnId) => this.#startExternalTurn(thread, text, turnId),
+          waitForNativeRef: async (thread) => {
+            const deadline = Date.now() + NATIVE_REF_TIMEOUT_MS;
+            let revision = thread.stateObserver.revision;
+            while (!thread.record.nativeSessionRef) {
+              const remaining = deadline - Date.now();
+              if (remaining <= 0) {
+                throw new DelegationControlError(
+                  "DELEGATION_FAILED",
+                  "Target Harness Native Session identity was not persisted",
+                );
+              }
+              await thread.stateObserver.waitForChange(revision, remaining);
+              revision = thread.stateObserver.revision;
+            }
+          },
+          notify: (id) => this.#notifyTreeChanged(id),
+        },
+        {
+          threadId,
+          harnessId,
+          ...(input.note !== undefined ? { note: input.note } : {}),
+        },
+      ),
+    );
   }
 
   async cancel(input: ThreadCancelInput): Promise<ThreadCancelResult> {

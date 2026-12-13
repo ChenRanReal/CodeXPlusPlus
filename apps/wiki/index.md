@@ -1,16 +1,16 @@
 ---
 layout: home
-title: CodexHost
+title: CodeX++
 titleTemplate: 本机编码 Agent 统一工作台
 description: "在官方 Codex Desktop 和浏览器 Web 端中直接运行 Claude Code、Pi、Grok、OpenCode 等本机 Agent，并通过手机、SSH 远程主机与 CLI / MCP 随时调用。"
 
 hero:
-  name: CodexHost
+  name: CodeX++
   text: "在 Codex 中原生运行\n每一个本机 Agent"
   tagline: "预装 Claude Code、Pi、Grok 等 18 个 Agent，共用桌面与 Web 会话，支持手机、SSH 与 CLI / MCP。"
   image:
     src: /images/hero-desktop-phone.png
-    alt: "CodexHost 桌面端与手机端同屏预览"
+    alt: "CodeX++ 桌面端与手机端同屏预览"
   actions:
     - theme: brand
       text: 阅读文档
@@ -71,8 +71,7 @@ codexhost web      # 启动后台 Web 端并打开 127.0.0.1:4400
 ```
 
 ```powershell [WinGet]
-winget install --id BytePioneer-AI.CodexHost --exact
-codexhost
+# 本分支没有发布 WinGet 包，请从源码启动（见仓库 README）
 ```
 
 ```bash [常用命令]

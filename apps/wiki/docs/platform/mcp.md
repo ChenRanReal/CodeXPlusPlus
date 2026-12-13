@@ -1,11 +1,11 @@
 ---
 title: MCP 服务
-description: 将 CodexHost 接入 Claude Desktop、Claude Code 或 Cursor。
+description: 将 CodeX++ 接入 Claude Desktop、Claude Code 或 Cursor。
 ---
 
 # MCP 服务
 
-CodexHost 在 `http://127.0.0.1:4398/mcp` 提供标准 Streamable HTTP MCP 服务。将它挂载到 Claude Desktop、Claude Code 或 Cursor 后，当前客户端可以直接调用本机上的 Pi、Grok、OpenCode 等其他 Agent 跑测试、查资料或并行改分支。
+CodeX++ 在 `http://127.0.0.1:4398/mcp` 提供标准 Streamable HTTP MCP 服务。将它挂载到 Claude Desktop、Claude Code 或 Cursor 后，当前客户端可以直接调用本机上的 Pi、Grok、OpenCode 等其他 Agent 跑测试、查资料或并行改分支。
 
 ## 1. 生成客户端令牌
 
@@ -69,7 +69,7 @@ claude mcp add --transport http codexhost http://127.0.0.1:4398/mcp \
 
 | 工具名 | 作用 |
 | :--- | :--- |
-| `host_info` | 查看本机 CodexHost 运行状态与版本信息。 |
+| `host_info` | 查看本机 CodeX++ 运行状态与版本信息。 |
 | `project_list` | 列出本机已识别的 Git 仓库目录。 |
 | `harness_list` / `harness_inspect` | 查询当前就绪的 Agent 列表、可选模型与支持的能力。 |
 | `delegate_start` | 新建独立会话并派发任务（支持 `worktree` 分支隔离与 `watch` 完成监听）。 |

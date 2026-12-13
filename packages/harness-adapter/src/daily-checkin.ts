@@ -14,6 +14,7 @@ import {
   harnessDailyCheckinResultSchema,
   type HarnessDailyCheckinResult,
 } from "@codexhost/shared-contracts";
+import type { HarnessLocalNotification } from "./plugin.js";
 
 const HOUR_MS = 3_600_000;
 const CHECK_INTERVAL_MS = 60_000;
@@ -38,6 +39,70 @@ interface DailyCheckinOptions<T> {
   readonly checkedIn: (account: T, userId: string, signal: AbortSignal) => Promise<boolean>;
   readonly accountKey?: (account: T) => string;
   readonly now?: () => number;
+  readonly onAutoCheckinComplete?: (event: {
+    readonly account: T;
+    readonly result: HarnessDailyCheckinResult;
+  }) => void | Promise<void>;
+}
+
+function dailyCheckinLocaleFamily(locale?: string): "zh-Hant" | "zh-Hans" | "en" {
+  const normalized = (locale ?? Intl.DateTimeFormat().resolvedOptions().locale)
+    .toLowerCase()
+    .replaceAll("_", "-");
+  if (!normalized.startsWith("zh")) return "en";
+  if (
+    normalized.startsWith("zh-tw") ||
+    normalized.startsWith("zh-hk") ||
+    normalized.startsWith("zh-mo") ||
+    normalized.includes("-hant")
+  ) {
+    return "zh-Hant";
+  }
+  return "zh-Hans";
+}
+
+/** Formats a local OS notification when a scheduled daily check-in confirms today is signed in. */
+export function formatDailyCheckinNotification(input: {
+  readonly harnessName: string;
+  readonly result: HarnessDailyCheckinResult;
+  readonly accountLabel?: string;
+  readonly locale?: string;
+}): HarnessLocalNotification | null {
+  const { harnessName, result, accountLabel, locale } = input;
+  if (result.status !== "claimed" && result.status !== "alreadySigned") return null;
+  const family = dailyCheckinLocaleFamily(locale);
+  const label = accountLabel?.trim();
+  const target = label
+    ? family === "en"
+      ? `${harnessName} (${label})`
+      : `${harnessName}（${label}）`
+    : harnessName;
+  const credits = result.status === "claimed" ? result.credits : undefined;
+  if (family === "zh-Hant") {
+    return {
+      title: "每日自動簽到",
+      body:
+        credits !== undefined
+          ? `${target} 今日已簽到，領取 ${credits} 積分`
+          : `${target} 今日已簽到`,
+    };
+  }
+  if (family === "zh-Hans") {
+    return {
+      title: "每日自动签到",
+      body:
+        credits !== undefined
+          ? `${target} 今日已签到，领取 ${credits} 积分`
+          : `${target} 今日已签到`,
+    };
+  }
+  return {
+    title: "Daily check-in",
+    body:
+      credits !== undefined
+        ? `${target} checked in today (+${credits} credits)`
+        : `${target} checked in today`,
+  };
 }
 
 interface CheckinAttempt {
@@ -235,6 +300,11 @@ export class DailyCheckinScheduler<T extends CheckinAccount> {
     );
     this.#scheduleRetry(result, retryAfter, index, day, retryAfterFile);
     writeState(file, `${JSON.stringify(result)}\n`);
+    if (result.status === "claimed" || result.status === "alreadySigned") {
+      void Promise.resolve(this.options.onAutoCheckinComplete?.({ account, result })).catch(
+        () => undefined,
+      );
+    }
   }
 
   #scheduleRetry(

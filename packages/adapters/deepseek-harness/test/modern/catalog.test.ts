@@ -104,6 +104,49 @@ describe("DeepSeek Harness Modern Model catalog", () => {
     expect(snapshot.catalog.defaultModel).toEqual(snapshot.catalog.models[1]?.ref);
   });
 
+  it("starts a draft from the first served Model when the declared default is not served", async () => {
+    // Streaming shape only: the served Model must come from the catalog, never from the wire.
+    const remote = new FakeRemote({
+      ok: true,
+      value: catalogValue({ default: { provider: "deepseek-official", model: "deepseek-flash" } }),
+    });
+    const snapshot = await loadModernModelCatalog(remote);
+
+    expect(snapshot.defaultSelection).toEqual({ provider: "provider-2", model: "model-2" });
+    expect(snapshot.catalog.defaultModel).toEqual(snapshot.catalog.models[0]?.ref);
+  });
+
+  it("keeps the declared Model id when another served provider also offers it", () => {
+    const snapshot = parseModernModelCatalog(
+      catalogValue({ default: { provider: "deepseek-official", model: "model-1" } }),
+    );
+
+    expect(snapshot.defaultSelection).toEqual({
+      provider: "provider-1",
+      model: "model-1",
+      reasoningEffort: "high",
+    });
+    expect(snapshot.catalog.defaultModel).toEqual(snapshot.catalog.models[1]?.ref);
+    expect(snapshot.catalog.defaultThinkingOptionId).toBe("high");
+  });
+
+  it("does not invent a Harness default when the harness serves no Model", () => {
+    const snapshot = parseModernModelCatalog(
+      catalogValue({
+        default: { provider: "deepseek-official", model: "deepseek-flash" },
+        routableProviders: [],
+        groups: [],
+        failures: [],
+      }),
+    );
+
+    expect(snapshot.defaultSelection).toEqual({
+      provider: "deepseek-official",
+      model: "deepseek-flash",
+    });
+    expect(snapshot.catalog).not.toHaveProperty("defaultModel");
+  });
+
   it("validates then discards isolated provider failure messages", () => {
     const canary = "PROVIDER_FAILURE_SECRET_CANARY";
     const snapshot = parseModernModelCatalog(
@@ -143,16 +186,16 @@ describe("DeepSeek Harness Modern Model catalog", () => {
     );
   });
 
-  it("does not invent a Harness default when the Modern default is not routable", () => {
+  it("starts from the first served Model when the Modern default is not routable", () => {
+    // Field case: DSH keeps `agent-default-model: deepseek-official/deepseek-flash` while only
+    // the account provider loads, so its declared default names a provider it never lists.
     const snapshot = parseModernModelCatalog(
       catalogValue({ default: { provider: "offline-provider", model: "offline-model" } }),
     );
 
-    expect(snapshot.defaultSelection).toEqual({
-      provider: "offline-provider",
-      model: "offline-model",
-    });
-    expect(snapshot.catalog.defaultModel).toBeUndefined();
+    expect(snapshot.defaultSelection).toEqual({ provider: "provider-2", model: "model-2" });
+    expect(snapshot.catalog.defaultModel).toEqual(snapshot.catalog.models[0]?.ref);
+    expect(snapshot.catalog).not.toHaveProperty("defaultThinkingOptionId");
     expect(snapshot.catalog.models.map(({ label }) => label)).toEqual([
       "Second / Model Two",
       "First / Model One",

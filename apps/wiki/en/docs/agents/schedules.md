@@ -5,7 +5,7 @@ description: Run recurring local tasks on a schedule with any external agent and
 
 # Schedules
 
-CodexHost extends Codex Desktop's built-in scheduler (Automations) so recurring local tasks can run with external agents, their models, and a specific local project directory.
+CodeX++ extends Codex Desktop's built-in scheduler (Automations) so recurring local tasks can run with external agents, their models, and a specific local project directory.
 
 ## Create a schedule
 

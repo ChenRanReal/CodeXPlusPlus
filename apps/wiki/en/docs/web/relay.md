@@ -38,7 +38,7 @@ Docker Compose builds from source (no Node.js needed on the host) and automatica
 
 ### 2. Enable it on your computer
 
-1. Open CodexHost Web on your computer (`codexhost web`) and go to **Settings → Connected Devices**.
+1. Open CodeX++ Web on your computer (`codexhost web`) and go to **Settings → Connected Devices**.
 2. Select **Self-Hosted Encrypted Relay**.
 3. Enter your **Relay domain** (e.g. `example.com`, without `https://` or `relay.`) and a **Device name** (e.g. `my-mac`).
 4. Click **Enable Relay**. Once your computer provisions its certificate, scan the QR code on your phone to connect at `https://my-mac.example.com`.

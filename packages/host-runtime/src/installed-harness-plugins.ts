@@ -5,6 +5,7 @@ import { createLocalPageOpener } from "@codexhost/desktop-control";
 
 import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
 
+import { createLauncherNotifier } from "./launcher-notifier.js";
 import { createLauncherUrlOpener } from "./launcher-url-opener.js";
 
 export const HARNESS_PLUGIN_DIRECTORY_ENV = "CODEXHOST_PLUGIN_DIRECTORY";
@@ -17,6 +18,7 @@ export function installedHarnessPluginOptions(
 ): { pluginRoots: readonly string[]; pluginContext: HarnessPluginContext } {
   const opener = managedRemoteHost ? undefined : createLauncherUrlOpener(environment);
   const openLocalPage = managedRemoteHost ? undefined : createLocalPageOpener(environment);
+  const notifyLocal = managedRemoteHost ? undefined : createLauncherNotifier(environment);
   return {
     pluginRoots: [
       path.join(path.dirname(fileURLToPath(hostRuntimeUrl)), "plugins"),
@@ -34,6 +36,7 @@ export function installedHarnessPluginOptions(
       managedRemoteHost,
       ...(opener ? { openLocalUrl: (url: string) => opener(new URL(url)) } : {}),
       ...(openLocalPage ? { openLocalPage } : {}),
+      ...(notifyLocal ? { notifyLocal } : {}),
     },
   };
 }

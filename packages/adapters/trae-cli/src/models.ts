@@ -72,11 +72,16 @@ export function traeCatalog(info: TraeSessionInfo): HarnessModelCatalog {
   const current =
     select?.type === "select" ? select.currentValue.trim() : info.models?.currentModelId?.trim();
   if (current && !listed.has(current)) listed.set(current, current);
+  const models = [...listed].slice(0, 200).map(([id, label]) => ({
+    ref: harnessModelRefSchema.parse({ id }),
+    label: label.slice(0, 256),
+  }));
+  // TRAE always serves one current Model: Desktop needs it as the draft default,
+  // and a stored per-Harness preference is not guaranteed to exist.
+  const defaultModel = models.find((model) => model.ref.id === current)?.ref;
   return {
-    models: [...listed].slice(0, 200).map(([id, label]) => ({
-      ref: harnessModelRefSchema.parse({ id }),
-      label: label.slice(0, 256),
-    })),
+    models,
+    ...(defaultModel ? { defaultModel } : {}),
     thinkingOptions: [],
   };
 }

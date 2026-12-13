@@ -19,6 +19,7 @@ export type {
   FindRecentDelegationInput,
   InjectedTurnPrefix,
   RebindSubagentSessionInput,
+  RebindThreadHarnessInput,
   ReplaceReadySessionAfterLastTurnInput,
   ReplaceReadySessionInput,
   StoredDelegationRecordV1,

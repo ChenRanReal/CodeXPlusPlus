@@ -1,11 +1,11 @@
 ---
 title: Overview
-description: What CodexHost is, how it works, and where its services and files live.
+description: What CodeX++ is, how it works, and where its services and files live.
 ---
 
 # Overview
 
-CodexHost runs the coding agents you already use—Claude Code, Pi, Grok, OpenCode, DSH, Antigravity, and more—directly inside the official Codex Desktop app and a browser Web UI.
+CodeX++ runs the coding agents you already use—Claude Code, Pi, Grok, OpenCode, DSH, Antigravity, and more—directly inside the official Codex Desktop app and a browser Web UI.
 
 It does not bundle third-party agents or proxy model API calls. Instead, it drives the agent CLIs installed on your machine through their native interfaces. Every agent shares the same sidebar, Diff review panel, message Forking, and tool approvals, and can be driven from the CLI, MCP, or HTTP API.
 
@@ -26,12 +26,12 @@ Codex Desktop, the Web UI, and the CLI all talk to one shared background Host pr
 
 ```text
   Codex Desktop ──┐                                    ┌──▶ Official Codex
-  Web UI (:4400) ─┼──▶ CodexHost Runtime (:4398) ──────┼──▶ Claude Code / Pi / OMP
+  Web UI (:4400) ─┼──▶ CodeX++ Runtime (:4398) ──────┼──▶ Claude Code / Pi / OMP
   CLI / MCP / API ┘    (Threads · Worktrees · Events)  └──▶ Grok / OpenCode / AGY ...
 ```
 
 - **Not a custom chat clone**: Uses the unmodified official Codex Desktop shell (or the matching lightweight Web UI).
-- **Bring your own accounts**: Each agent uses its own local login or API key; CodexHost never proxies model traffic.
+- **Bring your own accounts**: Each agent uses its own local login or API key; CodeX++ never proxies model traffic.
 - **Daemon lifecycle**: Closing the Desktop window or browser tab leaves running tasks alive in the background. Run `codexhost stop` to shut the Host down.
 
 ## Ports and local files

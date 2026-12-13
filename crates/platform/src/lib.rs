@@ -16,6 +16,7 @@ pub use autostart::{
     refresh_autostart,
 };
 mod desktop_launch;
+mod desktop_notification;
 mod desktop_screenshot;
 #[cfg(any(target_os = "windows", test))]
 mod windows_command_line;
@@ -53,6 +54,9 @@ mod windows_desktop;
 mod windows_installer;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
+mod windows_notification;
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
 mod windows_process;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
@@ -77,6 +81,7 @@ pub use desktop_launch::{
 };
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 pub use desktop_launch::{DesktopSession, launch_desktop_session};
+pub use desktop_notification::show_desktop_notification;
 #[cfg(not(target_os = "linux"))]
 pub use installation::discover_codex_desktop;
 #[cfg(any(target_os = "windows", target_os = "macos"))]

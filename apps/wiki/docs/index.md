@@ -1,11 +1,11 @@
 ---
 title: 概览
-description: CodexHost 的定位、工作原理与本地端口目录速查。
+description: CodeX++ 的定位、工作原理与本地端口目录速查。
 ---
 
 # 概览
 
-CodexHost 在官方 Codex Desktop 和浏览器 Web 端中直接运行你本机已有的编码 Agent（Claude Code、Pi、Grok、OpenCode、DSH、Antigravity 等）。
+CodeX++ 在官方 Codex Desktop 和浏览器 Web 端中直接运行你本机已有的编码 Agent（Claude Code、Pi、Grok、OpenCode、DSH、Antigravity 等）。
 
 它本身不打包第三方 Agent，也不转发模型请求，而是直接调用本机安装并登录好的各个 Agent CLI。所有 Agent 共享同一个会话列表、Diff 审查面板、消息分叉（Fork）和工具审批，并可通过 CLI、MCP 与 HTTP API 从外部调用。
 
@@ -26,7 +26,7 @@ macOS 与 Windows 用户也可直接从 [GitHub Releases](https://github.com/Byt
 
 ```text
   Codex Desktop ──┐                                    ┌──▶ Official Codex
-  Web UI (:4400) ─┼──▶ CodexHost Runtime (:4398) ──────┼──▶ Claude Code / Pi / OMP
+  Web UI (:4400) ─┼──▶ CodeX++ Runtime (:4398) ──────┼──▶ Claude Code / Pi / OMP
   CLI / MCP / API ┘    (会话映射 · Worktree · 事件流)   └──▶ Grok / OpenCode / AGY ...
 ```
 
@@ -36,7 +36,7 @@ macOS 与 Windows 用户也可直接从 [GitHub Releases](https://github.com/Byt
 
 ## 端口与状态文件
 
-CodexHost 所有本地服务默认仅绑定回环地址（`127.0.0.1`），状态文件存放在 `~/.codexhost`：
+CodeX++ 所有本地服务默认仅绑定回环地址（`127.0.0.1`），状态文件存放在 `~/.codexhost`：
 
 | 端口 / 路径 | 用途 |
 | :--- | :--- |

@@ -1,6 +1,7 @@
 import {
   HARNESS_PREFERENCES_UPDATED_EVENT,
   rendererHarnessPreferences,
+  writeRendererHarnessPreferences,
 } from "./renderer-harness-preferences.js";
 import { createRemoteConnectionsControl } from "./remote-connections-control.js";
 import { installRendererQuestions } from "./renderer-questions.js";
@@ -143,6 +144,7 @@ import {
   installRendererDelegationMention,
   type RendererDelegationMentionControl,
 } from "./renderer-delegation-mention.js";
+import type { RendererDelegationDefaultView } from "./renderer-delegation-default-picker.js";
 import { compatibleRendererPluginPresentation, rendererAgentLabel } from "./renderer-agent-icon.js";
 import {
   createNativeScheduleWorkspaceThread,
@@ -4965,6 +4967,7 @@ export function installRendererBindingProbe(
   };
   const onPreferencesChanged = (): void => {
     for (const mounted of mountedByComposer.values()) renderMounted(mounted);
+    delegationMention?.refresh();
   };
   const onHarnessDirectoryChanged = (): void => {
     if (disposed) return;
@@ -5010,6 +5013,62 @@ export function installRendererBindingProbe(
         loadingWorkflowTargets = false;
       });
   };
+
+  // Delegation defaults are edited from the `#` menu, so their catalogs are
+  // cached per Host and Agent instead of probing on every keystroke.
+  const delegationCatalogRequests = new Map<string, Promise<HarnessModelCatalog | null>>();
+  const delegationCatalogReady = new Map<string, HarnessModelCatalog>();
+  const delegationCatalogKey = (hostId: string, agent: string): string => `${hostId}\u0000${agent}`;
+  const delegationCatalogFor = (
+    hostId: string,
+    agent: string,
+  ): Promise<HarnessModelCatalog | null> => {
+    const key = delegationCatalogKey(hostId, agent);
+    const pending = delegationCatalogRequests.get(key);
+    if (pending) return pending;
+    const client = modelClientForHost(hostId);
+    const harnessId = harnessIdSchema.safeParse(agent);
+    if (!client?.inspectHarness || !harnessId.success) return Promise.resolve(null);
+    const request = client
+      .inspectHarness({ harnessId: harnessId.data, credentialAccess: "allow" })
+      .then((inspection) => {
+        if (inspection.status !== "ready") return null;
+        delegationCatalogReady.set(key, inspection.catalog);
+        return inspection.catalog;
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (delegationCatalogRequests.get(key) === request) delegationCatalogRequests.delete(key);
+      });
+    delegationCatalogRequests.set(key, request);
+    return request;
+  };
+  const delegationDefaultView = (
+    hostId: string | null,
+    agent: string,
+  ): RendererDelegationDefaultView | undefined => {
+    if (!hostId) return undefined;
+    const snapshot = rendererHarnessPreferences(hostId);
+    if (!snapshot) return undefined;
+    const saved = snapshot.values.delegation?.byHarness[agent];
+    if (!saved) return {};
+    const catalog = delegationCatalogReady.get(delegationCatalogKey(hostId, agent));
+    const modelLabel = saved.model ? catalogModelForRef(catalog, saved.model)?.label : undefined;
+    const thinkingLabel = saved.thinkingOptionId
+      ? catalog?.thinkingOptions.find(({ id }) => id === saved.thinkingOptionId)?.label
+      : undefined;
+    return {
+      ...saved,
+      ...(modelLabel ? { modelLabel } : {}),
+      ...(thinkingLabel ? { thinkingLabel } : {}),
+    };
+  };
+  const delegationHostForEditor = (editor: HTMLElement): string | null => {
+    const composer = composerForElement(editor);
+    if (!composer) return null;
+    return mountedByComposer.get(composer)?.hostId ?? activeModelHostId(composer);
+  };
+
   delegationMention = installRendererDelegationMention(document, {
     readSkills: (editor) => skillLibrary.read(editor),
     readWorkflows: () => cachedWorkflowTargets,
@@ -5030,6 +5089,7 @@ export function installRendererBindingProbe(
       const discovery = mounted?.hostId
         ? hostHarnessAvailabilityState(mounted.hostId).discovery
         : EMPTY_HARNESS_DISCOVERY;
+      const hostId = delegationHostForEditor(editor);
       return enabledAgents
         .filter(
           (agent) =>
@@ -5037,8 +5097,39 @@ export function installRendererBindingProbe(
         )
         .map((agent) => {
           const plugin = mounted?.hostId ? pluginForHost(mounted.hostId, agent) : undefined;
-          return { agent, label: rendererAgentLabel(agent, plugin), ...(plugin ? { plugin } : {}) };
+          const delegationDefault = delegationDefaultView(hostId, agent);
+          return {
+            agent,
+            label: rendererAgentLabel(agent, plugin),
+            ...(plugin ? { plugin } : {}),
+            ...(delegationDefault !== undefined ? { delegationDefault } : {}),
+          };
         });
+    },
+    loadDelegationCatalog: (agent, editor) => {
+      const hostId = delegationHostForEditor(editor);
+      return hostId ? delegationCatalogFor(hostId, agent) : Promise.resolve(null);
+    },
+    saveDelegationDefault: async (agent, configuration, editor) => {
+      const hostId = delegationHostForEditor(editor);
+      if (!hostId) throw new Error("Harness preferences are unavailable");
+      await writeRendererHarnessPreferences(window, hostId, [
+        {
+          kind: "delegation",
+          harnessId: harnessIdSchema.parse(agent),
+          configuration,
+        },
+      ]);
+    },
+    manageDelegationDefaults: () => {
+      const shell = (
+        window as unknown as {
+          __codexhostSettingsShellV1?: {
+            openSettings(opener?: HTMLElement, pageId?: string): boolean;
+          };
+        }
+      ).__codexhostSettingsShellV1;
+      shell?.openSettings(undefined, "delegation");
     },
     isComposerEditor: (editor) => {
       const composer = composerForElement(editor);

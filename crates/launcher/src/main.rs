@@ -195,6 +195,33 @@ fn usage() {
 }
 
 const LOOPBACK_URL_MAX_BYTES: u64 = 4096;
+const NOTIFICATION_MAX_BYTES: u64 = 8192;
+
+#[derive(Debug, PartialEq, Eq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DesktopNotificationInput {
+    title: String,
+    body: String,
+}
+
+fn read_bounded_notification(
+    reader: impl Read,
+) -> Result<DesktopNotificationInput, Box<dyn Error>> {
+    let mut bytes = Vec::new();
+    reader
+        .take(NOTIFICATION_MAX_BYTES + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > NOTIFICATION_MAX_BYTES {
+        return Err("desktop notification exceeds its byte limit".into());
+    }
+    let payload: DesktopNotificationInput = serde_json::from_slice(&bytes)?;
+    let title = payload.title.trim().to_owned();
+    let body = payload.body.trim().to_owned();
+    if title.is_empty() || body.is_empty() {
+        return Err("desktop notification requires a non-empty title and body".into());
+    }
+    Ok(DesktopNotificationInput { title, body })
+}
 
 fn validate_loopback_root_url(value: &str) -> Result<(), &'static str> {
     let authority_and_path = value
@@ -1949,6 +1976,12 @@ fn run(arguments: &[String]) -> Result<(), Box<dyn Error>> {
             codexhost_platform::open_external_url(&url).map_err(Into::into)
         }
         Some("open-loopback-url") => Err("open-loopback-url accepts no arguments".into()),
+        Some("notify") if arguments.len() == 1 => {
+            let notification = read_bounded_notification(std::io::stdin().lock())?;
+            codexhost_platform::show_desktop_notification(&notification.title, &notification.body)
+                .map_err(Into::into)
+        }
+        Some("notify") => Err("notify accepts no arguments".into()),
         Some("desktop-screenshot") if arguments.len() == 1 => {
             let image = codexhost_platform::capture_primary_desktop()?;
             std::io::stdout().lock().write_all(&image)?;
@@ -2058,7 +2091,7 @@ mod tests {
         desktop_controller_command, desktop_environment, emit_ready_line,
         managed_desktop_data_directory, npm_update_runtime_environment, parse_inspect_options,
         parse_launch_options, read_bounded_controller_line, read_bounded_loopback_url,
-        validate_loopback_root_url,
+        read_bounded_notification, validate_loopback_root_url,
     };
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     use super::{DESKTOP_TREE_REFRESH_INTERVAL, desktop_tree_refresh_due};
@@ -2112,6 +2145,21 @@ mod tests {
         );
         assert!(read_bounded_loopback_url(std::io::Cursor::new(vec![b'a'; 4097])).is_err());
         assert!(read_bounded_loopback_url(std::io::Cursor::new(b"one\ntwo")).is_err());
+    }
+
+    #[test]
+    fn native_notification_handoff_bounds_and_validates_stdin() {
+        let parsed = read_bounded_notification(std::io::Cursor::new(
+            r#"{"title":"  CLI 自动更新 ","body":"已更新 Pi"}"#.as_bytes(),
+        ))
+        .expect("valid notification");
+        assert_eq!(parsed.title, "CLI 自动更新");
+        assert_eq!(parsed.body, "已更新 Pi");
+        assert!(
+            read_bounded_notification(std::io::Cursor::new(br#"{"title":"","body":"ok"}"#))
+                .is_err()
+        );
+        assert!(read_bounded_notification(std::io::Cursor::new(vec![b' '; 8193])).is_err());
     }
 
     #[test]

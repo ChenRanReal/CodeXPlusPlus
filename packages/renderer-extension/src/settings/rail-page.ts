@@ -1,6 +1,6 @@
+import { findNavigationHost, navigationHostSelectorMatches } from "./navigation-host.js";
 import { SETTINGS_TRIGGER_ATTRIBUTE } from "./trigger.js";
 
-const NAVIGATION_RAIL_SELECTOR = "nav[data-app-navigation-rail]";
 const RAIL_DESTINATION_SELECTOR = "[data-sidebar-destination]";
 const RAIL_OPEN_ATTRIBUTE = "data-codexhost-settings-open";
 const RAIL_STYLE_ATTRIBUTE = "data-codexhost-settings-rail-style";
@@ -16,13 +16,13 @@ const RAIL_TOP_PROPERTY = "--codexhost-settings-rail-top";
  * the settings page.
  */
 const RAIL_STYLE = `
-nav[data-app-navigation-rail][${RAIL_OPEN_ATTRIBUTE}] ${RAIL_DESTINATION_SELECTOR}[data-selected]:not(:hover) {
+nav[${RAIL_OPEN_ATTRIBUTE}] ${RAIL_DESTINATION_SELECTOR}[data-selected]:not(:hover) {
   color: var(--button-text-color) !important;
 }
-nav[data-app-navigation-rail][${RAIL_OPEN_ATTRIBUTE}] ${RAIL_DESTINATION_SELECTOR}[data-selected]:not(:hover)::before {
+nav[${RAIL_OPEN_ATTRIBUTE}] ${RAIL_DESTINATION_SELECTOR}[data-selected]:not(:hover)::before {
   opacity: 0 !important;
 }
-:root:has(nav[data-app-navigation-rail][${RAIL_OPEN_ATTRIBUTE}]) [data-app-shell-frame][data-app-shell-page-surface="true"] [data-app-shell-surface-backing]::after {
+:root:has(nav[${RAIL_OPEN_ATTRIBUTE}]) [data-app-shell-frame][data-app-shell-page-surface="true"] [data-app-shell-surface-backing]::after {
   box-shadow: none !important;
 }
 `;
@@ -40,10 +40,7 @@ export interface RendererSettingsRailPage {
 }
 
 function findRail(ownerDocument: Document): HTMLElement | null {
-  const rail = ownerDocument.querySelector<HTMLElement>(NAVIGATION_RAIL_SELECTOR);
-  if (!rail) return null;
-  const bounds = rail.getBoundingClientRect();
-  return bounds.width > 0 && bounds.height > 0 ? rail : null;
+  return findNavigationHost(ownerDocument)?.element ?? null;
 }
 
 function currentDestinations(rail: HTMLElement | null): string {
@@ -102,7 +99,8 @@ export function attachRendererSettingsRailPage(
 
   const onDocumentClick = (event: MouseEvent): void => {
     if (!(event.target instanceof Element)) return;
-    if (!event.target.closest(NAVIGATION_RAIL_SELECTOR)) return;
+    const nav = event.target.closest("nav");
+    if (!nav || !navigationHostSelectorMatches(nav)) return;
     if (event.target.closest(`[${SETTINGS_TRIGGER_ATTRIBUTE}]`)) return;
     const destination = event.target.closest(RAIL_DESTINATION_SELECTOR);
     if (!destination) return;
@@ -118,7 +116,7 @@ export function attachRendererSettingsRailPage(
       destination.getAttribute("data-sidebar-destination") === "builtin:home" &&
       destination.getAttribute("aria-current") === "page" &&
       initialDestinations === "builtin:home" &&
-      destination.closest(NAVIGATION_RAIL_SELECTOR) === rail &&
+      destination.closest("nav") === rail &&
       currentDestinations(rail) === initialDestinations &&
       ownerWindow?.location.href === initialLocation
     ) {

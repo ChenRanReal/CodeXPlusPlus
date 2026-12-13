@@ -41,7 +41,9 @@
 
 **适用场景**：当前会话额度见底、模型陷入死胡同，或需要换一个擅长不同环节的 Harness 接着干。
 
-**推荐做法**：
+外部 Thread 用 [同会话移交](thread-handoff.md)：Thread 还是原来那条，目录不变，上一个 Harness 的原生会话先收起来。切回那个 Harness 时恢复它的会话，只把离开期间的可见消息补过去。官方 Codex 会话不能在原地换 Harness，仍按下面的做法另开一条 Thread。
+
+**另开 Thread 的做法**：
 1. 只读提取源会话最近上下文与当前工作区变更事实：
    ```powershell
    & $env:CODEXHOST_CLI_PATH thread read <source-thread> --view messages --changes --format text

@@ -5,7 +5,7 @@ description: Choose between Web & Mobile access, SSH Remote Hosts, and Windows R
 
 # Overview
 
-CodexHost offers three ways to work across devices, depending on **where your codebase and agents actually run**:
+CodeX++ offers three ways to work across devices, depending on **where your codebase and agents actually run**:
 
 | Mode | Where you use the UI | Where agents run | Where code & credentials stay | Guide |
 | :--- | :--- | :--- | :--- | :--- |

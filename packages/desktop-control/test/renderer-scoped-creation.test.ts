@@ -116,28 +116,22 @@ it("binds the reviewed draft setter tuple to its exact client identity", () => {
     12: update,
     13: { draftSettings: draft, isNewThreadDraft: true, updateDraftSettings: update },
   });
-  const context = { usesAccountPreferences: true };
   const setModel = vi.fn();
   const modelRow = Array<unknown>(24).fill(null);
   Object.assign(modelRow, {
     7: null,
     10: true,
-    12: context,
     13: update,
     14: setModel,
     20: setModel,
-    21: context,
-    23: { ...context, setModelAndReasoningEffort: setModel },
+    23: { setModelAndReasoningEffort: setModel },
   });
   const data = [row, modelRow];
   const element = {
     parentElement: null,
     __reactFiber$test: { updateQueue: { memoCache: { data } } },
   };
-  expect(findScopedDraftModelBinding(element, "client-new-thread:a")).toEqual({
-    update,
-    usesAccountPreferences: true,
-  });
+  expect(findScopedDraftModelBinding(element, "client-new-thread:a")).toEqual({ update });
   data.push([...row], [...modelRow]);
   expect(findScopedDraftModelBinding(element, "client-new-thread:a")?.update).toBe(update);
   data.pop();
@@ -153,53 +147,49 @@ it("binds the reviewed draft setter tuple to its exact client identity", () => {
   data.pop();
   data.pop();
   const root = { parentElement: null, querySelector: () => element, __reactFiber$root: {} };
-  expect(findScopedDraftModelBinding(root, "client-new-thread:a")).toMatchObject({
-    usesAccountPreferences: true,
-  });
+  expect(findScopedDraftModelBinding(root, "client-new-thread:a")).toMatchObject({ update });
   modelRow[13] = vi.fn();
   expect(findScopedDraftModelBinding(element, "client-new-thread:a")).toBeNull();
   modelRow[13] = update;
-  const conflicting = { usesAccountPreferences: false };
-  data.push(
-    Object.assign([...modelRow], {
-      12: conflicting,
-      21: conflicting,
-      23: { ...conflicting, setModelAndReasoningEffort: setModel },
-    }),
-  );
-  expect(findScopedDraftModelBinding(element, "client-new-thread:a")).toBeNull();
-  data.pop();
   expect(findScopedDraftModelBinding(element, "client-new-thread:b")).toBeNull();
   row[12] = vi.fn();
   expect(findScopedDraftModelBinding(element, "client-new-thread:a")).toBeNull();
 });
-it("binds the Desktop 26.1106 model tuple without changing another draft or native defaults", () => {
-  const original = { modelSettings: { model: "native" }, isManuallyChanged: false };
+it("binds the Desktop 26.1209 Model tuple without changing another draft or native defaults", () => {
+  // Live 26.1209 layout: the draft identity keeps its short memo row while the
+  // Model context moved to a longer row that no longer carries the draft id and
+  // no longer exposes `usesAccountPreferences`; only the shared setter links them.
+  const original = { modelSettings: null, isManuallyChanged: false, serviceTier: null };
   let draft: Record<string, unknown> = original;
   const update = vi.fn((apply: (value: typeof draft) => typeof draft) => {
     draft = apply(draft);
   });
+  const draftId = "client-new-thread:mac";
   const identity = Array<unknown>(14).fill(null);
   Object.assign(identity, {
-    6: "client-new-thread:mac",
-    7: "client-new-thread:mac",
+    6: draftId,
+    7: draftId,
+    8: draftId,
     9: update,
     10: original,
     11: true,
     12: update,
     13: { draftSettings: original, isNewThreadDraft: true, updateDraftSettings: update },
   });
-  const context = { usesAccountPreferences: false };
   const setModel = vi.fn();
-  const model = Array<unknown>(25).fill(null);
+  const modelSettings = {
+    model: "gpt-6.3-astra",
+    reasoningEffort: "low",
+    profile: null,
+    isLoading: false,
+  };
+  const model = Array<unknown>(135).fill(null);
   Object.assign(model, {
-    11: true,
-    13: context,
-    14: update,
-    15: setModel,
-    21: setModel,
-    22: context,
-    24: { ...context, setModelAndReasoningEffort: setModel },
+    24: update,
+    31: setModel,
+    32: modelSettings,
+    33: setModel,
+    134: { modelSettings, setModelAndReasoningEffort: setModel },
   });
   const element = {
     parentElement: null,
@@ -208,22 +198,27 @@ it("binds the Desktop 26.1106 model tuple without changing another draft or nati
       return: null,
     },
   };
-  const binding = findScopedDraftModelBinding(element, "client-new-thread:mac");
-  expect(binding).toMatchObject({ update, usesAccountPreferences: false });
+  const binding = findScopedDraftModelBinding(element, draftId);
+  expect(binding).toMatchObject({ update });
   if (!binding) throw new Error("Missing current Desktop draft binding");
   const writer = createScopedDraftModelWriter();
-  writer.apply("client-new-thread:mac", binding, "codexhost/claude-code-native");
-  expect(draft.modelSettings).toMatchObject({ model: "codexhost/claude-code-native" });
-  expect(draft.modelSettingsPersistAsDefault).toBe(false);
+  writer.apply(draftId, binding, "codexhost/claude-code-native");
+  expect(draft.modelSettings).toEqual({
+    model: "codexhost/claude-code-native",
+    reasoningEffort: null,
+    profile: null,
+  });
+  expect(draft.isManuallyChanged).toBe(true);
+  expect(draft).not.toHaveProperty("modelSettingsPersistAsDefault");
   expect(setModel).not.toHaveBeenCalled();
-  writer.apply("client-new-thread:mac", binding, null);
-  expect(draft.modelSettings).toBe(original.modelSettings);
+  writer.apply(draftId, binding, null);
+  expect(draft).toEqual(original);
   expect(findScopedDraftModelBinding(element, "client-new-thread:other")).toBeNull();
-  model[14] = vi.fn();
-  expect(findScopedDraftModelBinding(element, "client-new-thread:mac")).toBeNull();
-  model[14] = update;
-  model[21] = vi.fn();
-  expect(findScopedDraftModelBinding(element, "client-new-thread:mac")).toBeNull();
+  model[24] = vi.fn();
+  expect(findScopedDraftModelBinding(element, draftId)).toBeNull();
+  model[24] = update;
+  model[33] = vi.fn();
+  expect(findScopedDraftModelBinding(element, draftId)).toBeNull();
 });
 
 it.each(["52-slot", "26.1103 (53-slot)", "55-slot", "reshuffled"] as const)(
@@ -264,10 +259,8 @@ it.each(["52-slot", "26.1103 (53-slot)", "55-slot", "reshuffled"] as const)(
         12: setter,
         13: { draftSettings, isNewThreadDraft: true, updateDraftSettings: setter },
       });
-    const model = (setter: typeof update, usesAccountPreferences = false) => {
-      const context = { usesAccountPreferences, modelSettings: original.modelSettings };
+    const model = (setter: typeof update) => {
       const result = {
-        ...context,
         modelSettings: projected,
         setModelAndReasoningEffort: modelCallback,
       };
@@ -276,21 +269,17 @@ it.each(["52-slot", "26.1103 (53-slot)", "55-slot", "reshuffled"] as const)(
             16: null,
             21: true,
             24: setter,
-            25: usesAccountPreferences,
             27: modelCallback,
             32: projected,
             33: modelCallback,
-            34: context,
             36: result,
           })
         : tuple(24, {
             7: null,
             10: true,
-            12: context,
             13: setter,
             14: modelCallback,
             20: modelCallback,
-            21: context,
             23: result,
           });
     };
@@ -369,7 +358,7 @@ it.each(["52-slot", "26.1103 (53-slot)", "55-slot", "reshuffled"] as const)(
     const writer = createScopedDraftModelWriter();
     writer.apply(draftId, binding, "codexhost/pi-native");
     expect(draft.modelSettings).toMatchObject({ model: "codexhost/pi-native" });
-    expect(draft.modelSettingsPersistAsDefault).toBe(false);
+    expect(draft.isManuallyChanged).toBe(true);
     writer.apply(draftId, binding, null);
     expect(draft.modelSettings).toBe(original.modelSettings);
     const size = data.length;
@@ -380,8 +369,6 @@ it.each(["52-slot", "26.1103 (53-slot)", "55-slot", "reshuffled"] as const)(
     bypass[2] = identity(otherUpdate, bypassStore, { ...original });
     expect(findScopedDraftModelBinding(element, draftId)).toBeNull();
     bypass[2] = identity(otherUpdate, bypassStore);
-    bypass[1] = model(otherUpdate, true);
-    expect(findScopedDraftModelBinding(element, draftId)).toBeNull();
     bypass[1] = model(otherUpdate);
 
     const ownerIndex = data.indexOf(owningCreation);
@@ -411,11 +398,11 @@ it("keeps drafts independent and restores native settings without default persis
   const setB = (f: (value: typeof b) => typeof b) => {
     b = f(b);
   };
-  writer.apply("a", { update: setA, usesAccountPreferences: false }, "codexhost/pi-native");
-  expect(a.modelSettingsPersistAsDefault).toBe(false);
+  writer.apply("a", { update: setA }, "codexhost/pi-native");
+  expect(a.isManuallyChanged).toBe(true);
   expect(b).toBe(original);
-  writer.apply("b", { update: setB, usesAccountPreferences: true }, "codexhost/claude-code-native");
-  writer.apply("a", { update: setA, usesAccountPreferences: false }, null);
+  writer.apply("b", { update: setB }, "codexhost/claude-code-native");
+  writer.apply("a", { update: setA }, null);
   expect(a.modelSettings).toBe(original.modelSettings);
   expect((b.modelSettings as { model: string }).model).toBe("codexhost/claude-code-native");
   writer.dispose();
@@ -430,7 +417,6 @@ it.each(["restore", "dispose"])(
     let draft: Record<string, unknown> = original;
     const queued: ((current: typeof draft) => typeof draft)[] = [];
     const binding = {
-      usesAccountPreferences: false,
       update: (updater: (current: typeof draft) => typeof draft) => {
         queued.push(updater);
       },
@@ -452,7 +438,6 @@ it("keeps the original native settings across queued external selections", () =>
   let draft: Record<string, unknown> = original;
   const queued: ((current: typeof draft) => typeof draft)[] = [];
   const binding = {
-    usesAccountPreferences: false,
     update: (updater: (current: typeof draft) => typeof draft) => {
       queued.push(updater);
     },
@@ -467,26 +452,36 @@ it("keeps the original native settings across queued external selections", () =>
   expect(writer.has("draft")).toBe(false);
 });
 
-it.each([false, true])(
-  "updates the native settings mode even when the transport Model is unchanged (%s)",
-  (usesAccountPreferences) => {
-    const writer = createScopedDraftModelWriter();
-    const original = { modelSettings: null, isManuallyChanged: false };
-    let draft: Record<string, unknown> = original;
-    const update = (f: (current: typeof draft) => typeof draft) => {
-      draft = f(draft);
-    };
-    writer.apply(
-      "draft",
-      { update, usesAccountPreferences: !usesAccountPreferences },
-      "codexhost/pi-native",
-    );
-    writer.apply("draft", { update, usesAccountPreferences }, "codexhost/pi-native");
-    expect(draft.modelSettings).toMatchObject({
-      model: "codexhost/pi-native",
-      usesAccountPreferences,
-    });
-    writer.dispose();
-    expect(draft.modelSettings).toBeNull();
-  },
-);
+it("marks the draft as manually changed even when the transport Model is already set", () => {
+  const writer = createScopedDraftModelWriter();
+  const original = {
+    modelSettings: { model: "codexhost/pi-native", reasoningEffort: null, profile: null },
+    isManuallyChanged: false,
+  };
+  let draft: Record<string, unknown> = original;
+  const update = (f: (current: typeof draft) => typeof draft) => {
+    draft = f(draft);
+  };
+  writer.apply("draft", { update }, "codexhost/pi-native");
+  expect(draft.isManuallyChanged).toBe(true);
+  expect(draft.modelSettings).toMatchObject({ model: "codexhost/pi-native" });
+  writer.dispose();
+  expect(draft).toEqual(original);
+});
+
+it("keeps a later native Model choice instead of restoring its own carrier", () => {
+  const writer = createScopedDraftModelWriter();
+  const original = { modelSettings: { model: "native-model" }, isManuallyChanged: false };
+  let draft: Record<string, unknown> = original;
+  const update = (f: (current: typeof draft) => typeof draft) => {
+    draft = f(draft);
+  };
+  writer.apply("draft", { update }, "codexhost/claude-code-native");
+  draft = {
+    ...draft,
+    modelSettings: { ...(draft.modelSettings as Record<string, unknown>), model: "gpt-6.3-astra" },
+  };
+  writer.apply("draft", { update }, null);
+  expect(draft.modelSettings).toMatchObject({ model: "gpt-6.3-astra" });
+  expect(writer.has("draft")).toBe(false);
+});

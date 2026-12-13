@@ -65,6 +65,12 @@ export interface ModernModelCatalogRemote {
 export interface ModernModelCatalogSnapshot {
   readonly catalog: HarnessModelCatalog;
   readonly index: DeepSeekModelIndex;
+  /**
+   * The Model a new Session starts from. DSH's declared `agent-default-model` when its
+   * provider is currently served, otherwise the first served Model — an account-level
+   * default can name a provider whose credentials or plugin failed to load, and both
+   * inspection and Session configuration require a routable provider.
+   */
   readonly defaultSelection: DeepSeekModelSelection;
   readonly routableProviders: readonly string[];
   readonly groups: readonly DeepSeekModelProviderGroup[];
@@ -365,6 +371,28 @@ function validateFailures(
   }
 }
 
+/**
+ * Pick the Model a draft should start from when DSH's declared default names a provider it
+ * does not serve. The declared Model id is preferred across providers so a global default
+ * that only moved providers keeps its Model; otherwise the first served Model is used.
+ */
+function servedDefaultSelection(
+  groups: readonly DeepSeekModelProviderGroup[],
+  declared: DeepSeekModelSelection,
+): DeepSeekModelSelection | undefined {
+  const served = groups.flatMap((group) =>
+    group.models.map((model) => ({ provider: group.id, model })),
+  );
+  const chosen = served.find(({ model }) => model.id === declared.model) ?? served[0];
+  if (!chosen) return undefined;
+  const reasoningEffort = chosen.model.reasoning?.defaultEffort;
+  return {
+    provider: chosen.provider,
+    model: chosen.model.id,
+    ...(reasoningEffort === undefined ? {} : { reasoningEffort }),
+  };
+}
+
 /** Strictly parse one successful Modern `session/modelCatalog` value. */
 export function parseModernModelCatalog(value: unknown): ModernModelCatalogSnapshot {
   assertBoundedJson(value);
@@ -374,7 +402,7 @@ export function parseModernModelCatalog(value: unknown): ModernModelCatalogSnaps
   ) {
     throw catalogError("protocolError", "DeepSeek Harness returned an invalid model catalog");
   }
-  const defaultSelection = selection(value.default);
+  const declaredDefault = selection(value.default);
   const routableProviders = array(
     value.routableProviders,
     MAX_PROVIDERS,
@@ -386,6 +414,9 @@ export function parseModernModelCatalog(value: unknown): ModernModelCatalogSnaps
   const routable = new Set(routableProviders);
   const parsedGroups = groups(value.groups, routable);
   validateFailures(value.failures, routable, new Set(parsedGroups.map(({ id }) => id)));
+  const defaultSelection = routable.has(declaredDefault.provider)
+    ? declaredDefault
+    : (servedDefaultSelection(parsedGroups, declaredDefault) ?? declaredDefault);
 
   try {
     return {

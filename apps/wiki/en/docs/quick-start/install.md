@@ -1,11 +1,11 @@
 ---
 title: Installation
-description: Install CodexHost and manage the desktop app, web UI, and background daemon.
+description: Install CodeX++ and manage the desktop app, web UI, and background daemon.
 ---
 
 # Installation
 
-Three ways to install CodexHost: native installer, npm CLI, or WinGet.
+Three ways to install CodeX++: native installer, npm CLI, or WinGet.
 
 ## Install
 
@@ -29,16 +29,12 @@ Common commands:
 codexhost          # Launch Codex Desktop (opens Web UI if Desktop isn't installed)
 codexhost web      # Start the background Web UI and open 127.0.0.1:4400
 codexhost status   # Check running services, versions, and autostart state
-codexhost stop     # Stop all CodexHost background services
+codexhost stop     # Stop all CodeX++ background services
 ```
 
 ### WinGet (Windows x64 / ARM64)
 
-Use the same command in PowerShell to install or upgrade:
-
-```powershell
-winget install --id BytePioneer-AI.CodexHost --exact
-```
+This branch publishes no WinGet package; install from source as described in the repository README.
 
 ## Prerequisites
 

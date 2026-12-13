@@ -221,7 +221,7 @@ async function launch(profileDirectory: string, deviceScale: number): Promise<Br
     }
   }
   throw new Error(
-    `No usable browser on the CodexHost machine: install Chrome or Edge, or set CODEXHOST_BROWSER_EXECUTABLE. (${
+    `No usable browser on the CodeX++ machine: install Chrome or Edge, or set CODEXHOST_BROWSER_EXECUTABLE. (${
       failure instanceof Error ? (failure.message.split("\n")[0] ?? "") : String(failure)
     })`,
   );

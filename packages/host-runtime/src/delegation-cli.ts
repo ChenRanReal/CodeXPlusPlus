@@ -106,6 +106,16 @@ function rejectUnknown(parsed: DelegationCliArguments, allowed: readonly string[
   }
 }
 
+/** Reads a UTF-8 file or piped stdin (`-`) for JSON payloads the Runtime will re-validate. */
+async function readCliPayloadFile(
+  file: string,
+  stdin: Readable & { isTTY?: boolean } = process.stdin,
+): Promise<string> {
+  if (file !== "-") return await readFile(path.resolve(file), "utf8");
+  const map = new Map<string, string>([["--body-file", "-"]]);
+  return (await resolveCliTextInput(map, "--body", stdin))!;
+}
+
 async function requestRuntime(input: {
   environment: NodeJS.ProcessEnv;
   path: string;
@@ -414,6 +424,7 @@ export async function runDelegationCli(input: {
     if (group === "delegate" && command === "start") {
       rejectUnknown(parsed, [
         "--harness",
+        "--agent",
         "--task",
         "--task-file",
         "--task-name",
@@ -434,11 +445,13 @@ export async function runDelegationCli(input: {
           "delegate start accepts no positional arguments",
         );
       const harnessId = value(parsed, "--harness");
+      const agentId = value(parsed, "--agent");
       const task = await resolveCliTextInput(parsed.options, "--task", input.stdin);
-      if (!harnessId || !task)
+      // A named agent carries its own Harness, so --harness is only required without one.
+      if ((!harnessId && !agentId) || !task)
         throw new DelegationControlError(
           "INVALID_ARGUMENT",
-          "--harness and either --task or --task-file are required",
+          "either --harness or --agent, and either --task or --task-file, are required",
         );
       const parentThread = value(parsed, "--parent-thread") ?? callerThreadId(environment);
       const watch = value(parsed, "--watch");
@@ -452,7 +465,8 @@ export async function runDelegationCli(input: {
       // Validate all local options before creating a worktree or making a Runtime request.
       const model = value(parsed, "--model");
       const body = {
-        harnessId,
+        ...(harnessId ? { harnessId } : {}),
+        ...(agentId ? { agent: agentId } : {}),
         task,
         ...(value(parsed, "--task-name") !== undefined
           ? { taskName: value(parsed, "--task-name") }
@@ -487,6 +501,38 @@ export async function runDelegationCli(input: {
               ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
             }),
         ),
+      );
+      return 0;
+    }
+    if (group === "thread" && command === "handoff") {
+      rejectUnknown(parsed, ["--harness", "--note", "--note-file"]);
+      if (parsed.positionals.length !== 1) {
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "thread handoff requires one Thread identifier",
+        );
+      }
+      const threadId = parsed.positionals[0];
+      const harnessId = value(parsed, "--harness");
+      if (!threadId) {
+        throw new DelegationControlError("INVALID_ARGUMENT", "Thread identifier is required");
+      }
+      if (!harnessId) {
+        throw new DelegationControlError("INVALID_ARGUMENT", "--harness is required");
+      }
+      const note = await resolveCliTextInput(parsed.options, "--note", input.stdin);
+      writeResult(
+        "thread handoff",
+        await requestRuntime({
+          environment,
+          path: "/v1/thread/handoff",
+          body: {
+            threadId: normalizeThreadId(threadId),
+            harnessId,
+            ...(note !== undefined ? { note } : {}),
+          },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
       );
       return 0;
     }
@@ -888,6 +934,490 @@ export async function runDelegationCli(input: {
           ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
         }),
       );
+      return 0;
+    }
+    if (group === "source") {
+      const allowed: Record<string, readonly string[]> = {
+        list: [],
+        add: [
+          "--id",
+          "--repo",
+          "--token",
+          "--labels",
+          "--limit",
+          "--harness",
+          "--permission-mode",
+          "--cwd",
+          "--assignee",
+        ],
+        remove: [],
+        inbox: [],
+        poll: ["--id"],
+        sync: ["--key"],
+        reconcile: ["--key"],
+        writeback: ["--key", "--body", "--body-file"],
+      };
+      if (!command || !Object.hasOwn(allowed, command))
+        throw new DelegationControlError("INVALID_ARGUMENT", `Unknown source command '${command}'`);
+      rejectUnknown(parsed, allowed[command] ?? []);
+      if (parsed.positionals.length)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "source commands accept no positional arguments",
+        );
+      const text = (name: string): string | undefined => value(parsed, name);
+      const request = async (path: string, body: Record<string, unknown>): Promise<unknown> =>
+        requestRuntime({
+          environment,
+          path,
+          body,
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        });
+      let result: unknown;
+      if (command === "list" || command === "inbox") {
+        result = await request(command === "list" ? "/v1/source/list" : "/v1/source/inbox", {});
+      } else if (command === "add") {
+        const labels = text("--labels");
+        const limit = text("--limit");
+        result = await request("/v1/source/add", {
+          id: text("--id"),
+          provider: "github",
+          repo: text("--repo"),
+          token: text("--token"),
+          ...(labels !== undefined
+            ? {
+                labels: labels
+                  .split(",")
+                  .map((label) => label.trim())
+                  .filter(Boolean),
+              }
+            : {}),
+          ...(limit !== undefined ? { limit: positiveInteger(limit, "--limit", 50) } : {}),
+          ...(text("--harness") ? { harnessId: text("--harness") } : {}),
+          ...(text("--permission-mode") ? { permissionModeId: text("--permission-mode") } : {}),
+          ...(text("--cwd") ? { cwd: cwdOption(parsed) } : {}),
+          ...(text("--assignee") ? { assignee: text("--assignee") } : {}),
+        });
+      } else if (command === "remove" || command === "poll") {
+        result = await request(command === "remove" ? "/v1/source/remove" : "/v1/source/poll", {
+          ...(text("--id") ? { id: text("--id") } : {}),
+        });
+      } else if (command === "sync" || command === "reconcile") {
+        result = await request(command === "sync" ? "/v1/source/sync" : "/v1/source/reconcile", {
+          ...(text("--key") ? { key: text("--key") } : {}),
+        });
+      } else {
+        const body = await resolveCliTextInput(parsed.options, "--body", input.stdin);
+        if (!body)
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "writeback requires --body or --body-file",
+          );
+        result = await request("/v1/source/writeback", { key: text("--key"), body });
+      }
+      writeJson(output, result);
+      return 0;
+    }
+    if (group === "schedule") {
+      const allowed: Record<string, readonly string[]> = {
+        list: [],
+        send: ["--thread", "--message", "--message-file", "--mode", "--at", "--resets-at"],
+        cancel: ["--id"],
+      };
+      if (!command || !Object.hasOwn(allowed, command))
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          `Unknown schedule command '${command}'`,
+        );
+      rejectUnknown(parsed, allowed[command] ?? []);
+      if (parsed.positionals.length)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "schedule commands accept no positional arguments",
+        );
+      const text = (name: string): string | undefined => value(parsed, name);
+      if (command === "list") {
+        writeJson(
+          output,
+          await requestRuntime({
+            environment,
+            path: "/v1/schedule/list",
+            body: {},
+            ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+          }),
+        );
+        return 0;
+      }
+      if (command === "cancel") {
+        writeJson(
+          output,
+          await requestRuntime({
+            environment,
+            path: "/v1/schedule/cancel",
+            body: { id: text("--id") },
+            ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+          }),
+        );
+        return 0;
+      }
+      const mode = text("--mode");
+      if (mode !== "at" && mode !== "quota")
+        throw new DelegationControlError("INVALID_ARGUMENT", "--mode must be at or quota");
+      const message = await resolveCliTextInput(parsed.options, "--message", input.stdin);
+      if (!message)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "schedule send requires --message or --message-file",
+        );
+      const thread = text("--thread");
+      if (!thread)
+        throw new DelegationControlError("INVALID_ARGUMENT", "schedule send requires --thread");
+      writeJson(
+        output,
+        await requestRuntime({
+          environment,
+          path: "/v1/schedule/send",
+          body: {
+            threadId: normalizeThreadId(thread),
+            message,
+            mode,
+            ...(text("--at") ? { at: text("--at") } : {}),
+            ...(text("--resets-at") ? { resetsAt: text("--resets-at") } : {}),
+          },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
+    if (group === "quota" && command === "advice") {
+      rejectUnknown(parsed, [
+        "--label",
+        "--used",
+        "--resets-at",
+        "--window-minutes",
+        "--windows-file",
+        "--locale",
+        "--now",
+      ]);
+      if (parsed.positionals.length)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "quota advice accepts no positional arguments",
+        );
+      const text = (name: string): string | undefined => value(parsed, name);
+      let windows: unknown;
+      const windowsFile = text("--windows-file");
+      if (windowsFile) {
+        windows = JSON.parse(await readCliPayloadFile(windowsFile, input.stdin));
+        if (!Array.isArray(windows))
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "--windows-file must contain a JSON array",
+          );
+      } else {
+        const label = text("--label");
+        const used = text("--used");
+        const resetsAt = text("--resets-at");
+        const windowMinutes = text("--window-minutes");
+        if (!label || used === undefined || !resetsAt || windowMinutes === undefined)
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "quota advice needs --windows-file, or --label --used --resets-at --window-minutes",
+          );
+        windows = [
+          {
+            label,
+            usedPercent: Number(used),
+            resetsAt,
+            windowMinutes: Number(windowMinutes),
+          },
+        ];
+      }
+      writeJson(
+        output,
+        await requestRuntime({
+          environment,
+          path: "/v1/quota/advice",
+          body: {
+            windows,
+            ...(text("--locale") ? { locale: text("--locale") } : {}),
+            ...(text("--now") ? { now: text("--now") } : {}),
+          },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
+    if (group === "review") {
+      if (command !== "notes" && command !== "ci")
+        throw new DelegationControlError("INVALID_ARGUMENT", "Use review notes, or review ci");
+      if (command === "notes") {
+        rejectUnknown(parsed, ["--thread", "--note", "--notes-file"]);
+        const text = (name: string): string | undefined => value(parsed, name);
+        const thread = text("--thread");
+        if (!thread)
+          throw new DelegationControlError("INVALID_ARGUMENT", "review notes requires --thread");
+        let notes: Array<{ path: string; line: number; note: string }>;
+        const notesFile = text("--notes-file");
+        if (notesFile) {
+          const parsedNotes = JSON.parse(
+            await readCliPayloadFile(notesFile, input.stdin),
+          ) as unknown;
+          if (!Array.isArray(parsedNotes))
+            throw new DelegationControlError(
+              "INVALID_ARGUMENT",
+              "--notes-file must contain a JSON array",
+            );
+          notes = parsedNotes as Array<{ path: string; line: number; note: string }>;
+        } else {
+          const noteFlags =
+            parsed.repeated.get("--note") ?? (text("--note") ? [text("--note")!] : []);
+          if (noteFlags.length === 0)
+            throw new DelegationControlError(
+              "INVALID_ARGUMENT",
+              "review notes requires --note path:line:text or --notes-file",
+            );
+          notes = noteFlags.map((entry, index) => {
+            const match = /^([^:]+):(\d+):([\s\S]+)$/u.exec(entry);
+            if (!match)
+              throw new DelegationControlError(
+                "INVALID_ARGUMENT",
+                `--note ${String(index + 1)} must be path:line:text`,
+              );
+            return { path: match[1]!, line: Number(match[2]), note: match[3]! };
+          });
+        }
+        writeJson(
+          output,
+          await requestRuntime({
+            environment,
+            path: "/v1/review/notes",
+            body: { threadId: normalizeThreadId(thread), notes },
+            ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+          }),
+        );
+        return 0;
+      }
+      rejectUnknown(parsed, [
+        "--thread",
+        "--check",
+        "--summary",
+        "--url",
+        "--context",
+        "--context-file",
+      ]);
+      const text = (name: string): string | undefined => value(parsed, name);
+      const thread = text("--thread");
+      const name = text("--check");
+      if (!thread || !name)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "review ci requires --thread and --check",
+        );
+      const context = await resolveCliTextInput(parsed.options, "--context", input.stdin);
+      writeJson(
+        output,
+        await requestRuntime({
+          environment,
+          path: "/v1/review/ci",
+          body: {
+            threadId: normalizeThreadId(thread),
+            checks: [
+              {
+                name,
+                ...(text("--summary") ? { summary: text("--summary") } : {}),
+                ...(text("--url") ? { url: text("--url") } : {}),
+              },
+            ],
+            ...(context ? { context } : {}),
+          },
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
+    if (group === "waiting" && (command === "list" || command === undefined)) {
+      rejectUnknown(parsed, []);
+      if (parsed.positionals.length)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "waiting list accepts no positional arguments",
+        );
+      writeJson(
+        output,
+        await requestRuntime({
+          environment,
+          path: "/v1/waiting/list",
+          body: {},
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        }),
+      );
+      return 0;
+    }
+    if (group === "resume") {
+      rejectUnknown(parsed, []);
+      if (command === "list" && parsed.positionals.length === 0) {
+        writeJson(
+          output,
+          await requestRuntime({
+            environment,
+            path: "/v1/resume/list",
+            body: {},
+            ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+          }),
+        );
+        return 0;
+      }
+      if (command === "cancel" && parsed.positionals.length === 1) {
+        writeJson(
+          output,
+          await requestRuntime({
+            environment,
+            path: "/v1/resume/cancel",
+            body: { threadId: normalizeThreadId(parsed.positionals[0] as string) },
+            ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+          }),
+        );
+        return 0;
+      }
+      throw new DelegationControlError(
+        "INVALID_ARGUMENT",
+        "Use resume list, or resume cancel <thread>",
+      );
+    }
+    if (group === "agent") {
+      const allowed: Record<string, readonly string[]> = {
+        list: [],
+        add: [
+          "--id",
+          "--name",
+          "--description",
+          "--instructions",
+          "--instructions-file",
+          "--harness",
+          "--model",
+          "--thinking",
+          "--permission-mode",
+          "--cwd",
+          "--role",
+          "--memory",
+        ],
+        remove: ["--id"],
+      };
+      if (!command || !Object.hasOwn(allowed, command))
+        throw new DelegationControlError("INVALID_ARGUMENT", `Unknown agent command '${command}'`);
+      rejectUnknown(parsed, allowed[command] ?? []);
+      if (parsed.positionals.length)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "agent commands accept no positional arguments",
+        );
+      const text = (name: string): string | undefined => value(parsed, name);
+      const request = async (path: string, body: Record<string, unknown>): Promise<unknown> =>
+        requestRuntime({
+          environment,
+          path,
+          body,
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        });
+      let result: unknown;
+      if (command === "list") {
+        result = await request("/v1/agent/list", {});
+      } else if (command === "remove") {
+        result = await request("/v1/agent/remove", { id: text("--id") });
+      } else {
+        const memory = text("--memory");
+        if (memory !== undefined && memory !== "true" && memory !== "false")
+          throw new DelegationControlError("INVALID_ARGUMENT", "--memory must be true or false");
+        const role = text("--role");
+        if (role !== undefined && role !== "worker" && role !== "coordinator")
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "--role must be worker or coordinator",
+          );
+        const instructions = await resolveCliTextInput(
+          parsed.options,
+          "--instructions",
+          input.stdin,
+        );
+        result = await request("/v1/agent/add", {
+          id: text("--id"),
+          name: text("--name"),
+          harnessId: text("--harness"),
+          ...(text("--description") !== undefined ? { description: text("--description") } : {}),
+          ...(instructions !== undefined ? { instructions } : {}),
+          ...(text("--model") ? { model: text("--model") } : {}),
+          ...(text("--thinking") ? { thinkingOptionId: text("--thinking") } : {}),
+          ...(text("--permission-mode") ? { permissionModeId: text("--permission-mode") } : {}),
+          ...(text("--cwd") ? { cwd: cwdOption(parsed) } : {}),
+          ...(role ? { role } : {}),
+          ...(memory !== undefined ? { memoryEnabled: memory === "true" } : {}),
+        });
+      }
+      writeJson(output, result);
+      return 0;
+    }
+    if (group === "memory") {
+      const allowed: Record<string, readonly string[]> = {
+        list: ["--agent"],
+        save: ["--agent", "--text", "--text-file", "--scope", "--cwd"],
+        accept: ["--agent", "--entry"],
+        forget: ["--agent", "--entry"],
+        clear: ["--agent"],
+      };
+      if (!command || !Object.hasOwn(allowed, command))
+        throw new DelegationControlError("INVALID_ARGUMENT", `Unknown memory command '${command}'`);
+      rejectUnknown(parsed, allowed[command] ?? []);
+      if (parsed.positionals.length)
+        throw new DelegationControlError(
+          "INVALID_ARGUMENT",
+          "memory commands accept no positional arguments",
+        );
+      const text = (name: string): string | undefined => value(parsed, name);
+      const request = async (path: string, body: Record<string, unknown>): Promise<unknown> =>
+        requestRuntime({
+          environment,
+          path,
+          body,
+          ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
+        });
+      const agentId = text("--agent");
+      if (!agentId)
+        throw new DelegationControlError("INVALID_ARGUMENT", "--agent <id> is required");
+      let result: unknown;
+      if (command === "list") {
+        result = await request("/v1/agent/memory/list", { agentId });
+      } else if (command === "clear") {
+        result = await request("/v1/agent/memory/clear", { agentId });
+      } else if (command === "accept" || command === "forget") {
+        result = await request(`/v1/agent/memory/${command}`, {
+          agentId,
+          entryId: text("--entry"),
+        });
+      } else {
+        const entryText = await resolveCliTextInput(parsed.options, "--text", input.stdin);
+        if (!entryText)
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "memory save requires --text or --text-file",
+          );
+        const scope = text("--scope");
+        if (scope !== undefined && scope !== "everywhere" && scope !== "project")
+          throw new DelegationControlError(
+            "INVALID_ARGUMENT",
+            "--scope must be everywhere or project",
+          );
+        // The calling Thread is sent when the CLI can resolve it, so its write waits for the user.
+        const caller = callerThreadId(environment);
+        result = await request("/v1/agent/memory/save", {
+          agentId,
+          text: entryText,
+          ...(scope ? { scope } : {}),
+          ...(text("--cwd") ? { cwd: cwdOption(parsed) } : {}),
+          ...(caller ? { callerThreadId: normalizeThreadId(caller) } : {}),
+        });
+      }
+      writeJson(output, result);
       return 0;
     }
     if (group === "workflow" && command === "list") {

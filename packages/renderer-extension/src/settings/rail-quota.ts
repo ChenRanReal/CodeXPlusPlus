@@ -26,11 +26,19 @@ import {
   creditsPeriodLabel,
   upcomingCreditExpirations,
 } from "./accounts-usage.js";
+import { accountPlanLabel } from "./accounts-list.js";
 import { dailyCheckinClaimable, formatDailyCheckinStatus } from "./external-agent-accounts.js";
 import { publishHarnessAccountResult, subscribeHarnessAccountResults } from "./harness-accounts.js";
 import { createRendererSettingsIcon } from "./icons.js";
 import { rendererSettingsMessages, type RendererSettingsLocale } from "./localization.js";
+import { findNavigationHost, findSidebarDestinationList } from "./navigation-host.js";
 import { attachRailQuotaDrag, type RailQuotaDragController } from "./rail-quota-drag.js";
+import {
+  appendCodexQuotaDetails,
+  CODEX_QUOTA_BUTTON_ATTRIBUTE,
+  codexRingSummary,
+  type CodexRailQuota,
+} from "./rail-codex-quota.js";
 import {
   hasPluginVersionsChanged,
   orderRailQuotaItems,
@@ -46,13 +54,13 @@ import {
 } from "./rail-quota-store.js";
 
 export const RAIL_QUOTA_ATTRIBUTE = "data-codexhost-rail-quota";
-const RAIL_SELECTOR = "nav[data-app-navigation-rail]";
 const RAIL_DESTINATION_SELECTOR = "[data-sidebar-destination]";
 const RAIL_ICON_COLOR = "var(--color-text-secondary-ghost, rgba(26, 28, 31, 0.55))";
 const RAIL_ICON_HOVER_COLOR = "var(--color-text-secondary-ghost-hover, #1a1c1f)";
 const RAIL_ICON_HOVER_BACKGROUND =
   "var(--color-background-secondary-ghost-hover, rgba(26, 28, 31, 0.08))";
 const POPOVER_Z_INDEX = "2147483640";
+const QUOTA_ACTION_ATTRIBUTE = "data-rail-quota-action";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const RING_SIZE = 30;
 const RING_RADIUS = 12.4;
@@ -102,12 +110,6 @@ function safeStorage(ownerWindow: Window): Storage | null {
   }
 }
 
-function isVisible(element: Element): boolean {
-  if (typeof element.getBoundingClientRect !== "function") return true;
-  const bounds = element.getBoundingClientRect();
-  return bounds.width > 0 && bounds.height > 0;
-}
-
 function hasDestination(element: Element): boolean {
   return (
     element.matches(RAIL_DESTINATION_SELECTOR) ||
@@ -115,13 +117,19 @@ function hasDestination(element: Element): boolean {
   );
 }
 
-function findRailQuotaInsertionPoint(
-  ownerDocument: Document,
-): { parent: HTMLElement; before: ChildNode | null; insideFooter: boolean } | null {
-  if (typeof ownerDocument.querySelector !== "function") return null;
-  const rail = ownerDocument.querySelector<HTMLElement>(RAIL_SELECTOR);
-  if (!rail || !isVisible(rail)) return null;
-  const children = [...rail.children] as HTMLElement[];
+function findRailQuotaInsertionPoint(ownerDocument: Document): {
+  parent: HTMLElement;
+  before: ChildNode | null;
+  insideFooter: boolean;
+  layout: "rail" | "sidebar";
+} | null {
+  const host = findNavigationHost(ownerDocument);
+  if (!host) return null;
+  if (host.layout === "sidebar") {
+    const list = findSidebarDestinationList(host.element);
+    return list ? { parent: list, before: null, insideFooter: false, layout: "sidebar" } : null;
+  }
+  const children = [...host.element.children] as HTMLElement[];
   const destinationColumn = children.find(hasDestination);
   const footer = [...children]
     .reverse()
@@ -132,10 +140,10 @@ function findRailQuotaInsertionPoint(
         child.childElementCount > 0,
     );
   if (footer) {
-    return { parent: footer, before: footer.firstChild, insideFooter: true };
+    return { parent: footer, before: footer.firstChild, insideFooter: true, layout: "rail" };
   }
   if (destinationColumn) {
-    return { parent: rail, before: null, insideFooter: false };
+    return { parent: host.element, before: null, insideFooter: false, layout: "rail" };
   }
   return null;
 }
@@ -306,6 +314,11 @@ export function installRendererRailQuota(
   const refreshingHarnesses = new Set<string>();
   let periodicTimer: number | null = null;
   let activeHarnessId: string | null = null;
+  let activeCodex = false;
+  let codexRail: CodexRailQuota | null = null;
+  let codexRefreshing = false;
+  let codexRefreshQueued = false;
+  let quotaActionAt = 0;
   let activeButton: HTMLButtonElement | null = null;
   let checkinDirectory: HarnessAccountDirectoryListResult | null = null;
   let checkinLoadedAt = 0;
@@ -417,6 +430,7 @@ export function installRendererRailQuota(
   const closePopover = (): void => {
     clearCloseTimer();
     activeHarnessId = null;
+    activeCodex = false;
     activeButton = null;
     pinned = false;
     if (popover) {
@@ -445,16 +459,27 @@ export function installRendererRailQuota(
       button.style.background = isSelected ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
       button.style.color = isSelected ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
     }
+    const codexButton = root.querySelector<HTMLButtonElement>(`[${CODEX_QUOTA_BUTTON_ATTRIBUTE}]`);
+    if (codexButton) {
+      codexButton.setAttribute("aria-expanded", String(activeCodex));
+      codexButton.style.background = activeCodex ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
+      codexButton.style.color = activeCodex ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
+    }
   };
 
   const positionPopover = (anchor: HTMLButtonElement, panel: HTMLDivElement): void => {
     if (typeof anchor.getBoundingClientRect !== "function") return;
     const rect = anchor.getBoundingClientRect();
+    const horizontal = root?.style.flexDirection === "row";
+    const strip =
+      horizontal && root && typeof root.getBoundingClientRect === "function"
+        ? root.getBoundingClientRect()
+        : rect;
     const viewportHeight = ownerWindow.innerHeight || 800;
     const viewportWidth = ownerWindow.innerWidth || 1200;
-    const panelWidth = Math.min(312, Math.max(240, viewportWidth - rect.right - 24));
+    const panelWidth = Math.min(336, Math.max(240, viewportWidth - strip.right - 24));
     panel.style.width = `${panelWidth}px`;
-    panel.style.left = `${Math.round(rect.right + 10)}px`;
+    panel.style.left = `${Math.round(strip.right + 10)}px`;
     const bottomSpace = Math.max(12, viewportHeight - rect.bottom);
     panel.style.bottom = `${Math.round(bottomSpace)}px`;
     panel.style.top = "auto";
@@ -495,6 +520,65 @@ export function installRendererRailQuota(
     } finally {
       refreshingHarnesses.delete(harnessId);
       if (!disposed) renderRail();
+    }
+  };
+
+  /** Current Codex window, reset time, and reset cards. Sidebar only; the narrow rail already has the native ring. */
+  const refreshCodexQuota = async (
+    client: RendererCodexAccountClient,
+    force: boolean,
+  ): Promise<void> => {
+    if (disposed || client !== loadedClient) return;
+    if (findRailQuotaInsertionPoint(ownerDocument)?.layout !== "sidebar") return;
+    if (!client.listCodexAccounts || !client.inspectCodexAccountUsage) return;
+    if (codexRefreshing) {
+      if (force) codexRefreshQueued = true;
+      return;
+    }
+    if (!force && codexRail?.observedAt) {
+      const observed = Date.parse(codexRail.observedAt);
+      if (Number.isFinite(observed) && Date.now() - observed < MIN_BACKGROUND_REFRESH_GAP_MS)
+        return;
+    }
+    codexRefreshing = true;
+    if (codexRail) {
+      codexRail = { ...codexRail, refreshing: true };
+      renderRail();
+    }
+    try {
+      const listed = await client.listCodexAccounts();
+      if (disposed || client !== loadedClient) return;
+      const account =
+        listed.accounts.find((entry) => entry.accountId === listed.currentAccountId) ??
+        listed.accounts[0];
+      if (!account) {
+        codexRail = null;
+        return;
+      }
+      const usage = await client.inspectCodexAccountUsage({
+        accountId: account.accountId,
+        ...(force ? { refresh: true } : {}),
+      });
+      if (disposed || client !== loadedClient) return;
+      const plan = accountPlanLabel(account.planType);
+      codexRail = {
+        accountId: account.accountId,
+        title: plan ? `Codex · ${plan}` : "Codex",
+        credits: usage.accountCredits ?? null,
+        observedAt: usage.observedAt,
+        refreshing: false,
+      };
+    } catch {
+      if (codexRail) codexRail = { ...codexRail, refreshing: false };
+    } finally {
+      codexRefreshing = false;
+      if (disposed) return;
+      if (codexRefreshQueued) {
+        codexRefreshQueued = false;
+        void refreshCodexQuota(client, true);
+        return;
+      }
+      renderRail();
     }
   };
 
@@ -660,11 +744,42 @@ export function installRendererRailQuota(
 
     if (disposed || client !== loadedClient) return;
     await refreshPinnedHarnesses(client, false, fallbackTargets, installedIds !== null);
+    if (disposed || client !== loadedClient) return;
+    void refreshCodexQuota(client, false);
   };
 
-  const renderPopoverContent = (group: HarnessQuotaGroup, anchor: HTMLButtonElement): void => {
-    if (disposed || !ownerDocument.body) return;
-    const messages = rendererSettingsMessages(locale);
+  const readQuotaAction = (event: Event): string | null => {
+    const target = event.target instanceof Element ? event.target : null;
+    const button = target?.closest<HTMLButtonElement>(`[${QUOTA_ACTION_ATTRIBUTE}]`);
+    if (!button || button.disabled || !popover?.contains(button)) return null;
+    return button.dataset.railQuotaAction ?? null;
+  };
+
+  const runQuotaAction = (action: string): void => {
+    if (action === "accounts") {
+      const opener = activeButton;
+      if (!opener) return;
+      closePopover();
+      options.onOpenAccounts(opener);
+      return;
+    }
+    if (action !== "refresh") return;
+    const client = options.getAccountClient();
+    if (!client) return;
+    if (activeCodex) {
+      void refreshCodexQuota(client, true);
+      return;
+    }
+    if (!activeHarnessId) return;
+    if (client.inspectHarnessAccount) {
+      void refreshSingleHarness(client, activeHarnessId, true);
+    } else {
+      void refreshPinnedHarnesses(client, true);
+    }
+  };
+
+  const ensureQuotaPopover = (): HTMLDivElement | null => {
+    if (disposed || !ownerDocument.body) return null;
     if (!popover) {
       popover = ownerDocument.createElement("div");
       popover.setAttribute("data-codexhost-rail-quota-popover", "1");
@@ -677,11 +792,62 @@ export function installRendererRailQuota(
       popover.style.overflowY = "auto";
       popover.style.fontSize = "12px";
       popover.style.lineHeight = "1.4";
+      popover.style.setProperty("-webkit-app-region", "no-drag");
       popover.addEventListener("pointerenter", () => clearCloseTimer());
       popover.addEventListener("pointerleave", () => scheduleClose());
+      popover.addEventListener("pointerup", (event) => {
+        const action = readQuotaAction(event);
+        if (!action) return;
+        event.preventDefault();
+        event.stopPropagation();
+        quotaActionAt = Date.now();
+        runQuotaAction(action);
+      });
+      popover.addEventListener("click", (event) => {
+        const action = readQuotaAction(event);
+        if (!action) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (Date.now() - quotaActionAt < 500) return;
+        runQuotaAction(action);
+      });
       ownerDocument.body.append(popover);
     }
-    const panel = popover;
+    return popover;
+  };
+
+  const renderPopoverContent = (group: HarnessQuotaGroup, anchor: HTMLButtonElement): void => {
+    if (disposed || !ownerDocument.body) return;
+    const messages = rendererSettingsMessages(locale);
+    const panel = ensureQuotaPopover();
+    if (!panel) return;
+    const isRefreshingThis = refreshingHarnesses.has(group.harnessId);
+    const contentKey = [
+      locale,
+      group.harnessId,
+      group.harnessName,
+      isRefreshingThis ? "1" : "0",
+      checkinBusy ? "1" : "0",
+      checkinNotice ?? "",
+      checkinError ?? "",
+      group.accounts
+        .map((account) =>
+          [
+            account.email ?? account.label ?? "",
+            account.plan ?? "",
+            account.credits?.usedPercent ?? "",
+            account.credits?.resetsAt ?? "",
+            account.balance?.amount ?? "",
+            account.creditBalance?.amount ?? "",
+          ].join(","),
+        )
+        .join(";"),
+    ].join("|");
+    if (panel.dataset.railQuotaKey === contentKey && panel.childElementCount > 0) {
+      positionPopover(anchor, panel);
+      return;
+    }
+    panel.dataset.railQuotaKey = contentKey;
     panel.replaceChildren();
     const popoverButton = (label: string): HTMLButtonElement => {
       const button = ownerDocument.createElement("button");
@@ -825,53 +991,20 @@ export function installRendererRailQuota(
     actions.style.gap = "4px";
     actions.style.flex = "none";
 
-    const isRefreshingThis = refreshingHarnesses.has(group.harnessId);
-    const refreshBtn = ownerDocument.createElement("button");
-    refreshBtn.type = "button";
+    const refreshBtn = popoverButton(messages.accountCreditsRefresh);
+    refreshBtn.setAttribute(QUOTA_ACTION_ATTRIBUTE, "refresh");
     refreshBtn.title = messages.accountCreditsRefresh;
     refreshBtn.setAttribute("aria-label", messages.accountCreditsRefresh);
     refreshBtn.disabled = isRefreshingThis;
     refreshBtn.style.display = "inline-flex";
     refreshBtn.style.alignItems = "center";
-    refreshBtn.style.justifyContent = "center";
-    refreshBtn.style.width = "26px";
-    refreshBtn.style.height = "26px";
-    refreshBtn.style.padding = "0";
-    refreshBtn.style.border = "0";
-    refreshBtn.style.borderRadius = "7px";
-    refreshBtn.style.background = "transparent";
-    refreshBtn.style.color = "color-mix(in srgb, currentColor 70%, transparent)";
-    refreshBtn.style.cursor = isRefreshingThis ? "default" : "pointer";
+    refreshBtn.style.gap = "4px";
     refreshBtn.style.opacity = isRefreshingThis ? "0.45" : "1";
-    refreshBtn.append(createRendererSettingsIcon("refresh", 14));
-    refreshBtn.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const client = options.getAccountClient();
-      if (!client) return;
-      if (client.inspectHarnessAccount) {
-        void refreshSingleHarness(client, group.harnessId, true);
-      } else {
-        void refreshPinnedHarnesses(client, true);
-      }
-    });
+    refreshBtn.style.cursor = isRefreshingThis ? "default" : "pointer";
+    refreshBtn.prepend(createRendererSettingsIcon("refresh", 14));
 
-    const accountsBtn = ownerDocument.createElement("button");
-    accountsBtn.type = "button";
-    accountsBtn.textContent = messages.externalAgentManageAccounts;
-    accountsBtn.style.padding = "3px 8px";
-    accountsBtn.style.border = "1px solid color-mix(in srgb, currentColor 16%, transparent)";
-    accountsBtn.style.borderRadius = "7px";
-    accountsBtn.style.background = "transparent";
-    accountsBtn.style.color = "inherit";
-    accountsBtn.style.fontSize = "11px";
-    accountsBtn.style.cursor = "pointer";
-    accountsBtn.style.whiteSpace = "nowrap";
-    accountsBtn.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const opener = anchor;
-      closePopover();
-      options.onOpenAccounts(opener);
-    });
+    const accountsBtn = popoverButton(messages.externalAgentManageAccounts);
+    accountsBtn.setAttribute(QUOTA_ACTION_ATTRIBUTE, "accounts");
 
     actions.append(refreshBtn, accountsBtn);
     header.append(titleWrap, actions);
@@ -1131,6 +1264,7 @@ export function installRendererRailQuota(
     pin: boolean,
   ): void => {
     clearCloseTimer();
+    activeCodex = false;
     activeHarnessId = group.harnessId;
     activeButton = button;
     if (pin) pinned = true;
@@ -1149,6 +1283,87 @@ export function installRendererRailQuota(
     }
   };
 
+  const renderCodexPopover = (quota: CodexRailQuota, anchor: HTMLButtonElement): void => {
+    const panel = ensureQuotaPopover();
+    if (!panel) return;
+    const messages = rendererSettingsMessages(locale);
+    const contentKey = [
+      "codex",
+      locale,
+      quota.title,
+      quota.refreshing ? "1" : "0",
+      quota.observedAt ?? "",
+      quota.credits?.usedPercent ?? "",
+      quota.credits?.resetsAt ?? "",
+      quota.credits?.resetCredits?.availableCount ?? "",
+      (quota.credits?.resetCredits?.expiresAt ?? []).join(","),
+      (quota.credits?.productUsage ?? [])
+        .map((product) => `${product.usagePercent}:${product.resetsAt ?? ""}`)
+        .join(";"),
+    ].join("|");
+    if (panel.dataset.railQuotaKey === contentKey && panel.childElementCount > 0) {
+      positionPopover(anchor, panel);
+      return;
+    }
+    panel.dataset.railQuotaKey = contentKey;
+    panel.replaceChildren();
+    panel.setAttribute("aria-label", quota.title);
+
+    const header = ownerDocument.createElement("div");
+    header.style.display = "flex";
+    header.style.alignItems = "center";
+    header.style.justifyContent = "space-between";
+    header.style.gap = "8px";
+    header.style.marginBottom = "10px";
+    const titleWrap = ownerDocument.createElement("div");
+    titleWrap.style.display = "flex";
+    titleWrap.style.alignItems = "center";
+    titleWrap.style.gap = "6px";
+    titleWrap.style.minWidth = "0";
+    const iconSpan = ownerDocument.createElement("span");
+    iconSpan.style.display = "inline-flex";
+    iconSpan.append(createRendererAgentIcon("codex", 16, ownerDocument));
+    const title = ownerDocument.createElement("strong");
+    title.textContent = quota.title;
+    title.style.fontSize = "13px";
+    title.style.fontWeight = "600";
+    titleWrap.append(iconSpan, title);
+
+    const actionButton = (label: string, action: string): HTMLButtonElement => {
+      const button = ownerDocument.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.setAttribute(QUOTA_ACTION_ATTRIBUTE, action);
+      button.setAttribute("aria-label", label);
+      button.style.display = "inline-flex";
+      button.style.alignItems = "center";
+      button.style.gap = "4px";
+      button.style.padding = "3px 8px";
+      button.style.border = "1px solid color-mix(in srgb, currentColor 16%, transparent)";
+      button.style.borderRadius = "7px";
+      button.style.background = "transparent";
+      button.style.color = "inherit";
+      button.style.fontSize = "11px";
+      button.style.cursor = "pointer";
+      button.style.whiteSpace = "nowrap";
+      return button;
+    };
+    const refreshBtn = actionButton(messages.accountCreditsRefresh, "refresh");
+    refreshBtn.disabled = quota.refreshing;
+    refreshBtn.style.opacity = quota.refreshing ? "0.45" : "1";
+    refreshBtn.prepend(createRendererSettingsIcon("refresh", 14));
+    const accountsBtn = actionButton(messages.externalAgentManageAccounts, "accounts");
+    const actions = ownerDocument.createElement("div");
+    actions.style.display = "inline-flex";
+    actions.style.alignItems = "center";
+    actions.style.gap = "4px";
+    actions.append(refreshBtn, accountsBtn);
+    header.append(titleWrap, actions);
+    panel.append(header);
+    appendCodexQuotaDetails(ownerDocument, panel, quota, locale);
+    positionPopover(anchor, panel);
+  };
+
   const renderRail = (): void => {
     if (disposed) return;
     if (dragController?.isDragging) {
@@ -1157,7 +1372,9 @@ export function installRendererRailQuota(
     }
     renderPendingAfterDrag = false;
     const externalGroups = buildGroups();
-    if (externalGroups.length === 0) {
+    const insertion = findRailQuotaInsertionPoint(ownerDocument);
+    const sidebarCodex = insertion?.layout === "sidebar" ? codexRail : null;
+    if (externalGroups.length === 0 && !sidebarCodex) {
       lastRailRenderKey = null;
       closePopover();
       if (root) {
@@ -1167,7 +1384,6 @@ export function installRendererRailQuota(
       return;
     }
 
-    const insertion = findRailQuotaInsertionPoint(ownerDocument);
     if (!insertion) {
       lastRailRenderKey = null;
       root?.remove();
@@ -1205,17 +1421,35 @@ export function installRendererRailQuota(
         },
       });
     }
+    const sidebar = insertion.layout === "sidebar";
     root.style.display = "flex";
-    root.style.marginTop = insertion.insideFooter ? "0" : "auto";
-    root.style.marginBottom = insertion.insideFooter ? "2px" : "8px";
+    root.style.flexDirection = sidebar ? "row" : "column";
+    root.style.flexWrap = sidebar ? "wrap" : "nowrap";
+    root.style.justifyContent = sidebar ? "flex-start" : "center";
+    root.style.alignItems = "center";
+    root.style.width = sidebar ? "100%" : "";
+    root.style.boxSizing = sidebar ? "border-box" : "";
+    root.style.padding = sidebar ? "4px 8px 8px" : "0";
+    root.style.marginTop = sidebar ? "4px" : insertion.insideFooter ? "0" : "auto";
+    root.style.marginBottom = sidebar ? "0" : insertion.insideFooter ? "2px" : "8px";
 
     if (root.parentElement !== insertion.parent) {
       insertion.parent.insertBefore(root, insertion.before);
       lastRailRenderKey = null;
     }
 
+    const codexKey = sidebarCodex
+      ? [
+          sidebarCodex.title,
+          sidebarCodex.refreshing ? "1" : "0",
+          sidebarCodex.observedAt ?? "",
+          sidebarCodex.credits?.usedPercent ?? "",
+          sidebarCodex.credits?.resetCredits?.availableCount ?? "",
+        ].join(":")
+      : "";
     const renderKey = [
       locale,
+      codexKey,
       ...externalGroups.map((group) => {
         const summary = primaryRingSummary(group, locale);
         const plugin = pluginFor(group.harnessId);
@@ -1233,9 +1467,12 @@ export function installRendererRailQuota(
       }),
     ].join("|");
 
-    if (renderKey === lastRailRenderKey && root.childElementCount === externalGroups.length) {
+    const buttonCount = externalGroups.length + (sidebarCodex ? 1 : 0);
+    if (renderKey === lastRailRenderKey && root.childElementCount === buttonCount) {
       updateButtonEmphasis();
-      if (activeHarnessId && activeButton && popover) {
+      if (activeCodex && activeButton && popover && sidebarCodex) {
+        renderCodexPopover(sidebarCodex, activeButton);
+      } else if (activeHarnessId && activeButton && popover) {
         const activeGroup = externalGroups.find((group) => group.harnessId === activeHarnessId);
         if (activeGroup) renderPopoverContent(activeGroup, activeButton);
       }
@@ -1246,6 +1483,83 @@ export function installRendererRailQuota(
     root.replaceChildren();
     let refreshedAnchor: HTMLButtonElement | null = null;
     let refreshedGroup: HarnessQuotaGroup | null = null;
+    let refreshedCodex: HTMLButtonElement | null = null;
+
+    if (sidebarCodex) {
+      const summary = codexRingSummary(sidebarCodex, locale);
+      const button = ownerDocument.createElement("button");
+      button.type = "button";
+      button.setAttribute(CODEX_QUOTA_BUTTON_ATTRIBUTE, "1");
+      button.title = summary.summaryText;
+      button.setAttribute("aria-label", summary.summaryText);
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-expanded", String(activeCodex));
+      button.style.position = "relative";
+      button.style.display = "inline-flex";
+      button.style.alignItems = "center";
+      button.style.justifyContent = "center";
+      button.style.flex = "0 0 auto";
+      button.style.width = "36px";
+      button.style.height = "36px";
+      button.style.padding = "0";
+      button.style.border = "0";
+      button.style.borderRadius = "12.5px";
+      button.style.background = activeCodex ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
+      button.style.color = activeCodex ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
+      button.style.cursor = "pointer";
+      button.style.outlineOffset = "2px";
+      button.style.userSelect = "none";
+      button.style.setProperty("-webkit-app-region", "no-drag");
+      button.draggable = false;
+      const ringWrap = ownerDocument.createElement("span");
+      ringWrap.style.position = "relative";
+      ringWrap.style.display = "inline-flex";
+      ringWrap.style.alignItems = "center";
+      ringWrap.style.justifyContent = "center";
+      ringWrap.style.width = `${RING_SIZE}px`;
+      ringWrap.style.height = `${RING_SIZE}px`;
+      ringWrap.append(createRingSvg(ownerDocument, summary.remainingPercent, summary.tone));
+      const iconWrap = ownerDocument.createElement("span");
+      iconWrap.style.position = "absolute";
+      iconWrap.style.inset = "0";
+      iconWrap.style.display = "inline-flex";
+      iconWrap.style.alignItems = "center";
+      iconWrap.style.justifyContent = "center";
+      iconWrap.style.pointerEvents = "none";
+      iconWrap.append(createRendererAgentIcon("codex", 14, ownerDocument));
+      ringWrap.append(iconWrap);
+      button.append(ringWrap);
+      const openCodex = (pin: boolean): void => {
+        if (!codexRail) return;
+        clearCloseTimer();
+        activeHarnessId = null;
+        activeCodex = true;
+        activeButton = button;
+        if (pin) pinned = true;
+        renderCodexPopover(codexRail, button);
+        updateButtonEmphasis();
+      };
+      button.addEventListener("pointerenter", () => {
+        if (dragController?.isDragging) return;
+        if (!pinned || !activeCodex) openCodex(false);
+      });
+      button.addEventListener("pointerleave", () => {
+        if (dragController?.isDragging) return;
+        scheduleClose();
+      });
+      button.addEventListener("click", (event) => {
+        if (dragController?.consumeSuppressedClick()) {
+          event.stopPropagation();
+          event.preventDefault();
+          return;
+        }
+        event.stopPropagation();
+        if (pinned && activeCodex) closePopover();
+        else openCodex(true);
+      });
+      if (activeCodex) refreshedCodex = button;
+      root.append(button);
+    }
 
     for (const group of externalGroups) {
       const summary = primaryRingSummary(group, locale);
@@ -1345,12 +1659,15 @@ export function installRendererRailQuota(
         }
       });
       button.addEventListener("keydown", (event) => {
-        if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+        if (!event.altKey) return;
+        const previous = event.key === "ArrowUp" || event.key === "ArrowLeft";
+        const next = event.key === "ArrowDown" || event.key === "ArrowRight";
+        if (!previous && !next) return;
         const visible = buildGroups();
         if (visible.length < 2) return;
         const currentIndex = visible.findIndex((item) => item.harnessId === group.harnessId);
         if (currentIndex < 0) return;
-        const nextIndex = event.key === "ArrowUp" ? currentIndex - 1 : currentIndex + 1;
+        const nextIndex = previous ? currentIndex - 1 : currentIndex + 1;
         if (nextIndex < 0 || nextIndex >= visible.length) return;
         event.preventDefault();
         event.stopPropagation();
@@ -1365,10 +1682,13 @@ export function installRendererRailQuota(
       root.append(button);
     }
 
-    if (activeHarnessId && refreshedAnchor && refreshedGroup) {
+    if (activeCodex && refreshedCodex && sidebarCodex) {
+      activeButton = refreshedCodex;
+      renderCodexPopover(sidebarCodex, refreshedCodex);
+    } else if (activeHarnessId && refreshedAnchor && refreshedGroup) {
       activeButton = refreshedAnchor;
       renderPopoverContent(refreshedGroup, refreshedAnchor);
-    } else if (activeHarnessId) {
+    } else if (activeHarnessId || activeCodex) {
       closePopover();
     }
   };
@@ -1395,6 +1715,7 @@ export function installRendererRailQuota(
       const client = options.getAccountClient();
       if (!client) return;
       void refreshPinnedHarnesses(client, false);
+      void refreshCodexQuota(client, false);
     }, refreshIntervalMs);
   };
 

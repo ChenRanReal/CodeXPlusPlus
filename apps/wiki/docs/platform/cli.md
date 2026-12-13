@@ -5,7 +5,7 @@ description: 从终端直接查询 Agent、启动子任务、读取输出并控�
 
 # CLI 参考
 
-当本机正在运行 CodexHost（已打开桌面端或运行了 `codexhost web`）时，后台会自动写入 `~/.codexhost/cli-credentials.json`（权限 `0600`）。同一系统用户下的终端或脚本无需注册客户端或配环境变量，直接运行 `codexhost` 即可。
+当本机正在运行 CodeX++（已打开桌面端或运行了 `codexhost web`）时，后台会自动写入 `~/.codexhost/cli-credentials.json`（权限 `0600`）。同一系统用户下的终端或脚本无需注册客户端或配环境变量，直接运行 `codexhost` 即可。
 
 ::: info 说明
 编排子命令不会自动启动后台 Host；使用前请确认桌面端或 `codexhost web` 正在运行。

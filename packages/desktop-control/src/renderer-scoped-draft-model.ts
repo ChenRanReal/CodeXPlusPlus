@@ -8,7 +8,6 @@ interface DraftElement {
 }
 interface ScopedDraftModelBinding {
   update: UpdateDraft;
-  usesAccountPreferences: boolean;
   creationModes?: readonly Draft[];
 }
 
@@ -21,10 +20,9 @@ function record(value: unknown): Draft | null {
 type DraftIdentity = { draftId: string; update: UpdateDraft; draft: Draft };
 type ModelContext = {
   row: readonly unknown[];
-  usesAccountPreferences: boolean;
   settings: Draft | null;
 };
-type Writer = DraftIdentity & Pick<ScopedDraftModelBinding, "usesAccountPreferences">;
+type Writer = DraftIdentity;
 type Mode = Draft & { settings: Draft & { model: string } };
 
 function isDraftId(value: unknown): value is string {
@@ -57,18 +55,10 @@ function modelContexts(row: readonly unknown[]): ModelContext[] {
   return [...new Set(row)].flatMap((value) => {
     const result = record(value);
     const callback = result?.setModelAndReasoningEffort;
-    const usesAccountPreferences = result?.usesAccountPreferences;
-    if (
-      typeof callback !== "function" ||
-      !repeated(row, callback) ||
-      typeof usesAccountPreferences !== "boolean" ||
-      !row.some(
-        (context) =>
-          context !== value && record(context)?.usesAccountPreferences === usesAccountPreferences,
-      )
-    )
-      return [];
-    return [{ row, usesAccountPreferences, settings: record(result?.modelSettings) }];
+    // Desktop 26.1209 dropped the `usesAccountPreferences` companion from this
+    // context; the reviewed shape is now the repeated Model setter itself.
+    if (typeof callback !== "function" || !repeated(row, callback)) return [];
+    return [{ row, settings: record(result?.modelSettings) }];
   });
 }
 
@@ -138,15 +128,12 @@ export function findScopedDraftModelBinding(
     const identities = rows.map(draftIdentities);
     const allIdentities = identities.flat();
     const models = rows.map(modelContexts);
-    for (const { row, usesAccountPreferences } of models.flat()) {
+    for (const { row } of models.flat()) {
       for (const identity of allIdentities) {
         if (identity.draftId !== draftId || !row.includes(identity.update)) continue;
         const previous = writers.get(identity.update);
-        const agrees =
-          previous === undefined ||
-          (previous?.draft === identity.draft &&
-            previous.usesAccountPreferences === usesAccountPreferences);
-        writers.set(identity.update, agrees ? { ...identity, usesAccountPreferences } : null);
+        const agrees = previous === undefined || previous?.draft === identity.draft;
+        writers.set(identity.update, agrees ? { ...identity } : null);
       }
     }
 
@@ -179,7 +166,7 @@ export function findScopedDraftModelBinding(
         model.settings.reasoningEffort !== mode.settings.reasoning_effort
       )
         continue;
-      owners.push({ ...identity, usesAccountPreferences: model.usesAccountPreferences });
+      owners.push({ ...identity });
     }
   }
   const [mode] = submitModes;
@@ -190,17 +177,10 @@ export function findScopedDraftModelBinding(
     : writers.size === 1
       ? writers.values().next().value
       : null;
-  if (
-    !selected ||
-    [...writers.values()].some(
-      (writer) =>
-        writer?.draft !== selected.draft ||
-        writer.usesAccountPreferences !== selected.usesAccountPreferences,
-    )
-  )
+  if (!selected || [...writers.values()].some((writer) => writer?.draft !== selected.draft))
     return null;
-  const { update, usesAccountPreferences } = selected;
-  return { update, usesAccountPreferences, ...(mode ? { creationModes: [mode] } : {}) };
+  const { update } = selected;
+  return { update, ...(mode ? { creationModes: [mode] } : {}) };
 }
 
 export function createScopedDraftModelWriter() {
@@ -214,11 +194,13 @@ export function createScopedDraftModelWriter() {
       const { original } = entry;
       if (!original) return current;
       const settings = current.modelSettings as Draft | null;
-      return settings?.model === entry.model && current.modelSettingsPersistAsDefault === false
+      // Desktop 26.1209 replaced `modelSettingsPersistAsDefault` with the draft's
+      // own `isManuallyChanged`, so the written carrier itself is the ownership mark:
+      // a carrier only ever names a codexhost transport Model.
+      return settings?.model === entry.model
         ? {
             ...current,
             modelSettings: original.modelSettings,
-            modelSettingsPersistAsDefault: original.modelSettingsPersistAsDefault,
             isManuallyChanged: original.isManuallyChanged,
           }
         : current;
@@ -238,29 +220,22 @@ export function createScopedDraftModelWriter() {
         restore(key);
         return;
       }
-      const { update, usesAccountPreferences } = binding;
+      const { update } = binding;
       const previous = captured.get(key);
       const entry: { update: UpdateDraft; original?: Draft; model: string } = { update, model };
       update((current) => {
         // Earlier queued writes may capture the native settings after apply() returns.
         entry.original ??= previous?.original ?? current;
         const settings = current.modelSettings as Draft | null;
-        if (
-          settings?.model === model &&
-          settings.usesAccountPreferences === usesAccountPreferences &&
-          current.modelSettingsPersistAsDefault === false
-        )
-          return current;
+        if (settings?.model === model && current.isManuallyChanged === true) return current;
         return {
           ...current,
           isManuallyChanged: true,
-          modelSettingsPersistAsDefault: false,
           modelSettings: {
             ...settings,
             model,
             reasoningEffort: settings?.reasoningEffort ?? null,
             profile: settings?.profile ?? null,
-            usesAccountPreferences,
           },
         };
       });
