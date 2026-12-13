@@ -592,6 +592,8 @@ function refreshTrailingClusterPlacement(control: ComposerAgentControl): void {
   }
   parent.insertBefore(modelRoot, anchor);
   parent.insertBefore(agentRoot, anchor);
+  const todo = control.composer.querySelector<HTMLElement>(".session-todo-composer");
+  if (todo) parent.insertBefore(todo, anchor);
 }
 
 function refreshUsagePlacement(control: ComposerAgentControl): void {

@@ -12,14 +12,30 @@
 }
 
 .session-todo-icon[hidden] {
-  display: none;
+  display: none !important;
+}
+
+.session-todo-icon.session-todo-composer {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  align-self: center;
+  margin: 0 4px 0 0;
+  border-radius: 999px;
+}
+
+.session-todo-icon.session-todo-composer svg {
+  width: 16px;
+  height: 16px;
 }
 
 .session-todo-icon.session-todo-rail {
+  display: inline-flex;
+  align-items: center;
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  color: var(--color-text-secondary-ghost, currentColor);
+  color: inherit;
 }
 
 .session-todo-dialog {

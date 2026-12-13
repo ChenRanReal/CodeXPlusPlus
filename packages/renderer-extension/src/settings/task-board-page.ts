@@ -184,6 +184,11 @@ export function createTaskBoardPage(
     const emphasized = Boolean(controller) || buttonHovered;
     button.style.background = emphasized ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
     button.style.color = emphasized ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
+    if (button.dataset.codexhostNavLayout === "sidebar" && !emphasized) {
+      const sample = button.ownerDocument.querySelector<HTMLElement>("[data-sidebar-destination]");
+      const color = sample ? button.ownerDocument.defaultView?.getComputedStyle(sample).color : "";
+      if (color) button.style.color = color;
+    }
   };
   const onButtonEnter = () => {
     buttonHovered = true;

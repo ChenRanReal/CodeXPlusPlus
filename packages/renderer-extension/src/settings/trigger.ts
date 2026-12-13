@@ -121,6 +121,8 @@ function applyNavigationControlLayout(
   label: string,
 ): void {
   const existing = button.querySelector<HTMLElement>(`[${NAV_ROW_LABEL_ATTRIBUTE}]`);
+  button.style.display = "inline-flex";
+  button.style.alignItems = "center";
   if (layout === "rail") {
     button.style.width = "36px";
     button.style.height = "36px";
@@ -128,16 +130,33 @@ function applyNavigationControlLayout(
     button.style.padding = "0";
     button.style.gap = "0";
     button.style.marginInline = "auto";
+    button.dataset.codexhostNavLayout = "rail";
     existing?.remove();
     return;
   }
   button.style.width = "100%";
   button.style.height = "30px";
   button.style.justifyContent = "flex-start";
-  button.style.padding = "0 10px";
+  button.style.padding = "0 8px";
   button.style.gap = "8px";
   button.style.marginInline = "0";
-  button.style.borderRadius = "8px";
+  button.style.borderRadius = "10px";
+  button.style.fontSize = "13px";
+  button.style.fontWeight = "430";
+  button.dataset.codexhostNavLayout = "sidebar";
+  const sample = button.ownerDocument.querySelector<HTMLElement>(
+    SETTINGS_RAIL_DESTINATION_SELECTOR,
+  );
+  const sampleColor = sample
+    ? button.ownerDocument.defaultView?.getComputedStyle(sample).color
+    : "";
+  if (sampleColor) button.style.color = sampleColor;
+  const icon = button.querySelector("svg");
+  if (icon) {
+    icon.setAttribute("width", "16");
+    icon.setAttribute("height", "16");
+    icon.style.flex = "0 0 16px";
+  }
   let text = existing;
   if (!text) {
     text = button.ownerDocument.createElement("span");
@@ -221,7 +240,16 @@ export function mountRendererSettingsTrigger(
   const renderEmphasis = (): void => {
     const emphasized = selected || (hovered && !button.disabled);
     button.style.background = emphasized ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
-    button.style.color = emphasized ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
+    button.style.color =
+      button.dataset.codexhostNavLayout === "sidebar"
+        ? emphasized
+          ? RAIL_ICON_HOVER_COLOR
+          : (button.ownerDocument.defaultView?.getComputedStyle(
+              button.ownerDocument.querySelector(SETTINGS_RAIL_DESTINATION_SELECTOR) ?? button,
+            ).color ?? RAIL_ICON_COLOR)
+        : emphasized
+          ? RAIL_ICON_HOVER_COLOR
+          : RAIL_ICON_COLOR;
   };
   const onPointerEnter = (): void => {
     hovered = true;

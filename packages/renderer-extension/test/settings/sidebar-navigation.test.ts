@@ -52,7 +52,7 @@ describe("sidebar navigation host", () => {
     board.setAttribute("aria-label", "任务看板");
     const trigger = installRendererSettingsRailTrigger({
       available: true,
-      precedingButton: board,
+      precedingButtons: [board],
       onOpen() {},
     });
 
@@ -62,6 +62,7 @@ describe("sidebar navigation host", () => {
     expect(board.nextElementSibling).toBe(trigger.root);
     expect(list.lastElementChild).toBe(trigger.root);
     expect(board.style.width).toBe("100%");
+    expect(board.style.display).toBe("inline-flex");
     expect(board.textContent).toContain("任务看板");
     const settingsButton = trigger.root?.querySelector("button");
     expect(settingsButton?.style.width).toBe("100%");

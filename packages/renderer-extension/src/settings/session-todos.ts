@@ -95,6 +95,7 @@ export function createSessionTodoUi(options: {
     if (target?.threadId === candidate && enabled && eligible && target)
       open({ action: "list", threadId: target.threadId });
   });
+  inspector.classList.add("session-todo-composer");
   const overview = iconButton(copy.overview, "check", () => open({ action: "overview" }));
   overview.classList.add("session-todo-rail");
   overview.hidden = true;
@@ -130,10 +131,21 @@ export function createSessionTodoUi(options: {
     if (value) refreshTarget(true);
   }
 
+  /** Keep the composer button beside the Agent icon, not inside its 30px box. */
+  function placeInspector(anchor: HTMLElement) {
+    const parent = anchor.parentElement;
+    if (parent && anchor.hasAttribute("data-codexhost-agent-control")) {
+      if (inspector.parentElement === parent && inspector.previousElementSibling === anchor) return;
+      parent.insertBefore(inspector, anchor.nextSibling);
+      return;
+    }
+    if (inspector.parentElement !== anchor) anchor.append(inspector);
+  }
+
   /** Validate newly visible Threads before offering an inspector. */
   function refreshTarget(force = false) {
     const target = options.getTarget();
-    if (target && inspector.parentElement !== target.anchor) target.anchor.append(inspector);
+    if (target) placeInspector(target.anchor);
     if (!target) inspector.remove();
     if (candidate !== target?.threadId) {
       candidate = target?.threadId;
