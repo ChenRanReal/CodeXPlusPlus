@@ -1,3 +1,5 @@
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
+
 /**
  * Per-Thread delegation guidance for the resident gateway.
  *
@@ -53,7 +55,9 @@ _stdout = sys.stdout  # tui_gateway.server redirects sys.stdout to sys.stderr at
 from tui_gateway import server
 sys.stdout = _stdout
 `,
-    guidance: `${HERMES_DELEGATION_GUIDANCE}
+    guidance: `${[HERMES_DELEGATION_GUIDANCE, environment[HARNESS_STARTUP_INSTRUCTIONS_ENV]]
+      .filter(Boolean)
+      .join("\n\n")}
 
 Runtime identity for this Thread:
 

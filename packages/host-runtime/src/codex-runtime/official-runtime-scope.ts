@@ -10,6 +10,7 @@ import {
   type OfficialClientSession,
   type OwnedOfficialBackend,
   type OfficialRuntimeOwnerOptions,
+  type PrepareOfficialReplay,
 } from "./official-runtime-owner.js";
 import { OfficialAdmissionError, OfficialWorkGate } from "./official-work-gate.js";
 
@@ -209,10 +210,15 @@ export class OfficialRuntimeClient {
     output: CodexRuntimeOutput;
     onBackendStopped?: () => void;
     refreshBeforeRequests?: boolean;
+    prepareReplay?: PrepareOfficialReplay;
   }) {
     this.#scope = input.scope;
     this.#refreshBeforeRequests = input.refreshBeforeRequests ?? true;
-    this.#session = input.scope.attach(input.output, input.onBackendStopped);
+    this.#session = input.scope.owner.attach(
+      input.output,
+      input.onBackendStopped,
+      input.prepareReplay,
+    );
   }
 
   initialize(): Promise<void> {

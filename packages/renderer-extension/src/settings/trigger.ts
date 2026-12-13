@@ -271,7 +271,7 @@ export function installRendererSettingsRailTrigger(options: {
   onOpen(opener: HTMLButtonElement, pageId?: "updates"): void;
   messages?: RendererSettingsMessages;
   ownerDocument?: Document;
-  precedingButton?: HTMLElement;
+  precedingButtons?: readonly HTMLElement[];
 }): RendererSettingsRailTriggerControl {
   const ownerDocument = options.ownerDocument ?? document;
   let trigger: RendererSettingsTriggerControl | null = null;
@@ -284,7 +284,7 @@ export function installRendererSettingsRailTrigger(options: {
     const insertionPoint = findRendererSettingsRailInsertionPoint(ownerDocument);
     if (!insertionPoint) {
       trigger?.root.remove();
-      options.precedingButton?.remove();
+      for (const button of options.precedingButtons ?? []) button.remove();
       return false;
     }
     if (!trigger) {
@@ -315,16 +315,16 @@ export function installRendererSettingsRailTrigger(options: {
     ) {
       insertionPoint.parent.insertBefore(trigger.root, insertionPoint.before);
     }
-    const preceding = options.precedingButton;
-    if (preceding) {
+    let next = trigger.root;
+    for (const button of [...(options.precedingButtons ?? [])].reverse()) {
       applyNavigationControlLayout(
-        preceding,
+        button,
         insertionPoint.layout,
-        preceding.title || preceding.getAttribute("aria-label") || "",
+        button.title || button.getAttribute("aria-label") || "",
       );
-      if (preceding.nextSibling !== trigger.root) {
-        insertionPoint.parent.insertBefore(preceding, trigger.root);
-      }
+      if (button.parentElement !== insertionPoint.parent || button.nextSibling !== next)
+        insertionPoint.parent.insertBefore(button, next);
+      next = button;
     }
     return true;
   };
@@ -347,7 +347,7 @@ export function installRendererSettingsRailTrigger(options: {
       if (disposed) return;
       disposed = true;
       trigger?.dispose();
-      options.precedingButton?.remove();
+      for (const button of options.precedingButtons ?? []) button.remove();
       trigger = null;
     },
   };

@@ -79,6 +79,8 @@ interface CodeBuddyInspectionEntry {
 }
 
 export class CodeBuddyAdapter implements HarnessAdapter {
+  /** Uses the CLI's native system prompt append. */
+  readonly supportsStartupInstructions = true;
   readonly normalizeStoredModelRef = normalizeStoredCodeBuddyModelRef;
   readonly harnessId;
   readonly commandCatalog?: HarnessCommandCatalog;

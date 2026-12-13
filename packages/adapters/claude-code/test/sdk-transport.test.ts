@@ -6,6 +6,7 @@ import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 import type { PermissionUpdate, Query, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
 import { harnessThinkingOptionIdSchema } from "@codexhost/shared-contracts";
 
 import {
@@ -1277,6 +1278,36 @@ describe("ClaudeSdkTransport Thinking control", () => {
     await disabled.transport.start();
     expect(options(disabled).thinking).toEqual({ type: "disabled" });
     expect(options(disabled).effort).toBeUndefined();
+    await disabled.transport.close();
+  });
+});
+
+describe("ClaudeSdkTransport session todo guidance", () => {
+  it("appends guidance for this launch and renders a disabled resume without it", async () => {
+    const guidance = "Record follow-up actions with user_todo_list.";
+    const enabled = fixture("create", "default", harnessThinkingOptionIdSchema.parse("auto"), {
+      [HARNESS_STARTUP_INSTRUCTIONS_ENV]: guidance,
+      ANTHROPIC_API_KEY: "test-key",
+    });
+    await enabled.transport.start();
+    expect(options(enabled).systemPrompt).toEqual({
+      type: "preset",
+      preset: "claude_code",
+      snapshot: false,
+      append: guidance,
+    });
+    expect(options(enabled).env).not.toHaveProperty(HARNESS_STARTUP_INSTRUCTIONS_ENV);
+    expect(options(enabled).env).toMatchObject({ ANTHROPIC_API_KEY: "test-key" });
+    await enabled.transport.close();
+
+    const disabled = fixture("resume");
+    await disabled.transport.start();
+    expect(options(disabled).systemPrompt).toEqual({
+      type: "preset",
+      preset: "claude_code",
+      snapshot: false,
+    });
+    expect(options(disabled).env).not.toHaveProperty(HARNESS_STARTUP_INSTRUCTIONS_ENV);
     await disabled.transport.close();
   });
 });

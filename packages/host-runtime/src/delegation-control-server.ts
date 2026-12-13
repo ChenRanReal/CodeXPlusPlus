@@ -34,6 +34,7 @@ import { readThreadResultFile } from "./thread-result-file.js";
 import { validateReadOptions } from "./delegation-snapshot.js";
 import { startWithDelegationWorktree } from "./delegation-worktree.js";
 import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
+import type { SessionTodos } from "./session-todos.js";
 import {
   workflowRunActionParamsSchema,
   workflowRunStartParamsSchema,
@@ -455,6 +456,7 @@ export async function routeDelegationRequest(
     api: DelegationControlApi;
     watchApi?: DelegationWatchApi;
     workflowApi?: DelegationWorkflowApi;
+    sessionTodos?: SessionTodos;
     inventory?: HostInventory;
     sourceApi?: SourceApi;
     resumeApi?: UsageLimitResumeApi;
@@ -627,6 +629,12 @@ export async function routeDelegationRequest(
       return watchApi(handlers.watchApi).watches();
     case "/v1/thread/list":
       return handlers.api.list(body as unknown as ThreadListInput);
+    case "/v1/session-todos": {
+      if (!handlers.sessionTodos)
+        throw new DelegationControlError("UNSUPPORTED", "Session todos are unavailable");
+      const { threadId, ...request } = body;
+      return { groups: await handlers.sessionTodos.tool(threadId, request) };
+    }
     case "/v1/task/capture": {
       const board = workflowApi(handlers.workflowApi).taskBoard;
       if (!board) throw new DelegationControlError("UNSUPPORTED", "Task board is unavailable");
@@ -816,6 +824,7 @@ export async function startDelegationControlServer(input: {
   api: DelegationControlApi;
   watchApi?: DelegationWatchApi;
   workflowApi?: DelegationWorkflowApi;
+  sessionTodos?: SessionTodos;
   inventory?: HostInventory;
   sourceApi?: SourceApi;
   resumeApi?: UsageLimitResumeApi;

@@ -25,10 +25,25 @@ export interface OfficialClientSession {
   send(value: JsonObject): Promise<void>;
   close(): void;
 }
+/** Prepare saved model context before a native resume or fork. */
+export type PrepareOfficialReplay = (params: JsonObject) => OfficialReplayPreparation;
+/** Native replay parameters and optional context to deliver to the resulting Thread. */
+interface OfficialReplayPreparation {
+  params: JsonObject;
+  beforeTurn?(threadId: string, request: OfficialClientSession["request"]): Promise<void>;
+}
+/** The resume parameters and first-turn preparation belonging to a native connection. */
+interface OfficialThreadSubscription {
+  params: JsonObject;
+  generation: number;
+  restoring?: Promise<void>;
+  beforeTurn?: NonNullable<OfficialReplayPreparation["beforeTurn"]>;
+  preparingTurn?: Promise<void>;
+}
 interface Pending {
   id: string | number;
   method: string;
-  params: JsonObject;
+  replay: OfficialReplayPreparation;
   finish(): void;
 }
 interface Client {
@@ -36,6 +51,7 @@ interface Client {
   role: "task" | "management";
   output: CodexRuntimeOutput;
   onBackendStopped?: () => void;
+  prepareReplay?: PrepareOfficialReplay;
   runtime?: CodexRuntime;
   connecting?: Promise<CodexRuntime>;
   initializing?: Promise<JsonObject>;
@@ -43,7 +59,7 @@ interface Client {
   initializationResult?: JsonObject;
   pending: Map<string, Pending>;
   serverRequests: Map<string, string | number>;
-  threads: Map<string, { params: JsonObject; generation: number; restoring?: Promise<void> }>;
+  threads: Map<string, OfficialThreadSubscription>;
 }
 export interface OfficialRuntimeOwnerOptions {
   createBackend(): OwnedOfficialBackend;
@@ -221,8 +237,12 @@ export class OfficialRuntimeOwner {
     return stopping;
   }
 
-  attach(output: CodexRuntimeOutput, onBackendStopped?: () => void): OfficialClientSession {
-    return this.#attach("task", output, onBackendStopped);
+  attach(
+    output: CodexRuntimeOutput,
+    onBackendStopped?: () => void,
+    prepareReplay?: PrepareOfficialReplay,
+  ): OfficialClientSession {
+    return this.#attach("task", output, onBackendStopped, prepareReplay);
   }
 
   attachManagement(output: CodexRuntimeOutput): OfficialClientSession {
@@ -233,12 +253,14 @@ export class OfficialRuntimeOwner {
     role: Client["role"],
     output: CodexRuntimeOutput,
     onBackendStopped?: () => void,
+    prepareReplay?: PrepareOfficialReplay,
   ): OfficialClientSession {
     const client: Client = {
       id: randomUUID(),
       role,
       output,
       ...(onBackendStopped ? { onBackendStopped } : {}),
+      ...(prepareReplay ? { prepareReplay } : {}),
       pending: new Map(),
       serverRequests: new Map(),
       threads: new Map(),
@@ -359,7 +381,9 @@ export class OfficialRuntimeOwner {
     try {
       const runtime = await this.#connection(client);
       await this.#restoreBeforeRequest(client, runtime, method, params);
-      const forwarded = method === "thread/fork" ? this.#forkParams(params) : params;
+      await this.#prepareFirstTurn(client, runtime, method, params);
+      const replay = this.#prepareReplay(client, method, params);
+      const forwarded = method === "thread/fork" ? this.#forkParams(replay.params) : replay.params;
       response = await runtime.request(method, forwarded);
       if (
         client.runtime !== runtime ||
@@ -367,7 +391,7 @@ export class OfficialRuntimeOwner {
         this.#phase !== "running"
       )
         throw new OfficialAdmissionError("unavailable");
-      this.#remember(client, method, params, response);
+      this.#remember(client, method, replay, response);
       return response;
     } finally {
       finish();
@@ -399,8 +423,13 @@ export class OfficialRuntimeOwner {
     try {
       const runtime = await this.#connection(client);
       await this.#restoreBeforeRequest(client, runtime, method, params);
-      if (method === "thread/fork" && object(value.params))
-        value = { ...value, params: this.#forkParams(params) };
+      await this.#prepareFirstTurn(client, runtime, method, params);
+      const replay = this.#prepareReplay(client, method, params);
+      if (object(value.params) && (method === "thread/fork" || replay.params !== params))
+        value = {
+          ...value,
+          params: method === "thread/fork" ? this.#forkParams(replay.params) : replay.params,
+        };
       if (typeof value.id === "string" || typeof value.id === "number") {
         const key = requestKey(value.id);
         if (client.pending.has(key)) throw new Error("Duplicate official request ID");
@@ -408,7 +437,7 @@ export class OfficialRuntimeOwner {
         client.pending.set(pendingKey, {
           id: value.id,
           method,
-          params,
+          replay,
           finish,
         });
       }
@@ -424,6 +453,34 @@ export class OfficialRuntimeOwner {
   #checkMethod(method: string): void {
     if (method === "initialize") {
       throw new Error("Initialization cannot use the ordinary request path");
+    }
+  }
+
+  /** Prepare replay before every explicit or generation-recovery resume and fork. */
+  #prepareReplay(client: Client, method: string, params: JsonObject): OfficialReplayPreparation {
+    if (!client.prepareReplay || (method !== "thread/resume" && method !== "thread/fork"))
+      return { params };
+    return client.prepareReplay(params);
+  }
+
+  /** Finish model-context preparation before the resumed Thread receives input. */
+  async #prepareFirstTurn(
+    client: Client,
+    runtime: CodexRuntime,
+    method: string,
+    params: JsonObject,
+  ): Promise<void> {
+    if (method !== "turn/start" || typeof params.threadId !== "string") return;
+    const subscription = client.threads.get(params.threadId);
+    if (!subscription?.beforeTurn) return;
+    subscription.preparingTurn ??= subscription.beforeTurn(params.threadId, (method, params) =>
+      runtime.request(method, params),
+    );
+    try {
+      await subscription.preparingTurn;
+      delete subscription.beforeTurn;
+    } finally {
+      delete subscription.preparingTurn;
     }
   }
 
@@ -475,7 +532,7 @@ export class OfficialRuntimeOwner {
       }
       const pending = client.pending.get(requestKey(value.id));
       if (pending) {
-        this.#remember(client, pending.method, pending.params, value);
+        this.#remember(client, pending.method, pending.replay, value);
         client.pending.delete(requestKey(value.id));
         pending.finish();
       }
@@ -483,7 +540,14 @@ export class OfficialRuntimeOwner {
     await client.output(event);
   }
 
-  #remember(client: Client, method: string, params: JsonObject, response: JsonObject): void {
+  /** Track successful native Thread operations for generation recovery. */
+  #remember(
+    client: Client,
+    method: string,
+    replay: OfficialReplayPreparation,
+    response: JsonObject,
+  ): void {
+    const { params, beforeTurn } = replay;
     if (response.error) return;
     if (object(response.result)) {
       if (
@@ -517,6 +581,7 @@ export class OfficialRuntimeOwner {
     client.threads.set(id, {
       params: { ...structuredClone(resume), threadId: id, excludeTurns: true },
       generation: this.#generation,
+      ...(beforeTurn ? { beforeTurn } : {}),
     });
   }
 
@@ -619,8 +684,8 @@ export class OfficialRuntimeOwner {
     if (!subscription || subscription.generation === runtime.generation) return;
     if (subscription.restoring) return subscription.restoring;
     const restoring = (async () => {
-      const resume = subscription.params;
-      const response = await runtime.request("thread/resume", resume);
+      const replay = this.#prepareReplay(client, "thread/resume", subscription.params);
+      const response = await runtime.request("thread/resume", replay.params);
       if (
         response.error ||
         !object(response.result) ||
@@ -632,6 +697,8 @@ export class OfficialRuntimeOwner {
         throw new OfficialAdmissionError("unavailable");
       this.#rememberModelSettings(threadId, response.result);
       subscription.generation = runtime.generation;
+      if (replay.beforeTurn) subscription.beforeTurn = replay.beforeTurn;
+      else delete subscription.beforeTurn;
     })();
     subscription.restoring = restoring;
     try {

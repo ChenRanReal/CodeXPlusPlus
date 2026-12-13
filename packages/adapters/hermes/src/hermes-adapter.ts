@@ -50,6 +50,8 @@ export interface HermesAdapterOptions {
 const IMPORT_TIMEOUT_MS = 20_000;
 
 export class HermesAdapter implements HarnessAdapter {
+  /** Uses the gateway's model-facing first prompt guidance. */
+  readonly supportsStartupInstructions = true;
   readonly normalizeStoredModelRef = normalizeStoredHermesModelRef;
   readonly commandCatalog = HERMES_COMMAND_CATALOG;
   readonly liveCommandCatalog = true;

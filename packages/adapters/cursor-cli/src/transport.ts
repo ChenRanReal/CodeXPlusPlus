@@ -11,10 +11,14 @@ import {
   type AvailableCommand,
   type SessionConfigOption,
 } from "@agentclientprotocol/sdk";
+import {
+  HARNESS_STARTUP_INSTRUCTIONS_ENV,
+  type HarnessExecutionPolicy,
+} from "@codexhost/harness-adapter";
 import { cursorInvocation } from "./command.js";
+import { syncCursorStartupRule } from "./cursor-startup-rule.js";
 import { cursorCliApprovalModeIsUnrestricted } from "./native-history.js";
 import { parseCursorNativeModels } from "./models.js";
-import type { HarnessExecutionPolicy } from "@codexhost/harness-adapter";
 
 export interface CursorTransportOptions {
   cwd: string;
@@ -98,14 +102,17 @@ export class CursorTransport {
     const useForce =
       this.options.executionPolicy === "unattended-full-access" ||
       cursorCliApprovalModeIsUnrestricted(this.options.environment, this.options.cwd);
+    await syncCursorStartupRule(this.options.cwd, this.options.environment);
+    const launchEnvironment = { ...this.options.environment };
+    delete launchEnvironment[HARNESS_STARTUP_INSTRUCTIONS_ENV];
     const invocation = cursorInvocation(
-      this.options.environment,
+      launchEnvironment,
       this.options.command,
       useForce ? ["--force", "acp"] : ["acp"],
     );
     const child = spawn(invocation.command, invocation.arguments, {
       cwd: this.options.cwd,
-      env: this.options.environment,
+      env: launchEnvironment,
       windowsHide: true,
       windowsVerbatimArguments: invocation.windowsVerbatimArguments,
       stdio: "pipe",

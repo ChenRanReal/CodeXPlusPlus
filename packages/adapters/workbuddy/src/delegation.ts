@@ -1,3 +1,5 @@
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
+
 const DELEGATION_ENVIRONMENT_KEYS = [
   "CODEXHOST_CLI_PATH",
   "CODEXHOST_RUNTIME_ENDPOINT",
@@ -16,5 +18,10 @@ export function workBuddyDelegationArguments(
   if (ephemeral || !DELEGATION_ENVIRONMENT_KEYS.every((key) => environment[key])) return [];
   // Runtime secrets remain in the child environment. The fixed prompt contains
   // variable names only, never their values.
-  return ["--append-system-prompt", WORKBUDDY_DELEGATION_INSTRUCTIONS];
+  return [
+    "--append-system-prompt",
+    [WORKBUDDY_DELEGATION_INSTRUCTIONS, environment[HARNESS_STARTUP_INSTRUCTIONS_ENV]]
+      .filter(Boolean)
+      .join("\n\n"),
+  ];
 }

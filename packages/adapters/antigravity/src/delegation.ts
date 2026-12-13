@@ -1,3 +1,5 @@
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
+
 const DELEGATION_ENVIRONMENT_KEYS = [
   "CODEXHOST_CLI_PATH",
   "CODEXHOST_RUNTIME_ENDPOINT",
@@ -14,6 +16,8 @@ export function antigravityDelegationInstructions(
   environment: NodeJS.ProcessEnv,
 ): string | undefined {
   return DELEGATION_ENVIRONMENT_KEYS.every((key) => environment[key])
-    ? ANTIGRAVITY_DELEGATION_INSTRUCTIONS
+    ? [ANTIGRAVITY_DELEGATION_INSTRUCTIONS, environment[HARNESS_STARTUP_INSTRUCTIONS_ENV]]
+        .filter(Boolean)
+        .join("\n\n")
     : undefined;
 }

@@ -1,11 +1,14 @@
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
+import { pathToFileURL } from "node:url";
 
 import { harnessThinkingOptionIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { HostEvent } from "@codexhost/harness-adapter";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV, type HostEvent } from "@codexhost/harness-adapter";
 import { describe, expect, it, vi } from "vitest";
 import { mapPiSnapshot, type PiSessionHistory } from "../src/pi-history.js";
 import { piMessageItemId } from "../src/pi-message-item-id.js";
@@ -2546,6 +2549,88 @@ describe("Pi RPC Turn aggregation", () => {
       expect.objectContaining({ forkSessionFile: "/synthetic/source.jsonl" }),
     );
     await forked.close();
+  });
+
+  it("keeps enabled startup guidance out of the native history used by a disabled resume", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "pi-startup-context-"));
+    const guidance = 'Run user_todo_list before recording. Preserve JSON such as {"items":["…"]}.';
+    const environment = { CODEXHOST_DATA_DIR: directory, CODEXHOST_THREAD_ID: "fixture-thread" };
+    let history: PiSessionHistory | undefined;
+    const enabled = new PiRpcSession(
+      {
+        cwd: directory,
+        environment: { ...environment, [HARNESS_STARTUP_INSTRUCTIONS_ENV]: guidance },
+      },
+      {
+        spawn(options) {
+          expect(options.startupPrompt).toBeDefined();
+          expect(readFileSync(options.startupPrompt!, "utf8")).toBe(guidance);
+          const invocation = piRpcProcessCommand(
+            { ...options, command: "/synthetic/pi" },
+            { platform: "linux" },
+          );
+          expect(invocation.arguments).toContain("--append-system-prompt");
+          const native = new FakePiRpcProcess("compact-native-wire");
+          return native as unknown as ChildProcessWithoutNullStreams;
+        },
+      },
+    );
+    let legacyContextFilter: string | undefined;
+    const disabled = new PiRpcSession(
+      { cwd: directory, environment, sessionFile: "/synthetic/session.jsonl" },
+      {
+        spawn(options) {
+          expect(options).not.toHaveProperty("startupPrompt");
+          legacyContextFilter = options.legacyContextFilter;
+          const invocation = piRpcProcessCommand(
+            { ...options, command: "/synthetic/pi" },
+            { platform: "linux" },
+          );
+          expect(invocation.arguments).not.toContain("--append-system-prompt");
+          if (!history) throw new Error("No saved Pi history");
+          const restoredNative = new FakePiRpcProcess("final-only");
+          restoredNative.restoreNativeHistory(history);
+          return restoredNative as unknown as ChildProcessWithoutNullStreams;
+        },
+      },
+    );
+    try {
+      await enabled.start();
+      await enabled.runTurn("Prepare the release", () => undefined);
+      history = await enabled.getEntries();
+      expect(history.entries).toContainEqual(
+        expect.objectContaining({ message: { role: "user", content: "Prepare the release" } }),
+      );
+      expect(JSON.stringify(history)).not.toContain("user_todo_list");
+      await enabled.close();
+      await disabled.start();
+      expect(await disabled.getEntries()).toEqual(history);
+      expect(legacyContextFilter).toBeDefined();
+      const install = (await import(pathToFileURL(legacyContextFilter!).href)).default;
+      const legacy =
+        "Use the executable in CODEXHOST_CLI_PATH with your native shell to record session todos when your reply lists follow-up actions for the user, " +
+        "such as rollout preparation. Run user_todo_list first. Session todos are reminders. " +
+        "Explicit assignments for Worktree execution use codexhost task add.\n\n";
+      const messages = [
+        { role: "user", content: [{ type: "text", text: legacy + "Old user message" }] },
+        { role: "user", content: "My message mentions user_todo_list." },
+      ];
+      install({
+        on(event: string, update: (context: { messages: typeof messages }) => unknown) {
+          expect(event).toBe("context");
+          expect(update({ messages })).toEqual({
+            messages: [
+              { role: "user", content: [{ type: "text", text: "Old user message" }] },
+              messages[1],
+            ],
+          });
+        },
+      });
+      expect(messages[0]?.content).toEqual([{ type: "text", text: legacy + "Old user message" }]);
+    } finally {
+      await Promise.all([enabled.close(), disabled.close()]);
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 
   it("reads typed Entries and confirms Fork and Clone state", async () => {

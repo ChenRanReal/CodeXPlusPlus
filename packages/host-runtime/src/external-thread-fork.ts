@@ -190,7 +190,7 @@ export async function executeExternalThreadFork(input: {
 
   let opened: Awaited<ReturnType<HarnessAdapter["open"]>>;
   try {
-    opened = await adapter.open({
+    opened = await runtime.openWithStartup(adapter, provisional, {
       kind: "fork",
       cwd: targetCwd,
       environment: {
@@ -370,7 +370,7 @@ async function forkWithoutHistory(input: {
     persisted?.permissionModeId;
   let opened: Awaited<ReturnType<HarnessAdapter["open"]>>;
   try {
-    opened = await adapter.open({
+    opened = await runtime.openWithStartup(adapter, record, {
       kind: "create",
       cwd,
       environment: {

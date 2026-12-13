@@ -19,6 +19,7 @@ import {
 } from "./delegation-watch-store.js";
 import { installedHarnessPluginOptions } from "./installed-harness-plugins.js";
 import { startDelegationControlServer } from "./delegation-control-server.js";
+import { SessionTodos } from "./session-todos.js";
 import { DelegationWorkflowService } from "./delegation-workflow-runner.js";
 import { TaskBoardService } from "./task-board.js";
 import {
@@ -218,6 +219,7 @@ export async function prepareDelegationRuntime(input: {
     registry: DelegationControlRegistry,
     workflows: DelegationWorkflowService,
     usageLimitResume: UsageLimitResumeService,
+    sessionTodos: SessionTodos,
   ): Promise<number>;
 }): Promise<number> {
   const diagnoseWatch = (error: unknown) =>
@@ -321,11 +323,16 @@ export async function prepareDelegationRuntime(input: {
     sources,
     schedules: scheduledSends,
   });
+  const sessionTodos = new SessionTodos(
+    path.join(codexhostDataDirectory(input.environment), "session-todos.json"),
+    (threadId) => registry.sessionTodoThread(threadId),
+  );
   const server = await startDelegationControlServer({
     token,
     api: registry,
     watchApi: registry,
     workflowApi: workflows,
+    sessionTodos,
     inventory,
     sourceApi: sources,
     resumeApi: usageLimitResume,
@@ -377,6 +384,7 @@ export async function prepareDelegationRuntime(input: {
       registry,
       workflows,
       usageLimitResume,
+      sessionTodos,
     );
   } finally {
     scheduledSends.stop();
@@ -537,6 +545,7 @@ export async function runHostRuntime(input: {
         registry,
         workflows,
         usageLimitResume,
+        sessionTodos,
       ) => {
         const official = await prepareLocalCodex({
           stockCodexPath,
@@ -569,6 +578,7 @@ export async function runHostRuntime(input: {
               arguments: input.arguments,
               environment: delegationEnvironment,
               delegationWorkflows: workflows,
+              sessionTodos,
               ...shared,
               ...installedHarnessPluginOptions(delegationEnvironment, false, input.hostRuntimeUrl),
               onDelegationApi,
@@ -595,6 +605,7 @@ export async function runHostRuntime(input: {
             stockCodexPath,
             environment: delegationEnvironment,
             delegationWorkflows: workflows,
+            sessionTodos,
             ...shared,
             ...installedHarnessPluginOptions(delegationEnvironment, false, input.hostRuntimeUrl),
             mappingStore,
@@ -671,6 +682,7 @@ export async function runHostRuntime(input: {
       registry,
       workflows,
       usageLimitResume,
+      sessionTodos,
     ) => {
       const socketPath = remoteAppServerSocketPath(delegationEnvironment, listenUrl);
       const officialPlan = createRemoteOfficialAppServerPlan(input.arguments, socketPath);
@@ -711,6 +723,7 @@ export async function runHostRuntime(input: {
         arguments: [],
         environment: delegationEnvironment,
         delegationWorkflows: workflows,
+        sessionTodos,
         desktopInput: sharedOwner.input,
         desktopOutput: sharedOwner.output,
         diagnosticOutput: process.stderr,
@@ -750,6 +763,7 @@ export async function runHostRuntime(input: {
             hostExtensions: externalHost.hostExtensions,
             hostSchedules: externalHost.hostSchedules,
             delegationWorkflows: workflows,
+            sessionTodos,
             sharedThreads: new SharedThreadBridge({
               connect: async () => sharedOwner.connect(),
               delegateCreates: true,

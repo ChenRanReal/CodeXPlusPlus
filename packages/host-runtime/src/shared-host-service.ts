@@ -116,7 +116,14 @@ export async function runSharedHostService(
   try {
     return await prepareDelegationRuntime({
       environment: env,
-      createHost: async (delegationEnvironment, _register, registry, workflows) => {
+      createHost: async (
+        delegationEnvironment,
+        _register,
+        registry,
+        workflows,
+        _usageLimitResume,
+        sessionTodos,
+      ) => {
         const remote = createRemoteControlAppServerPlan({
           arguments: ["app-server"],
           environment: delegationEnvironment,
@@ -156,6 +163,7 @@ export async function runSharedHostService(
           arguments: [],
           environment: hostEnvironment,
           delegationWorkflows: workflows,
+          sessionTodos,
           desktopInput: owner.input,
           desktopOutput: owner.output,
           diagnosticOutput: process.stderr,
@@ -197,6 +205,7 @@ export async function runSharedHostService(
           hostExtensions: host.hostExtensions,
           hostSchedules: host.hostSchedules,
           delegationWorkflows: workflows,
+          sessionTodos,
           store,
           prices,
           releaseAnnouncement,

@@ -381,6 +381,15 @@ export class DelegationControlRegistry implements DelegationControlApi, Delegati
     );
   }
 
+  /** Resolve the locally hosted main Thread across Desktop and the shared owner. */
+  async sessionTodoThread(threadId: string): Promise<{ title: string } | undefined> {
+    for (const registration of this.#registrations) {
+      const thread = await registration.sessionTodoThread?.(threadId);
+      if (thread) return thread;
+    }
+    return undefined;
+  }
+
   async #registrationForStart(input: DelegationStartInput): Promise<DelegationControlRegistration> {
     if (originClientName(input.parentThreadId)) {
       // A client is no session's Thread, so the shared catalog or the only session takes it.
