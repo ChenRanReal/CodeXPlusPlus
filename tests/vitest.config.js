@@ -39,6 +39,8 @@ export default defineConfig({
   root,
   test: {
     environment: "node",
+    // DOM 测试的 Storage 兜底，避免较新 Node 遮蔽 jsdom / happy-dom 的实现。
+    setupFiles: ["./tests/setup-dom-storage.ts"],
     include,
     // Imported DSH packages expose their TypeScript sources; Vite must transform
     // them instead of handing them to Node's native loader.
