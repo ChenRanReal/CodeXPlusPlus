@@ -7,6 +7,7 @@
 /.codexplus/
 /pr-triage/
 /.claude/*
+/.workbuddy/
 
 # Shared agent skills for Claude Code
 !/.claude/skills
