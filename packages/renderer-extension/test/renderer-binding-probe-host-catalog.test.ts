@@ -415,6 +415,7 @@ describe("Renderer binding native draft routing", () => {
       undefined,
       undefined,
       testState.composer,
+      undefined,
     );
     expect(submissions).toEqual([
       { composerId: selection.composerId, agent: "codex", trigger: "click" },
@@ -2056,6 +2057,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
       undefined,
       undefined,
       testState.composer,
+      undefined,
     );
     await vi.waitFor(() =>
       expect(testState.renderedModelViews.at(-1)).toMatchObject({ status: "ready" }),

@@ -607,6 +607,13 @@ function updatesPage(
         panel.append(createPanelHead(document, viewPhase, message));
         appendServiceStopOutput(status);
         setManualFallback(viewPhase === "failed");
+        // Keep the Updater's own reason visible next to the localized headline.
+        if (status?.phase === "failed" && status.error) {
+          const error = document.createElement("p");
+          error.className = "settings-update-error";
+          error.textContent = status.error;
+          panel.append(error);
+        }
         if (
           status?.phase === "downloading" &&
           status.totalBytes !== undefined &&

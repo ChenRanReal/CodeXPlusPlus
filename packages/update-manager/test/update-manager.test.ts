@@ -225,7 +225,8 @@ describe("background update manager", () => {
           packageRoot: path.join(root, "npm", "platform-package"),
         }),
       ).resolves.toMatchObject({ installation: "npm" });
-      expect(renameFixture.attempts).toBe(3);
+      // Two transient failures plus the downloading and prepared status writes.
+      expect(renameFixture.attempts).toBe(4);
     },
   );
 

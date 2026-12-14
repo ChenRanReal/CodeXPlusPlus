@@ -358,23 +358,26 @@ it("returns and saves each confirmed configuration for queued cold agy selection
       threadId,
       model: { id: "new" },
     });
-    await vi.waitFor(() => expect(setConfigOption).toHaveBeenCalledWith("model", "new"));
+    // A cold Model selection is saved without starting agy.
+    await expect(modelReply).resolves.toMatchObject({
+      result: { effectiveModel: { id: "new" } },
+    });
+    expect(setConfigOption).not.toHaveBeenCalled();
+    const afterModel = await fixture.mappingStore.getThread(threadId);
+    expect(decodeExternalTransportSelection("antigravity", afterModel?.transportModelId)).toEqual({
+      model: { id: "new" },
+    });
+
+    // Confirming Thinking needs the native Session, which first applies the queued Model.
     const thinkingReply = fixture.host.handleClientRequest("codexplus/thread/thinking/select", {
       threadId,
       thinkingOptionId: "high",
     });
-    expect(await fixture.mappingStore.getThread(threadId)).toMatchObject({ transportModelId });
+    await vi.waitFor(() => expect(setConfigOption).toHaveBeenCalledWith("model", "new"));
     modelGate.resolve(undefined);
-    expect(await modelReply).toMatchObject({
-      result: { effectiveModel: { id: "new" }, effectiveThinkingOptionId: "low" },
-    });
-    const afterModel = await fixture.mappingStore.getThread(threadId);
-    expect(decodeExternalTransportSelection("antigravity", afterModel?.transportModelId)).toEqual({
-      model: { id: "new" },
-      thinkingOptionId: "low",
-    });
+    await vi.waitFor(() => expect(setConfigOption).toHaveBeenCalledWith("thought_level", "high"));
     thinkingGate.resolve(undefined);
-    expect(await thinkingReply).toMatchObject({
+    await expect(thinkingReply).resolves.toMatchObject({
       result: { effectiveModel: { id: "new" }, effectiveThinkingOptionId: "high" },
     });
     const saved = await fixture.mappingStore.getThread(threadId);

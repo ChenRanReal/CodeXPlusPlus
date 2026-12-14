@@ -18,7 +18,7 @@ describe("delegation evals grader", () => {
   it("imports live Skill, CLI help, and Antigravity instructions directly from source", () => {
     const skillPrompt = buildDelegationEvalSystemPrompt("skill");
     const agyPrompt = buildDelegationEvalSystemPrompt("antigravity");
-    expect(skillPrompt).toContain("version: 17");
+    expect(skillPrompt).toContain("version: 20");
     expect(skillPrompt).toContain("--expected-turn");
     expect(skillPrompt).toContain("--changes");
     expect(skillPrompt).toContain("--when any|all");

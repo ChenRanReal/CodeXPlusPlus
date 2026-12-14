@@ -2,7 +2,9 @@ import { RENDERER_SETTINGS_BRAND_NAME, type RendererSettingsMessages } from "./l
 
 /** Use the current product name when displaying upstream release prose. */
 export function releaseProse(text: string): string {
-  return text.replace(/\bcodexplus\b/giu, RENDERER_SETTINGS_BRAND_NAME);
+  // Upstream notes may predate the rename and still say CodexHost; the internal
+  // package name codexplus is not user-facing prose either.
+  return text.replace(/\b(?:codexhost|codexplus)\b/giu, RENDERER_SETTINGS_BRAND_NAME);
 }
 
 /** Render a snippet, keeping legacy command and package names intact when copied. */

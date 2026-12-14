@@ -430,7 +430,8 @@ it("isolates stale bindings and immediately resends the cached 1x frame before a
   await viewer.paint(73);
   const lastPart = () =>
     fragments.find((fragment) => fragment.offset + fragment.payload.length === fragment.total);
-  await vi.waitFor(() => expect(lastPart()).toBeDefined());
+  // A 330 KiB frame crosses the loopback data channel in many fragments.
+  await vi.waitFor(() => expect(lastPart()).toBeDefined(), { timeout: 5_000 });
   expect(fragments[0]?.attempt).toBe(1);
   expect(fragments[0]?.sequence).toBeGreaterThan(old);
   expect(fragments[0]?.payload[17]).toBe(73);
@@ -444,8 +445,9 @@ it("isolates stale bindings and immediately resends the cached 1x frame before a
   assert.ok(last, "Expected the last fragment of the first direct picture");
   channel.send(encodeSidebarBrowserDirectAck(last.sequence));
   await viewer.paint(74);
-  await vi.waitFor(() =>
-    expect(fragments.find((fragment) => fragment.sequence > last.sequence)).toBeDefined(),
+  await vi.waitFor(
+    () => expect(fragments.find((fragment) => fragment.sequence > last.sequence)).toBeDefined(),
+    { timeout: 5_000 },
   );
   await delay(225); // A slow in-flight frame affects quality once input resumes.
   viewer.label.receive({ type: "wheel", x: 1, y: 1, deltaX: 0, deltaY: 1 });

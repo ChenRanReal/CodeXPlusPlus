@@ -1,5 +1,5 @@
 ---
-name: codexplus-delegation
+name: codexhost-delegation
 version: 8
 description: >
   Delegate tasks to other coding agents, or read and follow up on existing
@@ -14,7 +14,7 @@ description: >
 
 Before acting, run:
 
-`codexplus delegate --help`
+`codexhost delegate --help`
 
 Use CLI help as the authoritative source for commands and behavior. Consult
 command-specific help for options and the Harness listing command when the

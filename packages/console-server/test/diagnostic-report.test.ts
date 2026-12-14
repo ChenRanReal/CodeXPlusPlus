@@ -62,9 +62,9 @@ describe("diagnostic report", () => {
   it("prefills an issue without logs or the home directory", async () => {
     const url = issueUrl(await report(), home);
     const parameters = new URL(url).searchParams;
-    expect(parameters.get("title")).toBe("codexplus failed to start");
+    expect(parameters.get("title")).toBe("CodeX++ failed to start");
     const body = parameters.get("body") ?? "";
-    expect(body).toContain("codexplus: 1.2.3 (npm, macos-arm64)");
+    expect(body).toContain("CodeX++: 1.2.3 (npm, macos-arm64)");
     expect(body).toContain("~/lib/codexplus-shim");
     expect(body).not.toContain(home);
     expect(body).not.toContain("host-runtime-2.log");

@@ -239,6 +239,7 @@ describe("release Host and independent plugin Bundles", () => {
         "kimi-code",
         "zcode",
         "copilot",
+        "trae-cli",
         "codex-usage",
       ]);
       // Desktop hides Web-only Harnesses; the client channel would still list them.

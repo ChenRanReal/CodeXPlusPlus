@@ -67,7 +67,7 @@ describe("console Host client", () => {
         } else {
           await expect(client.request("codexplus/update/start", {})).rejects.toThrow(
             kind === "other"
-              ? "different codexplus installation"
+              ? "different CodeX++ installation"
               : "does not identify its installation",
           );
           expect(requests).toBe(0);

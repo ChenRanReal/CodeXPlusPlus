@@ -1,5 +1,5 @@
 ---
-name: codexplus-delegation
+name: codexhost-delegation
 version: 4
 description: >
   Delegate work to another coding agent. Use when the user explicitly asks
@@ -14,7 +14,7 @@ description: >
 
 Before acting, run:
 
-`codexplus delegate --help`
+`codexhost delegate --help`
 
 Treat its output as the sole authoritative source for:
 

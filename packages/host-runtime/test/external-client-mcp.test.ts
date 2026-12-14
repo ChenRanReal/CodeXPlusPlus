@@ -131,6 +131,10 @@ describe("external client MCP endpoint", () => {
       "thread_watch",
       "thread_watches",
       "events_poll",
+      "workflow_list",
+      "workflow_run",
+      "workflow_status",
+      "workflow_action",
     ]);
     expect(tools.find((tool) => tool.name === "thread_send")).toMatchObject({
       description: expect.stringContaining("steer=true"),

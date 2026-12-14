@@ -1,5 +1,5 @@
 ---
-name: codexplus-delegation
+name: codexhost-delegation
 version: 15
 description: >
   Delegate tasks to other coding agents, or read and follow up on existing
@@ -12,16 +12,16 @@ description: >
 
 # Execute the task
 
-Run the CLI through the executable in CODEXPLUS_CLI_PATH, using the form for
+Run the CLI through the executable in CODEXHOST_CLI_PATH, using the form for
 your shell:
 
-- POSIX: `"$CODEXPLUS_CLI_PATH" delegate --help`
-- PowerShell: `& $env:CODEXPLUS_CLI_PATH delegate --help`
-- cmd: `"%CODEXPLUS_CLI_PATH%" delegate --help`
+- POSIX: `"$CODEXHOST_CLI_PATH" delegate --help`
+- PowerShell: `& $env:CODEXHOST_CLI_PATH delegate --help`
+- cmd: `"%CODEXHOST_CLI_PATH%" delegate --help`
 
-If CODEXPLUS_CLI_PATH is unset, try `codexplus`; if that also fails, tell the
-user to add CODEXPLUS_CLI_PATH to shell_environment_policy.include_only.
-Commands shown by help and in `next` begin with `codexplus`; run them the
+If CODEXHOST_CLI_PATH is unset, try `codexhost`; if that also fails, tell the
+user to add CODEXHOST_CLI_PATH to shell_environment_policy.include_only.
+Commands shown by help and in `next` begin with `codexhost`; run them the
 same way.
 
 The help is the authoritative source for commands and behavior. Read the
@@ -30,10 +30,10 @@ before using its options. Prefer compact output when supported, and use its task
 links directly for subsequent commands.
 
 When users want delegation in another app, suggest the external CLI, HTTP or MCP.
-The running Host saves private local credentials in ~/.codexplus/cli-credentials.json
+The running Host saves private local credentials in ~/.codexhost/cli-credentials.json
 (or the configured data directory); same-user CLI calls read them automatically.
 HTTP/MCP clients can use that token in Authorization: Bearer <token>.
-For a separate client identity, run `codexplus client add <name>` and store the
+For a separate client identity, run `codexhost client add <name>` and store the
 returned token privately. Host-started sessions keep their injected credentials.
 
 Use the Harness native defaults unless a Model or Thinking selection is needed.

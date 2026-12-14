@@ -253,6 +253,7 @@ describe("Settings shell plugin pages", () => {
     harness.shell.openSettings();
 
     expect(harness.navSections()).toEqual([
+      { id: "agents", text: "智能体" },
       { id: "general", text: "通用" },
       { id: "plugins", text: "插件页面" },
       { id: "other", text: "其他" },
@@ -348,7 +349,7 @@ describe("Settings shell plugin pages", () => {
     harness.shell.openSettings(undefined, "desktop-extensions");
     (await harness.card(schemaOnly.id)).click();
     expect(harness.navButton(schemaOnly.id)).toBeNull();
-    expect(harness.navSections().map(({ id }) => id)).toEqual(["general", "other"]);
+    expect(harness.navSections().map(({ id }) => id)).toEqual(["agents", "general", "other"]);
     const dialog = must(harness.content.querySelector("dialog[open]"));
     expect(dialog.querySelector("[data-action=open-page], [data-action=open-settings]")).toBeNull();
     const range = must(dialog.querySelector<HTMLInputElement>("input[type=range]"));
@@ -369,12 +370,13 @@ describe("Settings shell plugin pages", () => {
     const cleanupV1 = vi.fn();
     const cleanupV2 = vi.fn();
     const item = schemaExtension("aurora.dashboard");
-    expect(harness.navSections().map(({ text }) => text)).toEqual(["General", "Other"]);
+    expect(harness.navSections().map(({ text }) => text)).toEqual(["Agents", "General", "Other"]);
     await harness.host.reconcile([legacyPage(item.id, "v1", cleanupV1)]);
     harness.setListing(listing([item]));
     harness.shell.openSettings(undefined, "desktop-extensions");
     (await harness.card(item.id)).click();
     expect(harness.navSections().map(({ text }) => text)).toEqual([
+      "Agents",
       "General",
       "Plugin Pages",
       "Other",

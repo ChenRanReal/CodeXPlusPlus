@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { X509Certificate } from "node:crypto";
 import { once } from "node:events";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -8,6 +9,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createRelay } from "../src/index.js";
 import { acmeServer, signCertificate } from "./acme-server.js";
 import { certPath, keyPath, phone } from "./helpers.js";
+
+/** The ACME test helper signs CSRs with the system openssl binary. */
+const hasOpenSsl = spawnSync("openssl", ["version"], { stdio: "ignore" }).status === 0;
 
 const cleanups: Array<() => void | Promise<void>> = [];
 afterEach(async () => {
@@ -52,39 +56,42 @@ async function fixture(hostname = "relay.example.test") {
   };
 }
 
-it("keeps the old certificate after a failed renewal and rejects new controls at expiry", async () => {
-  const f = await fixture();
-  const key = await acme.crypto.createPrivateEcdsaKey();
-  const [, csr] = await acme.crypto.createCsr({ altNames: ["relay.example.test"] }, key);
-  writeFileSync(join(f.data, "certificate-key.pem"), key);
-  const old = signCertificate(f.data, csr, 3);
-  writeFileSync(join(f.data, "certificate.pem"), old);
-  f.ca.fail();
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  const interval = vi.spyOn(globalThis, "setInterval");
-  await f.start();
-  const certificate = new X509Certificate(old);
-  const from = Date.parse(certificate.validFrom);
-  const until = Date.parse(certificate.validTo);
-  const now = vi.spyOn(Date, "now").mockReturnValue(from + ((until - from) * 2) / 3);
-  const check = interval.mock.calls.find((call) => call[1] === 15 * 60_000)?.[0];
-  if (typeof check !== "function") throw new Error("Missing certificate check");
-  check();
-  await vi.waitFor(() => expect(console.error).toHaveBeenCalled());
-  expect(readFileSync(join(f.data, "certificate.pem"), "utf8")).toBe(old);
-  const client = phone("relay.example.test", undefined, f.port);
-  await once(client, "secureConnect");
-  expect(client.getPeerCertificate().fingerprint256).toBe(certificate.fingerprint256);
-  client.destroy();
-  now.mockReturnValue(until);
-  const expired = phone("relay.example.test", undefined, f.port);
-  let connected = false;
-  expired.on("secureConnect", () => {
-    connected = true;
-  });
-  await new Promise<void>((resolve) => expired.once("close", () => resolve()));
-  expect(connected).toBe(false);
-});
+it.skipIf(!hasOpenSsl)(
+  "keeps the old certificate after a failed renewal and rejects new controls at expiry",
+  async () => {
+    const f = await fixture();
+    const key = await acme.crypto.createPrivateEcdsaKey();
+    const [, csr] = await acme.crypto.createCsr({ altNames: ["relay.example.test"] }, key);
+    writeFileSync(join(f.data, "certificate-key.pem"), key);
+    const old = signCertificate(f.data, csr, 3);
+    writeFileSync(join(f.data, "certificate.pem"), old);
+    f.ca.fail();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const interval = vi.spyOn(globalThis, "setInterval");
+    await f.start();
+    const certificate = new X509Certificate(old);
+    const from = Date.parse(certificate.validFrom);
+    const until = Date.parse(certificate.validTo);
+    const now = vi.spyOn(Date, "now").mockReturnValue(from + ((until - from) * 2) / 3);
+    const check = interval.mock.calls.find((call) => call[1] === 15 * 60_000)?.[0];
+    if (typeof check !== "function") throw new Error("Missing certificate check");
+    check();
+    await vi.waitFor(() => expect(console.error).toHaveBeenCalled());
+    expect(readFileSync(join(f.data, "certificate.pem"), "utf8")).toBe(old);
+    const client = phone("relay.example.test", undefined, f.port);
+    await once(client, "secureConnect");
+    expect(client.getPeerCertificate().fingerprint256).toBe(certificate.fingerprint256);
+    client.destroy();
+    now.mockReturnValue(until);
+    const expired = phone("relay.example.test", undefined, f.port);
+    let connected = false;
+    expired.on("secureConnect", () => {
+      connected = true;
+    });
+    await new Promise<void>((resolve) => expired.once("close", () => resolve()));
+    expect(connected).toBe(false);
+  },
+);
 
 it("retries a failed issuance on the next 15-minute check", async () => {
   const f = await fixture();

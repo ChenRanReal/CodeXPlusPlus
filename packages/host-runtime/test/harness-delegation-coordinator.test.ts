@@ -1007,7 +1007,8 @@ describe("HarnessDelegationCoordinator", () => {
         });
         const recoveryError = {
           code: "INTERNAL_ERROR",
-          message: "External Thread read failed",
+          // The wrapper keeps the native failure reason after its prefix.
+          message: `External Thread read failed: ${message}`,
           details: { externalThreadCode: -32076 },
         };
         await expect(

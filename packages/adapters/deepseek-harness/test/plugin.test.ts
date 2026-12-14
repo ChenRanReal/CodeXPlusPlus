@@ -39,6 +39,7 @@ describe("DeepSeek plugin construction policy", () => {
       openLocalUrl,
     });
     expect(DeepSeekHarnessAdapter).toHaveBeenCalledWith({
+      accountStore: expect.anything(),
       command: environment.CODEXPLUS_DEEPSEEK_HARNESS_COMMAND,
       endpoint: environment.CODEXPLUS_DEEPSEEK_HARNESS_ENDPOINT,
       environment,
@@ -58,6 +59,9 @@ describe("DeepSeek plugin construction policy", () => {
       managedRemoteHost: true,
       openLocalUrl: vi.fn(),
     });
-    expect(DeepSeekHarnessAdapter).toHaveBeenCalledExactlyOnceWith({ environment: {} });
+    expect(DeepSeekHarnessAdapter).toHaveBeenCalledExactlyOnceWith({
+      accountStore: expect.anything(),
+      environment: {},
+    });
   });
 });

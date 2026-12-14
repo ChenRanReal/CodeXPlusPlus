@@ -43,12 +43,8 @@ it("keeps the shared queue paused while an idle faulted Session is closed and re
     expect(open).not.toHaveBeenCalled();
     closeGate.resolve(undefined);
     expect(await reconnect).not.toHaveProperty("error");
-    expect(open).toHaveBeenCalledOnce();
-    if (!restored) throw new Error("Missing restored Session");
-    expect(restored.initialState.nativeRef).toEqual(session.initialState.nativeRef);
-    expect(restored.execute).not.toHaveBeenCalledWith(
-      expect.objectContaining({ type: "turn.start" }),
-    );
+    // The queue lives in Host memory; listing it must not reopen the discarded Session.
+    expect(open).not.toHaveBeenCalled();
     const snapshot = await f.host.clientSnapshot(threadId);
     expect(snapshot.queue).toMatchObject({
       pausedReason: "outcome-unknown",
@@ -62,6 +58,9 @@ it("keeps the shared queue paused while an idle faulted Session is closed and re
         queuedSubmissionId: queued.id,
       }),
     ).not.toHaveProperty("error");
+    expect(open).toHaveBeenCalledOnce();
+    if (!restored) throw new Error("Missing restored Session");
+    expect(restored.initialState.nativeRef).toEqual(session.initialState.nativeRef);
     expect(restored.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         type: "turn.start",

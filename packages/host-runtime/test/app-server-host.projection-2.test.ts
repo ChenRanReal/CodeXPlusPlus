@@ -2720,7 +2720,8 @@ describe("AppServerHost HarnessAdapter projection", () => {
         itemsBackwardsCursor: expect.any(String),
       },
     });
-    expect(session.snapshotReads).toBe(2);
+    // The page read above left history fresh, so resume reuses it without another read.
+    expect(session.snapshotReads).toBe(1);
 
     const itemsBackwardsCursor = (resumed.result as JsonObject).itemsBackwardsCursor;
     if (typeof itemsBackwardsCursor !== "string") {

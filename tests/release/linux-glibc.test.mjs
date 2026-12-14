@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -59,11 +61,11 @@ describe("Linux glibc release baseline", () => {
   it("strips only debug information from every packaged native executable", () => {
     const stripped = [];
     stripLinuxDebugInfo({ packageRoot: "/package", strip: (binary) => stripped.push(binary) });
-    expect(stripped).toEqual([
-      "/package/bin/codexplus",
-      "/package/libexec/codexplus-shim",
-      "/package/libexec/codexplus-updater",
-    ]);
+    expect(stripped).toEqual(
+      ["bin/codexplus", "libexec/codexplus-shim", "libexec/codexplus-updater"].map((relative) =>
+        path.join("/package", relative),
+      ),
+    );
   });
 
   it("resolves every packaged native executable with the baseline image loader", () => {

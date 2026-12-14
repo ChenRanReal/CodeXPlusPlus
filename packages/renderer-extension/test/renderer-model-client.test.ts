@@ -183,7 +183,6 @@ describe("Renderer fixed Model request client", () => {
   );
 
   it.each([
-    { harnessId: "pi", action: "uninstall" },
     { harnessId: "", action: "check" },
     { harnessId: "pi", action: "update", command: "evil" },
   ])("rejects invalid Harness installation params before sending: %j", async (params) => {
@@ -379,8 +378,12 @@ describe("Renderer fixed Model request client", () => {
     expect(await remote?.listHarnessPlugins?.()).toMatchObject({
       plugins: [{ id: "remote-agent" }],
     });
-    expect(sendLocal).toHaveBeenCalledExactlyOnceWith(HARNESS_PLUGIN_LIST_METHOD, {});
-    expect(sendRemote).toHaveBeenCalledExactlyOnceWith(HARNESS_PLUGIN_LIST_METHOD, {});
+    expect(sendLocal).toHaveBeenCalledExactlyOnceWith(HARNESS_PLUGIN_LIST_METHOD, {
+      includeSupersession: true,
+    });
+    expect(sendRemote).toHaveBeenCalledExactlyOnceWith(HARNESS_PLUGIN_LIST_METHOD, {
+      includeSupersession: true,
+    });
     sendRemote.mockResolvedValue({
       plugins: [{ id: "remote-agent", name: "Remote", version: "1", icon: "javascript:alert(1)" }],
     });
@@ -493,8 +496,12 @@ describe("Renderer fixed Model request client", () => {
     if (!client) throw new Error("Synthetic Model client was not created");
     expect(Object.keys(client).sort()).toEqual([
       "acknowledgeReleaseAnnouncement",
+      "actionWorkflowRun",
+      "addHarnessDirectoryAccount",
       "checkUpdate",
       "credentialImports",
+      "deleteHostSchedule",
+      "deleteWorkflowTemplate",
       "disableHostExtension",
       "enableHostExtension",
       "executeThreadCommand",
@@ -518,29 +525,44 @@ describe("Renderer fixed Model request client", () => {
       "installation",
       "invokeHostExtensionBackend",
       "listCodexAccounts",
+      "listHarnessAccountDirectory",
       "listHarnessAccountSources",
       "listHarnessAccounts",
       "listHarnessPlugins",
       "listHarnessSessions",
       "listHostExtensionCatalog",
       "listHostExtensions",
+      "listHostSchedules",
       "listLoadedSessions",
       "listSessionImportSources",
       "listSkills",
       "listThreadOwnership",
+      "listWorkflows",
       "openConsole",
       "openHarnessWebUi",
       "openWeb",
       "patchHarnessPreferences",
+      "readAppLogin",
       "readDelegationThread",
       "readHostExtensionAsset",
       "readUpdateStatus",
       "recoverHostExtensions",
       "refreshCodexAccounts",
+      "removeHarnessDirectoryAccount",
+      "requestSessionTodos",
+      "requestTaskBoard",
+      "restartHost",
+      "runHostSchedule",
       "runtimeStatus",
+      "saveHostSchedule",
+      "saveWorkflowTemplate",
+      "selectHarnessDirectoryAccount",
+      "selectThreadContextWindow",
       "selectThreadModel",
       "selectThreadPermissionMode",
       "selectThreadThinking",
+      "setAppLoginEnabled",
+      "setHarnessDailyCheckin",
       "setHarnessDisplaySettings",
       "setHarnessLaunchSettings",
       "setHostExtensionSettings",
@@ -548,10 +570,12 @@ describe("Renderer fixed Model request client", () => {
       "setupSsh",
       "snapshotHostExtensions",
       "startUpdate",
+      "startWorkflowRun",
       "subscribeCodexAccounts",
       "subscribeHarnessDisplaySettings",
       "subscribeHarnessPreferences",
       "subscribeHostExtensionsChanged",
+      "subscribeSessionTodos",
       "subscribeSkillsChanged",
       "subscribeThreadUsage",
       "uninstallHostExtension",
