@@ -7,7 +7,7 @@ import {
   harnessAccountSnapshotSchema,
   type AccountCreditsSnapshot,
   type HarnessAccountSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 export const KIMI_USAGES_ENDPOINT = "https://api.kimi.com/coding/v1/usages";

@@ -1,10 +1,10 @@
 import type { AvailableCommand } from "@agentclientprotocol/sdk";
-import type { HarnessCommandInvocation, HarnessResult } from "@codexhost/harness-adapter";
+import type { HarnessCommandInvocation, HarnessResult } from "@codexplus/harness-adapter";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
   type HarnessCommandDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const KIMI_COMPACT_COMMAND: AvailableCommand = {
   name: "compact",

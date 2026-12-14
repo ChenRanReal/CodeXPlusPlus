@@ -2,13 +2,13 @@
 
 ## Purpose
 
-让用户在通过 codexhost 打开的 Codex Desktop 中选装界面扩展，并在运行中启用、禁用或更新，无需重启 Desktop 或刷新窗口。扩展只通过宿主提供的受管原语访问 Desktop 和 Host 数据，失效时可以被完全移除。
+让用户在通过 codexplus 打开的 Codex Desktop 中选装界面扩展，并在运行中启用、禁用或更新，无需重启 Desktop 或刷新窗口。扩展只通过宿主提供的受管原语访问 Desktop 和 Host 数据，失效时可以被完全移除。
 
 ## ADDED Requirements
 
 ### Requirement: 扩展的安装形态与发现
 
-系统 SHALL 从 codexhost 数据目录下的 `desktop-extensions/` 根目录发现 Desktop 界面扩展。每个扩展是一个子目录，包含 manifest、一个 Desktop 脚本以及可选的样式表和本地截图，各文件 MUST 是位于该目录内的普通文件且不超过规定大小。发现过程 MUST NOT 执行扩展代码。无效的扩展 SHALL 被报告并跳过，不影响其他扩展；扩展根目录 MUST NOT 与 Harness 插件根目录或 Pi Adapter 使用的 `extensions/` 共用。
+系统 SHALL 从 codexplus 数据目录下的 `desktop-extensions/` 根目录发现 Desktop 界面扩展。每个扩展是一个子目录，包含 manifest、一个 Desktop 脚本以及可选的样式表和本地截图，各文件 MUST 是位于该目录内的普通文件且不超过规定大小。发现过程 MUST NOT 执行扩展代码。无效的扩展 SHALL 被报告并跳过，不影响其他扩展；扩展根目录 MUST NOT 与 Harness 插件根目录或 Pi Adapter 使用的 `extensions/` 共用。
 
 #### Scenario: 有效扩展被发现
 
@@ -90,8 +90,8 @@ manifest SHALL 声明扩展依赖的 Desktop 宿主 API 版本。声明了本机
 
 #### Scenario: 需要更新的宿主版本
 
-- **WHEN** 扩展声明的宿主 API 版本高于当前 codexhost 支持的版本
-- **THEN** Console 显示"不兼容，需要更新 codexhost"，启用操作被拒绝
+- **WHEN** 扩展声明的宿主 API 版本高于当前 codexplus 支持的版本
+- **THEN** Console 显示"不兼容，需要更新 codexplus"，启用操作被拒绝
 
 #### Scenario: 声明了后端
 
@@ -114,7 +114,7 @@ manifest SHALL 声明扩展依赖的 Desktop 宿主 API 版本。声明了本机
 
 #### Scenario: 重启后恢复
 
-- **WHEN** 用户启用扩展后完全退出 codexhost，再重新打开 Desktop
+- **WHEN** 用户启用扩展后完全退出 codexplus，再重新打开 Desktop
 - **THEN** 该扩展在 Desktop 就绪后自动生效
 
 ### Requirement: 运行中热应用
@@ -214,7 +214,7 @@ Desktop Controller 在线时，窗口重载后系统 SHALL 恢复为最新的启
 
 ### Requirement: 故障隔离与状态报告
 
-扩展在激活或回调中抛出的异常 SHALL 被隔离：该扩展被标为失败并强制回收，其他扩展和 codexhost 自身的界面功能 SHALL 继续工作。同一扩展在短时间内连续出错时，系统 SHALL 在当前窗口中停用它，但不修改已保存的选择。每个扩展的实际状态（运行中、未启用、无效、不兼容、冲突、失败）SHALL 在 Console 中可见。
+扩展在激活或回调中抛出的异常 SHALL 被隔离：该扩展被标为失败并强制回收，其他扩展和 codexplus 自身的界面功能 SHALL 继续工作。同一扩展在短时间内连续出错时，系统 SHALL 在当前窗口中停用它，但不修改已保存的选择。每个扩展的实际状态（运行中、未启用、无效、不兼容、冲突、失败）SHALL 在 Console 中可见。
 
 #### Scenario: 激活时抛出异常
 
@@ -257,7 +257,7 @@ Desktop 的本机设置连接和通过身份验证的同源 Web 设置连接 SHA
 
 ### Requirement: 适用范围与执行边界
 
-v1 扩展 SHALL 只在通过 codexhost 打开、且已建立界面控制的 Codex Desktop 主窗口中运行，不在 Web、其他 Desktop 窗口或未经 codexhost 启动的 Desktop 中运行。启用或运行扩展 MUST NOT 改变 Harness 执行、Thread 归属与持久化、置顶、归档或官方 Codex 流量，也 MUST NOT 启动额外进程。
+v1 扩展 SHALL 只在通过 codexplus 打开、且已建立界面控制的 Codex Desktop 主窗口中运行，不在 Web、其他 Desktop 窗口或未经 codexplus 启动的 Desktop 中运行。启用或运行扩展 MUST NOT 改变 Harness 执行、Thread 归属与持久化、置顶、归档或官方 Codex 流量，也 MUST NOT 启动额外进程。
 
 #### Scenario: Web 不加载
 

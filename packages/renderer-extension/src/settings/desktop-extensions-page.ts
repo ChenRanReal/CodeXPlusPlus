@@ -8,7 +8,7 @@ import {
   type HostExtensionsRpcParams,
   type HostExtensionsRpcResult,
   type DesktopExtensionCategory,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { RendererMethodUnavailableError } from "../renderer-request-sender.js";
 import type { RendererSettingsPageDefinition, RendererSettingsPageMountContext } from "./core.js";
 import { createDesktopExtensionPageHost } from "./desktop-extension-page-host.js";
@@ -62,7 +62,7 @@ import type { RendererSettingsMessages } from "./localization.js";
 import { createPreferenceSwitch, preferenceId } from "./preference-ui.js";
 
 const POLL_INTERVAL_MS = 5_000;
-const EXTENSIONS_ROOT_DISPLAY = "$CODEXHOST_DATA_DIR/host-extensions/";
+const EXTENSIONS_ROOT_DISPLAY = "$CODEXPLUS_DATA_DIR/host-extensions/";
 
 type ActiveTab = "installed" | "marketplace";
 

@@ -1,8 +1,8 @@
 import type {
   RendererHostRoute,
   RendererHostRouting,
-} from "@codexhost/desktop-control/renderer-bindings";
-import { THREAD_MANUAL_COMPACTION_STARTED_METHOD } from "@codexhost/shared-contracts";
+} from "@codexplus/desktop-control/renderer-bindings";
+import { THREAD_MANUAL_COMPACTION_STARTED_METHOD } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { createRendererHostClients } from "../src/renderer-host-clients.js";
@@ -17,7 +17,7 @@ type MessageListener = Parameters<RendererMessageTarget["addEventListener"]>[1];
 // prototype, as on Desktop's RpcTarget manager.
 class FakeManager {
   readonly conversations = new Map<string, unknown>([
-    ["external", { id: "external", modelProvider: "codexhost" }],
+    ["external", { id: "external", modelProvider: "codexplus" }],
     ["native", { id: "native", modelProvider: "openai" }],
   ]);
   readonly roles = new Map<string, unknown>();
@@ -107,7 +107,7 @@ describe("renderer manual compaction registration", () => {
   it("registers only loaded Host-projected external Threads", () => {
     const manager = new FakeManager();
     const window = new FakeWindow();
-    manager.conversations.set("mismatched", { id: "other", modelProvider: "codexhost" });
+    manager.conversations.set("mismatched", { id: "other", modelProvider: "codexplus" });
     const dispose = install(manager, window);
     for (const threadId of ["native", "unloaded", "mismatched"]) window.notify(started(threadId));
     expect(manager.registered).toEqual([]);

@@ -3,12 +3,12 @@ import type {
   HarnessModelCatalog,
   HarnessSessionCapabilities,
   HarnessSessionState,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
   type HarnessPermissionModeCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface TraeMode {
   id: string;

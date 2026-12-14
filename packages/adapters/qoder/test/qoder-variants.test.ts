@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HarnessOutputChannel, type HarnessOutput } from "@codexhost/harness-adapter";
+import { HarnessOutputChannel, type HarnessOutput } from "@codexplus/harness-adapter";
 import {
   hostTurnIdSchema,
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import * as globalSdk from "@qoder-ai/qoder-agent-sdk";
 import * as cnSdk from "@qodercn-ai/qodercn-agent-sdk";
 import { QoderAdapter } from "../src/qoder-adapter.js";
@@ -79,7 +79,7 @@ const variants = [
     editorCommand: "qoder",
     npmPackage: "@qoder-ai/qodercli",
     token: "QODER_PERSONAL_ACCESS_TOKEN",
-    override: "CODEXHOST_QODER_COMMAND",
+    override: "CODEXPLUS_QODER_COMMAND",
     sdk: globalSdk,
     other: cnSdk,
     foreign: "qoder-cn",
@@ -91,7 +91,7 @@ const variants = [
     editorCommand: "qodercn",
     npmPackage: "@qodercn-ai/qoderclicn",
     token: "QODERCN_PERSONAL_ACCESS_TOKEN",
-    override: "CODEXHOST_QODERCN_COMMAND",
+    override: "CODEXPLUS_QODERCN_COMMAND",
     sdk: cnSdk,
     other: globalSdk,
     foreign: "qoder",
@@ -178,8 +178,8 @@ for (const v of variants)
       const { adapter, resolveExecutable } = setup({
         QODER_PERSONAL_ACCESS_TOKEN: "global-test-token",
         QODERCN_PERSONAL_ACCESS_TOKEN: "cn-test-token",
-        CODEXHOST_QODER_COMMAND: "global-command",
-        CODEXHOST_QODERCN_COMMAND: "cn-command",
+        CODEXPLUS_QODER_COMMAND: "global-command",
+        CODEXPLUS_QODERCN_COMMAND: "cn-command",
       });
       expect((await adapter.inspect()).status).toBe("ready");
       expect(resolveExecutable).toHaveBeenCalledWith(

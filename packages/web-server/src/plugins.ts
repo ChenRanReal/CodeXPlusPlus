@@ -1,5 +1,5 @@
 /**
- * The client plugin set composed into the codexhost Web UI.
+ * The client plugin set composed into the codexplus Web UI.
  *
  * Order is the scan order the module graph sorts within; it mirrors the DSH web profile with
  * DSH-only product surfaces removed (schedule, goals, workflow runs, jobs, terminals, document
@@ -48,7 +48,7 @@ export const CLIENT_PLUGINS: readonly string[] = [
   "@deepseek-ai/dsh-client-connection",
   "@deepseek-ai/dsh-api-workspace-controller",
   "@deepseek-ai/dsh-client-ui-directory-picker-browse",
-  "@deepseek-ai/dsh-client-ui-codexhost",
+  "@deepseek-ai/dsh-client-ui-codexplus",
   "@deepseek-ai/dsh-client-hmr",
 ];
 

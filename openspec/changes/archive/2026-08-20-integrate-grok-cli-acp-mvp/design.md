@@ -1,6 +1,6 @@
 ## Context
 
-codexhost 的 Host Runtime 只依赖 `HarnessAdapter`，Pi 和 Claude Code 分别在具体 Adapter 内使用原生 RPC 和 Agent SDK。Grok CLI `1.0.3` 没有可嵌入的专用 Agent SDK，但官方提供 ACP v1 JSON-RPC stdio：`grok agent --no-leader stdio`。该接口已经覆盖 Session、Prompt、流式文本/Thinking、Tool、Approval 和 Cancel，并通过 Grok `_meta` 提供 Model/Effort 和 Usage 增强。
+codexplus 的 Host Runtime 只依赖 `HarnessAdapter`，Pi 和 Claude Code 分别在具体 Adapter 内使用原生 RPC 和 Agent SDK。Grok CLI `1.0.3` 没有可嵌入的专用 Agent SDK，但官方提供 ACP v1 JSON-RPC stdio：`grok agent --no-leader stdio`。该接口已经覆盖 Session、Prompt、流式文本/Thinking、Tool、Approval 和 Cancel，并通过 Grok `_meta` 提供 Model/Effort 和 Usage 增强。
 
 快速上线要求优先交付可用的 Grok Thread，不建设完整 ACP 平台，不承诺 Grok 当前无法精确表达的历史 Fork、Rollback 和 Unified Diff。
 
@@ -32,7 +32,7 @@ codexhost 的 Host Runtime 只依赖 `HarnessAdapter`，Pi 和 Claude Code 分�
 Host Runtime -> HarnessAdapter -> GrokAdapter -> ACP Transport -> grok agent stdio
 ```
 
-Host Runtime 只看到 codexhost 的 Session、Turn、Item 和 capability。ACP 类型与 `x.ai/*` payload 不跨出 Grok package。
+Host Runtime 只看到 codexplus 的 Session、Turn、Item 和 capability。ACP 类型与 `x.ai/*` payload 不跨出 Grok package。
 
 替代方案：让 Host Runtime 直接消费 ACP。拒绝，因为这会把通信协议变成领域接口，并使其他非 ACP Adapter 无法保持同一语义。
 
@@ -77,7 +77,7 @@ Adapter 汇总：
 
 ### 5. MVP 历史能力保守声明
 
-Grok 当前只支持从 Session 末尾 Fork，不能满足 codexhost 的任意 Checkpoint Fork 契约。MVP 固定声明：
+Grok 当前只支持从 Session 末尾 Fork，不能满足 codexplus 的任意 Checkpoint Fork 契约。MVP 固定声明：
 
 ```ts
 history: {
@@ -110,7 +110,7 @@ Approval 仅暴露 Grok 原生请求实际提供的 action。Adapter 保存原�
 - [Grok `_meta` 或扩展字段变化] -> 严格校验并关闭对应增强，保留标准 ACP 文本链路。
 - [ACP load 回放没有稳定 Turn 身份] -> 只读 `updates.jsonl` 构造 Snapshot；不持久化第二份 Transcript。
 - [Tool Update 缺少 Diff] -> 显示 Tool Execution，不伪造 Edit Diff。
-- [认证过期] -> 映射为 `authenticationRequired`，提示用户通过 Grok CLI 登录；codexhost 不读取或记录凭据。
+- [认证过期] -> 映射为 `authenticationRequired`，提示用户通过 Grok CLI 登录；codexplus 不读取或记录凭据。
 - [每 Session 一个进程增加资源] -> 使用 lazy startup、idle close 和现有 bounded close；MVP 不引入共享 leader。
 - [测试范围小导致版本回归漏检] -> capability fail closed，并保留一条发布前真实冒烟验证。
 

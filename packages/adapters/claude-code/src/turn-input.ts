@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 
-import { desktopImageAttachmentPaths } from "@codexhost/shared-contracts";
+import { desktopImageAttachmentPaths } from "@codexplus/shared-contracts";
 
 import type { ClaudeUserContent } from "./transport.js";
 

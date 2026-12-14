@@ -31,14 +31,14 @@ import {
   type TurnStartCommand,
   type TurnSteerAccepted,
   type TurnSteerCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostInteractionIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { adoptedTraeHome } from "./accounts.js";
 import {

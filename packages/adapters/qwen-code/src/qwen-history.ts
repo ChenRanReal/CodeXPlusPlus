@@ -9,13 +9,13 @@ import type {
   HostReasoningItem,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   nativeTurnRefSchema,
   type HarnessId,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   applyQwenCodeToolProjection,

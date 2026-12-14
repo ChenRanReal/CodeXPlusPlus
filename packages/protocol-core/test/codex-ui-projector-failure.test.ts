@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { HarnessError } from "@codexhost/harness-adapter";
+import type { HarnessError } from "@codexplus/harness-adapter";
 import {
   hostInteractionIdSchema,
   hostItemIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { CodexTurnProjector } from "../src/index.js";
 
 const turnId = hostTurnIdSchema.parse("turn");

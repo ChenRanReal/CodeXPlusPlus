@@ -10,8 +10,8 @@ import {
   type ClientChannelResponse,
   type ClientSnapshotOptions,
   type ClientThreadSnapshot,
-} from "@codexhost/shared-contracts";
-import type { HostClientUpdate } from "@codexhost/desktop-control";
+} from "@codexplus/shared-contracts";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
 import type { ChTurn } from "../../src/ch-thread-view.ts";
 import { FakeChHost } from "./ch-host.ts";
 

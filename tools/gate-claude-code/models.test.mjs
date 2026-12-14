@@ -65,16 +65,16 @@ describe("Claude runtime Model Gates", () => {
   });
 
   it("keeps the quota-using switch Gate blocked without explicit opt-in", async () => {
-    const prior = process.env.CODEXHOST_CLAUDE_LIVE;
-    delete process.env.CODEXHOST_CLAUDE_LIVE;
+    const prior = process.env.CODEXPLUS_CLAUDE_LIVE;
+    delete process.env.CODEXPLUS_CLAUDE_LIVE;
     try {
       await expect(runModelSwitchScenario({ repositoryRoot })).resolves.toMatchObject({
         status: "BLOCKED",
         blocker: { category: "quota" },
       });
     } finally {
-      if (prior === undefined) delete process.env.CODEXHOST_CLAUDE_LIVE;
-      else process.env.CODEXHOST_CLAUDE_LIVE = prior;
+      if (prior === undefined) delete process.env.CODEXPLUS_CLAUDE_LIVE;
+      else process.env.CODEXPLUS_CLAUDE_LIVE = prior;
     }
   });
 });

@@ -23,7 +23,7 @@ import {
   REMOTE_UPDATE_METHOD,
   runtimeStatusSchema,
   type RuntimeStatus,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   type HarnessInstallationParams,
   type HarnessInstallationState,
@@ -37,6 +37,10 @@ import {
   type HarnessDisplaySettings,
   CONSOLE_OPEN_METHOD,
   HOST_RESTART_METHOD,
+  APP_LOGIN_METHOD,
+  appLoginRequestSchema,
+  appLoginStateSchema,
+  type AppLoginState,
   WEB_OPEN_METHOD,
   webOpenParamsSchema,
   webOpenResultSchema,
@@ -186,7 +190,7 @@ import {
   type UpdateCheckResult,
   type UpdateStartResult,
   type UpdateStatusResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { runRendererInstallation } from "./renderer-installation-client.js";
 
 import {
@@ -209,37 +213,37 @@ import {
   harnessPreferenceGetSchema,
   type HarnessPreferenceSnapshot,
   type HarnessPreferencePatch,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createRendererSessionImportClient,
   type RendererSessionImportClient,
 } from "./renderer-session-import-client.js";
 
-export const HARNESS_INSPECT_METHOD = "codexhost/harness/inspect";
-export const HARNESS_PLUGIN_LIST_METHOD = "codexhost/harness/plugins/list";
+export const HARNESS_INSPECT_METHOD = "codexplus/harness/inspect";
+export const HARNESS_PLUGIN_LIST_METHOD = "codexplus/harness/plugins/list";
 import {
   CREDENTIAL_IMPORTS_METHOD,
   credentialImportsParamsSchema,
   credentialImportsResultSchema,
   type CredentialImportsRequest,
   type CredentialImportsResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
-export const HARNESS_ACCOUNT_SOURCES_METHOD = "codexhost/harness/accounts/sources";
-export const HARNESS_ACCOUNT_INSPECT_METHOD = "codexhost/harness/accounts/inspect";
-export const HARNESS_WEB_UI_OPEN_METHOD = "codexhost/harness/web-ui/open";
-export const THREAD_FORK_METHOD = "codexhost/thread/fork";
-export const THREAD_INSPECT_METHOD = "codexhost/thread/inspect";
-export const HARNESS_COMMANDS_INSPECT_METHOD = "codexhost/harness/commands/inspect";
-export const THREAD_COMMANDS_INSPECT_METHOD = "codexhost/thread/commands/inspect";
-export const THREAD_COMMAND_EXECUTE_METHOD = "codexhost/thread/command/execute";
-export const THREAD_MODEL_SELECT_METHOD = "codexhost/thread/model/select";
-export const THREAD_THINKING_SELECT_METHOD = "codexhost/thread/thinking/select";
-export const THREAD_CONTEXT_WINDOW_SELECT_METHOD = "codexhost/thread/context-window/select";
-export const THREAD_PERMISSION_MODE_SELECT_METHOD = "codexhost/thread/permission-mode/select";
-export const THREAD_OWNERSHIP_LIST_METHOD = "codexhost/thread/ownership/list";
-export const THREAD_USAGE_INSPECT_METHOD = "codexhost/thread/usage/inspect";
-export const THREAD_USAGE_UPDATED_METHOD = "codexhost/thread/usage/updated";
+export const HARNESS_ACCOUNT_SOURCES_METHOD = "codexplus/harness/accounts/sources";
+export const HARNESS_ACCOUNT_INSPECT_METHOD = "codexplus/harness/accounts/inspect";
+export const HARNESS_WEB_UI_OPEN_METHOD = "codexplus/harness/web-ui/open";
+export const THREAD_FORK_METHOD = "codexplus/thread/fork";
+export const THREAD_INSPECT_METHOD = "codexplus/thread/inspect";
+export const HARNESS_COMMANDS_INSPECT_METHOD = "codexplus/harness/commands/inspect";
+export const THREAD_COMMANDS_INSPECT_METHOD = "codexplus/thread/commands/inspect";
+export const THREAD_COMMAND_EXECUTE_METHOD = "codexplus/thread/command/execute";
+export const THREAD_MODEL_SELECT_METHOD = "codexplus/thread/model/select";
+export const THREAD_THINKING_SELECT_METHOD = "codexplus/thread/thinking/select";
+export const THREAD_CONTEXT_WINDOW_SELECT_METHOD = "codexplus/thread/context-window/select";
+export const THREAD_PERMISSION_MODE_SELECT_METHOD = "codexplus/thread/permission-mode/select";
+export const THREAD_OWNERSHIP_LIST_METHOD = "codexplus/thread/ownership/list";
+export const THREAD_USAGE_INSPECT_METHOD = "codexplus/thread/usage/inspect";
+export const THREAD_USAGE_UPDATED_METHOD = "codexplus/thread/usage/updated";
 export const THREAD_TOKEN_USAGE_UPDATED_METHOD = "thread/tokenUsage/updated";
 /**
  * Desktop filters custom usage notifications before native manager callbacks;
@@ -253,12 +257,12 @@ const THREAD_USAGE_REFRESH_METHODS = [
   THREAD_USAGE_UPDATED_METHOD,
   TURN_COMPLETED_METHOD,
 ] as const;
-export const UPDATE_CHECK_METHOD = "codexhost/update/check";
-export const UPDATE_START_METHOD = "codexhost/update/start";
-export const UPDATE_STATUS_METHOD = "codexhost/update/status";
-export const CODEX_ACCOUNT_LIST_METHOD = "codexhost/account/list";
-export const CODEX_ACCOUNT_REFRESH_METHOD = "codexhost/account/refresh";
-export const CODEX_ACCOUNT_CHANGED_METHOD = "codexhost/account/changed";
+export const UPDATE_CHECK_METHOD = "codexplus/update/check";
+export const UPDATE_START_METHOD = "codexplus/update/start";
+export const UPDATE_STATUS_METHOD = "codexplus/update/status";
+export const CODEX_ACCOUNT_LIST_METHOD = "codexplus/account/list";
+export const CODEX_ACCOUNT_REFRESH_METHOD = "codexplus/account/refresh";
+export const CODEX_ACCOUNT_CHANGED_METHOD = "codexplus/account/changed";
 
 import {
   THREAD_TREE_SNAPSHOT_METHOD,
@@ -266,7 +270,7 @@ import {
   THREAD_TREE_WATCH_METHOD,
   threadTreeWatchResultSchema,
   type ThreadTreeSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -414,6 +418,8 @@ export interface RendererModelClient extends Partial<RendererSessionImportClient
   openConsole?(): Promise<ConsoleOpenResult>;
   openWeb?(): Promise<WebOpenResult>;
   restartHost?(): Promise<HostRestartResult>;
+  readAppLogin?(): Promise<AppLoginState>;
+  setAppLoginEnabled?(enabled: boolean): Promise<AppLoginState>;
   inspectCodexAccountUsage?(input: CodexAccountUsageParams): Promise<CodexAccountUsageResult>;
   listHarnessAccountSources?(): Promise<HarnessAccountSourceListResult>;
   inspectHarnessAccount?(input: HarnessAccountInspectParams): Promise<HarnessAccountInspectResult>;
@@ -1112,11 +1118,25 @@ export function createRendererModelClient(
       );
       return hostRestartResultSchema.parse(result);
     },
+    async readAppLogin(): Promise<AppLoginState> {
+      const result = await manager.sendRequest(
+        APP_LOGIN_METHOD,
+        appLoginRequestSchema.parse({ action: "status" }),
+      );
+      return appLoginStateSchema.parse(result);
+    },
+    async setAppLoginEnabled(enabled: boolean): Promise<AppLoginState> {
+      const result = await manager.sendRequest(
+        APP_LOGIN_METHOD,
+        appLoginRequestSchema.parse({ action: "set", enabled }),
+      );
+      return appLoginStateSchema.parse(result);
+    },
     async inspectCodexAccountUsage(
       input: CodexAccountUsageParams,
     ): Promise<CodexAccountUsageResult> {
       const result = await manager.sendRequest(
-        "codexhost/account/usage/inspect",
+        "codexplus/account/usage/inspect",
         codexAccountUsageParamsSchema.parse(input),
       );
       return codexAccountUsageResultSchema.parse(result);
@@ -1152,7 +1172,7 @@ export function createRendererModelClient(
     ): Promise<HarnessAccountListResult> {
       return harnessAccountListResultSchema.parse(
         await manager.sendRequest(
-          "codexhost/harness/accounts/list",
+          "codexplus/harness/accounts/list",
           harnessAccountListParamsSchema.parse(input),
         ),
       );

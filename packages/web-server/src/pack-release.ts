@@ -60,7 +60,7 @@ export async function packReleaseWeb(options: {
   // Keep Node's ordinary ESM and caller-relative require resolution inside web-modules.
   writeFileSync(join(app, "web-server.mjs"), 'import "./web-modules/server.mjs";\n');
   const banner =
-    'import { createRequire as __codexhostCreateRequire } from "node:module"; const require = __codexhostCreateRequire(import.meta.url);';
+    'import { createRequire as __codexplusCreateRequire } from "node:module"; const require = __codexplusCreateRequire(import.meta.url);';
   const releaseVersion =
     (JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { version?: string })
       .version ?? "0.0.0";
@@ -72,8 +72,8 @@ export async function packReleaseWeb(options: {
     format: "esm",
     target: "node22",
     define: {
-      CODEXHOST_RELEASE_WEB: "true",
-      CODEXHOST_SERVER_VERSION: JSON.stringify(releaseVersion),
+      CODEXPLUS_RELEASE_WEB: "true",
+      CODEXPLUS_SERVER_VERSION: JSON.stringify(releaseVersion),
     },
     minifySyntax: true,
     banner: { js: banner },

@@ -6,7 +6,7 @@ it("resolves the isolated Web environment through the native Launcher", async ()
   const parent = {
     PATH: process.env.PATH,
     HTTPS_PROXY: "http://127.0.0.1:12345",
-    CODEXHOST_RUNTIME_TOKEN: "must-not-reach-preview",
+    CODEXPLUS_RUNTIME_TOKEN: "must-not-reach-preview",
     NODE_OPTIONS: "--import=/unsafe/hook.mjs",
   };
   const original = { ...parent };
@@ -16,7 +16,7 @@ it("resolves the isolated Web environment through the native Launcher", async ()
     launch.env,
     async (...args) => {
       assert.deepEqual(args, ["/native/launcher", ["proxy-environment"], launch.env]);
-      assert.equal(args[2].CODEXHOST_RUNTIME_TOKEN, undefined);
+      assert.equal(args[2].CODEXPLUS_RUNTIME_TOKEN, undefined);
       assert.equal(args[2].NODE_OPTIONS, undefined);
       return JSON.stringify({
         HTTPS_PROXY: parent.HTTPS_PROXY,

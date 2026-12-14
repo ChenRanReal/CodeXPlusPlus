@@ -19,7 +19,7 @@ interface Envelope {
 }
 
 it("serves the right Sidebar file tree from a local Thread's Host directory", async (t) => {
-  const workspace = mkdtempSync(join(tmpdir(), "codexhost-right-sidebar-"));
+  const workspace = mkdtempSync(join(tmpdir(), "codexplus-right-sidebar-"));
   t.after(() => rmSync(workspace, { recursive: true, force: true }));
   mkdirSync(join(workspace, "src"));
   writeFileSync(join(workspace, "src", "config.ts"), "export default {};\n");
@@ -37,7 +37,7 @@ it("serves the right Sidebar file tree from a local Thread's Host directory", as
       ["--import", "tsx", "src/main.ts"],
       [
         "--session-source",
-        "codexhost",
+        "codexplus",
         "--ch-cdp",
         debug.endpoint,
         "--adapters",

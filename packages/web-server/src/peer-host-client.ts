@@ -1,5 +1,5 @@
-import * as c from "@codexhost/shared-contracts";
-import type { HostClientUpdate } from "@codexhost/desktop-control";
+import * as c from "@codexplus/shared-contracts";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { PeerChTransport } from "./peer-ch-host-client.ts";
 import { classifyPeerTransport, type PeerRecord } from "./peer-host-store.ts";
@@ -482,7 +482,7 @@ export class PeerHostClient {
         };
       }
       case "usage":
-        return rpc("codexhost/thread/usage/inspect", base);
+        return rpc("codexplus/thread/usage/inspect", base);
       case "create":
         return rpc("thread/start", { cwd: op.cwd, historyMode: "paginated" });
       case "startSelected": {
@@ -493,7 +493,7 @@ export class PeerHostClient {
           ...(op.serviceTier ? { serviceTier: op.serviceTier } : {}),
           ...(op.reasoningEffort ? { config: { model_reasoning_effort: op.reasoningEffort } } : {}),
         })) as { thread: { id: string } };
-        const owner = (await rpc("codexhost/thread/inspect", { threadId: result.thread.id })) as {
+        const owner = (await rpc("codexplus/thread/inspect", { threadId: result.thread.id })) as {
           owner?: string;
           harnessId?: string;
         };
@@ -505,16 +505,16 @@ export class PeerHostClient {
       }
       case "configure":
         return op.modelId
-          ? rpc("codexhost/thread/model/select", {
+          ? rpc("codexplus/thread/model/select", {
               threadId,
               model: { id: op.modelId, serviceTier: op.serviceTier },
             })
           : op.thinkingOptionId
-            ? rpc("codexhost/thread/thinking/select", {
+            ? rpc("codexplus/thread/thinking/select", {
                 threadId,
                 thinkingOptionId: op.thinkingOptionId,
               })
-            : rpc("codexhost/thread/permission-mode/select", {
+            : rpc("codexplus/thread/permission-mode/select", {
                 threadId,
                 permissionModeId: op.permissionModeId,
               });
@@ -536,10 +536,10 @@ export class PeerHostClient {
           }),
         );
         const thread = snapshot.thread;
-        const external = thread.modelProvider === "codexhost" && thread.cliVersion === "codexhost";
+        const external = thread.modelProvider === "codexplus" && thread.cliVersion === "codexplus";
         if (thread.canAcceptDirectInput === false)
           return { accepted: false, code: "remote/send-rejected", message: "Thread is read-only" };
-        if (a.kind === "steer" && external && !thread.codexhostSupportsStrictSteer)
+        if (a.kind === "steer" && external && !thread.codexplusSupportsStrictSteer)
           return {
             accepted: false,
             code: "remote/steer-unavailable",
@@ -571,10 +571,10 @@ export class PeerHostClient {
             ...(a.kind === "steer"
               ? {
                   expectedTurnId: a.turnId,
-                  ...(external ? { codexhostSteerStrictTarget: true } : {}),
+                  ...(external ? { codexplusSteerStrictTarget: true } : {}),
                 }
               : external && thread.status.type === "idle"
-                ? { codexhostQueueStartIfEmpty: true }
+                ? { codexplusQueueStartIfEmpty: true }
                 : {}),
           })) as {
             queuedSubmission?: { id?: string; clientUserMessageId?: string };

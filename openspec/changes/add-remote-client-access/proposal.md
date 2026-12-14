@@ -16,7 +16,7 @@
 
 - **默认全部关闭，逐个客户端放开。** 公网入口可以驱动本机 agent，打开它必须是用户对具体客户端做出的明确决定，而不是一个全局开关。
 - **tailnet 上使用明文 HTTP + 令牌。** WireGuard 已经加密并鉴别设备，令牌负责区分客户端和吊销。不另做 TLS，避免证书管理。
-- **公网使用 Tailscale Funnel，不自建中继。** 用户已有 tailnet，Funnel 提供 HTTPS 与公网可达性；codexhost 只管理自己的路径映射，不改动用户的其他 serve/funnel 配置。
+- **公网使用 Tailscale Funnel，不自建中继。** 用户已有 tailnet，Funnel 提供 HTTPS 与公网可达性；codexplus 只管理自己的路径映射，不改动用户的其他 serve/funnel 配置。
 - **webhook 格式差异收在厂商 adapter 里。** 与 Harness adapter 同一思路：Host 只产出统一事件，各 adapter 负责目标格式、签名和重试细节。换 bot 时新增 adapter，不改 Host。
 - **先验证，后实现认证与 adapter。** Grok Bot 的 MCP connector 是否必须 OAuth、webhook 触发器要求什么 payload 与签名，都以真实环境验证为准（tasks 第 0 组）。结论可能删减 OAuth 部分，但不改变权限和网络范围的设计。
 - 不在本提案内：按仓库或工作目录的白名单、能力细分（如禁止合并）。当前使用方式不需要，作为后续提案。

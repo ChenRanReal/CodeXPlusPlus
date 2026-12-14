@@ -3,8 +3,8 @@ import type {
   HermesNativeCommand as AvailableCommand,
   HermesPromptResponse as PromptResponse,
 } from "../src/hermes-transport.js";
-import type { HarnessOutput, HostItemSnapshot } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput, HostItemSnapshot } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import type { HermesSessionTransport, HermesTransportEvent } from "../src/hermes-transport.js";
 import { hermesCommandCatalog, hermesGatewayCommandName } from "../src/hermes-commands.js";
 import { hermesFileChanges, hermesToolOutput } from "../src/hermes-file-changes.js";

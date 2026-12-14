@@ -9,7 +9,7 @@ import {
   npmInstallation,
   runInstallationCommand,
   versionFromOutput,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolveOpenCodeExecutable } from "./command.js";
 
 export function createOpenCodeInstallation(environment: NodeJS.ProcessEnv, command?: string) {

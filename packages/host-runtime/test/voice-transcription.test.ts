@@ -184,14 +184,14 @@ it("handles voice methods on the client owner without submitting to Codex or wai
     submit,
     waitForPlugins,
   } as unknown as ClientChannelHostDependencies);
-  expect(await host.handleClientRequest("codexhost/voice/status", {})).toEqual({
+  expect(await host.handleClientRequest("codexplus/voice/status", {})).toEqual({
     result: { available: true },
   });
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => Response.json({ text: "hello" })),
   );
-  expect(await host.handleClientRequest("codexhost/voice/transcribe", params)).toEqual({
+  expect(await host.handleClientRequest("codexplus/voice/transcribe", params)).toEqual({
     result: { ok: true, text: "hello" },
   });
   expect(submit).not.toHaveBeenCalled();

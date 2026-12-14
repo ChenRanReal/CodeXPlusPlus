@@ -7,7 +7,7 @@
 
 ## 2. 地址和启动
 
-- [x] 2.1 增加 `--public-url` 和 `CODEXHOST_WEB_PUBLIC_URL`，由 `preview-launch` 传递，并在启动输出加入公开、Funnel 和 Serve 地址。验证：更新 `preview-launch.test.ts`、`startup-display.test.ts`、`network-urls.test.ts`，覆盖地址校验失败、排序、Tailscale 超时不阻止启动、第一行格式不变；发行 README 同步更新。
+- [x] 2.1 增加 `--public-url` 和 `CODEXPLUS_WEB_PUBLIC_URL`，由 `preview-launch` 传递，并在启动输出加入公开、Funnel 和 Serve 地址。验证：更新 `preview-launch.test.ts`、`startup-display.test.ts`、`network-urls.test.ts`，覆盖地址校验失败、排序、Tailscale 超时不阻止启动、第一行格式不变；发行 README 同步更新。
 
 ## 3. 界面
 

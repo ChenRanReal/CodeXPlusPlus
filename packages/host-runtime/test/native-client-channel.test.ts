@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 
 import { ClientChannelEvents } from "../src/client-channel-events.js";
 import { NativeClientChannel, type NativeClientReply } from "../src/native-client-channel.js";
@@ -217,7 +217,7 @@ it("serves client inspection and snapshots from confirmed configuration without 
     effectivePermissionModeId: ":workspace",
   };
   expect(
-    await channel.request("codexhost/thread/inspect", { threadId: "native-thread" }),
+    await channel.request("codexplus/thread/inspect", { threadId: "native-thread" }),
   ).toMatchObject({
     result: {
       owner: "codex",
@@ -232,7 +232,7 @@ it("serves client inspection and snapshots from confirmed configuration without 
   });
   expect((await channel.snapshot("native-thread", {})).configuration).toEqual(before);
   expect(
-    await channel.request("codexhost/thread/inspect", { threadId: "native-thread" }),
+    await channel.request("codexplus/thread/inspect", { threadId: "native-thread" }),
   ).toMatchObject({ result: before });
   channel.observeMessage({
     method: "thread/settings/updated",
@@ -251,7 +251,7 @@ it("serves client inspection and snapshots from confirmed configuration without 
     effectivePermissionModeId: ":read-only",
   };
   expect(
-    await channel.request("codexhost/thread/inspect", { threadId: "native-thread" }),
+    await channel.request("codexplus/thread/inspect", { threadId: "native-thread" }),
   ).toMatchObject({ result: after });
   expect((await channel.snapshot("native-thread", {})).configuration).toEqual(after);
   expect(calls.filter((method) => method === "thread/resume")).toHaveLength(1);
@@ -259,7 +259,7 @@ it("serves client inspection and snapshots from confirmed configuration without 
 
 it("registers a native fork's subscription and actual configuration on the child, not the source", async () => {
   const { channel, request, events } = snapshotChannel();
-  const inspect = (threadId: string) => channel.request("codexhost/thread/inspect", { threadId });
+  const inspect = (threadId: string) => channel.request("codexplus/thread/inspect", { threadId });
   const source = await inspect("native-thread");
   const changed = vi.spyOn(events, "changed");
   const params = { threadId: "native-thread", lastTurnId: "turn-1", excludeTurns: true };
@@ -299,7 +299,7 @@ it.each<NativeClientReply>([
   "does not replace source configuration or publish a child without a distinct fork identity",
   async (reply) => {
     const { channel, request, events } = snapshotChannel();
-    const source = await channel.request("codexhost/thread/inspect", { threadId: "native-thread" });
+    const source = await channel.request("codexplus/thread/inspect", { threadId: "native-thread" });
     const changed = vi.spyOn(events, "changed");
     request.mockResolvedValueOnce(reply);
     expect(
@@ -307,7 +307,7 @@ it.each<NativeClientReply>([
     ).toEqual(reply);
     expect(changed).not.toHaveBeenCalled();
     expect(
-      await channel.request("codexhost/thread/inspect", { threadId: "native-thread" }),
+      await channel.request("codexplus/thread/inspect", { threadId: "native-thread" }),
     ).toEqual(source);
     expect(request).toHaveBeenCalledTimes(2);
   },
@@ -329,7 +329,7 @@ it("does not retain or retry a fork response from a retired native generation", 
     result: { thread: { ...thread, id: "forked-thread" }, model: "confirmed-model" },
   });
   expect(
-    await channel.request("codexhost/thread/inspect", { threadId: "forked-thread" }),
+    await channel.request("codexplus/thread/inspect", { threadId: "forked-thread" }),
   ).toMatchObject({ result: { effectiveModel: { id: "confirmed-model" } } });
   expect(request).toHaveBeenLastCalledWith("thread/resume", {
     threadId: "forked-thread",
@@ -343,7 +343,7 @@ it.each([
 ])("returns inspection without configuration when resume fails: $message", async (error) => {
   const { channel, request } = snapshotChannel();
   request.mockResolvedValueOnce({ error });
-  expect(await channel.request("codexhost/thread/inspect", { threadId: "native-thread" })).toEqual({
+  expect(await channel.request("codexplus/thread/inspect", { threadId: "native-thread" })).toEqual({
     result: {
       owner: "codex",
       locked: false,
@@ -355,7 +355,7 @@ it.each([
     excludeTurns: true,
   });
   expect(
-    await channel.request("codexhost/thread/inspect", { threadId: "native-thread" }),
+    await channel.request("codexplus/thread/inspect", { threadId: "native-thread" }),
   ).toMatchObject({ result: { effectiveThinkingOptionId: "high" } });
 });
 

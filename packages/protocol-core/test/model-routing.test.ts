@@ -5,7 +5,7 @@ import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   type JsonRpcRequest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -51,7 +51,7 @@ describe("external Harness transport model routing", () => {
       configuration,
     );
     expect(decodeExternalTransportSelection("another-agent", transportModelId)).toBeNull();
-    expect(transportModelIdForHarness("sample-agent")).toMatch(/^codexhost\/plugin-v1@/u);
+    expect(transportModelIdForHarness("sample-agent")).toMatch(/^codexplus\/plugin-v1@/u);
   });
 
   it("marks a prewarm create without carrying the marker into the Thread selection", () => {
@@ -135,7 +135,7 @@ describe("external Harness transport model routing", () => {
     expect(decodeCreateRoute({ id: 5, method: "thread/start" })).toBeNull();
   });
 
-  it("still rejects a malformed codexhost transport marker", () => {
+  it("still rejects a malformed codexplus transport marker", () => {
     expect(() =>
       decodeCreateRoute({
         id: 6,
@@ -192,7 +192,7 @@ describe("external Harness transport model routing", () => {
   it("round-trips an Antigravity Model and Permission Mode", () => {
     const model = harnessModelRefSchema.parse({ id: "gemini-3.7-flash-high" });
     const permissionModeId = harnessPermissionModeIdSchema.parse("configured");
-    const transportModelId = "codexhost/antigravity-native@gemini-3.7-flash-high@configured";
+    const transportModelId = "codexplus/antigravity-native@gemini-3.7-flash-high@configured";
 
     expect(decodeAntigravityTransportSelection(transportModelId)).toEqual({
       model,
@@ -207,7 +207,7 @@ describe("external Harness transport model routing", () => {
     const model = harnessModelRefSchema.parse({ id: "gemini-3.1-pro" });
     const permissionModeId = harnessPermissionModeIdSchema.parse("configured");
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("low");
-    const transportModelId = "codexhost/antigravity-native@gemini-3.1-pro@configured@low";
+    const transportModelId = "codexplus/antigravity-native@gemini-3.1-pro@configured@low";
     expect(decodeAntigravityTransportSelection(transportModelId)).toEqual({
       model,
       permissionModeId,
@@ -223,7 +223,7 @@ describe("external Harness transport model routing", () => {
   it("carries an Antigravity effort without a Permission Mode", () => {
     const model = harnessModelRefSchema.parse({ id: "gemini-3.1-pro" });
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("high");
-    const transportModelId = "codexhost/antigravity-native@gemini-3.1-pro@@high";
+    const transportModelId = "codexplus/antigravity-native@gemini-3.1-pro@@high";
     expect(decodeAntigravityTransportSelection(transportModelId)).toEqual({
       model,
       thinkingOptionId,
@@ -262,7 +262,7 @@ describe("external Harness transport model routing", () => {
 
   it("round-trips a request-scoped Claude Code Model Ref", () => {
     const model = harnessModelRefSchema.parse({ id: "claude-model-v1.c29ubmV0" });
-    const transportModelId = "codexhost/claude-code-native@claude-model-v1.c29ubmV0";
+    const transportModelId = "codexplus/claude-code-native@claude-model-v1.c29ubmV0";
     expect(decodeClaudeTransportSelection(transportModelId)).toEqual({ model });
     expect(
       decodeCreateRoute({
@@ -281,7 +281,7 @@ describe("external Harness transport model routing", () => {
   it("round-trips request-scoped Claude Code Model and Permission Mode", () => {
     const model = harnessModelRefSchema.parse({ id: "claude-model-v1.ZGVmYXVsdA" });
     const permissionModeId = harnessPermissionModeIdSchema.parse("acceptEdits");
-    const transportModelId = "codexhost/claude-code-native@claude-model-v1.ZGVmYXVsdA@acceptEdits";
+    const transportModelId = "codexplus/claude-code-native@claude-model-v1.ZGVmYXVsdA@acceptEdits";
     expect(decodeClaudeTransportSelection(transportModelId)).toEqual({
       model,
       permissionModeId,
@@ -299,8 +299,8 @@ describe("external Harness transport model routing", () => {
     const model = harnessModelRefSchema.parse({ id: "claude-model-v1.ZGVmYXVsdA" });
     const permissionModeId = harnessPermissionModeIdSchema.parse("acceptEdits");
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("xhigh");
-    const configured = "codexhost/claude-code-native@claude-model-v1.ZGVmYXVsdA@acceptEdits@xhigh";
-    const withoutPermission = "codexhost/claude-code-native@claude-model-v1.ZGVmYXVsdA@@xhigh";
+    const configured = "codexplus/claude-code-native@claude-model-v1.ZGVmYXVsdA@acceptEdits@xhigh";
+    const withoutPermission = "codexplus/claude-code-native@claude-model-v1.ZGVmYXVsdA@@xhigh";
     expect(decodeClaudeTransportSelection(configured)).toEqual({
       model,
       permissionModeId,
@@ -316,9 +316,9 @@ describe("external Harness transport model routing", () => {
     const model = harnessModelRefSchema.parse({ id: "deepseek-harness-model-v1.Zmxhc2g" });
     const permissionModeId = harnessPermissionModeIdSchema.parse("team-safe");
     const transportModelId =
-      "codexhost/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g@team-safe";
+      "codexplus/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g@team-safe";
     const legacyTransportModelId =
-      "codexhost/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g";
+      "codexplus/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g";
     expect(decodeDeepSeekHarnessTransportSelection(transportModelId)).toEqual({
       model,
       permissionModeId,
@@ -342,7 +342,7 @@ describe("external Harness transport model routing", () => {
     const model = harnessModelRefSchema.parse({ id: "grok-4.6" });
     const permissionModeId = harnessPermissionModeIdSchema.parse("auto");
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("high");
-    const transportModelId = "codexhost/grok-native@grok-4.6@auto@high";
+    const transportModelId = "codexplus/grok-native@grok-4.6@auto@high";
     expect(decodeGrokTransportSelection(transportModelId)).toEqual({
       model,
       permissionModeId,
@@ -389,7 +389,7 @@ describe("external Harness transport model routing", () => {
     expect(
       decodeExternalTransportModel("claude-code", CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID),
     ).toBeUndefined();
-    const selectedClaude = "codexhost/claude-code-native@claude-model-v1.c29ubmV0";
+    const selectedClaude = "codexplus/claude-code-native@claude-model-v1.c29ubmV0";
     expect(decodeExternalTransportModel("claude-code", selectedClaude)).toEqual({
       id: "claude-model-v1.c29ubmV0",
     });

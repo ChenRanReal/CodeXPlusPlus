@@ -8,7 +8,7 @@ The current supported Codex Desktop exposes several native Approval server-reque
 
 ## Desktop Approval Gate Result
 
-**Result: passed for the native Approval surface.** The controlled Gate used Codex Desktop `26.727.6591.0` with bundled `codex-cli 0.130.0-alpha.5`. It generated the current app-server JSON Schema, inspected the matching Renderer implementation, and exercised synthetic external Turns through the repository Launcher and Shim. A follow-up raw-response Gate covers one-shot, Session, and always scope. Gate artifacts contain no real Claude prompt, Tool input, native identifier, permission suggestion, or model request and remain under ignored `.codexhost/approval-gate/`.
+**Result: passed for the native Approval surface.** The controlled Gate used Codex Desktop `26.727.6591.0` with bundled `codex-cli 0.130.0-alpha.5`. It generated the current app-server JSON Schema, inspected the matching Renderer implementation, and exercised synthetic external Turns through the repository Launcher and Shim. A follow-up raw-response Gate covers one-shot, Session, and always scope. Gate artifacts contain no real Claude prompt, Tool input, native identifier, permission suggestion, or model request and remain under ignored `.codexplus/approval-gate/`.
 
 The reviewed native candidates were:
 
@@ -41,7 +41,7 @@ The exact exercised MCP candidate request shape was the following; the Gate used
 
 The reviewed JSON-RPC `result` requires an `action` field with enum value `accept`, `decline`, or `cancel`. The Renderer sends `content: {}` for acceptance and `content: null` for decline/cancel. `Allow once` sends `_meta: null`; `Allow this conversation` sends `_meta: {"persist":"session"}`; `Always allow` sends `_meta: {"persist":"always"}`. `Deny` and Escape send `action: "decline"`, `content: null`, and `_meta: null`, confirming that dismissal has deny semantics rather than Turn-cancel semantics. The public app-server Schema leaves `content` and `_meta` open; these exact fields are a version-reviewed Renderer convention and must be parsed strictly.
 
-For external Turn cancellation, the synthetic Host emitted `serverRequest/resolved` with the matching `threadId` and Request ID, followed by an interrupted `turn/completed`. This Desktop retained the native card with `Deny` and `Allow once` controls. The accepted implementation therefore distinguishes authoritative lifecycle from native presentation: it must retire Host and Adapter pending state before the Turn terminal, send `serverRequest/resolved`, and consume every later response in the reserved Host Approval Request-ID namespace without executing a Tool, forwarding to the official app-server, or affecting another Turn. The lingering native card is a version-scoped Desktop presentation limitation, not an active codexhost Approval.
+For external Turn cancellation, the synthetic Host emitted `serverRequest/resolved` with the matching `threadId` and Request ID, followed by an interrupted `turn/completed`. This Desktop retained the native card with `Deny` and `Allow once` controls. The accepted implementation therefore distinguishes authoritative lifecycle from native presentation: it must retire Host and Adapter pending state before the Turn terminal, send `serverRequest/resolved`, and consume every later response in the reserved Host Approval Request-ID namespace without executing a Tool, forwarding to the official app-server, or affecting another Turn. The lingering native card is a version-scoped Desktop presentation limitation, not an active codexplus Approval.
 
 The single accepted projection schema for this build is the MCP request and response shape above. It is version-reviewed and must be re-gated when the supported Desktop protocol or Renderer behavior changes.
 
@@ -59,7 +59,7 @@ Post-implementation verification used the production Claude SDK transport with c
 
 **Non-Goals:**
 
-- No codexhost-owned Session or persistent Permission Rule, settings writer, or suggestion synthesis.
+- No codexplus-owned Session or persistent Permission Rule, settings writer, or suggestion synthesis.
 - No Claude Permission Mode discovery, selection, or effective-state UI.
 - No automatic approval or Host-owned permission policy.
 - No ordinary Claude Tool Item, File Change, Diff, Tool history, or reliable Patch projection.
@@ -89,7 +89,7 @@ Alternative: expose the SDK callback object through HarnessAdapter. Rejected bec
 
 `allowOnce` resolves the matching callback with `behavior: "allow"`, unchanged original input, matching Tool Use ID, and temporary-user classification. It never returns `updatedPermissions`, even when suggestions were present. `allowForSession` or `allowAlways` is accepted only when it matches the pending request's derived scope; it returns the same unchanged input and Tool Use ID, permanent-user classification, and the exact original complete suggestion array as `updatedPermissions`. `deny` returns a non-sensitive denial message, matching Tool Use ID, and user-reject classification.
 
-A non-empty suggestion set is Session-scoped when every known destination is `session` or `cliArg`. If any destination is `userSettings`, `projectSettings`, or `localSettings`, it is represented as always scope. Missing, empty, malformed, or future unknown destinations do not expose a broader action. codexhost never splits, widens, rewrites, caches, or persists suggestions; Claude SDK remains the final executor.
+A non-empty suggestion set is Session-scoped when every known destination is `session` or `cliArg`. If any destination is `userSettings`, `projectSettings`, or `localSettings`, it is represented as always scope. Missing, empty, malformed, or future unknown destinations do not expose a broader action. codexplus never splits, widens, rewrites, caches, or persists suggestions; Claude SDK remains the final executor.
 
 Dismissing the Desktop control is `deny`; it does not cancel the Turn. Turn cancellation remains the existing `turn.cancel` operation.
 
@@ -99,7 +99,7 @@ Protocol Core projects `HostApprovalInteraction` through the reviewed `mcpServer
 
 Host Runtime allocates Approval requests from a reserved negative integer namespace distinct from Question requests. It owns the pending registry, routes direct responses through `interaction.respond`, and consumes unknown, duplicate, or late responses from that entire namespace. This preserves transparent forwarding for official app-server traffic while ensuring a stale native card cannot revive a closed Approval.
 
-On Interaction close, Turn cancel, fault, Thread deletion, or Host shutdown, Host Runtime removes the pending entry and sends `serverRequest/resolved`. Current Desktop may retain an actionable-looking historical card, but codexhost has no live callback behind it and consumes any late click. `item/tool/requestUserInput`, a custom Renderer control, and semantically false Command, File Change, or permissions requests remain prohibited fallbacks.
+On Interaction close, Turn cancel, fault, Thread deletion, or Host shutdown, Host Runtime removes the pending entry and sends `serverRequest/resolved`. Current Desktop may retain an actionable-looking historical card, but codexplus has no live callback behind it and consumes any late click. `item/tool/requestUserInput`, a custom Renderer control, and semantically false Command, File Change, or permissions requests remain prohibited fallbacks.
 
 ### 5. Close every pending Approval before the Turn terminal
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import { handleHarnessInstallation } from "../src/harness-installation.js";
 
 const state = {

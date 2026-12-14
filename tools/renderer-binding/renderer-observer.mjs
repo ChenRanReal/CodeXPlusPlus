@@ -1,5 +1,5 @@
 const INSTALL_RENDERER_OBSERVER_SOURCE = `(() => {
-  window.__codexhostRendererBindingObserverV1?.dispose?.();
+  window.__codexplusRendererBindingObserverV1?.dispose?.();
   const observations = [];
   const switchCounters = { attempts: 0, committed: 0, rejected: 0 };
   let submissionSequence = 0;
@@ -34,7 +34,7 @@ const INSTALL_RENDERER_OBSERVER_SOURCE = `(() => {
   };
 
   const settleSwitch = async (composerId, agent) => {
-    const selector = '[data-codexhost-agent-control="' + CSS.escape(composerId) + '"]';
+    const selector = '[data-codexplus-agent-control="' + CSS.escape(composerId) + '"]';
     const deadline = Date.now() + 10_000;
     while (!disposed && Date.now() < deadline) {
       const control = document.querySelector(selector);
@@ -55,9 +55,9 @@ const INSTALL_RENDERER_OBSERVER_SOURCE = `(() => {
     const target = event.target instanceof Element
       ? event.target.closest('button[data-agent]')
       : null;
-    const control = target?.closest('[data-codexhost-agent-control]');
+    const control = target?.closest('[data-codexplus-agent-control]');
     const agent = target?.dataset.agent;
-    const composerId = control?.getAttribute('data-codexhost-agent-control');
+    const composerId = control?.getAttribute('data-codexplus-agent-control');
     if (
       target == null ||
       target.disabled ||
@@ -118,7 +118,7 @@ const INSTALL_RENDERER_OBSERVER_SOURCE = `(() => {
     };
   };
 
-  window.addEventListener('codexhost:renderer-submission', submission);
+  window.addEventListener('codexplus:renderer-submission', submission);
   document.addEventListener('click', agentClick, true);
   const api = Object.freeze({
     status() {
@@ -132,14 +132,14 @@ const INSTALL_RENDERER_OBSERVER_SOURCE = `(() => {
     dispose() {
       if (disposed) return;
       disposed = true;
-      window.removeEventListener('codexhost:renderer-submission', submission);
+      window.removeEventListener('codexplus:renderer-submission', submission);
       document.removeEventListener('click', agentClick, true);
-      if (window.__codexhostRendererBindingObserverV1 === api) {
-        delete window.__codexhostRendererBindingObserverV1;
+      if (window.__codexplusRendererBindingObserverV1 === api) {
+        delete window.__codexplusRendererBindingObserverV1;
       }
     },
   });
-  Object.defineProperty(window, '__codexhostRendererBindingObserverV1', {
+  Object.defineProperty(window, '__codexplusRendererBindingObserverV1', {
     configurable: true,
     value: api,
   });
@@ -199,6 +199,6 @@ export async function installRendererObserver(executeInRenderer) {
 
 export async function readRendererObserver(executeInRenderer) {
   return validateRendererObserverStatus(
-    await executeInRenderer("window.__codexhostRendererBindingObserverV1?.status() ?? null"),
+    await executeInRenderer("window.__codexplusRendererBindingObserverV1?.status() ?? null"),
   );
 }

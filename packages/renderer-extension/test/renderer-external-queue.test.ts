@@ -1,7 +1,7 @@
 import {
   IDLE_RELEASE_SETTINGS_METHOD,
   idleReleaseSettingsSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { installCurrentRendererAdapter } from "../src/versioned-renderer-adapter.js";
@@ -15,7 +15,7 @@ interface QueuedMessage {
 
 function fixture() {
   const conversations = new Map([
-    ["external", { id: "external", modelProvider: "codexhost" }],
+    ["external", { id: "external", modelProvider: "codexplus" }],
     ["native", { id: "native", modelProvider: "openai" }],
   ]);
   const local = new Map<string, QueuedMessage[]>();
@@ -111,7 +111,7 @@ function fixture() {
       get document() {
         return document;
       },
-      __codexhostHostRoutingV1: {
+      __codexplusHostRoutingV1: {
         forHost: (hostId: string) => (hostId === "local" ? route : null),
         forComposer: () => route,
         hostIdForComposer: () => "local",

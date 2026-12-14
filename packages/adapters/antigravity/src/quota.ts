@@ -1,12 +1,13 @@
 /**
- * Reads plan quota from the Antigravity CLI's own `/usage` command.
+ * Reads plan quota from the Antigravity CLI's own usage command.
  *
- * `/usage` is answered by the CLI, not the Model, in a separate
- * `--print=/usage` invocation. Its `command_result` payload
- * carries one bucket per limit window.
+ * `agy usage --output-format json` is answered by the CLI, not the Model.
+ * Its `command` payload carries one bucket per limit window. CLIs older
+ * than 1.5.22 have no `usage` subcommand and fall back to
+ * `--print=/usage --output-format stream-json`.
  */
 
-import type { HarnessLocalizations } from "@codexhost/shared-contracts";
+import type { HarnessLocalizations } from "@codexplus/shared-contracts";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -54,7 +55,8 @@ export interface AntigravityQuotaReading {
   readonly fetchedAt: string;
 }
 
-const USAGE_ARGUMENTS = ["--print=/usage", "--output-format", "stream-json"] as const;
+const USAGE_JSON_ARGUMENTS = ["usage", "--output-format", "json"] as const;
+const USAGE_PRINT_ARGUMENTS = ["--print=/usage", "--output-format", "stream-json"] as const;
 
 const GROUP_LOCALIZATIONS: Readonly<Record<string, HarnessLocalizations>> = {
   "gemini models": { "zh-CN": { label: "Gemini 模型" } },
@@ -253,11 +255,57 @@ export class AntigravityQuotaNetworkError extends Error {
 }
 
 const QUOTA_NETWORK_FAILURE =
-  /token refresh failed due to network error|token validation failed due to network error|TLS handshake timeout|network is unreachable|\bno such host\b|dial tcp|connection reset by peer|i\/o timeout|keyringAuth: timed out|Opening browser to authenticate/iu;
+  /token refresh failed due to network error|token validation failed due to network error|TLS handshake timeout|network is unreachable|\bno such host\b|dial tcp|connection reset by peer|i\/o timeout|keyringAuth: timed out|Opening browser to authenticate|triggering interactive OAuth|starting OAuth|Please sign in to view account usage/iu;
+
+const QUOTA_COMMAND_MISSING =
+  /unknown command|unknown subcommand|unrecognized command|flag provided but not defined/iu;
 
 /** True when quota output shows the token endpoint is unreachable or agy is about to open a login page. */
 export function isAntigravityQuotaNetworkFailure(text: string): boolean {
   return QUOTA_NETWORK_FAILURE.test(text);
+}
+
+/** The installed agy has no `usage` subcommand (before 1.5.22). */
+export class AntigravityQuotaCommandMissingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AntigravityQuotaCommandMissingError";
+  }
+}
+
+/** True when agy rejected the `usage` subcommand rather than failing to refresh a token. */
+export function isAntigravityQuotaCommandMissing(text: string): boolean {
+  return QUOTA_COMMAND_MISSING.test(text);
+}
+
+function tryParseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+function readingFromParsed(value: unknown, fetchedAt: string): AntigravityQuotaReading | null {
+  if (!isRecord(value)) return null;
+  if (value.event === "command_result" || isRecord(value.command)) {
+    return readAntigravityUsageCommand(value.command, fetchedAt);
+  }
+  return readAntigravityUsageCommand(value, fetchedAt);
+}
+
+/** Reads either `usage --output-format json` or a print-mode `command_result` stream. */
+export function readAntigravityQuotaOutput(
+  stdout: string,
+  fetchedAt: string = new Date().toISOString(),
+): AntigravityQuotaReading | null {
+  const document = readingFromParsed(tryParseJson(stdout.trim()), fetchedAt);
+  if (document) return document;
+  for (const line of stdout.split(/\r?\n/u)) {
+    const reading = readingFromParsed(tryParseJson(line), fetchedAt);
+    if (reading) return reading;
+  }
+  return null;
 }
 
 /** How long to keep quota probes from launching agy after one token-endpoint failure. */
@@ -334,28 +382,49 @@ export class AntigravityQuotaNetworkGate {
   }
 }
 
-/** Runs `/usage` and returns its quota buckets, or null when unavailable. */
+async function runQuotaRead(
+  run: AntigravityCommandRunner,
+  args: readonly string[],
+  fetchedAt: string,
+): Promise<AntigravityQuotaReading | null> {
+  let stdout: string;
+  try {
+    stdout = await run(args);
+  } catch (error) {
+    if (
+      error instanceof AntigravityQuotaNetworkError ||
+      error instanceof AntigravityQuotaCommandMissingError
+    ) {
+      throw error;
+    }
+    return null;
+  }
+  const reading = readAntigravityQuotaOutput(stdout, fetchedAt);
+  if (reading) return reading;
+  if (isAntigravityQuotaNetworkFailure(stdout)) {
+    throw new AntigravityQuotaNetworkError(stdout.trim().slice(-2_000));
+  }
+  if (isAntigravityQuotaCommandMissing(stdout)) {
+    throw new AntigravityQuotaCommandMissingError(stdout.trim().slice(-2_000));
+  }
+  return null;
+}
+
+/**
+ * Runs `agy usage --output-format json` and returns its quota buckets.
+ * A CLI that does not provide `usage` is retried once with print mode.
+ * Network and interactive-login failures propagate so the caller can stop
+ * launching agy. Other failures return null.
+ */
 export async function fetchAntigravityQuota(
   run: AntigravityCommandRunner,
   now: Date = new Date(),
 ): Promise<AntigravityQuotaReading | null> {
-  let stdout: string;
-  try {
-    stdout = await run(USAGE_ARGUMENTS);
-  } catch (error) {
-    if (error instanceof AntigravityQuotaNetworkError) throw error;
-    return null;
-  }
   const fetchedAt = now.toISOString();
-  for (const line of stdout.split(/\r?\n/u)) {
-    try {
-      const event: unknown = JSON.parse(line);
-      if (!isRecord(event) || event.event !== "command_result") continue;
-      const reading = readAntigravityUsageCommand(event.command, fetchedAt);
-      if (reading) return reading;
-    } catch {
-      // The CLI can interleave diagnostics with structured command results.
-    }
+  try {
+    return await runQuotaRead(run, USAGE_JSON_ARGUMENTS, fetchedAt);
+  } catch (error) {
+    if (!(error instanceof AntigravityQuotaCommandMissingError)) throw error;
   }
-  return null;
+  return runQuotaRead(run, USAGE_PRINT_ARGUMENTS, fetchedAt);
 }

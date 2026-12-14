@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HarnessAdapter, HarnessOutput } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessAdapter, HarnessOutput } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { CodeBuddyAdapter } from "../src/codebuddy-adapter.js";
 import { commandCatalog, commandPrompt } from "../src/slash-commands.js";
 import { fixture } from "./fixtures.js";

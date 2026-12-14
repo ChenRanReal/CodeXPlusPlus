@@ -28,7 +28,7 @@
 
 ## 3. Track C：Web UI 适配（依赖 Track 0，与 A、B 并行）
 
-文件（独占）：`apps/web-ui/packages/client/ui-workspace/src/client/tree.ts`、`ui-workspace/src/client/thread-tree-catalog.ts`、新建 `ui-primitives/src/harness-icon-sources.ts` 并在 `ui-primitives/src/index.ts` 导出、`ui-codexhost/src/client/SessionHarnessIcon.tsx`、`ui-model-selection/src/client/HarnessSelect.tsx`、`ui-model-selection/src/client/ModelControls.tsx`、`ui-model-selection/src/client/slots.ts`、`ui-model-selection/src/client/index.ts`、`ui-chat/src/client/chat/ChatView.tsx`（路径均相对 `apps/web-ui/packages/client/`）。测试：扩展 `ui-workspace/test/thread-tree.test.ts`（纯函数测试，不写组件测试）。
+文件（独占）：`apps/web-ui/packages/client/ui-workspace/src/client/tree.ts`、`ui-workspace/src/client/thread-tree-catalog.ts`、新建 `ui-primitives/src/harness-icon-sources.ts` 并在 `ui-primitives/src/index.ts` 导出、`ui-codexplus/src/client/SessionHarnessIcon.tsx`、`ui-model-selection/src/client/HarnessSelect.tsx`、`ui-model-selection/src/client/ModelControls.tsx`、`ui-model-selection/src/client/slots.ts`、`ui-model-selection/src/client/index.ts`、`ui-chat/src/client/chat/ChatView.tsx`（路径均相对 `apps/web-ui/packages/client/`）。测试：扩展 `ui-workspace/test/thread-tree.test.ts`（纯函数测试，不写组件测试）。
 
 - [x] 3.1 树同节点规则（D11）：`threadTreeParentOf` 与 `isLocalThreadTreeMember` 改为按 `threadReference.hostId` 判断，`remoteHost` 投影类型加 `filePreview?`。验证：`thread-tree.test.ts` 新增同一 Peer 父子成树、跨主机父为 null、Desktop 远程行（无 `threadTreeParent`）不入树、本机用例不变。
 - [x] 3.2 Peer 图标与图片预览地址（D11）：`harnessIconSources`、`SessionHarnessIcon`、`HarnessSelect` 经 `iconHostId`、`ChatView` 的 Peer 图片代理地址。验证：相关包 `npx tsc -b` 通过；在 PR 中附隔离环境截图展示 Peer 会话图标与图片预览（无 Peer 能力时附件按钮禁用）。

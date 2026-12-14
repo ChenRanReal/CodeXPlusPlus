@@ -1,8 +1,8 @@
 ## Context
 
-The production launcher currently performs one process-name/path check and exits whenever Codex Desktop is running. A clean codexhost launch owns a richer process chain: the Desktop inherits the Shim and Host environment, exposes a random loopback Electron Inspector, starts app-server through the Shim, and is monitored together with Desktop Controller. The current Windows machine provides a live example of that chain and proves that a second launcher can discover a running controlled Desktop without modifying it.
+The production launcher currently performs one process-name/path check and exits whenever Codex Desktop is running. A clean codexplus launch owns a richer process chain: the Desktop inherits the Shim and Host environment, exposes a random loopback Electron Inspector, starts app-server through the Shim, and is monitored together with Desktop Controller. The current Windows machine provides a live example of that chain and proves that a second launcher can discover a running controlled Desktop without modifying it.
 
-CodexPlusPlus uses a per-user launcher guard, invokes Windows packaged application activation again, and attempts CDP injection when Codex already exists. codexhost can adopt the same three-state launch model, but its attachment success condition must include the existing Host/app-server transport in addition to Renderer installation.
+CodexPlusPlus uses a per-user launcher guard, invokes Windows packaged application activation again, and attempts CDP injection when Codex already exists. codexplus can adopt the same three-state launch model, but its attachment success condition must include the existing Host/app-server transport in addition to Renderer installation.
 
 The predecessor Gate and production-chain designs rejected every existing Desktop. This change intentionally replaces that launcher decision; existing Harness ownership behavior remains unchanged.
 
@@ -11,8 +11,8 @@ The predecessor Gate and production-chain designs rejected every existing Deskto
 **Goals:**
 
 - Implement exactly three startup states: stale launcher recovery, normal clean launch, and running-Desktop attachment.
-- Reuse a healthy codexhost-controlled Desktop without starting or terminating another Desktop.
-- Preserve an independently started official Desktop and tell the user to fully quit it before retrying codexhost.
+- Reuse a healthy codexplus-controlled Desktop without starting or terminating another Desktop.
+- Preserve an independently started official Desktop and tell the user to fully quit it before retrying codexplus.
 - Keep controlled reuse explicit, minimal, and non-destructive.
 
 **Non-Goals:**
@@ -43,7 +43,7 @@ A clean launcher writes a per-user runtime descriptor only after Desktop, Inspec
 
 A second launcher does not repeat the owning launcher's Inspector or process-tree checks. The exclusive launcher lock establishes that another owner exists; the nonce-authenticated Controller response establishes that the published control endpoint is live. Invalid or stale descriptors are removed only after the control endpoint and Desktop are absent.
 
-Alternative: infer the endpoint from arbitrary listening ports or process command lines. Rejected because it is ambiguous, expensive, and unnecessary for codexhost-owned instances.
+Alternative: infer the endpoint from arbitrary listening ports or process command lines. Rejected because it is ambiguous, expensive, and unnecessary for codexplus-owned instances.
 
 ### 3. Reuse a controlled instance through a fixed local attachment handshake
 
@@ -53,7 +53,7 @@ The Controller reply is the single reuse health result: `ready`, `rejected`, or 
 
 ### 4. Do not bootstrap an independently started official Desktop
 
-When Desktop exists without a live codexhost owner and valid Controller handshake, Launcher returns an explicit instruction to fully quit Codex before retrying. It does not invoke `ApplicationActivationManager`, add Inspector/CDP arguments, inject Renderer controls, start temporary sidecars, or terminate the existing Desktop.
+When Desktop exists without a live codexplus owner and valid Controller handshake, Launcher returns an explicit instruction to fully quit Codex before retrying. It does not invoke `ApplicationActivationManager`, add Inspector/CDP arguments, inject Renderer controls, start temporary sidecars, or terminate the existing Desktop.
 
 Windows Codex Desktop `26.727.6591.0` proved that packaged second activation and direct execution cannot add an Inspector/CDP endpoint to the existing root. Retaining an always-failing bootstrap would add timeout and process-control complexity without a supported route to Host/app-server rebinding.
 
@@ -61,7 +61,7 @@ Alternative: inject only Renderer controls like CodexPlusPlus. Rejected because 
 
 ### 5. Launcher owns only clean-launch resources
 
-The owning Launcher supervises only the Desktop and sidecars created by its clean launch. A second Launcher sends only the authenticated activation request. An independently started official Desktop remains entirely outside codexhost process ownership.
+The owning Launcher supervises only the Desktop and sidecars created by its clean launch. A second Launcher sends only the authenticated activation request. An independently started official Desktop remains entirely outside codexplus process ownership.
 
 ### 6. Validate real user behavior
 
@@ -69,7 +69,7 @@ Hermetic tests cover classification, descriptor validation, stale cleanup, dupli
 
 ## Risks / Trade-offs
 
-- [Independently started official Desktop cannot inherit codexhost process state] -> Instruct the user to fully quit it before retrying; do not attempt partial attachment.
+- [Independently started official Desktop cannot inherit codexplus process state] -> Instruct the user to fully quit it before retrying; do not attempt partial attachment.
 - [Stale descriptor points at an unrelated listener] -> Require a cryptographically random nonce and accept only the fixed Controller response; never send process or user data.
 - [Two launchers install competing Controllers] -> The per-user lock leaves one owner; a healthy descriptor routes activation to that owner's Controller, and only unmanaged bootstrap may create a Controller.
 - [High-privilege Inspector exposure] -> Use random loopback endpoints, never persist beyond the live runtime descriptor, and validate nonce before control operations.

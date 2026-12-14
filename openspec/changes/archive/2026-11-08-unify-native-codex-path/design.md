@@ -3,7 +3,7 @@
 ## Context
 
 - #772 的 `NativeClientChannel` 已连接共享 `OfficialRuntimeScope`，提供列表、快照、续聊和部分交互。本方案在其上扩展，不重写。
-- Host 的 `codexhost/*` 控制方法已有 external 实现。`#inspectThreadUsage`、`#handleThreadPins` 已支持官方 Thread，只是被 `ClientChannelHost` 的归属检查挡住。
+- Host 的 `codexplus/*` 控制方法已有 external 实现。`#inspectThreadUsage`、`#handleThreadPins` 已支持官方 Thread，只是被 `ClientChannelHost` 的归属检查挡住。
 - `harness inspect codex` 已返回官方模型目录。`permissionProfile/list` 在 Desktop 0.167.0-alpha.3.2 上实测返回 `:read-only`、`:workspace`、`:danger-full-access`。
 - 官方协议提供 `thread/settings/update`（完成由 `thread/settings/updated` 通知确认）、`thread/queue/*`、`thread/compact/start`、`review/start`、`skills/list`。
 
@@ -11,7 +11,7 @@
 
 ### 1. Web 不感知所有者，差异只在 Host
 
-Web 继续调用现有 `codexhost/thread/*`、`thread/*`、`turn/*`。`ch-sessions.ts` 中按原生分支的代码全部删除，控件显示由 `HarnessInspection.capabilities` 决定。
+Web 继续调用现有 `codexplus/thread/*`、`thread/*`、`turn/*`。`ch-sessions.ts` 中按原生分支的代码全部删除，控件显示由 `HarnessInspection.capabilities` 决定。
 
 `ClientChannelHost.handleClientRequest` 用一张方法到所有者行为的表替代 `nativeMethods`。官方 Thread 的处理：
 
@@ -19,13 +19,13 @@ Web 继续调用现有 `codexhost/thread/*`、`thread/*`、`turn/*`。`ch-sessio
 |---|---|
 | `thread/read`、`resume`、`turns/list`、`items/list`、`name/set`、`archive`、`unarchive`、`turn/start`、`turn/steer`、`turn/interrupt` | 转发（现状） |
 | `thread/queue/*` | 同名转发 |
-| `codexhost/thread/queue/send-now` | `thread/queue/start`，带 `queuedSubmissionId` |
-| `codexhost/thread/model/select`、`thinking/select` | `thread/settings/update`，等待 `thread/settings/updated` 确认 |
-| `codexhost/thread/permission-mode/select` | `thread/settings/update`，`permissions` 使用官方档案 ID |
-| `codexhost/thread/commands/inspect` | `/compact`、`/review` 加 `skills/list` |
-| `codexhost/thread/command/execute` | `thread/compact/start`、`review/start` |
-| `codexhost/thread/pins/set`、`usage/inspect` | 走 Host 现有实现（放行） |
-| `codexhost/thread/inspect` | 返回官方配置和能力，移除 `locked: true` 字面量 |
+| `codexplus/thread/queue/send-now` | `thread/queue/start`，带 `queuedSubmissionId` |
+| `codexplus/thread/model/select`、`thinking/select` | `thread/settings/update`，等待 `thread/settings/updated` 确认 |
+| `codexplus/thread/permission-mode/select` | `thread/settings/update`，`permissions` 使用官方档案 ID |
+| `codexplus/thread/commands/inspect` | `/compact`、`/review` 加 `skills/list` |
+| `codexplus/thread/command/execute` | `thread/compact/start`、`review/start` |
+| `codexplus/thread/pins/set`、`usage/inspect` | 走 Host 现有实现（放行） |
+| `codexplus/thread/inspect` | 返回官方配置和能力，移除 `locked: true` 字面量 |
 
 确认等待的逻辑从 Adapter `model-selection.ts` 搬到 Host。官方专属代码放在 `native-client-channel.ts` 或 `codex-runtime/`。如果 `native-client-channel.ts` 超过 800 行，把配置和命令拆成一个同目录文件，仅此一处。
 
@@ -33,7 +33,7 @@ Web 继续调用现有 `codexhost/thread/*`、`thread/*`、`turn/*`。`ch-sessio
 
 ### 2. 目录和新建
 
-- Web 目录在插件列表之外调用 `codexhost/harness/inspect {harnessId: "codex"}`，就绪时加入 `id: "codex"` 分组。`codex` 仍是保留 ID，不做成插件描述符。
+- Web 目录在插件列表之外调用 `codexplus/harness/inspect {harnessId: "codex"}`，就绪时加入 `id: "codex"` 分组。`codex` 仍是保留 ID，不做成插件描述符。
 - Host 的 `inspectHarness` 对 `codex` 复用委派已有的官方目录实现，`capabilities.configuration.selectPermissionMode` 改为 true，`permissionModes` 来自 `permissionProfile/list`。
 - `commit()` 对 `codex` 发送官方模型 Ref，不使用插件路由。
 - 无项目时，Host 复用现有默认目录分配，转成 `cwd` 再调用官方 `thread/start`。官方 Thread 不写 Mapping Store 记录。

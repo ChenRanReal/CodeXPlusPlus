@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "n
 import { dirname, extname, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolve as resolveModule } from "import-meta-resolve";
-import type { WebUiExtensionMeta } from "@codexhost/shared-contracts";
+import type { WebUiExtensionMeta } from "@codexplus/shared-contracts";
 type LocalizedText = NonNullable<WebUiExtensionMeta["title"]>;
 
 const LANGUAGE_ID = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/u;

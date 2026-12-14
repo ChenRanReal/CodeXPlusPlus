@@ -1,4 +1,4 @@
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { RendererAgentAvailability } from "../../src/agent-selection-state.js";
 import type {

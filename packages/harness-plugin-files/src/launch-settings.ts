@@ -6,7 +6,7 @@ import {
   harnessLaunchPathSchema,
   harnessPluginIdSchema,
   type HarnessLaunchSettings,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** The value captured for an Adapter, or why the file could not be read at that moment. */
 type InitialSnapshot = { readonly path: string | null } | { readonly error: Error };
@@ -18,9 +18,9 @@ export class HarnessLaunchSettingsStore {
 
   constructor(environment: NodeJS.ProcessEnv) {
     this.#directory = path.join(
-      environment.CODEXHOST_DATA_DIR
-        ? path.resolve(environment.CODEXHOST_DATA_DIR)
-        : path.join(os.homedir(), ".codexhost"),
+      environment.CODEXPLUS_DATA_DIR
+        ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+        : path.join(os.homedir(), ".codexplus"),
       "harness-launch-settings",
     );
   }

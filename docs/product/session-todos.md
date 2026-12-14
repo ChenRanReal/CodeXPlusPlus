@@ -12,11 +12,11 @@
 
 原生 Codex 恢复或分支后的第一轮会收到当前待办设置。关闭时，开发者指示会撤销历史中的待办说明。开启时，第一轮会收到待办说明，包括从关闭期间创建的 Thread 恢复的情况。Codex 自行载入来源历史，Host 保留来源 rollout。
 
-Cursor CLI 在每次启动和恢复时，把待办说明写成会话工作区的 `.cursor/rules/codexhost-session-todos.mdc`，作为始终生效的规则加载。用户消息只保存实际输入。关闭记录待办后，下次启动删除这个规则文件，恢复会话不再沿用上一次的说明。
+Cursor CLI 在每次启动和恢复时，把待办说明写成会话工作区的 `.cursor/rules/codexplus-session-todos.mdc`，作为始终生效的规则加载。用户消息只保存实际输入。关闭记录待办后，下次启动删除这个规则文件，恢复会话不再沿用上一次的说明。
 
 本次验收只覆盖本机已安装的 Harness：Codex、Cursor CLI、DeepSeek Harness、CodeBuddy、Antigravity。Claude Code 以及本机没有安装的 Harness 不在验收范围内。
 
-Agent 用现有委派 CLI（`CODEXHOST_CLI_PATH`）在自己的主 Thread 中调用 `user_todo_list`、`user_todo_add` 和 `user_todo_check`。新增与勾选使用 `--input-file <UTF-8 JSON 文件路径|->`。Agent 在回复提出用户需要处理的后续事项时先查看已有待办再记录，用户确认完成时勾选对应事项。本轮执行步骤使用 Harness 的原生计划能力。
+Agent 用现有委派 CLI（`CODEXPLUS_CLI_PATH`）在自己的主 Thread 中调用 `user_todo_list`、`user_todo_add` 和 `user_todo_check`。新增与勾选使用 `--input-file <UTF-8 JSON 文件路径|->`。Agent 在回复提出用户需要处理的后续事项时先查看已有待办再记录，用户确认完成时勾选对应事项。本轮执行步骤使用 Harness 的原生计划能力。
 
 Host 在自己的数据目录将记录设置和清单保存到 `session-todos.json`，以主 Thread ID 为键。清单在主 Thread 的后续轮次和 Host 重启后保留。通过子 Thread 交接工作时，清单留在来源主 Thread。删除主 Thread 时清除其清单。
 

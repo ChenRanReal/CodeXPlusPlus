@@ -2,11 +2,11 @@
 
 ### Requirement: Shared Contracts 保持浏览器安全和公共可消费
 
-`@codexhost/shared-contracts` MUST 只使用浏览器安全的 TypeScript/JavaScript 能力和依赖，并 MUST 从 package 公共入口导出本 capability 定义的类型与 Runtime Schema。该 package MUST NOT 依赖 Node.js built-in、Electron 私有 API、Harness SDK 或其他 codexhost package。
+`@codexplus/shared-contracts` MUST 只使用浏览器安全的 TypeScript/JavaScript 能力和依赖，并 MUST 从 package 公共入口导出本 capability 定义的类型与 Runtime Schema。该 package MUST NOT 依赖 Node.js built-in、Electron 私有 API、Harness SDK 或其他 codexplus package。
 
 #### Scenario: Renderer 消费公共契约
 
-- **WHEN** Browser Target 构建从 `@codexhost/shared-contracts` 公共入口导入代表性 ID 和 Runtime Schema
+- **WHEN** Browser Target 构建从 `@codexplus/shared-contracts` 公共入口导入代表性 ID 和 Runtime Schema
 - **THEN** 构建 MUST 成功且 MUST NOT 引入 Node.js、Electron 或 Harness Runtime 能力
 
 #### Scenario: Shared Contracts 引入本地 Runtime 能力

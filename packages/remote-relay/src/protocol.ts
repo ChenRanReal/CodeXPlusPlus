@@ -92,5 +92,5 @@ export function normalizeControlHost(controlHost: string): string {
 }
 
 export function registrationContent(controlHost: string, challenge: string): string {
-  return `codexhost-relay-register-v1\n${normalizeControlHost(controlHost)}\n${challenge}`;
+  return `codexplus-relay-register-v1\n${normalizeControlHost(controlHost)}\n${challenge}`;
 }

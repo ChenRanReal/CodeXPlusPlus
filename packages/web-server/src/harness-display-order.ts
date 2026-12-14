@@ -5,7 +5,7 @@ import {
   harnessDisplayEntriesSchema,
   orderHarnessDisplay,
   type HarnessDisplayEntries,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export async function readHarnessDisplayEntries(directory: string): Promise<HarnessDisplayEntries> {
   try {

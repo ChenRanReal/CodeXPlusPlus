@@ -4,7 +4,7 @@ import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import { createHostRestarter } from "../src/host-restarter.js";
 
-const launcher = path.resolve("installation/bin/codexhost");
+const launcher = path.resolve("installation/bin/codexplus");
 const dataDirectory = path.resolve("data");
 const nodePath = path.resolve("runtime/node");
 const runtimePath = path.resolve("app/host-runtime.mjs");
@@ -25,10 +25,10 @@ describe("Host restarter", () => {
   it("delegates detached restart to the native Launcher with Host paths", async () => {
     const spawnProcess = vi.fn(() => fakeChild(0) as never);
     const environment = {
-      CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-      CODEXHOST_DATA_DIR: dataDirectory,
-      CODEXHOST_HOST_NODE_PATH: nodePath,
-      CODEXHOST_HOST_RUNTIME_PATH: runtimePath,
+      CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+      CODEXPLUS_DATA_DIR: dataDirectory,
+      CODEXPLUS_HOST_NODE_PATH: nodePath,
+      CODEXPLUS_HOST_RUNTIME_PATH: runtimePath,
     };
     const restarter = createHostRestarter({ environment, spawnProcess });
     expect(restarter).toBeDefined();
@@ -56,11 +56,11 @@ describe("Host restarter", () => {
 
   it("refuses remote SSH Hosts or non-absolute Launcher paths", () => {
     expect(createHostRestarter({})).toBeUndefined();
-    expect(createHostRestarter({ CODEXHOST_LAUNCHER_EXECUTABLE: "codexhost" })).toBeUndefined();
+    expect(createHostRestarter({ CODEXPLUS_LAUNCHER_EXECUTABLE: "codexplus" })).toBeUndefined();
     expect(
       createHostRestarter({
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        CODEXHOST_REMOTE_SSH_MANAGED: "1",
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        CODEXPLUS_REMOTE_SSH_MANAGED: "1",
       }),
     ).toBeUndefined();
   });
@@ -72,7 +72,7 @@ describe("Host restarter", () => {
       return (attempt === 1 ? fakeChild(1, "restart failed: locked\n") : fakeChild(0)) as never;
     });
     const restarter = createHostRestarter({
-      environment: { CODEXHOST_LAUNCHER_EXECUTABLE: launcher },
+      environment: { CODEXPLUS_LAUNCHER_EXECUTABLE: launcher },
       nodePath,
       spawnProcess,
     });

@@ -4,7 +4,7 @@
 
 ## 启动
 
-Docker 源码构建、Compose 和自动证书说明见[自建中转](../../docs/product/self-hosted-relay.md)。镜像入口为 `codexhost-relay`，后续参数原样传入下表中的 CLI；镜像由用户从源码构建，暂不发布到镜像仓库。
+Docker 源码构建、Compose 和自动证书说明见[自建中转](../../docs/product/self-hosted-relay.md)。镜像入口为 `codexplus-relay`，后续参数原样传入下表中的 CLI；镜像由用户从源码构建，暂不发布到镜像仓库。
 
 直接从源码运行时，在仓库根目录安装依赖并构建本包：
 
@@ -29,7 +29,7 @@ node packages/remote-relay/dist/cli.js --domain example.com
 | `--ip-connection-window` | 按来源 IP 统计新连接的滑动窗口，正整数，毫秒 | `10000`（10 秒） |
 | `--ip-ban-duration` | 来源 IP 超限后拒绝新连接的冷却时间，正整数，毫秒 | `10000`（10 秒） |
 
-CLI 支持电脑注册自选地址名，名称留空时使用公钥派生 ID。`names.json` 在数据目录中持久保存地址名与签名身份的绑定；同一身份可重用名称，其他身份不能抢占，控制地址与其他身份的派生 ID 也不可占用。程序以前台单进程运行，监听全部网络接口，无后台守护或端口回退。`CODEXHOST_RELAY_DATA_DIR` 可设置数据目录默认值，CLI 优先；`CODEXHOST_RELAY_ACME_DIRECTORY` 可指定测试 CA，默认 Let's Encrypt 生产目录。启动配置或手动证书读取失败由 Node 报错退出。
+CLI 支持电脑注册自选地址名，名称留空时使用公钥派生 ID。`names.json` 在数据目录中持久保存地址名与签名身份的绑定；同一身份可重用名称，其他身份不能抢占，控制地址与其他身份的派生 ID 也不可占用。程序以前台单进程运行，监听全部网络接口，无后台守护或端口回退。`CODEXPLUS_RELAY_DATA_DIR` 可设置数据目录默认值，CLI 优先；`CODEXPLUS_RELAY_ACME_DIRECTORY` 可指定测试 CA，默认 Let's Encrypt 生产目录。启动配置或手动证书读取失败由 Node 报错退出。
 
 ## 部署要求
 
@@ -51,7 +51,7 @@ kill -HUP <relay-pid>
 
 ## 嵌入与注册检查
 
-`@codexhost/remote-relay` 导出 `createRelay(options)`、`RelayOptions`、`RegistrationRequest` 和 `RegistrationResult`。`options` 的 `domain`、`controlHost`、`cert`、`key`、`dataDir`、`rate`、`dailyQuota`、`maxConnections`、`ipConnectionLimit`、`ipConnectionWindow`、`ipBanDuration` 与启动参数同义，后两项以毫秒为单位；IP 连接频率限制省略时也使用默认值。另有可选的 `heartbeatInterval`（毫秒，默认 25000）及以下可选回调：
+`@codexplus/remote-relay` 导出 `createRelay(options)`、`RelayOptions`、`RegistrationRequest` 和 `RegistrationResult`。`options` 的 `domain`、`controlHost`、`cert`、`key`、`dataDir`、`rate`、`dailyQuota`、`maxConnections`、`ipConnectionLimit`、`ipConnectionWindow`、`ipBanDuration` 与启动参数同义，后两项以毫秒为单位；IP 连接频率限制省略时也使用默认值。另有可选的 `heartbeatInterval`（毫秒，默认 25000）及以下可选回调：
 
 ```ts
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -107,7 +107,7 @@ ALPN 恰好为 `acme-tls/1` 时，连接与用量始终标记 `acme: true`（不
 
 ## 协议与限制
 
-协议导出为 `@codexhost/remote-relay/protocol`，完整契约见 [design.md](../../openspec/changes/archive/2026-11-06-add-remote-relay-server/design.md)。
+协议导出为 `@codexplus/remote-relay/protocol`，完整契约见 [design.md](../../openspec/changes/archive/2026-11-06-add-remote-relay-server/design.md)。
 
 - Ed25519 公钥的 SHA-256 前 16 字节编码为 26 位小写 base32 ID。
 - 每个控制连接一次 32 字节挑战，签名绑定小写、无端口、无末尾点的控制主机名。电脑在回复挑战的同一个响应中，除 `relay-public-key`、`relay-signature` 外，可带 `relay-name`、`relay-invite`。注册通过返回 `{ hostname, token, certificateAuthority: { directory } }`；`token` 是只属于本次注册的 32 字节随机凭证，注册被替换、断开或超时后立即失效。旧电脑只读取 `hostname`。注册前不转发手机。

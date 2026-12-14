@@ -1,12 +1,12 @@
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import type { StoredSectionPlacementV1, StoredThreadSummaryV1 } from "@codexhost/mapping-store";
+import type { StoredSectionPlacementV1, StoredThreadSummaryV1 } from "@codexplus/mapping-store";
 import {
   decodeThreadListRequest,
   type DecodedThreadListRequest,
   type JsonObject,
   type OfficialThreadListPage,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   THREAD_OWNERSHIP_LIST_MAX_LENGTH,
   hostThreadIdSchema,
@@ -15,7 +15,7 @@ import {
   type ThreadCatalogReadParams,
   type ThreadCatalogReadResult,
   type ThreadOwnership,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   compareThreadListEntries,
   filterExternalThreadListRecords,
@@ -289,7 +289,7 @@ export async function readThreadCatalog(
     return result;
   } finally {
     try {
-      if (process.env.CODEXHOST_TRACE_SESSION_LIST !== "1") {
+      if (process.env.CODEXPLUS_TRACE_SESSION_LIST !== "1") {
         if (!ok) input.diagnose("[thread/catalog/read] request failed");
       } else
         input.diagnose(

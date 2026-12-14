@@ -112,7 +112,7 @@ describe("delegation CLI option values", () => {
     await expect(
       runDelegationCli({ arguments: ["thread", "send", "abc", "--message=x", "--help"], output }),
     ).resolves.toBe(0);
-    expect(outputText(output)).toContain("codexhost thread send");
+    expect(outputText(output)).toContain("codexplus thread send");
   });
 
   it("resolves a relative --cwd against the caller process cwd", async () => {

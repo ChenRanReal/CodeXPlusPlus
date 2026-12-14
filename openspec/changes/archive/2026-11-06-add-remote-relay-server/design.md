@@ -18,7 +18,7 @@ Relay 按 SNI 转发 TLS 字节，通过反向 HTTP/2 复用手机连接，并�
 - 升级完成后，WebSocket 二进制消息承载一条字节流，在其上运行明文 HTTP/2（prior knowledge）。Relay 是客户端，电脑是服务端。
 - 注册在 HTTP/2 内完成，不另设消息格式：
   1. Relay 发送 `POST /v1/register`，请求头 `relay-challenge` 为 32 字节随机数的 base64url。
-  2. 电脑返回 200，响应头 `relay-public-key`（公钥原始字节的 base64url）和 `relay-signature`（签名的 base64url）。签名内容为 UTF-8 字符串 `codexhost-relay-register-v1\n<控制地址>\n<challenge>`。签名绑定控制地址，所以一个 Relay 拿不到能在别的 Relay 上用的签名。
+  2. 电脑返回 200，响应头 `relay-public-key`（公钥原始字节的 base64url）和 `relay-signature`（签名的 base64url）。签名内容为 UTF-8 字符串 `codexplus-relay-register-v1\n<控制地址>\n<challenge>`。签名绑定控制地址，所以一个 Relay 拿不到能在别的 Relay 上用的签名。
   3. Relay 验签、计算 ID、替换同 ID 的旧连接后，在请求体写入 `{"hostname":"<id>.<域名>"}` 并结束请求。电脑收到它才算注册成功，再开始申请证书。
 - 失败时 Relay 用 WebSocket 关闭码告知原因：4401 签名无效，4408 注册超时（10 秒），4409 被同一 ID 的新连接替换。电脑端据此决定是否重试。
 - 两端按同一规则解释注册：
@@ -63,7 +63,7 @@ Relay 按 SNI 转发 TLS 字节，通过反向 HTTP/2 复用手机连接，并�
 ### 包和导出
 
 - `packages/remote-relay` 只依赖 Node 内置模块和 `ws`，不依赖其他工作区包。
-- 子路径导出 `@codexhost/remote-relay/protocol`：ID 派生、签名内容构造、路径、请求头名和关闭码。电脑端从这里导入，两侧不各写一份。
+- 子路径导出 `@codexplus/remote-relay/protocol`：ID 派生、签名内容构造、路径、请求头名和关闭码。电脑端从这里导入，两侧不各写一份。
 - 可执行入口只负责解析参数和启动，ClientHello 解析、注册、转发和限速分别放在独立模块，便于单测。
 
 ## Risks / Trade-offs

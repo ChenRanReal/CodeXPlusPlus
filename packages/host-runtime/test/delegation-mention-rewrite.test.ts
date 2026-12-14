@@ -6,10 +6,10 @@ import {
 } from "../src/delegation-mention-rewrite.js";
 
 const skill = {
-  name: "codexhost-delegation",
-  path: "/home/u/.agents/skills/codexhost-delegation/SKILL.md",
+  name: "codexplus-delegation",
+  path: "/home/u/.agents/skills/codexplus-delegation/SKILL.md",
 };
-const link = "[@Claude Code](subagent://codexhost.claude-code)";
+const link = "[@Claude Code](subagent://codexplus.claude-code)";
 
 describe("delegation mention rewrite", () => {
   it("forwards native input untouched without a carrier", () => {
@@ -27,7 +27,7 @@ describe("delegation mention rewrite", () => {
     expect(second).toEqual(image);
     expect(third).toEqual({ type: "skill", ...skill });
     const body = (text as { text: string }).text;
-    expect(body.startsWith("@Claude Code review this change\n\n[codexhost delegation]")).toBe(true);
+    expect(body.startsWith("@Claude Code review this change\n\n[codexplus delegation]")).toBe(true);
     expect(body).toContain("Harness `claude-code`");
     expect(body).not.toContain("subagent://");
   });
@@ -36,7 +36,7 @@ describe("delegation mention rewrite", () => {
     const rewritten = rewriteDelegationMentionInput([{ type: "text", text: link }], null);
     expect(rewritten).toHaveLength(1);
     expect((rewritten?.[0] as { text: string }).text).toMatch(
-      /^@Claude Code\n\n\[codexhost delegation\]/u,
+      /^@Claude Code\n\n\[codexplus delegation\]/u,
     );
   });
 
@@ -56,14 +56,14 @@ describe("delegation mention rewrite", () => {
   it("rewrites External Harness text", () => {
     const text = rewriteDelegationMentionText(`${link} fix the test`);
     expect(text).toContain("@Claude Code fix the test");
-    expect(text).toContain("codexhost-delegation");
-    expect(text).toContain("through the executable in CODEXHOST_CLI_PATH");
-    expect(text).not.toContain("`codexhost delegate");
+    expect(text).toContain("codexplus-delegation");
+    expect(text).toContain("through the executable in CODEXPLUS_CLI_PATH");
+    expect(text).not.toContain("`codexplus delegate");
     expect(rewriteDelegationMentionText("plain")).toBe("plain");
   });
 
   it("rewrites sequential workflow mention carriers to workflow run instructions", () => {
-    const wf = "[@Plan Pipeline](subagent://codexhost-workflow.plan-implement-test-accept)";
+    const wf = "[@Plan Pipeline](subagent://codexplus-workflow.plan-implement-test-accept)";
     const rewritten = rewriteDelegationMentionInput(
       [{ type: "text", text: `${wf} add CSV export` }],
       skill,
@@ -71,7 +71,7 @@ describe("delegation mention rewrite", () => {
     expect(rewritten).toHaveLength(2);
     const body = (rewritten?.[0] as { text: string }).text;
     expect(body).toContain("#Plan Pipeline add CSV export");
-    expect(body).toContain("[codexhost workflow]");
+    expect(body).toContain("[codexplus workflow]");
     expect(body).toContain("workflow run --template plan-implement-test-accept");
     expect(body).toContain("Do NOT call `delegate start` for individual stages yourself");
     expect(body).not.toContain("subagent://");
@@ -79,7 +79,7 @@ describe("delegation mention rewrite", () => {
 
   it("avoids forcing parallel fan-out when multiple Harnesses are mentioned sequentially", () => {
     const text = rewriteDelegationMentionText(
-      "[@Cursor](subagent://codexhost.cursor-cli) implement, then [@WorkBuddy](subagent://codexhost.workbuddy) test",
+      "[@Cursor](subagent://codexplus.cursor-cli) implement, then [@WorkBuddy](subagent://codexplus.workbuddy) test",
     );
     expect(text).toContain("DO NOT launch all Harnesses in parallel");
     expect(text).toContain("workflow run --spec-file");

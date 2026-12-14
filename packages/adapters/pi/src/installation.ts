@@ -5,7 +5,7 @@ import {
   newerInstallationVersion,
   runInstallationCommand,
   versionFromOutput,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolvePiExecutable } from "./command.js";
 
 /** The endpoint `pi update` uses. Not the npm registry. */

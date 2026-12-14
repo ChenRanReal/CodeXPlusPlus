@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Selected Pi transport Model preserves Harness ownership
-An explicitly selected Pi Model carrier SHALL route to the Pi Harness exactly like `codexhost/pi-native`, SHALL carry only an opaque Harness Model Ref, and SHALL NOT be treated as a Codex Model, Pi Provider, Account, Billing Source, or permission route.
+An explicitly selected Pi Model carrier SHALL route to the Pi Harness exactly like `codexplus/pi-native`, SHALL carry only an opaque Harness Model Ref, and SHALL NOT be treated as a Codex Model, Pi Provider, Account, Billing Source, or permission route.
 
 #### Scenario: New Pi Thread carries an explicit Model Ref
 - **WHEN** `thread/start.params.model` contains a valid selected Pi transport carrier

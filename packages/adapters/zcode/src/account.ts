@@ -284,7 +284,7 @@ export async function accountConfig(
     .slice(0, 16);
   return {
     params: {
-      revision: `codexhost:${channel ?? (credentialIssue ? "credentials-unavailable" : "signed-out")}:${builtin.revision}:${overlayDigest}`,
+      revision: `codexplus:${channel ?? (credentialIssue ? "credentials-unavailable" : "signed-out")}:${builtin.revision}:${overlayDigest}`,
       basedOnZCodeBuiltinRevision,
       providers,
       states,
@@ -319,7 +319,7 @@ export async function providerRuntimeHeaders(
       return {
         headersApplied: false,
         errorMessage:
-          "codexhost supports ZCode Start Plan and Personal Coding Plan; Team Coding Plan is not supported",
+          "codexplus supports ZCode Start Plan and Personal Coding Plan; Team Coding Plan is not supported",
       };
     const credential = await readCredentials(installation, environment);
     const channel = await readLoginChannel(credential);

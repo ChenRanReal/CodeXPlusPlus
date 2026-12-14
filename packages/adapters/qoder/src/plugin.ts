@@ -1,13 +1,13 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
-import { createHarnessInstaller } from "@codexhost/harness-discovery";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
+import { createHarnessInstaller } from "@codexplus/harness-discovery";
 import { adoptedQoderHome, QoderAccountStore, qoderDataDirectory } from "./accounts.js";
 import { QoderAdapter } from "./qoder-adapter.js";
 import { createQoderInstallation } from "./installation.js";
-import { CODEXHOST_QODER_COMMAND, CODEXHOST_QODERCN_COMMAND } from "./qoder-command.js";
+import { CODEXPLUS_QODER_COMMAND, CODEXPLUS_QODERCN_COMMAND } from "./qoder-command.js";
 import { resolveQoderCnAccountWorker, type QoderVariant } from "./qoder-runtime.js";
 import { resolveQoderUninstaller } from "./uninstall.js";
 
-export { CODEXHOST_QODER_COMMAND };
+export { CODEXPLUS_QODER_COMMAND };
 
 export function createHarnessAdapter(
   context: HarnessPluginContext,
@@ -15,7 +15,7 @@ export function createHarnessAdapter(
 ): QoderAdapter {
   const environment = { ...context.environment };
   const command =
-    environment[variant === "cn" ? CODEXHOST_QODERCN_COMMAND : CODEXHOST_QODER_COMMAND];
+    environment[variant === "cn" ? CODEXPLUS_QODERCN_COMMAND : CODEXPLUS_QODER_COMMAND];
   const accountWorkerPath =
     variant === "cn" && context.platform === "win32" ? resolveQoderCnAccountWorker() : undefined;
   const accountStore = new QoderAccountStore(

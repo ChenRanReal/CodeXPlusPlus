@@ -99,7 +99,7 @@ export async function withNativeRpcComponents(
   client: DiscoveryClient,
   install: (objectId: string) => Promise<boolean>,
 ): Promise<boolean> {
-  const group = `codexhost-native-rpc-${crypto.randomUUID()}`;
+  const group = `codexplus-native-rpc-${crypto.randomUUID()}`;
   const command = async <T>(method: string, params: Record<string, unknown>): Promise<T> =>
     client.command(method, params) as Promise<T>;
   const evaluate = (expression: string) =>
@@ -120,7 +120,7 @@ export async function withNativeRpcComponents(
     });
   try {
     const initial = await evaluate(String.raw`(() => {
-      const catalog = globalThis.__codexhostLoadedModulesV1;
+      const catalog = globalThis.__codexplusLoadedModulesV1;
       if (!catalog?.complete || catalog.documentUrl !== location.href) return null;
       const urls = catalog.urls.filter(url => /^app:\/\/-\/assets\/(?:renderer-app-server-managers|app-shared)-[^/]+\.js$/.test(url));
       return { document, urls };

@@ -1,6 +1,6 @@
 ## Why
 
-codexhost 的产品方案依赖 Codex Desktop 通过 `CODEX_CLI_PATH` 启动可替换程序，并要求 Shim 位于 Desktop 与官方 app-server 之间时不破坏 Codex 原生行为。当前仓库只有 Launcher/Shim 空骨架，Windows AppX 启动、参数形状、环境继承、stdio 生命周期和透明转发仍是未经本机实证的关键假设；在这些事实成立前实现 Protocol Core、Pi 路由或正式 UI 会把高风险猜测固化为产品代码。
+codexplus 的产品方案依赖 Codex Desktop 通过 `CODEX_CLI_PATH` 启动可替换程序，并要求 Shim 位于 Desktop 与官方 app-server 之间时不破坏 Codex 原生行为。当前仓库只有 Launcher/Shim 空骨架，Windows AppX 启动、参数形状、环境继承、stdio 生命周期和透明转发仍是未经本机实证的关键假设；在这些事实成立前实现 Protocol Core、Pi 路由或正式 UI 会把高风险猜测固化为产品代码。
 
 ## What Changes
 

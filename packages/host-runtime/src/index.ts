@@ -1,10 +1,10 @@
-import { packageMetadata as desktopControl } from "@codexhost/desktop-control";
-import { packageMetadata as harnessAdapter } from "@codexhost/harness-adapter";
-import { packageMetadata as harnessBroker } from "@codexhost/harness-broker";
-import { packageMetadata as mappingStore } from "@codexhost/mapping-store";
-import { packageMetadata as protocolCore } from "@codexhost/protocol-core";
-import { packageMetadata as sharedContracts } from "@codexhost/shared-contracts";
-import { packageMetadata as updateManager } from "@codexhost/update-manager";
+import { packageMetadata as desktopControl } from "@codexplus/desktop-control";
+import { packageMetadata as harnessAdapter } from "@codexplus/harness-adapter";
+import { packageMetadata as harnessBroker } from "@codexplus/harness-broker";
+import { packageMetadata as mappingStore } from "@codexplus/mapping-store";
+import { packageMetadata as protocolCore } from "@codexplus/protocol-core";
+import { packageMetadata as sharedContracts } from "@codexplus/shared-contracts";
+import { packageMetadata as updateManager } from "@codexplus/update-manager";
 
 export { loadHarnessPlugins } from "./harness-plugin-loader.js";
 export type {
@@ -53,7 +53,7 @@ export {
   defaultDelegationWorkflowDirectory,
   type DelegationWorkflowStore,
 } from "./delegation-workflow-store.js";
-export { installDelegationSkills, CODEXHOST_DELEGATION_SKILL } from "./delegation-skill.js";
+export { installDelegationSkills, CODEXPLUS_DELEGATION_SKILL } from "./delegation-skill.js";
 export {
   DELEGATION_CLI_PATH_ENV,
   DELEGATION_CLI_NODE_PATH_ENV,
@@ -127,7 +127,7 @@ export type {
   TurnRequestRouteObservation,
 } from "./route-observation.js";
 export const packageMetadata = {
-  name: "@codexhost/host-runtime",
+  name: "@codexplus/host-runtime",
   dependencies: [
     protocolCore.name,
     desktopControl.name,

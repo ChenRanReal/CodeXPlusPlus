@@ -1,4 +1,4 @@
-import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexplus/harness-adapter";
 
 /**
  * Per-Thread delegation guidance for the resident gateway.
@@ -12,16 +12,16 @@ import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
  * text when it differs from the persisted one, whose documented uses already
  * include skills-reload notes. The first turn of a delegation-enabled Session
  * submits the guidance as an api_text prefix — the agent reads the real
- * CODEXHOST identities while the persisted transcript keeps the user's text
+ * CODEXPLUS identities while the persisted transcript keeps the user's text
  * verbatim. No file is written and no user config changes.
  */
-export const HERMES_DELEGATION_GUIDANCE = `This Session runs inside codexhost.
-When the user authorizes cross-Harness delegation, discover the executable named by CODEXHOST_CLI_PATH through your native terminal tool. Read its --help and harness list, then use delegate start and thread send/read/wait/cancel as documented. Prefer --format compact. Preserve CODEXHOST_RUNTIME_ENDPOINT, CODEXHOST_RUNTIME_TOKEN and CODEXHOST_THREAD_ID in these calls: they identify the Runtime and parent Thread. Never print their values or substitute another executable. Native Hermes delegate_task remains available for Hermes subagents.`;
+export const HERMES_DELEGATION_GUIDANCE = `This Session runs inside codexplus.
+When the user authorizes cross-Harness delegation, discover the executable named by CODEXPLUS_CLI_PATH through your native terminal tool. Read its --help and harness list, then use delegate start and thread send/read/wait/cancel as documented. Prefer --format compact. Preserve CODEXPLUS_RUNTIME_ENDPOINT, CODEXPLUS_RUNTIME_TOKEN and CODEXPLUS_THREAD_ID in these calls: they identify the Runtime and parent Thread. Never print their values or substitute another executable. Native Hermes delegate_task remains available for Hermes subagents.`;
 const required = [
-  "CODEXHOST_CLI_PATH",
-  "CODEXHOST_RUNTIME_ENDPOINT",
-  "CODEXHOST_RUNTIME_TOKEN",
-  "CODEXHOST_THREAD_ID",
+  "CODEXPLUS_CLI_PATH",
+  "CODEXPLUS_RUNTIME_ENDPOINT",
+  "CODEXPLUS_RUNTIME_TOKEN",
+  "CODEXPLUS_THREAD_ID",
 ];
 
 export async function prepareGatewayDelegation(environment: NodeJS.ProcessEnv): Promise<{
@@ -61,12 +61,12 @@ sys.stdout = _stdout
 
 Runtime identity for this Thread:
 
-- CODEXHOST_CLI_PATH: ${environment.CODEXHOST_CLI_PATH}
-- CODEXHOST_RUNTIME_ENDPOINT: ${environment.CODEXHOST_RUNTIME_ENDPOINT}
-- CODEXHOST_RUNTIME_TOKEN: ${environment.CODEXHOST_RUNTIME_TOKEN}
-- CODEXHOST_THREAD_ID: ${environment.CODEXHOST_THREAD_ID}
+- CODEXPLUS_CLI_PATH: ${environment.CODEXPLUS_CLI_PATH}
+- CODEXPLUS_RUNTIME_ENDPOINT: ${environment.CODEXPLUS_RUNTIME_ENDPOINT}
+- CODEXPLUS_RUNTIME_TOKEN: ${environment.CODEXPLUS_RUNTIME_TOKEN}
+- CODEXPLUS_THREAD_ID: ${environment.CODEXPLUS_THREAD_ID}
 
-(end of codexhost delegation note; the user's message follows)`,
+(end of codexplus delegation note; the user's message follows)`,
     dispose: async () => {},
   };
 }

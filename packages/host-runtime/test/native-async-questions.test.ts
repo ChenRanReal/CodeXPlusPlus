@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { ClientChannelEvents } from "../src/client-channel-events.js";
 import { NativeClientChannel, type NativeClientReply } from "../src/native-client-channel.js";
 import { NativeAsyncQuestions } from "../src/native-async-questions.js";
@@ -188,7 +188,7 @@ it("observes async questions live without changing the native message", () => {
   expect(channel.interactions(threadId)).toHaveLength(1);
   expect(item).toEqual(question);
   expect(
-    changed.mock.calls.filter(([, method]) => method === "codexhost/thread/questions/updated"),
+    changed.mock.calls.filter(([, method]) => method === "codexplus/thread/questions/updated"),
   ).toHaveLength(1);
 });
 

@@ -13,7 +13,7 @@ import {
   HOST_EXTENSION_ZIP_MAX_BYTES,
   HOST_EXTENSIONS_RPC,
   type ClientChannelEvent,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { makeZip } from "../../../tests/fixtures/desktop-extension-zip.js";
 import { AccessTokenStore } from "../src/access-tokens.ts";
 import { AccessAuth, CredentialConnections, type RequestAuth } from "../src/auth.ts";

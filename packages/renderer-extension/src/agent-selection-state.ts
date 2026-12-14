@@ -3,7 +3,7 @@ import type {
   HarnessModelRef,
   HarnessPermissionModeId,
   HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** External IDs come from the target Host's plugin directory. */
 export type RendererAgent = string;
@@ -44,7 +44,7 @@ export interface DraftAgentSwitchOperations {
   clearPrewarm(): Promise<void>;
 }
 function defaultIdFactory(sequence: number): string {
-  return `codexhost-composer-${Date.now().toString(36)}-${sequence.toString(36)}`;
+  return `codexplus-composer-${Date.now().toString(36)}-${sequence.toString(36)}`;
 }
 function isDefaultTarget(target: readonly unknown[] | null): target is readonly unknown[] {
   return target?.[0] === "default";

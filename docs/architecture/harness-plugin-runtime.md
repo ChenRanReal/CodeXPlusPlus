@@ -4,7 +4,7 @@
 
 ## 当前范围
 
-当前源码启动路径可以加载原先不认识的外部 Harness ID，通过 `codexhost/harness/plugins/list` 返回描述，并通过公共 Harness 检查接口和 `thread/start` 调用该插件。
+当前源码启动路径可以加载原先不认识的外部 Harness ID，通过 `codexplus/harness/plugins/list` 返回描述，并通过公共 Harness 检查接口和 `thread/start` 调用该插件。
 
 预装 Adapter 通过同样的 `manifest.json` 和 `createHarnessAdapter` 工厂加载；`adapter-composition.ts` 已删除，Host 源码、包依赖和 TypeScript references 不再直接引用具体 Adapter 包。预装集合仅由发行清单 [`scripts/release/harness-plugins.json`](../../scripts/release/harness-plugins.json) 决定。原生构造参数、预取和 Claude Code 的直接/Broker 选择仍由相应插件负责。
 
@@ -27,9 +27,9 @@ Host 每个连接使用同一个加载器读取两类根目录：
 - **预装目录**：实际执行的 Host Runtime 文件旁的 `plugins/`，不依据当前项目 cwd 猜测。源码构建位于 `packages/host-runtime/dist/plugins/`；发行产物位于 `app/plugins/`。
 - **用户目录**：选择顺序为：
 
-1. `CODEXHOST_PLUGIN_DIRECTORY`；必须为绝对路径，否则拒绝该根目录。
-2. 设置了 `CODEXHOST_DATA_DIR` 时，使用其解析后的绝对路径下的 `plugins/`。
-3. 否则使用 `~/.codexhost/plugins/`。
+1. `CODEXPLUS_PLUGIN_DIRECTORY`；必须为绝对路径，否则拒绝该根目录。
+2. 设置了 `CODEXPLUS_DATA_DIR` 时，使用其解析后的绝对路径下的 `plugins/`。
+3. 否则使用 `~/.codexplus/plugins/`。
 
 目录结构为：
 
@@ -93,13 +93,13 @@ Desktop / CH 的公开插件目录、外部 Harness 路由、Broker 和会话导
 - `links.website/documentation/installation` 只接受不带用户凭据的 HTTPS 地址。
 - `installation` 提供展示用命令、下载链接和前后提示；`notice` 提供插件兼容性说明。文本以 `en` 为必需回退、`zh-CN` 为可选翻译。Renderer 仅展示/复制这些数据，绝不从元数据执行命令，自动安装仍走 Adapter 的公共原生能力。
 - 能力继续由 `HarnessAdapter.inspect()`、Session 能力和公共可选接口提供，不在 Manifest 复制第二份运行时能力真相。
-- `codexhost/harness/inspect` 可带 `purpose: "availability"`，表示调用方只使用状态和错误。Renderer 启动时对所有已注册 Harness 的后台可用性检测使用该标记；用户选中 Harness 后加载 Model 目录仍做完整 inspection。Adapter 可据此不启动原生 Session 回答，避免用户未选用的 Harness 执行 Session 启动副作用；这种结果可以缺少原生默认 Model 和 Thinking 选项，不得写入完整 inspection 的缓存。未处理该标记的 Adapter 照常做完整 inspection。旧版 Host 按未知参数以 -32602 拒绝时，Renderer 去掉该标记重试一次。目前 OMP 用 `omp models --json` 回答（不创建 Session，因此不触发 OMP 的 Provider 连接预热）；命令不可用、输出无法识别或列表为空时回到 Session inspection，由原生启动报告原因。
-- 命令目录由可选的静态 `HarnessAdapter.commandCatalog` 声明，通过 `codexhost/harness/commands/inspect` 查询；读取目录不检查原生运行时、不连接原生服务、不创建或恢复 Session。未声明时返回空目录，不通过启动会话回退发现。执行仍走 `session.commands`。
+- `codexplus/harness/inspect` 可带 `purpose: "availability"`，表示调用方只使用状态和错误。Renderer 启动时对所有已注册 Harness 的后台可用性检测使用该标记；用户选中 Harness 后加载 Model 目录仍做完整 inspection。Adapter 可据此不启动原生 Session 回答，避免用户未选用的 Harness 执行 Session 启动副作用；这种结果可以缺少原生默认 Model 和 Thinking 选项，不得写入完整 inspection 的缓存。未处理该标记的 Adapter 照常做完整 inspection。旧版 Host 按未知参数以 -32602 拒绝时，Renderer 去掉该标记重试一次。目前 OMP 用 `omp models --json` 回答（不创建 Session，因此不触发 OMP 的 Provider 连接预热）；命令不可用、输出无法识别或列表为空时回到 Session inspection，由原生启动报告原因。
+- 命令目录由可选的静态 `HarnessAdapter.commandCatalog` 声明，通过 `codexplus/harness/commands/inspect` 查询；读取目录不检查原生运行时、不连接原生服务、不创建或恢复 Session。未声明时返回空目录，不通过启动会话回退发现。执行仍走 `session.commands`。
 
 入口导出 [`HarnessPluginModule`](../../packages/harness-adapter/src/plugin.ts) 定义的工厂，不通过模块全局副作用注册：
 
 ```ts
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 import { SampleAdapter } from "./adapter.js";
 
 export function createHarnessAdapter(context: HarnessPluginContext) {
@@ -123,7 +123,7 @@ Context 包含环境变量快照、平台、是否为受管远程 Host，以及�
 
 ### 可选的独立会话用量
 
-普通 Adapter 和仅统计 Adapter 均可声明 `sessionUsage?: HarnessSessionUsageCapability`，不要求实现 `inspect/open/execute` 或创建假的 Session。类型从 `@codexhost/harness-adapter/plugin` 导出：
+普通 Adapter 和仅统计 Adapter 均可声明 `sessionUsage?: HarnessSessionUsageCapability`，不要求实现 `inspect/open/execute` 或创建假的 Session。类型从 `@codexplus/harness-adapter/plugin` 导出：
 
 - `observe(message)`：同步、无 I/O 地观察现有原生连接，忽略不认识的消息；插件解析私有协议，返回归一化的 Session ID、用量快照或轮次 started/output/completed 事实。目前 Host 在官方连接输出上提供此入口，不是任意原生连接的自动发现机制。
 - `read(sessionId, signal)`：返回替换式的完整请求历史、完整性标志及可选原生快照；无所属数据返回 `null`，不稳定或失败的读取拒绝。不能启动进程或写原生存储。返回的历史请求复用 `HostUsageRequest`，费用及缓存率由公共 `UsageMeter` 计算。
@@ -141,13 +141,13 @@ Codex 的会话用量解析已从公共协议层迁入 `codex-usage`，账户配
 
 连接设置页的本地 Host 右侧详情卡片为声明 `launchCommand` 的插件提供路径输入、保存和清除操作；不对远程/Broker 提供此入口。Manifest 可声明 `launchCommand: true`，该标记同时进入公开插件描述；Host 不维护具体 Harness 的命令变量名单。
 
-`codexhost/harness/launch-settings/get` 接受 `{ harnessId }`，`codexhost/harness/launch-settings/set` 接受 `{ harnessId, path }`；`path: null` 清除设置。返回 `{ path, restartRequired }`。只允许已加载目录中声明该设置的本地插件。保存时校验绝对路径及安装目录存在性，兼容已保存的文件入口，不执行文件，不把保存成功等同于原生协议或认证可用。路径不包含命令行参数或包裹引号。
+`codexplus/harness/launch-settings/get` 接受 `{ harnessId }`，`codexplus/harness/launch-settings/set` 接受 `{ harnessId, path }`；`path: null` 清除设置。返回 `{ path, restartRequired }`。只允许已加载目录中声明该设置的本地插件。保存时校验绝对路径及安装目录存在性，兼容已保存的文件入口，不执行文件，不把保存成功等同于原生协议或认证可用。路径不包含命令行参数或包裹引号。
 
-配置按插件保存到 `${CODEXHOST_DATA_DIR}/harness-launch-settings/<id>.json`，未设置数据目录时使用 `~/.codexhost`；采用临时文件加原子替换，不写 Renderer localStorage，不改进程全局环境。下次 Host 构造插件时，经公共 `HarnessPluginContext.launchCommand` 传给声明支持的工厂。WorkBuddy 工厂将其映射到原生启动配置，优先于继承的命令环境变量；清除设置后恢复环境变量或自动发现。
+配置按插件保存到 `${CODEXPLUS_DATA_DIR}/harness-launch-settings/<id>.json`，未设置数据目录时使用 `~/.codexplus`；采用临时文件加原子替换，不写 Renderer localStorage，不改进程全局环境。下次 Host 构造插件时，经公共 `HarnessPluginContext.launchCommand` 传给声明支持的工厂。WorkBuddy 工厂将其映射到原生启动配置，优先于继承的命令环境变量；清除设置后恢复环境变量或自动发现。
 
-设置文件无法读取（非 JSON、不是字符串或不是绝对路径）时，读取错误包含文件路径；Host 不回退到自动发现，而以 `launchSettingsUnreadable` 诊断将该插件标为不可用。保存或清除设置不读取旧文件，直接替换或删除它，因此损坏的文件可在连接设置页或控制台中修复，重启 codexhost 后生效。读取失败不会被永久缓存。
+设置文件无法读取（非 JSON、不是字符串或不是绝对路径）时，读取错误包含文件路径；Host 不回退到自动发现，而以 `launchSettingsUnreadable` 诊断将该插件标为不可用。保存或清除设置不读取旧文件，直接替换或删除它，因此损坏的文件可在连接设置页或控制台中修复，重启 codexplus 后生效。读取失败不会被永久缓存。
 
-**修改需要重启 codexhost。** 已创建的 Adapter 与 Session 不热替换；`restartRequired` 比较当前持久化值与此 Host 构造时的值。仅刷新连接状态不会应用新路径。设置页填写应用安装目录，例如 `D:\program\WorkBuddy`，不要求用户定位 `.exe` 或脚本。WorkBuddy Adapter 定位 `WorkBuddy.exe` / `WorkBuddy AI.exe` / `WorkBuddyAI.exe` 及同目录内置脚本。目录布局不完整时检查失败，不借用其他安装的文件，也不回退到 PATH 或默认安装。底层保留原有文件入口覆盖兼容能力。注册表自动发现不在本功能范围内。
+**修改需要重启 codexplus。** 已创建的 Adapter 与 Session 不热替换；`restartRequired` 比较当前持久化值与此 Host 构造时的值。仅刷新连接状态不会应用新路径。设置页填写应用安装目录，例如 `D:\program\WorkBuddy`，不要求用户定位 `.exe` 或脚本。WorkBuddy Adapter 定位 `WorkBuddy.exe` / `WorkBuddy AI.exe` / `WorkBuddyAI.exe` 及同目录内置脚本。目录布局不完整时检查失败，不借用其他安装的文件，也不回退到 PATH 或默认安装。底层保留原有文件入口覆盖兼容能力。注册表自动发现不在本功能范围内。
 
 ## Harness CLI 版本与更新
 
@@ -155,13 +155,13 @@ Codex 的会话用量解析已从公共协议层迁入 `codex-usage`，账户配
 
 Host 切换栏右侧提供「全部更新（数量）」，仅统计当前 Host 中检查结果已确认有新版本且支持自动更新的 Harness，包含「更多」分组；不安装缺失的 CLI，不纳入仅支持手动更新的安装。点击时固定本批次的 Host 与条目，同时调用各条目的同一更新入口，不设置并发上限，显示已完成数/总数，每项独立结算，失败不影响其他更新。单项与批量请求复用同一条目的进行中任务；存在单项更新时仍可启动批量更新。批量操作期间禁用该 Host 的重复批量操作，完成后按 Host 显示成功/失败数量，具体失败信息保留在各条目详情。切换 Host 不改变已开始批次的目标；关闭连接页停止页面反馈，Host 已接受的更新继续运行。
 
-本机 Host 按「设置 → 连接」顶部的更新设置自动检查并更新，不需要点击更新。默认开启，每天本地 09:00；可改为关闭，或每小时、每 6 小时、每 12 小时、每天、每周，并指定时刻（每周再指定星期）。没有上次运行记录时，开启后 Host 就绪即执行一次，之后等到所选时刻；错过的那次在下次 Host 运行时补做，不连续补多次。关闭后停止计时。到点后串行检查本机已安装且声明了版本管理的 Harness。`updateAvailable` 与 `canUpdate` 均为真、且没有 `manualUpdateUrl` 时，用检查到的 `latestVersion` 作为 `confirmedVersion` 调用与手动更新相同的入口，因此不再弹出确认。目标在执行前变化时，用新版本再确认一次。未安装、不能由 Host 安装或只能手动下载的条目保持原样。全部都已是最新时不发通知；有更新或失败时，本机主控 Host 通过原生启动器发送系统通知栏通知，并发送 `codexhost/harness/auto-update/completed`，Desktop 在窗口顶部显示结果。正在进行的会话不重启。受管 SSH 远程 Host 不启动这项计划。设置写在 `harness-preferences-v1.json`，上次运行时间写在数据目录的 `harness-auto-update-state.json`。
+本机 Host 按「设置 → 连接」顶部的更新设置自动检查并更新，不需要点击更新。默认开启，每天本地 09:00；可改为关闭，或每小时、每 6 小时、每 12 小时、每天、每周，并指定时刻（每周再指定星期）。没有上次运行记录时，开启后 Host 就绪即执行一次，之后等到所选时刻；错过的那次在下次 Host 运行时补做，不连续补多次。关闭后停止计时。到点后串行检查本机已安装且声明了版本管理的 Harness。`updateAvailable` 与 `canUpdate` 均为真、且没有 `manualUpdateUrl` 时，用检查到的 `latestVersion` 作为 `confirmedVersion` 调用与手动更新相同的入口，因此不再弹出确认。目标在执行前变化时，用新版本再确认一次。未安装、不能由 Host 安装或只能手动下载的条目保持原样。全部都已是最新时不发通知；有更新或失败时，本机主控 Host 通过原生启动器发送系统通知栏通知，并发送 `codexplus/harness/auto-update/completed`，Desktop 在窗口顶部显示结果。正在进行的会话不重启。受管 SSH 远程 Host 不启动这项计划。设置写在 `harness-preferences-v1.json`，上次运行时间写在数据目录的 `harness-auto-update-state.json`。
 
-Desktop 的检查、更新与安装通过 `codexhost/harness/installation/start` 提交 `{ harnessId, action }`，立即取得 `{ taskId, status }`；再以 `codexhost/harness/installation/status` 和 `{ taskId }` 读取 `running`、`succeeded`（含版本结果）或 `failed`（含脱敏错误）的任务状态。任务由目标 Host 持有，同一 Harness/action 的进行中提交复用任务，不设置跨 Harness 并发上限，完成结果保留 15 分钟。Renderer 每 500ms 读取一次状态，提交与状态请求采用 background 优先级及 15 秒传输超时；原生安装器的完整运行时间不占用 Desktop 的在途请求名额，给配置读取和消息提交保留通路。任务继续运行不依赖设置页保持打开。原 `codexhost/harness/installation` 保留给旧客户端及控制台；新版 Desktop 不向缺少任务接口的旧 Host 回退到长请求，需先升级目标 Host。
+Desktop 的检查、更新与安装通过 `codexplus/harness/installation/start` 提交 `{ harnessId, action }`，立即取得 `{ taskId, status }`；再以 `codexplus/harness/installation/status` 和 `{ taskId }` 读取 `running`、`succeeded`（含版本结果）或 `failed`（含脱敏错误）的任务状态。任务由目标 Host 持有，同一 Harness/action 的进行中提交复用任务，不设置跨 Harness 并发上限，完成结果保留 15 分钟。Renderer 每 500ms 读取一次状态，提交与状态请求采用 background 优先级及 15 秒传输超时；原生安装器的完整运行时间不占用 Desktop 的在途请求名额，给配置读取和消息提交保留通路。任务继续运行不依赖设置页保持打开。原 `codexplus/harness/installation` 保留给旧客户端及控制台；新版 Desktop 不向缺少任务接口的旧 Host 回退到长请求，需先升级目标 Host。
 
 连接页使用同一任务接口探测并卸载选中的安装。`checkUninstall` 只检查安装来源，返回 `canUninstall: true` 时显示「一键卸载」。确认后，目标 Host 重新识别安装来源并执行 Adapter 提供的卸载操作，同一 Harness 的安装、更新和卸载互斥。卸载后连接页重新诊断，检测到其他安装时显示该副本的实际状态。各 Adapter 按实际安装渠道选择原生命令、系统卸载器、npm 前缀或有归属证据的安装文件。卸载保留用户设置、登录资料和会话；自定义路径或无法确认归属的安装按原渠道移除。Desktop 与控制台共用英文及简体中文设置文案，并沿用设置语言的选择和英文回退。
 
-可选 `HarnessAdapter.installation(action)` 接受 `check` / `update`，由所属 Adapter 决定版本来源、安装渠道和原生更新命令。公共 `codexhost/harness/installation` 只接受 `{ harnessId, action }`，返回 `{ currentVersion, latestVersion, updateAvailable, canUpdate, message?, messageCode?, notice?, latestVersionKind?, manualUpdateUrl?, versionKind? }`。`message` 保留为 Adapter 诊断文本，不在界面原样拼接；专属更新限制与渠道说明由插件通过 `notice: { en, "zh-CN"?, ... }` 提供，Renderer 按当前语言选择，缺少翻译回退到英文。`messageCode` 仅保留通用 `original-installer` 的旧客户端文案路径，不再维护 Harness 专属提示码翻译表。`latestVersionKind` 可标识 `unknown` / `tracking-branch`，避免将非版本状态当成英文版本号展示；真实版本号及提交标识保持原样。旧插件的 `Unknown` / `Tracking branch (new commits)` 仍按当前语言展示，缺少或无法识别提示码时仅显示通用本地化说明，不展示未翻译的诊断文本。Renderer 按连接页选中的 Host 发送请求，Host 等待插件加载后通过公共能力路由；不接受命令、路径、包名或下载地址，不直接依赖具体 Adapter。非法请求返回 `-32602`；单插件未支持返回 `-32078`，不使用会让浏览器缓存整个方法缺失的 `-32601`。原生失败及非法结果统一返回脱敏错误。
+可选 `HarnessAdapter.installation(action)` 接受 `check` / `update`，由所属 Adapter 决定版本来源、安装渠道和原生更新命令。公共 `codexplus/harness/installation` 只接受 `{ harnessId, action }`，返回 `{ currentVersion, latestVersion, updateAvailable, canUpdate, message?, messageCode?, notice?, latestVersionKind?, manualUpdateUrl?, versionKind? }`。`message` 保留为 Adapter 诊断文本，不在界面原样拼接；专属更新限制与渠道说明由插件通过 `notice: { en, "zh-CN"?, ... }` 提供，Renderer 按当前语言选择，缺少翻译回退到英文。`messageCode` 仅保留通用 `original-installer` 的旧客户端文案路径，不再维护 Harness 专属提示码翻译表。`latestVersionKind` 可标识 `unknown` / `tracking-branch`，避免将非版本状态当成英文版本号展示；真实版本号及提交标识保持原样。旧插件的 `Unknown` / `Tracking branch (new commits)` 仍按当前语言展示，缺少或无法识别提示码时仅显示通用本地化说明，不展示未翻译的诊断文本。Renderer 按连接页选中的 Host 发送请求，Host 等待插件加载后通过公共能力路由；不接受命令、路径、包名或下载地址，不直接依赖具体 Adapter。非法请求返回 `-32602`；单插件未支持返回 `-32078`，不使用会让浏览器缓存整个方法缺失的 `-32601`。原生失败及非法结果统一返回脱敏错误。
 
 `versionKind` 默认为 CLI，设为 `application` 时详情页标题为「应用版本」。插件可通过 `manualUpdateUrl` 提供有新版本时的官方安装包链接，限定为不含凭据的 HTTPS URL。详情页将自动更新按钮替换为「下载更新」，只打开下载，不提交更新任务或报告安装成功；`canUpdate: false` 的条目仍不参与「全部更新」。WorkBuddy 使用此入口查询桌面应用版本和官方安装包，内置 CLI 随应用更新，详见 [WorkBuddy 应用版本与手动更新](../harnesses/workbuddy/workbuddy-harness-integration.md#应用版本与手动更新)。
 
@@ -198,7 +198,7 @@ RPC 的 `action: "install"` 调用 `HarnessAdapter.install()`。Host 先刷新�
 | DeepSeek Harness | 原生 `--version`，独立查询 npm `@deepseek-ai/dsh` 的 `latest`，不受安装渠道限制。识别的全局安装更新原 prefix；npx 安装下载明确的版本，验证离线启动后才保存该版本供后续进程使用。复用常驻进程的新会话可能继续使用旧版本，直到该进程重建。Python wheel、桌面载体及项目安装仍使用原安装方式更新，不创建或更新另一份全局安装。 |
 | Hermes | 原生 `--version`、`update --plan`、`update --check`；使用原生渠道判定和提交标识而非普通 SemVer 比较。仅可原地更新且能报告提交标识、支持非交互与 Gateway 重启延后的干净 Git 安装执行 `update --yes --no-gateway-restart`；桌面包、Docker、Nix 等仍由原生安装所有者更新。 |
 
-检查不发起 Model Turn、不安装任何内容。原生安装器在用户明确点击更新时调用，也会由本机按更新设置自动调用；自动更新会带上已检查到的目标版本，不再要求当场确认。并发更新合并为一次，检查不与更新后版本回读竞争，安装后版本未改变不报告成功。普通命令有 30 秒超时，更新命令最多 5 分钟，最新版本网络读取有 15 秒超时；失败后可重新打开连接页触发自动检查。更新的是 Harness CLI，不是 Host 插件或 codexhost 自身，不降级较新安装，不主动重启已有 Session。关闭设置只停止页面更新，不取消已接受的原生更新；现有进程的升级行为遵循 Harness 本身。
+检查不发起 Model Turn、不安装任何内容。原生安装器在用户明确点击更新时调用，也会由本机按更新设置自动调用；自动更新会带上已检查到的目标版本，不再要求当场确认。并发更新合并为一次，检查不与更新后版本回读竞争，安装后版本未改变不报告成功。普通命令有 30 秒超时，更新命令最多 5 分钟，最新版本网络读取有 15 秒超时；失败后可重新打开连接页触发自动检查。更新的是 Harness CLI，不是 Host 插件或 codexplus 自身，不降级较新安装，不主动重启已有 Session。关闭设置只停止页面更新，不取消已接受的原生更新；现有进程的升级行为遵循 Harness 本身。
 
 需确认的更新以 `confirmedVersion` 提交用户选择的确切版本。若执行前的预检要求确认新目标，Host 返回 `confirmationRequired` 和最新目标版本，不运行安装器；设置页立即重新确认，批量更新在用户跳过时计为跳过而非失败。
 
@@ -246,7 +246,7 @@ Mapping Store 使用 `store.lock` 限制同一目录只有一个写入实例。W
 
 ### 外部 Thread 预热
 
-本机与远程均保留 Desktop 原生的草稿预热；它只提前创建 Session，不发送用户消息。Desktop Control 只给外部、非 ephemeral 的预热 `thread/start` 加上 `codexhostPrewarm: true`，正式创建与官方 Codex 请求不加此标记。配置变更、策略清理或退役时，已返回的外部预热与之后迟到的结果通过 `codexhost/thread/prewarm/discard { threadId }` 请求释放，不能只在前端丢弃结果。
+本机与远程均保留 Desktop 原生的草稿预热；它只提前创建 Session，不发送用户消息。Desktop Control 只给外部、非 ephemeral 的预热 `thread/start` 加上 `codexplusPrewarm: true`，正式创建与官方 Codex 请求不加此标记。配置变更、策略清理或退役时，已返回的外部预热与之后迟到的结果通过 `codexplus/thread/prewarm/discard { threadId }` 请求释放，不能只在前端丢弃结果。
 
 未提交的外部预热不进入侧栏：即使 Harness 已返回 Native Session 身份，Host 也只在当前 Session 状态中保留它，映射仍为 `creating`，不发出 `thread/started`，普通与分区会话列表均不展示。单纯读取、恢复或配置选择不发布草稿；重启时沿用 Mapping Store 对无原生身份的 provisional 记录的清理规则。
 
@@ -258,7 +258,7 @@ Host 在现有每 Thread 请求队列内裁决接管与释放：Turn、原生命
 
 图标只接受识别出的 PNG、JPEG、WebP 或受限 SVG，由 Host 转成数据 URL。SVG 拒绝脚本、事件属性及部分外部资源构造。图片资源通过 `img` 渲染，不得把 SVG 或描述字段当作 HTML 注入。`iconStyle.vector` 只接受受限的 viewBox、颜色和 path 数据，使用主分支原有的 DOM SVG 工厂构造固定的 `svg`/`path` 元素；不接收 SVG 文本、事件属性或任意元素。原有 inline SVG 的路径、尺寸和颜色不变，只移入插件 Manifest；底色、圆角和内边距仍按原有样式显示。
 
-Qoder 以两个独立预装插件展示：`qoder`（海外版，保留原 ID）和 `qoder-cn`（中国版）。两者共用 `packages/adapters/qoder` 的 Adapter/Session 实现，中国版包只提供独立 Manifest 和工厂入口。插件固定选择各自的 SDK `1.0.58`：海外版 `@qoder-ai/qoder-agent-sdk`，中国版 `@qodercn-ai/qodercn-agent-sdk`；查询、认证、历史读取与 Fork 均使用同一版本对应的 SDK，不自动切换版本。SDK `1.0.58` 起，Qoder CLI `1.1.81+` 通过其 `--sdk` 工作进程协议执行会话（旧版 SDK worker 子进程协议已被 CLI 移除），SDK 在随包 worker runtime 不可用时自动回退到该协议。海外版发现 `qodercli` / `qoder`，中国版发现 `qoderclicn` / `qodercn`，显式命令覆盖分别为 `CODEXHOST_QODER_COMMAND` / `CODEXHOST_QODERCN_COMMAND`。SDK 默认用户目录分别是 `~/.qoder` / `~/.qoder-cn`，PAT 环境变量分别是 `QODER_PERSONAL_ACCESS_TOKEN` / `QODERCN_PERSONAL_ACCESS_TOKEN`；凭据和历史由各自原生 SDK 管理。Native Ref 使用对应 Harness ID，拒绝跨版本 Resume/Fork/Rollback；Desktop 的模型、Thinking、权限和偏好按两个 Agent 分别保存。公共 Adapter 契约和路由格式不变。
+Qoder 以两个独立预装插件展示：`qoder`（海外版，保留原 ID）和 `qoder-cn`（中国版）。两者共用 `packages/adapters/qoder` 的 Adapter/Session 实现，中国版包只提供独立 Manifest 和工厂入口。插件固定选择各自的 SDK `1.0.58`：海外版 `@qoder-ai/qoder-agent-sdk`，中国版 `@qodercn-ai/qodercn-agent-sdk`；查询、认证、历史读取与 Fork 均使用同一版本对应的 SDK，不自动切换版本。SDK `1.0.58` 起，Qoder CLI `1.1.81+` 通过其 `--sdk` 工作进程协议执行会话（旧版 SDK worker 子进程协议已被 CLI 移除），SDK 在随包 worker runtime 不可用时自动回退到该协议。海外版发现 `qodercli` / `qoder`，中国版发现 `qoderclicn` / `qodercn`，显式命令覆盖分别为 `CODEXPLUS_QODER_COMMAND` / `CODEXPLUS_QODERCN_COMMAND`。SDK 默认用户目录分别是 `~/.qoder` / `~/.qoder-cn`，PAT 环境变量分别是 `QODER_PERSONAL_ACCESS_TOKEN` / `QODERCN_PERSONAL_ACCESS_TOKEN`；凭据和历史由各自原生 SDK 管理。Native Ref 使用对应 Harness ID，拒绝跨版本 Resume/Fork/Rollback；Desktop 的模型、Thinking、权限和偏好按两个 Agent 分别保存。公共 Adapter 契约和路由格式不变。
 
 Qoder 的启动认证失败或消息流意外结束会终结活动 Turn、发布 `session.faulted` 并关闭 Session，后续请求返回 `invalidState`。取消回执只表示受理；收到原生 Turn 结果前仍保持忙碌，迟到输出归属原 Turn。无人值守创建策略 `unattended-full-access` 映射为原生 `bypassPermissions`，与显式非 bypass 权限冲突时拒绝创建。
 
@@ -275,12 +275,12 @@ WorkBuddy 以独立的 `workbuddy` 预装插件接入 WorkBuddy AI 随应用分�
 ```json
 {
   "id": 1,
-  "method": "codexhost/harness/plugins/list",
+  "method": "codexplus/harness/plugins/list",
   "params": {}
 }
 ```
 
-结果中的 `plugins` 包含该连接加载的所有插件描述，包括当前启用的预装 Harness：`id`、`name`、`version`、可选数据 URL `icon`、`iconStyle`、`links`、`installation`、`notice` 和 `launchCommand`。查询结果没有后端入口、文件路径、环境变量或 SDK 对象；是否可用和能力仍通过 `codexhost/harness/inspect` 获取。
+结果中的 `plugins` 包含该连接加载的所有插件描述，包括当前启用的预装 Harness：`id`、`name`、`version`、可选数据 URL `icon`、`iconStyle`、`links`、`installation`、`notice` 和 `launchCommand`。查询结果没有后端入口、文件路径、环境变量或 SDK 对象；是否可用和能力仍通过 `codexplus/harness/inspect` 获取。
 
 Host 根据已加载 Adapter 声明的替代关系生成可发现目录。新 Thread 选单、连接检查、自动更新、账号与额度来源、委派目标共享这份目录。Grok Build 确认接管 Cursor CLI 后，这些入口统一列出 Grok Build。
 
@@ -290,7 +290,7 @@ Renderer 的 `listHarnessPlugins()` 使用绑定的 RequestManager 发送此固�
 
 Composer 配置按动态插件 ID 存储，不再为每个 Harness 增加字段。新 Thread 偏好按 Host 保存，本地保留 v1 键与旧 Claude 权限偏好的读取兼容；远端不读取本地偏好，草稿切换 Host 时清除上一 Host 的内存配置。插件不注入 SVG 文本或脚本；图标保留主分支原有的图片或安全 path 原语渲染。侧栏已识别的远程 Thread 会主动加载所属 Host 的插件目录，无须先打开该 Thread；不使用本地图片覆盖远端插件资源。旧远端未提供 `iconStyle` 时，仅当插件身份和图片数据与本地插件完全一致，才复用该相同资源的显示元数据；远端名称、版本、图片和显式样式仍保留。图片或身份不匹配时不补充样式。
 
-新 ID 使用共享的 `encodeHarnessPluginRoute` / `decodeHarnessPluginRoute`，保留 Harness ID、Model Ref、Thinking 和 Permission Mode；结果是 `codexhost/plugin-v1@` 加规范 JSON 的 UTF-8 字节小写十六进制编码，可放入 `thread/start.params.model`。这是运输编码，**不是加密，不能放入凭据**。载体、Mapping Store 的 `transportModelId` 和 Thread Inspection 共用同一长度上限（`HARNESS_TRANSPORT_MODEL_ID_MAX_LENGTH`），能容纳最长的 Model Ref 加其他字段。
+新 ID 使用共享的 `encodeHarnessPluginRoute` / `decodeHarnessPluginRoute`，保留 Harness ID、Model Ref、Thinking 和 Permission Mode；结果是 `codexplus/plugin-v1@` 加规范 JSON 的 UTF-8 字节小写十六进制编码，可放入 `thread/start.params.model`。这是运输编码，**不是加密，不能放入凭据**。载体、Mapping Store 的 `transportModelId` 和 Thread Inspection 共用同一长度上限（`HARNESS_TRANSPORT_MODEL_ID_MAX_LENGTH`），能容纳最长的 Model Ref 加其他字段。
 
 此前缀下的非法数据直接报错，不回落到官方 Codex。有效但未安装的插件路由同样不会交给官方 app-server。普通官方模型路由不受影响。所有新写入都使用这一载体；既有七种按 `@` 拼接的专用编码只保留读取，用于旧 Thread 和计划任务。
 
@@ -309,7 +309,7 @@ Composer 配置按动态插件 ID 存储，不再为每个 Harness 增加字段�
 
 只报告剩余积分的 Harness 使用 `creditBalance`。如果上游可确认每个到期时间的剩余点数，可按到期顺序附上 `expirations`。快照也可提供上游的 HTTPS 到期明细页面。账号目录型 Harness 可携带 `directoryAccountId`。换号或刷新期间，Renderer 以该 ID 将快照关联到查询时使用的账号。
 
-`codexhost/harness/accounts/sources` 先返回当前连接中实现该能力的 Harness ID 与 Manifest 名称，Renderer 再为每个来源并行调用 `codexhost/harness/accounts/inspect`。Host 分别校验快照并隔离失败和超时，不透传原生错误或凭据；任一有效结果可立即显示，不等待其他 Harness。未实现、无数据或返回非法快照的插件不产生账号行。`codexhost/harness/accounts/list` 保留为旧 Renderer 的聚合兼容接口，新 Renderer 连接旧 Host 时也回退使用它。Renderer 在账号设置页只读展示，不注册 Codex 账号或参与多账号路由。Claude Code 的 Aqua Broker 转发 `adapter.inspectAccount`；旧 Broker 不支持时无数据。产品说明见[账号设置](../product/codex-accounts.md)。
+`codexplus/harness/accounts/sources` 先返回当前连接中实现该能力的 Harness ID 与 Manifest 名称，Renderer 再为每个来源并行调用 `codexplus/harness/accounts/inspect`。Host 分别校验快照并隔离失败和超时，不透传原生错误或凭据；任一有效结果可立即显示，不等待其他 Harness。未实现、无数据或返回非法快照的插件不产生账号行。`codexplus/harness/accounts/list` 保留为旧 Renderer 的聚合兼容接口，新 Renderer 连接旧 Host 时也回退使用它。Renderer 在账号设置页只读展示，不注册 Codex 账号或参与多账号路由。Claude Code 的 Aqua Broker 转发 `adapter.inspectAccount`；旧 Broker 不支持时无数据。产品说明见[账号设置](../product/codex-accounts.md)。
 
 账号查询缓存归当前 Host 实例所有，按 Harness 隔离；普通 `accounts/inspect` / `accounts/list` 查询可复用 15 秒内的结果并合并同一 Harness 的在途查询。显式 `refresh: true` 跳过已完成缓存及既有在途查询，启动新的原生账号检查；被替代的查询仍可回应其原调用方，但不能覆盖新查询的缓存或清除其在途记录。
 

@@ -1,6 +1,6 @@
 // Adapted from karlorz/codex-host@07d8f010, LGPL-3.0-only.
 // This upstream variant handles multi-select groups only; native timers are not projected.
-import type { ThreadQuestion } from "@codexhost/shared-contracts";
+import type { ThreadQuestion } from "@codexplus/shared-contracts";
 import type { IconNode } from "lucide";
 import createElement from "lucide/dist/esm/createElement.mjs";
 import Check from "lucide/dist/esm/icons/check.mjs";
@@ -33,7 +33,7 @@ export function createQuestionCard(
     return selected;
   };
   const root = document.createElement("section");
-  root.dataset.codexhostQuestion = question.interactionId;
+  root.dataset.codexplusQuestion = question.interactionId;
   root.setAttribute("aria-label", question.title ?? "Question");
   root.addEventListener("keydown", (event) => {
     event.stopPropagation();
@@ -88,7 +88,7 @@ export function createQuestionCard(
       hint.textContent = "Select all that apply";
       if (field.multiple) group.append(hint);
       const inputs: HTMLInputElement[] = [];
-      const name = `codexhost-${question.interactionId}-${index}`;
+      const name = `codexplus-${question.interactionId}-${index}`;
       for (const [optionIndex, option] of field.options.entries()) {
         const label = document.createElement("label");
         label.className = "option";

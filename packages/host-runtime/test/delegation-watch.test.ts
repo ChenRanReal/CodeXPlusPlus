@@ -1,4 +1,4 @@
-import { parseThreadWatchNotice } from "@codexhost/shared-contracts";
+import { parseThreadWatchNotice } from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -220,7 +220,7 @@ describe("DelegationWatchService", () => {
       await vi.advanceTimersByTimeAsync(POLL_MS);
       expect(fake.sent).toHaveLength(1);
       expect(fake.sent[0]?.message).toContain("request interaction-1, Turn turn-child");
-      expect(fake.sent[0]?.message).toContain("codexhost thread answer");
+      expect(fake.sent[0]?.message).toContain("codexplus thread answer");
       await expect(service.watches()).resolves.toEqual({ watches: [] });
 
       // One-shot: the same Question does not notify twice.
@@ -244,7 +244,7 @@ describe("DelegationWatchService", () => {
         threadId: "child",
         label: "child",
         outcome: "timedOut",
-        note: "Not stopped after 29 min; run 'codexhost thread watch' again to keep waiting.",
+        note: "Not stopped after 29 min; run 'codexplus thread watch' again to keep waiting.",
       },
     ]);
   });
@@ -260,7 +260,7 @@ describe("DelegationWatchService", () => {
         threadId: "child",
         label: "child",
         outcome: "timedOut",
-        note: "Not stopped after 15 s; run 'codexhost thread watch' again to keep waiting.",
+        note: "Not stopped after 15 s; run 'codexplus thread watch' again to keep waiting.",
       },
     ]);
   });

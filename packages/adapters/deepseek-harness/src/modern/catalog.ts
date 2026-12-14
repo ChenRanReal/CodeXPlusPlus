@@ -4,7 +4,7 @@ import {
   HARNESS_MODEL_LABEL_MAX_LENGTH,
   harnessThinkingOptionIdSchema,
   type HarnessModelCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   normalizeDeepSeekModelCatalog,
@@ -256,7 +256,7 @@ const BADGE_TONES: ReadonlySet<unknown> = new Set(["neutral", "info", "success",
 
 /**
  * DSH 0.2.2 forwards a provider-authored label shown beside a Model name. It is
- * display data only; codexhost validates it and keeps its own Model labels.
+ * display data only; codexplus validates it and keeps its own Model labels.
  */
 function validateBadge(value: unknown): void {
   if (

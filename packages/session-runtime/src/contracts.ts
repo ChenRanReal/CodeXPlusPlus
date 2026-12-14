@@ -1,4 +1,4 @@
-import type { HarnessInspection, HarnessPermissionModeCatalog } from "@codexhost/harness-adapter";
+import type { HarnessInspection, HarnessPermissionModeCatalog } from "@codexplus/harness-adapter";
 
 export type Inspection = HarnessInspection;
 export type PermissionModeCatalog = HarnessPermissionModeCatalog;

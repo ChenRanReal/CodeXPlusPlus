@@ -28,7 +28,7 @@ describe("Mapping Store stale lock takeover", () => {
   let second: MappingStore;
 
   beforeEach(async () => {
-    directory = await fs.mkdtemp(path.join(os.tmpdir(), "codexhost-lock-takeover-"));
+    directory = await fs.mkdtemp(path.join(os.tmpdir(), "codexplus-lock-takeover-"));
     lock = path.join(directory, "store.lock");
     first = new MappingStore({ directory, instanceId: "first" });
     second = new MappingStore({ directory, instanceId: "second" });

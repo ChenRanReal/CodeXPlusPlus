@@ -9,7 +9,7 @@ const OPTION_CLASSES =
   "flex w-full cursor-interaction items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-token-foreground outline-none enabled:hover:bg-token-list-hover-background enabled:active:bg-token-foreground/15 disabled:cursor-not-allowed disabled:opacity-40";
 const HEADING_CLASSES = "px-2 pb-1 pt-1.5 text-sm text-token-text-tertiary";
 
-export const ACCOUNT_CONTROL_ATTRIBUTE = "data-codexhost-account-control";
+export const ACCOUNT_CONTROL_ATTRIBUTE = "data-codexplus-account-control";
 
 export interface ComposerAccountChoice {
   readonly id: string;

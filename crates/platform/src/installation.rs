@@ -373,7 +373,7 @@ fn windows_installation_with_probe(
 
 /// Read the standalone portable-installation override.
 ///
-/// This is deliberately independent of the Gate A `CODEXHOST_PROBE_*` set: it
+/// This is deliberately independent of the Gate A `CODEXPLUS_PROBE_*` set: it
 /// names an installation root on its own, so an unpacked Desktop can be located
 /// without supplying package identity and version as well.
 #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -492,8 +492,8 @@ pub fn discover_codex_desktop() -> Result<DesktopInstallation, PlatformError> {
     // A portable installation - an MSIX that was extracted rather than
     // installed - registers no AppX package, so the PackageManager lookup below
     // cannot find it. Honouring the override here rather than at each call site
-    // keeps every entry point working, including the argument-less `codexhost`
-    // and `codexhost inspect`.
+    // keeps every entry point working, including the argument-less `codexplus`
+    // and `codexplus inspect`.
     if let Some(root) = custom_install_root(env::var_os) {
         return discover_codex_desktop_from_root(&root);
     }
@@ -735,7 +735,7 @@ mod windows_tests {
 
     #[test]
     fn validates_package_layout_and_uses_the_packaged_cli() {
-        let root = temporary_directory("codexhost-windows-installation");
+        let root = temporary_directory("codexplus-windows-installation");
         let install_root = root.join("WindowsApps/OpenAI.Codex_1.2.3.4_x64");
         let desktop = install_root.join("app/ChatGPT.exe");
         let packaged_cli = install_root.join("app/resources/codex.exe");
@@ -835,7 +835,7 @@ mod windows_tests {
     #[test]
     fn custom_root_discovers_a_portable_installation_without_a_registered_package() {
         let (root, install_root) = portable_fixture(
-            "codexhost-windows-custom-root",
+            "codexplus-windows-custom-root",
             Some(
                 b"<?xml version=\"1.0\"?><Package><Identity Name=\"OpenAI.Codex\" Version=\"2.5.1.0\"/></Package>",
             ),
@@ -877,7 +877,7 @@ mod windows_tests {
     #[test]
     fn custom_app_directory_discovers_the_same_portable_installation() {
         let (root, install_root) = portable_fixture(
-            "codexhost-windows-custom-app-directory",
+            "codexplus-windows-custom-app-directory",
             Some(
                 b"<?xml version=\"1.0\"?><Package><Identity Name=\"OpenAI.Codex\" Version=\"2.5.1.0\"/></Package>",
             ),
@@ -905,7 +905,7 @@ mod windows_tests {
 
     #[test]
     fn custom_root_without_a_manifest_falls_back_to_unknown_version() {
-        let (root, install_root) = portable_fixture("codexhost-windows-no-manifest", None);
+        let (root, install_root) = portable_fixture("codexplus-windows-no-manifest", None);
 
         let installation =
             super::discover_codex_desktop_from_root(&install_root).expect("portable installation");
@@ -918,7 +918,7 @@ mod windows_tests {
 
     #[test]
     fn custom_root_without_manifest_reads_version_from_asar() {
-        let (root, install_root) = portable_fixture("codexhost-windows-asar-version", None);
+        let (root, install_root) = portable_fixture("codexplus-windows-asar-version", None);
         let asar_path = install_root.join("app/resources/app.asar");
         let asar_bytes = super::portable_version_tests::create_fake_asar(
             r#"{"name":"ChatGPT","version":"26.1021.3705.0"}"#,
@@ -936,7 +936,7 @@ mod windows_tests {
 
     #[test]
     fn custom_root_without_manifest_reads_version_from_package_json() {
-        let (root, install_root) = portable_fixture("codexhost-windows-pkg-json-version", None);
+        let (root, install_root) = portable_fixture("codexplus-windows-pkg-json-version", None);
         let pkg_json = install_root.join("app/package.json");
         fs::write(&pkg_json, b"{\"version\":\"26.1021.3705.0\"}").expect("write package.json");
 
@@ -951,7 +951,7 @@ mod windows_tests {
 
     #[test]
     fn custom_root_rejects_directories_without_the_desktop_payload() {
-        let root = temporary_directory("codexhost-windows-empty-root");
+        let root = temporary_directory("codexplus-windows-empty-root");
         assert!(matches!(
             super::discover_codex_desktop_from_root(&root),
             Err(PlatformError::NotFound(_))
@@ -965,7 +965,7 @@ mod windows_tests {
 
     #[test]
     fn portable_version_parsing_is_best_effort() {
-        let root = temporary_directory("codexhost-version-parse");
+        let root = temporary_directory("codexplus-version-parse");
         let app_root = root.join("app");
         let asar_path = app_root.join("resources/app.asar");
         assert_eq!(
@@ -1271,7 +1271,7 @@ mod tests {
     use crate::temporary_directory;
 
     fn temporary_bundle(name: &str, bundle_identifier: &str, include_cli: bool) -> PathBuf {
-        let bundle = temporary_directory("codexhost-platform-bundle").join(name);
+        let bundle = temporary_directory("codexplus-platform-bundle").join(name);
         fs::create_dir_all(bundle.join("Contents/MacOS")).expect("create MacOS directory");
         fs::create_dir_all(bundle.join("Contents/Resources")).expect("create Resources directory");
         fs::write(
@@ -1513,7 +1513,7 @@ mod portable_version_tests {
 
     #[test]
     fn parses_asar_package_json_version() {
-        let root = temporary_directory("codexhost-asar-test");
+        let root = temporary_directory("codexplus-asar-test");
         let asar_path = root.join("app.asar");
 
         let asar_bytes = create_fake_asar(r#"{"name":"ChatGPT","version":"26.1021.3705.0"}"#);
@@ -1533,7 +1533,7 @@ mod portable_version_tests {
 
     #[test]
     fn rejects_invalid_asar_header_and_package_ranges() {
-        let root = temporary_directory("codexhost-asar-invalid");
+        let root = temporary_directory("codexplus-asar-invalid");
         let asar_path = root.join("app.asar");
         let pkg = br#"{"version":"1.2.3"}"#;
         let valid = create_fake_asar(std::str::from_utf8(pkg).unwrap());
@@ -1588,7 +1588,7 @@ mod portable_version_tests {
 
     #[test]
     fn parses_asar_root_package_json_and_ignores_nested_node_modules() {
-        let root = temporary_directory("codexhost-asar-node-modules-test");
+        let root = temporary_directory("codexplus-asar-node-modules-test");
         let asar_path = root.join("app.asar");
 
         // Construct an ASAR with node_modules/atob-lite/package.json (v2.0.0)
@@ -1640,7 +1640,7 @@ mod portable_version_tests {
 
     #[test]
     fn portable_desktop_version_prioritizes_manifest_then_asar_then_package_json() {
-        let root = temporary_directory("codexhost-portable-priority");
+        let root = temporary_directory("codexplus-portable-priority");
         let package_root = root.join("package");
         let app_root = package_root.join("app");
         let resources = app_root.join("resources");
@@ -1702,7 +1702,7 @@ mod windows_cli_selection_tests {
 
     #[test]
     fn reuses_matching_cache_without_probing_and_handles_runnable_or_blocked_packaged_cli() {
-        let root = temporary_directory("codexhost-windows-cli-selection");
+        let root = temporary_directory("codexplus-windows-cli-selection");
         let packaged = root.join("packaged/codex.exe");
         let cached = root.join("cache/codex.exe");
         fs::create_dir_all(packaged.parent().expect("packaged parent")).expect("create packaged");

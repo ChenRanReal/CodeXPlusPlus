@@ -3,12 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { CopilotClient, type CopilotSession, type SessionConfig } from "@github/copilot-sdk";
 import { describe, expect, it, vi } from "vitest";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import { CopilotAdapter } from "../src/adapter.js";
 import { createCopilotClient } from "../src/client.js";
 
-describe.runIf(process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1")(
+describe.runIf(process.env.CODEXPLUS_COPILOT_NATIVE_TEST === "1")(
   "Copilot native account and AI Credits",
   () => {
     it("reads authoritative quota without a model Turn, removes its draft, and reports session AI Credits", async () => {

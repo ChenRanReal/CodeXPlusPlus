@@ -77,7 +77,7 @@ async function startHttpServer(
 }
 
 test("Hub proxies Typert RPCs, multipart binaries (readBytes & officeToPdf/render), rpcId, errors, and streaming downloads", async () => {
-  const outer = await mkdtemp(join(tmpdir(), "codexhost-hub-peer-files-"));
+  const outer = await mkdtemp(join(tmpdir(), "codexplus-hub-peer-files-"));
   const workspace = join(outer, "workspace");
   await mkdir(workspace, { recursive: true });
   await writeFile(join(workspace, "notes.md"), "# Hello remote\n");
@@ -869,7 +869,7 @@ test("WS workspaceFiles/changes degrades cleanly for remote sessions and leaves 
 });
 
 test("session/openWorkspacePath enforces a registered local session and rejects missing, unknown, and remote sessionIds", async () => {
-  const root = await mkdtemp(join(tmpdir(), "codexhost-open-remote-"));
+  const root = await mkdtemp(join(tmpdir(), "codexplus-open-remote-"));
   const workspace = join(root, "workspace");
   await mkdir(workspace, { recursive: true });
   let openerCalled = 0;
@@ -966,7 +966,7 @@ test("session/openWorkspacePath enforces a registered local session and rejects 
 });
 
 test("Hub dispatches fileReferences/list end-to-end for remote Peer sessions, bound drafts, legacy 404 degradation, and rejections without falling back to Hub local", async () => {
-  const outer = await mkdtemp(join(tmpdir(), "codexhost-hub-file-mentions-"));
+  const outer = await mkdtemp(join(tmpdir(), "codexplus-hub-file-mentions-"));
   const hubWorkspace = join(outer, "hub-local");
   const peerWorkspace = join(outer, "peer-remote");
   const peerSearchCache = new WorkspaceFileSearchCache();

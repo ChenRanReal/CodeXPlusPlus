@@ -2,10 +2,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import type { HarnessAdapter, HostThreadSnapshot } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import type { ExternalHarnessId } from "@codexhost/protocol-core";
+import type { HarnessAdapter, HostThreadSnapshot } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import type { ExternalHarnessId } from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
@@ -13,7 +13,7 @@ import {
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import { ExternalThreadRepository } from "../src/external-thread-repository.js";
@@ -46,7 +46,7 @@ function snapshot(sessionId: string, count: number): HostThreadSnapshot {
 
 describe.each(["last-Turn", "Fork-derived"] as const)("%s rollback preparation", (kind) => {
   it.each(["record changed", "old close failed"])("%s", async (failure) => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-rollback-cas-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-rollback-cas-"));
     const store = new MappingStore({ directory });
     const repository = new ExternalThreadRepository(store);
     const adapter = new FakeHarnessAdapter(harnessId);
@@ -85,7 +85,7 @@ describe.each(["last-Turn", "Fork-derived"] as const)("%s rollback preparation",
           createRequestId: `create-${id}`,
           harnessId,
           cwd: "/synthetic",
-          transportModelId: "codexhost/pi-native",
+          transportModelId: "codexplus/pi-native",
           ephemeral: false,
           historyMode: "paginated",
           ...(id === "target"

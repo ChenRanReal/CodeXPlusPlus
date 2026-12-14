@@ -14,8 +14,8 @@ Pi 的异步 input hook 可以在原执行结束之后才完成；之后的 `que
 
 ## 验证边界
 
-定向测试覆盖根工具窗口的开闭、取消期间拒绝、明确拒绝与未知回执的区别、连续输入、终态与回执竞态、原生历史数量及用户消息投影归属。真实 Gate 位于 `tools/gate-steer/adapter.real.test.mjs`，默认跳过；用 `CODEXHOST_STEER_REAL_HARNESSES=pi` 显式选择。它检查单次、连续两次和工具结束附近的输入；被接纳的输入必须在原 Host Turn 恰好回复一次，不能以排到下一轮冒充通过。Gate 使用已有登录和所选模型，留下原生测试 Session，并清理临时工作目录。
+定向测试覆盖根工具窗口的开闭、取消期间拒绝、明确拒绝与未知回执的区别、连续输入、终态与回执竞态、原生历史数量及用户消息投影归属。真实 Gate 位于 `tools/gate-steer/adapter.real.test.mjs`，默认跳过；用 `CODEXPLUS_STEER_REAL_HARNESSES=pi` 显式选择。它检查单次、连续两次和工具结束附近的输入；被接纳的输入必须在原 Host Turn 恰好回复一次，不能以排到下一轮冒充通过。Gate 使用已有登录和所选模型，留下原生测试 Session，并清理临时工作目录。
 
-`packages/adapters/pi/test/pi-steer-delayed-input.real.test.ts` 使用同一开关，在真实 CLI 中额外加载临时 input hook，直到原执行的 `agent_settled` 之后才释放输入。检查旧 Turn 保持成功、晚到回执不报接纳、专属进程已退出、同一 Native Session 可以恢复，以及下一轮不会执行遗留输入；只删除测试自建目录和 Session，报告保存在 `.codexhost/native-steer-real/pi-delayed-input/`。
+`packages/adapters/pi/test/pi-steer-delayed-input.real.test.ts` 使用同一开关，在真实 CLI 中额外加载临时 input hook，直到原执行的 `agent_settled` 之后才释放输入。检查旧 Turn 保持成功、晚到回执不报接纳、专属进程已退出、同一 Native Session 可以恢复，以及下一轮不会执行遗留输入；只删除测试自建目录和 Session，报告保存在 `.codexplus/native-steer-real/pi-delayed-input/`。
 
 原生依据为随包 `docs/rpc-commands.md`、`dist/core/agent-session.js`、`node_modules/@earendil-works/pi-agent-core/dist/agent-loop.js`。macOS / Pi 1.4.0 已实测正常单次和连续插话，以及延迟 input hook 后恢复同一 Session 且不重放输入；单次实测不能证明所有临界时序或自定义扩展行为。macOS / Desktop 26.1103.31037 的隔离窗口实测覆盖正常工具中插话、异步 hook 晚到、原轮成功、同一 Native Session 后续输入不重放旧队列，以及删除未确认输入后普通发送。操作通过真实 Composer 的「排队」「引导」与删除按钮完成。多窗口、远端和其他 OS 另行验收。

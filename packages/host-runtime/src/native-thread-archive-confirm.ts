@@ -1,4 +1,4 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { officialThreadListPageFromResponse } from "./thread-list-aggregator.js";
 
 interface NativeArchiveConfirmationInput {

@@ -51,7 +51,7 @@ export async function packKoffiBinding(options: {
   }
 
   // Cross-architecture builds fetch only the locked target package, without running install scripts.
-  const temporary = await mkdtemp(join(tmpdir(), "codexhost-koffi-"));
+  const temporary = await mkdtemp(join(tmpdir(), "codexplus-koffi-"));
   try {
     const response = await download(artifact.resolved, { signal: AbortSignal.timeout(60_000) });
     if (!response.ok) throw new Error(`Koffi download failed for ${name}: HTTP ${response.status}`);

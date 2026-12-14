@@ -9,7 +9,7 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::process::Command;
 
-use codexhost_platform::configure_background_command;
+use codexplus_platform::configure_background_command;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
@@ -23,7 +23,7 @@ use crate::request::{
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 use crate::status::unix_seconds;
 
-const DISTRIBUTION_FILE: &str = "codexhost-distribution.json";
+const DISTRIBUTION_FILE: &str = "codexplus-distribution.json";
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -109,7 +109,7 @@ pub(crate) fn preflight(request: &UpdateRequest) -> Result<Vec<String>, Box<dyn 
     )?
     .ok_or_else(|| {
         format!(
-            "npm uses a different global installation than {}; update manually with the npm that installed codexhost",
+            "npm uses a different global installation than {}; update manually with the npm that installed codexplus",
             npm.npm_package_root.display()
         )
         .into()
@@ -212,9 +212,9 @@ fn install_macos(request: &UpdateRequest, macos: &MacOsInstallation) -> Result<(
         .parent()
         .ok_or("macOS application path has no parent")?;
     let unique = format!("{}-{}", std::process::id(), unix_seconds());
-    let mount = env::temp_dir().join(format!("codexhost-update-mount-{unique}"));
-    let staged = parent.join(format!(".codexhost-update-{unique}.app"));
-    let backup = parent.join(format!(".codexhost-backup-{unique}.app"));
+    let mount = env::temp_dir().join(format!("codexplus-update-mount-{unique}"));
+    let staged = parent.join(format!(".codexplus-update-{unique}.app"));
+    let backup = parent.join(format!(".codexplus-backup-{unique}.app"));
     fs::create_dir_all(&mount)?;
     if staged.exists() || backup.exists() {
         return Err("macOS update staging path already exists".into());
@@ -232,9 +232,9 @@ fn install_macos(request: &UpdateRequest, macos: &MacOsInstallation) -> Result<(
     }
 
     let prepare_result = (|| -> Result<(), Box<dyn Error>> {
-        let source = mount.join("codexhost.app");
+        let source = mount.join("codexplus.app");
         if !source.is_dir() {
-            return Err("macOS DMG does not contain codexhost.app".into());
+            return Err("macOS DMG does not contain codexplus.app".into());
         }
         run_checked(
             Command::new("/usr/bin/ditto").arg(&source).arg(&staged),
@@ -336,7 +336,7 @@ fn activate_linux_installation(
     }
     if let Err(error) = remove_backup(backup) {
         eprintln!(
-            "codexhost updater: warning: updated Linux installation is active, but could not remove backup '{}': {error}",
+            "codexplus updater: warning: updated Linux installation is active, but could not remove backup '{}': {error}",
             backup.display()
         );
     }
@@ -356,8 +356,8 @@ fn install_linux(
         .ok_or("Linux install root has no parent")?;
     let unique = format!("{}-{}", std::process::id(), unix_seconds());
     // Staging beside the installation keeps both renames on one filesystem.
-    let staging = parent.join(format!(".codexhost-update-{unique}"));
-    let backup = parent.join(format!(".codexhost-backup-{unique}"));
+    let staging = parent.join(format!(".codexplus-update-{unique}"));
+    let backup = parent.join(format!(".codexplus-backup-{unique}"));
     if staging.exists() || backup.exists() {
         return Err("Linux update staging path already exists".into());
     }
@@ -426,7 +426,7 @@ mod tests {
     fn write_release_tree(root: &Path, version: &str, marker: &str) {
         fs::create_dir_all(root.join("app")).unwrap();
         fs::write(
-            root.join("app/codexhost-distribution.json"),
+            root.join("app/codexplus-distribution.json"),
             format!(
                 r#"{{"schemaVersion":1,"version":"{version}","distribution":"installer","target":"linux-x64"}}"#
             ),
@@ -444,14 +444,14 @@ mod tests {
     #[test]
     fn linux_activation_succeeds_when_backup_cleanup_fails_after_verification() {
         let directory = std::env::temp_dir().join(format!(
-            "codexhost-linux-backup-cleanup-{}",
+            "codexplus-linux-backup-cleanup-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
-        let install_root = directory.join("codexhost");
-        let staging = directory.join(".codexhost-update-1");
-        let staged = staging.join("codexhost-1.1.0-linux-x64");
-        let backup = directory.join(".codexhost-backup-1");
+        let install_root = directory.join("codexplus");
+        let staging = directory.join(".codexplus-update-1");
+        let staged = staging.join("codexplus-1.1.0-linux-x64");
+        let backup = directory.join(".codexplus-backup-1");
         write_release_tree(&install_root, "1.0.0", "old");
         write_release_tree(&staged, "1.1.0", "new");
 
@@ -475,14 +475,14 @@ mod tests {
     #[test]
     fn linux_activation_restores_backup_when_post_swap_verification_fails() {
         let directory = std::env::temp_dir().join(format!(
-            "codexhost-linux-post-swap-rollback-{}",
+            "codexplus-linux-post-swap-rollback-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
-        let install_root = directory.join("codexhost");
-        let staging = directory.join(".codexhost-update-1");
-        let staged = staging.join("codexhost-1.1.0-linux-x64");
-        let backup = directory.join(".codexhost-backup-1");
+        let install_root = directory.join("codexplus");
+        let staging = directory.join(".codexplus-update-1");
+        let staged = staging.join("codexplus-1.1.0-linux-x64");
+        let backup = directory.join(".codexplus-backup-1");
         write_release_tree(&install_root, "1.0.0", "old");
         write_release_tree(&staged, "1.1.0", "new");
 
@@ -508,13 +508,13 @@ mod tests {
         use crate::request::{Installation, NpmInstallation, RestartTarget, UpdateRequest};
 
         let directory =
-            std::env::temp_dir().join(format!("codexhost-npm-layout-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-npm-layout-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         let global_root = directory.join("lib/node_modules");
-        let modules = global_root.join("@codexhost");
-        let nested = modules.join("cli/node_modules/@codexhost/cli-fixture");
+        let modules = global_root.join("@codexplus");
+        let nested = modules.join("cli/node_modules/@codexplus/cli-fixture");
         let independent = modules.join("cli-fixture");
-        let elsewhere = directory.join("other/node_modules/@codexhost/cli-fixture");
+        let elsewhere = directory.join("other/node_modules/@codexplus/cli-fixture");
         let npm_cli = directory.join("npm.sh");
         fs::create_dir_all(&global_root).unwrap();
         // Like npm: a named package is installed; the CLI brings only its nested payload.
@@ -526,11 +526,11 @@ if [ "$1" = root ]; then echo '{}'; exit 0; fi
 shift 5
 for spec in "$@"; do
   case "$spec" in
-    @codexhost/cli@*) root='{}' ;;
-    @codexhost/cli-fixture@*) root='{}' ;;
+    @codexplus/cli@*) root='{}' ;;
+    @codexplus/cli-fixture@*) root='{}' ;;
   esac
   mkdir -p "$root/app"
-  printf '{{"schemaVersion":1,"version":"%s","distribution":"npm","target":"fixture"}}' "${{spec##*@}}" > "$root/app/codexhost-distribution.json"
+  printf '{{"schemaVersion":1,"version":"%s","distribution":"npm","target":"fixture"}}' "${{spec##*@}}" > "$root/app/codexplus-distribution.json"
 done
 "#,
                 global_root.display(),
@@ -544,7 +544,7 @@ done
                 let _ = fs::remove_dir_all(root);
                 fs::create_dir_all(root.join("app")).unwrap();
                 fs::write(
-                    root.join("app/codexhost-distribution.json"),
+                    root.join("app/codexplus-distribution.json"),
                     r#"{"schemaVersion":1,"version":"1.0.0","distribution":"npm","target":"fixture"}"#,
                 )
                 .unwrap();
@@ -562,7 +562,7 @@ done
                 installation: Installation::Npm(NpmInstallation {
                     node_path: "/bin/sh".into(),
                     npm_cli_path: npm_cli.clone(),
-                    npm_launcher_path: modules.join("cli/bin/codexhost.js"),
+                    npm_launcher_path: modules.join("cli/bin/codexplus.js"),
                     npm_package_root: package_root.clone(),
                 }),
             };
@@ -577,7 +577,7 @@ done
             }
             result.unwrap();
             let installed =
-                super::distribution_metadata(&package_root.join("app/codexhost-distribution.json"))
+                super::distribution_metadata(&package_root.join("app/codexplus-distribution.json"))
                     .unwrap();
             assert_eq!(installed.version, "1.1.0", "{}", package_root.display());
         }
@@ -598,7 +598,7 @@ done
         fn release_tree(root: &Path, version: &str, marker: &str) {
             fs::create_dir_all(root.join("app")).unwrap();
             fs::write(
-                root.join("app/codexhost-distribution.json"),
+                root.join("app/codexplus-distribution.json"),
                 format!(
                     r#"{{"schemaVersion":1,"version":"{version}","distribution":"installer","target":"linux-x64"}}"#
                 ),
@@ -610,7 +610,7 @@ done
         fn archive(directory: &Path, version: &str) -> PathBuf {
             let source = directory.join("source");
             release_tree(
-                &source.join(format!("codexhost-{version}-linux-x64")),
+                &source.join(format!("codexplus-{version}-linux-x64")),
                 version,
                 "new",
             );
@@ -650,7 +650,7 @@ done
 
         fn fixture(name: &str) -> PathBuf {
             let directory = std::env::temp_dir().join(format!(
-                "codexhost-linux-archive-{name}-{}",
+                "codexplus-linux-archive-{name}-{}",
                 std::process::id()
             ));
             let _ = fs::remove_dir_all(&directory);
@@ -670,7 +670,7 @@ done
         #[test]
         fn replaces_the_installation_and_leaves_no_staging_behind() {
             let directory = fixture("replace");
-            let install_root = directory.join("installed/codexhost");
+            let install_root = directory.join("installed/codexplus");
             release_tree(&install_root, "1.0.0", "old");
             let archive_path = archive(&directory, "1.1.0");
             let linux = LinuxArchiveInstallation {
@@ -685,14 +685,14 @@ done
                 fs::read_to_string(install_root.join("marker")).unwrap(),
                 "new"
             );
-            assert_eq!(siblings(&directory), ["codexhost"]);
+            assert_eq!(siblings(&directory), ["codexplus"]);
             fs::remove_dir_all(directory).unwrap();
         }
 
         #[test]
         fn keeps_the_installation_when_the_archive_is_not_the_requested_version() {
             let directory = fixture("mismatch");
-            let install_root = directory.join("installed/codexhost");
+            let install_root = directory.join("installed/codexplus");
             release_tree(&install_root, "1.0.0", "old");
             let archive_path = archive(&directory, "1.1.0");
             let linux = LinuxArchiveInstallation {
@@ -707,14 +707,14 @@ done
                 fs::read_to_string(install_root.join("marker")).unwrap(),
                 "old"
             );
-            assert_eq!(siblings(&directory), ["codexhost"]);
+            assert_eq!(siblings(&directory), ["codexplus"]);
             fs::remove_dir_all(directory).unwrap();
         }
 
         #[test]
         fn refuses_to_replace_when_data_archive_or_status_is_inside_install_root() {
             let directory = fixture("containment");
-            let install_root = directory.join("installed/codexhost");
+            let install_root = directory.join("installed/codexplus");
             release_tree(&install_root, "1.0.0", "old");
             let archive_path = archive(&directory, "1.1.0");
             let sha256 = sha256_file(&archive_path).unwrap();
@@ -745,7 +745,7 @@ done
                 fs::read_to_string(install_root.join("marker")).unwrap(),
                 "old"
             );
-            assert_eq!(siblings(&directory), ["codexhost"]);
+            assert_eq!(siblings(&directory), ["codexplus"]);
             fs::remove_dir_all(directory).unwrap();
         }
     }

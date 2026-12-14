@@ -2,11 +2,11 @@
 
 External Harnesses such as Claude Code already publish explicit user-visible reasoning text through the Host `reasoning` Item lifecycle, but current Codex Desktop builds do not provide a reliable inspectable text surface for that projection. For complex tasks this leaves users unable to see the progress summaries that the Harness deliberately exposed.
 
-The feature must remain opt-in. Reasoning may be noisy, and codexhost must not treat hidden, redacted, encrypted, or provider-private chain-of-thought as display content.
+The feature must remain opt-in. Reasoning may be noisy, and codexplus must not treat hidden, redacted, encrypted, or provider-private chain-of-thought as display content.
 
 ## What Changes
 
-- Add a **Show reasoning summaries** switch under codexhost Settings → Model Pool. It is disabled by default and stored as a browser-local boolean preference.
+- Add a **Show reasoning summaries** switch under codexplus Settings → Model Pool. It is disabled by default and stored as a browser-local boolean preference.
 - Subscribe to the existing app-server reasoning Item notifications only while the preference is enabled.
 - Render explicit summary text for the active external Harness Thread in a compact panel above the Composer.
 - Keep the panel expanded while summary deltas are streaming and collapse it when the reasoning Item completes.

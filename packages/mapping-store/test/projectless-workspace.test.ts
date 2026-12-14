@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { harnessIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { MappingStore } from "../src/index.js";
 
 const cleanup: Array<() => Promise<void>> = [];
@@ -20,7 +20,7 @@ async function setup(beforeReplace?: () => Promise<void>) {
     createRequestId: "first-submit",
     harnessId: harnessIdSchema.parse("pi"),
     cwd: path.join(directory, "execution"),
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "paginated" as const,
     projectlessWorkspace: {

@@ -119,7 +119,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
         CODEX_THREAD_ID: process.env.CODEX_THREAD_ID,
         NODE_OPTIONS: process.env.NODE_OPTIONS,
         NODE_PATH: process.env.NODE_PATH,
-        codexhostKeys: Object.keys(process.env).filter((key) => key.startsWith("CODEXHOST_")),
+        codexplusKeys: Object.keys(process.env).filter((key) => key.startsWith("CODEXPLUS_")),
       },
     }) + "\n",
   );

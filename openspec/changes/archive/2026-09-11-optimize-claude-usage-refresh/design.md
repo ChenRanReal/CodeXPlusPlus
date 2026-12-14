@@ -110,7 +110,7 @@ Tool completion 不触发任何 Usage 请求，因为本地 Tool 执行本身没
 
 ### 6. 显式刷新扩展现有固定 inspection，而不是创建通用查询通道
 
-`codexhost/thread/usage/inspect` 增加一个可选、严格枚举的读取模式，例如 `refresh: "exact"`；省略时只读当前内存快照。Host 解析到 External Claude Thread 后，先返回或保留已有快照，并调用 Harness Session 的可选 Usage refresh capability。刷新结果通过现有有序 `session.usage.changed` 与 `codexhost/thread/usage/updated` 到达 Renderer。
+`codexplus/thread/usage/inspect` 增加一个可选、严格枚举的读取模式，例如 `refresh: "exact"`；省略时只读当前内存快照。Host 解析到 External Claude Thread 后，先返回或保留已有快照，并调用 Harness Session 的可选 Usage refresh capability。刷新结果通过现有有序 `session.usage.changed` 与 `codexplus/thread/usage/updated` 到达 Renderer。
 
 Renderer 在用户打开 Popover 或触发刷新时请求 exact 模式，并继续使用 Thread ID、Composer identity 和单调 generation 拒绝过期结果。普通通知和初始 Composer 绑定不自动请求 exact Context。
 

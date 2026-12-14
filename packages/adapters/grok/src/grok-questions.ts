@@ -8,12 +8,12 @@ import {
   type HostQuestionInteraction,
   type InteractionRespondAccepted,
   type InteractionRespondCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostInteractionIdSchema,
   type HostInteractionId,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export const GROK_ASK_USER_QUESTION_METHOD = "_x.ai/ask_user_question";
 

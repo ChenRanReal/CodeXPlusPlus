@@ -1,6 +1,6 @@
 # Claude Code 后台命令与 Desktop 后台终端
 
-Claude 在 `run_in_background` 下启动 Bash 时，原生结果立即返回并把命令交给原生后台任务管理。codexhost 不结束该命令 Item，而是让它脱离当前 Turn 继续运行，实时读取原生输出文件；原生任务结束时再补齐 Item 的最终状态。Desktop 据此把这些 Item 列入侧栏 "Background processes"，用户保留实时输出。
+Claude 在 `run_in_background` 下启动 Bash 时，原生结果立即返回并把命令交给原生后台任务管理。codexplus 不结束该命令 Item，而是让它脱离当前 Turn 继续运行，实时读取原生输出文件；原生任务结束时再补齐 Item 的最终状态。Desktop 据此把这些 Item 列入侧栏 "Background processes"，用户保留实时输出。
 
 ## 用户可见行为
 

@@ -75,7 +75,7 @@ import {
 
 function testSocketPath(): string {
   return process.platform === "win32"
-    ? `\\\\.\\pipe\\codexhost-remote-${process.pid}-${Date.now()}`
+    ? `\\\\.\\pipe\\codexplus-remote-${process.pid}-${Date.now()}`
     : path.join("/tmp", `ch-${process.pid}-${Date.now()}`, "control.sock");
 }
 
@@ -161,13 +161,13 @@ describe("remote SSH app-server transport", () => {
     ];
 
     expect(
-      officialListenerArgumentsForRemoteListener(incoming, "/tmp/codexhost-official.sock"),
+      officialListenerArgumentsForRemoteListener(incoming, "/tmp/codexplus-official.sock"),
     ).toEqual([
       "-c",
       "features.code_mode_host=true",
       "app-server",
       "--listen",
-      "unix:///tmp/codexhost-official.sock",
+      "unix:///tmp/codexplus-official.sock",
       "--analytics-default-enabled",
     ]);
   });
@@ -182,7 +182,7 @@ describe("remote SSH app-server transport", () => {
       "--ws-token-sha256=deadbeef",
       "--ws-shared-secret-file",
       "/tmp/shared-secret",
-      "--ws-issuer=codexhost",
+      "--ws-issuer=codexplus",
       "--ws-audience",
       "codex-app-server",
       "--ws-max-clock-skew-seconds=30",
@@ -190,10 +190,10 @@ describe("remote SSH app-server transport", () => {
     ];
 
     expect(
-      officialListenerArgumentsForRemoteListener(incoming, "/tmp/codexhost-official.sock"),
+      officialListenerArgumentsForRemoteListener(incoming, "/tmp/codexplus-official.sock"),
     ).toEqual([
       "app-server",
-      "--listen=unix:///tmp/codexhost-official.sock",
+      "--listen=unix:///tmp/codexplus-official.sock",
       "--analytics-default-enabled",
     ]);
     expect(incoming).toEqual([
@@ -205,7 +205,7 @@ describe("remote SSH app-server transport", () => {
       "--ws-token-sha256=deadbeef",
       "--ws-shared-secret-file",
       "/tmp/shared-secret",
-      "--ws-issuer=codexhost",
+      "--ws-issuer=codexplus",
       "--ws-audience",
       "codex-app-server",
       "--ws-max-clock-skew-seconds=30",
@@ -310,12 +310,12 @@ describe("remote SSH app-server transport", () => {
 
       expect(isRemoteUnixListenerInvocation(incoming)).toBe(true);
       expect(
-        officialListenerArgumentsForRemoteListener(incoming, "/tmp/codexhost-official.sock"),
+        officialListenerArgumentsForRemoteListener(incoming, "/tmp/codexplus-official.sock"),
       ).toEqual([
         "app-server",
         ...mcpLaunchCwd,
         "--listen",
-        "unix:///tmp/codexhost-official.sock",
+        "unix:///tmp/codexplus-official.sock",
         ...pluginMcpLaunchCwd,
       ]);
       expect(stdioArgumentsForRemoteListener(incoming)).toEqual([
@@ -802,7 +802,7 @@ describe("remote SSH app-server transport", () => {
   it.skipIf(process.platform === "win32")(
     "refuses to place the control socket directly in a shared temporary directory",
     async () => {
-      const socketPath = path.join("/tmp", `codexhost-shared-${process.pid}-${Date.now()}.sock`);
+      const socketPath = path.join("/tmp", `codexplus-shared-${process.pid}-${Date.now()}.sock`);
       const listener = createRemoteAppServerWebSocketListener({
         socketPath,
         diagnosticOutput: new PassThrough(),

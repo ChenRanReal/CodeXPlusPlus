@@ -11,8 +11,8 @@ import type {
   OpenSessionInput,
   HarnessExecutionPolicy,
   HostThreadSnapshot,
-} from "@codexhost/harness-adapter";
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 import type { OpenCodeAdapterOptions } from "../opencode-adapter.js";
 import { openCodeCommandCatalog } from "../opencode-adapter.js";
 import {

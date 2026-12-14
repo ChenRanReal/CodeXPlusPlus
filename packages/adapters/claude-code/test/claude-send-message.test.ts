@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Query, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 
 import { ClaudeCodeAdapter } from "../src/index.js";
 import { ClaudeSdkTransport } from "../src/sdk-transport.js";

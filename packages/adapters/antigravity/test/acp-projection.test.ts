@@ -1,11 +1,11 @@
 import path from "node:path";
 import type { CreateElicitationRequest, RequestPermissionRequest } from "@agentclientprotocol/sdk";
-import { validateHostInteractionResponse, type HostEvent } from "@codexhost/harness-adapter";
+import { validateHostInteractionResponse, type HostEvent } from "@codexplus/harness-adapter";
 import {
   hostInteractionIdSchema,
   hostItemIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { applyPatch } from "diff";
 import { describe, expect, it, vi } from "vitest";
 import {

@@ -34,7 +34,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-pi-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-pi-import-")));
   roots.push(root);
   const cwd = path.join(root, "project");
   const sessions = path.join(root, "sessions");

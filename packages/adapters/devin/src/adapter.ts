@@ -29,13 +29,13 @@ import {
   type ThinkingSelectCompleted,
   type PermissionModeSelectCommand,
   type PermissionModeSelectCompleted,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   harnessPermissionModeIdSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   devinCapabilities,
   devinCatalog,

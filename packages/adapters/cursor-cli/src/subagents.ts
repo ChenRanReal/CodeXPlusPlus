@@ -1,15 +1,15 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import type {
   HostEvent,
   HostItemOutcome,
   HostSubagentDelegationItem,
   HostThreadSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   nativeTurnRefSchema,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { SessionNotification } from "@agentclientprotocol/sdk";
 import { createHash } from "node:crypto";
 

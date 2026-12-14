@@ -10,7 +10,7 @@ import {
 const candidate = (pid, command, parentPid = 1) => ({ pid, parentPid, created: "start", command });
 const supervisor = candidate(
   100,
-  "/release/bin/codexhost web-service serve --node /node --web-runtime /release/app/web-server.mjs --data /data --ready-file /data/ready",
+  "/release/bin/codexplus web-service serve --node /node --web-runtime /release/app/web-server.mjs --data /data --ready-file /data/ready",
 );
 const web = candidate(
   101,
@@ -18,7 +18,7 @@ const web = candidate(
   100,
 );
 const json = async (file) =>
-  file.endsWith("/app/codexhost-distribution.json")
+  file.endsWith("/app/codexplus-distribution.json")
     ? { schemaVersion: 1, distribution: "installer" }
     : null;
 const identify = (process) => identifyStopTarget(process, { json });
@@ -39,7 +39,7 @@ describe("development stop", () => {
           ),
           {
             json: async (file) =>
-              file.endsWith("codexhost-distribution.json")
+              file.endsWith("codexplus-distribution.json")
                 ? { schemaVersion: 1, distribution }
                 : null,
           },
@@ -48,26 +48,26 @@ describe("development stop", () => {
     }
     expect(
       await identify(
-        candidate(100, '"C:\\release\\bin\\codexhost.exe" web-service serve --data "C:\\data"'),
+        candidate(100, '"C:\\release\\bin\\codexplus.exe" web-service serve --data "C:\\data"'),
       ),
     ).toMatchObject({ kind: "web-supervisor" });
     expect(await identifyStopTarget(web, { json: async () => null })).toBeNull();
     for (const command of [
-      "/release/bin/codexhost web-service stop --data /data",
-      "/release/bin/codexhost web-service ensure --data /data",
-      "/release/bin/codexhost web --background",
-      "/release/bin/codexhost host serve --data /data",
+      "/release/bin/codexplus web-service stop --data /data",
+      "/release/bin/codexplus web-service ensure --data /data",
+      "/release/bin/codexplus web --background",
+      "/release/bin/codexplus host serve --data /data",
       "/node other.js --entry /release/app/web-server.mjs",
       "/node /release/app/web-server.mjs.bak --background",
-      "/python /release/bin/codexhost web-service serve --data /data",
-      "/node /release/bin/codexhost web-service serve --data /data",
+      "/python /release/bin/codexplus web-service serve --data /data",
+      "/node /release/bin/codexplus web-service serve --data /data",
     ])
       expect(await identify(candidate(200, command))).toBeNull();
   });
 
   it("stops the Web supervisor and child before Host and waits for native Host cleanup", async () => {
-    const hostSupervisor = candidate(200, "/release/bin/codexhost host serve --data /data");
-    const host = candidate(201, "/node /release/app/host-runtime.mjs --codexhost-shared-host", 200);
+    const hostSupervisor = candidate(200, "/release/bin/codexplus host serve --data /data");
+    const host = candidate(201, "/node /release/app/host-runtime.mjs --codexplus-shared-host", 200);
     const console = candidate(300, "/node /release/app/console-server.mjs serve");
     let processes = [console, host, web, hostSupervisor, supervisor];
     const calls = [];
@@ -130,7 +130,7 @@ describe("development stop", () => {
         list: async () => [
           supervisor,
           web,
-          candidate(201, "/node /release/app/host-runtime.mjs --codexhost-shared-host", 999),
+          candidate(201, "/node /release/app/host-runtime.mjs --codexplus-shared-host", 999),
         ],
         identify,
         stop,
@@ -180,7 +180,7 @@ describe("development stop", () => {
       web,
     ]);
     expect(enumerate.mock.calls[0][1].at(-1)).toContain("GetOwnerSid");
-    expect(enumerate.mock.calls[0][1].at(-1)).toContain("Name = 'codexhost.exe'");
+    expect(enumerate.mock.calls[0][1].at(-1)).toContain("Name = 'codexplus.exe'");
   });
 
   it("reports services that remain rather than claiming completion", async () => {
@@ -216,7 +216,7 @@ describe("development stop", () => {
   });
 
   it("names a connected SSH listener that restarts the shared Host", async () => {
-    const listener = candidate(400, "codexhost remote app-server listener      ");
+    const listener = candidate(400, "codexplus remote app-server listener      ");
     const log = vi.fn();
     await expect(
       stopDevelopment({

@@ -1,10 +1,10 @@
-import { parseHostUsage, type HostUsage } from "@codexhost/harness-adapter";
+import { parseHostUsage, type HostUsage } from "@codexplus/harness-adapter";
 import {
   observeCodexRateLimitResetCredits,
   observeCodexRateLimits,
   type CodexRateLimitResetCredits,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 interface AccountSnapshot {
   usage: HostUsage | null;

@@ -9,7 +9,7 @@ import {
   type HarnessInspection,
   type HarnessDisplayEntries,
   type HarnessPreferenceSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import { groupOf, type Inspection } from "./harnesses.ts";
 export interface ModelSelection {
@@ -56,7 +56,7 @@ export class ChHarnessCatalog {
           refresh?.notified === false ? refresh.inspection : undefined,
         );
         if (refresh) refresh.notified = true;
-        events.emit("codexhost/harness-inspection-changed");
+        events.emit("codexplus/harness-inspection-changed");
       } else if (event.type === "hello") {
         const epoch = event.cursor.epoch;
         // Preserve in-flight or resolved plugin catalog when the initial hello matches the
@@ -75,7 +75,7 @@ export class ChHarnessCatalog {
         this.inspections.clear();
         this.pendingRefreshes.clear();
         this.refreshing.clear();
-        events.emit("codexhost/harness-inspection-changed");
+        events.emit("codexplus/harness-inspection-changed");
       }
     });
   }
@@ -96,7 +96,7 @@ export class ChHarnessCatalog {
     const generation = this.pluginsGeneration;
     this.pluginsEpoch = this.currentEpoch?.() ?? this.lastHelloEpoch;
     const plugins = this.host
-      .request("codexhost/harness/plugins/list", { includeSupersession: true })
+      .request("codexplus/harness/plugins/list", { includeSupersession: true })
       .catch((error: unknown) => {
         if (
           !(error instanceof RpcError) ||
@@ -104,7 +104,7 @@ export class ChHarnessCatalog {
           (error.details as { hostCode?: unknown } | undefined)?.hostCode !== -32602
         )
           throw error;
-        return this.host.request("codexhost/harness/plugins/list", {});
+        return this.host.request("codexplus/harness/plugins/list", {});
       })
       .then((value) => {
         const filtered = harnessPluginListResultSchema
@@ -163,7 +163,7 @@ export class ChHarnessCatalog {
       };
       const request = retryCredentials
         ? this.host
-            .request("codexhost/harness/inspect", { ...params, credentialAccess: "retry" })
+            .request("codexplus/harness/inspect", { ...params, credentialAccess: "retry" })
             .catch((error: unknown) => {
               // A preview can reuse an older shared Host. Retry only a rejected parameter, not an uncertain result.
               if (!(
@@ -172,9 +172,9 @@ export class ChHarnessCatalog {
                 (error.details as { hostCode?: unknown }).hostCode === -32602
               ))
                 throw error;
-              return this.host.request("codexhost/harness/inspect", params);
+              return this.host.request("codexplus/harness/inspect", params);
             })
-        : this.host.request("codexhost/harness/inspect", params);
+        : this.host.request("codexplus/harness/inspect", params);
       inspection = request
         .then((value) => {
           const result = harnessInspectionSchema.parse(value);

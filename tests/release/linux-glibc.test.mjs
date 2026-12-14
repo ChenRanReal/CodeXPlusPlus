@@ -43,7 +43,7 @@ describe("Linux glibc release baseline", () => {
             ? "0000 DF *UND* 0000 (GLIBC_2.34) __libc_start_main\n"
             : "0000 DF *UND* 0000 (GLIBC_2.28) statx\n",
       }),
-    ).toThrow("bin/codexhost requires GLIBC_2.34, exceeding the GLIBC_2.28 release baseline");
+    ).toThrow("bin/codexplus requires GLIBC_2.34, exceeding the GLIBC_2.28 release baseline");
   });
 
   it("links through cargo-zigbuild at the baseline without a full strip", () => {
@@ -60,9 +60,9 @@ describe("Linux glibc release baseline", () => {
     const stripped = [];
     stripLinuxDebugInfo({ packageRoot: "/package", strip: (binary) => stripped.push(binary) });
     expect(stripped).toEqual([
-      "/package/bin/codexhost",
-      "/package/libexec/codexhost-shim",
-      "/package/libexec/codexhost-updater",
+      "/package/bin/codexplus",
+      "/package/libexec/codexplus-shim",
+      "/package/libexec/codexplus-updater",
     ]);
   });
 
@@ -72,7 +72,7 @@ describe("Linux glibc release baseline", () => {
       packageRoot: "/package",
       trace: (binaries) => {
         traced.push(...binaries);
-        return "/package/bin/codexhost:\n\tlibc.so.6 => /lib64/libc.so.6 (0x00007f0000000000)\n";
+        return "/package/bin/codexplus:\n\tlibc.so.6 => /lib64/libc.so.6 (0x00007f0000000000)\n";
       },
     });
     expect(traced).toEqual(LINUX_NATIVE_EXECUTABLES.map((relative) => `/package/${relative}`));
@@ -85,14 +85,14 @@ describe("Linux glibc release baseline", () => {
         packageRoot: "/package",
         trace: () =>
           [
-            "/package/libexec/codexhost-shim:",
-            "/package/libexec/codexhost-shim: /lib64/libc.so.6: version `GLIBC_2.34' not found (required by /package/libexec/codexhost-shim)",
+            "/package/libexec/codexplus-shim:",
+            "/package/libexec/codexplus-shim: /lib64/libc.so.6: version `GLIBC_2.34' not found (required by /package/libexec/codexplus-shim)",
             "\tlibc.so.6 => /lib64/libc.so.6 (0x00007f0000000000)",
             "\tlibgcc_s.so.1 => not found",
           ].join("\n"),
       }),
     ).toThrow(
-      /GLIBC_2\.34' not found \(required by \/package\/libexec\/codexhost-shim\)\nlibgcc_s\.so\.1 => not found$/u,
+      /GLIBC_2\.34' not found \(required by \/package\/libexec\/codexplus-shim\)\nlibgcc_s\.so\.1 => not found$/u,
     );
   });
 });

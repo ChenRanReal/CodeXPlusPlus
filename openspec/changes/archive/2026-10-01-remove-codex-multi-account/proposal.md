@@ -8,7 +8,7 @@ CodexHost-owned Codex multi-account login, switching, and credential vaults comp
 - Remove dedicated Host handlers for those account methods. Leftover requests follow the existing path for methods Host does not own. Do not keep `unavailable` stubs or add a compatibility layer.
 - Keep Settings → Accounts as a read-only identity and quota page for the current Codex account and other Harness `inspectAccount()` snapshots. Show reset-credit count when official data includes it; CodexHost never consumes reset credits.
 - Keep the existing menu bar / taskbar current-account quota display. Do not add a quota surface or refresh mechanism. Keep official Desktop login/logout on the official backend.
-- Leave existing `.codexhost-native-accounts` files unused; do not migrate, salvage, or replay them.
+- Leave existing `.codexplus-native-accounts` files unused; do not migrate, salvage, or replay them.
 - Do not edit `openspec/changes/implement-codex-native-accounts`. This change is the new product contract for Codex accounts.
 
 ## Capabilities

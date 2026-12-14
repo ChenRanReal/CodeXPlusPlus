@@ -3,7 +3,7 @@ import {
   type HarnessModelCatalog,
   type HarnessModelRef,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** Last Model list painted for one Host, Harness, and working directory. */
 export interface RendererModelCatalogFrame {

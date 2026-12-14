@@ -1,6 +1,6 @@
 ## Context
 
-External Thread ownership is now persisted in the Mapping Store and the active history/Fork change exposes `codexhost/thread/inspect` to restore an opened conversation Composer. That operation deliberately resolves the full external runtime: an unloaded mapped Thread may call `HarnessAdapter.open(resume)`, read a Snapshot, and align history. Reusing it for every mounted sidebar row would make passive list rendering start Native Sessions and perform unrelated history I/O.
+External Thread ownership is now persisted in the Mapping Store and the active history/Fork change exposes `codexplus/thread/inspect` to restore an opened conversation Composer. That operation deliberately resolves the full external runtime: an unloaded mapped Thread may call `HarnessAdapter.open(resume)`, read a Snapshot, and align history. Reusing it for every mounted sidebar row would make passive list rendering start Native Sessions and perform unrelated history I/O.
 
 Supported Codex Desktop builds render mounted local sidebar rows with `data-app-action-sidebar-thread-row`, `data-app-action-sidebar-thread-id`, `data-app-action-sidebar-thread-host-id`, `data-thread-title-trigger`, and `data-thread-title`. Controlled validation proved that `data-app-action-sidebar-thread-id` is an opaque task key, not the Host Thread ID. The owning row Fiber has repeated but equal `conversationId` props whose `dataAttributes` exactly match the row attributes. Current rows are virtualized and may be replaced or reused. The row component already has title-prefix layout, while right-side space is owned by runtime status and hover actions. Existing Renderer Agent controls already own reviewed Pi and development-gated Claude Code artwork.
 
@@ -29,9 +29,9 @@ The active history/Fork change explicitly excludes complete external `thread/lis
 
 Shared Contracts adds strict params containing one to 100 unique Host Thread IDs and a strict result containing one ordered ownership entry per requested ID. An entry is either `owner: "codex"` or `owner: "external"` with a bounded Harness ID. Renderer validates that the response contains exactly the requested IDs once each.
 
-The fixed method is `codexhost/thread/ownership/list`. A batch avoids one request per row while the bound prevents an unbounded Mapping Store query. The response excludes transport Models, cwd, title, Native refs, runtime status, and history.
+The fixed method is `codexplus/thread/ownership/list`. A batch avoids one request per row while the bound prevents an unbounded Mapping Store query. The response excludes transport Models, cwd, title, Native refs, runtime status, and history.
 
-Alternative: reuse `codexhost/thread/inspect`. Rejected because it restores unloaded external runtime state and needs effective Model data for Composer restoration.
+Alternative: reuse `codexplus/thread/inspect`. Rejected because it restores unloaded external runtime state and needs effective Model data for Composer restoration.
 
 Alternative: encode Harness in `modelProvider`, `agentNickname`, `agentRole`, or `extra`. Rejected because Provider and Harness are distinct domains, Agent fields describe Codex Subagents, and private payload preservation is not a stable Renderer contract.
 

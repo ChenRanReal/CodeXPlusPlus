@@ -6,7 +6,7 @@ import {
   parseHostUsage,
   type HarnessOutput,
   type HarnessSession,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import type { SessionNotification } from "@agentclientprotocol/sdk";
 import {
   codeBuddyProjectSlug,
@@ -15,13 +15,13 @@ import {
   modelRef,
   type CodeBuddyClient,
   type CodeBuddyClientFactory,
-} from "@codexhost/adapter-codebuddy";
+} from "@codexplus/adapter-codebuddy";
 import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 import { WORKBUDDY_RUNTIME_PROFILE } from "../src/common.js";
 
@@ -572,8 +572,8 @@ describe("WorkBuddy Adapter identity", () => {
   });
 
   it("reads default history only from .workbuddy-ai", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "codexhost-workbuddy-"));
-    const cwd = await mkdtemp(path.join(tmpdir(), "codexhost-workbuddy-cwd-"));
+    const home = await mkdtemp(path.join(tmpdir(), "codexplus-workbuddy-"));
+    const cwd = await mkdtemp(path.join(tmpdir(), "codexplus-workbuddy-cwd-"));
     const sessionId = "workbuddy-history";
     const slug = codeBuddyProjectSlug(cwd, WORKBUDDY_RUNTIME_PROFILE);
     const workBuddyProject = path.join(home, ".workbuddy-ai", "projects", slug);

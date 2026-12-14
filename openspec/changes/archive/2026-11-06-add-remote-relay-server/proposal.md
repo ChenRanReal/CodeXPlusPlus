@@ -35,5 +35,5 @@
 ## Impact
 
 - 新增 `packages/remote-relay`，只依赖 Node 内置模块和 `ws`；纳入 `tsconfig.json` 引用和 `tools/check-boundaries.mjs`，不得依赖 `host-runtime`、Adapter 或 Web Server。
-- 后续 `packages/web-server` 通过 `@codexhost/remote-relay` 的协议导出使用 ID 派生和注册格式。
+- 后续 `packages/web-server` 通过 `@codexplus/remote-relay` 的协议导出使用 ID 派生和注册格式。
 - 部署要求：一台监听 443 的公网服务器、控制地址的证书，以及泛域名解析。

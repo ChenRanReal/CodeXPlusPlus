@@ -297,7 +297,7 @@ async fn open_web_browser(shell: State<'_, Shell>) -> Result<WebAccessInfo, Stri
     };
     let login = ready.login_url;
     tauri::async_runtime::spawn_blocking(move || {
-        codexhost_platform::open_external_url(login.as_str())
+        codexplus_platform::open_external_url(login.as_str())
             .map_err(|error| format!("Could not open the system browser: {error}"))
     })
     .await
@@ -521,6 +521,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                     });
                 })?;
             show_main(&app_handle, None);
+            tray::warn_if_codex_login_conflicts(&app_handle, &locale);
             if !onboarding {
                 begin_web(&app_handle, false);
             }

@@ -12,6 +12,6 @@ The production Launcher SHALL distinguish stale-launcher recovery, clean Desktop
 - **THEN** Launcher MUST use the existing clean launch with Shim, Host configuration, temporary loopback Chromium Renderer CDP, Renderer, and Controller supervision
 
 #### Scenario: Independently started official Desktop is running
-- **WHEN** a target Codex Desktop root exists without a live codexhost owner and authenticated Controller
-- **THEN** Launcher MUST instruct the user to fully quit Codex before starting codexhost
+- **WHEN** a target Codex Desktop root exists without a live codexplus owner and authenticated Controller
+- **THEN** Launcher MUST instruct the user to fully quit Codex before starting codexplus
 - **AND** it MUST NOT inject, restart, or terminate that Desktop

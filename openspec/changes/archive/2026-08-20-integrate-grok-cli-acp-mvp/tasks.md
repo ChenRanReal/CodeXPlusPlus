@@ -6,7 +6,7 @@
 
 ## 2. Host 路由
 
-- [x] 2.1 在 Protocol Core 增加 `grok` 和 `codexhost/grok-native` carrier，并在生产组合、构建和发布中注册 GrokAdapter
+- [x] 2.1 在 Protocol Core 增加 `grok` 和 `codexplus/grok-native` carrier，并在生产组合、构建和发布中注册 GrokAdapter
 - [x] 2.2 通过现有通用 External Thread 路径验证 Grok create、Turn、cancel、read、resume、inspection、Usage 和 close，不在 Host Runtime 增加 ACP/Grok 事件分支
 
 ## 3. Renderer

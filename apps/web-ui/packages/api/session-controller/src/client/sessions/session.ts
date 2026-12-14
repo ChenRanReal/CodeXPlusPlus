@@ -5,7 +5,7 @@ import {
   WEB_ACTIVE_TURN_PROJECTION,
   WEB_FOLLOW_PROJECTION_KEYS,
   type WebToolOutputReference,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { ToolOutputCache } from "../tool-output.ts";
 import type { InboxState, InboxTarget } from "@deepseek-ai/dsh-agent/types";
 import { randomUUID } from "@deepseek-ai/dsh-util-crypto";

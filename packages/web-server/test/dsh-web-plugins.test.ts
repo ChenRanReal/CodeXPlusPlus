@@ -4,15 +4,15 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { createDshWebBackend, type WebPluginRuntime } from "@codexhost/dsh-web-backend";
-import { readWebPluginBundle } from "@codexhost/dsh-web-backend/plugin-bundles";
+import { createDshWebBackend, type WebPluginRuntime } from "@codexplus/dsh-web-backend";
+import { readWebPluginBundle } from "@codexplus/dsh-web-backend/plugin-bundles";
 
 function file(path: string, content: string): void {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, content);
 }
 function fixture(t: TestContext, name = "test-web-plugin") {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-native-plugin-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-native-plugin-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const directory = join(root, "node_modules", name);
   file(

@@ -1,4 +1,4 @@
-/** DSH's route and index service embedded behind the codexhost HTTP carrier. */
+/** DSH's route and index service embedded behind the codexplus HTTP carrier. */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
 import { Service, type Context } from "@deepseek-ai/cordis";

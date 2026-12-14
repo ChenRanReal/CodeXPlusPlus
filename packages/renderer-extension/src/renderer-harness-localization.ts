@@ -2,7 +2,7 @@ import {
   localizeHarnessPresentation,
   type HarnessCommandDescriptor,
   type HarnessPermissionMode,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererSettingsLocale } from "./settings/localization.js";
 

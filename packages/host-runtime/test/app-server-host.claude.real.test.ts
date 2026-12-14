@@ -6,21 +6,21 @@ import { PassThrough } from "node:stream";
 import type { spawn, ChildProcessWithoutNullStreams } from "node:child_process";
 
 import { describe, expect, it } from "vitest";
-import { ClaudeCodeAdapter } from "@codexhost/adapter-claude-code";
-import { MappingStore } from "@codexhost/mapping-store";
-import { harnessPermissionModeIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { ClaudeCodeAdapter } from "@codexplus/adapter-claude-code";
+import { MappingStore } from "@codexplus/mapping-store";
+import { harnessPermissionModeIdSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import {
   CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID,
   encodeExternalTransportSelection,
   type ExternalHarnessId,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 import { AppServerHost } from "../src/index.js";
 
 type ClaudeAdapterDependencies = NonNullable<ConstructorParameters<typeof ClaudeCodeAdapter>[1]>;
 
-const RUN_REAL = process.env.CODEXHOST_RUN_CLAUDE_HOST_REAL === "1";
+const RUN_REAL = process.env.CODEXPLUS_RUN_CLAUDE_HOST_REAL === "1";
 const REAL_TIMEOUT_MS = 180_000;
 
 class OfficialProcess extends EventEmitter {
@@ -114,7 +114,7 @@ function writeRequest(input: PassThrough, request: JsonObject): void {
 describe("AppServerHost hermetic Claude projection", () => {
   it("keeps a successful Claude Turn mapped and rereads its Native history", async () => {
     const mappingStoreDirectory = await fs.mkdtemp(
-      path.join(tmpdir(), "codexhost-host-claude-hermetic-"),
+      path.join(tmpdir(), "codexplus-host-claude-hermetic-"),
     );
     let uuid = 0;
     let nativeSessionId: string | undefined;
@@ -218,7 +218,7 @@ describe("AppServerHost hermetic Claude projection", () => {
       desktopInput,
       desktopOutput,
       diagnosticOutput,
-      environment: { CODEXHOST_DATA_DIR: mappingStoreDirectory },
+      environment: { CODEXPLUS_DATA_DIR: mappingStoreDirectory },
       externalAdapters: new Map([["claude-code", claudeAdapter]]),
       mappingStore,
       spawnOfficial: (() =>
@@ -301,9 +301,9 @@ describe.skipIf(!RUN_REAL)("AppServerHost real Claude projection", () => {
   it(
     "projects one real Claude text Turn through the registered external Harness path",
     async () => {
-      const workspace = path.resolve(".codexhost", "claude-host-real", "workspace");
+      const workspace = path.resolve(".codexplus", "claude-host-real", "workspace");
       await fs.mkdir(workspace, { recursive: true });
-      const prompt = "Reply with exactly CODEXHOST_CLAUDE_HOST_OK.";
+      const prompt = "Reply with exactly CODEXPLUS_CLAUDE_HOST_OK.";
       await fs.writeFile(path.join(workspace, "prompt.local.txt"), `${prompt}\n`, "utf8");
 
       const desktopInput = new PassThrough();
@@ -370,9 +370,9 @@ describe.skipIf(!RUN_REAL)("AppServerHost real Claude projection", () => {
   it(
     "steers a running real Claude Turn natively without starting another Turn",
     async () => {
-      const workspace = path.resolve(".codexhost", "claude-host-real", "steer-workspace");
+      const workspace = path.resolve(".codexplus", "claude-host-real", "steer-workspace");
       await fs.mkdir(workspace, { recursive: true });
-      const mappingStoreDirectory = await fs.mkdtemp(path.join(tmpdir(), "codexhost-steer-real-"));
+      const mappingStoreDirectory = await fs.mkdtemp(path.join(tmpdir(), "codexplus-steer-real-"));
       const desktopInput = new PassThrough();
       const desktopOutput = new PassThrough();
       // Claude Code runs the scripted `sleep` without an Approval in the default permission mode;
@@ -437,7 +437,7 @@ describe.skipIf(!RUN_REAL)("AppServerHost real Claude projection", () => {
 
         writeRequest(desktopInput, {
           id: 3,
-          method: "codexhost/thread/steering/inspect",
+          method: "codexplus/thread/steering/inspect",
           params: { threadId },
         });
         await expect(collector.waitFor((message) => requestId(message, 3))).resolves.toMatchObject({
@@ -446,7 +446,7 @@ describe.skipIf(!RUN_REAL)("AppServerHost real Claude projection", () => {
         // A Harness command keeps the stop-then-start path even while native steering is available.
         writeRequest(desktopInput, {
           id: 30,
-          method: "codexhost/thread/steering/inspect",
+          method: "codexplus/thread/steering/inspect",
           params: { threadId, text: "/compact" },
         });
         await expect(collector.waitFor((message) => requestId(message, 30))).resolves.toMatchObject(
@@ -530,9 +530,9 @@ describe.skipIf(!RUN_REAL)("AppServerHost real Claude projection", () => {
   it(
     "stops and restarts a real Claude Turn steered while it streams text without tools",
     async () => {
-      const workspace = path.resolve(".codexhost", "claude-host-real", "steer-text-workspace");
+      const workspace = path.resolve(".codexplus", "claude-host-real", "steer-text-workspace");
       await fs.mkdir(workspace, { recursive: true });
-      const mappingStoreDirectory = await fs.mkdtemp(path.join(tmpdir(), "codexhost-steer-real-"));
+      const mappingStoreDirectory = await fs.mkdtemp(path.join(tmpdir(), "codexplus-steer-real-"));
       const desktopInput = new PassThrough();
       const desktopOutput = new PassThrough();
       // Claude Code runs the scripted `sleep` without an Approval in the default permission mode;
@@ -593,7 +593,7 @@ describe.skipIf(!RUN_REAL)("AppServerHost real Claude projection", () => {
 
         writeRequest(desktopInput, {
           id: 3,
-          method: "codexhost/thread/steering/inspect",
+          method: "codexplus/thread/steering/inspect",
           params: { threadId },
         });
         await expect(collector.waitFor((message) => requestId(message, 3))).resolves.toMatchObject({
@@ -659,12 +659,12 @@ describe.skipIf(!RUN_REAL)("AppServerHost real Claude projection", () => {
     "steers a held real Claude Turn's continuation without stopping its background Subagent",
     async () => {
       const workspace = path.resolve(
-        ".codexhost",
+        ".codexplus",
         "claude-host-real",
         "continuation-steer-workspace",
       );
       await fs.mkdir(workspace, { recursive: true });
-      const mappingStoreDirectory = await fs.mkdtemp(path.join(tmpdir(), "codexhost-cont-steer-"));
+      const mappingStoreDirectory = await fs.mkdtemp(path.join(tmpdir(), "codexplus-cont-steer-"));
       const desktopInput = new PassThrough();
       const desktopOutput = new PassThrough();
       // Claude Code runs the scripted `sleep` without an Approval in the default permission mode;
@@ -747,7 +747,7 @@ describe.skipIf(!RUN_REAL)("AppServerHost real Claude projection", () => {
         for (let inspectId = 3; Date.now() < inspectDeadline; inspectId += 1) {
           writeRequest(desktopInput, {
             id: inspectId,
-            method: "codexhost/thread/steering/inspect",
+            method: "codexplus/thread/steering/inspect",
             params: { threadId },
           });
           const inspect = await collector.waitFor((message) => requestId(message, inspectId));

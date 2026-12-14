@@ -1,4 +1,4 @@
-import { decodeHarnessPluginRoute } from "@codexhost/shared-contracts";
+import { decodeHarnessPluginRoute } from "@codexplus/shared-contracts";
 
 export function isNativeModelCarrierLoadingButton(button: HTMLButtonElement): boolean {
   if (

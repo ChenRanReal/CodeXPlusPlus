@@ -1,7 +1,7 @@
 import { readFile, realpath, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { npmInstallation } from "@codexhost/harness-discovery";
+import { npmInstallation } from "@codexplus/harness-discovery";
 import { resolvePiExecutable } from "./command.js";
 
 /** Matches the official managed launcher or Pi's global npm package. */

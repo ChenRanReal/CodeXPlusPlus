@@ -11,7 +11,7 @@ import type {
   HarnessSessionState,
   InspectHarnessInput,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   harnessPermissionModeIdSchema,
@@ -19,7 +19,7 @@ import {
   type HarnessCommandCatalog,
   type HarnessId,
   type HarnessModelCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { InitializeResponse, PromptResponse } from "@agentclientprotocol/sdk";
 
 import {

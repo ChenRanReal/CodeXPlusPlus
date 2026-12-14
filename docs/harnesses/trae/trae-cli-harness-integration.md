@@ -21,7 +21,7 @@ traecli --enable personal_user_login login --personal
 ```
 
 The command is shown on the connection page and in the inspection error when
-`traecli login status` is not signed in. codexhost does not store the token
+`traecli login status` is not signed in. codexplus does not store the token
 and does not exchange it. Later ACP processes use the same `TRAE_HOME`.
 
 TRAE CLI 1.0 has no ACP server. Inspection requires 0.217.0 or later.

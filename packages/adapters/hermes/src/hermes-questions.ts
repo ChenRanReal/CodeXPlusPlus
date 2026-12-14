@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { hostInteractionIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+import { hostInteractionIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import {
   validateHostQuestionResponse,
   type HarnessOutput,
@@ -8,7 +8,7 @@ import {
   type HostQuestionResponse,
   type InteractionRespondCommand,
   type InteractionRespondAccepted,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import type { HermesQuestionRequest } from "./hermes-transport.js";
 
 /** Owns native Question validation and exactly-once settlement independently of transport. */

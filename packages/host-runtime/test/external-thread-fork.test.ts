@@ -1,14 +1,14 @@
 import { mkdtempSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OpenSessionInput, HostThreadSnapshot } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
+import type { OpenSessionInput, HostThreadSnapshot } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
 import {
   decodeExternalTransportSelection,
   encodeExternalTransportSelection,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   harnessModelCatalogSchema,
@@ -16,7 +16,7 @@ import {
   harnessThinkingOptionIdSchema,
   hostThreadIdSchema,
   jsonObjectSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 import {
   closeFixture,
@@ -133,7 +133,7 @@ describe("External Fork Model persistence", () => {
 
   it("removes the provisional Fork and closes its Session if saving the actual Model fails", async () => {
     const adapter = new NativeForkDefaultsAdapter();
-    const fixtureDirectory = mkdtempSync(path.join(os.tmpdir(), "codexhost-fork-model-"));
+    const fixtureDirectory = mkdtempSync(path.join(os.tmpdir(), "codexplus-fork-model-"));
     const store = new MappingStore({
       directory: fixtureDirectory,
       beforeReplace(record) {
@@ -243,7 +243,7 @@ describe("External selected Model persistence", () => {
       if (!source) throw new Error("Missing source Session");
       writeRequest(fixture.desktopInput, {
         id: 5,
-        method: "codexhost/thread/model/select",
+        method: "codexplus/thread/model/select",
         params: jsonObjectSchema.parse({ threadId: sourceId, model: opus }),
       });
       await expect(

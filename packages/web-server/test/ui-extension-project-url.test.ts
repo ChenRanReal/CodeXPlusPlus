@@ -67,7 +67,7 @@ const cases: { name: string; source: string; manifest: unknown; expected?: strin
 
 for (const { name, source, manifest, expected } of cases) {
   it(name, (t) => {
-    const directory = mkdtempSync(join(tmpdir(), "codexhost-extension-link-"));
+    const directory = mkdtempSync(join(tmpdir(), "codexplus-extension-link-"));
     t.after(() => rmSync(directory, { recursive: true, force: true }));
     if (manifest !== null) writeFileSync(join(directory, "package.json"), JSON.stringify(manifest));
     assert.equal(extensionProjectUrl(directory, source), expected);

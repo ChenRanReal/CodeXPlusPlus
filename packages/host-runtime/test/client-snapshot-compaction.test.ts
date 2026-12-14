@@ -1,4 +1,4 @@
-import type { ClientThreadSnapshot } from "@codexhost/shared-contracts";
+import type { ClientThreadSnapshot } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -130,7 +130,7 @@ describe("client snapshot compaction", () => {
     expect(items.find((item) => item.id === "short")).toEqual(command("short", "ok"));
     const long = items.find((item) => item.id === "long");
     expect((long?.aggregatedOutput as string).length).toBe(SNAPSHOT_TOOL_OUTPUT_PREVIEW);
-    expect(long?.codexhostTruncated).toEqual({
+    expect(long?.codexplusTruncated).toEqual({
       fields: [{ path: ["aggregatedOutput"], originalLength: big.length }],
     });
     expect(items.find((item) => item.id === "running")).toEqual(
@@ -142,7 +142,7 @@ describe("client snapshot compaction", () => {
       text: big,
     });
     const file = items.find((item) => item.id === "f");
-    expect(file?.codexhostTruncated).toEqual({
+    expect(file?.codexplusTruncated).toEqual({
       fields: [{ path: ["changes", 1, "diff"], originalLength: big.length + 1 }],
     });
     expect((file?.changes as Array<{ diff: string }>)[0]?.diff).toBe("small");

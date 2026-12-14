@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { lstat, open, realpath, stat } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
-import * as c from "@codexhost/shared-contracts";
+import * as c from "@codexplus/shared-contracts";
 import type { ChSessions } from "./ch-sessions.ts";
 import { compressResponse } from "./compression.ts";
 import { RpcError, type RpcRegistry } from "./transport.ts";

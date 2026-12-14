@@ -6,7 +6,7 @@ import {
   HARNESS_PLUGIN_MANIFEST_MAX_BYTES,
   harnessPluginManifestSchema,
   type HarnessPluginManifest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { pluginResourcePath, readPluginConfiguration, readPluginFile } from "./plugin-files.js";
 

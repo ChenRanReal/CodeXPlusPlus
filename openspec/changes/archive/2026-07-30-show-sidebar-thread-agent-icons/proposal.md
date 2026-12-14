@@ -1,6 +1,6 @@
 ## Why
 
-External Threads that already appear in the Codex Desktop sidebar are visually indistinguishable from Codex-owned Threads, even though codexhost has immutable Harness ownership in the Mapping Store. Users need a compact ownership signal before opening a Thread, without causing sidebar refreshes to resume Native Sessions or inspect conversation history.
+External Threads that already appear in the Codex Desktop sidebar are visually indistinguishable from Codex-owned Threads, even though codexplus has immutable Harness ownership in the Mapping Store. Users need a compact ownership signal before opening a Thread, without causing sidebar refreshes to resume Native Sessions or inspect conversation history.
 
 ## What Changes
 

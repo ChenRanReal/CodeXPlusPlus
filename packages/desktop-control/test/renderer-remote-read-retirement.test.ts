@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { RemoteSessionOperation } from "@codexhost/shared-contracts";
+import type { RemoteSessionOperation } from "@codexplus/shared-contracts";
 import { remoteConnectionsExpression } from "../src/remote-connections-control.js";
 import type { RemoteSessionTarget } from "../src/renderer-remote-sessions.js";
 
@@ -47,7 +47,7 @@ for (const point of points) {
       };
       let route: { manager: typeof manager } | null = { manager };
       const target: RemoteSessionTarget = {
-        __codexhostHostRoutingV1: {
+        __codexplusHostRoutingV1: {
           knownHostIds: () => [hostId],
           forHost: () => route,
         },
@@ -88,7 +88,7 @@ it("rejects a successful catalog response from a replaced route", async () => {
   };
   let route = { manager };
   const target: RemoteSessionTarget = {
-    __codexhostHostRoutingV1: { knownHostIds: () => [hostId], forHost: () => route },
+    __codexplusHostRoutingV1: { knownHostIds: () => [hostId], forHost: () => route },
   };
   const evaluate = new Function(
     "window",

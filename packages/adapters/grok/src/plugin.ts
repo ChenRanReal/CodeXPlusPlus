@@ -1,14 +1,14 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
-import { createHarnessInstaller, npmInstallation } from "@codexhost/harness-discovery";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { createHarnessInstaller, npmInstallation } from "@codexplus/harness-discovery";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { adoptedGrokHome, GrokAccountStore, grokDataDirectory } from "./accounts.js";
 import { resolveGrokExecutable } from "./command.js";
 import { isCursorMigrationActive } from "./cursor-migration.js";
 import { GrokAdapter } from "./grok-adapter.js";
 import { createGrokInstallation } from "./installation.js";
 
-export const GROK_COMMAND_ENV = "CODEXHOST_GROK_COMMAND";
+export const GROK_COMMAND_ENV = "CODEXPLUS_GROK_COMMAND";
 
 export async function createHarnessAdapter(context: HarnessPluginContext): Promise<GrokAdapter> {
   const environment = { ...context.environment };

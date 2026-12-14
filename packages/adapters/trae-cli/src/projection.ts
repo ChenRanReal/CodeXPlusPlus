@@ -7,7 +7,7 @@ import type {
   HostItemOutcome,
   HostItemSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
@@ -15,7 +15,7 @@ import {
   nativeTurnRefSchema,
   type HostTurnId,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { TraeRolloutTurn } from "./rollout-outcomes.js";
 

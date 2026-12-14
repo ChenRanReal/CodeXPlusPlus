@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/harness-broker",
+  "name": "@codexplus/harness-broker",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,8 +16,8 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@codexhost/harness-adapter": "0.0.0",
-    "@codexhost/shared-contracts": "0.0.0",
+    "@codexplus/harness-adapter": "0.0.0",
+    "@codexplus/shared-contracts": "0.0.0",
     "zod": "4.6.7"
   }
 }

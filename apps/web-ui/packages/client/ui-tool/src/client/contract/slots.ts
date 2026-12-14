@@ -1,5 +1,5 @@
 /** Tool UI slot declarations and their composed component props. */
-import type { WebToolOutputReference } from "@codexhost/shared-contracts";
+import type { WebToolOutputReference } from "@codexplus/shared-contracts";
 import type {
   HostObservable,
   InjectFace,

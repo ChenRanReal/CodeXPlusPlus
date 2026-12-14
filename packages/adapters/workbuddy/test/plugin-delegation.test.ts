@@ -3,27 +3,27 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { startHarnessBrokerServer } from "@codexhost/harness-broker";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { startHarnessBrokerServer } from "@codexplus/harness-broker";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import { createHarnessAdapter } from "../src/plugin.js";
 
 const delegationEnvironment = {
-  CODEXHOST_CLI_PATH: "/opt/codexhost/bin/codexhost",
-  CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-  CODEXHOST_RUNTIME_TOKEN: "private-runtime-token",
-  CODEXHOST_THREAD_ID: "workbuddy-child",
+  CODEXPLUS_CLI_PATH: "/opt/codexplus/bin/codexplus",
+  CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+  CODEXPLUS_RUNTIME_TOKEN: "private-runtime-token",
+  CODEXPLUS_THREAD_ID: "workbuddy-child",
 };
 
 describe("WorkBuddy managed broker delegation", () => {
-  it("forwards only scoped CODEXHOST variables on create and resume", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-workbuddy-broker-"));
+  it("forwards only scoped CODEXPLUS variables on create and resume", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-workbuddy-broker-"));
     const descriptorPath = path.join(root, "broker.json");
     const socketPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\codexhost-workbuddy-${randomUUID()}`
+        ? `\\\\.\\pipe\\codexplus-workbuddy-${randomUUID()}`
         : path.join(root, "broker.sock");
     const native = new FakeHarnessAdapter(harnessIdSchema.parse("workbuddy"));
     const open = vi.spyOn(native, "open");

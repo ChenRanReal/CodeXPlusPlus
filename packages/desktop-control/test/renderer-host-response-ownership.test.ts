@@ -125,14 +125,14 @@ describe.each([false, true])("native Host response ownership (injected: %s)", (i
       const { install, frame } = fixture(injected);
       const original = nativeClient();
       await install(original);
-      const first = original.sendRequest("codexhost/account/switch");
+      const first = original.sendRequest("codexplus/account/switch");
       const firstId = requestId(original);
       original.onResult(firstId, { committed: true });
       frame({ id: firstId, result: { committed: true } });
       await expect(first).resolves.toEqual({ committed: true });
 
       const settled = vi.fn();
-      const request = original.sendRequest("codexhost/account/switch");
+      const request = original.sendRequest("codexplus/account/switch");
       void request.then(settled, settled);
       const id = requestId(original);
       const replacement = nativeClient();
@@ -155,7 +155,7 @@ describe.each([false, true])("native Host response ownership (injected: %s)", (i
   it("replaces an older four-argument policy that lacks response ownership protection", async () => {
     const { install, target } = fixture(injected);
     const dispose = vi.fn();
-    target.__codexhostDraftPrewarmPolicyV1 = {
+    target.__codexplusDraftPrewarmPolicyV1 = {
       owns(manager: unknown, bridge: unknown, hostId: string, threads: unknown) {
         return !!manager && !!bridge && hostId === "local" && !!threads;
       },
@@ -172,7 +172,7 @@ describe.each([false, true])("native Host response ownership (injected: %s)", (i
       const { install, frame } = fixture(injected);
       const client = nativeClient();
       await install(client);
-      const promise = client.sendRequest("codexhost/account/list");
+      const promise = client.sendRequest("codexplus/account/list");
       const id = requestId(client);
       if (nativeFirst) client.onResult(id, {});
       frame({ id, result: {} });
@@ -187,7 +187,7 @@ describe.each([false, true])("native Host response ownership (injected: %s)", (i
     const { install, frame, target, events } = fixture(injected);
     const client = nativeClient();
     await install(client);
-    const promise = client.sendRequest("codexhost/account/list");
+    const promise = client.sendRequest("codexplus/account/list");
     const id = requestId(client);
     for (const source of [{}, target]) {
       events.dispatchEvent(
@@ -208,7 +208,7 @@ describe.each([false, true])("native Host response ownership (injected: %s)", (i
     const { install, frame } = fixture(injected);
     const client = nativeClient();
     await install(client);
-    const promise = client.sendRequest("codexhost/account/refresh");
+    const promise = client.sendRequest("codexplus/account/refresh");
     const id = requestId(client);
     const native = client.sendRequest("account/read");
     const nativeId = requestId(client, 1);

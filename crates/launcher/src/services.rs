@@ -29,7 +29,7 @@ pub fn finish_launch(print: bool) {
         && let Ok(mut announced) = WEB_ANNOUNCED.lock()
         && !*announced
     {
-        eprintln!("codexhost web: {}", owner.access.login_url);
+        eprintln!("codexplus web: {}", owner.access.login_url);
         *announced = true;
     }
 }
@@ -40,11 +40,11 @@ use crate::{
     LaunchOptions, NPM_NODE_PATH_ENV, console, desktop_attachment, desktop_shell, host_service,
     web_service,
 };
-use codexhost_platform::node_entrypoint_path;
+use codexplus_platform::node_entrypoint_path;
 use web_service::Options;
 
 pub fn web_enabled() -> bool {
-    env::var_os("CODEXHOST_WEB_SERVICE").as_deref() != Some(std::ffi::OsStr::new("0"))
+    env::var_os("CODEXPLUS_WEB_SERVICE").as_deref() != Some(std::ffi::OsStr::new("0"))
 }
 
 fn resolve_options(
@@ -93,7 +93,7 @@ fn replace_outdated(
         web_service::stop(options, expected_runtime)?;
     }
     if host_mismatched {
-        println!("codexhost: switching Host to this version and installation");
+        println!("codexplus: switching Host to this version and installation");
         host_service::run(&options.host_arguments("restart"))?;
     }
     Ok(())
@@ -173,13 +173,13 @@ fn open_web_with(
     ensure(options, settings, update_recovery)?;
     let ready =
         web_service::owner(&options.data)?.ok_or("Web exited before its address could be read")?;
-    println!("codexhost web: {}", ready.access.login_url);
+    println!("codexplus web: {}", ready.access.login_url);
     if let Ok(mut announced) = WEB_ANNOUNCED.lock() {
         *announced = true;
     }
-    println!("Web is running in the background; use `codexhost stop` to stop it");
+    println!("Web is running in the background; use `codexplus stop` to stop it");
     if graphical_session() {
-        codexhost_platform::open_external_url(&web_browser_url(
+        codexplus_platform::open_external_url(&web_browser_url(
             &ready.access.login_url,
             connect_devices,
         ))?;
@@ -222,7 +222,7 @@ fn select_app_shell(
         return Ok(None);
     }
     if onboarding && shell.is_none() {
-        return Err("The codexhost desktop shell is required for onboarding");
+        return Err("The codexplus desktop shell is required for onboarding");
     }
     Ok(shell)
 }
@@ -397,11 +397,11 @@ fn stop_all(options: &Options) -> Result<(), Box<dyn Error>> {
     }
     #[cfg(not(target_os = "windows"))]
     {
-        if home.join(".codexhost/remote/manifest.json").is_file() {
+        if home.join(".codexplus/remote/manifest.json").is_file() {
             let remote = || -> Result<bool, Box<dyn Error>> {
                 let output = Command::new(&options.host_node)
                     .arg(node_entrypoint_path(&options.host_runtime))
-                    .args(["--codexhost-remote", "stop"])
+                    .args(["--codexplus-remote", "stop"])
                     .output()?;
                 if !output.status.success() {
                     return Err(format!(
@@ -453,9 +453,9 @@ fn stop_all(options: &Options) -> Result<(), Box<dyn Error>> {
     println!(
         "{}",
         if running {
-            "codexhost services stopped"
+            "codexplus services stopped"
         } else {
-            "No codexhost services are running"
+            "No codexplus services are running"
         }
     );
     Ok(())
@@ -496,6 +496,7 @@ pub fn run(action: &str, arguments: &[String]) -> Result<(), Box<dyn Error>> {
             Err(error) => return Err(error.into()),
         }
         println!("Autostart: {}", crate::autostart::status_line());
+        println!("App login: {}", crate::autostart::app_status_line());
         return Ok(());
     }
     let mut node = None;
@@ -604,7 +605,7 @@ mod tests {
 
     #[test]
     fn open_web_recovery_forwards_update_recovery_without_device_connection() {
-        let root = env::temp_dir().join(format!("codexhost-open-web-flags-{}", std::process::id()));
+        let root = env::temp_dir().join(format!("codexplus-open-web-flags-{}", std::process::id()));
         let options = Options {
             node: root.clone(),
             host_node: root.clone(),
@@ -642,7 +643,7 @@ mod tests {
 
     #[test]
     fn headless_app_uses_web_even_with_a_shell_and_rejects_onboarding() {
-        let shell = Some(Path::new("codexhost-shell"));
+        let shell = Some(Path::new("codexplus-shell"));
         assert_eq!(select_app_shell(shell, false, false), Ok(None));
         assert_eq!(
             select_app_shell(shell, true, false),
@@ -666,7 +667,7 @@ mod tests {
     fn npm_node_is_shared_with_host_when_launch_options_omit_node() {
         const TEST: &str =
             "services::tests::npm_node_is_shared_with_host_when_launch_options_omit_node";
-        if let Some(npm_node) = env::var_os("CODEXHOST_NPM_NODE_TEST") {
+        if let Some(npm_node) = env::var_os("CODEXPLUS_NPM_NODE_TEST") {
             let npm_node = PathBuf::from(npm_node);
             let options = resolve_options(None, None, None, None, None).unwrap();
             assert_eq!(options.node, npm_node);
@@ -681,7 +682,7 @@ mod tests {
         }
 
         let root = env::temp_dir().join(format!(
-            "codexhost-service-npm-node-{}-{}",
+            "codexplus-service-npm-node-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -693,7 +694,7 @@ mod tests {
         fs::write(&npm_node, "fixture").unwrap();
         let status = Command::new(env::current_exe().unwrap())
             .args(["--exact", TEST])
-            .env("CODEXHOST_NPM_NODE_TEST", &npm_node)
+            .env("CODEXPLUS_NPM_NODE_TEST", &npm_node)
             .env(NPM_NODE_PATH_ENV, &npm_node)
             .status()
             .unwrap();
@@ -704,7 +705,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn web_uses_its_node_while_host_matches_the_gui_node_selection() {
-        let root = env::temp_dir().join(format!("codexhost-service-nodes-{}", std::process::id()));
+        let root = env::temp_dir().join(format!("codexplus-service-nodes-{}", std::process::id()));
         let desktop_node = root.join("Contents/Resources/cua_node/bin/node");
         fs::create_dir_all(desktop_node.parent().unwrap()).unwrap();
         fs::write(&desktop_node, "fixture").unwrap();

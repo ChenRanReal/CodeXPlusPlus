@@ -1,4 +1,4 @@
-import type { DesktopExtensionStatus } from "@codexhost/shared-contracts";
+import type { DesktopExtensionStatus } from "@codexplus/shared-contracts";
 
 interface ModuleIdentity {
   id: string;

@@ -1,4 +1,4 @@
-import type { HarnessThinkingOptionId } from "@codexhost/shared-contracts";
+import type { HarnessThinkingOptionId } from "@codexplus/shared-contracts";
 
 import { mapPiSnapshot, resolvePiLastTurnBoundary, type PiSessionHistory } from "./pi-history.js";
 import { samePiModel, type PiNativeModelRef } from "./pi-model-catalog.js";

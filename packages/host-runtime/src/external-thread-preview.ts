@@ -1,5 +1,5 @@
 import { isAbsolute, win32 } from "node:path";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 
 /** Strip only a complete attachment envelope; uncertain or empty results retain native text. */
 function previewText(text: string): string {

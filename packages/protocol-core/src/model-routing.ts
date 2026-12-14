@@ -11,21 +11,21 @@ import {
   type HarnessPermissionModeId,
   type HarnessThinkingOptionId,
   type JsonRpcRequest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
-export const PI_NATIVE_TRANSPORT_MODEL_ID = "codexhost/pi-native";
+export const PI_NATIVE_TRANSPORT_MODEL_ID = "codexplus/pi-native";
 export const PI_NATIVE_TRANSPORT_MODEL_PREFIX = `${PI_NATIVE_TRANSPORT_MODEL_ID}@`;
-export const CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID = "codexhost/claude-code-native";
+export const CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID = "codexplus/claude-code-native";
 export const CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_PREFIX = `${CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID}@`;
-export const DEEPSEEK_HARNESS_NATIVE_TRANSPORT_MODEL_ID = "codexhost/deepseek-harness-native";
+export const DEEPSEEK_HARNESS_NATIVE_TRANSPORT_MODEL_ID = "codexplus/deepseek-harness-native";
 export const DEEPSEEK_HARNESS_NATIVE_TRANSPORT_MODEL_PREFIX = `${DEEPSEEK_HARNESS_NATIVE_TRANSPORT_MODEL_ID}@`;
-export const OPENCODE_NATIVE_TRANSPORT_MODEL_ID = "codexhost/opencode-native";
+export const OPENCODE_NATIVE_TRANSPORT_MODEL_ID = "codexplus/opencode-native";
 export const OPENCODE_NATIVE_TRANSPORT_MODEL_PREFIX = `${OPENCODE_NATIVE_TRANSPORT_MODEL_ID}@`;
-export const GROK_NATIVE_TRANSPORT_MODEL_ID = "codexhost/grok-native";
+export const GROK_NATIVE_TRANSPORT_MODEL_ID = "codexplus/grok-native";
 export const GROK_NATIVE_TRANSPORT_MODEL_PREFIX = `${GROK_NATIVE_TRANSPORT_MODEL_ID}@`;
-export const OMP_NATIVE_TRANSPORT_MODEL_ID = "codexhost/omp-native";
+export const OMP_NATIVE_TRANSPORT_MODEL_ID = "codexplus/omp-native";
 export const OMP_NATIVE_TRANSPORT_MODEL_PREFIX = `${OMP_NATIVE_TRANSPORT_MODEL_ID}@`;
-export const ANTIGRAVITY_NATIVE_TRANSPORT_MODEL_ID = "codexhost/antigravity-native";
+export const ANTIGRAVITY_NATIVE_TRANSPORT_MODEL_ID = "codexplus/antigravity-native";
 export const ANTIGRAVITY_NATIVE_TRANSPORT_MODEL_PREFIX = `${ANTIGRAVITY_NATIVE_TRANSPORT_MODEL_ID}@`;
 export const EXTERNAL_HARNESS_IDS = [
   "pi",
@@ -421,9 +421,9 @@ export function decodeExternalTransportModel(
 }
 
 /**
- * Recognizes a Thread create the Host owns. Only a text Model can carry a codexhost transport
+ * Recognizes a Thread create the Host owns. Only a text Model can carry a codexplus transport
  * marker; any other shape belongs to native Codex and is never validated here. A malformed
- * codexhost marker still throws because the Host owns that format.
+ * codexplus marker still throws because the Host owns that format.
  */
 export function decodeCreateRoute(request: JsonRpcRequest): CreateRoute | null {
   if (request.method !== "thread/start") return null;

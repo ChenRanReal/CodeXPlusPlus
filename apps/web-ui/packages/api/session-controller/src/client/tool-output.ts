@@ -1,5 +1,5 @@
 /** Explicit tool-output reads; successful values and concurrent reads share one session-local key. */
-import type { WebToolOutputReference } from "@codexhost/shared-contracts";
+import type { WebToolOutputReference } from "@codexplus/shared-contracts";
 import type { SessionRemotes } from "./sessions/remotes.ts";
 
 export class ToolOutputCache {

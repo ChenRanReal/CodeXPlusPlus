@@ -1,4 +1,4 @@
-import { configureSubagentEvent } from "@codexhost/harness-adapter";
+import { configureSubagentEvent } from "@codexplus/harness-adapter";
 import { describe, expect, it } from "vitest";
 import type {
   HostApprovalInteraction,
@@ -10,7 +10,7 @@ import type {
   HostThreadSnapshot,
   HostToolExecutionItem,
   HostWebSearchItem,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostInteractionIdSchema,
   hostItemIdSchema,
@@ -18,7 +18,7 @@ import {
   type JsonValue,
   nativeCheckpointRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   CodexTurnProjector,
@@ -368,7 +368,7 @@ describe("Codex UI projector", () => {
     };
 
     expect(projectHistoricalTurn({ turnId, cwd: "/workspace", snapshot })).toEqual({
-      codexhostFileOperations: [],
+      codexplusFileOperations: [],
       id: "turn-1",
       status: "completed",
       items: [
@@ -2118,7 +2118,7 @@ describe("Codex UI projector", () => {
           item: {
             id: "synthetic-question",
             type: "dynamicToolCall",
-            namespace: "codexhost",
+            namespace: "codexplus",
             tool: "question",
           },
         },

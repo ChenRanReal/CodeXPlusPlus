@@ -1,5 +1,5 @@
 import { createTwoFilesPatch } from "diff";
-import type { HostFileChange, HostToolOutput } from "@codexhost/harness-adapter";
+import type { HostFileChange, HostToolOutput } from "@codexplus/harness-adapter";
 import type { HermesToolUpdate } from "./hermes-transport.js";
 
 const MAX_DIFF_BYTES = 1024 * 1024;

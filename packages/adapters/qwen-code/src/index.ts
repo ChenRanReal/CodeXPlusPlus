@@ -1,4 +1,4 @@
-import { WORKSPACE_CONTRACT_VERSION } from "@codexhost/shared-contracts";
+import { WORKSPACE_CONTRACT_VERSION } from "@codexplus/shared-contracts";
 
 export { QwenCodeAdapter } from "./qwen-code-adapter.js";
 export type {
@@ -29,6 +29,6 @@ export { qwenCodeTurnKey } from "./qwen-history.js";
 export { combineUsage, usageFromMetadata } from "./qwen-usage.js";
 
 export const packageMetadata = {
-  name: "@codexhost/adapter-qwen-code",
+  name: "@codexplus/adapter-qwen-code",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
 } as const;

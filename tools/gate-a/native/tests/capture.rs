@@ -5,13 +5,13 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use codexhost_gate_a_native::{
+use codexplus_gate_a_native::{
     DESKTOP_VERSION_ENV, INSTALL_ROOT_ENV, LAUNCH_MODE_ENV, PROBE_OUTPUT_ENV,
 };
-use codexhost_platform::{CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV};
+use codexplus_platform::{CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV};
 
 fn gate_shim_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_codexhost-shim-probe"))
+    PathBuf::from(env!("CARGO_BIN_EXE_codexplus-shim-probe"))
 }
 
 fn harmless_command() -> (PathBuf, Vec<&'static str>) {
@@ -33,7 +33,7 @@ fn temporary_directory() -> PathBuf {
         .expect("system time")
         .as_nanos();
     let directory = std::env::temp_dir().join(format!(
-        "codexhost-gate-capture-{}-{unique}",
+        "codexplus-gate-capture-{}-{unique}",
         std::process::id()
     ));
     fs::create_dir(&directory).expect("create capture directory");

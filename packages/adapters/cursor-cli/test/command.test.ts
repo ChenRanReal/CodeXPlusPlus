@@ -1,12 +1,12 @@
 // Discovery regressions adapted from liki-0814/codex-host commit 93f45d18 (LGPL-3.0).
 import path from "node:path";
-import type * as HarnessDiscovery from "@codexhost/harness-discovery";
-import { resolveHarnessExecutable } from "@codexhost/harness-discovery";
+import type * as HarnessDiscovery from "@codexplus/harness-discovery";
+import { resolveHarnessExecutable } from "@codexplus/harness-discovery";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CursorNotInstalledError, cursorInvocation } from "../src/command.js";
 
 const files = vi.hoisted(() => new Set<string>());
-vi.mock("@codexhost/harness-discovery", async (importOriginal) => {
+vi.mock("@codexplus/harness-discovery", async (importOriginal) => {
   const actual = await importOriginal<typeof HarnessDiscovery>();
   return {
     ...actual,
@@ -68,7 +68,7 @@ describe("Cursor executable discovery", () => {
       const invocation =
         source === "argument"
           ? cursorInvocation(environment, pinned, ["acp"])
-          : cursorInvocation({ ...environment, CODEXHOST_CURSOR_COMMAND: pinned }, undefined, [
+          : cursorInvocation({ ...environment, CODEXPLUS_CURSOR_COMMAND: pinned }, undefined, [
               "acp",
             ]);
       expect(invocation.command).toBe(pinned);

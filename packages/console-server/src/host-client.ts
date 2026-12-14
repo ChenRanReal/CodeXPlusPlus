@@ -7,7 +7,7 @@ import {
   updateCheckResultSchema,
   updateStartResultSchema,
   updateStatusResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ConsoleUpdates } from "./updates.js";
 
 import { processIsAlive } from "./diagnostics.js";
@@ -117,7 +117,7 @@ export function createConsoleHostClient(
     async request(method, params) {
       const host = await findHost(descriptorDirectory, options.isAlive);
       if (!host) throw new HostUnavailableError();
-      if (method.startsWith("codexhost/update/") && options.updateAppDirectory) {
+      if (method.startsWith("codexplus/update/") && options.updateAppDirectory) {
         if (!host.runtimePath)
           throw new Error(
             "The running Host does not identify its installation; restart it before updating",
@@ -142,7 +142,7 @@ export function createConsoleHostClient(
         signal: AbortSignal.timeout(
           Math.max(
             timeoutMs,
-            method === "codexhost/remote/ssh-setup" ? 330_000 : 0,
+            method === "codexplus/remote/ssh-setup" ? 330_000 : 0,
             harnessInstallationRequestTimeoutMs(method, params) ?? 0,
           ),
         ),
@@ -167,8 +167,8 @@ export function createHostUpdates(host: ConsoleHostClient): ConsoleUpdates {
     return reply.result;
   };
   return {
-    check: async () => updateCheckResultSchema.parse(await request("codexhost/update/check")),
-    start: async () => updateStartResultSchema.parse(await request("codexhost/update/start")),
-    status: async () => updateStatusResultSchema.parse(await request("codexhost/update/status")),
+    check: async () => updateCheckResultSchema.parse(await request("codexplus/update/check")),
+    start: async () => updateStartResultSchema.parse(await request("codexplus/update/start")),
+    status: async () => updateStatusResultSchema.parse(await request("codexplus/update/status")),
   };
 }

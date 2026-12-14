@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 import { it, type TestContext } from "vitest";
-import { requestRemoteSession } from "@codexhost/desktop-control";
-import type { RemoteSessionOperation } from "@codexhost/shared-contracts";
+import { requestRemoteSession } from "@codexplus/desktop-control";
+import type { RemoteSessionOperation } from "@codexplus/shared-contracts";
 import { startControllerAttachmentServer } from "../../packages/desktop-control/src/controller-attachment-server.js";
 import { remoteConnectionsExpression } from "../../packages/desktop-control/src/remote-connections-control.js";
 import type { RemoteSessionTarget } from "../../packages/desktop-control/src/renderer-remote-sessions.js";
@@ -33,10 +33,10 @@ function nativeManager(legacy = false, external = false) {
     modelProvider: string;
     cliVersion: string;
     historyMode?: string;
-    codexhostSupportsStrictSteer?: true;
+    codexplusSupportsStrictSteer?: true;
   } = {
-    modelProvider: external ? "codexhost" : "openai",
-    cliVersion: external ? "codexhost" : "0.0.0-test",
+    modelProvider: external ? "codexplus" : "openai",
+    cliVersion: external ? "codexplus" : "0.0.0-test",
     ...(external ? { historyMode: "paginated" } : {}),
   };
   const calls: { method: string; params: Record<string, unknown> }[] = [];
@@ -114,7 +114,7 @@ function nativeManager(legacy = false, external = false) {
           if (index >= 0) queue.splice(index, 1);
           return { deleted: index >= 0 };
         }
-        case "codexhost/thread/usage/inspect":
+        case "codexplus/thread/usage/inspect":
           return { threadId: identity.threadId, usage: {} };
         default:
           throw Object.assign(new Error(`Unsupported ${method}`), { jsonRpcCode: -32601 });
@@ -168,7 +168,7 @@ async function fixture(
     [legacyHost, { manager: legacy.manager }],
   ]);
   const target: RemoteSessionTarget = {
-    __codexhostHostRoutingV1: {
+    __codexplusHostRoutingV1: {
       knownHostIds: () => [...routes.keys()],
       forHost: (hostId) => routes.get(hostId) ?? null,
     },
@@ -363,7 +363,7 @@ it("targets the current Turn independently of full history and never redirects a
 it("rejects a Web steer if its displayed Turn changed before the status read", async (t) => {
   const f = await fixture(t);
   const view = await f.remote.read(sessionId);
-  assert.equal(view.log.projections.codexhostActiveTurnId, "active-turn");
+  assert.equal(view.log.projections.codexplusActiveTurnId, "active-turn");
   f.native.advanceTurn();
   assert.equal(
     errorCode(await f.prompt("steer", "late-steer", sessionId, "active-turn")),
@@ -377,7 +377,7 @@ it("steers an external Thread only when the owning Host advertises strict Turn t
   assert.equal(errorCode(await f.prompt("steer", "legacy-steer")), "remote/steer-unavailable");
   assert.deepEqual(f.native.writes(), []);
 
-  f.native.header.codexhostSupportsStrictSteer = true;
+  f.native.header.codexplusSupportsStrictSteer = true;
   assert.deepEqual(await f.prompt("steer", "strict-steer"), applied);
   f.native.changeTurn();
   assert.equal(errorCode(await f.prompt("steer", "lost-turn")), "remote/turn-changed");
@@ -387,7 +387,7 @@ it("steers an external Thread only when the owning Host advertises strict Turn t
       .map(({ method, params }) => [
         method,
         params.expectedTurnId,
-        params.codexhostSteerStrictTarget,
+        params.codexplusSteerStrictTarget,
       ]),
     [
       ["turn/steer", "active-turn", true],
@@ -420,7 +420,7 @@ it("begins only the newly admitted idle item and does not skip existing queued i
 it("uses native steering and idle queue start for a paginated Codex Thread", async (t) => {
   const f = await fixture(t);
   f.native.header.historyMode = "paginated";
-  f.native.header.modelProvider = "codexhost";
+  f.native.header.modelProvider = "codexplus";
   assert.deepEqual(await f.prompt("steer", "native-steer"), applied);
   f.native.idle();
   assert.deepEqual(await f.prompt("queue", "native-idle"), applied);
@@ -461,7 +461,7 @@ it("lets the owning external Host guard an idle automatic start without a second
         threadId: identity.threadId,
         clientUserMessageId: "external-idle",
         input: [{ ...content[0], text_elements: [] }],
-        codexhostQueueStartIfEmpty: true,
+        codexplusQueueStartIfEmpty: true,
       },
     },
   ]);

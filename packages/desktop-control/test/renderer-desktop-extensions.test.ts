@@ -9,11 +9,11 @@ import {
   readHostExtension,
   uninstallHostExtension,
   updateHostExtensionConfiguration,
-} from "@codexhost/harness-plugin-files";
+} from "@codexplus/harness-plugin-files";
 import {
   desktopExtensionsDiagnosticSchema,
   type DesktopExtensionStatus,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { extensionZip, makeZip } from "../../../tests/fixtures/desktop-extension-zip.js";
 import { RendererDesktopExtensions } from "../src/renderer-desktop-extensions.js";
 import { createRendererCdpControlSession } from "../src/renderer-cdp-control-session.js";
@@ -95,7 +95,7 @@ function fakeRenderer(initial: Record<string, DesktopExtensionStatus> = {}) {
   const evaluations: string[] = [];
   const largest = { entries: 0 };
   const window = {
-    __codexhostDesktopExtensionsV1: {
+    __codexplusDesktopExtensionsV1: {
       status: () => state,
       modules: {
         replace,
@@ -174,7 +174,7 @@ function fakeRenderer(initial: Record<string, DesktopExtensionStatus> = {}) {
     async command(method: string, params?: Record<string, unknown>): Promise<unknown> {
       if (method === "Page.addScriptToEvaluateOnNewDocument") {
         const source = String(params?.source);
-        if (source === "core" || source.includes("__codexhostControllerBundleHash"))
+        if (source === "core" || source.includes("__codexplusControllerBundleHash"))
           return { identifier: "core" };
         events.push("add");
         const id = `ext-${++nextScript}`;

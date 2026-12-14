@@ -12,12 +12,12 @@ import {
   type TurnOutcome,
   type CreateSessionInput,
   type ResumeSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostTurnIdSchema,
   type HostTurnId,
   type HarnessSessionCapabilities,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createCopilotClient } from "./client.js";
 import {
   confirmedConfiguration,
@@ -49,8 +49,8 @@ import type {
   TurnCancelAccepted,
   InteractionRespondAccepted,
   ModelSelectCompleted,
-} from "@codexhost/harness-adapter";
-import type { HostUsage } from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
+import type { HostUsage } from "@codexplus/harness-adapter";
 import { usageFromMetrics } from "./usage.js";
 import { CopilotUsageTelemetry } from "./usage-telemetry.js";
 import { isRootMessage, visibleInput, hiddenInput } from "./history.js";

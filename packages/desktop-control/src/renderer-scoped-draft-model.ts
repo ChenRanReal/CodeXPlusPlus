@@ -196,7 +196,7 @@ export function createScopedDraftModelWriter() {
       const settings = current.modelSettings as Draft | null;
       // Desktop 26.1209 replaced `modelSettingsPersistAsDefault` with the draft's
       // own `isManuallyChanged`, so the written carrier itself is the ownership mark:
-      // a carrier only ever names a codexhost transport Model.
+      // a carrier only ever names a codexplus transport Model.
       return settings?.model === entry.model
         ? {
             ...current,

@@ -3,7 +3,7 @@ import {
   encodeHarnessPluginRoute,
   harnessIdSchema,
   harnessModelRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createNativeScheduleWorkspaceThread,
   type NativeProjectThreadCreator,
@@ -46,7 +46,7 @@ function fixture() {
           return turns;
         case "thread/queue/list":
           return queue;
-        case "codexhost/thread/inspect":
+        case "codexplus/thread/inspect":
           return inspection;
         case "thread/archive":
           return {};
@@ -166,7 +166,7 @@ describe("main-process workspace schedule creation", () => {
       "thread/read",
       "thread/turns/list",
       "thread/queue/list",
-      "codexhost/thread/inspect",
+      "codexplus/thread/inspect",
     ]);
     expect(f.sendRequest).toHaveBeenCalledWith("thread/read", {
       threadId: created.conversationId,

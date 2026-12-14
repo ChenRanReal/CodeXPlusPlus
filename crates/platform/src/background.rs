@@ -156,7 +156,7 @@ mod tests {
     fn detach_creates_a_detached_session_and_discards_stdout() {
         const TEST_NAME: &str =
             "background::tests::detach_creates_a_detached_session_and_discards_stdout";
-        if std::env::var("CODEXHOST_DETACH_HELPER").as_deref() == Ok("1") {
+        if std::env::var("CODEXPLUS_DETACH_HELPER").as_deref() == Ok("1") {
             let result = (|| -> Result<(), PlatformError> {
                 detach_from_terminal()?;
                 let pid = i32::try_from(std::process::id()).expect("PID fits i32");
@@ -176,7 +176,7 @@ mod tests {
         let output = Command::new(std::env::current_exe().expect("test executable"))
             .arg("--exact")
             .arg(TEST_NAME)
-            .env("CODEXHOST_DETACH_HELPER", "1")
+            .env("CODEXPLUS_DETACH_HELPER", "1")
             .output()
             .expect("spawn detach helper");
         assert!(
@@ -198,7 +198,7 @@ mod tests {
         // standard streams so a double-click launch keeps supervising.
         const TEST_NAME: &str =
             "background::tests::detach_tolerates_an_existing_process_group_leader";
-        if std::env::var("CODEXHOST_DETACH_GROUP_LEADER_HELPER").as_deref() == Ok("1") {
+        if std::env::var("CODEXPLUS_DETACH_GROUP_LEADER_HELPER").as_deref() == Ok("1") {
             let result = (|| -> Result<(), PlatformError> {
                 nix::unistd::setpgid(nix::unistd::Pid::from_raw(0), nix::unistd::Pid::from_raw(0))
                     .map_err(|error| {
@@ -215,7 +215,7 @@ mod tests {
         let output = Command::new(std::env::current_exe().expect("test executable"))
             .arg("--exact")
             .arg(TEST_NAME)
-            .env("CODEXHOST_DETACH_GROUP_LEADER_HELPER", "1")
+            .env("CODEXPLUS_DETACH_GROUP_LEADER_HELPER", "1")
             .output()
             .expect("spawn group leader helper");
         assert!(

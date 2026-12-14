@@ -87,7 +87,7 @@ describe("Release notes Markdown", () => {
   });
 
   it("offers legacy commands for copying without displaying the old product name", async () => {
-    const command = "npm install -g @codexhost/cli@latest";
+    const command = "npm install -g @codexplus/cli@latest";
     const document = new FakeDocument();
     const copied: string[] = [];
     Object.assign(document, {
@@ -107,7 +107,7 @@ describe("Release notes Markdown", () => {
     ) as unknown as FakeElement;
     const buttons = descendants(root).filter((element) => element.tagName === "button");
     expect(buttons).toHaveLength(2);
-    expect(visibleText(root)).not.toMatch(/codexhost/iu);
+    expect(visibleText(root)).not.toMatch(/codexplus/iu);
     for (const button of buttons)
       await (button as unknown as { onclick(): Promise<void> }).onclick();
     expect(copied).toEqual([command, command]);

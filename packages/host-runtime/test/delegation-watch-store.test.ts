@@ -45,7 +45,7 @@ describe("FileDelegationWatchStore", () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = path.join(await mkdtemp(path.join(os.tmpdir(), "codexhost-watch-")), "watches");
+    directory = path.join(await mkdtemp(path.join(os.tmpdir(), "codexplus-watch-")), "watches");
   });
   afterEach(async () => {
     await rm(path.dirname(directory), { recursive: true, force: true });

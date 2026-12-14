@@ -13,7 +13,7 @@ it("supersedes Cursor only when the migration and unified launcher agree", async
     mkdirSync(cursor);
     const switchFile = path.join(cursor, "grok-switch.json");
     const launcher = path.join(home, "grok.mjs");
-    const environment = { ...process.env, HOME: home, CODEXHOST_GROK_COMMAND: launcher };
+    const environment = { ...process.env, HOME: home, CODEXPLUS_GROK_COMMAND: launcher };
     writeFileSync(switchFile, JSON.stringify({ provider: "cursor-cli", state: "active" }));
     writeFileSync(launcher, 'console.log("grok 1.0.92");\n');
     expect(await isCursorMigrationActive(environment)).toBe(false);
@@ -22,7 +22,7 @@ it("supersedes Cursor only when the migration and unified launcher agree", async
     expect(
       await isCursorMigrationActive({
         ...environment,
-        CODEXHOST_CURSOR_COMMAND: path.join(home, "custom-cursor"),
+        CODEXPLUS_CURSOR_COMMAND: path.join(home, "custom-cursor"),
       }),
     ).toBe(false);
     writeFileSync(switchFile, JSON.stringify({ provider: "cursor-cli", state: "inactive" }));

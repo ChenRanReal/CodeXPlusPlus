@@ -12,8 +12,8 @@ import {
 import {
   HARNESS_STARTUP_INSTRUCTIONS_ENV,
   sanitizeDiagnosticTail,
-} from "@codexhost/harness-adapter";
-import type { HarnessAccountSnapshot, HarnessThinkingOptionId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HarnessAccountSnapshot, HarnessThinkingOptionId } from "@codexplus/shared-contracts";
 import {
   parseClaudeSlashCommands,
   type ClaudeSlashCommand,
@@ -62,10 +62,10 @@ import {
   type ClaudeUserContent,
 } from "./transport.js";
 
-const CLIENT_APP = "codexhost-claude-code-adapter/0.0.0";
+const CLIENT_APP = "codexplus-claude-code-adapter/0.0.0";
 // Claude Code hides generic SDK entrypoints from its native Session picker. Keep persisted
 // CodexHost Sessions discoverable without misidentifying their transport as interactive CLI.
-const SESSION_ENTRYPOINT = "codexhost-sdk";
+const SESSION_ENTRYPOINT = "codexplus-sdk";
 const APPROVAL_TITLE_MAX_LENGTH = 120;
 const APPROVAL_DESCRIPTION_MAX_LENGTH = 500;
 const DEFAULT_ABORT_TIMEOUT_MS = 2_000;

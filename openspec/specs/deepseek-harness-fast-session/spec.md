@@ -24,11 +24,11 @@ The system SHALL provide one public `deepseek-harness` implementation of `Harnes
 - **AND** the Adapter SHALL NOT start the managed Web or open any Session
 
 ### Requirement: The runtime reuses the official DSH credential store
-The DeepSeek runtime SHALL resolve provider credentials through the official DSH credentials service and its standard Harness home. codexhost MUST NOT parse, copy, return, or persist credential values.
+The DeepSeek runtime SHALL resolve provider credentials through the official DSH credentials service and its standard Harness home. codexplus MUST NOT parse, copy, return, or persist credential values.
 
 #### Scenario: Web Models page has stored a DeepSeek key
 - **WHEN** the Web Models page stored `DEEPSEEK_API_KEY` in the active DSH Harness home
-- **THEN** a new codexhost DeepSeek Session SHALL resolve that credential through the DSH credentials service
+- **THEN** a new codexplus DeepSeek Session SHALL resolve that credential through the DSH credentials service
 - **AND** the user SHALL NOT need to export the key again
 
 ### Requirement: New Sessions support the primary live turn flow

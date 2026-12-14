@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 
 import type { Session } from "@opencode-ai/sdk/v2";
-import type { HostThreadSnapshot, OpenSessionInput } from "@codexhost/harness-adapter";
+import type { HostThreadSnapshot, OpenSessionInput } from "@codexplus/harness-adapter";
 
 import { resolveOpenCodeForkBoundary, resolveOpenCodeLastTurnBoundary } from "./history.js";
 import {

@@ -6,7 +6,7 @@ use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 fn launcher_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_codexhost"))
+    PathBuf::from(env!("CARGO_BIN_EXE_codexplus"))
 }
 
 /// Runs a binary this test just copied. On Linux a child forked by a parallel test can
@@ -32,7 +32,7 @@ fn production_launcher_uses_the_three_state_running_desktop_flow() {
     assert!(source.contains("StartupState::CleanLaunch"));
     assert!(source.contains("StartupState::Attach"));
     assert!(source.contains("acquire_launcher_ownership"));
-    assert!(source.contains("completely quit it before starting codexhost"));
+    assert!(source.contains("completely quit it before starting codexplus"));
     assert!(!source.contains("attach_unmanaged_desktop"));
     assert!(source.contains("RunningDesktopChoice::Cancel => return Ok(())"));
     assert!(source.contains(
@@ -48,9 +48,9 @@ fn production_launcher_rejects_the_gate_probe_command() {
         .expect("run launcher");
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("codexhost inspect"));
-    assert!(stderr.contains("codexhost launch"));
-    assert!(!stderr.contains("codexhost probe"));
+    assert!(stderr.contains("codexplus inspect"));
+    assert!(stderr.contains("codexplus launch"));
+    assert!(!stderr.contains("codexplus probe"));
 }
 
 #[test]
@@ -59,13 +59,13 @@ fn production_launcher_rejects_the_removed_process_stop_command() {
         .args([
             "process-stop",
             "--name",
-            "codexhost-nonexistent-test-process",
+            "codexplus-nonexistent-test-process",
         ])
         .output()
         .expect("run launcher");
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("codexhost inspect"));
+    assert!(stderr.contains("codexplus inspect"));
     assert!(!stderr.contains("native process stop"));
 }
 
@@ -76,7 +76,7 @@ fn production_launcher_resolves_resources_beside_its_installed_location() {
         .expect("system time")
         .as_nanos();
     let root = std::env::temp_dir().join(format!(
-        "codexhost release layout {} {unique}",
+        "codexplus release layout {} {unique}",
         std::process::id()
     ));
     let bin = root.join("bin");
@@ -91,10 +91,10 @@ fn production_launcher_resolves_resources_beside_its_installed_location() {
             .env("HOME", &root)
             .env("USERPROFILE", &root)
             .env("LOCALAPPDATA", &root)
-            .env("CODEXHOST_WEB_SERVICE", "0")
-            .env("CODEXHOST_DATA_DIR", root.join("data"))
-            .env("CODEXHOST_CONSOLE", "0")
-            .env("CODEXHOST_INSTALL_ROOT", root.join("missing-desktop")),
+            .env("CODEXPLUS_WEB_SERVICE", "0")
+            .env("CODEXPLUS_DATA_DIR", root.join("data"))
+            .env("CODEXPLUS_CONSOLE", "0")
+            .env("CODEXPLUS_INSTALL_ROOT", root.join("missing-desktop")),
     )
     .expect("run installed launcher");
     fs::remove_dir_all(&root).expect("remove release layout");
@@ -103,7 +103,7 @@ fn production_launcher_resolves_resources_beside_its_installed_location() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("bundled Shim"), "{stderr}");
     assert!(stderr.contains("libexec"));
-    assert!(stderr.contains("codexhost-shim"));
+    assert!(stderr.contains("codexplus-shim"));
     assert!(!stderr.contains("--shim is required"));
 }
 
@@ -117,12 +117,12 @@ fn finder_launch_resolves_standard_app_resources_for_installed_codex_without_a_s
         .expect("system time")
         .as_nanos();
     let root = std::env::temp_dir().join(format!(
-        "codexhost installed app {} {unique}",
+        "codexplus installed app {} {unique}",
         std::process::id()
     ));
-    let macos = root.join("codexhost.app/Contents/MacOS");
+    let macos = root.join("codexplus.app/Contents/MacOS");
     fs::create_dir_all(&macos).expect("create app executable directory");
-    let installed = macos.join("codexhost");
+    let installed = macos.join("codexplus");
     fs::copy(launcher_path(), &installed).expect("copy app launcher");
     let codex = root.join("Codex.app");
     fs::create_dir_all(codex.join("Contents/MacOS")).unwrap();
@@ -139,12 +139,12 @@ fn finder_launch_resolves_standard_app_resources_for_installed_codex_without_a_s
         Command::new(&installed)
             .env_remove("SSH_CONNECTION")
             .env_remove("SSH_TTY")
-            .env_remove("CODEXHOST_DESKTOP_SHELL_PATH")
+            .env_remove("CODEXPLUS_DESKTOP_SHELL_PATH")
             .env("HOME", &root)
-            .env("CODEXHOST_WEB_SERVICE", "0")
-            .env("CODEXHOST_DATA_DIR", root.join("data"))
-            .env("CODEXHOST_CONSOLE", "0")
-            .env("CODEXHOST_INSTALL_ROOT", &codex),
+            .env("CODEXPLUS_WEB_SERVICE", "0")
+            .env("CODEXPLUS_DATA_DIR", root.join("data"))
+            .env("CODEXPLUS_CONSOLE", "0")
+            .env("CODEXPLUS_INSTALL_ROOT", &codex),
     )
     .expect("run Finder-style launcher");
     fs::remove_dir_all(&root).expect("remove app layout");
@@ -152,7 +152,7 @@ fn finder_launch_resolves_standard_app_resources_for_installed_codex_without_a_s
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("bundled Shim"), "{stderr}");
-    assert!(stderr.contains("Contents/Resources/libexec/codexhost-shim"));
+    assert!(stderr.contains("Contents/Resources/libexec/codexplus-shim"));
     assert!(!stderr.contains("invalid launcher arguments"));
 }
 
@@ -166,19 +166,19 @@ fn npm_launch_starts_recovery_console_without_desktop_or_bundled_node() {
         .unwrap()
         .as_nanos();
     let root = std::env::temp_dir().join(format!(
-        "codexhost npm console {} {unique}",
+        "codexplus npm console {} {unique}",
         std::process::id()
     ));
     let bin = root.join("bin");
     fs::create_dir_all(&bin).unwrap();
-    let installed = bin.join("codexhost");
+    let installed = bin.join("codexplus");
     fs::copy(launcher_path(), &installed).unwrap();
     let host_runtime = root.join("host-runtime.mjs");
     fs::write(&host_runtime, "fixture").unwrap();
     fs::write(root.join("console-server.mjs"), "fixture").unwrap();
     let node = root.join("npm-node");
     let calls = root.join("calls");
-    fs::write(&node, "#!/bin/sh\nprintf '%s\n' \"$3\" >> \"$TEST_CONSOLE_CALLS\"\necho 'codexhost console: http://127.0.0.1:4399/'\n").unwrap();
+    fs::write(&node, "#!/bin/sh\nprintf '%s\n' \"$3\" >> \"$TEST_CONSOLE_CALLS\"\necho 'codexplus console: http://127.0.0.1:4399/'\n").unwrap();
     fs::set_permissions(&node, fs::Permissions::from_mode(0o755)).unwrap();
 
     let output = output_of_copied_binary(
@@ -186,11 +186,11 @@ fn npm_launch_starts_recovery_console_without_desktop_or_bundled_node() {
             .args(["launch", "--host-runtime"])
             .arg(&host_runtime)
             .env("HOME", &root)
-            .env("CODEXHOST_WEB_SERVICE", "0")
-            .env("CODEXHOST_DATA_DIR", root.join("data"))
-            .env("CODEXHOST_INSTALL_ROOT", root.join("missing-desktop"))
-            .env("CODEXHOST_CONSOLE", "1")
-            .env("CODEXHOST_NPM_NODE_PATH", &node)
+            .env("CODEXPLUS_WEB_SERVICE", "0")
+            .env("CODEXPLUS_DATA_DIR", root.join("data"))
+            .env("CODEXPLUS_INSTALL_ROOT", root.join("missing-desktop"))
+            .env("CODEXPLUS_CONSOLE", "1")
+            .env("CODEXPLUS_NPM_NODE_PATH", &node)
             .env("TEST_CONSOLE_CALLS", &calls),
     )
     .unwrap();
@@ -202,7 +202,7 @@ fn npm_launch_starts_recovery_console_without_desktop_or_bundled_node() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("bundled Shim"));
     assert!(
         String::from_utf8_lossy(&output.stderr)
-            .contains("codexhost console: http://127.0.0.1:4399/")
+            .contains("codexplus console: http://127.0.0.1:4399/")
     );
 }
 
@@ -218,15 +218,15 @@ fn help_prints_usage_to_stdout_and_succeeds() {
         let stdout = String::from_utf8_lossy(&output.stdout);
         assert!(stdout.starts_with("usage:\n"), "{argument}");
         for command in [
-            "codexhost --version",
-            "codexhost app [--onboarding]",
-            "codexhost launch-prefs get --json",
-            "codexhost desktop-screenshot",
-            "codexhost host info ...",
-            "codexhost project list ...",
-            "codexhost harness list|inspect ...",
-            "codexhost thread send|cancel|read|wait|watch|watches|list|file ...",
-            "codexhost broker install|status|stop|uninstall",
+            "codexplus --version",
+            "codexplus app [--onboarding]",
+            "codexplus launch-prefs get --json",
+            "codexplus desktop-screenshot",
+            "codexplus host info ...",
+            "codexplus project list ...",
+            "codexplus harness list|inspect ...",
+            "codexplus thread send|cancel|read|wait|watch|watches|list|file ...",
+            "codexplus broker install|status|stop|uninstall",
         ] {
             assert!(stdout.contains(command), "{argument}: {command}");
         }
@@ -282,7 +282,7 @@ fn broker_without_a_subcommand_prints_broker_usage() {
             assert!(output.status.success(), "{user:?} {with_injected}");
             let stdout = String::from_utf8_lossy(&output.stdout);
             assert!(
-                stdout.starts_with("usage: codexhost broker install|status|stop|uninstall"),
+                stdout.starts_with("usage: codexplus broker install|status|stop|uninstall"),
                 "{user:?} {with_injected}"
             );
         }

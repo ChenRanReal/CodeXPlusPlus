@@ -4,11 +4,11 @@ import os from "node:os";
 import path from "node:path";
 
 /**
- * Renderer integration state published for the codexhost console.
+ * Renderer integration state published for the codexplus console.
  *
  * The Controller keeps Codex Desktop running when Renderer installation fails
  * and retries in the background, so the Launcher reports a successful start
- * even though no codexhost UI appears. This file is the only place that
+ * even though no codexplus UI appears. This file is the only place that
  * failure stays visible after the Controller's stderr is gone.
  */
 export interface RendererIntegrationStatus {
@@ -34,9 +34,9 @@ export const DESKTOP_CONTROLLER_STATUS_FILE = "desktop-controller-v1.json";
 const ERROR_MAX_LENGTH = 1_000;
 
 export function defaultControllerStatusPath(environment: NodeJS.ProcessEnv = process.env): string {
-  const dataDirectory = environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(os.homedir(), ".codexhost");
+  const dataDirectory = environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(os.homedir(), ".codexplus");
   return path.join(dataDirectory, "diagnostics", DESKTOP_CONTROLLER_STATUS_FILE);
 }
 

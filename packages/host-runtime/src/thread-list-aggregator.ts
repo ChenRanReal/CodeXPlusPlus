@@ -1,4 +1,4 @@
-import type { StoredSectionPlacementV1, StoredThreadSummaryV1 } from "@codexhost/mapping-store";
+import type { StoredSectionPlacementV1, StoredThreadSummaryV1 } from "@codexplus/mapping-store";
 import {
   decodeOfficialThreadListPage,
   encodeHostThreadListCursor,
@@ -9,7 +9,7 @@ import {
   type ThreadListExternalAnchor,
   type ThreadListSortDirection,
   type ThreadListSortKey,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 import {
   compareThreadListEntries,

@@ -10,11 +10,11 @@ import type {
   HarnessAdapter,
   HarnessResult,
   HarnessSessionState,
-} from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import { type ExternalHarnessId, type JsonObject } from "@codexhost/protocol-core";
-import { harnessIdSchema, type DeepSeekModernSessionCandidate } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import { type ExternalHarnessId, type JsonObject } from "@codexplus/protocol-core";
+import { harnessIdSchema, type DeepSeekModernSessionCandidate } from "@codexplus/shared-contracts";
 import type { DelegationControlRegistration } from "../src/delegation-types.js";
 import { AppServerHost, type AppServerHostOptions } from "../src/app-server-host.js";
 import type { SharedThreadBridge } from "../src/shared-thread-bridge.js";
@@ -307,7 +307,7 @@ export function createFixture(
   const adapter =
     options.externalAdapters?.get("pi") ?? new FakeHarnessAdapter(harnessIdSchema.parse("pi"));
   const mappingStoreDirectory =
-    options.mappingStoreDirectory ?? mkdtempSync(path.join(tmpdir(), "codexhost-host-test-"));
+    options.mappingStoreDirectory ?? mkdtempSync(path.join(tmpdir(), "codexplus-host-test-"));
   let pluginDirectory = options.pluginDirectory;
   if (options.codexUsage) {
     pluginDirectory = path.join(mappingStoreDirectory, "plugins");
@@ -357,7 +357,7 @@ export function createFixture(
     environment: {
       HOME: mappingStoreDirectory,
       CODEX_HOME: path.join(mappingStoreDirectory, ".codex"),
-      CODEXHOST_DATA_DIR: mappingStoreDirectory,
+      CODEXPLUS_DATA_DIR: mappingStoreDirectory,
       ...(options.environment ?? {}),
     },
     ...(pluginDirectory ? { pluginRoots: [pluginDirectory] } : {}),
@@ -433,7 +433,7 @@ export async function startExternalThread(
 
 export async function startPiThread(
   fixture: ReturnType<typeof createFixture>,
-  model = "codexhost/pi-native",
+  model = "codexplus/pi-native",
 ): Promise<string> {
   return startExternalThread(fixture, model);
 }

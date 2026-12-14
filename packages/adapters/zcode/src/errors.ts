@@ -3,7 +3,7 @@ import {
   type HarnessError,
   type HarnessErrorCode,
   type HarnessResult,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 export class ZcodeError extends Error {
   constructor(

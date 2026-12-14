@@ -5,14 +5,14 @@ import { readFile } from "node:fs/promises";
 import type {
   HarnessUsageEntry,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   jsonlRecords,
   jsonlUsageSources,
   nativeTimeMs,
   usageSessionTitle,
   withUsageSession,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

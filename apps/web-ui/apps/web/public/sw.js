@@ -135,7 +135,7 @@ function offlineResponse() {
     window.addEventListener("offline", updateDescription);
     navigator.serviceWorker.addEventListener("message", (event) => {
       const { type, sessionId } = event.data;
-      if (type === "codexhost/open-session" && typeof sessionId === "string") {
+      if (type === "codexplus/open-session" && typeof sessionId === "string") {
         location.href = "./?session=" + encodeURIComponent(sessionId);
       }
     });
@@ -175,7 +175,7 @@ self.addEventListener("pushsubscriptionchange", (event) => {
     (async () => {
       let applicationServerKey = event.oldSubscription?.options?.applicationServerKey;
       if (!applicationServerKey) {
-        const { publicKey } = await pushRequest("codexhost/pushConfig", {});
+        const { publicKey } = await pushRequest("codexplus/pushConfig", {});
         const padding = "=".repeat((4 - (publicKey.length % 4)) % 4);
         const raw = atob((publicKey + padding).replace(/-/gu, "+").replace(/_/gu, "/"));
         applicationServerKey = Uint8Array.from(raw, (character) => character.charCodeAt(0));
@@ -184,7 +184,7 @@ self.addEventListener("pushsubscriptionchange", (event) => {
         userVisibleOnly: true,
         applicationServerKey,
       });
-      await pushRequest("codexhost/pushSubscribe", {
+      await pushRequest("codexplus/pushSubscribe", {
         subscription: subscription.toJSON(),
         userAgent: navigator.userAgent,
       });
@@ -225,7 +225,7 @@ self.addEventListener("notificationclick", (event) => {
         if (client.url.startsWith(self.registration.scope)) {
           await client.focus();
           client.postMessage({
-            type: "codexhost/open-session",
+            type: "codexplus/open-session",
             sessionId: event.notification.data?.sessionId,
           });
           return;

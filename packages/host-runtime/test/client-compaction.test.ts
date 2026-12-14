@@ -2,14 +2,14 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { HostItemOutcome } from "@codexhost/harness-adapter";
-import { MappingStore } from "@codexhost/mapping-store";
+import type { HostItemOutcome } from "@codexplus/harness-adapter";
+import { MappingStore } from "@codexplus/mapping-store";
 import {
   harnessCommandDescriptorSchema,
   hostItemIdSchema,
   hostThreadIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createFixture,
   startPiThread,
@@ -40,7 +40,7 @@ describe("client compaction lifecycle", () => {
     "retains a manual command result outside native history: %s",
     async (outcome, status) => {
       let now = new Date("2026-01-01T00:00:00.000Z");
-      const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-test-"));
+      const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-test-"));
       const mappingStore = new MappingStore({ directory, now: () => now });
       const fixture = createFixture({ mappingStore, mappingStoreDirectory: directory });
       try {
@@ -64,7 +64,7 @@ describe("client compaction lifecycle", () => {
           },
         };
         expect(
-          await fixture.host.handleClientRequest("codexhost/thread/command/execute", {
+          await fixture.host.handleClientRequest("codexplus/thread/command/execute", {
             threadId,
             commandId: descriptor.id,
             turnId,
@@ -113,7 +113,7 @@ describe("client compaction lifecycle", () => {
             error: { code: "unavailable", message: "Not available", retryable: true },
           };
         };
-        const request = fixture.host.handleClientRequest("codexhost/thread/command/execute", {
+        const request = fixture.host.handleClientRequest("codexplus/thread/command/execute", {
           threadId,
           commandId: descriptor.id,
           turnId: hostTurnIdSchema.parse("rejected"),
@@ -147,7 +147,7 @@ describe("client compaction lifecycle", () => {
       const runCommand = async (id: string) => {
         const turnId = hostTurnIdSchema.parse(id);
         expect(
-          await fixture.host.handleClientRequest("codexhost/thread/command/execute", {
+          await fixture.host.handleClientRequest("codexplus/thread/command/execute", {
             threadId,
             commandId: descriptor.id,
             turnId,

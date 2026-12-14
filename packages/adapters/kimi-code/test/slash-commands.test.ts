@@ -4,7 +4,7 @@ import {
   harnessCommandCatalogSchema,
   hostTurnIdSchema,
   localizeHarnessPresentation,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   buildKimiCommandCatalog,

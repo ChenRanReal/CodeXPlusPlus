@@ -1,11 +1,11 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { modelRef } from "@codexhost/adapter-codebuddy";
-import type { HarnessModelCatalog } from "@codexhost/harness-adapter";
+import { modelRef } from "@codexplus/adapter-codebuddy";
+import type { HarnessModelCatalog } from "@codexplus/harness-adapter";
 import {
   HARNESS_MODEL_LABEL_MAX_LENGTH,
   harnessModelCatalogSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { workBuddyInvocation } from "./command.js";
 
 const MAX_PRODUCT_SNAPSHOT_BYTES = 8 * 1024 * 1024;

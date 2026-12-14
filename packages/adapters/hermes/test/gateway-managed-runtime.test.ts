@@ -9,10 +9,10 @@ import { HermesGatewayTransport } from "../src/gateway-transport.js";
 import { HermesGatewayHistory } from "../src/gateway-history.js";
 import { hermesPythonCommand } from "../src/hermes-runtime.js";
 import { openGatewaySession } from "../src/gateway-open.js";
-import { nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import type { HermesSession } from "../src/hermes-session.js";
 
-const launcher = process.env.CODEXHOST_HERMES_NATIVE_TEST_LAUNCHER;
+const launcher = process.env.CODEXPLUS_HERMES_NATIVE_TEST_LAUNCHER;
 // Opt-in installed runtime test. A temporary profile under the native home root
 // shares only installed dependencies; config/history are isolated and removed.
 // No model request, user transcript, source update or paid endpoint is used.
@@ -20,18 +20,18 @@ describe.skipIf(!launcher)("Hermes managed runtime history and gateway", () => {
   it("uses native bootstrap for model parsing, history, Fork, delegation and resume", async () => {
     if (!launcher) throw new Error("Missing Hermes test launcher");
     const root =
-      process.env.CODEXHOST_HERMES_NATIVE_TEST_HOME_ROOT ?? path.join(os.homedir(), ".hermes");
-    const home = await mkdtemp(path.join(root, "codexhost-managed-runtime-test-"));
+      process.env.CODEXPLUS_HERMES_NATIVE_TEST_HOME_ROOT ?? path.join(os.homedir(), ".hermes");
+    const home = await mkdtemp(path.join(root, "codexplus-managed-runtime-test-"));
     const environment = {
       ...process.env,
       HERMES_HOME: home,
       HERMES_DISABLE_LAZY_INSTALLS: "1",
       HERMES_QUIET: "1",
       OPENAI_API_KEY: "local-test",
-      CODEXHOST_CLI_PATH: "test-cli",
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:1",
-      CODEXHOST_RUNTIME_TOKEN: "test-only",
-      CODEXHOST_THREAD_ID: "test-parent",
+      CODEXPLUS_CLI_PATH: "test-cli",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:1",
+      CODEXPLUS_RUNTIME_TOKEN: "test-only",
+      CODEXPLUS_THREAD_ID: "test-parent",
     };
     let transport: HermesGatewayTransport | undefined;
     let session: HermesSession | undefined;

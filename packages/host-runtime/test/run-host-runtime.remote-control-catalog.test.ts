@@ -104,10 +104,10 @@ it("registers the primary Remote Control Host as the catalog for its attached se
     await runHostRuntime({
       arguments: [],
       environment: {
-        CODEXHOST_STOCK_CODEX_PATH: "/synthetic/codex",
+        CODEXPLUS_STOCK_CODEX_PATH: "/synthetic/codex",
         // Keep the user's watches, clients and listener port out of the test.
-        CODEXHOST_DATA_DIR: await mkdtemp(path.join(os.tmpdir(), "codexhost-runtime-")),
-        CODEXHOST_EXTERNAL_CLIENT_PORT: "off",
+        CODEXPLUS_DATA_DIR: await mkdtemp(path.join(os.tmpdir(), "codexplus-runtime-")),
+        CODEXPLUS_EXTERNAL_CLIENT_PORT: "off",
       },
     }),
   ).toBe(0);

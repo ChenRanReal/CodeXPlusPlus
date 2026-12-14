@@ -7,7 +7,7 @@ function fixture(modules = ["app://-/assets/deep.js"]) {
   const listeners = new Map<string, Set<(params: unknown) => void>>();
   const pages = new Map<
     string,
-    { location: { href: string }; __codexhostLoadedModulesV1?: Catalog }
+    { location: { href: string }; __codexplusLoadedModulesV1?: Catalog }
   >();
   const page = (uniqueId: string) => {
     let value = pages.get(uniqueId);
@@ -69,15 +69,15 @@ describe("Controller loaded Renderer module catalog", () => {
       "Runtime.evaluate",
     ]);
     expect(f.client.command).toHaveBeenCalledWith("Debugger.enable", { maxScriptsCacheSize: 0 });
-    expect(f.page("main").__codexhostLoadedModulesV1).toMatchObject({
+    expect(f.page("main").__codexplusLoadedModulesV1).toMatchObject({
       documentUrl: "app://-/index.html",
       complete: true,
       urls: ["app://-/assets/deep.js"],
     });
-    expect(f.page("isolated").__codexhostLoadedModulesV1).toBeUndefined();
+    expect(f.page("isolated").__codexplusLoadedModulesV1).toBeUndefined();
     expect(f.client.command.mock.calls.some(([method]) => method === "Debugger.pause")).toBe(false);
     dispose();
-    expect(f.page("main").__codexhostLoadedModulesV1?.complete).toBe(false);
+    expect(f.page("main").__codexplusLoadedModulesV1?.complete).toBe(false);
     expect([...f.listeners.values()].every((set) => set.size === 0)).toBe(true);
   });
 
@@ -91,7 +91,7 @@ describe("Controller loaded Renderer module catalog", () => {
     f.parsed("app://-/assets/spoof.js", { hasSourceURL: true });
     f.parsed("app://-/assets/isolated.js", { executionContextId: 2 });
     await vi.advanceTimersByTimeAsync(10);
-    expect(f.page("main").__codexhostLoadedModulesV1?.urls).toEqual([
+    expect(f.page("main").__codexplusLoadedModulesV1?.urls).toEqual([
       "app://-/assets/deep.js",
       "app://-/assets/lazy-now-loaded.js",
     ]);
@@ -108,11 +108,11 @@ describe("Controller loaded Renderer module catalog", () => {
     f.context(3, "iframe");
     f.parsed("app://-/assets/frame.js", { executionContextId: 3 });
     await vi.advanceTimersByTimeAsync(10);
-    expect(f.page("iframe").__codexhostLoadedModulesV1?.urls).toEqual(["app://-/assets/frame.js"]);
+    expect(f.page("iframe").__codexplusLoadedModulesV1?.urls).toEqual(["app://-/assets/frame.js"]);
     f.parsed("app://-/assets/pending.js", { executionContextId: 3 });
     f.emit("Runtime.executionContextDestroyed", { executionContextId: 3 });
     await vi.advanceTimersByTimeAsync(10);
-    expect(f.page("iframe").__codexhostLoadedModulesV1?.urls).not.toContain(
+    expect(f.page("iframe").__codexplusLoadedModulesV1?.urls).not.toContain(
       "app://-/assets/pending.js",
     );
     dispose();
@@ -127,7 +127,7 @@ describe("Controller loaded Renderer module catalog", () => {
     f.context(1, "reloaded");
     f.parsed("app://-/new.js");
     await vi.advanceTimersByTimeAsync(10);
-    expect(f.page("reloaded").__codexhostLoadedModulesV1?.urls).toEqual(["app://-/new.js"]);
+    expect(f.page("reloaded").__codexplusLoadedModulesV1?.urls).toEqual(["app://-/new.js"]);
     expect(f.client.command.mock.calls.at(-1)?.[1]?.uniqueContextId).toBe("reloaded");
     dispose();
   });
@@ -136,18 +136,18 @@ describe("Controller loaded Renderer module catalog", () => {
     const f = fixture();
     const first = await installRendererLoadedModules(f.client);
     const second = await installRendererLoadedModules(f.client);
-    const owner = f.page("main").__codexhostLoadedModulesV1?.owner;
+    const owner = f.page("main").__codexplusLoadedModulesV1?.owner;
     first();
-    expect(f.page("main").__codexhostLoadedModulesV1).toMatchObject({ owner, complete: true });
+    expect(f.page("main").__codexplusLoadedModulesV1).toMatchObject({ owner, complete: true });
     second();
-    expect(f.page("main").__codexhostLoadedModulesV1?.complete).toBe(false);
+    expect(f.page("main").__codexplusLoadedModulesV1?.complete).toBe(false);
   });
 
   it("fails closed instead of publishing a silently truncated uniqueness search", async () => {
     const f = fixture(Array.from({ length: 4097 }, (_, n) => `app://-/assets/chunk-${n}.js`));
     const dispose = await installRendererLoadedModules(f.client);
-    expect(f.page("main").__codexhostLoadedModulesV1?.complete).toBe(false);
-    expect(f.page("main").__codexhostLoadedModulesV1?.urls).toHaveLength(4096);
+    expect(f.page("main").__codexplusLoadedModulesV1?.complete).toBe(false);
+    expect(f.page("main").__codexplusLoadedModulesV1?.urls).toHaveLength(4096);
     dispose();
   });
 
@@ -161,7 +161,7 @@ describe("Controller loaded Renderer module catalog", () => {
     });
     await expect(installRendererLoadedModules(f.client)).rejects.toThrow("Debugger unavailable");
     expect([...f.listeners.values()].every((set) => set.size === 0)).toBe(true);
-    expect(f.page("main").__codexhostLoadedModulesV1?.complete).toBe(false);
+    expect(f.page("main").__codexplusLoadedModulesV1?.complete).toBe(false);
   });
 
   it("skips a child-frame context destroyed while its publication was in flight and still publishes the rest", async () => {
@@ -186,7 +186,7 @@ describe("Controller loaded Renderer module catalog", () => {
     f.parsed("app://-/assets/lazy.js");
     await vi.advanceTimersByTimeAsync(10);
     expect(errors).not.toHaveBeenCalled();
-    expect(f.page("main").__codexhostLoadedModulesV1?.urls).toEqual([
+    expect(f.page("main").__codexplusLoadedModulesV1?.urls).toEqual([
       "app://-/assets/deep.js",
       "app://-/assets/lazy.js",
     ]);
@@ -225,7 +225,7 @@ describe("Controller loaded Renderer module catalog", () => {
     f.context(5, "replacement");
     f.parsed("app://-/assets/frame.js", { executionContextId: 5 });
     await vi.advanceTimersByTimeAsync(10);
-    expect(f.page("replacement").__codexhostLoadedModulesV1?.urls).toEqual([
+    expect(f.page("replacement").__codexplusLoadedModulesV1?.urls).toEqual([
       "app://-/assets/frame.js",
     ]);
     dispose();
@@ -259,7 +259,7 @@ describe("Controller loaded Renderer module catalog", () => {
     f.context(7, "broken");
     f.parsed("app://-/assets/after-broken.js");
     await vi.advanceTimersByTimeAsync(10);
-    expect(f.page("main").__codexhostLoadedModulesV1?.urls).toContain(
+    expect(f.page("main").__codexplusLoadedModulesV1?.urls).toContain(
       "app://-/assets/after-broken.js",
     );
     expect(errors).toHaveBeenCalledTimes(1);

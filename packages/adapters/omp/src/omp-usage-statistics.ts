@@ -1,7 +1,7 @@
 import type {
   HarnessUsageEntry,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   jsonlHeader,
   jsonlRecords,
@@ -10,7 +10,7 @@ import {
   usageEntryFromRequest,
   usageSessionTitle,
   withUsageSession,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 
 import { ompSessionImportDirectory } from "./session-import.js";
 import { ompUsageRecord } from "./omp-usage.js";

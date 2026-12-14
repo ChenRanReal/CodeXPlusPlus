@@ -10,7 +10,7 @@ use std::{env, fs, thread};
 #[test]
 fn stale_registrations_do_not_hide_a_live_service() {
     const TEST: &str = "independent_service::tests::stale_registrations_do_not_hide_a_live_service";
-    if env::var_os("CODEXHOST_STALE_REGISTRY_TEST").is_some() {
+    if env::var_os("CODEXPLUS_STALE_REGISTRY_TEST").is_some() {
         use std::os::unix::fs::PermissionsExt;
         let directory = super::directory().unwrap();
         fs::create_dir_all(&directory).unwrap();
@@ -48,11 +48,11 @@ fn stale_registrations_do_not_hide_a_live_service() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let root = env::temp_dir().join(format!("codexhost-registry-{}-{nonce}", std::process::id()));
+    let root = env::temp_dir().join(format!("codexplus-registry-{}-{nonce}", std::process::id()));
     fs::create_dir_all(&root).unwrap();
     let output = Command::new(env::current_exe().unwrap())
         .args(["--exact", TEST])
-        .env("CODEXHOST_STALE_REGISTRY_TEST", "1")
+        .env("CODEXPLUS_STALE_REGISTRY_TEST", "1")
         .env("HOME", &root)
         .output()
         .unwrap();
@@ -68,8 +68,8 @@ fn stale_registrations_do_not_hide_a_live_service() {
 fn service_survives_supervised_parent_cleanup() {
     const TEST: &str = "independent_service::tests::service_survives_supervised_parent_cleanup";
     let executable = env::current_exe().unwrap();
-    let role = env::var("CODEXHOST_INDEPENDENT_TEST_ROLE").unwrap_or_default();
-    let root = env::var_os("CODEXHOST_INDEPENDENT_TEST_ROOT").map(std::path::PathBuf::from);
+    let role = env::var("CODEXPLUS_INDEPENDENT_TEST_ROLE").unwrap_or_default();
+    let root = env::var_os("CODEXPLUS_INDEPENDENT_TEST_ROOT").map(std::path::PathBuf::from);
     if role == "service" {
         let root = root.unwrap();
         let _registration = register_independent_service().unwrap();
@@ -83,7 +83,7 @@ fn service_survives_supervised_parent_cleanup() {
         let mut command = Command::new(&executable);
         command
             .args(["--exact", TEST])
-            .env("CODEXHOST_INDEPENDENT_TEST_ROLE", "service")
+            .env("CODEXPLUS_INDEPENDENT_TEST_ROLE", "service")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -99,7 +99,7 @@ fn service_survives_supervised_parent_cleanup() {
         let mut command = Command::new(&executable);
         command
             .args(["--exact", TEST])
-            .env("CODEXHOST_INDEPENDENT_TEST_ROLE", "foreground")
+            .env("CODEXPLUS_INDEPENDENT_TEST_ROLE", "foreground")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -141,15 +141,15 @@ fn service_survives_supervised_parent_cleanup() {
         .unwrap()
         .as_nanos();
     let root = env::temp_dir().join(format!(
-        "codexhost-independent-{}-{nonce}",
+        "codexplus-independent-{}-{nonce}",
         std::process::id()
     ));
     fs::create_dir_all(&root).unwrap();
     let output = Command::new(&executable)
         .args(["--exact", TEST, "--nocapture"])
-        .env("CODEXHOST_INDEPENDENT_TEST_ROLE", "outer")
-        .env("CODEXHOST_INDEPENDENT_TEST_ROOT", &root)
-        .env("CODEXHOST_LAUNCHER_EXECUTABLE", &executable)
+        .env("CODEXPLUS_INDEPENDENT_TEST_ROLE", "outer")
+        .env("CODEXPLUS_INDEPENDENT_TEST_ROOT", &root)
+        .env("CODEXPLUS_LAUNCHER_EXECUTABLE", &executable)
         .env("HOME", &root)
         .env("USERPROFILE", &root)
         .output()

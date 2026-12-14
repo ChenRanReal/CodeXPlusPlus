@@ -2,7 +2,7 @@
 
 ## 入口与任务管理
 
-Desktop 内的 codexhost 设置侧栏保留“定时任务”入口，选择后直接进入官方任务页面，不显示自有任务列表或创建、编辑表单。跳转通过 Desktop 原生 `navigate-to-route` 路由发送 `/automations`；Desktop 26.1023.50603 在启用新版任务 UI 时将它重定向为 `/scheduled`。只确认当前活动页面的 committed LocationContext，不把后台保留的标签页当作到达。到达后关闭 codexhost 设置；失败或超时保留错误提示和显式重试，不自动重放导航。离开设置目标会停止等待。
+Desktop 内的 codexplus 设置侧栏保留“定时任务”入口，选择后直接进入官方任务页面，不显示自有任务列表或创建、编辑表单。跳转通过 Desktop 原生 `navigate-to-route` 路由发送 `/automations`；Desktop 26.1023.50603 在启用新版任务 UI 时将它重定向为 `/scheduled`。只确认当前活动页面的 committed LocationContext，不把后台保留的标签页当作到达。到达后关闭 codexplus 设置；失败或超时保留错误提示和显式重试，不自动重放导航。离开设置目标会停止等待。
 
 任务创建、查看、修改、暂停、恢复和删除均在官方 UI 中完成。此入口不读取或写入任务存储，不迁移或删除已有日程、Thread 和工作区。没有独立 Console 入口。
 
@@ -32,7 +32,7 @@ Codex 保持原生行为，不显示扩展工作区选择。选择其他 Harness
 
 ## 执行与接入边界
 
-日程保存在官方 `localAutomations` 中。固定聊天任务执行时由 Desktop 读取并恢复同一 Thread；Harness、工作目录及有效 Model 属于 Thread。官方列表中已有外部任务仍按原 Thread 的持久化 Harness 归属执行。codexhost 不镜像这份官方日程，不写 automation.toml/SQLite。每次新开一条外部 Harness 会话的每日任务由 Host 自己保存和触发，见[Host 自动任务](host-schedules.md)。忙碌、审批、提问和失败遵循 Desktop 与 Harness 的原生行为；不承诺 Desktop 关闭期间运行或精确到秒。
+日程保存在官方 `localAutomations` 中。固定聊天任务执行时由 Desktop 读取并恢复同一 Thread；Harness、工作目录及有效 Model 属于 Thread。官方列表中已有外部任务仍按原 Thread 的持久化 Harness 归属执行。codexplus 不镜像这份官方日程，不写 automation.toml/SQLite。每次新开一条外部 Harness 会话的每日任务由 Host 自己保存和触发，见[Host 自动任务](host-schedules.md)。忙碌、审批、提问和失败遵循 Desktop 与 Harness 的原生行为；不承诺 Desktop 关闭期间运行或精确到秒。
 
 表单绑定依据 Desktop 26.1023.50603 的配置表单语义 props：`setup.triggerMode: create`、无日程 id 的草稿、原生 `onChange` / `onSubmit` 和执行位置。使用 committed React tree，不绑定 chunk 名、压缩函数名、翻译文本或 Hook 下标。已有任务编辑不挂载选择器。Model 目录过期结果、连接替换、绑定缺失、Model 未确认均阻止对应外部提交；Codex 路径不依赖 Harness 目录可用。表单关闭后释放选择和监听，不修改全局偏好。
 

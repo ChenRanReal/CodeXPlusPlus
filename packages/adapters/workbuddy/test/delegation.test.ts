@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { type CodeBuddyClient, type CodeBuddyClientFactory } from "@codexhost/adapter-codebuddy";
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+import { type CodeBuddyClient, type CodeBuddyClientFactory } from "@codexplus/adapter-codebuddy";
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 
 import {
   WORKBUDDY_MACOS_CLI,
@@ -12,10 +12,10 @@ import { WORKBUDDY_DELEGATION_INSTRUCTIONS } from "../src/delegation.js";
 import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 
 const runtimeEnvironment = {
-  CODEXHOST_CLI_PATH: "/configured/cli with spaces",
-  CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-  CODEXHOST_RUNTIME_TOKEN: "private-test-runtime-token",
-  CODEXHOST_THREAD_ID: "delegated-child",
+  CODEXPLUS_CLI_PATH: "/configured/cli with spaces",
+  CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+  CODEXPLUS_RUNTIME_TOKEN: "private-test-runtime-token",
+  CODEXPLUS_THREAD_ID: "delegated-child",
 };
 
 const configOptions = [
@@ -62,7 +62,7 @@ describe("WorkBuddy cross-Harness delegation", () => {
     const explicit = workBuddyInvocation(
       {
         HOME: "/Users/test",
-        CODEXHOST_WORKBUDDY_COMMAND: "/custom/workbuddy",
+        CODEXPLUS_WORKBUDDY_COMMAND: "/custom/workbuddy",
         ...runtimeEnvironment,
       },
       false,
@@ -97,7 +97,7 @@ describe("WorkBuddy cross-Harness delegation", () => {
         {
           HOME: "/Users/test",
           ...runtimeEnvironment,
-          CODEXHOST_RUNTIME_TOKEN: undefined,
+          CODEXPLUS_RUNTIME_TOKEN: undefined,
         },
         false,
         { platform: "darwin", isExecutable: () => true, isFile: () => false },
@@ -130,7 +130,7 @@ describe("WorkBuddy cross-Harness delegation", () => {
       } satisfies CodeBuddyClient;
     };
     const adapter = new WorkBuddyAdapter({
-      environment: { ...runtimeEnvironment, CODEXHOST_THREAD_ID: "stale-parent" },
+      environment: { ...runtimeEnvironment, CODEXPLUS_THREAD_ID: "stale-parent" },
       clientFactory: factory,
       readHistory: async () => "",
     });

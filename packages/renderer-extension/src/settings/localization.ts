@@ -13,6 +13,7 @@ import {
   desktopExtensionsChinese,
   type DesktopExtensionsMessages,
 } from "./desktop-extensions-messages.js";
+import type { HarnessDailyCheckinResult } from "@codexplus/shared-contracts";
 import type { DefaultRendererSettingsPageId } from "./pages.js";
 import {
   harnessVersionEnglish,
@@ -63,6 +64,14 @@ export interface RendererSettingsMessages {
   readonly otherSection: string;
   readonly appearanceDescription: string;
   readonly appearanceGroup: string;
+  readonly startupDescription: string;
+  readonly startupGroup: string;
+  readonly startupTitle: string;
+  readonly startupDetail: string;
+  readonly startupConflict: string;
+  readonly startupUnavailable: string;
+  readonly startupInvalid: string;
+  readonly startupFailed: string;
   readonly loadedSessions: {
     title: string;
     description: string;
@@ -189,7 +198,7 @@ export interface RendererSettingsMessages {
   /** Shown while a failed status read still has another attempt today. */
   readonly accountDailyCheckinReadRetry: string;
   readonly accountDailyCheckinStatuses: Readonly<
-    Record<import("@codexhost/shared-contracts").HarnessDailyCheckinResult["status"], string>
+    Record<HarnessDailyCheckinResult["status"], string>
   >;
   readonly accountCreditsLoading: string;
   readonly accountCreditsEmpty: string;
@@ -425,6 +434,17 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   otherSection: "Other",
   appearanceDescription: "Conversation display and local resource management.",
   appearanceGroup: "Appearance",
+  startupDescription: "Open CodeX++ automatically after you sign in.",
+  startupGroup: "Start at login",
+  startupTitle: "Open CodeX++ at login",
+  startupDetail:
+    "Opens CodeX++ with the default launch surface and ensures the background Host and Web run. This is separate from background Web autostart.",
+  startupConflict:
+    "Official Codex Desktop also starts at login. Both would start separately, so turn off Codex's own login item first.",
+  startupUnavailable:
+    "This Host cannot manage the login item. A local Launcher is required, and remote SSH hosts are not supported.",
+  startupInvalid: "The login item is invalid: {reason}",
+  startupFailed: "Could not read or save the login startup setting. Try again.",
   loadedSessions: {
     title: "Loaded sessions",
     description:
@@ -816,7 +836,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   updateStarLink: "GitHub",
   aboutTagline: "Run local Agents in Codex Desktop and let them collaborate",
   aboutParagraphs: Object.freeze([
-    "CodeX++ is a personal branch of CodexHost v0.26.1. On Windows it opens Codex Desktop from its launcher and keeps data in .codexhost-lite.",
+    "CodeX++ is a personal branch of CodexHost v0.26.1. On Windows it opens Codex Desktop from its launcher and keeps data in .codexplus-lite.",
     "CodexHost is maintained by BytePioneer-AI. It runs Pi, Claude Code, and other Agent Harnesses inside Codex Desktop, keeps the official interface and each Harness's native capabilities, and uses # to delegate a separate chat in the same project. This branch follows that design. Thanks to the original authors.",
     "This branch includes the Harnesses adapted in that version, plus a task board, workflows, automatic tasks, quota display, and Harness account selection from the model menu. Each Agent uses the local program and its own login and model settings.",
   ]),
@@ -837,6 +857,7 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
     "mobile-web": "Phone & browser",
     "remote-connections": "Other computers (SSH)",
     appearance: "General",
+    startup: "Startup",
     "desktop-extensions": "Plugins",
     accounts: "Accounts",
     delegation: "Multi-Agent",
@@ -872,6 +893,16 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   otherSection: "其他",
   appearanceDescription: "会话显示与本地资源管理。",
   appearanceGroup: "外观",
+  startupDescription: "登录系统后自动打开 CodeX++。",
+  startupGroup: "开机启动",
+  startupTitle: "登录时打开 CodeX++",
+  startupDetail:
+    "按默认启动方式打开 CodeX++，并确保后台 Host 与 Web 已运行。它与后台 Web 自启是两项独立设置。",
+  startupConflict:
+    "官方 Codex Desktop 也开启了开机启动。两者会在登录时各启动一份，请先在 Codex 中关闭它自己的开机启动。",
+  startupUnavailable: "当前 Host 无法管理开机启动。需要本地 Launcher，远程 SSH 主机不支持。",
+  startupInvalid: "开机启动项无效：{reason}",
+  startupFailed: "无法读取或保存开机启动设置，请重试。",
   loadedSessions: {
     title: "已加载会话",
     description:
@@ -1229,7 +1260,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   updateStarLink: "GitHub",
   aboutTagline: "在 Codex Desktop 中运行本机 Agent，并让它们协作",
   aboutParagraphs: Object.freeze([
-    "CodeX++ 是 CodexHost v0.26.1 上的个人分支。当前在 Windows 上通过启动窗口打开 Codex Desktop，数据放在本机的 .codexhost-lite。",
+    "CodeX++ 是 CodexHost v0.26.1 上的个人分支。当前在 Windows 上通过启动窗口打开 Codex Desktop，数据放在本机的 .codexplus-lite。",
     "CodexHost 由 BytePioneer-AI 维护。它把 Pi、Claude Code 等 Agent Harness 放进 Codex Desktop，保留官方界面和各家原生能力，用 # 在同一项目里委派独立会话。本分支沿用这套方案，感谢原作者。",
     "这个分支预装该版本已适配的 Harness，并包含任务看板、工作流、自动任务、额度显示，以及在模型菜单里切换 Harness 账号。各 Agent 使用本机程序和各自的登录、模型设置。",
   ]),
@@ -1250,6 +1281,7 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
     "mobile-web": "手机与浏览器",
     "remote-connections": "其他电脑（SSH）",
     appearance: "通用",
+    startup: "启动",
     "desktop-extensions": "插件",
     accounts: "账号",
     delegation: "多 Agent 协作",

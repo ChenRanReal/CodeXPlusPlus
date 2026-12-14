@@ -1,6 +1,6 @@
 ## 1. Claude Adapter包与Transport
 
-- [x] 1.1 新增`@codexhost/adapter-claude-code` workspace包、Project Reference和精确生产依赖
+- [x] 1.1 新增`@codexplus/adapter-claude-code` workspace包、Project Reference和精确生产依赖
 - [x] 1.2 实现用户安装Claude可执行文件解析、SDK Query输入队列和可注入Fake Transport边界
 - [x] 1.3 实现partial/full Assistant文本去重、完整Result分类和开放unknown事件处理
 - [x] 1.4 为Transport添加Hermetic测试，覆盖无partial补齐、冲突文本、success+error、认证错误和cancel终态

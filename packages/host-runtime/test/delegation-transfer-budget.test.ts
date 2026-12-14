@@ -2,12 +2,12 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { CodexTurnProjector, MAX_PROJECTED_COMMAND_OUTPUT_CHARS } from "@codexhost/protocol-core";
+import { CodexTurnProjector, MAX_PROJECTED_COMMAND_OUTPUT_CHARS } from "@codexplus/protocol-core";
 import {
   hostItemIdSchema,
   hostThreadIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { projectDelegationThreadSnapshot } from "../src/delegation-snapshot.js";
@@ -87,7 +87,7 @@ describe("delegation and projection transfer budgets", () => {
   });
 
   it("keeps persisted watch records metadata-only and under 1 KiB", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "codexhost-watch-budget-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "codexplus-watch-budget-"));
     tempDirs.push(dir);
     const store = new FileDelegationWatchStore(dir);
     await store.save({

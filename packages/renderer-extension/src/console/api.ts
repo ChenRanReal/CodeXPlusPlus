@@ -2,12 +2,12 @@ import type {
   UpdateCheckResult,
   UpdateStartResult,
   UpdateStatusResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererUpdateClient } from "../settings/pages.js";
 
 /** Sent with every change; browsers cannot add it from other sites. */
-const CONSOLE_REQUEST_HEADER = "x-codexhost-console";
+const CONSOLE_REQUEST_HEADER = "x-codexplus-console";
 
 export class ConsoleApiError extends Error {
   constructor(
@@ -80,14 +80,14 @@ export function hostRequestManager(): {
   return {
     addNotificationCallback(methods, listener) {
       const requested = typeof methods === "string" ? [methods] : methods;
-      if (!requested.includes("codexhost/harness/display-settings/changed")) return () => {};
+      if (!requested.includes("codexplus/harness/display-settings/changed")) return () => {};
       const source = new EventSource("/api/host/display-events");
       source.onmessage = () =>
-        listener({ method: "codexhost/harness/display-settings/changed", params: {} });
+        listener({ method: "codexplus/harness/display-settings/changed", params: {} });
       return () => source.close();
     },
     async sendRequest(method, params, options) {
-      if (method === "codexhost/harness/display-settings/capabilities") {
+      if (method === "codexplus/harness/display-settings/capabilities") {
         try {
           const transport = await consoleGet<{ events: boolean }>("/api/host/display-capabilities");
           if (!transport.events) return { events: false };

@@ -28,8 +28,8 @@ process.stdin.on("data", (chunk) => {
         message: JSON.stringify({
           cwd: process.cwd(),
           arguments: process.argv.slice(2),
-          marker: process.env.CODEXHOST_COPILOT_TEST_MARKER,
-          deleted: process.env.CODEXHOST_COPILOT_TEST_DELETE === undefined,
+          marker: process.env.CODEXPLUS_COPILOT_TEST_MARKER,
+          deleted: process.env.CODEXPLUS_COPILOT_TEST_DELETE === undefined,
           home: process.env.HOME,
           config: process.env.COPILOT_HOME,
           keychainDisabled: process.env.COPILOT_DISABLE_KEYTAR !== undefined,

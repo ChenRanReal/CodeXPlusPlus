@@ -6,7 +6,7 @@ import path from "node:path";
 import { replaceFile } from "./atomic-replace.js";
 
 const SKILL_VERSION = 20;
-export const DELEGATION_SKILL_NAME = "codexhost-delegation";
+export const DELEGATION_SKILL_NAME = "codexplus-delegation";
 const SKILL_RELATIVE_PATH = path.join("skills", DELEGATION_SKILL_NAME, "SKILL.md");
 const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
   "47a1323babf401f941a1e345cc6d7c90d61dd716bea3ece54bc16b5c74730fb2",
@@ -19,7 +19,7 @@ const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
   // v4, shipped in v0.4.0-v0.6.0.
   "fa7944cd1e72ffbaf932fca2074bdb78aad4670d8990b6711220dd83c39509a0",
   "b9c1cce41d2556e73a6514aa55618d7d3f2f9ef935f5ae50b0da5a04941514b4",
-  // v8, which ran a bare `codexhost` from PATH.
+  // v8, which ran a bare `codexplus` from PATH.
   "ca06be59f0d47c9a54d05ed2d9588c9c737306cc155cb4dff3fe2a2a61891dde",
   // v9, before the child-session name guidance.
   "b72a059e139bd5b93b95f7ac02ab80f428d5a721cc67b004210d5263e75baed7",
@@ -48,12 +48,12 @@ const PREVIOUS_MANAGED_DIGESTS: readonly string[] = [
   "03532b1017e2b60bc0e617c4b4ba681bd17fc0a983245f27e3ddbd9d88b8068d",
 ];
 
-export const CODEXHOST_DELEGATION_SKILL = `---
-name: codexhost-delegation
+export const CODEXPLUS_DELEGATION_SKILL = `---
+name: codexplus-delegation
 version: ${SKILL_VERSION}
 description: >
   Use in a CodeX++-managed session, or when the user explicitly requests
-  delegation or Thread operations through the codexhost CLI bridge. Delegate
+  delegation or Thread operations through the codexplus CLI bridge. Delegate
   tasks to other coding agents (including @agent), record an explicit assignment
   on the CodeX++ task board, or view a CodeX++ Thread's
   content, progress, or results, send follow-up messages, answer questions,
@@ -63,16 +63,16 @@ description: >
 
 # Execute the task
 
-Run the CLI through the executable in CODEXHOST_CLI_PATH, using the form for
+Run the CLI through the executable in CODEXPLUS_CLI_PATH, using the form for
 your shell:
 
-- POSIX: \`"$CODEXHOST_CLI_PATH" delegate --help\`
-- PowerShell: \`& $env:CODEXHOST_CLI_PATH delegate --help\`
-- cmd: \`"%CODEXHOST_CLI_PATH%" delegate --help\`
+- POSIX: \`"$CODEXPLUS_CLI_PATH" delegate --help\`
+- PowerShell: \`& $env:CODEXPLUS_CLI_PATH delegate --help\`
+- cmd: \`"%CODEXPLUS_CLI_PATH%" delegate --help\`
 
-If CODEXHOST_CLI_PATH is unset, try \`codexhost\`; if that also fails, tell the
-user to add CODEXHOST_CLI_PATH to shell_environment_policy.include_only.
-Commands shown by help and in \`next\` begin with \`codexhost\`; run them the
+If CODEXPLUS_CLI_PATH is unset, try \`codexplus\`; if that also fails, tell the
+user to add CODEXPLUS_CLI_PATH to shell_environment_policy.include_only.
+Commands shown by help and in \`next\` begin with \`codexplus\`; run them the
 same way.
 
 The help is the authoritative source for commands and behavior. Read the
@@ -81,10 +81,10 @@ before using its options. Prefer compact output when supported, and use its task
 links directly for subsequent commands.
 
 When users want delegation in another app, suggest the external CLI, HTTP or MCP.
-The running Host saves private local credentials in ~/.codexhost/cli-credentials.json
+The running Host saves private local credentials in ~/.codexplus/cli-credentials.json
 (or the configured data directory); same-user CLI calls read them automatically.
 HTTP/MCP clients can use that token in Authorization: Bearer <token>.
-For a separate client identity, run \`codexhost client add <name>\` and store the
+For a separate client identity, run \`codexplus client add <name>\` and store the
 returned token privately. Host-started sessions keep their injected credentials.
 
 Use the Harness native defaults unless a Model or Thinking selection is needed.
@@ -137,10 +137,10 @@ Report the result returned by read or a completed wait, together with the target
 agent, status, and a labeled task link. Keep internal tracking IDs in tool calls.
 `;
 
-const CURRENT_DIGEST = createHash("sha256").update(CODEXHOST_DELEGATION_SKILL).digest("hex");
+const CURRENT_DIGEST = createHash("sha256").update(CODEXPLUS_DELEGATION_SKILL).digest("hex");
 
 /** Instructions appended only to an eligible main Thread with recording enabled. */
-export const SESSION_TODO_INSTRUCTIONS = `Use the executable in CODEXHOST_CLI_PATH with your native shell to record session todos when your reply lists follow-up actions for the user, such as rollout preparation, verification, configuration, coordination, or work left for a future turn. Run user_todo_list first. Then run user_todo_add --input-file <UTF-8 JSON file> with {"title":"…","items":["…"]}. You can include "note" or an existing "group" ID. Items default to the user and can instead use {"text":"…","owner":"agent"} for follow-up work the Agent can do. Use the user's language. Merge matching open groups and skip existing text. When the user says an item is complete, run user_todo_check --input-file <UTF-8 JSON file> with {"group":"<group ID>","item":"<item ID>"}. Omit item only for the whole group and use "done":false to reopen. Keep this turn's own execution steps in your native plan. Session todos are reminders. Explicit assignments for Worktree execution use codexhost task add.`;
+export const SESSION_TODO_INSTRUCTIONS = `Use the executable in CODEXPLUS_CLI_PATH with your native shell to record session todos when your reply lists follow-up actions for the user, such as rollout preparation, verification, configuration, coordination, or work left for a future turn. Run user_todo_list first. Then run user_todo_add --input-file <UTF-8 JSON file> with {"title":"…","items":["…"]}. You can include "note" or an existing "group" ID. Items default to the user and can instead use {"text":"…","owner":"agent"} for follow-up work the Agent can do. Use the user's language. Merge matching open groups and skip existing text. When the user says an item is complete, run user_todo_check --input-file <UTF-8 JSON file> with {"group":"<group ID>","item":"<item ID>"}. Omit item only for the whole group and use "done":false to reopen. Keep this turn's own execution steps in your native plan. Session todos are reminders. Explicit assignments for Worktree execution use codexplus task add.`;
 
 function digest(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -205,7 +205,7 @@ export async function installDelegationSkills(
   const results: DelegationSkillInstallResult[] = [];
   for (const destination of destinations) {
     const current = await readOptional(destination);
-    if (current === CODEXHOST_DELEGATION_SKILL) {
+    if (current === CODEXPLUS_DELEGATION_SKILL) {
       results.push({
         path: destination,
         status: "current",
@@ -221,7 +221,7 @@ export async function installDelegationSkills(
         results.push({ path: destination, status: "conflict", version, digest: currentDigest });
         continue;
       }
-      await atomicWrite(destination, CODEXHOST_DELEGATION_SKILL);
+      await atomicWrite(destination, CODEXPLUS_DELEGATION_SKILL);
       results.push({
         path: destination,
         status: "updated",
@@ -230,7 +230,7 @@ export async function installDelegationSkills(
       });
       continue;
     }
-    await atomicWrite(destination, CODEXHOST_DELEGATION_SKILL);
+    await atomicWrite(destination, CODEXPLUS_DELEGATION_SKILL);
     results.push({
       path: destination,
       status: "installed",
@@ -242,7 +242,7 @@ export async function installDelegationSkills(
     if (result.status === "conflict") continue;
     const source = await readFile(result.path, "utf8");
     const metadata = await stat(result.path);
-    if (!metadata.isFile() || source !== CODEXHOST_DELEGATION_SKILL) {
+    if (!metadata.isFile() || source !== CODEXPLUS_DELEGATION_SKILL) {
       throw new Error(`Delegation Skill verification failed: ${result.path}`);
     }
   }
@@ -268,7 +268,7 @@ export async function managedDelegationSkillReference(
 ): Promise<{ name: string; path: string } | null> {
   const filePath = path.join(input.homeDirectory ?? os.homedir(), ".agents", SKILL_RELATIVE_PATH);
   try {
-    return (await readOptional(filePath)) === CODEXHOST_DELEGATION_SKILL
+    return (await readOptional(filePath)) === CODEXPLUS_DELEGATION_SKILL
       ? { name: DELEGATION_SKILL_NAME, path: filePath }
       : null;
   } catch {

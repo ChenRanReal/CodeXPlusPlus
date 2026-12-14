@@ -2,12 +2,12 @@ import { z } from "zod";
 
 import { harnessIdSchema } from "./ids.js";
 
-export const HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD = "codexhost/harness/account-directory/list";
-export const HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD = "codexhost/harness/account-directory/add";
-export const HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD = "codexhost/harness/account-directory/select";
-export const HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD = "codexhost/harness/account-directory/remove";
+export const HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD = "codexplus/harness/account-directory/list";
+export const HARNESS_ACCOUNT_DIRECTORY_ADD_METHOD = "codexplus/harness/account-directory/add";
+export const HARNESS_ACCOUNT_DIRECTORY_SELECT_METHOD = "codexplus/harness/account-directory/select";
+export const HARNESS_ACCOUNT_DIRECTORY_REMOVE_METHOD = "codexplus/harness/account-directory/remove";
 export const HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD =
-  "codexhost/harness/account-directory/daily-checkin";
+  "codexplus/harness/account-directory/daily-checkin";
 
 export const harnessDailyCheckinResultSchema = z
   .object({

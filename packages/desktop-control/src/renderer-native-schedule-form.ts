@@ -90,7 +90,7 @@ export function readNativeScheduleForm(form: unknown): NativeScheduleForm | null
         props.isSaving ||
         draft.targetThreadId != null ||
         !threadId ||
-        !expectedModel.startsWith("codexhost/plugin-v1@")
+        !expectedModel.startsWith("codexplus/plugin-v1@")
       )
         return;
       change((current) =>

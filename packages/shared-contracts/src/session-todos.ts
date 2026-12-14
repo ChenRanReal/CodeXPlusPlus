@@ -3,8 +3,8 @@ import { z } from "zod";
 import { hostThreadIdSchema } from "./ids.js";
 
 /** Session todo operations and invalidation on the existing Host Desktop connection. */
-export const SESSION_TODOS_METHOD = "codexhost/session-todos";
-export const SESSION_TODOS_CHANGED = "codexhost/session-todos/changed";
+export const SESSION_TODOS_METHOD = "codexplus/session-todos";
+export const SESSION_TODOS_CHANGED = "codexplus/session-todos/changed";
 
 /** Maximum groups retained per Thread, including completed groups. */
 export const SESSION_TODO_GROUP_LIMIT = 50;

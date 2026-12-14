@@ -1,4 +1,4 @@
-import type { HostItemOutcome, HostUsage } from "@codexhost/harness-adapter";
+import type { HostItemOutcome, HostUsage } from "@codexplus/harness-adapter";
 
 import { isRecord } from "../projection.js";
 import type { ModernProjectionRow } from "./control-store.js";

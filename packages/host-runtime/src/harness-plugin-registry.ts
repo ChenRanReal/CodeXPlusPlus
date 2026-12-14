@@ -1,11 +1,11 @@
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
-import type { HarnessUsageStatisticsAdapter } from "@codexhost/harness-adapter/plugin";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
+import type { HarnessUsageStatisticsAdapter } from "@codexplus/harness-adapter/plugin";
 import {
   isHarnessPluginInScope,
   type HarnessId,
   type HarnessPluginDescriptor,
   type HarnessPluginScope,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { HostPluginRuntime } from "./host-plugin-runtime.js";
 

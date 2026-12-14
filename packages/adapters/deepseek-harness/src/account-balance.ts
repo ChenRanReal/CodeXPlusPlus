@@ -7,7 +7,7 @@ import {
   harnessAccountSnapshotSchema,
   type AccountBalanceSnapshot,
   type HarnessAccountSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /**
  * DSH's DeepSeek provider authenticates with one API key. DeepSeek publishes the

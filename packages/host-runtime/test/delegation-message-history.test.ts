@@ -1,4 +1,4 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { describe, expect, it } from "vitest";
 
 import { delegationCliHelp } from "../src/delegation-cli-help.js";

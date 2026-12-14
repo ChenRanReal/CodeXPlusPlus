@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node
 import os from "node:os";
 import path from "node:path";
 
-import { harnessSessionImportCandidateSchema } from "@codexhost/shared-contracts";
+import { harnessSessionImportCandidateSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OmpAdapter } from "../src/omp-adapter.js";
@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-import-")));
   roots.push(root);
   const agent = path.join(root, "agent");
   const cwd = path.join(root, "project");

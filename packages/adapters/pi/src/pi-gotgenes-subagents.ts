@@ -1,11 +1,11 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import type {
   HostEvent,
   HostSubagentDelegationItem,
   HostSubagentState,
   HostSubagentStatus,
-} from "@codexhost/harness-adapter";
-import type { HostItemId, HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HostItemId, HostTurnId } from "@codexplus/shared-contracts";
 import { GOTGENES_PREFIX, GOTGENES_WIDGET } from "./pi-gotgenes-extension.js";
 
 const PREFIX = "pi-gotgenes-v1:";

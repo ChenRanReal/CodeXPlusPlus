@@ -4,7 +4,7 @@ Depends on fix/claude-history-reliability. Upstream 0.6.0 already declares rollb
 
 ## Decisions
 
-A pending Native Session Ref has locator {pendingSession: 1}. Store versioned metadata under CLAUDE_CONFIG_DIR/codexhost/pending-sessions with owner-only permissions, synced writes and an exclusive creation claim. Missing transcript alone never proves an empty Session. Unclaimed, validated metadata can resume in create mode. Claimed metadata requires actual native history; it cannot silently recreate missing history.
+A pending Native Session Ref has locator {pendingSession: 1}. Store versioned metadata under CLAUDE_CONFIG_DIR/codexplus/pending-sessions with owner-only permissions, synced writes and an exclusive creation claim. Missing transcript alone never proves an empty Session. Unclaimed, validated metadata can resume in create mode. Claimed metadata requires actual native history; it cannot silently recreate missing history.
 
 Persist Model, Thinking and Permission Mode before publishing configuration. Pass current settings through optional rollback fields so fixed or lazily created Sessions receive them before startup. Broker accepts these fields; deployments using them need the matching Broker build. Old callers and unextended Adapters remain valid.
 

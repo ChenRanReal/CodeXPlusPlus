@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { BrokeredHarnessAdapter } from "../src/client.js";
 import { createBrokerSessionImportCapability } from "../src/session-import-client.js";
 

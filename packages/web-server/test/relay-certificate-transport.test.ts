@@ -110,7 +110,7 @@ for (const status of [429, 503, 401]) {
       reply(400, { type: "urn:ietf:params:acme:error:accountDoesNotExist" });
       return true;
     });
-    environment(t, { CODEXHOST_RELAY_ACME_DIRECTORY: undefined });
+    environment(t, { CODEXPLUS_RELAY_ACME_DIRECTORY: undefined });
     const relay = await certificateRelay(t, ca.directory, {
       status,
       ...(status === 429 ? { retryAfter: "7200" } : {}),

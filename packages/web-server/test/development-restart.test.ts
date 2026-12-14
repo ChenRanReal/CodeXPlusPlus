@@ -47,7 +47,7 @@ it("matches only the selected Node entry and port, including paths with spaces",
 });
 
 it("leaves background Web untouched and fails when its port is occupied", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "codexhost-background-port-"));
+  const root = await mkdtemp(join(tmpdir(), "codexplus-background-port-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const occupied = createServer();
   t.after(() => new Promise<void>((done) => occupied.close(() => done())));
@@ -58,7 +58,7 @@ it("leaves background Web untouched and fails when its port is occupied", async 
     {
       pid: 100,
       created: "start",
-      command: `${join(root, "bin/codexhost")} web-service serve --data ${root}`,
+      command: `${join(root, "bin/codexplus")} web-service serve --data ${root}`,
     },
     {
       pid: 101,
@@ -82,9 +82,9 @@ it("leaves background Web untouched and fails when its port is occupied", async 
       {
         environment: {
           HOME: root,
-          CODEXHOST_DATA_DIR: join(root, "host"),
+          CODEXPLUS_DATA_DIR: join(root, "host"),
           CODEX_HOME: join(root, "codex"),
-          CODEXHOST_CONSOLE_PORT: "4477",
+          CODEXPLUS_CONSOLE_PORT: "4477",
           SSH_CONNECTION: "smoke",
         },
         onSpawn: (child) => {
@@ -151,7 +151,7 @@ it("prepares the payload, stops Web, then restarts the selected Host with its sn
       run: async (command, args) => {
         assert.equal(
           command,
-          join(payload, "native", process.platform === "win32" ? "codexhost.exe" : "codexhost"),
+          join(payload, "native", process.platform === "win32" ? "codexplus.exe" : "codexplus"),
         );
         assert.deepEqual(args.slice(0, 2), ["host", "restart"]);
         assert.equal(args[args.indexOf("--data") + 1], data);

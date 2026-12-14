@@ -57,8 +57,8 @@ describe("external clients", () => {
   const servers: ExternalClientServer[] = [];
 
   beforeEach(async () => {
-    dataDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-clients-"));
-    environment = { CODEXHOST_DATA_DIR: dataDirectory };
+    dataDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-clients-"));
+    environment = { CODEXPLUS_DATA_DIR: dataDirectory };
   });
   afterEach(async () => {
     await Promise.all(servers.splice(0).map((server) => server.close()));
@@ -284,13 +284,13 @@ describe("external clients", () => {
 
     const result = await cli(["harness", "list"], {
       ...environment,
-      CODEXHOST_CLIENT_TOKEN: token,
+      CODEXPLUS_CLIENT_TOKEN: token,
     });
     expect(result).toEqual({ code: 0, body: { route: "/v1/harness/list", client: "script" } });
 
     const revoked = await cli(["harness", "list"], {
       ...environment,
-      CODEXHOST_CLIENT_TOKEN: "chc_revoked",
+      CODEXPLUS_CLIENT_TOKEN: "chc_revoked",
     });
     expect(revoked.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
@@ -381,9 +381,9 @@ describe("external clients", () => {
         arguments: ["harness", "list"],
         environment: {
           ...environment,
-          CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:1",
-          CODEXHOST_RUNTIME_TOKEN: "host-token",
-          CODEXHOST_CLIENT_TOKEN: "chc_client",
+          CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:1",
+          CODEXPLUS_RUNTIME_TOKEN: "host-token",
+          CODEXPLUS_CLIENT_TOKEN: "chc_client",
         },
         output,
         fetchImpl: hostFetch as unknown as typeof fetch,

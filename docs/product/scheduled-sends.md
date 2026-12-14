@@ -16,15 +16,15 @@
 
 ```powershell
 # 指定时间
-codexhost schedule send --thread <thread> --mode at --at 2026-12-13T09:00:00+08:00 `
+codexplus schedule send --thread <thread> --mode at --at 2026-12-13T09:00:00+08:00 `
   --message "额度回来后继续改这里"
 
 # 额度恢复后（需要你提供已知的重置时间，例如来自额度面板或 quota advice）
-codexhost schedule send --thread <thread> --mode quota `
+codexplus schedule send --thread <thread> --mode quota `
   --resets-at 2026-12-12T18:00:00Z --message-file note.md
 
-codexhost schedule list
-codexhost schedule cancel --id <id>
+codexplus schedule list
+codexplus schedule cancel --id <id>
 ```
 
 `mode=quota` 在重置时间到达后发送；若仍命中额度失败，会按 15 / 30 / 60 分钟退避，最多 3 次后标记 `exhausted`，避免整夜重试。会话正在跑时只推迟检查，不消耗次数。会话消失则取消。

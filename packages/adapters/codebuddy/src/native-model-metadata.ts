@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import {
   harnessThinkingOptionIdSchema,
   type HarnessModelCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { CodeBuddyInvocationFactory } from "./acp-client.js";
 import { record } from "./common.js";
 

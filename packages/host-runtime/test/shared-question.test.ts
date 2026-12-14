@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HostQuestionInteraction } from "@codexhost/harness-adapter";
-import { hostInteractionIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostQuestionInteraction } from "@codexplus/harness-adapter";
+import { hostInteractionIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import {
   sharedQuestion,
   usesSharedQuestionCard,

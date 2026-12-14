@@ -13,12 +13,12 @@ import {
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { type ExternalRendererAgent, type RendererAgent } from "./agent-selection-state.js";
 import { rendererNewThreadPreferenceMemoryStorage } from "./renderer-harness-preferences.js";
 
-export const RENDERER_NEW_THREAD_PREFERENCE_KEY = "codexhost.new-thread-preference.v1";
+export const RENDERER_NEW_THREAD_PREFERENCE_KEY = "codexplus.new-thread-preference.v1";
 
 interface ExternalConfigurationPreference {
   model: HarnessModelRef;

@@ -138,7 +138,7 @@ fn pinned_shortcut_paths(directory: Option<&Path>) -> Vec<PathBuf> {
 fn align_launcher_shortcut(path: &Path, identity: &TaskbarIdentity) -> Result<(), PlatformError> {
     let link = open_shortcut(path)?;
     let target = shortcut_target_path(&link)?;
-    if !is_codexhost_launcher(&target) {
+    if !is_codexplus_launcher(&target) {
         return Ok(());
     }
     let changed = apply_icon_and_model(&link, identity)?;
@@ -290,10 +290,10 @@ fn icon_file_from_resource(icon_resource: &str) -> &str {
         .unwrap_or(icon_resource)
 }
 
-fn is_codexhost_launcher(target: &str) -> bool {
+fn is_codexplus_launcher(target: &str) -> bool {
     Path::new(target).file_name().is_some_and(|name| {
-        name.eq_ignore_ascii_case("codexhost.exe")
-            || name.eq_ignore_ascii_case("codexhost-start.exe")
+        name.eq_ignore_ascii_case("codexplus.exe")
+            || name.eq_ignore_ascii_case("codexplus-start.exe")
     })
 }
 
@@ -433,7 +433,7 @@ mod tests {
         static COUNTER: AtomicU64 = AtomicU64::new(0);
         let id = COUNTER.fetch_add(1, Ordering::Relaxed);
         let directory = env::temp_dir().join(format!(
-            "codexhost-start-menu-{label}-{}-{id}",
+            "codexplus-start-menu-{label}-{}-{id}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&directory);
@@ -592,7 +592,7 @@ mod tests {
         std::fs::create_dir_all(&programs).unwrap();
         std::fs::create_dir_all(&pinned).unwrap();
         let desktop = root.join("ChatGPT.exe");
-        let starter = root.join("codexhost-start.exe");
+        let starter = root.join("codexplus-start.exe");
         let icon = root.join("CodeXPlusPlus.ico");
         std::fs::write(&desktop, b"desktop").unwrap();
         std::fs::write(&starter, b"starter").unwrap();

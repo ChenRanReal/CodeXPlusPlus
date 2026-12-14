@@ -11,13 +11,13 @@ import {
   type HostTurnSnapshot,
   type HostUsage,
   type HostUsageRequest,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   nativeCheckpointRefSchema,
   nativeTurnRefSchema,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   CODEBUDDY_RUNTIME_PROFILE,
   CodeBuddyError,

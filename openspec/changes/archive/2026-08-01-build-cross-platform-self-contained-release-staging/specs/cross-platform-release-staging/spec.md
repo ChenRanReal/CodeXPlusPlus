@@ -61,19 +61,19 @@
 
 ### Requirement: macOS DMG
 
-macOS发布系统 MUST生成标准`codexhost.app`，将Runtime资源放入`Contents/Resources`，执行ad-hoc签名验证，并用系统`hdiutil`生成包含Applications拖拽入口的目标独立DMG。
+macOS发布系统 MUST生成标准`codexplus.app`，将Runtime资源放入`Contents/Resources`，执行ad-hoc签名验证，并用系统`hdiutil`生成包含Applications拖拽入口的目标独立DMG。
 
 #### Scenario: 生成macOS artifact
 
 - **WHEN**macOS目标Payload完整
-- **THEN**Launcher MUST位于`Contents/MacOS/codexhost`
+- **THEN**Launcher MUST位于`Contents/MacOS/codexplus`
 - **AND**Shim、Node、Host Runtime、Desktop Controller、Renderer和许可证 MUST位于`Contents/Resources`对应子目录
-- **AND**DMG根目录 MUST包含`codexhost.app`和指向`/Applications`的符号链接
-- **AND**最终artifact MUST命名为`codexhost-<version>-<target>.dmg`
+- **AND**DMG根目录 MUST包含`codexplus.app`和指向`/Applications`的符号链接
+- **AND**最终artifact MUST命名为`codexplus-<version>-<target>.dmg`
 
 #### Scenario: 点击安装后的App
 
-- **WHEN**用户不带CLI参数启动`codexhost.app`
+- **WHEN**用户不带CLI参数启动`codexplus.app`
 - **THEN**Launcher MUST使用随包资源并让生产Renderer初始选择Pi
 - **AND**Host未标记创建 MUST使用Codex fallback，Pi创建 MUST使用既有transport carrier
 - **AND**显式`launch --agent codex|pi` MUST保持可用并决定生产Renderer初始选择
@@ -86,7 +86,7 @@ Windows发布系统 MUST使用WiX Toolset 4生成per-user MSI，并为x64和arm6
 
 - **WHEN**Windows目标Payload完整且固定WiX 4 CLI可用
 - **THEN**MSI MUST安装完整固定Payload并创建开始菜单快捷方式与卸载注册
-- **AND**最终artifact MUST命名为`codexhost-<version>-<target>.msi`
+- **AND**最终artifact MUST命名为`codexplus-<version>-<target>.msi`
 
 #### Scenario: WiX不可用或构建失败
 

@@ -28,8 +28,8 @@ The Relay server **only forwards raw encrypted TLS bytes**. Your local computer 
 SSH into your server, replace `example.com` with your domain, and run:
 
 ```bash
-git clone https://github.com/BytePioneer-AI/codex-host.git /opt/codexhost
-cd /opt/codexhost/packages/remote-relay/deploy
+git clone https://github.com/BytePioneer-AI/codex-host.git /opt/codexplus
+cd /opt/codexplus/packages/remote-relay/deploy
 echo "RELAY_DOMAIN=example.com" > .env
 docker compose up -d --build
 ```
@@ -38,7 +38,7 @@ Docker Compose builds from source (no Node.js needed on the host) and automatica
 
 ### 2. Enable it on your computer
 
-1. Open CodeX++ Web on your computer (`codexhost web`) and go to **Settings → Connected Devices**.
+1. Open CodeX++ Web on your computer (`codexplus web`) and go to **Settings → Connected Devices**.
 2. Select **Self-Hosted Encrypted Relay**.
 3. Enter your **Relay domain** (e.g. `example.com`, without `https://` or `relay.`) and a **Device name** (e.g. `my-mac`).
 4. Click **Enable Relay**. Once your computer provisions its certificate, scan the QR code on your phone to connect at `https://my-mac.example.com`.

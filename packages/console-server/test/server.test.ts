@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { HOST_EXTENSIONS_RPC as EXT } from "@codexhost/shared-contracts";
+import { HOST_EXTENSIONS_RPC as EXT } from "@codexplus/shared-contracts";
 import { extensionZip } from "../../../tests/fixtures/desktop-extension-zip.js";
 import type { ConsoleHarnesses } from "../src/harnesses.js";
 import { HostUnavailableError, type ConsoleHostClient } from "../src/host-client.js";
@@ -21,7 +21,7 @@ function inspectDocument(running: boolean): InspectDocument {
   return {
     schemaVersion: 1,
     launcherVersion: "1.0.0",
-    launcherExecutable: "/opt/codexhost/bin/codexhost",
+    launcherExecutable: "/opt/codexplus/bin/codexplus",
     desktop: {
       platform: "macos",
       version: "26.924.20706",
@@ -48,7 +48,7 @@ function fakeUpdates(): ConsoleUpdates {
       error: null,
     })),
     start: vi.fn(async (target) => {
-      if (target.codexhostRunning) throw new ConsoleUpdateError("codex-running", "running");
+      if (target.codexplusRunning) throw new ConsoleUpdateError("codex-running", "running");
       return {
         status: {
           version: "1.1.0",
@@ -99,11 +99,11 @@ async function start(
     port: 0,
     version: "1.0.0",
     installation: {
-      appDirectory: "/opt/codexhost/app",
+      appDirectory: "/opt/codexplus/app",
       distribution: null,
-      launcherExecutable: "/opt/codexhost/bin/codexhost",
+      launcherExecutable: "/opt/codexplus/bin/codexplus",
     },
-    paths: consolePaths({ CODEXHOST_DATA_DIR: directory }),
+    paths: consolePaths({ CODEXPLUS_DATA_DIR: directory }),
     updates,
     harnesses: fakeHarnesses(),
     pageScript: "window.consoleLoaded = true;\n",
@@ -123,7 +123,7 @@ async function start(
   return { updates, onExit, base, port: running.port };
 }
 
-const CHANGE = { "x-codexhost-console": "1" };
+const CHANGE = { "x-codexplus-console": "1" };
 
 it("lists unified extensions offline, ignores Pi extensions and diagnoses broken configuration", async () => {
   for (const id of ["pi-codex-fast", "pi-subagent-observer"])
@@ -285,7 +285,7 @@ function rawGet(port: number, requestPath: string): Promise<{ status: number; bo
 }
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-server-"));
+  directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-server-"));
 });
 
 afterEach(async () => {
@@ -299,8 +299,8 @@ describe("console server", () => {
     const { base, port } = await start();
     const health = (await (await fetch(`${base}/api/health`)).json()) as Record<string, unknown>;
     expect(health).toMatchObject({
-      service: "codexhost-console",
-      appDirectory: "/opt/codexhost/app",
+      service: "codexplus-console",
+      appDirectory: "/opt/codexplus/app",
     });
     expect(await rawRequest(port, `attacker.example:${port}`)).toBe(421);
   });
@@ -345,7 +345,7 @@ describe("console server", () => {
 
   it("reports a live Launcher startup, then failure without leaving a stale starting state", async () => {
     const { base } = await start();
-    const file = consolePaths({ CODEXHOST_DATA_DIR: directory }).startupRecordFile;
+    const file = consolePaths({ CODEXPLUS_DATA_DIR: directory }).startupRecordFile;
     await mkdir(path.dirname(file), { recursive: true });
     const record = {
       id: "active-launch",
@@ -389,10 +389,10 @@ describe("console server", () => {
     expect((await post({ origin: "http://evil.example", ...CHANGE })).status).toBe(403);
     expect(launch).not.toHaveBeenCalled();
     expect((await post({ origin: base, ...CHANGE })).status).toBe(202);
-    expect(launch).toHaveBeenCalledWith("/opt/codexhost/bin/codexhost", ["launch"]);
+    expect(launch).toHaveBeenCalledWith("/opt/codexplus/bin/codexplus", ["launch"]);
   });
 
-  it("refuses an update while codexhost is running", async () => {
+  it("refuses an update while codexplus is running", async () => {
     const { base } = await start({ codexRunning: true });
     const response = await fetch(`${base}/api/update/start`, {
       method: "POST",
@@ -425,13 +425,13 @@ describe("console server", () => {
 
   it("exports a redacted diagnostics report as a download", async () => {
     const { base } = await start();
-    const logs = consolePaths({ CODEXHOST_DATA_DIR: directory }).logsDirectory;
+    const logs = consolePaths({ CODEXPLUS_DATA_DIR: directory }).logsDirectory;
     await mkdir(logs, { recursive: true });
     await writeFile(path.join(logs, "host-runtime-12.log"), "Runtime diagnostic\n");
     const response = await fetch(`${base}/api/diagnostics/export`);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-disposition")).toMatch(
-      /^attachment; filename="codexhost-diagnostics-/u,
+      /^attachment; filename="codexplus-diagnostics-/u,
     );
     const report = (await response.json()) as {
       schemaVersion: number;
@@ -472,14 +472,14 @@ describe("console server", () => {
     let base = "";
     const service = vi.fn(
       async (_command: string, args: string[], environment: NodeJS.ProcessEnv) => {
-        expect(environment.CODEXHOST_DATA_DIR).toBe(directory);
-        expect(environment.CODEXHOST_CONSOLE_PORT).toBe(new URL(base).port);
+        expect(environment.CODEXPLUS_DATA_DIR).toBe(directory);
+        expect(environment.CODEXPLUS_CONSOLE_PORT).toBe(new URL(base).port);
         if (args[0] === "stop") {
           const shutdown = await fetch(`${base}/api/shutdown`, { method: "POST", headers: CHANGE });
           expect(shutdown.ok).toBe(true);
           expect(onExit).not.toHaveBeenCalled();
           const health = await (await fetch(`${base}/api/health`)).json();
-          expect(health.service).toBe("codexhost-console-stopping");
+          expect(health.service).toBe("codexplus-console-stopping");
         }
       },
     );
@@ -524,7 +524,7 @@ describe("console server", () => {
     expect(onExit).not.toHaveBeenCalled();
     expect(await (await fetch(`${base}/api/health`)).json()).toHaveProperty(
       "service",
-      "codexhost-console",
+      "codexplus-console",
     );
   });
 
@@ -567,7 +567,7 @@ describe("console server", () => {
           const response = await fetch(`${base}/api/web/request`, {
             method: "POST",
             headers,
-            body: JSON.stringify({ method: `codexhost/${method}`, params: { enabled: true } }),
+            body: JSON.stringify({ method: `codexplus/${method}`, params: { enabled: true } }),
           });
           expect([403, 421], JSON.stringify(headers)).toContain(response.status);
         }
@@ -575,7 +575,7 @@ describe("console server", () => {
         const response = await fetch(`${base}/api/web/request`, {
           method: "POST",
           headers: { ...CHANGE, origin: base },
-          body: JSON.stringify({ method: `codexhost/${method}`, params: { enabled: true } }),
+          body: JSON.stringify({ method: `codexplus/${method}`, params: { enabled: true } }),
         });
         expect(await response.json()).toEqual({ fixture: true });
       }
@@ -584,7 +584,7 @@ describe("console server", () => {
           port,
           "attacker.example",
           "/api/web/request",
-          JSON.stringify({ method: "codexhost/accessTokenGet" }),
+          JSON.stringify({ method: "codexplus/accessTokenGet" }),
         ),
       ).toBe(421);
       expect(calls).toHaveLength(5);
@@ -600,7 +600,7 @@ describe("console server", () => {
       const missing = await fetch(`${base}/api/web/request`, {
         method: "POST",
         headers: CHANGE,
-        body: JSON.stringify({ method: "codexhost/accessTokenGet" }),
+        body: JSON.stringify({ method: "codexplus/accessTokenGet" }),
       });
       expect(missing.status).toBe(500);
       expect(await missing.text()).toContain("Web 未运行");
@@ -619,9 +619,9 @@ describe("console server", () => {
         headers: { origin: base, ...CHANGE },
         body: JSON.stringify(value),
       });
-    const forwarded = await post({ method: "codexhost/account/list", params: {} });
+    const forwarded = await post({ method: "codexplus/account/list", params: {} });
     expect(await forwarded.json()).toEqual({ result: { accounts: [] } });
-    expect(request).toHaveBeenCalledWith("codexhost/account/list", {});
+    expect(request).toHaveBeenCalledWith("codexplus/account/list", {});
     expect((await post({ method: "thread/start", params: {} })).status).toBe(400);
     expect(request).toHaveBeenCalledOnce();
   });
@@ -630,9 +630,9 @@ describe("console server", () => {
     const request = vi.fn(async () => ({ result: null }));
     const { base } = await start({ host: { available: async () => true, request } });
     for (const method of [
-      "codexhost/console/remote-connections",
-      "codexhost/remote/ssh-setup",
-      "codexhost/runtime/status",
+      "codexplus/console/remote-connections",
+      "codexplus/remote/ssh-setup",
+      "codexplus/runtime/status",
     ]) {
       const body = JSON.stringify({ method, params: {} });
       const blocked = await fetch(`${base}/api/host/request`, {
@@ -664,7 +664,7 @@ describe("console server", () => {
     const response = await fetch(`${base}/api/host/request`, {
       method: "POST",
       headers: { origin: base, ...CHANGE },
-      body: JSON.stringify({ method: "codexhost/account/list" }),
+      body: JSON.stringify({ method: "codexplus/account/list" }),
     });
     expect(response.status).toBe(503);
   });
@@ -682,7 +682,7 @@ describe("console server", () => {
         headers: { origin: base, ...CHANGE },
       });
       expect(response.status).toBe(200);
-      expect(request).toHaveBeenCalledWith("codexhost/update/start", {});
+      expect(request).toHaveBeenCalledWith("codexplus/update/start", {});
       expect(updates.start).not.toHaveBeenCalled();
     },
   );

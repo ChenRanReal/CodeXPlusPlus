@@ -58,7 +58,7 @@ import {
   type TurnStartCommand,
   type TurnSteerAccepted,
   type TurnSteerCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessCommandCatalogSchema,
   harnessIdSchema,
@@ -73,7 +73,7 @@ import {
   type HostItemId,
   type NativeCheckpointRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   openCodeNativeSessionRef,

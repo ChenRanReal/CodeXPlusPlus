@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { JsonObject, JsonValue, RoutedHarnessId } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue, RoutedHarnessId } from "@codexplus/protocol-core";
 
 import { DelegationControlError } from "./delegation-types.js";
 import type { PendingClientInteraction } from "./client-channel-host.js";
@@ -109,8 +109,8 @@ export class QuestionInteractions {
       harnessId: request.harnessId,
       status: "running",
       next: {
-        read: `codexhost thread read ${request.threadId}`,
-        wait: `codexhost thread wait ${request.threadId} --timeout-ms 30000`,
+        read: `codexplus thread read ${request.threadId}`,
+        wait: `codexplus thread wait ${request.threadId} --timeout-ms 30000`,
       },
     };
   }

@@ -15,14 +15,14 @@ if (!originalPlatform) throw new Error("Missing process.platform descriptor");
 const ownerPid = 6484;
 const recordedStart = "2026-10-26T00:37:41.132Z";
 const reusedStart = "2026-10-26T00:52:50.0000000Z";
-const nodePath = "C:\\codexhost\\node.exe";
+const nodePath = "C:\\codexplus\\node.exe";
 
 describe("Windows Mapping Store lock identity (simulated OS replies)", () => {
   let directory: string;
   let store: MappingStore;
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-windows-lock-"));
+    directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-windows-lock-"));
     store = new MappingStore({ directory, instanceId: "new-owner" });
     Object.defineProperty(process, "platform", { value: "win32", configurable: true });
     vi.spyOn(process, "kill").mockImplementation(() => true);
@@ -143,7 +143,7 @@ describe("Windows Mapping Store lock identity (simulated OS replies)", () => {
   });
 
   it("preserves a live owner with equivalent Windows path spelling", async () => {
-    reply("c:/CODEXHOST/node.exe", recordedStart);
+    reply("c:/CODEXPLUS/node.exe", recordedStart);
     await expectPreserved(await writeLock());
   });
 
@@ -192,13 +192,13 @@ describe("Windows Mapping Store lock identity (simulated OS replies)", () => {
     await expectRecovered();
   });
 
-  it("keeps a live contender's claim link even when it runs as codexhost.exe", async () => {
+  it("keeps a live contender's claim link even when it runs as codexplus.exe", async () => {
     const contenderPid = ownerPid + 2 === process.pid ? ownerPid + 3 : ownerPid + 2;
     const contenderStart = Date.parse(recordedStart);
     vi.mocked(execFileSync).mockImplementation((_file, args) => {
       const query = args?.at(-1) ?? "";
       return query.includes(`ProcessId = ${contenderPid}`)
-        ? JSON.stringify({ Path: "C:\\codexhost\\bin\\codexhost.exe", StartTime: recordedStart })
+        ? JSON.stringify({ Path: "C:\\codexplus\\bin\\codexplus.exe", StartTime: recordedStart })
         : JSON.stringify({ Path: nodePath, StartTime: reusedStart });
     });
     const content = await writeLock();
@@ -226,7 +226,7 @@ describe("Windows Mapping Store lock identity (simulated OS replies)", () => {
     vi.mocked(execFileSync).mockReturnValue(
       platform === "win32"
         ? JSON.stringify({
-            Path: "C:\\codexhost\\bin\\codexhost.exe",
+            Path: "C:\\codexplus\\bin\\codexplus.exe",
             StartTime: new Date(performance.timeOrigin).toISOString(),
           })
         : new Date(performance.timeOrigin).toString(),

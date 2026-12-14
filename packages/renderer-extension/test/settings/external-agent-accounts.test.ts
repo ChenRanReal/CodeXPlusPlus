@@ -5,7 +5,7 @@ import {
   type HarnessAccountDirectoryListResult,
   type HarnessAccountInspectResult,
   type HarnessAccountListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { createAccountsSettingsPage } from "../../src/settings/accounts-page.js";
 import { createHarnessAccounts } from "../../src/settings/harness-accounts.js";

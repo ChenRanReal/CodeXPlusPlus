@@ -9,9 +9,9 @@ import {
   isHarnessPluginInScope,
   type HarnessPluginScope,
   type HarnessPluginManifest,
-} from "@codexhost/shared-contracts";
-import type { Inspection } from "@codexhost/session-runtime";
-export type { Inspection } from "@codexhost/session-runtime";
+} from "@codexplus/shared-contracts";
+import type { Inspection } from "@codexplus/session-runtime";
+export type { Inspection } from "@codexplus/session-runtime";
 
 export type HarnessManifest = Pick<
   HarnessPluginManifest,

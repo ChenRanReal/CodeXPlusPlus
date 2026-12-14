@@ -5,7 +5,7 @@ import {
   DESKTOP_SCREENSHOT_TIME_HEADER,
   isDesktopScreenshotError,
   type DesktopScreenshotErrorCode,
-} from "@codexhost/shared-contracts/desktop-screenshot";
+} from "@codexplus/shared-contracts/desktop-screenshot";
 import { inspectImage, WEB_IMAGE_LIMITS } from "./web-images.ts";
 
 const STATUS: Record<DesktopScreenshotErrorCode, number> = {

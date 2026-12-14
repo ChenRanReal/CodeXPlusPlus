@@ -33,8 +33,8 @@ interface RendererHostRpcDependencies {
 
 /**
  * Routing for Desktop builds whose AppServerManagers live in the main process.
- * Desktop Hosts its native request policy there, so codexhost cannot replace it;
- * the Host owns external routing and this route only forwards codexhost requests
+ * Desktop Hosts its native request policy there, so codexplus cannot replace it;
+ * the Host owns external routing and this route only forwards codexplus requests
  * through the native per-Host RPC client.
  * Self-contained for injection; dependencies are supplied by the Controller.
  */
@@ -43,7 +43,7 @@ export function installRendererHostRpcRouting(
   target: DraftPrewarmPolicyTarget,
   dependencies: RendererHostRpcDependencies,
 ): RendererHostRouting | null {
-  const existing = target.__codexhostHostRoutingV1 as RendererHostRouting | undefined;
+  const existing = target.__codexplusHostRoutingV1 as RendererHostRouting | undefined;
   if (existing) return existing;
   let disposed = false;
   let nativeRouting: RendererHostRouting | null = null;
@@ -106,12 +106,12 @@ export function installRendererHostRpcRouting(
   const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
   // Draft creation policy. Desktop's Model hook accepts only catalog Models, so a
-  // codexhost carrier never reaches the native collaboration mode. The Renderer
+  // codexplus carrier never reaches the native collaboration mode. The Renderer
   // still issues each creation call; the selected carrier is applied to that call.
   const externalDrafts = new Map<string, { model: string; owner: RendererHostRoutePolicy }>();
   const selectedModels = new Map<string, string>();
   const prewarmCarrier = (carrier: string): string | null => {
-    const prefix = "codexhost/plugin-v1@";
+    const prefix = "codexplus/plugin-v1@";
     if (!carrier.startsWith(prefix)) return null;
     try {
       const json = carrier
@@ -132,18 +132,18 @@ export function installRendererHostRpcRouting(
   // so the Composer can ask for that workspace's live Harness commands.
   const publishDraftWorkspace = (hostId: string, cwd: unknown): void => {
     if (typeof cwd !== "string" || cwd.length === 0) return;
-    const drafts = isRecord(target.__codexhostDraftWorkspacesV1)
-      ? target.__codexhostDraftWorkspacesV1
+    const drafts = isRecord(target.__codexplusDraftWorkspacesV1)
+      ? target.__codexplusDraftWorkspacesV1
       : {};
     if (drafts[hostId] === cwd) return;
     drafts[hostId] = cwd;
-    Object.defineProperty(target, "__codexhostDraftWorkspacesV1", {
+    Object.defineProperty(target, "__codexplusDraftWorkspacesV1", {
       configurable: true,
       value: drafts,
     });
     if (typeof target.dispatchEvent === "function" && typeof CustomEvent === "function") {
       target.dispatchEvent(
-        new CustomEvent("codexhost:draft-workspace", { detail: { hostId, cwd } }),
+        new CustomEvent("codexplus:draft-workspace", { detail: { hostId, cwd } }),
       );
     }
   };
@@ -171,12 +171,12 @@ export function installRendererHostRpcRouting(
       const selected = selectedModels.get("local") ?? null;
       // A prewarm that names an external carrier keeps it; Host still needs the prewarm marker
       // to treat it as a discardable prewarm instead of a new Thread.
-      const carrier = nativeModel?.startsWith("codexhost/") ? nativeModel : selected;
+      const carrier = nativeModel?.startsWith("codexplus/") ? nativeModel : selected;
       model = carrier ? prewarmCarrier(carrier) : null;
     }
     if (!model) return message;
     // A creation that names a different external carrier keeps it.
-    if (path[0] === "startConversation" && nativeModel?.startsWith("codexhost/"))
+    if (path[0] === "startConversation" && nativeModel?.startsWith("codexplus/"))
       model = nativeModel;
     // The native pool is keyed by workspace, not Model. An explicit creation
     // config keeps external drafts out of that pool even after a late prewarm.
@@ -289,7 +289,7 @@ export function installRendererHostRpcRouting(
           : rpc.sendRequest(method, params, options);
       },
       // The main process broadcasts every app-server notification to its windows,
-      // including codexhost methods Desktop's own notification table drops.
+      // including codexplus methods Desktop's own notification table drops.
       addNotificationCallback(
         methods: string | readonly string[],
         listener: (notification: unknown) => void,
@@ -332,8 +332,8 @@ export function installRendererHostRpcRouting(
       },
       select(model: string | null, draftId?: string): boolean {
         if (!isCurrent()) throw new Error("Renderer request manager is retired");
-        if (model !== null && (typeof model !== "string" || !model.startsWith("codexhost/"))) {
-          throw new Error("Draft route Model must be a codexhost transport carrier");
+        if (model !== null && (typeof model !== "string" || !model.startsWith("codexplus/"))) {
+          throw new Error("Draft route Model must be a codexplus transport carrier");
         }
         if (draftId === undefined) {
           if (model === null) clearDrafts();
@@ -391,13 +391,13 @@ export function installRendererHostRpcRouting(
   };
   const publish = (route: RendererHostRoute | null): void => {
     const policy = route?.policy;
-    if (target.__codexhostDraftPrewarmPolicyV1 === policy) return;
-    Object.defineProperty(target, "__codexhostDraftPrewarmPolicyV1", {
+    if (target.__codexplusDraftPrewarmPolicyV1 === policy) return;
+    Object.defineProperty(target, "__codexplusDraftPrewarmPolicyV1", {
       configurable: true,
       value: policy,
     });
     if (typeof target.dispatchEvent === "function" && typeof CustomEvent === "function") {
-      target.dispatchEvent(new CustomEvent("codexhost:draft-prewarm-policy-changed"));
+      target.dispatchEvent(new CustomEvent("codexplus:draft-prewarm-policy-changed"));
     }
   };
   const composerHostId = (
@@ -475,12 +475,12 @@ export function installRendererHostRpcRouting(
       externalDrafts.clear();
       selectedModels.clear();
       if (port.postMessage === postMessage) port.postMessage = originalPostMessage;
-      if (target.__codexhostHostRoutingV1 === routing) {
-        delete target.__codexhostHostRoutingV1;
+      if (target.__codexplusHostRoutingV1 === routing) {
+        delete target.__codexplusHostRoutingV1;
         publish(null);
       }
     },
   };
-  Object.defineProperty(target, "__codexhostHostRoutingV1", { configurable: true, value: routing });
+  Object.defineProperty(target, "__codexplusHostRoutingV1", { configurable: true, value: routing });
   return routing;
 }

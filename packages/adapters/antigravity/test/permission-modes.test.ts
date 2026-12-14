@@ -1,4 +1,4 @@
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 import {
   ANTIGRAVITY_ACP_SESSION_MODES,

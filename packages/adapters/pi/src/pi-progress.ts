@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { hostItemIdSchema, type HostItemId } from "@codexhost/shared-contracts";
+import { hostItemIdSchema, type HostItemId } from "@codexplus/shared-contracts";
 
 export interface PiProgressMessage {
   type: "progress.message";

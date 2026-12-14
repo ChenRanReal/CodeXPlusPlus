@@ -1,5 +1,5 @@
 /**
- * Projection from codexhost Harness outputs (Item-oriented) onto the DSH session journal
+ * Projection from codexplus Harness outputs (Item-oriented) onto the DSH session journal
  * (Step-oriented).
  *
  * DSH models one model call plus the tools it requested as a Step: `step/start`, an
@@ -13,7 +13,7 @@ import { randomUUID } from "node:crypto";
 
 import type { SessionLog, WireEvent } from "./session-log.js";
 
-// ---- Minimal structural copies of the codexhost Adapter contract -----------------------------
+// ---- Minimal structural copies of the codexplus Adapter contract -----------------------------
 
 export interface HostFileChange {
   path: string;
@@ -523,7 +523,7 @@ export class TurnProjector {
       .map((block) => {
         if (block.kind === "reasoning") return { type: "reasoning", text: block.text };
         if (block.kind === "image")
-          return { type: "image", attachment: block.attachment, codexhostImageView: true };
+          return { type: "image", attachment: block.attachment, codexplusImageView: true };
         return { type: "text", text: block.text };
       });
     for (const call of toolCalls) content.push({ type: "tool-call", ...call });
@@ -543,7 +543,7 @@ export class TurnProjector {
           content,
           source: {
             kind: "model",
-            provider: this.options.model?.provider ?? "codexhost",
+            provider: this.options.model?.provider ?? "codexplus",
             model: this.options.model?.model ?? "harness",
           },
           id: randomUUID(),

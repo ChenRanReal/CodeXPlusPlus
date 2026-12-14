@@ -1,10 +1,10 @@
-import type { HarnessError } from "@codexhost/harness-adapter";
+import type { HarnessError } from "@codexplus/harness-adapter";
 import {
   hostTurnIdSchema,
   type HostTurnId,
   type JsonObject,
   type JsonRpcRequest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface DecodedThreadForkRequest {
   threadId: string;
@@ -214,7 +214,7 @@ export function threadForkResult(
   return {
     thread,
     model: input.model,
-    modelProvider: "codexhost",
+    modelProvider: "codexplus",
     serviceTier: input.serviceTier ?? null,
     cwd: input.cwd,
     runtimeWorkspaceRoots: input.runtimeWorkspaceRoots ?? [],

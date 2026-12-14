@@ -1,7 +1,7 @@
 /** Compact cumulative file summaries, using the same bounded line comparison as DiffBlock. */
 import { createHash } from "node:crypto";
 import { structuredPatch } from "diff";
-import type { WebFileDiff, WebTurnFileSummary } from "@codexhost/shared-contracts";
+import type { WebFileDiff, WebTurnFileSummary } from "@codexplus/shared-contracts";
 
 function contentLines(text: string): string[] {
   if (text === "") return [];

@@ -4,15 +4,15 @@
  * The Renderer inserts Codex Desktop's native `agentMention` node, which
  * Desktop serializes into the prompt as a Markdown link. `subagent://` is the
  * scheme Desktop already restores and renders as an agent chip; the
- * `codexhost.` prefix keeps these targets apart from native custom agent
+ * `codexplus.` prefix keeps these targets apart from native custom agent
  * roles. The Host must rewrite every carrier before the prompt reaches a
  * Harness, so the raw link never leaks into a model turn.
  */
-export const DELEGATION_MENTION_PATH_PREFIX = "subagent://codexhost.";
+export const DELEGATION_MENTION_PATH_PREFIX = "subagent://codexplus.";
 
 const HARNESS_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/u;
 const MENTION_LINK_PATTERN =
-  /\[@([^\]\n]+)\]\(<?subagent:\/\/codexhost\.([a-z0-9][a-z0-9-]*)>?\)/gu;
+  /\[@([^\]\n]+)\]\(<?subagent:\/\/codexplus\.([a-z0-9][a-z0-9-]*)>?\)/gu;
 
 export interface DelegationMention {
   harnessId: string;
@@ -71,10 +71,10 @@ export function stripDelegationMentions(text: string): DelegationMentionRewrite 
  * open Desktop's own `/` menu. The Host restores it to a leading
  * invocation before native input routing or External Harness command matching.
  */
-export const HARNESS_COMMAND_MENTION_PATH_PREFIX = "subagent://codexhost-command.";
+export const HARNESS_COMMAND_MENTION_PATH_PREFIX = "subagent://codexplus-command.";
 
 const COMMAND_LINK_PATTERN =
-  /([ \t]*)\[@([^\]\n]+)\]\(<?subagent:\/\/codexhost-command\.([^)\s>]+)>?\)([ \t]*)/gu;
+  /([ \t]*)\[@([^\]\n]+)\]\(<?subagent:\/\/codexplus-command\.([^)\s>]+)>?\)([ \t]*)/gu;
 
 export function harnessCommandMentionPath(invocation: string): string {
   const name = invocation.trim().replace(/^\//u, "");
@@ -115,14 +115,14 @@ export function restoreHarnessCommandMentions(text: string): string {
 /**
  * Sequential Workflow mention carrier shared by the Renderer `#` picker and the Host.
  * Selecting a saved workflow template in the `#` menu inserts a native chip whose
- * `subagent://codexhost-workflow.<templateId>` path is rewritten by the Host before
+ * `subagent://codexplus-workflow.<templateId>` path is rewritten by the Host before
  * reaching the model turn.
  */
-export const WORKFLOW_MENTION_PATH_PREFIX = "subagent://codexhost-workflow.";
+export const WORKFLOW_MENTION_PATH_PREFIX = "subagent://codexplus-workflow.";
 
 const WORKFLOW_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/u;
 const WORKFLOW_MENTION_LINK_PATTERN =
-  /\[@([^\]\n]+)\]\(<?subagent:\/\/codexhost-workflow\.([a-z0-9][a-z0-9-]{0,63})>?\)/gu;
+  /\[@([^\]\n]+)\]\(<?subagent:\/\/codexplus-workflow\.([a-z0-9][a-z0-9-]{0,63})>?\)/gu;
 
 export interface WorkflowMention {
   workflowId: string;

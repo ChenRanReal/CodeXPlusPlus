@@ -5,15 +5,15 @@ description: Control agent threads over localhost port 4398 and stream completio
 
 # HTTP API
 
-Whenever Codex Desktop or `codexhost web` is running, CodeX++ serves its HTTP API on `http://127.0.0.1:4398`—ideal for Slack / Telegram / Discord / Feishu bots, webhooks, or custom backend services.
+Whenever Codex Desktop or `codexplus web` is running, CodeX++ serves its HTTP API on `http://127.0.0.1:4398`—ideal for Slack / Telegram / Discord / Feishu bots, webhooks, or custom backend services.
 
 ## 1. Issue a client token
 
 ```bash
-codexhost client add my-bot
+codexplus client add my-bot
 ```
 
-Copy the `chc_...` token printed to your terminal (shown once; revoke anytime with `codexhost client remove my-bot`). Send these headers on every request:
+Copy the `chc_...` token printed to your terminal (shown once; revoke anytime with `codexplus client remove my-bot`). Send these headers on every request:
 
 ```http
 Authorization: Bearer chc_your_token_here
@@ -82,8 +82,8 @@ Waits up to 60 seconds when no new events are available.
 ### CLI event reader
 
 ```bash
-CODEXHOST_CLIENT_TOKEN=chc_your_token_here codexhost events --after <cursor>
-CODEXHOST_CLIENT_TOKEN=chc_your_token_here codexhost events --follow true
+CODEXPLUS_CLIENT_TOKEN=chc_your_token_here codexplus events --after <cursor>
+CODEXPLUS_CLIENT_TOKEN=chc_your_token_here codexplus events --follow true
 ```
 
 ::: info Info

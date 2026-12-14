@@ -38,9 +38,9 @@ describe("source boundary checks", () => {
   });
 
   it.each([
-    'import { createHarnessAdapter } from "@codexhost/adapter-pi/plugin";',
-    'export { packageMetadata } from "@codexhost/adapter-claude-code";',
-    'const plugin = await import("@codexhost/adapter-new-agent/plugin");',
+    'import { createHarnessAdapter } from "@codexplus/adapter-pi/plugin";',
+    'export { packageMetadata } from "@codexplus/adapter-claude-code";',
+    'const plugin = await import("@codexplus/adapter-new-agent/plugin");',
   ])("rejects concrete plugin package imports in Host source: %s", (sourceText) => {
     const violations = findSourceBoundaryViolations({
       filePath: "/repo/packages/host-runtime/src/composition.ts",
@@ -72,7 +72,7 @@ describe("source boundary checks", () => {
       findSourceBoundaryViolations({
         ...input,
         filePath: "/repo/packages/host-runtime/test/plugins.test.ts",
-        sourceText: 'import { warmup } from "@codexhost/adapter-pi/plugin";',
+        sourceText: 'import { warmup } from "@codexplus/adapter-pi/plugin";',
       }),
     ).toEqual([]);
   });
@@ -155,7 +155,7 @@ describe("source boundary checks", () => {
     "@openai/codex-sdk/client",
     "@earendil-works/pi-coding-agent",
     "pi-agent/core",
-    "@codexhost/protocol-core",
+    "@codexplus/protocol-core",
   ])("rejects forbidden Shared Contracts import '%s'", (specifier) => {
     const violations = findSourceBoundaryViolations({
       filePath: "/repo/packages/shared-contracts/src/index.ts",
@@ -184,7 +184,7 @@ describe("source boundary checks", () => {
     expect(violations[0]).toContain("cross-package source import");
   });
 
-  it.each(["@codexhost/host-runtime", "@codexhost/web-server", "zod"])(
+  it.each(["@codexplus/host-runtime", "@codexplus/web-server", "zod"])(
     "rejects Remote Relay dependency '%s'",
     (specifier) => {
       expect(
@@ -216,7 +216,7 @@ describe("source boundary checks", () => {
       packageRoot: "/repo/packages/protocol-core",
       packagesDirectory,
       rendererDirectory,
-      sourceText: 'import { contractVersion } from "@codexhost/shared-contracts";',
+      sourceText: 'import { contractVersion } from "@codexplus/shared-contracts";',
     });
 
     expect(violations).toEqual([]);

@@ -22,7 +22,7 @@
 当时的 Claude Code Adapter 已支持：
 
 - 显式 `command`；
-- `CODEXHOST_CLAUDE_COMMAND`；
+- `CODEXPLUS_CLAUDE_COMMAND`；
 - 当前 `PATH`；
 - `~/.npm-global/bin`、`~/.local/bin`、`~/.claude/local`；
 - NVM 版本目录；
@@ -38,7 +38,7 @@
 
 - 显式 `command`；
 - Adapter 内部兼容 `PI_COMMAND`；
-- Host Runtime 通过 `CODEXHOST_PI_COMMAND` 传入显式 command；
+- Host Runtime 通过 `CODEXPLUS_PI_COMMAND` 传入显式 command；
 - 当前 `PATH`；
 - `~/.npm-global/bin`、`~/.local/bin`；
 - NVM 版本目录；
@@ -49,14 +49,14 @@
 
 ## OMP
 
-OMP 与 Pi 的发现方式基本相同，使用 Adapter 内部 `OMP_COMMAND`，Host Runtime 则通过 `CODEXHOST_OMP_COMMAND` 传入显式 command。找不到时返回 `omp` 或显式命令。
+OMP 与 Pi 的发现方式基本相同，使用 Adapter 内部 `OMP_COMMAND`，Host Runtime 则通过 `CODEXPLUS_OMP_COMMAND` 传入显式 command。找不到时返回 `omp` 或显式命令。
 
 ## Grok
 
 当时的 Grok Adapter 已支持：
 
 - 显式 `command`；
-- `CODEXHOST_GROK_COMMAND`；
+- `CODEXPLUS_GROK_COMMAND`；
 - 当前 `PATH`；
 - `~/.grok/bin`、`~/.local/bin`；
 - Homebrew 和 `/usr/local/bin`；

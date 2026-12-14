@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { JsonRpcRequest, JsonValue } from "@codexhost/protocol-core";
+import type { JsonRpcRequest, JsonValue } from "@codexplus/protocol-core";
 import {
   RELEASE_ANNOUNCEMENT_GET_METHOD,
   jsonValueSchema,
@@ -9,11 +9,11 @@ import {
   releaseAnnouncementGetParamsSchema,
   type ReleaseAnnouncement,
   type ReleaseAnnouncementGetResult,
-} from "@codexhost/shared-contracts";
-import { fetchGitHubReleaseAnnouncement, readRuntimeMetadata } from "@codexhost/update-manager";
+} from "@codexplus/shared-contracts";
+import { fetchGitHubReleaseAnnouncement, readRuntimeMetadata } from "@codexplus/update-manager";
 
 import { rpcEnvelope, rpcError } from "./desktop-rpc.js";
-import { codexhostDataDirectory } from "./external-clients.js";
+import { codexplusDataDirectory } from "./external-clients.js";
 
 const NO_ANNOUNCEMENT = { announcement: null, unread: false } as const;
 
@@ -30,7 +30,7 @@ export class HostReleaseAnnouncement {
       ({ version }) => version,
       () => null,
     );
-    this.#directory = codexhostDataDirectory(environment);
+    this.#directory = codexplusDataDirectory(environment);
     this.#file = join(this.#directory, "release-announcement-v1.json");
   }
 

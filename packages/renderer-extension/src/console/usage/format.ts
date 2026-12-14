@@ -1,4 +1,4 @@
-import type { UsageStatisticsTotals } from "@codexhost/shared-contracts";
+import type { UsageStatisticsTotals } from "@codexplus/shared-contracts";
 
 import {
   formatRendererCacheHitRate,

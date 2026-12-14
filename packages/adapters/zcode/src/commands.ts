@@ -1,4 +1,4 @@
-import { harnessCommandCatalogSchema } from "@codexhost/shared-contracts";
+import { harnessCommandCatalogSchema } from "@codexplus/shared-contracts";
 export const COMMAND_CATALOG = harnessCommandCatalogSchema.parse({
   commands: [
     {

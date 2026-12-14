@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CodexTurnProjector } from "../src/codex-ui-projector.js";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 
 const turnId = hostTurnIdSchema.parse("turn-1");
 const itemId = hostItemIdSchema.parse("item-1");

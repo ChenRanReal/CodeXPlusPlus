@@ -4,7 +4,7 @@ let nextPreferenceId = 0;
 
 export function preferenceId(prefix: string): string {
   nextPreferenceId += 1;
-  return `codexhost-${prefix}-${nextPreferenceId}`;
+  return `codexplus-${prefix}-${nextPreferenceId}`;
 }
 
 export function createPreferenceGroup(

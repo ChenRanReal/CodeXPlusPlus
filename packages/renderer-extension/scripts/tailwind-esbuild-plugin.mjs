@@ -41,7 +41,7 @@ export async function compileSettingsTailwind(path) {
 /** Compiles the settings Tailwind entry into the same text import used by other settings CSS. */
 export function tailwindEsbuildPlugin() {
   return {
-    name: "codexhost-settings-tailwind",
+    name: "codexplus-settings-tailwind",
     setup(build) {
       build.onLoad({ filter: TAILWIND_ENTRY }, async ({ path }) => ({
         contents: await compileSettingsTailwind(path),

@@ -1,4 +1,4 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { confirmNativeThreadArchived } from "../src/native-thread-archive-confirm.js";
 

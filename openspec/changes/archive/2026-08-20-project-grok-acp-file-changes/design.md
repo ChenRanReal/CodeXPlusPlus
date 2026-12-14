@@ -17,7 +17,7 @@ A structure-only inspection of Native history showed provisional edit updates ma
 
 - Workspace-wide `x.ai/git/diffs`, `diff_review`, hunk review actions, or Renderer changes.
 - Inferring file creation or deletion from empty text.
-- Persisting Diff in codexhost-owned storage.
+- Persisting Diff in codexplus-owned storage.
 
 ## Decisions
 

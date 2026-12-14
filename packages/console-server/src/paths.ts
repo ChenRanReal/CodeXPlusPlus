@@ -2,14 +2,14 @@ import os from "node:os";
 import path from "node:path";
 
 export const DEFAULT_CONSOLE_PORT = 4399;
-export const CONSOLE_PORT_ENV = "CODEXHOST_CONSOLE_PORT";
-export const LAUNCHER_EXECUTABLE_ENV = "CODEXHOST_LAUNCHER_EXECUTABLE";
+export const CONSOLE_PORT_ENV = "CODEXPLUS_CONSOLE_PORT";
+export const LAUNCHER_EXECUTABLE_ENV = "CODEXPLUS_LAUNCHER_EXECUTABLE";
 
 /** Same rule as the Host Runtime log and the Launcher startup record. */
 export function dataDirectory(environment: NodeJS.ProcessEnv = process.env): string {
-  return environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(os.homedir(), ".codexhost");
+  return environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(os.homedir(), ".codexplus");
 }
 
 export interface ConsolePaths {

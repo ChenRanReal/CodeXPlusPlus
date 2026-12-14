@@ -1,7 +1,7 @@
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {

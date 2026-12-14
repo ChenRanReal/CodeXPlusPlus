@@ -4,7 +4,7 @@
 
 动机见 [proposal.md](./proposal.md)。当前系统在 `packages/host-runtime`（Desktop 扩展）与 `packages/web-server`（Web 原生扩展）之间维护了两套平行的目录、状态文件、安装器和 `ExtensionBackendProcess` 托管逻辑；且 Desktop 侧仍只接受 v1 清单与 `catalog.json` v1。
 
-由于现阶段几乎没有存量插件，本次变更直接推倒平行双轨，以共享 `codexhost Host` 为唯一所有权核心，让 Desktop 与 Web 成为平等的前端渲染壳。
+由于现阶段几乎没有存量插件，本次变更直接推倒平行双轨，以共享 `codexplus Host` 为唯一所有权核心，让 Desktop 与 Web 成为平等的前端渲染壳。
 
 ## Decisions
 
@@ -73,36 +73,36 @@ export interface HostExtensionManifestV2 {
 
 ### 3. 统一 RPC 命名空间与 `web-server` 薄代理
 
-- **统一 Host RPC（`codexhost/extensions/*`）**，加入 `CLIENT_CHANNEL_METHODS` 与 `AppServerHost` `externalOnly` 白名单（`CODEXHOST_REMOTE_SSH_MANAGED=1` 仍返回 `-32601`）：
-  - `codexhost/extensions/list`
-  - `codexhost/extensions/snapshot`
-  - `codexhost/extensions/catalog`
-  - `codexhost/extensions/install`（支持 `catalog` / `github` / `zip` / `localDir`）
-  - `codexhost/extensions/update`
-  - `codexhost/extensions/enable` / `codexhost/extensions/disable`
-  - `codexhost/extensions/uninstall`
-  - `codexhost/extensions/recover`
-  - `codexhost/extensions/asset`（校验代次、路径、白名单扩展名、大小上限，**严禁读取 `backend.entry`**，返回 `{ mimeType, base64, digest }`）
-  - `codexhost/extensions/settings/get` / `codexhost/extensions/settings/set`
-  - `codexhost/extensions/backend/invoke`
+- **统一 Host RPC（`codexplus/extensions/*`）**，加入 `CLIENT_CHANNEL_METHODS` 与 `AppServerHost` `externalOnly` 白名单（`CODEXPLUS_REMOTE_SSH_MANAGED=1` 仍返回 `-32601`）：
+  - `codexplus/extensions/list`
+  - `codexplus/extensions/snapshot`
+  - `codexplus/extensions/catalog`
+  - `codexplus/extensions/install`（支持 `catalog` / `github` / `zip` / `localDir`）
+  - `codexplus/extensions/update`
+  - `codexplus/extensions/enable` / `codexplus/extensions/disable`
+  - `codexplus/extensions/uninstall`
+  - `codexplus/extensions/recover`
+  - `codexplus/extensions/asset`（校验代次、路径、白名单扩展名、大小上限，**严禁读取 `backend.entry`**，返回 `{ mimeType, base64, digest }`）
+  - `codexplus/extensions/settings/get` / `codexplus/extensions/settings/set`
+  - `codexplus/extensions/backend/invoke`
 - **`packages/web-server` 瘦身**：
   - 删除 `packages/web-server/src/web-native-extensions.ts` 平行磁盘与进程管理器；
   - `web-server` 仅保留：
     1. 现有 `auth.gate` + `sameOrigin` + `--no-auth` 拒绝闸门；
-    2. `POST /api/extensions/upload`（临时接流 ZIP 上传并转交 `codexhost/extensions/install`）；
-    3. `GET /api/extensions/assets/:id/:activationId/:digest/*`（鉴权通过后调 `chHost.realtime.request("codexhost/extensions/asset", ...)` 返回原始字节，带 `X-Content-Type-Options: nosniff`、`Cross-Origin-Resource-Policy: same-origin` 与基于 `(activationId, digest)` 的不可变缓存头）；
-    4. `/api/ch/v1/rpc` 透传 `codexhost/extensions/*`（保留 `authenticated` 检查）。
+    2. `POST /api/extensions/upload`（临时接流 ZIP 上传并转交 `codexplus/extensions/install`）；
+    3. `GET /api/extensions/assets/:id/:activationId/:digest/*`（鉴权通过后调 `chHost.realtime.request("codexplus/extensions/asset", ...)` 返回原始字节，带 `X-Content-Type-Options: nosniff`、`Cross-Origin-Resource-Policy: same-origin` 与基于 `(activationId, digest)` 的不可变缓存头）；
+    4. `/api/ch/v1/rpc` 透传 `codexplus/extensions/*`（保留 `authenticated` 检查）。
   - `console-server` 的扩展路由改为通过同一共享 Host / `harness-plugin-files` 统一管理器读写，不再直接操作旧 `desktop-extensions` 目录。
 
 ### 4. 两端前端渲染与独立管理页加载
 
-- **Web 端（`apps/web-ui/packages/client/ui-codexhost`）**：
-  - `WebNativeExtensionHost` 改为读取共享 Host `codexhost/extensions/snapshot` 并订阅客户端通道 `extensions-changed` 事件（保留低频兜底/重连刷新），从 `/api/extensions/assets/...` 动态 `import()` 启用的 `web.entry` / 加载 `web.style`；
-  - 单一 `PluginsSection` 直接调用 `codexhost/extensions/*`（不再需要 `Web | Desktop` 切换胶囊与两套 UI 嵌套），卡片展示能力角标（`全端 / Web / Desktop / 独立页面 / 后台`），支持在面板/抽屉内直接挂载任意插件的通用 `page`；
+- **Web 端（`apps/web-ui/packages/client/ui-codexplus`）**：
+  - `WebNativeExtensionHost` 改为读取共享 Host `codexplus/extensions/snapshot` 并订阅客户端通道 `extensions-changed` 事件（保留低频兜底/重连刷新），从 `/api/extensions/assets/...` 动态 `import()` 启用的 `web.entry` / 加载 `web.style`；
+  - 单一 `PluginsSection` 直接调用 `codexplus/extensions/*`（不再需要 `Web | Desktop` 切换胶囊与两套 UI 嵌套），卡片展示能力角标（`全端 / Web / Desktop / 独立页面 / 后台`），支持在面板/抽屉内直接挂载任意插件的通用 `page`；
   - 传统 DSH Web 扩展保留独立恢复入口（`/extensions`），不混入主插件中心逻辑。
 - **Desktop 端（`packages/desktop-control` & `packages/renderer-extension`）**：
   - `desktop-control` 从共享 Host 的统一管理器发现启用且含 `desktop` 入口的插件并按原有 CDP 流程注入（保留槽位冲突诊断）；
-  - `renderer-extension` 设置页「插件」切换至 `codexhost/extensions/*` 与统一市场，支持在 Shadow DOM 设置面板内挂载插件的通用 `page`：通过 `codexhost/extensions/asset` 读取 `page.entry` 源码与 `page.style`，使用基于 Blob URL 的标准 ESM `import()`（若 Electron CSP 拦截则经 `desktop-control` CDP 受控桥接执行，**不放宽宿主 CSP**）。
+  - `renderer-extension` 设置页「插件」切换至 `codexplus/extensions/*` 与统一市场，支持在 Shadow DOM 设置面板内挂载插件的通用 `page`：通过 `codexplus/extensions/asset` 读取 `page.entry` 源码与 `page.style`，使用基于 Blob URL 的标准 ESM `import()`（若 Electron CSP 拦截则经 `desktop-control` CDP 受控桥接执行，**不放宽宿主 CSP**）。
 
 ## Risks / Trade-offs
 

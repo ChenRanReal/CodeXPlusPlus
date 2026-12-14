@@ -15,7 +15,7 @@ The versioned Renderer Agent control SHALL use an explicit enabled-Agent list. I
 
 #### Scenario: Claude create is submitted
 - **WHEN** a locked Claude Composer creates a Thread on a supported Renderer build
-- **THEN** the existing optimistic Model atom SHALL carry `codexhost/claude-code-native`
+- **THEN** the existing optimistic Model atom SHALL carry `codexplus/claude-code-native`
 - **AND** no shared request object or official persistent Model default SHALL be modified
 
 #### Scenario: Disabled Agent is requested

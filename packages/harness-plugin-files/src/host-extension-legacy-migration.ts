@@ -9,7 +9,7 @@ import {
   hostExtensionIdSchema,
   jsonObjectSchema,
   type HostExtensionConfiguration,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { stageHostExtension } from "./host-extension-files.js";
 import {
   assertPrivateExtensionEntry,

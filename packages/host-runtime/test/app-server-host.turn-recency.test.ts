@@ -5,9 +5,9 @@ import type {
   HarnessResult,
   TurnStartAccepted,
   TurnStartCommand,
-} from "@codexhost/harness-adapter";
-import { hostThreadIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
-import { MappingStore } from "@codexhost/mapping-store";
+} from "@codexplus/harness-adapter";
+import { hostThreadIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
+import { MappingStore } from "@codexplus/mapping-store";
 import { describe, expect, it, vi } from "vitest";
 import {
   createFixture,
@@ -26,7 +26,7 @@ describe("AppServerHost Turn recency", () => {
     ["failed after the clock moved backwards", "2026-01-01T00:00:30.000Z"],
   ] as const)("tracks External Thread recency when a Turn %s", async (outcome, endTime) => {
     let now = Date.parse("2026-01-01T00:00:00.000Z");
-    const mappingStoreDirectory = mkdtempSync(path.join(tmpdir(), "codexhost-host-test-"));
+    const mappingStoreDirectory = mkdtempSync(path.join(tmpdir(), "codexplus-host-test-"));
     const mappingStore = new MappingStore({
       directory: mappingStoreDirectory,
       now: () => new Date(now),

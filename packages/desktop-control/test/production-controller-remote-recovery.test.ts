@@ -4,7 +4,7 @@ import { runDesktopController } from "../src/production-controller.js";
 import type { RendererCdpControlSession } from "../src/renderer-cdp-control-session.js";
 import type { RemoteSessionTarget } from "../src/renderer-remote-sessions.js";
 import type { StartControllerAttachmentServerOptions } from "../src/controller-attachment-server.js";
-import { REMOTE_THREAD_CONTROL_TIMEOUT_MS } from "@codexhost/shared-contracts";
+import { REMOTE_THREAD_CONTROL_TIMEOUT_MS } from "@codexplus/shared-contracts";
 
 const options = {
   rendererCdpEndpoint: "http://127.0.0.1:1",
@@ -77,11 +77,11 @@ it("restores enabled connections at Controller startup and after backoff without
     error = null;
   });
   const target: RemoteSessionTarget = {
-    __codexhostHostRoutingV1: {
+    __codexplusHostRoutingV1: {
       knownHostIds: () => [hostId],
       forHost: () => (state === "connected" ? { manager: { sendRequest() {} } } : null),
     },
-    __codexhostRendererBindingProbeV1: {
+    __codexplusRendererBindingProbeV1: {
       async remoteConnections(input) {
         switch ((input as { action: string }).action) {
           case "catalog":

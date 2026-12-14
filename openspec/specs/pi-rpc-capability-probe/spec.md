@@ -355,7 +355,7 @@ Gate SHALL 将真实 RPC Frame、Session、Prompt、模型文本、Tool 输出�
 #### Scenario: 生成真实 Capture
 
 - **WHEN**任一真实 Pi 场景保存协议、Session 或报告证据
-- **THEN**证据 MUST 写入 `.codexhost/gate-c/`或其他专用 Git 忽略目录
+- **THEN**证据 MUST 写入 `.codexplus/gate-c/`或其他专用 Git 忽略目录
 - **AND** MUST NOT 由普通测试、Fixture 或报告命令复制到可提交路径
 
 #### Scenario: 生成合成 Fixture
@@ -368,7 +368,7 @@ Gate SHALL 将真实 RPC Frame、Session、Prompt、模型文本、Tool 输出�
 
 - **WHEN**普通检查验证 Gate Fixture
 - **THEN**测试 MUST 只读取仓库内的 Fake Pi 合成 Fixture
-- **AND** MUST NOT 访问 `.codexhost/gate-c/`中的真实证据
+- **AND** MUST NOT 访问 `.codexplus/gate-c/`中的真实证据
 
 #### Scenario: 更新合成 Golden
 

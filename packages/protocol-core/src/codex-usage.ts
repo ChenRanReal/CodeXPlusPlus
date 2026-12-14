@@ -1,5 +1,5 @@
-import type { HostUsage } from "@codexhost/harness-adapter";
-import type { HostTurnId, JsonObject } from "@codexhost/shared-contracts";
+import type { HostUsage } from "@codexplus/harness-adapter";
+import type { HostTurnId, JsonObject } from "@codexplus/shared-contracts";
 
 export interface CodexThreadUsageProjectionInput {
   threadId: string;

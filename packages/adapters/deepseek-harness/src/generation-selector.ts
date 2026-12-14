@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 
-import { filterAmbientNodeWarnings, sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { filterAmbientNodeWarnings, sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
 
 import {
   deepSeekEnvironment,
@@ -206,7 +206,7 @@ export function parseDeepSeekEndpoint(endpoint = DEFAULT_DEEPSEEK_ENDPOINT): str
   if (parsed.searchParams.has("token")) {
     throw probeError(
       "authenticationRequired",
-      "DeepSeek Harness Web bootstrap URL 不可作为连接端点；请关闭该实例，让 codexhost 启动本地 DSH Web。\nA DeepSeek Harness Web bootstrap URL cannot be used as an endpoint. Close that instance and let codexhost start the local DSH Web.",
+      "DeepSeek Harness Web bootstrap URL 不可作为连接端点；请关闭该实例，让 codexplus 启动本地 DSH Web。\nA DeepSeek Harness Web bootstrap URL cannot be used as an endpoint. Close that instance and let codexplus start the local DSH Web.",
     );
   }
   if (parsed.search !== "") {
@@ -283,7 +283,7 @@ function olderThanMinimumMessage(version: string): string {
   const newest = DEEPSEEK_NEWEST_VERIFIED_VERSION;
   return (
     `当前 DeepSeek Harness 版本 ${version} 低于最低版本 ${DEEPSEEK_MINIMUM_VERSION}，不受支持。` +
-    `codexhost 支持的 DSH 版本为 ${verifiedVersionList("、", " 和 ")}；` +
+    `codexplus 支持的 DSH 版本为 ${verifiedVersionList("、", " 和 ")}；` +
     `高于 ${newest} 的版本可以尝试连接，但适配度可能有限。` +
     `请运行 \`${DEEPSEEK_UPGRADE_COMMAND}\` 升级，然后重新运行连接诊断。\n` +
     `DeepSeek Harness ${version} is older than the minimum version ${DEEPSEEK_MINIMUM_VERSION} and is not supported. ` +

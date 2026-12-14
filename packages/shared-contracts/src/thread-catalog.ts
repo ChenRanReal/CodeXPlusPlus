@@ -4,7 +4,7 @@ import { hostThreadIdSchema } from "./ids.js";
 import { jsonObjectSchema } from "./json-value.js";
 
 /** Host-owned, source-separated metadata pages for clients, including Desktop/CDP. */
-export const THREAD_CATALOG_READ_METHOD = "codexhost/thread/catalog/read";
+export const THREAD_CATALOG_READ_METHOD = "codexplus/thread/catalog/read";
 export const threadCatalogReadParamsSchema = z
   .object({
     includeArchived: z.boolean().optional(),

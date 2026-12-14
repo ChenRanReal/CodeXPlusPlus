@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import {
   CodeBuddyError,
   type CodeBuddyClient,
   type CodeBuddyClientFactory,
-} from "@codexhost/adapter-codebuddy";
+} from "@codexplus/adapter-codebuddy";
 import { WORKBUDDY_COMMAND_CATALOG } from "../src/common.js";
 import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 

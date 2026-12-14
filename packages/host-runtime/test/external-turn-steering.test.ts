@@ -4,14 +4,14 @@ import type {
   HarnessSession,
   TurnCancelAccepted,
   TurnCancelCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
-import { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
+import { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
 import {
   THREAD_STEER_STRICT_TARGET_PARAM,
   harnessIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   ExternalSteerNotTakenError,

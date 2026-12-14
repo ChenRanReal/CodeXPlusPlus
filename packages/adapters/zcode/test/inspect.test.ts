@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
-import { harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { ZcodeAdapter } from "../src/adapter.js";
 import type { CliTransport } from "../src/transport.js";
 

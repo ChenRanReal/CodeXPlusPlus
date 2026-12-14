@@ -1,5 +1,5 @@
 import type { CDPSession } from "playwright-core";
-import type { SidebarBrowserFrameFormat } from "@codexhost/shared-contracts/sidebar-browser";
+import type { SidebarBrowserFrameFormat } from "@codexplus/shared-contracts/sidebar-browser";
 import {
   SIDEBAR_MOTION_JPEG_QUALITY,
   SIDEBAR_MOTION_MAX_FPS,

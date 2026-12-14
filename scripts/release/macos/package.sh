@@ -12,8 +12,8 @@ DMG_PATH="$3"
 BUNDLE_VERSION="$4"
 
 case "$APP_PATH" in
-  */codexhost.app) ;;
-  *) echo "error: app output must end with /codexhost.app" >&2; exit 2 ;;
+  */codexplus.app) ;;
+  *) echo "error: app output must end with /codexplus.app" >&2; exit 2 ;;
 esac
 case "$DMG_PATH" in
   *.dmg) ;;
@@ -21,11 +21,11 @@ case "$DMG_PATH" in
 esac
 
 for relative in \
-  bin/codexhost \
-  libexec/codexhost-shim \
-  libexec/codexhost-updater \
+  bin/codexplus \
+  libexec/codexplus-shim \
+  libexec/codexplus-updater \
   runtime/node \
-  app/codexhost-distribution.json \
+  app/codexplus-distribution.json \
   app/console-server.mjs \
   app/console-web.js \
   app/desktop-controller.mjs \
@@ -53,8 +53,8 @@ for relative in \
 done
 
 OUTPUT_DIRECTORY="$(dirname "$DMG_PATH")"
-DMG_STAGE="$OUTPUT_DIRECTORY/.codexhost-dmg-stage-$$"
-ASSETS_DIR="$OUTPUT_DIRECTORY/.codexhost-dmg-assets-$$"
+DMG_STAGE="$OUTPUT_DIRECTORY/.codexplus-dmg-stage-$$"
+ASSETS_DIR="$OUTPUT_DIRECTORY/.codexplus-dmg-assets-$$"
 cleanup() {
   rm -rf "$DMG_STAGE" "$ASSETS_DIR"
 }
@@ -66,16 +66,16 @@ rm -rf "$APP_PATH" "$DMG_STAGE"
 rm -f "$DMG_PATH"
 mkdir -p "$CONTENTS/MacOS" "$RESOURCES" "$OUTPUT_DIRECTORY"
 
-cp "$PAYLOAD_ROOT/bin/codexhost" "$CONTENTS/MacOS/codexhost"
+cp "$PAYLOAD_ROOT/bin/codexplus" "$CONTENTS/MacOS/codexplus"
 cp -R "$PAYLOAD_ROOT/libexec" "$RESOURCES/libexec"
 cp -R "$PAYLOAD_ROOT/runtime" "$RESOURCES/runtime"
 cp -R "$PAYLOAD_ROOT/app" "$RESOURCES/app"
 cp -R "$PAYLOAD_ROOT/licenses" "$RESOURCES/licenses"
 cp "$PAYLOAD_ROOT/THIRD_PARTY_NOTICES.txt" "$RESOURCES/THIRD_PARTY_NOTICES.txt"
 chmod 755 \
-  "$CONTENTS/MacOS/codexhost" \
-  "$RESOURCES/libexec/codexhost-shim" \
-  "$RESOURCES/libexec/codexhost-updater" \
+  "$CONTENTS/MacOS/codexplus" \
+  "$RESOURCES/libexec/codexplus-shim" \
+  "$RESOURCES/libexec/codexplus-updater" \
   "$RESOURCES/runtime/node"
 
 # Move the embedded desktop shell bundle into Contents/Helpers so strict
@@ -85,22 +85,22 @@ if [[ -d "$RESOURCES/libexec/CodexHost.app" ]]; then
   mv "$RESOURCES/libexec/CodexHost.app" "$CONTENTS/Helpers/CodexHost.app"
   chmod 755 "$CONTENTS/Helpers/CodexHost.app/Contents/MacOS/CodexHost"
   /usr/bin/plutil -lint "$CONTENTS/Helpers/CodexHost.app/Contents/Info.plist" >/dev/null
-elif [[ -f "$PAYLOAD_ROOT/libexec/codexhost-shell" ]]; then
-  chmod 755 "$RESOURCES/libexec/codexhost-shell"
+elif [[ -f "$PAYLOAD_ROOT/libexec/codexplus-shell" ]]; then
+  chmod 755 "$RESOURCES/libexec/codexplus-shell"
 fi
 
 mkdir -p "$ASSETS_DIR"
 node "$(cd "$(dirname "$0")" && pwd)/assets.mjs" --output "$ASSETS_DIR"
-mkdir -p "$ASSETS_DIR/codexhost.iconset"
+mkdir -p "$ASSETS_DIR/codexplus.iconset"
 for size in 16 32 128 256 512; do
-  /usr/bin/sips -z "$size" "$size" "$ASSETS_DIR/codexhost-icon.png" \
-    --out "$ASSETS_DIR/codexhost.iconset/icon_${size}x${size}.png" >/dev/null
+  /usr/bin/sips -z "$size" "$size" "$ASSETS_DIR/codexplus-icon.png" \
+    --out "$ASSETS_DIR/codexplus.iconset/icon_${size}x${size}.png" >/dev/null
   double=$((size * 2))
-  /usr/bin/sips -z "$double" "$double" "$ASSETS_DIR/codexhost-icon.png" \
-    --out "$ASSETS_DIR/codexhost.iconset/icon_${size}x${size}@2x.png" >/dev/null
+  /usr/bin/sips -z "$double" "$double" "$ASSETS_DIR/codexplus-icon.png" \
+    --out "$ASSETS_DIR/codexplus.iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
-/usr/bin/iconutil -c icns "$ASSETS_DIR/codexhost.iconset" -o "$ASSETS_DIR/codexhost.icns"
-cp "$ASSETS_DIR/codexhost.icns" "$RESOURCES/codexhost.icns"
+/usr/bin/iconutil -c icns "$ASSETS_DIR/codexplus.iconset" -o "$ASSETS_DIR/codexplus.icns"
+cp "$ASSETS_DIR/codexplus.icns" "$RESOURCES/codexplus.icns"
 printf 'APPL????' > "$CONTENTS/PkgInfo"
 
 cat > "$CONTENTS/Info.plist" <<PLIST
@@ -109,17 +109,17 @@ cat > "$CONTENTS/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleDisplayName</key>
-  <string>codexhost</string>
+  <string>codexplus</string>
   <key>CFBundleExecutable</key>
-  <string>codexhost</string>
+  <string>codexplus</string>
   <key>CFBundleIconFile</key>
-  <string>codexhost.icns</string>
+  <string>codexplus.icns</string>
   <key>CFBundleIdentifier</key>
-  <string>com.codexhost.app</string>
+  <string>com.codexplus.app</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>codexhost</string>
+  <string>codexplus</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -138,35 +138,35 @@ PLIST
 
 /usr/bin/plutil -lint "$CONTENTS/Info.plist" >/dev/null
 /usr/bin/codesign --force --sign - "$RESOURCES/runtime/node"
-/usr/bin/codesign --force --sign - "$RESOURCES/libexec/codexhost-shim"
-/usr/bin/codesign --force --sign - "$RESOURCES/libexec/codexhost-updater"
+/usr/bin/codesign --force --sign - "$RESOURCES/libexec/codexplus-shim"
+/usr/bin/codesign --force --sign - "$RESOURCES/libexec/codexplus-updater"
 if [[ -d "$CONTENTS/Helpers/CodexHost.app" ]]; then
   /usr/bin/codesign --force --sign - "$CONTENTS/Helpers/CodexHost.app/Contents/MacOS/CodexHost"
   /usr/bin/codesign --force --sign - "$CONTENTS/Helpers/CodexHost.app"
-elif [[ -f "$RESOURCES/libexec/codexhost-shell" ]]; then
-  /usr/bin/codesign --force --sign - "$RESOURCES/libexec/codexhost-shell"
+elif [[ -f "$RESOURCES/libexec/codexplus-shell" ]]; then
+  /usr/bin/codesign --force --sign - "$RESOURCES/libexec/codexplus-shell"
 fi
-/usr/bin/codesign --force --sign - "$CONTENTS/MacOS/codexhost"
+/usr/bin/codesign --force --sign - "$CONTENTS/MacOS/codexplus"
 /usr/bin/codesign --force --sign - "$APP_PATH"
 /usr/bin/codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 "$RESOURCES/runtime/node" -e 'if (process.version !== "v24.22.1") process.exit(1)'
 
 mkdir -p "$DMG_STAGE"
-/usr/bin/ditto "$APP_PATH" "$DMG_STAGE/codexhost.app"
-/usr/bin/codesign --verify --deep --strict "$DMG_STAGE/codexhost.app"
+/usr/bin/ditto "$APP_PATH" "$DMG_STAGE/codexplus.app"
+/usr/bin/codesign --verify --deep --strict "$DMG_STAGE/codexplus.app"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # create-dmg (https://github.com/create-dmg/create-dmg) builds the styled
 # standard DMG: window size, icon positions, Applications drop link, volume
 # icon and background are matched to the official example template.
 create-dmg \
-  --volname "codexhost" \
-  --volicon "$RESOURCES/codexhost.icns" \
+  --volname "codexplus" \
+  --volicon "$RESOURCES/codexplus.icns" \
   --background "$SCRIPT_DIR/assets/installer-background.png" \
   --window-pos 200 120 \
   --window-size 800 400 \
   --icon-size 100 \
-  --icon "codexhost.app" 200 190 \
-  --hide-extension "codexhost.app" \
+  --icon "codexplus.app" 200 190 \
+  --hide-extension "codexplus.app" \
   --app-drop-link 600 185 \
   "$DMG_PATH" \
   "$DMG_STAGE" >/dev/null

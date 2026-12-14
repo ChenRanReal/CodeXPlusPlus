@@ -18,7 +18,7 @@ class TreeHost extends FakeChChannel {
   pageIds: Set<string> | undefined;
   failures = new Set<string>();
   override async request<T>(method: string, params: Record<string, unknown>): Promise<T> {
-    if (method === "codexhost/thread/tree/read") {
+    if (method === "codexplus/thread/tree/read") {
       this.requests.push({ method, params: structuredClone(params) });
       return {
         parents: Object.fromEntries(
@@ -34,7 +34,7 @@ class TreeHost extends FakeChChannel {
       throw new Error("Archive rejected by Host.");
     }
     const result = await super.request<T>(method, params);
-    if (method === "codexhost/thread/catalog/read" && this.pageIds) {
+    if (method === "codexplus/thread/catalog/read" && this.pageIds) {
       const page = result as CatalogPage;
       const pageIds = this.pageIds;
       page.threads = page.threads.filter((row) => pageIds.has(row.id));
@@ -155,7 +155,7 @@ it("keeps display lineage in newly opened history projections before another cat
   assert.equal(projections.values.threadTreeParent, "parent");
 });
 
-for (const notification of ["thread/started", "codexhost/thread/tree/changed"]) {
+for (const notification of ["thread/started", "codexplus/thread/tree/changed"]) {
   it(`pushes delegation relationship changes through the catalog on ${notification}`, async (t) => {
     const { host, add, list, events } = fixture(t);
     add("child");
@@ -371,7 +371,7 @@ it("does not reject or replay a confirmed pin when the following tree refresh fa
     host,
     "request",
     async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-      if (method === "codexhost/thread/tree/read") throw new Error("Tree read unavailable");
+      if (method === "codexplus/thread/tree/read") throw new Error("Tree read unavailable");
       return request<T>(method, params);
     },
   );
@@ -416,7 +416,7 @@ it("refreshes the catalog once per cascade rather than once per descendant", asy
     await call(method, { sessionId: "root" });
     assert.equal(mutations().length, 31);
     assert.equal(
-      host.requests.filter((request) => request.method === "codexhost/thread/catalog/read").length,
+      host.requests.filter((request) => request.method === "codexplus/thread/catalog/read").length,
       1,
     );
   }
@@ -492,7 +492,7 @@ it("refreshes once and preserves restore partial failures", async (t) => {
     ["root", "child", "grandchild"],
   );
   assert.equal(
-    host.requests.filter((request) => request.method === "codexhost/thread/catalog/read").length,
+    host.requests.filter((request) => request.method === "codexplus/thread/catalog/read").length,
     1,
   );
 });

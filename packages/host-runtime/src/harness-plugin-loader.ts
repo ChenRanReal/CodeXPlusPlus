@@ -1,13 +1,13 @@
 import { setImmediate } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
-import type { HarnessAdapter, HarnessError } from "@codexhost/harness-adapter";
+import type { HarnessAdapter, HarnessError } from "@codexplus/harness-adapter";
 import type {
   HarnessPluginContext,
   HarnessPluginModule,
   HarnessUsageStatisticsAdapter,
   HarnessUsageStatisticsPluginModule,
-} from "@codexhost/harness-adapter/plugin";
+} from "@codexplus/harness-adapter/plugin";
 
 import {
   HARNESS_PLUGIN_API_VERSION,
@@ -16,14 +16,14 @@ import {
   isHarnessPluginInScope,
   type HarnessPluginDescriptor,
   type HarnessPluginScope,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   discoverHarnessPlugins,
   pluginResourcePath,
   readPluginIcon,
   type InstalledHarnessPlugin,
-} from "@codexhost/harness-plugin-files";
+} from "@codexplus/harness-plugin-files";
 
 import { HarnessPluginRegistry } from "./harness-plugin-registry.js";
 

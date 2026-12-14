@@ -58,14 +58,14 @@ export async function buildDesktopControllerBundle({ repositoryRoot, outputPath 
     charset: "utf8",
     legalComments: "none",
     banner: {
-      js: 'import { createRequire as __codexhostCreateRequire } from "node:module"; const require = __codexhostCreateRequire(import.meta.url);',
+      js: 'import { createRequire as __codexplusCreateRequire } from "node:module"; const require = __codexplusCreateRequire(import.meta.url);',
     },
     logLevel: "silent",
   });
   if (!result.metafile) throw new Error("Desktop Controller build did not return a metafile");
   const audit = auditDesktopControllerMetafile(result.metafile);
   const source = await readFile(outputPath, "utf8");
-  for (const forbidden of ["@anthropic-ai/", "@codexhost/adapter-claude-code"]) {
+  for (const forbidden of ["@anthropic-ai/", "@codexplus/adapter-claude-code"]) {
     if (source.includes(forbidden)) {
       throw new Error(`Desktop Controller Bundle contains forbidden reference: ${forbidden}`);
     }
@@ -90,7 +90,7 @@ if (invoked === import.meta.url) {
     outputPath: parseOutput(process.argv.slice(2)),
   }).catch((error) => {
     console.error(
-      `codexhost Desktop Controller Bundle: ${error instanceof Error ? error.message : error}`,
+      `codexplus Desktop Controller Bundle: ${error instanceof Error ? error.message : error}`,
     );
     process.exitCode = 1;
   });

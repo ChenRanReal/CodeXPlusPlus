@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { open, realpath } from "node:fs/promises";
 
-import type { JsonObject } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/shared-contracts";
 
 import type { OmpSessionHistory } from "./omp-history.js";
 

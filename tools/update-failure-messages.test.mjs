@@ -41,18 +41,18 @@ it("translates only update failures that the code still produces", async () => {
 it.each([
   [
     "zh-CN",
-    "codexhost services did not become ready after restart; service recovery succeeded",
+    "codexplus services did not become ready after restart; service recovery succeeded",
     "新版本已安装，但服务未能在 2 分钟内以新版本就绪。已恢复为更新前的版本，可继续使用。",
   ],
   [
     "zh-CN",
-    "Error: npm update failed with exit status: 1; service recovery failed: codexhost restart exited with exit status: 2",
+    "Error: npm update failed with exit status: 1; service recovery failed: codexplus restart exited with exit status: 2",
     "npm 安装失败，请检查网络和全局 npm 目录的写入权限。更新前的版本也未能重新启动，请按下方说明手动更新。",
   ],
   ["zh-CN", "unexpected Updater output", "更新失败。"],
   [
     "en",
-    "codexhost services did not become ready after restart; service recovery succeeded",
+    "codexplus services did not become ready after restart; service recovery succeeded",
     "Update failed. The previous version was restarted and is still available.",
   ],
 ])("summarises a %s update failure", (locale, error, expected) => {

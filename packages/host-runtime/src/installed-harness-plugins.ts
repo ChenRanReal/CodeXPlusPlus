@@ -1,14 +1,14 @@
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createLocalPageOpener } from "@codexhost/desktop-control";
+import { createLocalPageOpener } from "@codexplus/desktop-control";
 
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
 import { createLauncherNotifier } from "./launcher-notifier.js";
 import { createLauncherUrlOpener } from "./launcher-url-opener.js";
 
-export const HARNESS_PLUGIN_DIRECTORY_ENV = "CODEXHOST_PLUGIN_DIRECTORY";
+export const HARNESS_PLUGIN_DIRECTORY_ENV = "CODEXPLUS_PLUGIN_DIRECTORY";
 
 /** The distribution owns the sibling plugins directory; never search a project cwd. */
 export function installedHarnessPluginOptions(
@@ -24,9 +24,9 @@ export function installedHarnessPluginOptions(
       path.join(path.dirname(fileURLToPath(hostRuntimeUrl)), "plugins"),
       environment[HARNESS_PLUGIN_DIRECTORY_ENV] ??
         path.join(
-          environment.CODEXHOST_DATA_DIR
-            ? path.resolve(environment.CODEXHOST_DATA_DIR)
-            : path.join(os.homedir(), ".codexhost"),
+          environment.CODEXPLUS_DATA_DIR
+            ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+            : path.join(os.homedir(), ".codexplus"),
           "plugins",
         ),
     ],

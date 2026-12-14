@@ -11,7 +11,7 @@
 
 ## Decisions
 
-### 协议（`@codexhost/remote-relay/protocol`，先单独提交，作为并行开发的契约）
+### 协议（`@codexplus/remote-relay/protocol`，先单独提交，作为并行开发的契约）
 
 - 注册响应：`{ hostname: string; token: string; certificateAuthority: { directory: string } }`。`token` 为 32 字节随机数的 base64url，只在本次注册有效。旧电脑忽略新字段。
 - 变更通知：中转向在线电脑 `POST /v1/notice`，正文 `{ certificateAuthority: { directory } }`。旧电脑按现有逻辑忽略。
@@ -36,7 +36,7 @@
 
 ### 电脑端
 
-- 目录优先级：`CODEXHOST_RELAY_ACME_DIRECTORY`（直连）> 注册下发的目录（经通道）> Let's Encrypt 生产环境（直连，旧中转）。
+- 目录优先级：`CODEXPLUS_RELAY_ACME_DIRECTORY`（直连）> 注册下发的目录（经通道）> Let's Encrypt 生产环境（直连，旧中转）。
 - `Certificates` 的目录改为随注册设置；收到变更且目录不同时：作废进行中的轮次，按新目录重新 `check()`。失败记录规则不变（目录不同即不适用）。
 - 经通道时，每轮建一个 HTTPS Agent：先连控制地址（有 `HTTPS_PROXY` 时先经代理 CONNECT，复用控制连接的做法），TLS（servername 为控制地址）后发 CONNECT，再在其上与证书机构做 TLS，正常校验证书。Agent 只属于本轮，轮次结束时销毁；请求拦截器为本轮请求设置该 Agent。
 - 账户：仍先 `onlyReturnExisting` 查询；不存在且有凭证时向中转领取 EAB，200 则带 EAB 及返回的 `contact` 创建账户，404 则不带。电脑不提交用户自己的联系方式。429/503 作为本轮失败，`Retry-After` 计入记录的 `retryAfter`；不计为验证失败，不暂停。

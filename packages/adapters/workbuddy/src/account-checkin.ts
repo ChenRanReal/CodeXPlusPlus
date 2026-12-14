@@ -1,4 +1,4 @@
-import type { DailyCheckinAttempt } from "@codexhost/harness-adapter/daily-checkin";
+import type { DailyCheckinAttempt } from "@codexplus/harness-adapter/daily-checkin";
 
 import type { WorkBuddyBillingLogin } from "./accounts.js";
 

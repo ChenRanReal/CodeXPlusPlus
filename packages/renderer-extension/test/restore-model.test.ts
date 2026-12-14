@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { DraftAgentController } from "../src/agent-selection-state.js";
 import { testPluginIds } from "../../../tests/fixtures/harness-plugin-descriptors.js";
 

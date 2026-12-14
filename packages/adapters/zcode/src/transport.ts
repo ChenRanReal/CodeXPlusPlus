@@ -32,7 +32,7 @@ type Listener = (value: unknown) => void;
 
 /** One installed-CLI `app-server --stdio` process serving one workspace Session. */
 export class CliTransport {
-  readonly clientId = `codexhost-${randomUUID()}`;
+  readonly clientId = `codexplus-${randomUUID()}`;
   readonly locator = { backend: "local-service" };
   onFault: ((error: Error) => void) | undefined;
   #child: ChildProcessWithoutNullStreams | undefined;
@@ -86,7 +86,7 @@ export class CliTransport {
   constructor(readonly options: TransportOptions) {
     this.#context = {
       workspace: { workspacePath: options.cwd, workspaceKey: options.cwd },
-      connectionId: `codexhost-${randomUUID()}`,
+      connectionId: `codexplus-${randomUUID()}`,
     };
   }
 
@@ -277,12 +277,12 @@ export class CliTransport {
       reply({
         result: {
           ok: false,
-          error: { code: "backend_unavailable", message: "codexhost has no ZCode browser" },
+          error: { code: "backend_unavailable", message: "codexplus has no ZCode browser" },
           elapsedMs: 0,
         },
       });
-    // automation/* and offPeak/* included: codexhost enables neither tool surface.
-    else reply({ error: { code: -32601, message: "Method not supported by codexhost" } });
+    // automation/* and offPeak/* included: codexplus enables neither tool surface.
+    else reply({ error: { code: -32601, message: "Method not supported by codexplus" } });
   }
 
   #write(message: unknown) {

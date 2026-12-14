@@ -1,4 +1,4 @@
-import type { HarnessPluginDescriptor } from "@codexhost/shared-contracts";
+import type { HarnessPluginDescriptor } from "@codexplus/shared-contracts";
 import codexAgentIconUrl from "./assets/codex-agent.png";
 
 export function rendererAgentLabel(agent: string, plugin?: HarnessPluginDescriptor): string {

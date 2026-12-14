@@ -1,15 +1,15 @@
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   decodeHostThreadListCursor,
   decodeThreadListRequest,
   type JsonObject,
   type OfficialThreadListPage,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -40,7 +40,7 @@ function external(id: string, timestamp: number): StoredThreadRecordV1 {
     cwd: "/workspace",
     title: id,
     archived: false,
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
     turnMappings: [],
@@ -155,7 +155,7 @@ describe("aggregated Thread list", () => {
   });
 
   it("records failed official calls without logging their error payload or masking failures", async () => {
-    vi.stubEnv("CODEXHOST_TRACE_SESSION_LIST", "1");
+    vi.stubEnv("CODEXPLUS_TRACE_SESSION_LIST", "1");
     let now = 0;
     const timing = new ThreadListTiming(() => now);
     const decoded = query({ limit: 200, archived: true });
@@ -202,7 +202,7 @@ describe("aggregated Thread list", () => {
   });
 
   it("re-requests a partially consumed official batch for an exact cursor", async () => {
-    vi.stubEnv("CODEXHOST_TRACE_SESSION_LIST", "1");
+    vi.stubEnv("CODEXPLUS_TRACE_SESSION_LIST", "1");
     const source = officialSource([official("official-5", 5), official("official-3", 3)]);
     const decoded = query({ limit: 2, sortKey: "created_at", sortDirection: "desc" });
     let now = 0;

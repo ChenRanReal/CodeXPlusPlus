@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define ownership-safe external Fork routing into a Desktop-provisioned target cwd without making codexhost responsible for Git Worktree lifecycle.
+Define ownership-safe external Fork routing into a Desktop-provisioned target cwd without making codexplus responsible for Git Worktree lifecycle.
 
 ## Requirements
 

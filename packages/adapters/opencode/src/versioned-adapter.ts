@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { HarnessModelRef } from "@codexhost/shared-contracts";
+import type { HarnessModelRef } from "@codexplus/shared-contracts";
 import { createOpenCodeUsageStatistics } from "./usage-statistics.js";
 import type {
   HarnessAdapter,
@@ -9,7 +9,7 @@ import type {
   HarnessSessionImportCapability,
   HarnessUsageStatisticsCapability,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   OpenCodeAdapter as V1Adapter,
   openCodeCommandCatalog,
@@ -73,7 +73,7 @@ export class OpenCodeAdapter implements HarnessAdapter {
           : 1;
       if (nativeMajor !== detected.major)
         throw new Error(
-          `This OpenCode Session requires v${nativeMajor}; selected CLI is v${detected.major}. Select the matching installation with CODEXHOST_OPENCODE_COMMAND. codexhost does not migrate histories.`,
+          `This OpenCode Session requires v${nativeMajor}; selected CLI is v${detected.major}. Select the matching installation with CODEXPLUS_OPENCODE_COMMAND. codexplus does not migrate histories.`,
         );
     }
     const pinned = { ...options, ...(detected.executable ? { command: detected.executable } : {}) };

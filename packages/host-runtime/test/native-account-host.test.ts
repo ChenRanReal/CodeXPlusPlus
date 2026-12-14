@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { jsonObjectSchema, codexAccountListResultSchema } from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { jsonObjectSchema, codexAccountListResultSchema } from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import type { OfficialAppServerExit } from "../src/official-app-server-connection.js";
 import { createOwnedLoopbackBackend } from "../src/codex-runtime/owned-official-backends.js";
 import { prepareLocalCodex, type PreparedLocalCodex } from "../src/native-account-host.js";
@@ -22,7 +22,7 @@ const desktopConnectionVariables = [
   "BROWSER_USE_ACCESS_EXECUTOR_ID",
   "BROWSER_USE_ACCESS_PIPE_PATH",
   "BROWSER_USE_ACCESS_VERIFYING_IDENTITY",
-  "CODEXHOST_DESKTOP_BROWSER_MCP_ARGUMENTS",
+  "CODEXPLUS_DESKTOP_BROWSER_MCP_ARGUMENTS",
 ];
 afterEach(async () => {
   for (const local of prepared) await local.close();
@@ -125,7 +125,7 @@ async function startLocal(
   diagnosticOutput = new PassThrough(),
   stockCodexPath = "/synthetic/codex",
 ) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-native-account-host-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-native-account-host-"));
   temporaryDirectories.add(directory);
   if (savedStartup)
     await writeFile(path.join(directory, "official-startup-v1.json"), JSON.stringify(savedStartup));
@@ -134,7 +134,7 @@ async function startLocal(
     arguments: ["app-server"],
     environment: {
       CODEX_HOME: path.join(directory, "missing-codex-home"),
-      CODEXHOST_DATA_DIR: directory,
+      CODEXPLUS_DATA_DIR: directory,
     },
     diagnosticOutput,
     deferStart,
@@ -278,7 +278,7 @@ describe("local Codex read-only identity startup", () => {
       await local.officialRuntimeScope.start();
       await expect(configureStartup(local, configuration)).resolves.toBeUndefined();
       await rm(b.tool);
-      await expect(configureStartup(local, configuration)).rejects.toThrow("codexhost stop");
+      await expect(configureStartup(local, configuration)).rejects.toThrow("codexplus stop");
     },
   );
 
@@ -370,12 +370,12 @@ describe("local Codex read-only identity startup", () => {
           stop: vi.fn(async () => {}),
         }) as unknown as ReturnType<typeof createOwnedLoopbackBackend>,
     );
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-recovery-startup-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-recovery-startup-"));
     temporaryDirectories.add(directory);
     const local = await prepareLocalCodex({
       stockCodexPath: "/synthetic/broken",
       arguments: ["app-server"],
-      environment: { CODEX_HOME: path.join(directory, "home"), CODEXHOST_DATA_DIR: directory },
+      environment: { CODEX_HOME: path.join(directory, "home"), CODEXPLUS_DATA_DIR: directory },
       diagnosticOutput: new PassThrough(),
       deferStart: true,
       remoteControl: true,
@@ -416,10 +416,10 @@ describe("local Codex read-only identity startup", () => {
         vi.mocked(createOwnedLoopbackBackend).mockImplementationOnce(() => {
           throw new Error("Synthetic factory failure");
         });
-      const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-factory-recovery-"));
+      const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-factory-recovery-"));
       temporaryDirectories.add(directory);
       const local = await prepareLocalCodex({
-        stockCodexPath: factoryThrows ? "/synthetic/broken" : path.resolve("codexhost-shim"),
+        stockCodexPath: factoryThrows ? "/synthetic/broken" : path.resolve("codexplus-shim"),
         arguments: ["app-server"],
         environment: { CODEX_HOME: path.join(directory, "home") },
         diagnosticOutput: new PassThrough(),
@@ -455,7 +455,7 @@ describe("local Codex read-only identity startup", () => {
       entered.resolve(undefined);
       await release.promise;
     });
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-starting-config-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-starting-config-"));
     temporaryDirectories.add(directory);
     const local = await prepareLocalCodex({
       stockCodexPath: "/synthetic/codex",
@@ -490,7 +490,7 @@ describe("local Codex read-only identity startup", () => {
 
   it("keeps the Remote Control invocation while Desktop tool connections attach and detach", async () => {
     nativeFixture();
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-tools-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-tools-"));
     temporaryDirectories.add(directory);
     const local = await prepareLocalCodex({
       stockCodexPath: "/synthetic/remote-codex",
@@ -541,7 +541,7 @@ describe("local Codex read-only identity startup", () => {
     "preserves Remote Control startup without reading, writing or replacing recorded startup (configure first: %s)",
     async (configureFirst) => {
       const first = nativeFixture();
-      const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-startup-"));
+      const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-startup-"));
       temporaryDirectories.add(directory);
       const startupFile = path.join(directory, "official-startup-v1.json");
       const saved = JSON.stringify({
@@ -553,7 +553,7 @@ describe("local Codex read-only identity startup", () => {
       const local = await prepareLocalCodex({
         stockCodexPath: "/synthetic/codex",
         arguments: arguments_,
-        environment: { CODEX_HOME: path.join(directory, "home"), CODEXHOST_DATA_DIR: directory },
+        environment: { CODEX_HOME: path.join(directory, "home"), CODEXPLUS_DATA_DIR: directory },
         diagnosticOutput: new PassThrough(),
         deferStart: true,
         remoteControl: true,
@@ -640,7 +640,7 @@ describe("local Codex read-only identity startup", () => {
     await configureStartup(local, {
       stockCodexPath: "/synthetic/codex",
       arguments: ["app-server"],
-      environment: { CODEXHOST_DESKTOP_BROWSER_MCP_ARGUMENTS: JSON.stringify(overrides) },
+      environment: { CODEXPLUS_DESKTOP_BROWSER_MCP_ARGUMENTS: JSON.stringify(overrides) },
     });
     await local.officialRuntimeScope.start();
     const invocation = vi.mocked(createOwnedLoopbackBackend).mock.calls.at(-1)?.[0];

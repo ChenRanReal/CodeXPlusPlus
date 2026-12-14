@@ -44,7 +44,7 @@ import { useChatScroll } from "./use-chat-scroll.ts";
 import {
   REMOTE_PEER_FILE_PROXY_PATH,
   REMOTE_PEER_HOST_ID_PREFIX,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { fileMediaUrl, resolveWorkspacePath } from "@deepseek-ai/dsh-util-workspace-path";
 import { useSentMessageEditing } from "./SentMessageEditor.tsx";
 import { SelectionActions } from "./SelectionActions.tsx";

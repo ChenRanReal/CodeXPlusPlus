@@ -6,7 +6,7 @@
  * seats never re-render for this.
  */
 import { useMemo, useSyncExternalStore } from "react";
-import type { ResponseAnnotation } from "@codexhost/shared-contracts";
+import type { ResponseAnnotation } from "@codexplus/shared-contracts";
 import type { ObservableSnapshot } from "@deepseek-ai/dsh-client-store";
 import type { ChatNodeStore } from "../contract/snapshot.ts";
 

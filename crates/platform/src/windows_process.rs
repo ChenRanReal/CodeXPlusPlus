@@ -406,7 +406,7 @@ mod tests {
             .expect("system clock is before the Unix epoch")
             .as_nanos();
         let directory = std::env::temp_dir().join(format!(
-            "codexhost-atomic-replace-{}-{unique}",
+            "codexplus-atomic-replace-{}-{unique}",
             std::process::id()
         ));
         fs::create_dir(&directory).expect("create atomic replacement fixture");
@@ -415,7 +415,7 @@ mod tests {
         fs::write(&source, b"replacement").expect("write replacement source");
         fs::write(&target, b"original").expect("write replacement target");
 
-        // Readers outside codexhost, including real-time scanners, may briefly omit FILE_SHARE_DELETE.
+        // Readers outside codexplus, including real-time scanners, may briefly omit FILE_SHARE_DELETE.
         // The publication remains safe to retry because MoveFileExW has not consumed the source when
         // it reports a sharing/access violation.
         let blocker = OpenOptions::new()

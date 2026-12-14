@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { RemoteSessionOperation } from "@codexhost/shared-contracts";
+import type { RemoteSessionOperation } from "@codexplus/shared-contracts";
 import type { ChThread, ChTurn } from "./ch-thread-view.ts";
 import type { RemoteControlsSnapshot } from "./remote-session-controls.ts";
 import { RpcError } from "./transport.ts";

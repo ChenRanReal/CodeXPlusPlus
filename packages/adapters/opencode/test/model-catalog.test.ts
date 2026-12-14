@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 
 import type { Model, Provider } from "@opencode-ai/sdk/v2";
-import { harnessModelRefSchema, harnessThinkingOptionIdSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema, harnessThinkingOptionIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {

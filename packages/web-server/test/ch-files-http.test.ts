@@ -21,7 +21,7 @@ it("raw file uploads retain auth/origin checks without file quotas, stay draft-o
       ["--import", "tsx", "src/main.ts"],
       [
         "--session-source",
-        "codexhost",
+        "codexplus",
         "--ch-cdp",
         debug.endpoint,
         "--adapters",

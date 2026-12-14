@@ -8,7 +8,7 @@ import {
   type HostScheduleList,
   type HostScheduleResult,
   type HostScheduleTask,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { createRendererAgentIcon, rendererAgentLabel } from "../renderer-agent-icon.js";
 

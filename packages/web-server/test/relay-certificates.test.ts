@@ -24,7 +24,7 @@ import { acmeServer, type AcmeRequest } from "./support/acme-server.ts";
 import { credentials, delay, relayData, until } from "./support/relay.ts";
 import { environment } from "./support/pebble.ts";
 import { certificateRelay } from "./support/certificate-relay.ts";
-import { defaultCertificateDirectory } from "@codexhost/remote-relay/protocol";
+import { defaultCertificateDirectory } from "@codexplus/remote-relay/protocol";
 
 it("allows slower dual-stack ACME connections without disabling IPv6", () => {
   assert.equal(acme.axios.defaults.httpsAgent.options.autoSelectFamilyAttemptTimeout, 2_000);
@@ -54,7 +54,7 @@ function fixture(t: TestContext, now = () => nowInValidity) {
   t.after(() => manager.stop());
   const record = (fields: Partial<CertificateRecord> = {}): CertificateRecord => ({
     hostname,
-    directory: process.env.CODEXHOST_RELAY_ACME_DIRECTORY as string,
+    directory: process.env.CODEXPLUS_RELAY_ACME_DIRECTORY as string,
     failures: 1,
     validationFailures: 0,
     retryAt: now() + 600_000,
@@ -216,7 +216,7 @@ for (const changed of ["hostname", "directory"] as const) {
     await until(() => !f.manager.state.issuing);
     assert.equal(f.read().failures, 1);
     assert.equal(f.read().hostname, hostname);
-    assert.equal(f.read().directory, process.env.CODEXHOST_RELAY_ACME_DIRECTORY);
+    assert.equal(f.read().directory, process.env.CODEXPLUS_RELAY_ACME_DIRECTORY);
   });
 }
 
@@ -464,9 +464,9 @@ for (const type of ["caa", "serverInternal"]) {
 }
 
 it("selects environment, relay directory, then the legacy default in that order", (t) => {
-  environment(t, { CODEXHOST_RELAY_ACME_DIRECTORY: "https://override.invalid/dir" });
+  environment(t, { CODEXPLUS_RELAY_ACME_DIRECTORY: "https://override.invalid/dir" });
   assert.equal(acmeDirectory("https://relay-ca.invalid/dir"), "https://override.invalid/dir");
-  delete process.env.CODEXHOST_RELAY_ACME_DIRECTORY;
+  delete process.env.CODEXPLUS_RELAY_ACME_DIRECTORY;
   assert.equal(acmeDirectory("https://relay-ca.invalid/dir"), "https://relay-ca.invalid/dir");
   assert.equal(acmeDirectory(), defaultCertificateDirectory);
 });
@@ -496,7 +496,7 @@ it("a directory change bypasses the old backoff and pause and uses the relay", a
     return true;
   });
   const relay = await certificateRelay(t, ca.directory);
-  environment(t, { CODEXHOST_RELAY_ACME_DIRECTORY: undefined });
+  environment(t, { CODEXPLUS_RELAY_ACME_DIRECTORY: undefined });
   const f = fixture(t);
   const oldDirectory = "https://old-ca.invalid/dir";
   f.data.writeJson(
@@ -525,7 +525,7 @@ it("a directory change bypasses the old backoff and pause and uses the relay", a
 });
 
 it("a change keeps a usable certificate until its renewal time", (t) => {
-  environment(t, { CODEXHOST_RELAY_ACME_DIRECTORY: undefined });
+  environment(t, { CODEXPLUS_RELAY_ACME_DIRECTORY: undefined });
   const f = fixture(t);
   f.seed();
   f.manager.start(hostname, host, {
@@ -551,7 +551,7 @@ it("the same directory does not interrupt an active round; a different one abort
     return false;
   });
   const relay = await certificateRelay(t, ca.directory);
-  environment(t, { CODEXHOST_RELAY_ACME_DIRECTORY: undefined });
+  environment(t, { CODEXPLUS_RELAY_ACME_DIRECTORY: undefined });
   const f = fixture(t);
   f.manager.start(hostname, relay.host, {
     hostname,

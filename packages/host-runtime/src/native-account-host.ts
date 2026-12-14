@@ -79,8 +79,8 @@ export async function prepareLocalCodex(input: {
   await mkdir(home, { recursive: true });
   const sharedDesktop = input.deferStart && !input.remoteControl;
   const startupFile =
-    sharedDesktop && input.environment.CODEXHOST_DATA_DIR
-      ? path.join(input.environment.CODEXHOST_DATA_DIR, "official-startup-v1.json")
+    sharedDesktop && input.environment.CODEXPLUS_DATA_DIR
+      ? path.join(input.environment.CODEXPLUS_DATA_DIR, "official-startup-v1.json")
       : undefined;
   let startup: NativeStartup = {
     stockCodexPath: input.stockCodexPath,
@@ -165,7 +165,7 @@ export async function prepareLocalCodex(input: {
   // This connection only reads native identity; it does not own authentication.
   const identityReader = scope.owner.attachManagement(async () => {});
   identityReader.configure({
-    clientInfo: { name: "codexhost_identity_reader", version: "1" },
+    clientInfo: { name: "codexplus_identity_reader", version: "1" },
     capabilities: { experimentalApi: true },
   });
   try {
@@ -225,7 +225,7 @@ export async function prepareLocalCodex(input: {
         );
       } catch {
         input.diagnosticOutput.write(
-          "codexhost: could not record official Codex startup arguments\n",
+          "codexplus: could not record official Codex startup arguments\n",
         );
       }
     }
@@ -249,7 +249,7 @@ export async function prepareLocalCodex(input: {
       assertCodexRuntimeFilesPresent(backendFiles);
     if (changed && scope.owner.generation > 0 && scope.owner.hasActiveWork) {
       input.diagnosticOutput.write(
-        "codexhost: Desktop startup differs; preserving active official Codex work\n",
+        "codexplus: Desktop startup differs; preserving active official Codex work\n",
       );
       return;
     }

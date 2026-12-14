@@ -2,13 +2,13 @@ import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
-import { environmentValue, runInstallationCommand } from "@codexhost/harness-discovery";
+import { environmentValue, runInstallationCommand } from "@codexplus/harness-discovery";
 
 import { resolveGrokExecutable } from "./command.js";
 
 /** Checks that the Cursor migration is active and the selected Grok launcher is unified. */
 export async function isCursorMigrationActive(environment: NodeJS.ProcessEnv): Promise<boolean> {
-  if (environmentValue(environment, "CODEXHOST_CURSOR_COMMAND")?.trim()) return false;
+  if (environmentValue(environment, "CODEXPLUS_CURSOR_COMMAND")?.trim()) return false;
   const home =
     environmentValue(environment, "HOME") ??
     environmentValue(environment, "USERPROFILE") ??

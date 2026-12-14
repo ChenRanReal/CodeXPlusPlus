@@ -1,4 +1,4 @@
-import type { HarnessModelRef, WorkflowRun, WorkflowSnapshot } from "@codexhost/shared-contracts";
+import type { HarnessModelRef, WorkflowRun, WorkflowSnapshot } from "@codexplus/shared-contracts";
 
 import type { DelegationCliCommand } from "./delegation-cli-help.js";
 import { formatDelegationModel } from "./delegation-model-argument.js";

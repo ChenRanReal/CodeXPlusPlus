@@ -8,8 +8,8 @@ import {
   hostTurnIdSchema,
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
-import type { HarnessSession } from "@codexhost/harness-adapter";
+} from "@codexplus/shared-contracts";
+import type { HarnessSession } from "@codexplus/harness-adapter";
 
 import { ClaudeCodeAdapter } from "../src/claude-code-adapter.js";
 import { claudeModelRef } from "../src/model-catalog.js";

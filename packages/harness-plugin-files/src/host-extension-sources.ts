@@ -13,7 +13,7 @@ import {
   type HostExtensionInstallSource,
   type HostExtensionProvenance,
   type HostExtensionsCatalogResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { downloadExtensionBytes, ExtensionHttpError } from "./desktop-extension-download.js";
 import { readExtensionZip } from "./extension-zip.js";
 import { stageHostExtension, type HostExtensionCommitExpectation } from "./host-extension-files.js";
@@ -388,13 +388,13 @@ export const DEFAULT_HOST_EXTENSION_STATS_URL = "https://ext-stats.chost.dev";
 export function resolveHostExtensionStatsUrl(
   environment: NodeJS.ProcessEnv = process.env,
 ): string | undefined {
-  const configured = environment.CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL;
+  const configured = environment.CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL;
   if (configured !== undefined) {
     const trimmed = configured.trim();
     if (!trimmed || /^(?:off|none|false|0)$/iu.test(trimmed)) return undefined;
     return trimmed;
   }
-  if (environment.CODEXHOST_DESKTOP_EXTENSIONS_CATALOG_URL?.trim()) return undefined;
+  if (environment.CODEXPLUS_DESKTOP_EXTENSIONS_CATALOG_URL?.trim()) return undefined;
   return DEFAULT_HOST_EXTENSION_STATS_URL;
 }
 

@@ -1,6 +1,6 @@
 # 设置页样式约定（Tailwind CSS）
 
-适用范围：codexhost 设置页，即 `packages/renderer-extension/src/settings/` 下挂载在设置页 Shadow DOM 内的界面。
+适用范围：codexplus 设置页，即 `packages/renderer-extension/src/settings/` 下挂载在设置页 Shadow DOM 内的界面。
 
 ## 结论
 

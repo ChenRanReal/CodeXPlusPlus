@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { harnessInspectionSchema, type HarnessInspection } from "@codexhost/shared-contracts";
+import { harnessInspectionSchema, type HarnessInspection } from "@codexplus/shared-contracts";
 import { ChHarnessCatalog } from "../src/ch-harness-catalog.ts";
 import { EventHub, RpcError } from "../src/transport.ts";
 import { FakeChChannel } from "./support/ch-channel.ts";
@@ -27,7 +27,7 @@ function fixture() {
         cursor: { epoch: host.epoch, sequence: ++host.sequence },
       });
   };
-  const requests = () => host.requests.filter((r) => r.method === "codexhost/harness/inspect");
+  const requests = () => host.requests.filter((r) => r.method === "codexplus/harness/inspect");
   return { host, catalog, emitted, invalidate, requests };
 }
 
@@ -36,7 +36,7 @@ it("offers Grok Build for new Sessions and retains the legacy Cursor model catal
   t.after(() => catalog.close());
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> =>
-    method === "codexhost/harness/plugins/list"
+    method === "codexplus/harness/plugins/list"
       ? ({
           plugins: [
             { id: "cursor-cli", name: "Cursor CLI", version: "1", supersededBy: "grok" },
@@ -60,7 +60,7 @@ it("caches failures until Host invalidation, then rereads all cwd entries only f
   let result: HarnessInspection = failed;
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
     const value = await request<T>(method, params);
-    return method === "codexhost/harness/inspect" ? (result as T) : value;
+    return method === "codexplus/harness/inspect" ? (result as T) : value;
   };
   for (const cwd of [undefined, "/a", "/b"]) {
     assert.equal((await catalog.inspect("fake", cwd)).status, "unavailable");
@@ -70,7 +70,7 @@ it("caches failures until Host invalidation, then rereads all cwd entries only f
   assert.equal(requests().length, 4);
   result = harnessInspectionSchema.parse(host.inspection);
   invalidate();
-  assert.deepEqual(emitted, ["codexhost/harness-inspection-changed"]);
+  assert.deepEqual(emitted, ["codexplus/harness-inspection-changed"]);
   for (const cwd of [undefined, "/a", "/b"])
     assert.equal((await catalog.inspect("fake", cwd)).status, "ready");
   assert.equal((await catalog.inspect("other")).status, "unavailable");
@@ -101,7 +101,7 @@ it("shares explicit refresh probes without serving invalidated batch results to 
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>) => {
     const result = await request<T>(method, params);
-    if (method === "codexhost/harness/inspect" && params.harnessId === "codex" && params.refresh) {
+    if (method === "codexplus/harness/inspect" && params.harnessId === "codex" && params.refresh) {
       codexStarted.resolve(undefined);
       await codexResult.promise;
     }
@@ -135,7 +135,7 @@ it("reuses refreshed catalogs after Host echoes, but rereads after an external c
   let followup: ReturnType<ChHarnessCatalog["models"]> | undefined;
   host.request = async <T>(method: string, params: Record<string, unknown>) => {
     const result = await request<T>(method, params);
-    if (method === "codexhost/harness/inspect" && params.refresh === true) {
+    if (method === "codexplus/harness/inspect" && params.refresh === true) {
       invalidate(String(params.harnessId));
       followup ??= catalog.models(false);
     }
@@ -144,8 +144,8 @@ it("reuses refreshed catalogs after Host echoes, but rereads after an external c
   const refreshed = await catalog.models(true);
   assert.deepEqual(await followup, refreshed);
   assert.deepEqual(emitted, [
-    "codexhost/harness-inspection-changed",
-    "codexhost/harness-inspection-changed",
+    "codexplus/harness-inspection-changed",
+    "codexplus/harness-inspection-changed",
   ]);
   assert.deepEqual(
     requests().map(({ params }) => params),
@@ -175,7 +175,7 @@ it("refreshes only the requested Harness and retains the other cached catalogs",
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>) => {
     const result = await request<T>(method, params);
-    if (method === "codexhost/harness/inspect" && params.refresh === true)
+    if (method === "codexplus/harness/inspect" && params.refresh === true)
       invalidate(String(params.harnessId));
     return result;
   };
@@ -204,7 +204,7 @@ it("honors concurrent refreshes for different Harnesses and deduplicates the sam
   host.request = async <T>(method: string, params: Record<string, unknown>) => {
     const result = await request<T>(method, params);
     if (
-      method === "codexhost/harness/inspect" &&
+      method === "codexplus/harness/inspect" &&
       params.harnessId === "fake" &&
       params.refresh === true
     ) {
@@ -236,7 +236,7 @@ it("offers targeted authorization even when no Harness has a model yet", async (
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>) => {
     const value = await request<T>(method, params);
-    if (method !== "codexhost/harness/inspect") return value;
+    if (method !== "codexplus/harness/inspect") return value;
     if (params.harnessId === "fake" && params.credentialAccess === "retry") return value;
     return {
       status: "unavailable",
@@ -265,7 +265,7 @@ it("does not let a bulk refresh consume a targeted re-detect", async (t) => {
   host.request = async <T>(method: string, params: Record<string, unknown>) => {
     const result = await request<T>(method, params);
     if (
-      method === "codexhost/harness/inspect" &&
+      method === "codexplus/harness/inspect" &&
       params.harnessId === "fake" &&
       !params.credentialAccess
     ) {
@@ -297,7 +297,7 @@ it("falls back to a regular refresh only when an older Host rejects the re-detec
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
     const value = await request<T>(method, params);
-    if (method === "codexhost/harness/inspect" && params.credentialAccess)
+    if (method === "codexplus/harness/inspect" && params.credentialAccess)
       throw new RpcError("host/rejected", "Invalid Harness inspection params", {
         hostCode: -32602,
       });
@@ -327,7 +327,7 @@ for (const completion of ["ready", "codex-failure", "throw"] as const)
     const request = host.request.bind(host);
     let calls = 0;
     host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-      if (method === "codexhost/harness/inspect") {
+      if (method === "codexplus/harness/inspect") {
         if (++calls === 1) return old.promise as Promise<T>;
         return host.inspection as T;
       }
@@ -361,10 +361,10 @@ it("clears inspections and plugin discovery on hello and unsubscribes on close",
   await catalog.inspect("fake");
   assert.equal(requests().length, 2);
   assert.equal(
-    host.requests.filter((r) => r.method === "codexhost/harness/plugins/list").length,
+    host.requests.filter((r) => r.method === "codexplus/harness/plugins/list").length,
     2,
   );
-  assert.deepEqual(emitted, ["codexhost/harness-inspection-changed"]);
+  assert.deepEqual(emitted, ["codexplus/harness-inspection-changed"]);
   assert.equal(host.listeners.size, 1);
   catalog.close();
   assert.equal(host.listeners.size, 0);
@@ -377,7 +377,7 @@ it("does not let a pre-hello plugin-list failure delete the new plugin-list cach
   const request = host.request.bind(host);
   let calls = 0;
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/harness/plugins/list" && ++calls === 1)
+    if (method === "codexplus/harness/plugins/list" && ++calls === 1)
       return old.promise as Promise<T>;
     return request<T>(method, params);
   };

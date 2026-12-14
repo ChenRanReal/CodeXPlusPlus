@@ -3,7 +3,7 @@ import type {
   UpdateCheckResult,
   UpdateStatus,
   UpdateStatusResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RendererRequestTransportError } from "../../src/renderer-request-sender.js";

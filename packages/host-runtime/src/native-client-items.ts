@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
 
 const object = (value: unknown): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);

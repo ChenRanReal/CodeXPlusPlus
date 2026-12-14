@@ -16,7 +16,7 @@ import type {
   RendererSettingsPluginPagesSource,
 } from "./desktop-extension-settings-pages.js";
 import { parseSafeExtensionIconUrl } from "./desktop-extensions-shared.js";
-import type { HostRestartResult } from "@codexhost/shared-contracts";
+import type { HostRestartResult } from "@codexplus/shared-contracts";
 import { createRendererSettingsIcon } from "./icons.js";
 import {
   DEFAULT_RENDERER_SETTINGS_MESSAGES,
@@ -28,7 +28,7 @@ import { CODEX_PLUS_PLUS_REPOSITORY_URL, createDefaultRendererSettingsRegistry }
 import { attachRendererSettingsRailPage, type RendererSettingsRailPage } from "./rail-page.js";
 import { RELEASE_ANNOUNCEMENT_DIALOG_ATTRIBUTE } from "./release-announcement-dialog.js";
 
-export const SETTINGS_SHELL_ATTRIBUTE = "data-codexhost-settings-shell";
+export const SETTINGS_SHELL_ATTRIBUTE = "data-codexplus-settings-shell";
 export const RENDERER_SETTINGS_COLOR_SCHEME = "inherit";
 
 export interface RendererSettingsShell {
@@ -46,7 +46,7 @@ export interface RendererSettingsShell {
 
 declare global {
   interface Window {
-    __codexhostSettingsShellV1?: RendererSettingsShell;
+    __codexplusSettingsShellV1?: RendererSettingsShell;
   }
 }
 
@@ -82,7 +82,7 @@ export function mountRendererSettingsShell(
   const resolvedRegistry = registry ?? createDefaultRendererSettingsRegistry(messages);
   if (!ownerDocument.body) throw new Error("Renderer document body is unavailable");
   if (ownerDocument.querySelector(`[${SETTINGS_SHELL_ATTRIBUTE}]`)) {
-    throw new Error("A codexhost settings shell is already mounted");
+    throw new Error("A codexplus settings shell is already mounted");
   }
 
   const root = ownerDocument.createElement("div");
@@ -97,7 +97,7 @@ export function mountRendererSettingsShell(
   // A page beside the native navigation rail, not a modal: the rail stays
   // usable and native navigation replaces the page.
   const surface = ownerDocument.createElement("section");
-  surface.className = "codexhost-settings-page";
+  surface.className = "codexplus-settings-page";
   surface.hidden = true;
   const frame = ownerDocument.createElement("div");
   frame.className = "settings-frame";
@@ -113,7 +113,7 @@ export function mountRendererSettingsShell(
   brandName.textContent = RENDERER_SETTINGS_BRAND_NAME;
   const brandTitle = ownerDocument.createElement("span");
   brandTitle.className = "settings-brand__title";
-  brandTitle.id = "codexhost-settings-page-title";
+  brandTitle.id = "codexplus-settings-page-title";
   brandTitle.textContent = messages.title;
   brandCopy.append(brandName, brandTitle);
   brand.append(brandCopy);
@@ -136,7 +136,7 @@ export function mountRendererSettingsShell(
     restartButton = ownerDocument.createElement("button");
     restartButton.type = "button";
     restartButton.className = "settings-header-restart-button";
-    restartButton.dataset.codexhostRestartButton = "";
+    restartButton.dataset.codexplusRestartButton = "";
     restartButton.setAttribute("aria-label", messages.restartActionTitle);
     restartButton.title = messages.restartActionTitle;
     restartButtonLabel = ownerDocument.createElement("span");
@@ -468,13 +468,13 @@ export function mountRendererSettingsShell(
     if (disposed || !getRestartClient || restarting || restartDialog) return;
     const dialog = ownerDocument.createElement("dialog");
     dialog.className = "settings-account-dialog settings-credential-dialog settings-restart-dialog";
-    dialog.dataset.codexhostRestartDialog = "";
+    dialog.dataset.codexplusRestartDialog = "";
     const heading = ownerDocument.createElement("h2");
-    heading.id = "codexhost-restart-dialog-title";
+    heading.id = "codexplus-restart-dialog-title";
     heading.textContent = messages.restartConfirmTitle;
     dialog.setAttribute("aria-labelledby", heading.id);
     const detail = ownerDocument.createElement("p");
-    detail.id = "codexhost-restart-dialog-detail";
+    detail.id = "codexplus-restart-dialog-detail";
     detail.textContent = messages.restartConfirmDetail;
     dialog.setAttribute("aria-describedby", detail.id);
     const statusText = ownerDocument.createElement("p");
@@ -495,7 +495,7 @@ export function mountRendererSettingsShell(
     const confirmButton = ownerDocument.createElement("button");
     confirmButton.type = "button";
     confirmButton.className = "settings-command-button";
-    confirmButton.dataset.codexhostRestartConfirm = "";
+    confirmButton.dataset.codexplusRestartConfirm = "";
     confirmButton.textContent = messages.restartConfirmButton;
     actions.append(cancelButton, confirmButton);
     dialog.append(heading, detail, statusText, errorText, actions);
@@ -626,14 +626,14 @@ export function installRendererSettingsShell(
     ? createRendererSettingsPageRegistry(definitions)
     : createDefaultRendererSettingsRegistry(messages);
   const ownerWindow = ownerDocument.defaultView ?? window;
-  ownerWindow.__codexhostSettingsShellV1?.dispose();
+  ownerWindow.__codexplusSettingsShellV1?.dispose();
   const shell = mountRendererSettingsShell(registry, ownerDocument, messages, options);
-  ownerWindow.__codexhostSettingsShellV1 = shell;
+  ownerWindow.__codexplusSettingsShellV1 = shell;
   const dispose = shell.dispose.bind(shell);
   shell.dispose = () => {
     dispose();
-    if (ownerWindow.__codexhostSettingsShellV1 === shell) {
-      delete ownerWindow.__codexhostSettingsShellV1;
+    if (ownerWindow.__codexplusSettingsShellV1 === shell) {
+      delete ownerWindow.__codexplusSettingsShellV1;
     }
   };
   return shell;

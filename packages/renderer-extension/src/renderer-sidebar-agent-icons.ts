@@ -1,15 +1,15 @@
 import {
   NATIVE_SCHEDULE_SIDEBAR_ROW_SELECTOR,
   readNativeScheduleSidebarThread,
-} from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/desktop-control/renderer-bindings";
 import {
   THREAD_OWNERSHIP_LIST_MAX_LENGTH,
   hostThreadIdSchema,
   type ThreadOwnership,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererAgent } from "./agent-selection-state.js";
-import type { HarnessPluginDescriptor } from "@codexhost/shared-contracts";
+import type { HarnessPluginDescriptor } from "@codexplus/shared-contracts";
 import { createRendererAgentIcon, rendererAgentLabel } from "./renderer-agent-icon.js";
 import type { RendererModelClient } from "./renderer-model-client.js";
 import { RendererMethodUnavailableError } from "./renderer-request-sender.js";
@@ -18,7 +18,7 @@ export const SIDEBAR_THREAD_ROW_ATTRIBUTE = "data-app-action-sidebar-thread-row"
 export const SIDEBAR_THREAD_ROW_SELECTOR = `[${SIDEBAR_THREAD_ROW_ATTRIBUTE}]`;
 export const SIDEBAR_THREAD_ID_ATTRIBUTE = "data-app-action-sidebar-thread-id";
 export const SIDEBAR_THREAD_HOST_ID_ATTRIBUTE = "data-app-action-sidebar-thread-host-id";
-export const SIDEBAR_AGENT_ICON_ATTRIBUTE = "data-codexhost-sidebar-agent-icon";
+export const SIDEBAR_AGENT_ICON_ATTRIBUTE = "data-codexplus-sidebar-agent-icon";
 export const SIDEBAR_AGENT_ICON_ROW_SELECTOR = `${SIDEBAR_THREAD_ROW_SELECTOR}, ${NATIVE_SCHEDULE_SIDEBAR_ROW_SELECTOR}`;
 
 export interface RendererSidebarContractInspection {

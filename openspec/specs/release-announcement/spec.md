@@ -1,7 +1,7 @@
 # release-announcement Specification
 
 ## Purpose
-升级 codexhost 后，在 Desktop 和 Web 中各弹一次当前运行版本的更新公告。公告按主题展示本版变化和贡献者，内容取自该版本的 GitHub Release 正文。
+升级 codexplus 后，在 Desktop 和 Web 中各弹一次当前运行版本的更新公告。公告按主题展示本版变化和贡献者，内容取自该版本的 GitHub Release 正文。
 
 ## Requirements
 
@@ -25,7 +25,7 @@ Host SHALL 只为当前运行版本提供公告，来源是 Tag 为 `v<当前版
 - **THEN** Host 报告无公告，且不缓存这次失败，下次请求时重新读取
 
 ### Requirement: 从 Release 正文解析中英文公告
-Host SHALL 按 `codexhost-release` 模板解析正文，得到中文和英文两份公告。
+Host SHALL 按 `codexplus-release` 模板解析正文，得到中文和英文两份公告。
 
 - 正文以第一条单独的 `---` 为界：之前是中文，之后是英文。
 - 每种语言取第一个二级标题（`## `）之前的部分：第一段是总结；每个 `### <图标> <标题>` 开始一个主题，其后的文字是说明；以 `— ` 开头的行列出贡献者（`@用户名`，以 ` · ` 分隔）。

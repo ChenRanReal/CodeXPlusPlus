@@ -5,13 +5,13 @@ import { expect, it } from "vitest";
 import {
   HARNESS_DISPLAY_GET_METHOD,
   HARNESS_DISPLAY_SET_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createFixture, stopFixture, writeRequest, requestId } from "./app-server-host-fixture.js";
 
 it("routes Web and Desktop display settings through the shared local file", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "display-rpc-"));
-  const desktop = createFixture({ environment: { CODEXHOST_DATA_DIR: directory } });
-  const consoleHost = createFixture({ environment: { CODEXHOST_DATA_DIR: directory } });
+  const desktop = createFixture({ environment: { CODEXPLUS_DATA_DIR: directory } });
+  const consoleHost = createFixture({ environment: { CODEXPLUS_DATA_DIR: directory } });
   try {
     const entries = [{ agent: "grok", section: "more" }];
     expect(

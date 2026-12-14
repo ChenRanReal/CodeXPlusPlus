@@ -1,6 +1,6 @@
 # Thread watch：一次性的 Thread 停下或等待回答通知
 
-`codexhost thread watch` 让一个 Thread 在另一个 Thread **停下（不再运行）或等待回答问题**时收到一次通知。调用方注册后立即返回，可以继续工作或结束自己的 Turn，不需要等待或轮询。
+`codexplus thread watch` 让一个 Thread 在另一个 Thread **停下（不再运行）或等待回答问题**时收到一次通知。调用方注册后立即返回，可以继续工作或结束自己的 Turn，不需要等待或轮询。
 
 它是显式选择的能力：不调用时，Host 不会因为子任务终态或提问而主动向任何 Thread 提交输入。同一变更中的忙碌判断修正（见“实现与边界”）不依赖 watch，也作用于普通的 `thread read`、`wait`、`send`。
 
@@ -13,7 +13,7 @@
 
 ## 通知格式
 
-格式由 `packages/shared-contracts/src/thread-watch-notice.ts` 定义，Host 生成、Web 解析都使用它。首行是固定的英文提示 `[codexhost thread watch] Read each Thread's result, then continue your task:`，随后每个 Thread 一行 Markdown 链接：
+格式由 `packages/shared-contracts/src/thread-watch-notice.ts` 定义，Host 生成、Web 解析都使用它。首行是固定的英文提示 `[codexplus thread watch] Read each Thread's result, then continue your task:`，随后每个 Thread 一行 Markdown 链接：
 
 通知的作用是唤醒被通知 Thread 的 Agent 继续完成原来的任务。结果已写在每行，首行不再复述状态，只要求先读取实际结果、再继续，以免 Agent 仅凭状态汇报完成，或收到通知后停在原地。
 
@@ -23,7 +23,7 @@
 
 - 链接标签使用观察期间读到的 Thread 标题；从未读到标题时使用 Thread ID。生成通知时，首个 ` · ` 后的整个后缀超过 20 个 Unicode 字符则保留前 20 个并加 `…`，短后缀及无分隔符的标题不变。该规则也适用于恢复后待投递的历史 watch，只改变通知字符串，不回写 Thread 标题或 watch 中持久化的完整标题。新委派的标题只有子任务名，见 [委派命名](delegation-titles.md)。Web 通知卡片仍优先显示目录中的当前标题，未载入目录时显示通知标签。
 - 说明只在需要时出现：`timedOut` 提示重新注册，`unreadable` 附读取错误，`notFound` 说明 Thread 已不存在，重启导致的 `interrupted` 附重启说明。
-- 链接使用 Desktop 原生的会话引用形式 `[标题](thread://<id>)`，Desktop 将其显示为会话引用标签。链接不能带 title 属性（`[标题](thread://<id> "…")`），也不能用普通的 `codex://threads/<id>`，否则 Desktop 用户消息按原文显示。`codexhost thread read` 同样接受该形式。
+- 链接使用 Desktop 原生的会话引用形式 `[标题](thread://<id>)`，Desktop 将其显示为会话引用标签。链接不能带 title 属性（`[标题](thread://<id> "…")`），也不能用普通的 `codex://threads/<id>`，否则 Desktop 用户消息按原文显示。`codexplus thread read` 同样接受该形式。
 - 同一份原文给模型阅读，Web 解析后显示为通知卡片（见 [独立 Web](../product/standalone-web.md)）。不符合格式的文字（包括旧格式的历史通知）按普通用户消息显示。
 
 入口：
@@ -48,11 +48,11 @@ watch 首次持久化失败时不保留内存注册，`thread watch` 返回错�
 `delegate start` 可用 `--task-file <path>` 代替 `--task`；`thread send` 可用 `--message-file <path>` 代替 `--message`。每组参数互斥，即使显式的文本参数为空也不能同时使用。文件路径相对调用方工作目录解析，`-` 表示标准输入。多行或含 shell 特殊字符的文本（尤其是 Windows 环境）优先写入 UTF-8 文件后通过 `--task-file <path>` / `--message-file <path>` 传入，避免依赖 POSIX heredoc。读取 UTF-8 原文，不转义、不展开变量或模板；仅移除一个结尾 LF 或 CRLF，保留其他换行及空白。每份输入在去除结尾换行前最多 262144 字节（256 KiB），空白内容、读取失败或超限均返回 `INVALID_ARGUMENT`，不提交消息。直接连接终端的 stdin 立即拒绝，不等待键盘输入；POSIX 下也可通过管道或带引号的 heredoc 传入：
 
 ```sh
-codexhost delegate start --harness pi --task-file - --watch true <<'EOF'
+codexplus delegate start --harness pi --task-file - --watch true <<'EOF'
 保留 "引号"、'单引号'、`反引号`、$变量 和换行。
 EOF
 
-codexhost thread send <thread> --message-file - --interrupt --watch true <<'EOF'
+codexplus thread send <thread> --message-file - --interrupt --watch true <<'EOF'
 请调整方向：保留 ${literal}，不要执行 $(shell)。
 EOF
 ```
@@ -98,15 +98,15 @@ EOF
 身份只确定一次，watch 不做自己的推断：
 
 1. `delegate start --watch`：使用委派已经解析出的父 Thread；没有父 Thread 时报告 `notRegistered`。
-2. `thread send --watch true`：使用 CLI 解析出的调用方，优先 `CODEXHOST_THREAD_ID`，其次原生 Codex 的 `CODEX_THREAD_ID`。没有调用方且未经过外部客户端监听时，消息照常发送，watch 报告 `notRegistered`，不推测目标 Thread 的委派父级。
-3. `thread watch`：显式 `--notify`，否则使用 `CODEXHOST_THREAD_ID`，其次 `CODEX_THREAD_ID`；都没有则返回 `INVALID_ARGUMENT`，要求显式 `--notify`。
+2. `thread send --watch true`：使用 CLI 解析出的调用方，优先 `CODEXPLUS_THREAD_ID`，其次原生 Codex 的 `CODEX_THREAD_ID`。没有调用方且未经过外部客户端监听时，消息照常发送，watch 报告 `notRegistered`，不推测目标 Thread 的委派父级。
+3. `thread watch`：显式 `--notify`，否则使用 `CODEXPLUS_THREAD_ID`，其次 `CODEX_THREAD_ID`；都没有则返回 `INVALID_ARGUMENT`，要求显式 `--notify`。
 4. 经外部客户端监听调用时，`thread watch` 未给 `--notify`，或 `thread send --watch true` 没有解析出的调用方，均通知调用客户端自身（`client:<name>`）。此时“投递”是向该客户端的事件日志追加一条事件，不启动 Turn；追加失败在投递期限内重试。见 [外部客户端](external-clients.md)。
 
 ## 实现与边界
 
 - `packages/host-runtime/src/delegation-watch.ts` 只依赖公开的 `read` 与 `send`，并在 Thread 进入空闲或登记待回答问题时立即通过唤醒事件触发检查，同时保留 2 秒兜底间隔（单/多 Thread 的 `thread wait` 同样基于该唤醒事件加 2 秒兜底）。它不依赖具体 Harness、Desktop、Renderer 或委派血缘；就绪条件为终态或 `pendingQuestions` 非空。
 - 服务由 `DelegationControlRegistry` 持有，位于各 Host 会话之上，因此两端可以属于不同的 Host 会话。CLI 与 Runtime 控制接口的 cancel 都经此入口：取消结果未定时暂停该 Thread 的通知投递，接受后删除所有通知目标的 watch，否则恢复投递。异步观察和投递准备在继续时检查 watch 是否仍有效；已经发起的投递无法撤回，仍按原有规则清理。
-- watch 持久保存在 `<数据目录>/delegation-watches/`（默认 `~/.codexhost`），每个 watch 一个仅当前用户可读写的记录，只含 Thread 标识、状态、期限与原因。Runtime 重启后恢复观察与投递，调用方无需重新注册；期限按绝对时间计算，停机时间计入。
+- watch 持久保存在 `<数据目录>/delegation-watches/`（默认 `~/.codexplus`），每个 watch 一个仅当前用户可读写的记录，只含 Thread 标识、状态、期限与原因。Runtime 重启后恢复观察与投递，调用方无需重新注册；期限按绝对时间计算，停机时间计入。
 - 多个 Runtime 进程可共用数据目录（例如 Desktop 与远程监听同时运行）。每个进程只写自己的记录；启动时接管已退出进程（或上次开机遗留）的记录，以原子重命名认领，同一记录只被一个进程接管。
 - 恢复后的 watch 最多等待 5 分钟让持有 Thread 的会话重新注册：这期间读取失败不计入 60 秒 `unreadable` 宽限，也不报告 `notFound` 或 `timedOut`；待投递通知要等被通知 Thread 可读后再发送。
 - Host Runtime 重启会结束它持有的 Harness 进程，正在运行的 Turn 随之中断。之后读取时它可能显示为已完成（有的 Harness 恢复后还会换一个 Turn 标识），也可能根本无法重新打开。因此，重启前处于观察中的 watch，恢复后第一次成功读取若已是终态，或宽限结束后仍报告 Thread 不存在，都按 `interrupted` 通知并说明原因；原因随记录保存，再次重启也不丢失。代价是：由长期运行的远程监听持有、在停机期间真正完成的 Thread 也会被报告为 `interrupted`；被通知方本来就要先读取 Thread 再行动。

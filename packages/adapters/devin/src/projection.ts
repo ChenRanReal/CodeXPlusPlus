@@ -8,14 +8,14 @@ import type {
   HostItemSnapshot,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
   jsonValueSchema,
   nativeTurnRefSchema,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const TOOL_OUTPUT_LIMIT = 100_000;
 const DEVIN_TURN_KEY = "cognition.ai/clientMessageId";

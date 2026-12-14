@@ -7,7 +7,7 @@ import {
   HOST_EXTENSION_CATALOG_MIRROR_URL,
   HOST_EXTENSION_CATALOG_URL,
   hostExtensionsListResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { makeZip } from "../../../tests/fixtures/desktop-extension-zip.js";
 import {
   DEFAULT_HOST_EXTENSION_STATS_URL,
@@ -426,7 +426,7 @@ it("races validated catalog mirrors, caches only successful results, and install
       {
         id: "sample",
         version: "1",
-        format: "codexhost",
+        format: "codexplus",
         targets: ["desktop", "web"],
         apis: { backend: 1 },
         name: label,
@@ -497,12 +497,12 @@ it("overlays live download counts from the stats worker onto catalog entries", a
       {
         id: "focus-pomodoro",
         version: "1.3.0",
-        format: "codexhost",
+        format: "codexplus",
         targets: ["desktop", "web"],
         apis: { page: 1 },
         name: label,
         description: label,
-        author: "codexhost",
+        author: "codexplus",
         repository: "https://github.com/BytePioneer-AI/focus-pomodoro",
         downloadUrl:
           "https://github.com/BytePioneer-AI/focus-pomodoro/releases/download/v1.3.0/focus-pomodoro.zip",
@@ -511,23 +511,23 @@ it("overlays live download counts from the stats worker onto catalog entries", a
       {
         id: "sidebar-thread-tree",
         version: "0.1.5",
-        format: "codexhost",
+        format: "codexplus",
         targets: ["desktop"],
         apis: { desktop: 1 },
         name: label,
         description: label,
         author: "sduhantao-maker",
-        repository: "https://github.com/sduhantao-maker/codexhost-sidebar-thread-tree",
+        repository: "https://github.com/sduhantao-maker/codexplus-sidebar-thread-tree",
         downloads: 45,
         downloadUrl:
-          "https://github.com/sduhantao-maker/codexhost-sidebar-thread-tree/releases/download/v0.1.5/sidebar-thread-tree.zip",
+          "https://github.com/sduhantao-maker/codexplus-sidebar-thread-tree/releases/download/v0.1.5/sidebar-thread-tree.zip",
         sha256: "b".repeat(64),
       },
     ],
   };
 
   let statsAvailable = true;
-  vi.stubEnv("CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL", "https://stats.example/counter/");
+  vi.stubEnv("CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL", "https://stats.example/counter/");
   vi.stubGlobal("fetch", async (request: string) => {
     if (request === HOST_EXTENSION_CATALOG_URL || request === HOST_EXTENSION_CATALOG_MIRROR_URL)
       return Response.json(catalog);
@@ -557,20 +557,20 @@ it("overlays live download counts from the stats worker onto catalog entries", a
 
 it("resolves extension stats URL overrides and reports catalog installs best-effort", async () => {
   expect(resolveHostExtensionStatsUrl({})).toBe(DEFAULT_HOST_EXTENSION_STATS_URL);
-  expect(resolveHostExtensionStatsUrl({ CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL: "off" })).toBe(
+  expect(resolveHostExtensionStatsUrl({ CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL: "off" })).toBe(
     undefined,
   );
-  expect(resolveHostExtensionStatsUrl({ CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL: "" })).toBe(
+  expect(resolveHostExtensionStatsUrl({ CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL: "" })).toBe(
     undefined,
   );
   expect(
     resolveHostExtensionStatsUrl({
-      CODEXHOST_DESKTOP_EXTENSIONS_CATALOG_URL: "https://custom.example/catalog.json",
+      CODEXPLUS_DESKTOP_EXTENSIONS_CATALOG_URL: "https://custom.example/catalog.json",
     }),
   ).toBe(undefined);
   expect(
     resolveHostExtensionStatsUrl({
-      CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL: "https://stats.example/counter/",
+      CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL: "https://stats.example/counter/",
     }),
   ).toBe("https://stats.example/counter/");
 

@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import {
   harnessInstallationParamsSchema,
   harnessInstallationTaskParamsSchema,
   type HarnessInstallationTask,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { handleHarnessInstallation, HarnessInstallationError } from "./harness-installation.js";
 
 /** Host-owned operations outlive their short submission and status RPCs. */

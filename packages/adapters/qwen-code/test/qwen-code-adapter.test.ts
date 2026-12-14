@@ -10,7 +10,7 @@ import {
   hostTurnIdSchema,
   nativeTurnRefSchema,
   type HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -352,17 +352,17 @@ describe("QwenCodeAdapter", () => {
       return transport;
     });
     const adapter = new QwenCodeAdapter(
-      { environment: { CODEXHOST_BASE: "base", CODEXHOST_OVERRIDE: "base" } },
+      { environment: { CODEXPLUS_BASE: "base", CODEXPLUS_OVERRIDE: "base" } },
       { createTransport, randomUUID: () => "item-1" },
     );
     const environment = {
-      CODEXHOST_DELEGATION_THREAD_ID: "child-thread-1",
-      CODEXHOST_OVERRIDE: "session",
+      CODEXPLUS_DELEGATION_THREAD_ID: "child-thread-1",
+      CODEXPLUS_OVERRIDE: "session",
     };
     const expectedEnvironment = {
-      CODEXHOST_BASE: "base",
-      CODEXHOST_DELEGATION_THREAD_ID: "child-thread-1",
-      CODEXHOST_OVERRIDE: "session",
+      CODEXPLUS_BASE: "base",
+      CODEXPLUS_DELEGATION_THREAD_ID: "child-thread-1",
+      CODEXPLUS_OVERRIDE: "session",
     };
     const created = await adapter.open({ kind: "create", cwd: "/tmp", environment });
     if (!created.ok) throw new Error("create failed");
@@ -518,7 +518,7 @@ describe("QwenCodeAdapter", () => {
     await session.close();
   });
   it("restores the SDK Model and Turn ordinal without known refs", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-qwen-resume-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-qwen-resume-"));
     const cwd = path.join(root, "workspace");
     const runtimeDir = path.join(root, "qwen-runtime");
     const projectDir = path.join(
@@ -593,7 +593,7 @@ describe("QwenCodeAdapter", () => {
   });
 
   it("continues Turn ordinals from the highest persisted key", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-qwen-resume-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-qwen-resume-"));
     const cwd = path.join(root, "workspace");
     const runtimeDir = path.join(root, "qwen-runtime");
     const projectDir = path.join(

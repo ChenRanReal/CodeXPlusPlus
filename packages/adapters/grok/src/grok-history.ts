@@ -1,4 +1,4 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import type {
   HistoricalTurnOutcome,
   HostAgentMessageItem,
@@ -8,15 +8,15 @@ import type {
   HostSubagentDelegationItem,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
-import { rewriteLocalMediaMarkdown } from "@codexhost/harness-adapter/local-media-markdown";
+} from "@codexplus/harness-adapter";
+import { rewriteLocalMediaMarkdown } from "@codexplus/harness-adapter/local-media-markdown";
 import {
   hostItemIdSchema,
   nativeCheckpointRefSchema,
   nativeTurnRefSchema,
   type HarnessId,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { GrokTransportEvent } from "./acp-transport.js";
 import { projectGrokFileChanges } from "./grok-file-change.js";

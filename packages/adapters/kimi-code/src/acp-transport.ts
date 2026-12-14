@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { Readable, Writable } from "node:stream";
 
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
 import {
   ClientSideConnection,
   ndJsonStream,
@@ -563,7 +563,7 @@ export class KimiAcpTransport {
             elicitation: { form: {} },
           },
           clientInfo: {
-            name: "codexhost",
+            name: "codexplus",
             version: "0.9.0",
           },
         }),

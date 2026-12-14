@@ -45,11 +45,11 @@ import {
 } from "./hero-picker-model.ts";
 import css from "./HeroLocationWorkspacePicker.module.css";
 
-const ADD_REMOTE_WORKSPACE_EVENT = "codexhost:open-add-remote-workspace";
-const OPEN_REMOTE_PEERS_SETTINGS_EVENT = "codexhost:open-remote-peers-settings";
-const REMOTE_PEERS_UPDATED_EVENT = "codexhost:remote-peers-updated";
-const REMOTE_WORKSPACE_CREATED_EVENT = "codexhost:remote-workspace-created";
-const REMOTE_PEERS_LIST_METHOD = "codexhost/remote-peers/list";
+const ADD_REMOTE_WORKSPACE_EVENT = "codexplus:open-add-remote-workspace";
+const OPEN_REMOTE_PEERS_SETTINGS_EVENT = "codexplus:open-remote-peers-settings";
+const REMOTE_PEERS_UPDATED_EVENT = "codexplus:remote-peers-updated";
+const REMOTE_WORKSPACE_CREATED_EVENT = "codexplus:remote-workspace-created";
+const REMOTE_PEERS_LIST_METHOD = "codexplus/remote-peers/list";
 const NO_PROJECT_ID = "::no-project";
 
 interface PendingRemoteCreateTarget {

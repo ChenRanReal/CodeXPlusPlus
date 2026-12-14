@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/remote-relay",
+  "name": "@codexplus/remote-relay",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -21,7 +21,7 @@
     }
   },
   "bin": {
-    "codexhost-relay": "./dist/cli.js"
+    "codexplus-relay": "./dist/cli.js"
   },
   "scripts": {
     "build": "tsc -b"

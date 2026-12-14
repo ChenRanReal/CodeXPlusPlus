@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 
 import { attachRendererSettingsRailPage } from "../../src/settings/rail-page.js";
 import { installRendererRailQuota, RAIL_QUOTA_ATTRIBUTE } from "../../src/settings/rail-quota.js";
@@ -99,10 +99,10 @@ describe("sidebar navigation host", () => {
       surface,
       onNavigateAway() {},
     });
-    expect(nav.hasAttribute("data-codexhost-settings-open")).toBe(true);
-    expect(surface.style.getPropertyValue("--codexhost-settings-rail-right")).toBe("450px");
+    expect(nav.hasAttribute("data-codexplus-settings-open")).toBe(true);
+    expect(surface.style.getPropertyValue("--codexplus-settings-rail-right")).toBe("450px");
     page.dispose();
-    expect(nav.hasAttribute("data-codexhost-settings-open")).toBe(false);
+    expect(nav.hasAttribute("data-codexplus-settings-open")).toBe(false);
   });
 
   it("mounts quota rings at the end of the sidebar destination list", async () => {

@@ -1,7 +1,7 @@
 import type { RendererSettingsMessages } from "./localization.js";
 
 /**
- * Chinese text for the codexhost update failures a person can act on. The Updater and the
+ * Chinese text for the codexplus update failures a person can act on. The Updater and the
  * update manager report them in English because they have no locale.
  *
  * Each key is the fixed beginning of the English message; details such as paths and exit
@@ -21,7 +21,7 @@ export const UPDATE_FAILURE_CHINESE: Readonly<Record<string, string>> = Object.f
     "后台更新程序在接手更新前退出，未进行安装。",
   "active update lock was not transferred to the Updater before timeout":
     "更新交接超时，未进行安装。",
-  "npm registry does not have codexhost":
+  "npm registry does not have codexplus":
     "你使用的 npm 源还没有同步这个版本，未进行安装，请稍后再试。",
   "npm could not download the update": "npm 无法下载更新，未进行安装，请检查网络后重试。",
   "Could not identify the global npm installation": "无法识别全局 npm 安装位置，未进行安装。",
@@ -37,8 +37,8 @@ export const UPDATE_FAILURE_CHINESE: Readonly<Record<string, string>> = Object.f
     "npm 安装已完成，但重启要用的平台包没有被替换为新版本。",
   "installed distribution metadata does not match": "安装后的版本与目标版本不一致。",
   // While restarting.
-  "codexhost restart exited with": "新版本已安装，但重新启动 CodeX++ 失败。",
-  "codexhost services did not become ready after restart":
+  "codexplus restart exited with": "新版本已安装，但重新启动 CodeX++ 失败。",
+  "codexplus services did not become ready after restart":
     "新版本已安装，但服务未能在 2 分钟内以新版本就绪。",
   "another installation owns the running services": "正在运行的服务属于另一份 CodeX++ 安装。",
   "another installation owns the running Desktop": "正在运行的 Desktop 属于另一份 CodeX++ 安装。",

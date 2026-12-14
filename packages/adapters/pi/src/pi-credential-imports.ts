@@ -19,13 +19,13 @@ import { pathToFileURL } from "node:url";
 import type {
   HarnessCredentialImports,
   HarnessCredentialTransfer,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   credentialImportNameSchema,
   credentialImportRecordSchema,
   type CredentialImportRecord,
   type CredentialOtherLogin,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { findPiCliEntry, findPiPackageDirectory, resolvePiExecutable } from "./command.js";
 
 type LockBackend = {
@@ -43,7 +43,7 @@ interface RecordFile {
   record: CredentialImportRecord;
   extension: string;
 }
-const PREFIX = "codexhost-account-";
+const PREFIX = "codexplus-account-";
 
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -56,7 +56,7 @@ function parseAuth(raw: string | undefined): Record<string, unknown> {
 /**
  * What an OAuth credential in Pi actually is, read from its access token's own claims. Issuer plus
  * client id are the same pair the Codex and Grok exporters verify, so a credential is only labelled
- * when it is the kind codexhost already understands, whatever the user named the Pi entry. The
+ * when it is the kind codexplus already understands, whatever the user named the Pi entry. The
  * token itself never leaves this function.
  */
 const OAUTH_VENDORS = [
@@ -172,7 +172,7 @@ function extensionSource(
   name: string,
   owner: string,
 ): string {
-  return `// Managed by codexhost. Removing this file disables the imported Provider.\nexport default async function (pi) {\n  const moduleUrl = ${JSON.stringify(moduleUrl)};\n  const nativeModule = await import(moduleUrl);\n  const native = nativeModule.${provider === "xai" ? "xaiProvider" : "openaiCodexProvider"}();\n  const oauth = native.auth.oauth;\n  const models = native.getModels().map(model => ({ ...model, provider: ${JSON.stringify(name)} }));\n  pi.registerProvider({\n    ...native, id: ${JSON.stringify(name)}, name: ${JSON.stringify(name)},\n    auth: { oauth: { ...oauth,\n      async refresh(credential, signal) {\n        return { ...await oauth.refresh(credential, signal), codexhostImportId: ${JSON.stringify(owner)} };\n      }\n    } },\n    getModels: () => models\n  });\n}\n`;
+  return `// Managed by codexplus. Removing this file disables the imported Provider.\nexport default async function (pi) {\n  const moduleUrl = ${JSON.stringify(moduleUrl)};\n  const nativeModule = await import(moduleUrl);\n  const native = nativeModule.${provider === "xai" ? "xaiProvider" : "openaiCodexProvider"}();\n  const oauth = native.auth.oauth;\n  const models = native.getModels().map(model => ({ ...model, provider: ${JSON.stringify(name)} }));\n  pi.registerProvider({\n    ...native, id: ${JSON.stringify(name)}, name: ${JSON.stringify(name)},\n    auth: { oauth: { ...oauth,\n      async refresh(credential, signal) {\n        return { ...await oauth.refresh(credential, signal), codexplusImportId: ${JSON.stringify(owner)} };\n      }\n    } },\n    getModels: () => models\n  });\n}\n`;
 }
 
 export function createPiCredentialImports(
@@ -224,13 +224,13 @@ export function createPiCredentialImports(
       readFileSync(file, "utf8") === meta.extension &&
       object(credential) &&
       credential.type === "oauth" &&
-      credential.codexhostImportId === meta.owner
+      credential.codexplusImportId === meta.owner
     );
   };
   const readAuth = (): Record<string, unknown> =>
     existsSync(authPath) ? parseAuth(readFileSync(authPath, "utf8")) : {};
   /**
-   * Imports codexhost still owns. An entry the user rewrote or deleted in Pi is no longer ours, so
+   * Imports codexplus still owns. An entry the user rewrote or deleted in Pi is no longer ours, so
    * it drops out of this list silently and, when a credential remains, shows up as a Pi login.
    */
   const ownedRecords = (auth: Record<string, unknown>): CredentialImportRecord[] => {
@@ -336,7 +336,7 @@ export function createPiCredentialImports(
             { flag: "wx", mode: 0o600 },
           );
           writeFileSync(path.join(dir, "index.ts"), extension, { flag: "wx", mode: 0o600 });
-          auth[name] = { type: "oauth", ...transfer.oauth, codexhostImportId: owner };
+          auth[name] = { type: "oauth", ...transfer.oauth, codexplusImportId: owner };
           saveAuth(auth);
           committed = true;
           return { result: undefined };
@@ -367,7 +367,7 @@ export function createPiCredentialImports(
         try {
           saveAuth({
             ...auth,
-            [name]: { type: "oauth", ...transfer.oauth, codexhostImportId: meta.owner },
+            [name]: { type: "oauth", ...transfer.oauth, codexplusImportId: meta.owner },
           });
         } catch (error) {
           writeAuth(metadataPath, previous);

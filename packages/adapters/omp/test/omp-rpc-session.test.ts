@@ -13,8 +13,8 @@ import {
   type OmpTurnEvent,
 } from "../src/omp-rpc-session.js";
 import { OmpSubagentLifecycle } from "../src/omp-subagent-lifecycle.js";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 
 class FakeOmpProcess extends EventEmitter {
   readonly stdin = new PassThrough();
@@ -2646,7 +2646,7 @@ describe("OMP RPC session", () => {
   it.each(["new-empty", "new-with-messages", "resumed", "forked"])(
     "handles an uncreated Session file only for confirmed empty new Sessions: %s",
     async (mode) => {
-      const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-lazy-history-"));
+      const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-lazy-history-"));
       const sessionFile = path.join(directory, "session.jsonl");
       const process = new FakeOmpProcess("complete", sessionFile);
       if (mode === "new-with-messages")
@@ -2692,7 +2692,7 @@ describe("OMP RPC session", () => {
   );
 
   it("reads the persisted full transcript when OMP's compacted RPC context omits User messages", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-rpc-history-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-rpc-history-"));
     const sessionFile = path.join(directory, "session.jsonl");
     await writeFile(
       sessionFile,

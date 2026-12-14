@@ -2,7 +2,7 @@
 
 ## 1. 协议对接
 
-- [x] 1.1 按固定 tag `dsh-v0.2.0-rc.2` → `dsh-v0.2.1-rc.1` 审计 codexhost 使用的对接点（启动参数、就绪行、认证、Remote RPC、`$events`、flush、Session Format、流式 chunk、会话列表）。验证：审计表写入验证记录。
+- [x] 1.1 按固定 tag `dsh-v0.2.0-rc.2` → `dsh-v0.2.1-rc.1` 审计 codexplus 使用的对接点（启动参数、就绪行、认证、Remote RPC、`$events`、flush、Session Format、流式 chunk、会话列表）。验证：审计表写入验证记录。
 - [x] 1.2 V4 日志校验接受 `job/registered`、`job/settled`、`working-directory/change`、标题请求 `reasoningEffort`、PTC 子调用 `meta`、`subagent/catalog` v2。验证：`v4-journal.test.ts` 正反例、rc.1 实录夹具回放、`session.test.ts` 实时回合；改动前这些用例失败。
 - [x] 1.3 会话列表接受 `formatStatus`。验证：`session-list.test.ts` 正反例。
 

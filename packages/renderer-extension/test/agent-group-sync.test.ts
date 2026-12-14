@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HarnessDisplayEntries, HarnessDisplaySet } from "@codexhost/shared-contracts";
+import type { HarnessDisplayEntries, HarnessDisplaySet } from "@codexplus/shared-contracts";
 import { createAgentGroupPreferenceStore } from "../src/agent-group-preference.js";
 import { startAgentGroupSync } from "../src/agent-group-sync.js";
 

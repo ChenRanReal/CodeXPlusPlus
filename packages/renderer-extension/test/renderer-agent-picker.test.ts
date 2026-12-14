@@ -202,9 +202,9 @@ describe("Renderer Agent picker presentation", () => {
     { name: "unrelated menu", navigation: "permissions", expected: false },
     { name: "missing semantic target", navigation: null, expected: false },
     { name: "non-menu button", menu: false, expected: false },
-    { name: "Host Model control", owned: "data-codexhost-model-control", expected: false },
-    { name: "Host Account control", owned: "data-codexhost-account-control", expected: false },
-    { name: "Host Agent control", owned: "data-codexhost-agent-control", expected: false },
+    { name: "Host Model control", owned: "data-codexplus-model-control", expected: false },
+    { name: "Host Account control", owned: "data-codexplus-account-control", expected: false },
+    { name: "Host Agent control", owned: "data-codexplus-agent-control", expected: false },
   ])("identifies a native power Model menu: $name", (testCase) => {
     const attributes: Record<string, string> = {
       "data-composer-navigation-target": "reasoning",
@@ -276,7 +276,7 @@ describe("Renderer Agent picker presentation", () => {
     expect(isNativeModelControlCandidate(element([], true, false))).toBe(false);
     expect(isNativeModelControlCandidate(element([], false, true))).toBe(false);
     expect(
-      isNativeModelControlCandidate(element(["data-codexhost-agent-control"], true, true)),
+      isNativeModelControlCandidate(element(["data-codexplus-agent-control"], true, true)),
     ).toBe(false);
   });
 

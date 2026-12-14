@@ -2,8 +2,8 @@ import { mkdtemp, rm, access } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessOutput, HarnessSession, TurnCompletedEvent } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput, HarnessSession, TurnCompletedEvent } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 import { CopilotAdapter } from "../src/adapter.js";
 import { modelRef } from "../src/configuration.js";
 import { createCopilotClient } from "../src/client.js";
@@ -42,7 +42,7 @@ function observe(session: HarnessSession) {
   };
 }
 
-describe.runIf(process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1")(
+describe.runIf(process.env.CODEXPLUS_COPILOT_NATIVE_TEST === "1")(
   "Copilot native Adapter history and draft cleanup",
   () => {
     it("preserves a failed native tool while the same logical Turn recovers", async () => {

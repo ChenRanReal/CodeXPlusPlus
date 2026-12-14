@@ -4,16 +4,16 @@
 TBD - created by archiving change add-cross-harness-delegation. Update Purpose after archive.
 ## Requirements
 ### Requirement: 委派能力通过两处内容一致的薄 Agent Skill 发现
-codexhost SHALL 从同一权威模板向 `~/.agents/skills/codexhost-delegation/SKILL.md` 与 `~/.claude/skills/codexhost-delegation/SKILL.md` 安装内容完全一致的用户级 Skill。Skill SHALL 仅服务发起方发现委派能力，并 SHALL 指示 Agent 在执行前通过 Host 提供的 `CODEXHOST_CLI_PATH` 运行 `delegate --help` 获取当前版本的权威用法；该变量缺失时可回退到 PATH 上的 `codexhost`。Host MUST NOT 为委派发现而扫描或改写用户 Turn、追加提示文本，或重写原生 Codex 请求。
+codexplus SHALL 从同一权威模板向 `~/.agents/skills/codexplus-delegation/SKILL.md` 与 `~/.claude/skills/codexplus-delegation/SKILL.md` 安装内容完全一致的用户级 Skill。Skill SHALL 仅服务发起方发现委派能力，并 SHALL 指示 Agent 在执行前通过 Host 提供的 `CODEXPLUS_CLI_PATH` 运行 `delegate --help` 获取当前版本的权威用法；该变量缺失时可回退到 PATH 上的 `codexplus`。Host MUST NOT 为委派发现而扫描或改写用户 Turn、追加提示文本，或重写原生 Codex 请求。
 
 #### Scenario: 首次安装 Skill
-- **WHEN** codexhost 首次执行 Skill 安装且两个目标均不存在
-- **THEN** 安装器 SHALL 向 `~/.agents/skills/codexhost-delegation/SKILL.md` 与 `~/.claude/skills/codexhost-delegation/SKILL.md` 写入同一内置模板
+- **WHEN** codexplus 首次执行 Skill 安装且两个目标均不存在
+- **THEN** 安装器 SHALL 向 `~/.agents/skills/codexplus-delegation/SKILL.md` 与 `~/.claude/skills/codexplus-delegation/SKILL.md` 写入同一内置模板
 - **AND** 两份文件 SHALL 声明相同版本并具有相同内容摘要
 - **AND** 每个目标 SHALL 通过同目录 staging 文件与原子替换完成写入
 
 #### Scenario: 受管 Skill 缺失或版本落后
-- **WHEN** codexhost 安装或更新后检查两处 Skill，且任一受管副本缺失、版本低于当前内置版本或摘要对应旧的受管内容
+- **WHEN** codexplus 安装或更新后检查两处 Skill，且任一受管副本缺失、版本低于当前内置版本或摘要对应旧的受管内容
 - **THEN** 安装器 SHALL 将该副本原子更新为当前内置模板
 - **AND** 更新后两处受管副本 SHALL 内容一致
 
@@ -29,9 +29,9 @@ codexhost SHALL 从同一权威模板向 `~/.agents/skills/codexhost-delegation/
 - **AND** 另一处无冲突的受管副本 MAY 独立完成安装或更新
 
 #### Scenario: Skill 内容边界
-- **WHEN** Agent 读取任一目录中的 `codexhost-delegation` Skill
-- **THEN** Skill SHALL 说明明确委派请求或有效 `@<harnessId>` 可通过 codexhost 创建目标 Harness 的独立会话
-- **AND** SHALL 要求执行前先通过 `CODEXHOST_CLI_PATH` 运行 `delegate --help`
+- **WHEN** Agent 读取任一目录中的 `codexplus-delegation` Skill
+- **THEN** Skill SHALL 说明明确委派请求或有效 `@<harnessId>` 可通过 codexplus 创建目标 Harness 的独立会话
+- **AND** SHALL 要求执行前先通过 `CODEXPLUS_CLI_PATH` 运行 `delegate --help`
 - **AND** SHALL 指示 Agent 不要凭记忆猜测命令、参数、标识、等待或结果回流行为
 - **AND** SHALL 指示 Agent 在用户只是在讨论 Harness 时忽略该能力
 - **AND** MUST NOT 复制完整 CLI 命令文档、动态 Thread 标识或结果回流规则
@@ -44,7 +44,7 @@ codexhost SHALL 从同一权威模板向 `~/.agents/skills/codexhost-delegation/
 
 #### Scenario: Host 向被委派方投递任务
 - **WHEN** Host 为目标 Harness 创建 Session/Thread 并投递任务 Turn
-- **THEN** 目标执行 MUST NOT 依赖目标 Harness 已安装、加载或理解 `codexhost-delegation` Skill
+- **THEN** 目标执行 MUST NOT 依赖目标 Harness 已安装、加载或理解 `codexplus-delegation` Skill
 - **AND** 即使任务文本含有 `@<harnessId>`，Host 也 MUST NOT 自动触发再次委派
 
 #### Scenario: 用户在子 Thread 中明确发起新的委派
@@ -160,16 +160,16 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 #### Scenario: 官方进程环境被检查
 - **WHEN** 传递给官方 App Server 的环境被构造
 - **THEN** 它 SHALL 仅包含白名单内的 Runtime 连接参数
-- **AND** 其余 codexhost 内部环境变量 SHALL 保持被剥离
+- **AND** 其余 codexplus 内部环境变量 SHALL 保持被剥离
 
 #### Scenario: 连接参数缺失或不可用
 - **WHEN** Runtime 端点缺失或无法连接
 - **THEN** CLI SHALL 以可辨识的错误失败
-- **AND** MUST NOT 回退到 PATH 上的其他 codexhost CLI
+- **AND** MUST NOT 回退到 PATH 上的其他 codexplus CLI
 
 #### Scenario: 帮助文档被请求
-- **WHEN** 调用方执行 `codexhost delegate --help`
-- **THEN** CLI SHALL 输出随二进制提供的权威文档，列出 `codexhost delegate start` 与 `codexhost thread read|wait|list|send|cancel|watch|watches` 的完整语法
+- **WHEN** 调用方执行 `codexplus delegate --help`
+- **THEN** CLI SHALL 输出随二进制提供的权威文档，列出 `codexplus delegate start` 与 `codexplus thread read|wait|list|send|cancel|watch|watches` 的完整语法
 - **AND** SHALL 说明各参数、Thread 标识形式、读取视图、等待、分页、排序、幂等语义、输出字段、错误代码及其处置
 - **AND** 该文档 SHALL 与当前 Runtime 版本一致
 
@@ -183,10 +183,10 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 - **AND** 失败输出 SHALL 携带可辨识的错误代码
 
 ### Requirement: 委派创建与结果观察解耦且不主动注入父 Session
-`codexhost delegate start --harness <harnessId> --task <text> [--parent-thread <thread>] [--request-id <id>] [--watch true|false] [--watch-timeout-ms <n>]` SHALL 在创建目标 Session/Thread 并投递任务后立即返回。`--harness` 与 `--task` SHALL 为必填参数；`--parent-thread` SHALL 显式覆盖 Host 推断的调用方 Thread；`--request-id` SHALL 承载调用方提供的幂等标识。发起方 Agent SHALL 可以自主选择通过 `thread read` 读取、通过有界 `thread wait` 等待、通过 `thread watch` 或 `--watch true` 注册一次性停下通知、稍后再次观察，或不再跟踪。除调用方显式注册的 watch 外，Host MUST NOT 在子任务完成后向父 Session 注入结果、唤醒父 Agent 或为此创建自主 Turn。
+`codexplus delegate start --harness <harnessId> --task <text> [--parent-thread <thread>] [--request-id <id>] [--watch true|false] [--watch-timeout-ms <n>]` SHALL 在创建目标 Session/Thread 并投递任务后立即返回。`--harness` 与 `--task` SHALL 为必填参数；`--parent-thread` SHALL 显式覆盖 Host 推断的调用方 Thread；`--request-id` SHALL 承载调用方提供的幂等标识。发起方 Agent SHALL 可以自主选择通过 `thread read` 读取、通过有界 `thread wait` 等待、通过 `thread watch` 或 `--watch true` 注册一次性停下通知、稍后再次观察，或不再跟踪。除调用方显式注册的 watch 外，Host MUST NOT 在子任务完成后向父 Session 注入结果、唤醒父 Agent 或为此创建自主 Turn。
 
 #### Scenario: 委派创建成功返回
-- **WHEN** 调用方执行有效的 `codexhost delegate start --harness <harnessId> --task <text>`
+- **WHEN** 调用方执行有效的 `codexplus delegate start --harness <harnessId> --task <text>`
 - **THEN** CLI SHALL 返回包含 `delegationId`、`threadId`、`harnessId`、`deepLink` 与当前 `status` 的 JSON 对象
 - **AND** MUST NOT 等待被委派工作完成
 - **AND** SHALL 在响应中给出可用于 `thread read` 与 `thread wait` 的下一步命令提示
@@ -258,7 +258,7 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 
 #### Scenario: 被通知 Thread 的确定
 - **WHEN** 调用方执行 `thread watch`
-- **THEN** 被通知 Thread SHALL 依次取显式 `--notify`、Host 提供的 `CODEXHOST_THREAD_ID`
+- **THEN** 被通知 Thread SHALL 依次取显式 `--notify`、Host 提供的 `CODEXPLUS_THREAD_ID`
 - **AND** 两者都没有时 SHALL 以 `INVALID_ARGUMENT` 失败并要求 `--notify`
 - **AND** MUST NOT 根据活跃 Turn 推断被通知方
 
@@ -319,17 +319,17 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 - **AND** Delegation 关系 SHALL 保持持久化，MUST NOT 把重启当作已送达
 
 ### Requirement: `thread read` 返回精简的可见对话结果而非执行轨迹
-`codexhost thread read <thread> [--view result|messages] [--cursor <cursor>] [--limit <n>]` SHALL 立即读取指定 Thread 当前已由 Host 投影的可见对话结果。`<thread>` SHALL 接受裸 Thread 标识或 `codex://threads/<id>` 深度链接。`--view` 默认 SHALL 为 `result`；`--view messages` SHALL 附带有界的用户与 Agent 可见消息。首版 `thread read` MUST NOT 返回工具调用、工具参数、工具输出、文件变更、reasoning summary、隐藏推理或 Harness 私有 Transcript。快照 SHALL 同时返回 `pendingQuestions`，列出该 Thread 当前等待回答的结构化问题请求；空数组 SHALL 表示没有问题，且读取或回答问题 MUST NOT 要求先注册 watch。
+`codexplus thread read <thread> [--view result|messages] [--cursor <cursor>] [--limit <n>]` SHALL 立即读取指定 Thread 当前已由 Host 投影的可见对话结果。`<thread>` SHALL 接受裸 Thread 标识或 `codex://threads/<id>` 深度链接。`--view` 默认 SHALL 为 `result`；`--view messages` SHALL 附带有界的用户与 Agent 可见消息。首版 `thread read` MUST NOT 返回工具调用、工具参数、工具输出、文件变更、reasoning summary、隐藏推理或 Harness 私有 Transcript。快照 SHALL 同时返回 `pendingQuestions`，列出该 Thread 当前等待回答的结构化问题请求；空数组 SHALL 表示没有问题，且读取或回答问题 MUST NOT 要求先注册 watch。
 
 #### Scenario: 默认读取已完成 Thread
-- **WHEN** 调用方执行 `codexhost thread read <thread>` 且最近 Turn 已完成并存在最终 Agent 消息
+- **WHEN** 调用方执行 `codexplus thread read <thread>` 且最近 Turn 已完成并存在最终 Agent 消息
 - **THEN** CLI SHALL 返回 `threadId`、`harnessId`、`status`、最近 Turn 的 `turnId` 与 `status`、`result` 和 `nextCursor`
 - **AND** `result.availability` SHALL 为 `available`
 - **AND** `result.text` SHALL 为最近已完成 Turn 的最终 Agent 消息
 - **AND** 响应 MUST NOT 重复返回该 Turn 的用户输入或中间执行轨迹
 
 #### Scenario: 默认读取正在运行的 Thread
-- **WHEN** 调用方执行 `codexhost thread read <thread>` 且存在活跃 Turn
+- **WHEN** 调用方执行 `codexplus thread read <thread>` 且存在活跃 Turn
 - **THEN** CLI SHALL 立即返回 `status: "running"`、活跃 Turn 的标识与状态、截至读取时最新的 Agent 可见进度消息、`result.availability: "pending"` 和 `nextCursor`
 - **AND** 没有 Agent 可见进度消息时 SHALL 返回空的 `progress` 数组
 - **AND** 读取 MUST NOT 等待 Turn 完成
@@ -346,7 +346,7 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 - **AND** Host MUST NOT 从聊天正文、工具输出或屏幕内容反推一个问题
 
 #### Scenario: 消息视图读取多轮对话
-- **WHEN** 调用方执行 `codexhost thread read <thread> --view messages`
+- **WHEN** 调用方执行 `codexplus thread read <thread> --view messages`
 - **THEN** CLI SHALL 在默认结果字段之外返回按发生顺序排列的 `messages`
 - **AND** 每条消息 SHALL 包含稳定消息标识、所属 `turnId`、`role` 与文本
 - **AND** Agent 消息在 Harness 已投影阶段信息时 MAY 包含 `phase: "commentary"` 或 `phase: "final"`
@@ -375,7 +375,7 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 - **AND** MUST NOT 将 `activity`、`raw` 或 `full-transcript` 作为首版读取视图
 
 ### Requirement: `thread wait` 有界等待并复用 `thread read` 的结果形状
-`codexhost thread wait <thread> [--timeout-ms <n>] [--view result|messages] [--cursor <cursor>] [--limit <n>]` SHALL 有界等待指定 Thread 达到终态、出现待回答的问题或等待期限到期。等待结束后 SHALL 返回与相同读取参数下 `thread read` 一致的快照字段，并额外返回 `timedOut`。`--view` 默认 SHALL 为 `result`；`--cursor` 与 `--limit` SHALL 仅在 `--view messages` 时控制消息增量与页大小。
+`codexplus thread wait <thread> [--timeout-ms <n>] [--view result|messages] [--cursor <cursor>] [--limit <n>]` SHALL 有界等待指定 Thread 达到终态、出现待回答的问题或等待期限到期。等待结束后 SHALL 返回与相同读取参数下 `thread read` 一致的快照字段，并额外返回 `timedOut`。`--view` 默认 SHALL 为 `result`；`--cursor` 与 `--limit` SHALL 仅在 `--view messages` 时控制消息增量与页大小。
 
 #### Scenario: 等待已终止 Thread
 - **WHEN** 调用方等待一个已处于终态的 Thread
@@ -404,7 +404,7 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 - **AND** MUST NOT 启动无界等待
 
 ### Requirement: Thread 观察与列举命令接受用户提供的标识并覆盖两类 Thread
-Thread 观察命令 SHALL 接受裸 Thread 标识与 Codex 深度链接两种形式，并可作用于外部 Harness Thread 与原生 Codex Thread，不限于调用方自己委派产生的 Thread。对原生 Codex Thread 的读取与等待 SHALL 通过对官方 App Server 的带外请求实现，且 MUST NOT 改变该 Thread 的状态。`codexhost thread list [--cwd <path>] [--parent <thread>] [--limit <n>] [--cursor <cursor>] [--sort created-asc|created-desc|updated-asc|updated-desc|recency-asc|recency-desc]` SHALL 返回结构化会话页；`--parent` SHALL 只列举该父 Thread 的 Delegation 子 Thread。
+Thread 观察命令 SHALL 接受裸 Thread 标识与 Codex 深度链接两种形式，并可作用于外部 Harness Thread 与原生 Codex Thread，不限于调用方自己委派产生的 Thread。对原生 Codex Thread 的读取与等待 SHALL 通过对官方 App Server 的带外请求实现，且 MUST NOT 改变该 Thread 的状态。`codexplus thread list [--cwd <path>] [--parent <thread>] [--limit <n>] [--cursor <cursor>] [--sort created-asc|created-desc|updated-asc|updated-desc|recency-asc|recency-desc]` SHALL 返回结构化会话页；`--parent` SHALL 只列举该父 Thread 的 Delegation 子 Thread。
 
 #### Scenario: 用户提供深度链接
 - **WHEN** 调用方传入 Codex 深度链接形式的 Thread 标识
@@ -429,7 +429,7 @@ Thread 观察命令 SHALL 接受裸 Thread 标识与 Codex 深度链接两种形
 - **AND** 响应 SHALL 包含 `threads` 与可选 `nextCursor`
 
 #### Scenario: 列举委派血缘
-- **WHEN** 调用方执行 `codexhost thread list --parent <thread>`
+- **WHEN** 调用方执行 `codexplus thread list --parent <thread>`
 - **THEN** 结果 SHALL 由 Delegation 关系记录解析
 - **AND** MAY 与 `--limit`、`--cursor` 及 `--sort` 组合
 - **AND** MUST NOT 依赖会话列表的父子过滤，也 MUST NOT 将委派血缘表述为 Codex Subagent 关系
@@ -440,7 +440,7 @@ Thread 观察命令 SHALL 接受裸 Thread 标识与 Codex 深度链接两种形
 - **AND** 相同请求在 Thread 未变化时 SHALL 返回语义相同的结果
 
 ### Requirement: 调用方可向已有可写 Thread 发送后续消息
-系统 SHALL 提供 `codexhost thread send <thread> --message <text> [--steer true|false]`，在用户明确指定的普通可写 Thread 中提交输入并立即返回。该操作 SHALL 同时支持外部 Harness Thread 与原生 Codex Thread，并接受裸 Thread ID 或 `codex://threads/<id>`。省略 `--steer` 或传 `false` SHALL 保留空闲发送、忙时拒绝的行为。CLI、HTTP 与 MCP SHALL 提供同一 `steer` 契约。
+系统 SHALL 提供 `codexplus thread send <thread> --message <text> [--steer true|false]`，在用户明确指定的普通可写 Thread 中提交输入并立即返回。该操作 SHALL 同时支持外部 Harness Thread 与原生 Codex Thread，并接受裸 Thread ID 或 `codex://threads/<id>`。省略 `--steer` 或传 `false` SHALL 保留空闲发送、忙时拒绝的行为。CLI、HTTP 与 MCP SHALL 提供同一 `steer` 契约。
 
 #### Scenario: 向已完成的委派 Thread 发送第二轮消息
 - **WHEN** 调用方对没有活跃 Turn 的委派子 Thread 执行 `thread send`
@@ -475,7 +475,7 @@ Thread 观察命令 SHALL 接受裸 Thread 标识与 Codex 深度链接两种形
 - **THEN** 入口 SHALL 在发送请求前以 `INVALID_ARGUMENT` 失败
 
 ### Requirement: 调用方可取消已有 Thread 的当前 Turn
-系统 SHALL 提供 `codexhost thread cancel <thread>`，请求取消目标 Thread 当前活跃 Turn，同时保留 Thread、既有消息和持久化映射。该操作 SHALL 同时支持外部 Harness Thread 与原生 Codex Thread。
+系统 SHALL 提供 `codexplus thread cancel <thread>`，请求取消目标 Thread 当前活跃 Turn，同时保留 Thread、既有消息和持久化映射。该操作 SHALL 同时支持外部 Harness Thread 与原生 Codex Thread。
 
 #### Scenario: 取消外部 Harness Turn
 - **WHEN** 外部 Harness Thread 有活跃 Turn 且调用方执行 `thread cancel`
@@ -668,7 +668,7 @@ MCP SHALL 提供 `thread_answer`，使用 `thread`、`interactionId` 和既有�
 
 ### Requirement: 委派默认模型与思考强度按 Harness 持久化并在新建委派时按三级优先级生效
 
-codexhost SHALL 在共享 Harness 偏好中为每个 Harness 独立保存被委派时的默认 Model 与默认 Thinking 选项，与普通新会话偏好分离，并支持官方 Codex 与外部 Harness。发起新委派时，Host SHALL 按「本次显式指定 › 委派默认设置 › Agent 原生默认」解析模型与思考强度，不改变既有 CLI 协议、去重语义或已存在的委派子 Thread。
+codexplus SHALL 在共享 Harness 偏好中为每个 Harness 独立保存被委派时的默认 Model 与默认 Thinking 选项，与普通新会话偏好分离，并支持官方 Codex 与外部 Harness。发起新委派时，Host SHALL 按「本次显式指定 › 委派默认设置 › Agent 原生默认」解析模型与思考强度，不改变既有 CLI 协议、去重语义或已存在的委派子 Thread。
 
 #### Scenario: 发起委派未显式指定模型与思考强度
 

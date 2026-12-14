@@ -41,7 +41,7 @@
 - **THEN** 连接设备页和启动输出把它标为公开地址，登录仍要求 token
 
 ### Requirement: 公开地址配置
-Web SHALL 接受 `--public-url` 和 `CODEXHOST_WEB_PUBLIC_URL` 作为其他设备访问的地址，`npm start web` 和 `preview.mjs` SHALL 传递它。该值 MUST 是不含用户信息、路径、查询和片段的 `http` 或 `https` 地址，否则 Web 启动失败并说明原因。配置的地址 MUST 不改变可信代理设置，也 MUST 不被当作本机访问。
+Web SHALL 接受 `--public-url` 和 `CODEXPLUS_WEB_PUBLIC_URL` 作为其他设备访问的地址，`npm start web` 和 `preview.mjs` SHALL 传递它。该值 MUST 是不含用户信息、路径、查询和片段的 `http` 或 `https` 地址，否则 Web 启动失败并说明原因。配置的地址 MUST 不改变可信代理设置，也 MUST 不被当作本机访问。
 
 #### Scenario: 配置 HTTPS 公开地址
 - **WHEN** 用户以 `--public-url https://code.example.com` 启动

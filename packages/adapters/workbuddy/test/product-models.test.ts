@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { harnessModelCatalogSchema, harnessModelRefSchema } from "@codexhost/shared-contracts";
-import { modelRef } from "@codexhost/adapter-codebuddy";
+import { harnessModelCatalogSchema, harnessModelRefSchema } from "@codexplus/shared-contracts";
+import { modelRef } from "@codexplus/adapter-codebuddy";
 import * as command from "../src/command.js";
 import {
   loadWorkBuddyProductModels,
@@ -31,7 +31,7 @@ describe("WorkBuddy product Model metadata", () => {
           models: [{ id: "glm-5.2", name: "GLM-5.2" }],
         }),
       );
-      const environment = { HOME: root, CODEXHOST_WORKBUDDY_COMMAND: app };
+      const environment = { HOME: root, CODEXPLUS_WORKBUDDY_COMMAND: app };
       const invocation = command.workBuddyInvocation(environment, true, {
         platform,
         isExecutable: () => true,

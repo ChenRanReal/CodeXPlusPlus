@@ -14,13 +14,13 @@ import {
   type HarnessModelRef,
   type HarnessThinkingOption,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererAgent } from "./agent-selection-state.js";
 import { rendererModelPickerModelMenuPlacement } from "./renderer-model-picker-positioning.js";
 import { rendererSettingsMessages, type RendererSettingsLocale } from "./settings/localization.js";
 
-export const DELEGATION_DEFAULT_LAYER_ATTRIBUTE = "data-codexhost-delegation-default-layer";
+export const DELEGATION_DEFAULT_LAYER_ATTRIBUTE = "data-codexplus-delegation-default-layer";
 
 const LAYER_CLASSES =
   "fixed overflow-y-auto rounded-xl border border-token-border bg-token-dropdown-background/90 " +

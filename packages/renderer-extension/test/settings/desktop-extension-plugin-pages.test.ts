@@ -4,7 +4,7 @@ import {
   type HostExtensionPageApi,
   type HostExtensionsListResult,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DesktopExtensionRuntimeApiV1 } from "../../src/desktop-extension-api.js";
 import {
@@ -434,7 +434,7 @@ describe("Settings shell plugin pages", () => {
     const nav = must(harness.navButton(item.id));
     must(nav.querySelector("img")).dispatchEvent(new Event("error"));
     expect(nav.querySelector("img")).toBeNull();
-    expect(nav.querySelector("svg.codexhost-settings-icon")).not.toBeNull();
+    expect(nav.querySelector("svg.codexplus-settings-icon")).not.toBeNull();
     expect(nav.textContent).toBe("番茄钟");
     harness.shell.openSettings(undefined, nav.dataset.pageId);
     await vi.waitFor(() => expect(harness.mountedPages).toHaveLength(1));

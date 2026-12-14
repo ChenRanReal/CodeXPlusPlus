@@ -1,5 +1,5 @@
 [package]
-name = "codexhost-gate-a-native"
+name = "codexplus-gate-a-native"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,18 +7,18 @@ publish.workspace = true
 
 [features]
 default = []
-gate-tools = ["dep:codexhost-platform", "dep:codexhost-shim"]
+gate-tools = ["dep:codexplus-platform", "dep:codexplus-shim"]
 
 [[bin]]
-name = "codexhost-probe"
-path = "src/bin/codexhost-probe.rs"
+name = "codexplus-probe"
+path = "src/bin/codexplus-probe.rs"
 required-features = ["gate-tools"]
 
 [[bin]]
-name = "codexhost-shim-probe"
-path = "src/bin/codexhost-shim-probe.rs"
+name = "codexplus-shim-probe"
+path = "src/bin/codexplus-shim-probe.rs"
 required-features = ["gate-tools"]
 
 [dependencies]
-codexhost-platform = { path = "../../../crates/platform", optional = true }
-codexhost-shim = { path = "../../../crates/shim", optional = true }
+codexplus-platform = { path = "../../../crates/platform", optional = true }
+codexplus-shim = { path = "../../../crates/shim", optional = true }

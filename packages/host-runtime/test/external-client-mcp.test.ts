@@ -33,7 +33,7 @@ describe("external client MCP endpoint", () => {
           turns: [{ id: "turn-1", items: [{ type: "reasoning", text: "native-reasoning" }] }],
           running: false,
         },
-        { CODEXHOST_DATA_DIR: directory },
+        { CODEXPLUS_DATA_DIR: directory },
       ),
     read: vi.fn(async () => ({
       threadId: "t1",
@@ -79,7 +79,7 @@ describe("external client MCP endpoint", () => {
   }
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-mcp-"));
+    directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-mcp-"));
     const clients = new ExternalClientRegistry(path.join(directory, "clients.json"));
     ({ token } = await clients.add("grok-bot"));
     const events = new ClientEventLog({
@@ -94,7 +94,7 @@ describe("external client MCP endpoint", () => {
       events,
       inventory: new HostInventory({
         ...process.env,
-        CODEXHOST_DATA_DIR: directory,
+        CODEXPLUS_DATA_DIR: directory,
         HOME: directory,
       }),
     });

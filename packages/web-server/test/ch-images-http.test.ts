@@ -38,7 +38,7 @@ it("image RPCs retain auth/origin checks and bound request bodies before saving 
       ["--import", "tsx", "src/main.ts"],
       [
         "--session-source",
-        "codexhost",
+        "codexplus",
         "--ch-cdp",
         debug.endpoint,
         "--adapters",

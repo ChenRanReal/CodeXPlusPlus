@@ -17,11 +17,11 @@ function fixture() {
   });
   const catalog = () => [{ hostId, displayName: "recovery", autoConnect: enabled }];
   const target: RemoteSessionTarget = {
-    __codexhostHostRoutingV1: {
+    __codexplusHostRoutingV1: {
       knownHostIds: () => [hostId],
       forHost: () => (status.state === "connected" ? { manager: { sendRequest() {} } } : null),
     },
-    __codexhostRendererBindingProbeV1: {
+    __codexplusRendererBindingProbeV1: {
       async remoteConnections(input) {
         const op = input as { action: string };
         if (op.action === "catalog") return catalog();
@@ -123,7 +123,7 @@ describe("enabled native remote connection recovery", () => {
 
   it("preserves unknown one-shot outcomes left by an older Controller", async () => {
     const f = fixture();
-    f.target.__codexhostRemoteSessionsV1 = {
+    f.target.__codexplusRemoteSessionsV1 = {
       managers: new WeakMap(),
       reconnectAttempts: new Set(["remote-ssh-discovered:recovery"]),
     };
@@ -148,7 +148,7 @@ describe("enabled native remote connection recovery", () => {
     let now = 0;
     vi.spyOn(Date, "now").mockImplementation(() => now);
     const f = fixture();
-    const api = f.target.__codexhostRendererBindingProbeV1;
+    const api = f.target.__codexplusRendererBindingProbeV1;
     if (!api) throw new Error("Missing fixture API");
     const request = api.remoteConnections;
     let reads = 0;
@@ -191,7 +191,7 @@ describe("enabled native remote connection recovery", () => {
 
   it("does not dispatch from an old catalog after the user disables the host", async () => {
     const f = fixture();
-    const api = f.target.__codexhostRendererBindingProbeV1;
+    const api = f.target.__codexplusRendererBindingProbeV1;
     if (!api) throw new Error("Missing fixture API");
     const request = api.remoteConnections;
     api.remoteConnections = async (input) => {

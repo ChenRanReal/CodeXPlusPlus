@@ -52,14 +52,14 @@ export function isValidClientName(name: string): boolean {
 }
 const TOKEN_PREFIX = "chc_";
 
-export function codexhostDataDirectory(environment: NodeJS.ProcessEnv): string {
-  return environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(os.homedir(), ".codexhost");
+export function codexplusDataDirectory(environment: NodeJS.ProcessEnv): string {
+  return environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(os.homedir(), ".codexplus");
 }
 
 export function defaultExternalClientsPath(environment: NodeJS.ProcessEnv): string {
-  return path.join(codexhostDataDirectory(environment), "external-clients.json");
+  return path.join(codexplusDataDirectory(environment), "external-clients.json");
 }
 
 function hashToken(salt: string, token: string): string {

@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { BrokeredHarnessAdapter, startHarnessBrokerServer } from "../src/index.js";
 import * as framing from "../src/framing.js";
 

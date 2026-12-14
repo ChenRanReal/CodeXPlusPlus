@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cloneNativeConversationDb,

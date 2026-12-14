@@ -9,9 +9,9 @@ import {
   webUiExtensionRegistrySchema,
   type WebUiExtension,
   type WebUiExtensionsState,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { DataDir } from "./store.ts";
-import type { WebPluginResult } from "@codexhost/dsh-web-backend";
+import type { WebPluginResult } from "@codexplus/dsh-web-backend";
 import { extensionProjectUrl } from "./ui-extension-project-url.ts";
 import { readExtensionMeta } from "./ui-extension-meta.ts";
 import {

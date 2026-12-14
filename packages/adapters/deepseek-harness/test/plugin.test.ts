@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createHarnessInstaller } from "@codexhost/harness-discovery";
-import type * as HarnessDiscovery from "@codexhost/harness-discovery";
+import { createHarnessInstaller } from "@codexplus/harness-discovery";
+import type * as HarnessDiscovery from "@codexplus/harness-discovery";
 import { DeepSeekHarnessAdapter } from "../src/deepseek-harness-adapter.js";
 import { createHarnessAdapter } from "../src/plugin.js";
 
@@ -9,7 +9,7 @@ vi.mock("../src/deepseek-harness-adapter.js", () => ({
   DeepSeekHarnessAdapter: vi.fn(function () {}),
 }));
 
-vi.mock("@codexhost/harness-discovery", async (importOriginal) => ({
+vi.mock("@codexplus/harness-discovery", async (importOriginal) => ({
   ...(await importOriginal<typeof HarnessDiscovery>()),
   createHarnessInstaller: vi.fn(() => vi.fn(async () => undefined)),
 }));
@@ -27,9 +27,9 @@ describe("DeepSeek plugin construction policy", () => {
 
   it("preserves the explicit command, endpoint, environment and local Web UI handoff", async () => {
     const environment = {
-      CODEXHOST_DEEPSEEK_HARNESS_COMMAND: "/synthetic/dsh",
-      CODEXHOST_DEEPSEEK_HARNESS_ENDPOINT: "http://127.0.0.1:12345",
-      CODEXHOST_RUNTIME_TOKEN: "synthetic-token",
+      CODEXPLUS_DEEPSEEK_HARNESS_COMMAND: "/synthetic/dsh",
+      CODEXPLUS_DEEPSEEK_HARNESS_ENDPOINT: "http://127.0.0.1:12345",
+      CODEXPLUS_RUNTIME_TOKEN: "synthetic-token",
     };
     const openLocalUrl = vi.fn(async () => undefined);
     createHarnessAdapter({
@@ -39,8 +39,8 @@ describe("DeepSeek plugin construction policy", () => {
       openLocalUrl,
     });
     expect(DeepSeekHarnessAdapter).toHaveBeenCalledWith({
-      command: environment.CODEXHOST_DEEPSEEK_HARNESS_COMMAND,
-      endpoint: environment.CODEXHOST_DEEPSEEK_HARNESS_ENDPOINT,
+      command: environment.CODEXPLUS_DEEPSEEK_HARNESS_COMMAND,
+      endpoint: environment.CODEXPLUS_DEEPSEEK_HARNESS_ENDPOINT,
       environment,
       openWebUi: expect.any(Function),
     });

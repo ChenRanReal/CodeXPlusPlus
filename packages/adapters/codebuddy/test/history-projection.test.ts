@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { CODEBUDDY_ID, CODEBUDDY_RUNTIME_PROFILE } from "../src/common.js";
 import { configuration, modelRef } from "../src/configuration.js";
 import { historyUsage, nativeHistoryRows, snapshotFromHistory } from "../src/history.js";

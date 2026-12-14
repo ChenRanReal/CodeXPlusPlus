@@ -4,13 +4,13 @@ import type {
   HarnessResult,
   TurnStartAccepted,
   TurnStartCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessCommandDescriptorSchema,
   hostItemIdSchema,
   hostTurnIdSchema,
   type HarnessCommandCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   createFixture,
@@ -182,7 +182,7 @@ describe("Thread command catalog", () => {
         session.commands = { list, execute };
         writeRequest(fixture.desktopInput, {
           id: 2,
-          method: "codexhost/thread/command/execute",
+          method: "codexplus/thread/command/execute",
           params: { threadId, commandId: staticCommand.id },
         });
         await vi.waitFor(() => expect(list).toHaveBeenCalledOnce());
@@ -230,7 +230,7 @@ describe("Thread command catalog", () => {
       session.commands = { list, execute: async ({ turnId }) => ({ ok: true, value: { turnId } }) };
       writeRequest(fixture.desktopInput, {
         id: 3,
-        method: "codexhost/thread/commands/inspect",
+        method: "codexplus/thread/commands/inspect",
         params: { threadId },
       });
       await vi.waitFor(() => expect(list).toHaveBeenCalledOnce());
@@ -265,7 +265,7 @@ describe("Thread command catalog", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 2,
-      method: "codexhost/thread/commands/inspect",
+      method: "codexplus/thread/commands/inspect",
       params: { threadId },
     });
     await expect(
@@ -295,7 +295,7 @@ describe("Thread command catalog", () => {
       const startTurn = vi.spyOn(session, "execute");
       writeRequest(fixture.desktopInput, {
         id: 2,
-        method: "codexhost/thread/commands/inspect",
+        method: "codexplus/thread/commands/inspect",
         params: { threadId },
       });
       await expect(
@@ -332,7 +332,7 @@ describe("Thread command catalog", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 2,
-      method: "codexhost/thread/commands/inspect",
+      method: "codexplus/thread/commands/inspect",
       params: { threadId },
     });
     await expect(
@@ -362,7 +362,7 @@ describe("Thread command catalog", () => {
       const inspect = async (id: number, cwd?: string) => {
         writeRequest(fixture.desktopInput, {
           id,
-          method: "codexhost/harness/commands/inspect",
+          method: "codexplus/harness/commands/inspect",
           params: { harnessId: "pi", ...(cwd ? { cwd } : {}) },
         });
         return fixture.collector.waitFor((message) => requestId(message, id));
@@ -396,7 +396,7 @@ describe("Thread command catalog", () => {
       Object.assign(fixture.adapter, { commandCatalog: { commands: [staticCommand] } });
       writeRequest(fixture.desktopInput, {
         id: 2,
-        method: "codexhost/harness/commands/inspect",
+        method: "codexplus/harness/commands/inspect",
         params: { harnessId: "pi", cwd: "/synthetic" },
       });
       const response = await fixture.collector.waitFor((message) => requestId(message, 2));
@@ -423,7 +423,7 @@ describe("Thread command catalog", () => {
       };
       writeRequest(fixture.desktopInput, {
         id: 2,
-        method: "codexhost/thread/commands/inspect",
+        method: "codexplus/thread/commands/inspect",
         params: { threadId },
       });
       await expect(

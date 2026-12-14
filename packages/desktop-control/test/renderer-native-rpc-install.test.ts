@@ -9,8 +9,8 @@ function retryFixture() {
   let now = 0;
   let manager = { kind: "main-process-rpc" };
   const target: Record<string, unknown> = {
-    __codexhostHostRoutingV1: { forHost: () => ({ manager }) },
-    __codexhostLoadedModulesV1: {
+    __codexplusHostRoutingV1: { forHost: () => ({ manager }) },
+    __codexplusLoadedModulesV1: {
       complete: true,
       owner: "controller-1",
       urls: ["app-shared-a.js", "renderer-app-server-managers-b.js"],
@@ -60,7 +60,7 @@ it("bounds negative discovery per owner/catalog and reopens the budget after own
   f.replaceOwner();
   await installNativeRpcRemoteControlDirect(f.renderer);
   expect(f.discovery).toHaveBeenCalledTimes(4);
-  f.target.__codexhostLoadedModulesV1 = {
+  f.target.__codexplusLoadedModulesV1 = {
     complete: true,
     owner: "controller-2",
     urls: ["app-shared-a.js", "renderer-app-server-managers-b.js"],
@@ -92,7 +92,7 @@ it("deduplicates an in-flight probe and ignores its late result after owner repl
   expect(await installNativeRpcRemoteControlDirect(f.renderer)).toBe(true);
   resolve(false);
   await old;
-  expect(f.target.__codexhostNativeRpcDiscoveryV1).toMatchObject({ state: "ready" });
+  expect(f.target.__codexplusNativeRpcDiscoveryV1).toMatchObject({ state: "ready" });
   expect(f.discovery).toHaveBeenCalledTimes(2);
 });
 
@@ -102,7 +102,7 @@ it("keeps the existing routing intact when the optional probe's Host discovery t
       throw new Error("Native manager discovery failed");
     }),
   };
-  const target = { __codexhostHostRoutingV1: routing };
+  const target = { __codexplusHostRoutingV1: routing };
   const command = vi.fn(async () => ({}));
   const evaluate = vi.fn((expression: string) => runInNewContext(expression, { window: target }));
   const renderer = {
@@ -112,8 +112,8 @@ it("keeps the existing routing intact when the optional probe's Host discovery t
     },
   };
   await expect(installNativeRpcRemoteControlDirect(renderer)).resolves.toBe(false);
-  expect(target.__codexhostHostRoutingV1).toBe(routing);
-  expect(target).not.toHaveProperty("__codexhostNativeRpcDiscoveryV1");
+  expect(target.__codexplusHostRoutingV1).toBe(routing);
+  expect(target).not.toHaveProperty("__codexplusNativeRpcDiscoveryV1");
   expect(evaluate).toHaveBeenCalledOnce();
   expect(command).not.toHaveBeenCalled();
 });

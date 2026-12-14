@@ -12,7 +12,7 @@ import { parse } from "smol-toml";
  * it back and hands it to Devin's own handshake — it is never sent elsewhere.
  */
 export async function devinApiKey(environment: NodeJS.ProcessEnv): Promise<string | undefined> {
-  const explicit = environment.CODEXHOST_DEVIN_API_KEY?.trim() || environment.DEVIN_API_KEY?.trim();
+  const explicit = environment.CODEXPLUS_DEVIN_API_KEY?.trim() || environment.DEVIN_API_KEY?.trim();
   if (explicit) return explicit;
   try {
     const file = path.join(

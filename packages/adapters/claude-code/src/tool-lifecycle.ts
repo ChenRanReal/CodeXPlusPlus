@@ -5,8 +5,8 @@ import type {
   HostItem,
   HostItemOutcome,
   HostToolOutput,
-} from "@codexhost/harness-adapter";
-import type { HostItemId, HostTurnId, JsonValue } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HostItemId, HostTurnId, JsonValue } from "@codexplus/shared-contracts";
 
 import { claudeToolItem, type ClaudeToolItem } from "./claude-tool-item.js";
 import { projectClaudeFileChange } from "./file-change.js";

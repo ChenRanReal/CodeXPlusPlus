@@ -1,7 +1,7 @@
 import type {
   RendererHostRoute,
   RendererHostRouting,
-} from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/desktop-control/renderer-bindings";
 import { describe, expect, it, vi } from "vitest";
 import { createRendererHostClients } from "../src/renderer-host-clients.js";
 import type { RendererMessageTarget } from "../src/renderer-manual-compaction.js";
@@ -104,7 +104,7 @@ describe("Host usage notifications before Desktop's method filter", () => {
           }),
         );
         expect(f.manager.sendRequest).toHaveBeenCalledTimes(2);
-        expect(f.manager.sendRequest).toHaveBeenCalledWith("codexhost/thread/usage/inspect", {
+        expect(f.manager.sendRequest).toHaveBeenCalledWith("codexplus/thread/usage/inspect", {
           threadId: "thread",
         });
       } finally {

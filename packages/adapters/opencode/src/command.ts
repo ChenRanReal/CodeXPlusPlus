@@ -7,7 +7,7 @@ import {
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoveryDependencies,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export class OpenCodeExecutableError extends Error {
   readonly code = "OPENCODE_NOT_FOUND";
@@ -21,7 +21,7 @@ export class OpenCodeExecutableError extends Error {
 export const openCodeDiscoverySpec: HarnessDiscoverySpec = {
   id: "opencode",
   command: "opencode",
-  commandEnvironmentVariable: "CODEXHOST_OPENCODE_COMMAND",
+  commandEnvironmentVariable: "CODEXPLUS_OPENCODE_COMMAND",
   installRoots: {
     posix: [
       "~/.opencode/bin",

@@ -1,4 +1,4 @@
-import type { HostSubagentStatus } from "@codexhost/harness-adapter";
+import type { HostSubagentStatus } from "@codexplus/harness-adapter";
 
 import { grokToolName } from "./grok-tool-output.js";
 

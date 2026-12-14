@@ -6,7 +6,7 @@ import path from "node:path";
 import { setImmediate as setImmediatePromise } from "node:timers/promises";
 import { zstdCompressSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { HarnessUsageSourceChangedError } from "@codexhost/harness-adapter/usage-statistics";
+import { HarnessUsageSourceChangedError } from "@codexplus/harness-adapter/usage-statistics";
 import { createCodexUsageStatistics, readCodexRollouts } from "../src/usage-statistics.js";
 import { createUsageStatisticsAdapter } from "../src/plugin.js";
 import { copyRelation, rolloutBytes, rolloutLines } from "../src/rollout-io.js";

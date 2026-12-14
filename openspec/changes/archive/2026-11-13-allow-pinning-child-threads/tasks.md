@@ -1,7 +1,7 @@
 ## 1. Host
 
-- [x] 1.1 `codexhost/thread/tree/read` 的 `parents` 排除已置顶的 Thread
-- [x] 1.2 置顶集合变化（`pins/set`、Desktop 分区移动、进程外同步）发出 `codexhost/thread/tree/changed`
+- [x] 1.1 `codexplus/thread/tree/read` 的 `parents` 排除已置顶的 Thread
+- [x] 1.2 置顶集合变化（`pins/set`、Desktop 分区移动、进程外同步）发出 `codexplus/thread/tree/changed`
 
 ## 2. Web
 

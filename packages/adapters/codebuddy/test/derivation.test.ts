@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nativeSessionRefSchema, nativeCheckpointRefSchema } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema, nativeCheckpointRefSchema } from "@codexplus/shared-contracts";
 import { assertCopiedPrefix, deriveCodeBuddySession, retainedRowCount } from "../src/derivation.js";
 import { codeBuddyNativeHistory, nativeHistoryRows, snapshotFromHistory } from "../src/history.js";
 import { CodeBuddySession } from "../src/session.js";

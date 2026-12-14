@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import {
   harnessAccountSnapshotSchema,
   type HarnessAccountSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const execute = promisify(execFile);
 const DPAPI_BLOB = /^[A-Za-z0-9+/]+={0,2}$/u;

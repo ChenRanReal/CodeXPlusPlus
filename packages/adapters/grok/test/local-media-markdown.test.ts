@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { rewriteLocalMediaMarkdown } from "@codexhost/harness-adapter/local-media-markdown";
+import { rewriteLocalMediaMarkdown } from "@codexplus/harness-adapter/local-media-markdown";
 import { describe, expect, it } from "vitest";
 
 import { grokMediaResolveRoots } from "../src/local-media-markdown.js";

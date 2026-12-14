@@ -1,12 +1,12 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import type {
   HarnessError,
   HostEvent,
   HostItemOutcome,
   HostSubagentDelegationItem,
   HostSubagentState,
-} from "@codexhost/harness-adapter";
-import type { HostItemId, HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HostItemId, HostTurnId } from "@codexplus/shared-contracts";
 
 import type { OmpTurnEvent } from "./omp-rpc-session.js";
 

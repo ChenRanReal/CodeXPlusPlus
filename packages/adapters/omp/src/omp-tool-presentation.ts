@@ -1,5 +1,5 @@
-import type { HostCommandExecutionItem } from "@codexhost/harness-adapter";
-import type { HostItemId, JsonValue } from "@codexhost/shared-contracts";
+import type { HostCommandExecutionItem } from "@codexplus/harness-adapter";
+import type { HostItemId, JsonValue } from "@codexplus/shared-contracts";
 
 function isRecord(value: JsonValue): value is Record<string, JsonValue> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

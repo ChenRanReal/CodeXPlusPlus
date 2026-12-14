@@ -4,7 +4,7 @@ import { bounded, CopilotOperationError } from "./errors.js";
 import {
   normalizeLegacyBase64ModelRef,
   type HarnessSessionState,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessModelCatalogSchema,
   harnessModelRefSchema,
@@ -12,7 +12,7 @@ import {
   harnessThinkingOptionIdSchema,
   type HarnessModelCatalog,
   type HarnessModelRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export function modelRef(id: string): HarnessModelRef {
   return harnessModelRefSchema.parse({ id });

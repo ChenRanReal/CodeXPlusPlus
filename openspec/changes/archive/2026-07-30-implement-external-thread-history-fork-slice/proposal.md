@@ -1,6 +1,6 @@
 ## Why
 
-Codex Desktop already exposes a message-level Fork action, but the supported build encodes a non-tail selection as an unbounded `thread/fork` followed by `thread/rollback { numTurns }` on the derived Thread. codexhost currently handles only the first request for external Threads, so Pi receives a tail Clone and the later rollback falls through to the official app-server. Pi has proven native history, resume, exact non-tail Fork, and tail Clone behavior, so codexhost can make the existing Codex UI action create an exact, independently continuable Pi Thread instead of retaining the full source history or entering Codex.
+Codex Desktop already exposes a message-level Fork action, but the supported build encodes a non-tail selection as an unbounded `thread/fork` followed by `thread/rollback { numTurns }` on the derived Thread. codexplus currently handles only the first request for external Threads, so Pi receives a tail Clone and the later rollback falls through to the official app-server. Pi has proven native history, resume, exact non-tail Fork, and tail Clone behavior, so codexplus can make the existing Codex UI action create an exact, independently continuable Pi Thread instead of retaining the full source history or entering Codex.
 
 ## What Changes
 
@@ -31,6 +31,6 @@ Codex Desktop already exposes a message-level Fork action, but the supported bui
 ## Impact
 
 - Affects `shared-contracts`, `harness-adapter`, `mapping-store`, `protocol-core`, `host-runtime`, `adapters/pi`, `adapters/claude-code`, and `renderer-extension` contracts, implementation, and tests. The post-Fork rollback compatibility path requires no new HarnessAdapter command and no Pi- or Renderer-specific branch.
-- Adds local Mapping Store files under the existing codexhost data directory; no Transcript, Prompt, Tool output, Diff, credentials, or Codex official Thread data is copied into the Store.
+- Adds local Mapping Store files under the existing codexplus data directory; no Transcript, Prompt, Tool output, Diff, credentials, or Codex official Thread data is copied into the Store.
 - Extends the finite Host-owned protocol surface with a fixed external Thread inspection operation for Renderer restoration; it does not expose a generic request or native RPC escape hatch.
 - Preserves official Codex `thread/fork` transparency and does not change Thread Harness ownership, project files, the public Pi MVP Agent list, or Claude Code release status.

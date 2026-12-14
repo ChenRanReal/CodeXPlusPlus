@@ -1,5 +1,5 @@
 import type { AssistantMessage, Session, TextPart, UserMessage } from "@opencode-ai/sdk/v2";
-import { nativeCheckpointRefSchema } from "@codexhost/shared-contracts";
+import { nativeCheckpointRefSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {

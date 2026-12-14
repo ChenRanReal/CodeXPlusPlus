@@ -3,7 +3,7 @@
 ### Requirement: Contract audit SHALL be local developer tooling only
 The repository SHALL provide a local Codex Desktop contract-audit command that is not invoked by production Launcher startup, Controller readiness, Host runtime composition, Renderer production entry, or user-facing update operations. Audit findings MUST NOT display compatibility dialogs, write compatibility acknowledgements, or block normal managed Desktop startup.
 
-#### Scenario: User starts codexhost normally
+#### Scenario: User starts codexplus normally
 - **WHEN** the production Launcher starts or attaches to a managed Desktop
 - **THEN** the contract-audit command SHALL NOT run
 - **AND** no audit report or baseline SHALL be required for startup
@@ -25,7 +25,7 @@ The audit command SHALL default to read-only inspection of caller-provided loopb
 - **WHEN** either endpoint resolves to a non-loopback HTTP host or an invalid port
 - **THEN** the command SHALL reject the request before opening a connection
 
-### Requirement: Audit SHALL inventory every codexhost-consumed GUI surface
+### Requirement: Audit SHALL inventory every codexplus-consumed GUI surface
 The MVP audit SHALL classify semantic contracts for Composer identity and actions, Model target, Permission control, request/prewarm ownership, title policy, Settings insertion, Sidebar decoration, Usage/Credits placement, and Fork discovery. Each surface result SHALL include stable contract identifiers, observed state, bounded cardinality or ownership evidence, checks that ran, and a stable reason code.
 
 #### Scenario: Active Composer exposes all core routing contracts
@@ -70,7 +70,7 @@ Each surface SHALL report applicable `static`, `liveStructure`, `installation`, 
 - **AND** the report SHALL state what evidence is needed to resolve the verdict
 
 ### Requirement: Audit evidence SHALL be bounded and sanitized
-The audit SHALL write schema-validated JSON and Markdown under ignored `.codexhost/update-impact/` storage. Persisted evidence MUST NOT include prompts, transcripts, input text, rendered text content, Model values, Thread or Request IDs, credentials, tokens, RPC payloads, complete URLs, function source, full DOM snapshots, screenshots, complete bundles, complete `app.asar`, or user-specific absolute paths.
+The audit SHALL write schema-validated JSON and Markdown under ignored `.codexplus/update-impact/` storage. Persisted evidence MUST NOT include prompts, transcripts, input text, rendered text content, Model values, Thread or Request IDs, credentials, tokens, RPC payloads, complete URLs, function source, full DOM snapshots, screenshots, complete bundles, complete `app.asar`, or user-specific absolute paths.
 
 #### Scenario: Audit records installed Desktop identity
 - **WHEN** installation metadata and browser protocol information are available

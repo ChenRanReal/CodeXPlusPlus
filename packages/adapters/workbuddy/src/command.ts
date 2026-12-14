@@ -1,7 +1,7 @@
 import { lstatSync, statSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { homedir } from "node:os";
-import { CodeBuddyError, type CodeBuddyInvocationFactory } from "@codexhost/adapter-codebuddy";
+import { CodeBuddyError, type CodeBuddyInvocationFactory } from "@codexplus/adapter-codebuddy";
 import {
   commandInvocation,
   environmentValue,
@@ -11,7 +11,7 @@ import {
   targetPath,
   withNodeRuntimeOnPath,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { workBuddyDelegationArguments } from "./delegation.js";
 import { WORKBUDDY_CREDENTIAL_PRELOAD } from "./credential-bootstrap.js";
 import {
@@ -26,7 +26,7 @@ export const workBuddyDiscoverySpec: HarnessDiscoverySpec = {
   id: "workbuddy",
   // An absolute app-owned default deliberately prevents discovery of an unrelated PATH codebuddy.
   command: WORKBUDDY_MACOS_ELECTRON,
-  commandEnvironmentVariable: "CODEXHOST_WORKBUDDY_COMMAND",
+  commandEnvironmentVariable: "CODEXPLUS_WORKBUDDY_COMMAND",
 };
 
 interface WorkBuddyInvocationDependencies extends WorkBuddyDiscoveryDependencies {
@@ -118,11 +118,11 @@ export function resolveWorkBuddyLaunch(
 ) {
   const platform = dependencies.platform ?? process.platform;
   const configured =
-    environmentValue(environment, "CODEXHOST_WORKBUDDY_COMMAND")?.trim() || undefined;
+    environmentValue(environment, "CODEXPLUS_WORKBUDDY_COMMAND")?.trim() || undefined;
   if (!configured && platform !== "darwin" && platform !== "win32")
     throw new CodeBuddyError(
       "notInstalled",
-      "WorkBuddy app discovery is available on macOS and Windows; set CODEXHOST_WORKBUDDY_COMMAND for a compatible native runtime on this platform",
+      "WorkBuddy app discovery is available on macOS and Windows; set CODEXPLUS_WORKBUDDY_COMMAND for a compatible native runtime on this platform",
     );
   const isExecutable =
     dependencies.isExecutable ?? ((candidate: string) => isExecutableFile(candidate, platform));

@@ -35,7 +35,7 @@ describe("Host-scoped Codex Account state", () => {
     expect(second).toBe(first);
     response.resolve(snapshot("default", 1));
     await first;
-    expect(sendRequest).toHaveBeenCalledExactlyOnceWith("codexhost/account/list", {});
+    expect(sendRequest).toHaveBeenCalledExactlyOnceWith("codexplus/account/list", {});
     expect(state.readyAccountId).toBe("default");
   });
 

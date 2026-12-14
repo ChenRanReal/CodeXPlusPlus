@@ -1,6 +1,6 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import { claudeUsageRecord, isClaudeModelRequest } from "./claude-usage.js";
-import { jsonValueSchema } from "@codexhost/shared-contracts";
+import { jsonValueSchema } from "@codexplus/shared-contracts";
 
 import { parseClaudeNativeFileChange } from "./file-change.js";
 import { isClaudeNarrationSignature } from "./thinking-signature.js";

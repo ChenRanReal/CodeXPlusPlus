@@ -311,7 +311,7 @@ describe("ZCode account configuration and Start Plan entitlement", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(result.signedIn).toBe(false);
     expect(result.startPlan).toBe(false);
-    expect(result.params.revision).toMatch(/^codexhost:signed-out:/);
+    expect(result.params.revision).toMatch(/^codexplus:signed-out:/);
   });
 
   it("network error → not entitled, no models, unavailableReason: not-entitled", async () => {

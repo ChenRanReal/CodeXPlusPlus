@@ -3,7 +3,7 @@ import {
   type DesktopExtensionStatus,
   type HostExtensionConfiguration,
   type HostExtensionManifest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RendererSettingsPageDefinition } from "../../settings/core.js";
 import { consoleGet, consolePost } from "../api.js";
 import { confirmAction } from "../confirm.js";

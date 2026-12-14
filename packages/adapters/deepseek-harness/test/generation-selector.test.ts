@@ -27,7 +27,7 @@ const MODERN_AUTHENTICATION_HEADERS = {
 };
 
 function executable(): string {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "codexhost-dsh-version-"));
+  const directory = mkdtempSync(path.join(os.tmpdir(), "codexplus-dsh-version-"));
   temporaryDirectories.push(directory);
   const target = path.join(directory, "dsh.exe");
   writeFileSync(target, "fixture");
@@ -265,7 +265,7 @@ describe("DeepSeek executable generation probe", () => {
     expect(failure).toMatchObject({ code: "unsupported", retryable: false, cleanupFailed: false });
     expect((failure as Error).message).toBe(
       `当前 DeepSeek Harness 版本 ${output} 低于最低版本 0.1.7-rc.1，不受支持。` +
-        "codexhost 支持的 DSH 版本为 0.1.7-rc.1、0.1.7-rc.2、0.2.0-rc.1、0.2.0-rc.2、0.2.1-rc.1、0.2.1-rc.2、0.2.1-rc.3、0.2.1-rc.4、0.2.1-rc.5、0.2.2-rc.1 和 0.2.2-rc.2；" +
+        "codexplus 支持的 DSH 版本为 0.1.7-rc.1、0.1.7-rc.2、0.2.0-rc.1、0.2.0-rc.2、0.2.1-rc.1、0.2.1-rc.2、0.2.1-rc.3、0.2.1-rc.4、0.2.1-rc.5、0.2.2-rc.1 和 0.2.2-rc.2；" +
         "高于 0.2.2-rc.2 的版本可以尝试连接，但适配度可能有限。" +
         "请运行 `npm install -g @deepseek-ai/dsh@latest` 升级，然后重新运行连接诊断。\n" +
         `DeepSeek Harness ${output} is older than the minimum version 0.1.7-rc.1 and is not supported. ` +

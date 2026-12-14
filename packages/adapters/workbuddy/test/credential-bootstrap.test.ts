@@ -51,14 +51,14 @@ async function fixture(
   const environment: NodeJS.ProcessEnv = Object.fromEntries(
     Object.entries(process.env).filter(
       ([name]) =>
-        !name.startsWith("CODEXHOST_") &&
+        !name.startsWith("CODEXPLUS_") &&
         !name.startsWith("CODEBUDDY_SIDECAR_") &&
         name !== "WORKBUDDY_AT_REST_ENCRYPTION",
     ),
   );
   Object.assign(environment, extraEnvironment);
   const invocation = workBuddyInvocation(
-    { ...environment, CODEXHOST_WORKBUDDY_COMMAND: bundle },
+    { ...environment, CODEXPLUS_WORKBUDDY_COMMAND: bundle },
     false,
     { platform, isExecutable: () => true, isDirectory: () => false },
     argumentsOverride,

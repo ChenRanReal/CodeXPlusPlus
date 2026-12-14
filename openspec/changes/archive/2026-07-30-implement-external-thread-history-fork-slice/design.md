@@ -82,7 +82,7 @@ It excludes Prompt, messages, Item snapshots, Tool output, Diff, approval answer
 
 Host creates a provisional record before opening a native Session. Native identity and Turn mappings are committed before a terminal event or Fork response that relies on them is exposed. If native Fork succeeds but persistence fails, Host closes the derived runtime, removes the provisional Host record, returns an error, and leaves the already-persisted native Session untouched.
 
-A fixed injected Store interface keeps Host tests hermetic. Production uses `CODEXHOST_DATA_DIR` when set and otherwise a user-local `.codexhost` directory.
+A fixed injected Store interface keeps Host tests hermetic. Production uses `CODEXPLUS_DATA_DIR` when set and otherwise a user-local `.codexplus` directory.
 
 The supported Desktop's post-Fork rollback keeps the already allocated derived Host Thread ID. Host first creates the final exact Native Session, then atomically replaces that ready record's `nativeSessionRef`, retained Turn mappings, and `forkSource.hostTurnId` in one file update. Retained derived Host Turn IDs remain stable while their Native refs are rebuilt from the final Session Snapshot. A failed replacement leaves the temporary tail-Fork record and runtime authoritative.
 
@@ -134,7 +134,7 @@ A creating record without NativeSessionRef is removed on startup. A ready record
 
 ### 8. Renderer uses a fixed ownership inspection request
 
-Renderer adds a browser-safe fixed method `codexhost/thread/inspect` with strict params and result. The result contains only `harnessId`, `locked`, optional effective Model, and the required transport carrier; it never exposes Native refs, paths, Transcript, or arbitrary state.
+Renderer adds a browser-safe fixed method `codexplus/thread/inspect` with strict params and result. The result contains only `harnessId`, `locked`, optional effective Model, and the required transport carrier; it never exposes Native refs, paths, Transcript, or arbitrary state.
 
 On mounting a conversation target not already bound to a logical Composer, Renderer resolves the validated Host Thread ID and performs this fixed inspection. An external result initializes that conversation Agent as locked and applies the confirmed carrier. Codex/unknown ownership initializes Codex. Request generations prevent stale responses from overwriting a newer target. Submission is blocked while an external conversation ownership query is unresolved or failed.
 

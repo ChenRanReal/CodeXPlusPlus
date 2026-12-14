@@ -3,12 +3,12 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { harnessDisplaySetSchema, type HarnessDisplaySettings } from "@codexhost/shared-contracts";
+import { harnessDisplaySetSchema, type HarnessDisplaySettings } from "@codexplus/shared-contracts";
 import { WebHarnessDisplaySettings } from "../src/harness-display-settings.ts";
 import { EventHub, RpcRegistry } from "../src/transport.ts";
 import { FakeChChannel } from "./support/ch-channel.ts";
 
-const prefix = "codexhost/harness/display-settings/";
+const prefix = "codexplus/harness/display-settings/";
 const initial = [
   { agent: "pi", section: "main" as const },
   { agent: "grok", section: "auto" as const },
@@ -58,7 +58,7 @@ function setup(t: TestContext, eventsEnabled = true) {
     rmSync(root, { recursive: true, force: true });
   });
   const call = (method: string, args = {}) =>
-    rpc.dispatch("codexhost/display-settings/" + method, { args });
+    rpc.dispatch("codexplus/display-settings/" + method, { args });
   return {
     root,
     file,
@@ -90,7 +90,7 @@ it("forwards confirmed Host changes without polling or executing a Harness and p
     ok: true,
     value: { entries: next },
   });
-  assert.deepEqual(f.frames, ["codexhost/display-settings-changed"]);
+  assert.deepEqual(f.frames, ["codexplus/display-settings-changed"]);
   assert.deepEqual(await f.service.entries(), next);
   assert.deepEqual(JSON.parse(readFileSync(f.file, "utf8")), next);
   f.fail();
@@ -120,7 +120,7 @@ it("only explicitly legacy capabilities poll, deduplicate unchanged order and st
   f.set(next);
   t.mock.timers.tick(3000);
   await flush();
-  assert.deepEqual(f.frames, ["codexhost/display-settings-changed"]);
+  assert.deepEqual(f.frames, ["codexplus/display-settings-changed"]);
   f.service.close();
   const before = f.requests.length;
   t.mock.timers.tick(30_000);

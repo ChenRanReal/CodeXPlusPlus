@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import type { RemoteSessionOperation } from "@codexhost/shared-contracts";
+import type { RemoteSessionOperation } from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { RemoteSessions, remoteSessionId } from "../src/remote-sessions.ts";
 import { DataDir } from "../src/store.ts";

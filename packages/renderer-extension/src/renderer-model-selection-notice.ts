@@ -29,8 +29,8 @@ export function mountRendererModelSelectionNotice(
   const document = anchor.ownerDocument;
   const view = document.defaultView ?? window;
   const notice = document.createElement("div");
-  notice.id = `codexhost-model-selection-notice-${++nextNoticeId}`;
-  notice.dataset.codexhostModelSelectionNotice = "true";
+  notice.id = `codexplus-model-selection-notice-${++nextNoticeId}`;
+  notice.dataset.codexplusModelSelectionNotice = "true";
   notice.setAttribute("role", "alert");
   notice.setAttribute("aria-live", "assertive");
   notice.setAttribute("aria-atomic", "true");

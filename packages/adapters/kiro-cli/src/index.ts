@@ -1,4 +1,4 @@
-import { WORKSPACE_CONTRACT_VERSION } from "@codexhost/shared-contracts";
+import { WORKSPACE_CONTRACT_VERSION } from "@codexplus/shared-contracts";
 
 export { KiroAdapter, KiroSession, KIRO_SESSION_CAPABILITIES } from "./kiro-adapter.js";
 export type {
@@ -73,6 +73,6 @@ export type {
 } from "./history.js";
 
 export const packageMetadata = {
-  name: "@codexhost/adapter-kiro-cli",
+  name: "@codexplus/adapter-kiro-cli",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
 } as const;

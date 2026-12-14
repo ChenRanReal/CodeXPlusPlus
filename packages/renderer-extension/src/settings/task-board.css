@@ -94,10 +94,10 @@ button:disabled {
 .tb-page {
   position: fixed;
   z-index: 40;
-  top: max(var(--tb-titlebar-height), var(--codexhost-settings-rail-top, 0px));
+  top: max(var(--tb-titlebar-height), var(--codexplus-settings-rail-top, 0px));
   right: 0;
   bottom: 0;
-  left: var(--codexhost-settings-rail-right, 0px);
+  left: var(--codexplus-settings-rail-right, 0px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -160,7 +160,7 @@ button:disabled {
   min-width: 168px;
 }
 
-.tb-search-wrap .codexhost-settings-icon {
+.tb-search-wrap .codexplus-settings-icon {
   position: absolute;
   left: 10px;
   width: 14px;
@@ -294,7 +294,7 @@ button:disabled {
   outline-offset: 2px;
 }
 
-.tb-btn .codexhost-settings-icon {
+.tb-btn .codexplus-settings-icon {
   width: 14px;
   height: 14px;
   flex: none;
@@ -536,7 +536,7 @@ button:disabled {
   color: var(--tb-subtle);
 }
 
-.tb-state-icon--spin .codexhost-settings-icon {
+.tb-state-icon--spin .codexplus-settings-icon {
   animation: tb-spin 1.8s linear infinite;
 }
 
@@ -596,7 +596,7 @@ button:disabled {
   gap: 6px;
 }
 
-.tb-quick-add__left .codexhost-settings-icon {
+.tb-quick-add__left .codexplus-settings-icon {
   width: 14px;
   height: 14px;
 }
@@ -713,7 +713,7 @@ button:disabled {
   color: var(--tb-muted);
 }
 
-.tb-meta-chip .codexhost-settings-icon {
+.tb-meta-chip .codexplus-settings-icon {
   width: 12px;
   height: 12px;
   flex: none;
@@ -955,7 +955,7 @@ button:disabled {
   border-radius: 7px;
 }
 
-.tb-drawer__meta-pill .codexhost-settings-icon {
+.tb-drawer__meta-pill .codexplus-settings-icon {
   width: 13px;
   height: 13px;
   flex: none;
@@ -1025,7 +1025,7 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.tb-callout-error .codexhost-settings-icon {
+.tb-callout-error .codexplus-settings-icon {
   width: 15px;
   height: 15px;
   flex: none;
@@ -1119,7 +1119,7 @@ button:disabled {
   background: var(--tb-focus-soft);
 }
 
-.tb-stage__link .codexhost-settings-icon {
+.tb-stage__link .codexplus-settings-icon {
   width: 12px;
   height: 12px;
 }
@@ -1473,7 +1473,7 @@ button:disabled {
   border-color: var(--tb-border-strong);
 }
 
-.tb-project-chip .codexhost-settings-icon {
+.tb-project-chip .codexplus-settings-icon {
   width: 11px;
   height: 11px;
   flex: none;

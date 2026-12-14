@@ -3,7 +3,7 @@ import {
   harnessModelRefFromKey,
   harnessModelRefKey,
   sameHarnessModelRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import createElement from "lucide/dist/esm/createElement.mjs";
 import CircleAlert from "lucide/dist/esm/icons/circle-alert.mjs";
 import RefreshCw from "lucide/dist/esm/icons/refresh-cw.mjs";
@@ -18,7 +18,7 @@ import type {
   HarnessModelRef,
   HarnessThinkingOption,
   HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   HIDDEN_COMPOSER_ACCOUNT_PICKER,
@@ -69,7 +69,7 @@ const OPTION_CLASSES =
   "flex w-full cursor-interaction items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-token-foreground outline-none enabled:hover:bg-token-list-hover-background enabled:active:bg-token-foreground/15 disabled:cursor-not-allowed disabled:opacity-40";
 
 const HEADING_CLASSES = "px-2 pb-1 pt-1.5 text-sm text-token-text-tertiary";
-const MODEL_SCROLLBAR_STYLE_ATTRIBUTE = "data-codexhost-model-picker-scrollbar";
+const MODEL_SCROLLBAR_STYLE_ATTRIBUTE = "data-codexplus-model-picker-scrollbar";
 
 export interface RendererModelControlView {
   status: "idle" | "waitingForAdapter" | "loading" | "ready" | "selecting" | "empty" | "error";
@@ -159,34 +159,34 @@ function ensureModelScrollbarStyle(ownerDocument: Document): void {
   const style = ownerDocument.createElement("style");
   style.setAttribute(MODEL_SCROLLBAR_STYLE_ATTRIBUTE, "true");
   style.textContent = `
-    [data-codexhost-model-scrollable] {
+    [data-codexplus-model-scrollable] {
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
     }
-    [data-codexhost-model-scrollable]::-webkit-scrollbar {
+    [data-codexplus-model-scrollable]::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
-    [data-codexhost-model-scrollable]::-webkit-scrollbar-track {
+    [data-codexplus-model-scrollable]::-webkit-scrollbar-track {
       background: transparent;
     }
-    [data-codexhost-model-scrollable]::-webkit-scrollbar-thumb {
+    [data-codexplus-model-scrollable]::-webkit-scrollbar-thumb {
       min-height: 28px;
       border: 1px solid transparent;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.28);
       background-clip: padding-box;
     }
-    [data-codexhost-model-scrollable]::-webkit-scrollbar-thumb:hover {
+    [data-codexplus-model-scrollable]::-webkit-scrollbar-thumb:hover {
       background: rgba(255, 255, 255, 0.42);
       background-clip: padding-box;
     }
-    [data-codexhost-model-scrollable]::-webkit-scrollbar-button {
+    [data-codexplus-model-scrollable]::-webkit-scrollbar-button {
       display: none;
       width: 0;
       height: 0;
     }
-    [data-codexhost-refresh-models] {
+    [data-codexplus-refresh-models] {
       display: inline-grid;
       place-items: center;
       width: 28px;
@@ -198,26 +198,26 @@ function ensureModelScrollbarStyle(ownerDocument: Document): void {
       color: inherit;
       cursor: pointer;
     }
-    [data-codexhost-refresh-models]:hover:not([aria-disabled="true"]) {
+    [data-codexplus-refresh-models]:hover:not([aria-disabled="true"]) {
       background: var(--color-list-hover-background, color-mix(in srgb, currentColor 10%, transparent));
     }
-    [data-codexhost-refresh-models]:focus-visible {
+    [data-codexplus-refresh-models]:focus-visible {
       outline: 2px solid currentColor;
       outline-offset: -2px;
     }
-    [data-codexhost-refresh-models][aria-disabled="true"] {
+    [data-codexplus-refresh-models][aria-disabled="true"] {
       cursor: default;
       opacity: 0.65;
     }
-    [data-codexhost-refresh-models][data-refreshing] > span {
+    [data-codexplus-refresh-models][data-refreshing] > span {
       display: inline-flex;
-      animation: codexhost-model-refresh-spin 0.9s linear infinite;
+      animation: codexplus-model-refresh-spin 0.9s linear infinite;
     }
-    @keyframes codexhost-model-refresh-spin {
+    @keyframes codexplus-model-refresh-spin {
       to { transform: rotate(360deg); }
     }
     @media (prefers-reduced-motion: reduce) {
-      [data-codexhost-refresh-models][data-refreshing] > span { animation: none; }
+      [data-codexplus-refresh-models][data-refreshing] > span { animation: none; }
     }
   `;
   (ownerDocument.head ?? ownerDocument.documentElement).append(style);
@@ -447,7 +447,7 @@ function placeAccountLayer(control: RendererModelPickerControl): void {
 }
 
 export function syncRendererModelTriggerClass(control: RendererModelPickerControl): void {
-  // Keep codexhost controls independent from Codex's private utility classes.
+  // Keep codexplus controls independent from Codex's private utility classes.
   // Codex can rename or remove those between Desktop releases; our own
   // `TRIGGER_CHIP_CLASS` chrome (see renderer-trigger-chip-style.ts) does not.
   control.trigger.className = TRIGGER_CHIP_CLASS;
@@ -526,7 +526,7 @@ export function mountRendererModelPicker(
   ensureModelOptionStyle(document);
 
   const root = document.createElement("div");
-  root.setAttribute("data-codexhost-model-control", composerId);
+  root.setAttribute("data-codexplus-model-control", composerId);
   root.className = "relative min-w-0";
   root.style.display = "none";
   applyRendererTriggerChipSqueezeRoot(root, rendererModelTriggerMaxWidth());
@@ -554,7 +554,7 @@ export function mountRendererModelPicker(
   label.style.whiteSpace = "nowrap";
 
   const thinkingLabel = document.createElement("span");
-  thinkingLabel.dataset.codexhostModelThinking = "";
+  thinkingLabel.dataset.codexplusModelThinking = "";
   thinkingLabel.style.color = "var(--color-text-tertiary, #8f8f8f)";
   thinkingLabel.style.flex = "0 1 auto";
   thinkingLabel.style.maxWidth = "110px";
@@ -614,7 +614,7 @@ export function mountRendererModelPicker(
   modelMenu.setAttribute("role", "menu");
   modelMenu.setAttribute("popover", "manual");
   modelMenu.className = MENU_CLASSES;
-  modelMenu.dataset.codexhostModelScrollable = "true";
+  modelMenu.dataset.codexplusModelScrollable = "true";
   ensureModelScrollbarStyle(document);
   modelMenu.style.position = "fixed";
   modelMenu.style.inset = "auto";
@@ -651,7 +651,7 @@ export function mountRendererModelPicker(
   const refreshButton = onRefreshModels ? document.createElement("button") : undefined;
   if (refreshButton) {
     refreshButton.type = "button";
-    refreshButton.dataset.codexhostRefreshModels = "";
+    refreshButton.dataset.codexplusRefreshModels = "";
     const icon = document.createElement("span");
     icon.style.display = "inline-flex";
     icon.append(createElement(RefreshCw, { width: 14, height: 14, "aria-hidden": "true" }));
@@ -660,7 +660,7 @@ export function mountRendererModelPicker(
   }
   header.append(headerRow, searchInput);
   const searchEmpty = document.createElement("div");
-  searchEmpty.dataset.codexhostModelSearchEmpty = "true";
+  searchEmpty.dataset.codexplusModelSearchEmpty = "true";
   searchEmpty.textContent = "No matching models";
   searchEmpty.className = "block px-2 py-2 text-sm text-token-text-tertiary";
   searchEmpty.hidden = true;
@@ -775,7 +775,7 @@ export function mountRendererModelPicker(
     positionAdvancedMenus(control);
   };
   const onTriggerClick = (): void => {
-    if (trigger.hasAttribute("data-codexhost-retry-models")) {
+    if (trigger.hasAttribute("data-codexplus-retry-models")) {
       onRefreshModels?.();
       return;
     }
@@ -1071,7 +1071,7 @@ function rebuildOptions(
     button.append(text, check);
     const row = document.createElement("div");
     row.setAttribute("role", "presentation");
-    row.dataset.codexhostModelRow = "true";
+    row.dataset.codexplusModelRow = "true";
     button.style.minWidth = "0";
     button.style.flex = "1";
     const favorite = document.createElement("button");
@@ -1220,7 +1220,7 @@ export function renderRendererModelPicker(
   );
   const pickerDisabled = isRendererModelPickerDisabled(view);
   control.trigger.disabled = pickerDisabled && !retryCatalog;
-  control.trigger.toggleAttribute("data-codexhost-retry-models", retryCatalog);
+  control.trigger.toggleAttribute("data-codexplus-retry-models", retryCatalog);
   control.fast.render(view.catalog, view.selected, pickerDisabled, locale === "zh-CN");
   control.trigger.style.paddingLeft = control.fast.button.hidden ? "8px" : "2px";
   if (control.fast.button.hidden) control.fast.button.remove();

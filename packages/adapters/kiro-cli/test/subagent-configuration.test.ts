@@ -1,13 +1,13 @@
 import { kiroChildSnapshot } from "../src/subagents.js";
 import { KiroAdapter } from "../src/kiro-adapter.js";
 import { describe, expect, it } from "vitest";
-import { configureSubagentEvent, configureSubagentSnapshot } from "@codexhost/harness-adapter";
-import type { HostSubagentDelegationItem } from "@codexhost/harness-adapter";
+import { configureSubagentEvent, configureSubagentSnapshot } from "@codexplus/harness-adapter";
+import type { HostSubagentDelegationItem } from "@codexplus/harness-adapter";
 import {
   hostTurnIdSchema,
   nativeTurnRefSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 const parent = { model: "parent-model", reasoningEffort: "high" };
 import { projectKiroToolCall } from "../src/projection.js";
 function delegation(config: Record<string, unknown>): HostSubagentDelegationItem {

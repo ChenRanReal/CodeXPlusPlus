@@ -9,10 +9,10 @@ import {
   workflowTemplateSchema,
   type WorkflowRun,
   type WorkflowTemplate,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { replaceFile } from "./atomic-replace.js";
-import { codexhostDataDirectory } from "./external-clients.js";
+import { codexplusDataDirectory } from "./external-clients.js";
 
 export interface DelegationWorkflowStore {
   loadTemplates(): Promise<WorkflowTemplate[]>;
@@ -64,7 +64,7 @@ async function readJsonArray(
 }
 
 export function defaultDelegationWorkflowDirectory(environment: NodeJS.ProcessEnv): string {
-  return path.join(codexhostDataDirectory(environment), "delegation-workflows");
+  return path.join(codexplusDataDirectory(environment), "delegation-workflows");
 }
 
 export class FileDelegationWorkflowStore implements DelegationWorkflowStore {

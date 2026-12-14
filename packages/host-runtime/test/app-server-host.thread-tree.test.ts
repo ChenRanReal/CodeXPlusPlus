@@ -4,10 +4,10 @@ import {
   threadTreeWatchResultSchema,
   THREAD_TREE_WATCH_METHOD,
   THREAD_TREE_SNAPSHOT_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { limitTreeParents } from "../src/thread-tree-watch.js";
 import type { DelegationControlRegistration } from "../src/delegation-types.js";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { OfficialRuntimeClient } from "../src/codex-runtime/official-runtime-scope.js";
 import {
@@ -84,7 +84,7 @@ it("publishes full snapshots for delegation, Turn, multi-select and pin changes"
       targetHarnessId: harnessIdSchema.parse(id === child ? "pi" : "codex"),
       taskDigest: "a".repeat(64),
     });
-    fixture.host.clientEvents.changed(id, "codexhost/thread/tree/changed");
+    fixture.host.clientEvents.changed(id, "codexplus/thread/tree/changed");
   };
   await addChild(child);
   writeRequest(fixture.desktopInput, { id: 930, method: THREAD_TREE_WATCH_METHOD, params: {} });
@@ -133,13 +133,13 @@ it("publishes full snapshots for delegation, Turn, multi-select and pin changes"
   await next(status("waiting"));
   writeRequest(fixture.desktopInput, {
     id: 931,
-    method: "codexhost/thread/question/respond",
+    method: "codexplus/thread/question/respond",
     params: { threadId: child, turnId, interactionId, answers: { pick: ["a", "b"] } },
   });
   expect(await fixture.collector.waitFor((m) => m.id === 931)).toHaveProperty("result");
   session.succeedTurn();
   await next(status("idle"));
-  await fixture.host.handleClientRequest("codexhost/thread/pins/set", {
+  await fixture.host.handleClientRequest("codexplus/thread/pins/set", {
     threadId: child,
     pinned: true,
   });
@@ -152,7 +152,7 @@ it("publishes full snapshots for delegation, Turn, multi-select and pin changes"
   fixture.desktopInput.end();
   await fixture.running;
   const count = fixture.collector.messages.length;
-  fixture.host.clientEvents.changed(child, "codexhost/thread/tree/changed");
+  fixture.host.clientEvents.changed(child, "codexplus/thread/tree/changed");
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(fixture.collector.messages).toHaveLength(count);
 });
@@ -207,11 +207,11 @@ it("publishes official delegation tree changes after persistence even though nat
   });
   await written.promise;
   await fixture.collector.waitFor((message) => message.method === "thread/started");
-  expect(changed).not.toHaveBeenCalledWith("official-child", "codexhost/thread/tree/changed");
+  expect(changed).not.toHaveBeenCalledWith("official-child", "codexplus/thread/tree/changed");
   release.resolve(undefined);
   await starting;
-  expect(changed).toHaveBeenCalledWith("official-child", "codexhost/thread/tree/changed");
-  expect(await fixture.host.handleClientRequest("codexhost/thread/tree/read", {})).toEqual({
+  expect(changed).toHaveBeenCalledWith("official-child", "codexplus/thread/tree/changed");
+  expect(await fixture.host.handleClientRequest("codexplus/thread/tree/read", {})).toEqual({
     result: { parents: { "official-child": "parent" } },
   });
 });
@@ -229,7 +229,7 @@ it("reads delegation parents on client and Desktop channels while native archive
   const ids: string[] = [];
   for (let i = 0; i < 2; i++) {
     const started = await fixture.host.handleClientRequest("thread/start", {
-      model: "codexhost/pi-native",
+      model: "codexplus/pi-native",
       cwd: "/synthetic",
     });
     if (!("result" in started)) throw new Error(started.error.message);
@@ -251,11 +251,11 @@ it("reads delegation parents on client and Desktop channels while native archive
     delegationApi.list({ parentThreadId: parent, limit: 20, sort: "updated-desc" });
   const delegated = await listChildren();
   expect(delegated.threads.map((thread) => thread.threadId)).toEqual([child]);
-  expect(await fixture.host.handleClientRequest("codexhost/thread/tree/read", {})).toEqual({
+  expect(await fixture.host.handleClientRequest("codexplus/thread/tree/read", {})).toEqual({
     result: { parents: { [child]: parent } },
   });
   expect(await listChildren()).toEqual(delegated);
-  writeRequest(fixture.desktopInput, { id: 901, method: "codexhost/thread/tree/read", params: {} });
+  writeRequest(fixture.desktopInput, { id: 901, method: "codexplus/thread/tree/read", params: {} });
   expect(await fixture.collector.waitFor((message) => message.id === 901)).toMatchObject({
     result: { parents: { [child]: parent } },
   });
@@ -291,7 +291,7 @@ it.each(["official", "external"])(
         taskDigest: "a".repeat(64),
       });
     }
-    const readTree = () => fixture.host.handleClientRequest("codexhost/thread/tree/read", {});
+    const readTree = () => fixture.host.handleClientRequest("codexplus/thread/tree/read", {});
     const original = { result: { parents: { [child]: "parent", grandchild: child } } };
     expect(await readTree()).toEqual(original);
     const changed = vi.spyOn(fixture.host.clientEvents, "changed");
@@ -300,7 +300,7 @@ it.each(["official", "external"])(
         changed.mockClear();
         if (source === "web") {
           expect(
-            await fixture.host.handleClientRequest("codexhost/thread/pins/set", {
+            await fixture.host.handleClientRequest("codexplus/thread/pins/set", {
               threadId: child,
               pinned,
             }),
@@ -317,7 +317,7 @@ it.each(["official", "external"])(
           );
         }
         await vi.waitFor(() =>
-          expect(changed).toHaveBeenCalledWith(child, "codexhost/thread/tree/changed"),
+          expect(changed).toHaveBeenCalledWith(child, "codexplus/thread/tree/changed"),
         );
         expect(await readTree()).toEqual(
           pinned ? { result: { parents: { grandchild: child } } } : original,
@@ -334,13 +334,13 @@ it("observes out-of-process Desktop pin membership on canonical reads, without e
   const pinned: string[] = [];
   nativePins(pinned);
   const changed = vi.spyOn(fixture.host.clientEvents, "changed");
-  const read = () => fixture.host.handleClientRequest("codexhost/thread/pins/list", {});
+  const read = () => fixture.host.handleClientRequest("codexplus/thread/pins/list", {});
   await read();
   changed.mockClear();
   pinned.push("official-child", "official-other");
   await read();
-  expect(changed).toHaveBeenCalledWith("official-child", "codexhost/thread/tree/changed");
-  expect(changed).toHaveBeenCalledWith("official-other", "codexhost/thread/tree/changed");
+  expect(changed).toHaveBeenCalledWith("official-child", "codexplus/thread/tree/changed");
+  expect(changed).toHaveBeenCalledWith("official-other", "codexplus/thread/tree/changed");
   changed.mockClear();
   pinned.reverse();
   await read();
@@ -349,7 +349,7 @@ it("observes out-of-process Desktop pin membership on canonical reads, without e
   await read();
   expect(changed).toHaveBeenCalledExactlyOnceWith(
     "official-child",
-    "codexhost/thread/tree/changed",
+    "codexplus/thread/tree/changed",
   );
 
   const external = await startPiThread(fixture);
@@ -364,11 +364,11 @@ it("observes out-of-process Desktop pin membership on canonical reads, without e
     },
   ]);
   await read();
-  expect(changed).toHaveBeenCalledExactlyOnceWith(external, "codexhost/thread/tree/changed");
+  expect(changed).toHaveBeenCalledExactlyOnceWith(external, "codexplus/thread/tree/changed");
   changed.mockClear();
   await fixture.mappingStore.replaceSectionPlacements([]);
   await read();
-  expect(changed).toHaveBeenCalledExactlyOnceWith(external, "codexhost/thread/tree/changed");
+  expect(changed).toHaveBeenCalledExactlyOnceWith(external, "codexplus/thread/tree/changed");
 });
 
 async function delegateBelowParent(fixture: ReturnType<typeof createFixture>, child: string) {
@@ -396,7 +396,7 @@ it.each(["official", "external"])(
     const child = kind === "external" ? await startPiThread(fixture) : "official-child";
     nativePins();
     await delegateBelowParent(fixture, child);
-    const readTree = () => fixture.host.handleClientRequest("codexhost/thread/tree/read", {});
+    const readTree = () => fixture.host.handleClientRequest("codexplus/thread/tree/read", {});
     expect(await readTree()).toEqual({
       result: { parents: { [child]: "parent", grandchild: child } },
     });
@@ -420,7 +420,7 @@ it.each(["official", "external"])(
     });
 
     await vi.waitFor(() =>
-      expect(changed).toHaveBeenCalledWith(child, "codexhost/thread/tree/changed"),
+      expect(changed).toHaveBeenCalledWith(child, "codexplus/thread/tree/changed"),
     );
     // Its own Delegation and its children's go: the grandchild now stands at the top.
     expect(await fixture.mappingStore.listDelegations()).toEqual([]);

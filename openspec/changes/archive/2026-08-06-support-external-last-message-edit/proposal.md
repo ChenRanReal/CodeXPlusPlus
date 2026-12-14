@@ -1,6 +1,6 @@
 ## Why
 
-Codex Desktop `26.727.40816` 已提供最后一条用户消息的铅笔入口，并固定发送 `thread/rollback { numTurns: 1 }` 后再执行修改后的 `turn/start`；当前 codexhost 只接受 untouched Fork-derived External Thread 的 rollback，导致普通 Pi Thread 在进入 Adapter 前失败。需要补齐这条后端能力，同时保持 Desktop 原生 UI 和现有 Fork 行为不变。
+Codex Desktop `26.727.40816` 已提供最后一条用户消息的铅笔入口，并固定发送 `thread/rollback { numTurns: 1 }` 后再执行修改后的 `turn/start`；当前 codexplus 只接受 untouched Fork-derived External Thread 的 rollback，导致普通 Pi Thread 在进入 Adapter 前失败。需要补齐这条后端能力，同时保持 Desktop 原生 UI 和现有 Fork 行为不变。
 
 ## What Changes
 

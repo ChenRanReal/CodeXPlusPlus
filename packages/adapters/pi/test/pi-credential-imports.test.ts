@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createPiCredentialImports } from "../src/pi-credential-imports.js";
-import type { HarnessCredentialTransfer } from "@codexhost/harness-adapter";
+import type { HarnessCredentialTransfer } from "@codexplus/harness-adapter";
 
 const homes: string[] = [];
 afterEach(() => {
@@ -71,11 +71,11 @@ describe("Pi credential imports", () => {
       expect.objectContaining({ name: "codex", source: credential.source }),
     ]);
     const extension = readFileSync(
-      path.join(home, "extensions/codexhost-account-codex/index.ts"),
+      path.join(home, "extensions/codexplus-account-codex/index.ts"),
       "utf8",
     );
     expect(extension).toContain("openaiCodexProvider()");
-    expect(extension).toContain("codexhostImportId");
+    expect(extension).toContain("codexplusImportId");
     expect(extension).not.toContain("access-secret");
     expect(JSON.stringify(records)).not.toContain("secret");
     await imports.remove("codex");
@@ -119,7 +119,7 @@ describe("Pi credential imports", () => {
     const { home, authPath, imports } = setup();
     await expect(imports.add("../escape", credential)).rejects.toThrow();
     await imports.add("codex", credential);
-    writeFileSync(path.join(home, "extensions/codexhost-account-codex/index.ts"), "// user edit");
+    writeFileSync(path.join(home, "extensions/codexplus-account-codex/index.ts"), "// user edit");
     // An externally edited import stops being ours: it leaves the list and writes are refused.
     expect(await imports.list()).toEqual([]);
     expect((await imports.listOthers?.())?.map((login) => login.provider)).toContain("codex");
@@ -131,7 +131,7 @@ describe("Pi credential imports", () => {
     const { home, authPath, imports, original } = setup(true);
     await expect(imports.add("codex", credential)).rejects.toThrow("Disk full");
     expect(readFileSync(authPath, "utf8")).toBe(original);
-    expect(existsSync(path.join(home, "extensions/codexhost-account-codex"))).toBe(false);
+    expect(existsSync(path.join(home, "extensions/codexplus-account-codex"))).toBe(false);
   });
   it("preserves user-added files during removal and supports Grok without API-key fallback", async () => {
     const { home, imports } = setup();
@@ -139,7 +139,7 @@ describe("Pi credential imports", () => {
       ...credential,
       source: { ...credential.source, harnessId: "grok", provider: "xai" },
     });
-    const dir = path.join(home, "extensions/codexhost-account-grok");
+    const dir = path.join(home, "extensions/codexplus-account-grok");
     mkdirSync(path.join(dir, "notes"));
     const extension = readFileSync(path.join(dir, "index.ts"), "utf8");
     expect(extension).toContain("xaiProvider()");
@@ -152,9 +152,9 @@ describe("Pi credential imports", () => {
     await imports.add("codex", credential);
     expect(await imports.list()).toHaveLength(1);
     expect((await imports.listOthers?.())?.some((l) => l.provider === "codex")).toBe(false);
-    // The user edits auth.json by hand, dropping codexhost's ownership marker.
+    // The user edits auth.json by hand, dropping codexplus's ownership marker.
     const auth = JSON.parse(readFileSync(authPath, "utf8"));
-    delete auth.codex.codexhostImportId;
+    delete auth.codex.codexplusImportId;
     writeFileSync(authPath, JSON.stringify(auth));
     expect(await imports.list()).toEqual([]);
     expect(await imports.listOthers?.()).toEqual([
@@ -165,12 +165,12 @@ describe("Pi credential imports", () => {
     writeFileSync(authPath, JSON.stringify({}));
     expect(await imports.list()).toEqual([]);
     expect(await imports.listOthers?.()).toEqual([]);
-    expect(existsSync(path.join(home, "extensions/codexhost-account-codex"))).toBe(true);
+    expect(existsSync(path.join(home, "extensions/codexplus-account-codex"))).toBe(true);
   });
   it("skips an import whose metadata is unreadable instead of failing the whole list", async () => {
     const { home, imports } = setup();
     await imports.add("codex", credential);
-    writeFileSync(path.join(home, "extensions/codexhost-account-codex/import.json"), "not json");
+    writeFileSync(path.join(home, "extensions/codexplus-account-codex/import.json"), "not json");
     expect(await imports.list()).toEqual([]);
   });
   it("lists only the other logins, as Provider and type without any value", async () => {
@@ -218,7 +218,7 @@ describe("Pi credential imports", () => {
           iss: "https://auth.x.ai",
           client_id: "b1a00492-073a-47ea-816f-4c329264a828",
         }),
-        // Same issuer, a different app: not a credential kind codexhost claims to recognize.
+        // Same issuer, a different app: not a credential kind codexplus claims to recognize.
         other: oauth({ iss: "https://auth.openai.com", client_id: "app_other" }),
       }),
     );
@@ -295,7 +295,7 @@ describe("Pi credential imports", () => {
       deepseek: { type: "api_key", key: "keep-me" },
     });
     expect(readFileSync(modelsPath, "utf8")).toBe(models);
-    expect(existsSync(path.join(home, "extensions/codexhost-account-codex"))).toBe(false);
+    expect(existsSync(path.join(home, "extensions/codexplus-account-codex"))).toBe(false);
   });
   it("is not an import target when Pi has no configuration directory", async () => {
     const { home, imports } = setup();

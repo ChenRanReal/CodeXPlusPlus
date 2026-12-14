@@ -12,7 +12,7 @@ export const DESKTOP_BROWSER_ACCESS_ENV: readonly string[] = [
   "BROWSER_USE_ACCESS_VERIFYING_IDENTITY",
 ];
 
-export const DESKTOP_BROWSER_MCP_ARGUMENTS_ENV = "CODEXHOST_DESKTOP_BROWSER_MCP_ARGUMENTS";
+export const DESKTOP_BROWSER_MCP_ARGUMENTS_ENV = "CODEXPLUS_DESKTOP_BROWSER_MCP_ARGUMENTS";
 export const DESKTOP_TOOL_CONTEXT_ENV: readonly string[] = [
   DESKTOP_APP_TOOLS_PIPE_ENV,
   ...DESKTOP_BROWSER_ACCESS_ENV,
@@ -25,10 +25,10 @@ export function withoutDesktopToolContext(environment: NodeJS.ProcessEnv): NodeJ
   );
 }
 
-/** Desktop variables the Independent Host accepts besides codexhost's own `CODEXHOST_*` context. */
+/** Desktop variables the Independent Host accepts besides codexplus's own `CODEXPLUS_*` context. */
 export function isDesktopContextVariable(key: string): boolean {
   return (
-    key.startsWith("CODEXHOST_") ||
+    key.startsWith("CODEXPLUS_") ||
     key === DESKTOP_APP_TOOLS_PIPE_ENV ||
     DESKTOP_BROWSER_ACCESS_ENV.includes(key)
   );

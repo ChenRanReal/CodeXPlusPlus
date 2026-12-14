@@ -1,4 +1,4 @@
-import { compositeModelRefIds } from "@codexhost/harness-adapter";
+import { compositeModelRefIds } from "@codexplus/harness-adapter";
 import {
   harnessModelCatalogSchema,
   harnessModelRefSchema,
@@ -8,7 +8,7 @@ import {
   type HarnessModelRef,
   type HarnessThinkingOption,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface OmpNativeModelRef {
   provider: string;

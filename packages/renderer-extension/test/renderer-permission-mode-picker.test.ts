@@ -1,7 +1,7 @@
 import {
   harnessPermissionModeCatalogSchema,
   harnessPermissionModeIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -496,13 +496,13 @@ describe("Renderer Permission Mode picker presentation", () => {
 
       width = 560;
       resizeCallback?.();
-      expect([...attributes]).toEqual(["data-codexhost-compact-permission-composer"]);
+      expect([...attributes]).toEqual(["data-codexplus-compact-permission-composer"]);
 
       width = 420;
       resizeCallback?.();
       expect([...attributes].sort()).toEqual([
-        "data-codexhost-compact-composer",
-        "data-codexhost-compact-permission-composer",
+        "data-codexplus-compact-composer",
+        "data-codexplus-compact-permission-composer",
       ]);
 
       width = 620;
@@ -528,10 +528,10 @@ describe("Renderer Permission Mode picker presentation", () => {
       } as unknown as Document;
       ensureRendererTriggerChipStyle(fakeDocument);
       expect(injectedStyle).toContain(
-        "[data-codexhost-compact-permission-composer] [data-codexhost-permission-label]",
+        "[data-codexplus-compact-permission-composer] [data-codexplus-permission-label]",
       );
       expect(injectedStyle).toContain(
-        "[data-codexhost-compact-permission-composer] [data-codexhost-permission-chevron]",
+        "[data-codexplus-compact-permission-composer] [data-codexplus-permission-chevron]",
       );
     } finally {
       vi.unstubAllGlobals();

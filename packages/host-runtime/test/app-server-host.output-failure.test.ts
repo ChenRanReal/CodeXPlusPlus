@@ -1,16 +1,16 @@
 import { rmSync } from "node:fs";
 import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessSession } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { HarnessSession } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
 import * as attachments from "../src/external-inline-attachments.js";
 import {
   harnessIdSchema,
   harnessPermissionModeCatalogSchema,
   hostItemIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createFixture,
   messageParams,
@@ -172,7 +172,7 @@ describe("AppServerHost output failure", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 3,
-        method: "codexhost/thread/permission-mode/select",
+        method: "codexplus/thread/permission-mode/select",
         params: { threadId, permissionModeId: "auto" },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 3))).toMatchObject({
@@ -186,7 +186,7 @@ describe("AppServerHost output failure", () => {
         }),
       );
       expect(execute).not.toHaveBeenCalled();
-      const otherThread = await startExternalThread(fixture, "codexhost/pi-native", 4);
+      const otherThread = await startExternalThread(fixture, "codexplus/pi-native", 4);
       const otherTurn = await startPiTurn(fixture, otherThread, 5);
       const otherSession = fixture.adapter.sessions[1];
       if (!otherSession) throw new Error("Other Pi Session was not opened");

@@ -5,7 +5,7 @@ import { createServer } from "node:https";
 import { connect } from "node:net";
 import type { Duplex } from "node:stream";
 import type { TestContext } from "node:test";
-import { paths, type ExternalAccount } from "@codexhost/remote-relay/protocol";
+import { paths, type ExternalAccount } from "@codexplus/remote-relay/protocol";
 import { credentials } from "./relay.ts";
 
 /** Protocol-only relay double; the CA remains a separate, TLS-verified server. */

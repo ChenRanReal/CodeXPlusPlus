@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { Readable, Writable } from "node:stream";
 
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
-import type { HarnessPermissionModeId } from "@codexhost/shared-contracts";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
+import type { HarnessPermissionModeId } from "@codexplus/shared-contracts";
 import {
   ClientSideConnection,
   PROTOCOL_VERSION,
@@ -1046,7 +1046,7 @@ export class GrokAcpTransport {
       connection.initialize({
         protocolVersion: PROTOCOL_VERSION,
         clientCapabilities: {},
-        clientInfo: { name: "codexhost", version: "0.1.6" },
+        clientInfo: { name: "codexplus", version: "0.1.6" },
       }),
       this.#options.commandTimeoutMs,
       "Grok ACP initialize",

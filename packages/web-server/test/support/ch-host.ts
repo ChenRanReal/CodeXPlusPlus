@@ -9,7 +9,7 @@ import type { ChThread } from "../../src/ch-thread-view.ts";
 import {
   THREAD_ARCHIVE_CONFIRM_METHOD,
   decodeHarnessPluginRoute,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export class FakeChHost implements ChHostClient {
   readonly requests: Array<{ method: string; params: Record<string, unknown> }> = [];
@@ -36,7 +36,7 @@ export class FakeChHost implements ChHostClient {
         this.threads.has(id) &&
         !this.archivedIds.has(id) &&
         (this.threadOwnership(id).owner === "codex" ||
-          this.threads.get(id)?.modelProvider === "codexhost"),
+          this.threads.get(id)?.modelProvider === "codexplus"),
     );
   }
   closed = false;
@@ -73,7 +73,7 @@ export class FakeChHost implements ChHostClient {
     const row: ChThread = {
       id,
       cwd,
-      modelProvider: "codexhost",
+      modelProvider: "codexplus",
       historyMode: "legacy",
       name: title,
       createdAt: 1000,
@@ -107,28 +107,28 @@ export class FakeChHost implements ChHostClient {
     let value: unknown;
     const row = this.threads.get(String(params.threadId));
     switch (method) {
-      case "codexhost/thread/tree/read":
+      case "codexplus/thread/tree/read":
         value = { parents: {} };
         break;
-      case "codexhost/workspace/read":
+      case "codexplus/workspace/read":
         value = { ...structuredClone(this.projectSnapshot), pinned: [...this.pinnedIds] };
         break;
-      case "codexhost/thread/pins/list":
+      case "codexplus/thread/pins/list":
         value = { threadIds: await this.pins() };
         break;
-      case "codexhost/thread/pins/set":
+      case "codexplus/thread/pins/set":
         await this.pins({ threadId: String(params.threadId), pinned: params.pinned === true });
         value = { threadIds: await this.pins() };
         break;
-      case "codexhost/harness/display-settings/capabilities":
+      case "codexplus/harness/display-settings/capabilities":
         value = { events: false };
         break;
-      case "codexhost/harness/display-settings/get":
-      case "codexhost/harness/display-settings/set":
+      case "codexplus/harness/display-settings/get":
+      case "codexplus/harness/display-settings/set":
         throw Object.assign(new Error("Legacy fixture does not support display RPCs"), {
           code: -32601,
         });
-      case "codexhost/thread/catalog/read": {
+      case "codexplus/thread/catalog/read": {
         const threads = [...this.threads.values()].filter(
           (thread) => params.includeArchived === true || !this.archivedIds.has(thread.id),
         );
@@ -144,8 +144,8 @@ export class FakeChHost implements ChHostClient {
             return params.includeArchived === true
               ? owner.owner === "codex" ||
                   (owner.owner === "external" &&
-                    this.threads.get(id)?.modelProvider === "codexhost")
-              : owner.owner === "external" && this.threads.get(id)?.modelProvider === "codexhost";
+                    this.threads.get(id)?.modelProvider === "codexplus")
+              : owner.owner === "external" && this.threads.get(id)?.modelProvider === "codexplus";
           }),
         };
         break;
@@ -172,7 +172,7 @@ export class FakeChHost implements ChHostClient {
         else this.archivedIds.delete(row.id);
         value = method === "thread/archive" ? {} : { thread: structuredClone(row) };
         break;
-      case "codexhost/harness/plugins/list":
+      case "codexplus/harness/plugins/list":
         value = {
           plugins: [
             {
@@ -188,7 +188,7 @@ export class FakeChHost implements ChHostClient {
           ],
         };
         break;
-      case "codexhost/harness/inspect":
+      case "codexplus/harness/inspect":
         value =
           params.harnessId === "codex"
             ? {
@@ -201,17 +201,17 @@ export class FakeChHost implements ChHostClient {
               }
             : this.inspection;
         break;
-      case "codexhost/thread/ownership/list":
+      case "codexplus/thread/ownership/list":
         value = {
           threads: (params.threadIds as string[]).map((id) => this.threadOwnership(id)),
         };
         break;
-      case "codexhost/thread/inspect":
+      case "codexplus/thread/inspect":
         if (!row) throw new Error("Missing CH Thread");
         value = {
           owner: "external",
           harnessId: "fake",
-          transportModelId: "codexhost/plugin",
+          transportModelId: "codexplus/plugin",
           effectiveModel: { id: "native" },
           effectivePermissionModeId: this.modes.get(row.id) ?? "ask",
           locked: true,
@@ -248,7 +248,7 @@ export class FakeChHost implements ChHostClient {
           throw new Error("thread/start requires cwd or a projectless choice");
         const created = this.add(
           id,
-          projectless ? join(tmpdir(), "codexhost-projectless-fixture", id) : String(params.cwd),
+          projectless ? join(tmpdir(), "codexplus-projectless-fixture", id) : String(params.cwd),
           "Web-created CH Thread",
           false,
         );
@@ -260,7 +260,7 @@ export class FakeChHost implements ChHostClient {
         value = { thread: structuredClone(created) };
         break;
       }
-      case "codexhost/thread/fork": {
+      case "codexplus/thread/fork": {
         if (this.forkError) throw new Error(this.forkError);
         if (!row || !this.inspection.capabilities.history.fork)
           throw new Error("Native fork unavailable");
@@ -316,11 +316,11 @@ export class FakeChHost implements ChHostClient {
         value = { turn: { id, status: "completed" } };
         break;
       }
-      case "codexhost/thread/permission-mode/select":
+      case "codexplus/thread/permission-mode/select":
         this.modes.set(String(params.threadId), String(params.permissionModeId));
         value = { effectivePermissionModeId: params.permissionModeId };
         break;
-      case "codexhost/thread/model/select":
+      case "codexplus/thread/model/select":
         value = { effectiveModel: params.model };
         break;
       case "thread/name/set":
@@ -400,10 +400,10 @@ export async function startFakeChDebugger(
               },
             };
       const window = {
-        __codexhostRendererBindingProbeV1: options.rpc
+        __codexplusRendererBindingProbeV1: options.rpc
           ? { pinnedThreads: async () => pinService }
           : {},
-        __codexhostHostRoutingV1: {
+        __codexplusHostRoutingV1: {
           knownHostIds: () => ["local"],
           forHost: () => ({
             manager: {

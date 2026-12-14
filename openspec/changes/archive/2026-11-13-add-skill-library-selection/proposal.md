@@ -34,6 +34,6 @@
 - 新增 Workspace 包（Skill 扫描与索引）；`shared-contracts` 新增 Skill 查询与变化通知契约。
 - `host-runtime`：持有索引，提供查询与通知。
 - `harness-adapter` 及 Claude Code、Pi、OMP、Grok、Kiro CLI、CodeBuddy、Hermes Adapter：移除原生 Skill 的命令目录条目。
-- `web-server`、`apps/web-ui`（ui-codexhost、ui-chat、ui-primitives）：Skills 分组、引用插入与气泡展示。
+- `web-server`、`apps/web-ui`（ui-codexplus、ui-chat、ui-primitives）：Skills 分组、引用插入与气泡展示。
 - `renderer-extension`：Desktop `#` 菜单 Skills 分组与引用插入。
 - 文档：`docs/architecture/harness-command-integration.md`、`docs/product/standalone-web.md`。

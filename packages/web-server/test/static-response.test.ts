@@ -18,7 +18,7 @@ it("revalidates a compressed settings script and serves new bytes when it change
     server.closeAllConnections();
   });
   await once(server, "listening");
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/codexhost-settings.js`;
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/codexplus-settings.js`;
 
   const first = await fetch(url, { headers: { "accept-encoding": "br" } });
   assert.equal(first.status, 200);

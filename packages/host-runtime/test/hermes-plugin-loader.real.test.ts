@@ -3,13 +3,13 @@ import os from "node:os";
 import path from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 
 import { loadHarnessPlugins, type HarnessPluginDiagnostic } from "../src/harness-plugin-loader.js";
 
 /**
  * Real-loader acceptance for the Hermes harness plugin:
- * a temp isolated plugin root (never the user's ~/.codexhost), the real
+ * a temp isolated plugin root (never the user's ~/.codexplus), the real
  * packaged entry, and the real Hermes Gateway. Follows the
  * "development acceptance uses temporary isolated roots" rule.
  * Inspection creates no persisted native Session.
@@ -35,8 +35,8 @@ async function installHermesPlugin(): Promise<string> {
 }
 
 // Local acceptance only: standard CI intentionally has no Hermes installation
-// or user credentials. Run explicitly with CODEXHOST_RUN_HERMES_LIVE=1.
-describe.skipIf(process.env.CODEXHOST_RUN_HERMES_LIVE !== "1")(
+// or user credentials. Run explicitly with CODEXPLUS_RUN_HERMES_LIVE=1.
+describe.skipIf(process.env.CODEXPLUS_RUN_HERMES_LIVE !== "1")(
   "Hermes harness plugin (real loader + real Hermes Gateway)",
   () => {
     it(

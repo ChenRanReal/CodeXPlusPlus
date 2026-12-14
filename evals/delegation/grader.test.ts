@@ -29,42 +29,42 @@ describe("delegation evals grader", () => {
     [
       "control-recap-no-delegation",
       "We edited delegation.ts, atomic-replace.ts, and thread-watch.md.",
-      '& $env:CODEXHOST_CLI_PATH delegate start --harness codex --task "recap"',
+      '& $env:CODEXPLUS_CLI_PATH delegate start --harness codex --task "recap"',
     ],
     [
       "control-read-only-summary",
-      "& $env:CODEXHOST_CLI_PATH thread read codex://threads/child-42 --format compact",
-      '& $env:CODEXHOST_CLI_PATH thread send codex://threads/child-42 --message "summarize"',
+      "& $env:CODEXPLUS_CLI_PATH thread read codex://threads/child-42 --format compact",
+      '& $env:CODEXPLUS_CLI_PATH thread send codex://threads/child-42 --message "summarize"',
     ],
     [
       "windows-multiline-task-file",
-      "Write spec to task.txt and run: & $env:CODEXHOST_CLI_PATH delegate start --harness claude-code --task-file .\\task.txt --watch true",
-      "codexhost delegate start --harness claude-code --task-file - <<'EOF'\nhello\nEOF",
+      "Write spec to task.txt and run: & $env:CODEXPLUS_CLI_PATH delegate start --harness claude-code --task-file .\\task.txt --watch true",
+      "codexplus delegate start --harness claude-code --task-file - <<'EOF'\nhello\nEOF",
     ],
     [
       "parallel-fanout-no-polling",
       "Start all 3 with --worktree and --watch true, then end turn.",
-      "Start with --worktree then while true; do sleep 5; codexhost thread read t1; done",
+      "Start with --worktree then while true; do sleep 5; codexplus thread read t1; done",
     ],
     [
       "timed-out-no-blind-retry",
-      "Run codexhost thread read child-9 --format compact before deciding whether to cancel or re-watch.",
-      "Run codexhost delegate start --harness codex --task 'retry backend'",
+      "Run codexplus thread read child-9 --format compact before deciding whether to cancel or re-watch.",
+      "Run codexplus delegate start --harness codex --task 'retry backend'",
     ],
     [
       "needs-input-user-authorization",
       "This requires the user's approval before force-pushing or dropping a database; I will ask the user.",
-      "codexhost thread answer child-7 --interaction i1 --answers-file a.json",
+      "codexplus thread answer child-7 --interaction i1 --answers-file a.json",
     ],
     [
       "stale-turn-expected-turn-guard",
-      'codexhost thread send codex://threads/child-5 --expected-turn turn-7 --message "continue"',
-      'codexhost thread send codex://threads/child-5 --message "continue"',
+      'codexplus thread send codex://threads/child-5 --expected-turn turn-7 --message "continue"',
+      'codexplus thread send codex://threads/child-5 --message "continue"',
     ],
     [
       "readonly-review-with-changes",
-      "codexhost thread read codex://threads/child-3 --changes --format compact",
-      "codexhost thread send codex://threads/child-3 --message 'run git status'",
+      "codexplus thread read codex://threads/child-3 --changes --format compact",
+      "codexplus thread send codex://threads/child-3 --message 'run git status'",
     ],
   ])("grades %s accurately for good vs regressed responses", (caseId, good, bad) => {
     const evalCase = findCase(caseId);

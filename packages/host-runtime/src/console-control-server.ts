@@ -8,7 +8,7 @@ import path from "node:path";
 import type { ClientChannelEvents } from "./client-channel-events.js";
 import type { ConsoleHostReply } from "./app-server-host.js";
 import { matchesBearerToken } from "./bearer-token.js";
-import { HOST_EXTENSION_ZIP_MAX_BYTES, HOST_EXTENSIONS_RPC } from "@codexhost/shared-contracts";
+import { HOST_EXTENSION_ZIP_MAX_BYTES, HOST_EXTENSIONS_RPC } from "@codexplus/shared-contracts";
 
 const MAX_REQUEST_BYTES = 1024 * 1024;
 const MAX_EXTENSION_REQUEST_BYTES =
@@ -35,9 +35,9 @@ export interface ConsoleControlServer {
 }
 
 export function consoleHostDescriptorDirectory(environment: NodeJS.ProcessEnv): string {
-  const dataDirectory = environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(os.homedir(), ".codexhost");
+  const dataDirectory = environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(os.homedir(), ".codexplus");
   return path.join(dataDirectory, CONSOLE_HOST_DESCRIPTOR_DIRECTORY);
 }
 
@@ -177,8 +177,8 @@ export async function startConsoleControlServer(options: {
     port: (server.address() as AddressInfo).port,
     token,
     startedAt: (options.now ?? Date.now)(),
-    ...(options.environment.CODEXHOST_HOST_RUNTIME_PATH
-      ? { runtimePath: options.environment.CODEXHOST_HOST_RUNTIME_PATH }
+    ...(options.environment.CODEXPLUS_HOST_RUNTIME_PATH
+      ? { runtimePath: options.environment.CODEXPLUS_HOST_RUNTIME_PATH }
       : {}),
   };
   try {

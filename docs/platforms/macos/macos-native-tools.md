@@ -1,6 +1,6 @@
 # macOS native tool compatibility
 
-codexhost keeps the Desktop's main app-server on the Host Runtime while routing
+codexplus keeps the Desktop's main app-server on the Host Runtime while routing
 private native-tool app-servers to the official CLI. Tool policy, authentication,
 and approvals remain owned by the official CLI and Desktop.
 
@@ -13,7 +13,7 @@ each start. An explicit `--node` still takes precedence. The npm wrapper leaves
 the automatic choice to the Launcher instead of overriding it with its own Node;
 older Desktops without a bundled runtime keep the installer Node or npm Node.
 
-The Shim uses the `CODEXHOST_HOST_NODE_PATH` and `CODEXHOST_HOST_RUNTIME_PATH`
+The Shim uses the `CODEXPLUS_HOST_NODE_PATH` and `CODEXPLUS_HOST_RUNTIME_PATH`
 pair selected by the Launcher. npm update metadata does not override that pair,
 including an explicit `--node` or `--host-runtime`. Local startup removes SSH
 session markers and remote bootstrap settings before launching Desktop; a
@@ -83,7 +83,7 @@ Three independent macOS helper paths need different handling.
 
 - Browser helpers may preserve only `CODEX_CLI_PATH`. When that path resolves to
   the exact running Shim, it can discover the CLI inside a validated official
-  Desktop bundle. An explicit `CODEXHOST_INSTALL_ROOT` remains authoritative;
+  Desktop bundle. An explicit `CODEXPLUS_INSTALL_ROOT` remains authoritative;
   a missing/invalid bundle is an error. Discovery never falls back to `PATH`.
 - The `node_repl` kernel resolves that CLI path, then clears both CLI overrides
   before invoking `sandbox -c ... -- <node> <kernel>`. Only this top-level
@@ -97,7 +97,7 @@ Three independent macOS helper paths need different handling.
   PID may be reused, while that Desktop keeps spawning helpers. The Shim walks a
   bounded, start-time-checked ancestry to the exact Desktop executable in the
   resolved official CLI's validated bundle. A direct Desktop child retains Host
-  routing; only a deeper descendant uses the stock CLI with `CODEXHOST_*`
+  routing; only a deeper descendant uses the stock CLI with `CODEXPLUS_*`
   bootstrap state removed. Without Launcher metadata or a validated Desktop
   ancestor, explicit Host/SSH routing is unchanged.
 - Only Desktop's main app-server may own the local Host Runtime. When the Shim's
@@ -106,7 +106,7 @@ Three independent macOS helper paths need different handling.
   Host Runtime lease, that caller runs on the stock CLI instead of failing.
   Desktop's own main app-server keeps the explicit ownership error.
 - A failed Host Runtime ends Desktop's stderr with
-  `codexhost shim: Host Runtime exited with code N: <last Host diagnostic>`, so
+  `codexplus shim: Host Runtime exited with code N: <last Host diagnostic>`, so
   the startup error, such as a Mapping Store owner, is not hidden behind Shim
   cleanup notes. Stock CLI stderr stays byte-for-byte unchanged.
 
@@ -128,14 +128,14 @@ as evidence of IAB success. Report an unavailable IAB independently.
 Focused macOS regressions:
 
 ```sh
-cargo test --locked -p codexhost-shim --features test-utils --test host_runtime_selection
-cargo test --locked -p codexhost-launcher host_chain_
-cargo test --locked -p codexhost-platform process_chain
-cargo test --locked -p codexhost-shim --features test-utils --test proxy macos_
-cargo test --locked -p codexhost-shim --features test-utils --test proxy reports_the_host_runtime_startup_failure
-cargo test --locked -p codexhost-shim --features test-utils --test proxy managed_remote_listener_refuses
-cargo test --locked -p codexhost-shim --features test-utils --test proxy browser_helper
-cargo test --locked -p codexhost-shim --features test-utils --test proxy rejects_missing_stock_cli
+cargo test --locked -p codexplus-shim --features test-utils --test host_runtime_selection
+cargo test --locked -p codexplus-launcher host_chain_
+cargo test --locked -p codexplus-platform process_chain
+cargo test --locked -p codexplus-shim --features test-utils --test proxy macos_
+cargo test --locked -p codexplus-shim --features test-utils --test proxy reports_the_host_runtime_startup_failure
+cargo test --locked -p codexplus-shim --features test-utils --test proxy managed_remote_listener_refuses
+cargo test --locked -p codexplus-shim --features test-utils --test proxy browser_helper
+cargo test --locked -p codexplus-shim --features test-utils --test proxy rejects_missing_stock_cli
 ```
 
 The native-helper test exchanges bytes through real Shim processes at direct and

@@ -26,7 +26,7 @@ Web 选择器 SHALL 只提供一个 Codex 入口。官方 Codex 可用时显示�
 - **THEN** Web 不显示 Codex 入口，其他 Harness 正常显示
 
 ### Requirement: 官方程序来源
-Host SHALL 优先使用 Desktop 自带的官方 Codex 程序，其次使用本机安装且版本不低于 0.161.0 的 `codex`。Host MUST 拒绝 codexhost shim 或代理程序。
+Host SHALL 优先使用 Desktop 自带的官方 Codex 程序，其次使用本机安装且版本不低于 0.161.0 的 `codex`。Host MUST 拒绝 codexplus shim 或代理程序。
 
 #### Scenario: 已安装 Desktop
 - **WHEN** Desktop 自带程序和本机 `codex` 同时存在
@@ -37,7 +37,7 @@ Host SHALL 优先使用 Desktop 自带的官方 Codex 程序，其次使用本�
 - **THEN** Web 可通过该程序新建和续聊官方 Codex Thread
 
 #### Scenario: 找到的是 shim
-- **WHEN** 发现结果指向 codexhost shim 或代理
+- **WHEN** 发现结果指向 codexplus shim 或代理
 - **THEN** Host 将其视为不可用，不启动它
 
 ### Requirement: 官方后台启动参数一致
@@ -116,7 +116,7 @@ Web SHALL 回答审批、非密码提问和表单式询问。对 Web 不能回�
 - **THEN** 消息正常发送到同一 Thread
 
 ### Requirement: Web 与 Desktop 共用官方 Thread
-通过 codexhost 打开的 Desktop 与 Web SHALL 操作同一批官方 Codex Thread，一端的消息、状态和审批结果 MUST 在另一端更新。同一 Codex 数据目录下的官方 Thread MUST 无需导入即可在 Web 显示。
+通过 codexplus 打开的 Desktop 与 Web SHALL 操作同一批官方 Codex Thread，一端的消息、状态和审批结果 MUST 在另一端更新。同一 Codex 数据目录下的官方 Thread MUST 无需导入即可在 Web 显示。
 
 #### Scenario: 两端同时打开
 - **WHEN** 同一 Thread 在 Web 和 Desktop 同时打开，一端发送消息

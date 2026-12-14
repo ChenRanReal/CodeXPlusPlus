@@ -1,6 +1,6 @@
 /** Native Thread references shared by messages, sidebar drag, menu, and Composer. */
-export const THREAD_REFERENCE_MIME = "application/x-codexhost-thread-reference";
-export const THREAD_REFERENCE_SOURCE = "codexhost-thread";
+export const THREAD_REFERENCE_MIME = "application/x-codexplus-thread-reference";
+export const THREAD_REFERENCE_SOURCE = "codexplus-thread";
 
 /** Bare message links, excluding surrounding prose punctuation and embedded URL schemes. */
 export const THREAD_LINK_PATTERN =

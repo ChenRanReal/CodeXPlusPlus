@@ -3,7 +3,7 @@ import {
   harnessPermissionModeCatalogSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   normalizeLegacyBase64ModelRef,
   type HarnessModelCatalog,
@@ -11,7 +11,7 @@ import {
   type HarnessPermissionModeCatalog,
   type HarnessSessionCapabilities,
   type HarnessSessionState,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 import type { DevinSessionInfo } from "./transport.js";
 

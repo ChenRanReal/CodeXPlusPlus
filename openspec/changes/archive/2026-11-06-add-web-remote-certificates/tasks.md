@@ -3,7 +3,7 @@
 ## 1. 签发与续期
 
 - [x] 1.1 TLS 入口：
-  - `@codexhost/remote-relay` 新增 `./client-hello` 导出，`readClientHello` 参数放宽为 `Duplex`，超时等其他行为不变。
+  - `@codexplus/remote-relay` 新增 `./client-hello` 导出，`readClientHello` 参数放宽为 `Duplex`，超时等其他行为不变。
   - `RelayTls` 改为由外部设置正式证书和挑战证书，先读 ClientHello 再分流，10 秒期限覆盖读 ClientHello 和握手。
 
   验证：
@@ -16,9 +16,9 @@
   - 自己轮询 authorization 和订单，不用 `waitForValidStatus`。
   - 一轮有编号和 10 分钟期限，作废后不再发请求、不写文件，只撤下自己设置的挑战证书。
   - 私钥用 `wx` 排他创建。
-  - 支持 `CODEXHOST_RELAY_ACME_DIRECTORY`。
+  - 支持 `CODEXPLUS_RELAY_ACME_DIRECTORY`。
 
-  验证：Pebble 集成测试（单独命令运行，`CODEXHOST_TEST_PEBBLE_DIR` 缺少时失败）覆盖：
+  验证：Pebble 集成测试（单独命令运行，`CODEXPLUS_TEST_PEBBLE_DIR` 缺少时失败）覆盖：
   - 首次签发后，手机侧 TLS 客户端用 Pebble 签发根校验通过。
   - `PEBBLE_AUTHZREUSE=0` 和 `100` 两种授权路径。
   - 续期沿用证书私钥。
@@ -43,7 +43,7 @@
 
 - [x] 2.1 状态：`WebRelayState` 增加 `certificate` 字段；连接设备页显示有效期、申请中、失败说明和下次重试时间、暂停提示。验证：Playwright 覆盖这些状态的文案，以及手机宽度下的布局。
 - [x] 2.2 文档：
-  - `docs/product/web-remote-access.md` 说明：证书自动申请、失败提示、证书透明日志会公开中转地址、`CODEXHOST_RELAY_ACME_DIRECTORY`。
+  - `docs/product/web-remote-access.md` 说明：证书自动申请、失败提示、证书透明日志会公开中转地址、`CODEXPLUS_RELAY_ACME_DIRECTORY`。
   - 说明采用 TLS-ALPN-01，不做 DNS-01，也不做备用证书机构的自动切换。
 
   验证：文档与实现一致。

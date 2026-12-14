@@ -1,5 +1,5 @@
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { harnessIdSchema, type JsonObject } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { harnessIdSchema, type JsonObject } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -33,7 +33,7 @@ async function initialize(fixture: Fixture): Promise<void> {
   expect(await readJsonLine(fixture.official.stdin)).toMatchObject({ method: "initialized" });
 }
 
-/** Native Codex owns any request without a codexhost marker or External Thread ID. */
+/** Native Codex owns any request without a codexplus marker or External Thread ID. */
 async function expectForwardedUnchanged(fixture: Fixture, request: JsonObject): Promise<void> {
   writeRequest(fixture.desktopInput, request);
   const forwarded = await readJsonLine(fixture.official.stdin);
@@ -202,14 +202,14 @@ describe("official Codex passthrough", () => {
     }
   });
 
-  it("still rejects a malformed codexhost transport Model", async () => {
+  it("still rejects a malformed codexplus transport Model", async () => {
     const fixture = createFixture();
     try {
       await initialize(fixture);
       writeRequest(fixture.desktopInput, {
         id: 2,
         method: "thread/start",
-        params: { model: "codexhost/pi-native@", cwd: "/synthetic" },
+        params: { model: "codexplus/pi-native@", cwd: "/synthetic" },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 2))).toMatchObject({
         id: 2,
@@ -221,14 +221,14 @@ describe("official Codex passthrough", () => {
     }
   });
 
-  it("still rejects a malformed codexhost thread/list cursor", async () => {
+  it("still rejects a malformed codexplus thread/list cursor", async () => {
     const fixture = createFixture();
     try {
       await initialize(fixture);
       writeRequest(fixture.desktopInput, {
         id: 2,
         method: "thread/list",
-        params: { cursor: "codexhost:thread-list:v1:not-a-cursor" },
+        params: { cursor: "codexplus:thread-list:v1:not-a-cursor" },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 2))).toMatchObject({
         id: 2,
@@ -243,7 +243,7 @@ describe("official Codex passthrough", () => {
   it("validates management parameters once an External Thread owns them", async () => {
     const fixture = createFixture();
     try {
-      const threadId = await startExternalThread(fixture, "codexhost/pi-native", 3);
+      const threadId = await startExternalThread(fixture, "codexplus/pi-native", 3);
       writeRequest(fixture.desktopInput, {
         id: 4,
         method: "thread/metadata/update",
@@ -261,7 +261,7 @@ describe("official Codex passthrough", () => {
   it("rejects an undecodable section move anchored before an External Thread", async () => {
     const fixture = createFixture();
     try {
-      const threadId = await startExternalThread(fixture, "codexhost/pi-native", 3);
+      const threadId = await startExternalThread(fixture, "codexplus/pi-native", 3);
       writeRequest(fixture.desktopInput, {
         id: 4,
         method: "thread/section/move",
@@ -312,7 +312,7 @@ describe("official Codex passthrough", () => {
       await fixture.ready;
       writeRequest(fixture.desktopInput, {
         id: 2,
-        method: "codexhost/harness/accounts/sources",
+        method: "codexplus/harness/accounts/sources",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 2))).toMatchObject({

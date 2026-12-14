@@ -1,4 +1,4 @@
-const STORAGE_KEY = "codexhost.direct.v1";
+const STORAGE_KEY = "codexplus.direct.v1";
 const MINUTE = 60_000;
 const COOLDOWNS = [10 * MINUTE, 60 * MINUTE, 360 * MINUTE, 1440 * MINUTE] as const;
 const MAX_NETWORKS = 32;

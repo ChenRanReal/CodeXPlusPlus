@@ -25,14 +25,14 @@ describe("Console Server release bundle", () => {
   });
 
   it("bundles a standalone console entrypoint with its page script", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-server-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-server-"));
     try {
       const outputPath = path.join(directory, "console-server.mjs");
       await buildConsoleServerBundle({ repositoryRoot, outputPath });
       const source = await readFile(outputPath, "utf8");
       expect(source).toContain("console-web.js");
       expect(source).not.toContain("@anthropic-ai/");
-      expect(source).not.toContain("@codexhost/adapter-");
+      expect(source).not.toContain("@codexplus/adapter-");
       const usage = spawnSync(process.execPath, [outputPath, "--help"], { encoding: "utf8" });
       expect(usage.stderr).toMatch(/^usage: console-server/u);
       expect(usage.status).toBe(2);

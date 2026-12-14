@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import path from "node:path";
 
-import type { DailyCheckinAttempt } from "@codexhost/harness-adapter/daily-checkin";
+import type { DailyCheckinAttempt } from "@codexplus/harness-adapter/daily-checkin";
 
 import { readTraePersonalSession, type TraePersonalSession } from "./account-auth.js";
 

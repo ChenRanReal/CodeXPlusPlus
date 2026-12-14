@@ -4,9 +4,9 @@
 
 ## 本机 CLI
 
-同一系统用户运行的终端脚本或 bot 可直接使用 `codexhost harness`、`delegate`、`thread` 和 `events`，无需 `client add` 或令牌环境变量。Host 必须已运行且外部监听已启用，CLI 不会自动启动 Host。
+同一系统用户运行的终端脚本或 bot 可直接使用 `codexplus harness`、`delegate`、`thread` 和 `events`，无需 `client add` 或令牌环境变量。Host 必须已运行且外部监听已启用，CLI 不会自动启动 Host。
 
-- Host 成功开启本机监听后，原子写入 `<数据目录>/cli-credentials.json`（默认 `~/.codexhost/cli-credentials.json`），包含端点、短期令牌和进程信息。文件以 0600 创建；CLI 在 POSIX 上检查当前用户所有权和私有权限，并拒绝符号链接、非回环地址及已退出进程的凭据。Windows 依赖用户数据目录的 ACL，不能把数据目录设为其他用户可读写的共享目录。
+- Host 成功开启本机监听后，原子写入 `<数据目录>/cli-credentials.json`（默认 `~/.codexplus/cli-credentials.json`），包含端点、短期令牌和进程信息。文件以 0600 创建；CLI 在 POSIX 上检查当前用户所有权和私有权限，并拒绝符号链接、非回环地址及已退出进程的凭据。Windows 依赖用户数据目录的 ACL，不能把数据目录设为其他用户可读写的共享目录。
 - 该令牌只存在于当前监听的内存及私有凭据文件，不写入命名客户端注册表。Host 重启会更换令牌；正常关闭仅删除自己发布的凭据。原有 `external-client-endpoint.json` 仍不包含令牌。
 - 自动认证的 CLI 共用 `client:local-cli` 来源及事件日志，可用 `thread list --client local-cli` 查找任务；`local-cli` 是保留名称。需要独立应用身份时，仍可显式登记命名客户端。
 - 连接优先级：完整的 Host 注入参数 → 显式客户端令牌／令牌文件 → 本机私有凭据。部分缺失的 Host 参数仍报错，不自动改变内部会话身份；显式令牌无效时不会回退到本机凭据。
@@ -14,10 +14,10 @@
 
 ### 委派时选择 Model 与速度
 
-`codexhost harness inspect <harness>` 列出的 Model ID 可直接复制给 `--model`。单值 Harness 是原生 Model ID；Pi、OMP、OpenCode、DeepSeek、ZCode 是 `<provider>/<model>`，例如 `codex-pi/gpt-5.6-sol`。加 `~fast` 或 `~ultrafast` 后缀表示对应档位。Thinking 由 `--thinking` 单独设置。例如：
+`codexplus harness inspect <harness>` 列出的 Model ID 可直接复制给 `--model`。单值 Harness 是原生 Model ID；Pi、OMP、OpenCode、DeepSeek、ZCode 是 `<provider>/<model>`，例如 `codex-pi/gpt-5.6-sol`。加 `~fast` 或 `~ultrafast` 后缀表示对应档位。Thinking 由 `--thinking` 单独设置。例如：
 
 ```sh
-codexhost delegate start --harness codex --cwd "$PWD" \
+codexplus delegate start --harness codex --cwd "$PWD" \
   --model 'gpt-6.2-sol~ultrafast' --thinking max --task "执行任务"
 ```
 
@@ -33,9 +33,9 @@ codexhost delegate start --harness codex --cwd "$PWD" \
 `harness`、`delegate`、`thread`、`host info` 和 `project list` 支持 `--format json|compact|text`。默认 `json` 保留完整返回结构；`compact` 使用 Thread 链接和精简 JSON 字段。`text` 面向人和 Agent 阅读，信息至少覆盖 compact，以键值行显示嵌套字段（如 `watch.state`、`threads.0.title`），不做 JSON 字符串转义。
 
 ```sh
-codexhost thread read <thread> --format text
-codexhost thread read <thread> --view messages --format text
-codexhost thread watches --format text
+codexplus thread read <thread> --format text
+codexplus thread read <thread> --view messages --format text
+codexplus thread watches --format text
 ```
 
 `thread read` / `wait` 的 `result` 文本以 `thread: <链接>   harness: <id>   status: <状态>` 开头，随后显示可用的 Turn、结果可用性、超时或运行中进度，再以单独一行 `---` 分隔正文。`messages` 文本先显示 `totalTurns`、`from`、`to` 总览，再显示 Thread 元数据和 `---`；每个 Turn 一个 `#<序号> <状态>` 小节，先列用户输入，再列最终回复。正文保留真实换行、引号和缩进，顺序与 JSON 一致，输出以换行结束。`thread watches` 每个 watch 一行，元数据里的换行折叠为空格。
@@ -75,33 +75,33 @@ CLI、HTTP、MCP 共用 `thread read` / `wait` 的读取投影：
 ### 调试导出（很少使用）
 
 ```sh
-codexhost thread export <thread> [--out <path>] [--format json|compact|text]
+codexplus thread export <thread> [--out <path>] [--format json|compact|text]
 ```
 
 Rarely needed: debugging only. Exports the full Thread to a JSON file and returns its path.
 
 导出文件为 `{exportedAt, thread, turns}`，保留 Host 当前持有的元数据与全部 Turns/items，按原始顺序，不过滤或分页。官方 Codex 使用 `thread/read(includeTurns: true)`；外部 Harness 使用现有 Host 历史投影，活动 Turn 使用完整物化快照。不会读取各 Harness 的原始日志；原生接口未提供的字段保持缺省。
 
-默认写入 `<数据目录>/exports/<threadId>-<UTC 时间戳>.json`（`CODEXHOST_DATA_DIR`，默认 `~/.codexhost`）。`--out` 相对路径由 CLI 按调用方 cwd 解析。自动创建目录，以 0600 临时文件加 rename 原子写入；指定文件存在时直接覆盖。Windows 权限依赖数据目录 ACL。
+默认写入 `<数据目录>/exports/<threadId>-<UTC 时间戳>.json`（`CODEXPLUS_DATA_DIR`，默认 `~/.codexplus`）。`--out` 相对路径由 CLI 按调用方 cwd 解析。自动创建目录，以 0600 临时文件加 rename 原子写入；指定文件存在时直接覆盖。Windows 权限依赖数据目录 ACL。
 
 所有格式只返回 `{threadId, harnessId, path, bytes, turns, complete}`，`text` 为键值行，不返回会话正文。`turns` 是数量；`complete=false` 表示会话仍在运行，文件是导出时的快照，而非原生历史完整性的保证。同一操作也提供给 HTTP `POST /v1/thread/export`（`threadId`、可选 `out`）和 MCP `thread_export(thread, out?)`；文件路径均位于接收请求的 Host，HTTP/MCP 的相对路径相对该 Host 的 cwd。不能跨远程 Host 导出；返回与其他非读取操作相同的错误。
 
 ## 登记与认证
 
-- `codexhost client add <name> [--scope read|dispatch]` 生成 `chc_` 开头的随机令牌并只输出一次；`client list` 列出名称、登记时间与权限范围；`client set <name> --scope read|dispatch` 修改权限范围，令牌不变，下一次请求生效；`client remove` 立即吊销。
+- `codexplus client add <name> [--scope read|dispatch]` 生成 `chc_` 开头的随机令牌并只输出一次；`client list` 列出名称、登记时间与权限范围；`client set <name> --scope read|dispatch` 修改权限范围，令牌不变，下一次请求生效；`client remove` 立即吊销。
 - 权限范围在执行前由外部监听的路由统一检查，HTTP 与 MCP 工具走同一处。`read` 只能使用 `host info`、`project list`、`harness list`、`harness inspect`、`thread read`、`thread file`、`thread wait`、`thread watches`、`thread list` 与事件（`/v1/events`、`/v1/events/poll`）；其余路由（`delegate start`、`thread send`、`answer`、`export`、`cancel`、`watch`，以及以后新增的路由）需要 `dispatch`，`read` 客户端调用时返回 `FORBIDDEN`，不改变任何 Thread。
 - `client add` 默认 `dispatch`；权限范围出现之前登记的客户端与自动认证的 `local-cli` 都按 `dispatch` 处理。
-- 登记保存在 `<数据目录>/external-clients.json`（默认 `~/.codexhost`，仅当前用户可读写），只存加盐 SHA-256 摘要。CLI 直接编辑该文件，因此 Runtime 未运行时也能登记；Runtime 按文件修改时间重读，删除在下一次请求生效。
+- 登记保存在 `<数据目录>/external-clients.json`（默认 `~/.codexplus`，仅当前用户可读写），只存加盐 SHA-256 摘要。CLI 直接编辑该文件，因此 Runtime 未运行时也能登记；Runtime 按文件修改时间重读，删除在下一次请求生效。
 - 名称只允许小写字母、数字和连字符，同时用作事件日志的目录名；`local-cli` 保留给自动认证的本机 CLI。
 
 ## 监听与发现
 
-- 本机共享后台 Host、本机 Desktop Runtime 与受管 Remote Host 均在 `127.0.0.1:4398` 提供外部监听；`CODEXHOST_EXTERNAL_CLIENT_PORT` 改端口，`off` 关闭；Launcher、Host 启动封装与 Web 预览清理继承环境时保留该变量，因此它对新启动的共享 Host 生效，已在运行的 Host 重启前沿用原端口。端口被占用时只停用外部监听并写诊断，Host 的其他功能不受影响。不要求 GUI 或 Web 页面保持打开，Remote Host 的委派使用其共享执行会话。
-- Remote Host 的客户端登记、凭据与事件使用该 Host 的数据目录（默认 `~/.codexhost/remote/data`）。运行 `codexhost client` 时须使用相同的 `CODEXHOST_DATA_DIR`。
+- 本机共享后台 Host、本机 Desktop Runtime 与受管 Remote Host 均在 `127.0.0.1:4398` 提供外部监听；`CODEXPLUS_EXTERNAL_CLIENT_PORT` 改端口，`off` 关闭；Launcher、Host 启动封装与 Web 预览清理继承环境时保留该变量，因此它对新启动的共享 Host 生效，已在运行的 Host 重启前沿用原端口。端口被占用时只停用外部监听并写诊断，Host 的其他功能不受影响。不要求 GUI 或 Web 页面保持打开，Remote Host 的委派使用其共享执行会话。
+- Remote Host 的客户端登记、凭据与事件使用该 Host 的数据目录（默认 `~/.codexplus/remote/data`）。运行 `codexplus client` 时须使用相同的 `CODEXPLUS_DATA_DIR`。
 - 无界面的共享执行会话在首次原生 Codex 委派前协商官方协议；使用默认模型无需先查询模型目录或打开 Desktop。
 - 监听只接受客户端令牌，不接受 Host 内部令牌；令牌缺失、未知或已吊销都返回相同的 `UNAUTHORIZED`，不透露客户端名称。
 - Runtime 写出 `<数据目录>/external-client-endpoint.json`（端点、进程标识、启动时间，不含令牌），退出时只删除自己写的那份。
-- CLI 有 Host 提供的连接参数时照旧使用；没有时，显式 `CODEXHOST_CLIENT_TOKEN` 或 `CODEXHOST_CLIENT_TOKEN_FILE` 经描述文件或配置端口连接外部监听；都未配置时读取本机私有凭据。没有可用凭据时提示启动或更新 Host，也可配置命名客户端令牌。
+- CLI 有 Host 提供的连接参数时照旧使用；没有时，显式 `CODEXPLUS_CLIENT_TOKEN` 或 `CODEXPLUS_CLIENT_TOKEN_FILE` 经描述文件或配置端口连接外部监听；都未配置时读取本机私有凭据。没有可用凭据时提示启动或更新 Host，也可配置命名客户端令牌。
 - Host 内部控制服务与外部监听共用 `routeDelegationRequest` 路由表，语义不会分叉。
 
 ## 客户端作为来源
@@ -123,9 +123,9 @@ Rarely needed: debugging only. Exports the full Thread to a JSON file and return
 
 - 被通知方为客户端的 watch 停下时，Host 不启动 Turn，而是在 `<数据目录>/client-events/<name>/<UTC 日期>.jsonl` 追加事件，写入并 fsync 后才算投递。事件只含标识、时间、结果、来源 Turn、Harness、深度链接与引用，不含会话内容。
 - 事件标识由时钟（微秒）派生，在进程内严格递增，重启后从已有最大值之上继续。多个 Runtime 共用数据目录时标识可能交错，但不会重复使用同一进程内的值。
-- 整日超过保留期（默认 7 天，`CODEXHOST_CLIENT_EVENT_RETENTION_DAYS`）的文件被删除，删除范围记在 `pruned.json`；早于该范围的游标返回 `CURSOR_EXPIRED` 与当前最早事件标识，客户端用 `thread list --client` 对账。
+- 整日超过保留期（默认 7 天，`CODEXPLUS_CLIENT_EVENT_RETENTION_DAYS`）的文件被删除，删除范围记在 `pruned.json`；早于该范围的游标返回 `CURSOR_EXPIRED` 与当前最早事件标识，客户端用 `thread list --client` 对账。
 - 崩溃留下的半行被跳过，下一次追加先补换行，不会吞掉新事件。
-- 读取方式：`GET /v1/events`（SSE，按 `Last-Event-ID` 或 `?after=` 补发后推送，25 秒心跳；客户端被删除后在心跳时关闭）、`POST /v1/events/poll`（long-poll，最多等 60 秒）、`codexhost events [--after] [--follow]`。三者都不带游标时从保留的最早事件开始补发，客户端应保存最后一个事件标识，下次从它之后读取；事件标识也可用于去重。
+- 读取方式：`GET /v1/events`（SSE，按 `Last-Event-ID` 或 `?after=` 补发后推送，25 秒心跳；客户端被删除后在心跳时关闭）、`POST /v1/events/poll`（long-poll，最多等 60 秒）、`codexplus events [--after] [--follow]`。三者都不带游标时从保留的最早事件开始补发，客户端应保存最后一个事件标识，下次从它之后读取；事件标识也可用于去重。
 
 ## MCP
 
@@ -133,7 +133,7 @@ Rarely needed: debugging only. Exports the full Thread to a JSON file and return
 
 ### 设备与项目发现
 
-CLI 提供 `codexhost host info --refresh true|false` 和 `codexhost project list --query <文本> --offset <位置> --limit <数量> --refresh true|false`，与 MCP 使用相同的实现；内部控制连接和独立客户端连接都可使用。
+CLI 提供 `codexplus host info --refresh true|false` 和 `codexplus project list --query <文本> --offset <位置> --limit <数量> --refresh true|false`，与 MCP 使用相同的实现；内部控制连接和独立客户端连接都可使用。
 
 每台 Host 的外部 MCP 还提供两个只读工具，供客户端在多设备之间选择执行位置：
 
@@ -154,7 +154,7 @@ CLI 提供 `codexhost host info --refresh true|false` 和 `codexhost project lis
 
 `projectRoots` 与 `defaultWorkspace` 必须是绝对路径，扫描根目录最多 16 个。扫描最多深入三层，发现仓库后不扫描其内部；忽略符号链接子目录、隐藏目录和常见依赖/构建目录，最多检查 2,000 个目录、返回 200 个仓库。缺失或不可读的根目录由 `unavailableRoots` 报告，达到上限由 `truncated` 报告，不能把截断列表视为完整列表。项目列表每页默认 50 项、最多 100 项，使用 `nextOffset` 继续；`query` 按名称、路径、origin、描述和技术栈过滤。
 
-工具版本和项目快照各缓存 60 秒，返回 `observedAt`；项目快照的有效期从扫描成功完成时计算。`refresh: true` 重新探测，但相同根目录仍复用进行中的扫描；扫描根目录变化使项目缓存失效。没有后台同步进程或持久环境快照。客户端对各个已配置 Host 查询这些信息，结合 `harness_list` 自行选择设备、Agent 与工作目录；Host 不维护跨设备任务分类或固定路由表。委派时可同时记录来源对话引用和 `codexhost://device/<设备标识>`，使异步回执能选择正确的 Host 读取结果。
+工具版本和项目快照各缓存 60 秒，返回 `observedAt`；项目快照的有效期从扫描成功完成时计算。`refresh: true` 重新探测，但相同根目录仍复用进行中的扫描；扫描根目录变化使项目缓存失效。没有后台同步进程或持久环境快照。客户端对各个已配置 Host 查询这些信息，结合 `harness_list` 自行选择设备、Agent 与工作目录；Host 不维护跨设备任务分类或固定路由表。委派时可同时记录来源对话引用和 `codexplus://device/<设备标识>`，使异步回执能选择正确的 Host 读取结果。
 
 `thread_read` 在已知时返回执行主机上的 `cwd`。MCP 另提供 `thread_file_read(thread, path, offset?, limit?, revision?)`，对应外部 HTTP 的 `POST /v1/thread/file`（使用 `threadId`）。该只读接口仅导出最新最终报告中 Markdown 链接明确引用、且位于该 Thread 实际工作区内的普通文件；解析符号链接后仍须位于工作区。没有最终结果或工作区时拒绝读取，不扫描目录，也不导出报告中的远程 URL。读取前后校验真实路径，并比较打开文件的设备及 inode 身份以拒绝检测到的目录或文件替换；这些检查依赖文件系统提供稳定身份，不是基于目录句柄的原子沙箱，不能作为抵御恶意本地进程持续替换目录的隔离边界。
 
@@ -162,24 +162,24 @@ CLI 提供 `codexhost host info --refresh true|false` 和 `codexhost project lis
 
 ## 接入示例
 
-CLI 用 `codexhost thread file <thread> --path <文件> --offset <位置> --limit <字节数> --revision <版本>` 读取同一套经过报告引用及工作区校验的文件分块。
+CLI 用 `codexplus thread file <thread> --path <文件> --offset <位置> --limit <字节数> --revision <版本>` 读取同一套经过报告引用及工作区校验的文件分块。
 
-- Claude Code：`claude mcp add --transport http codexhost http://127.0.0.1:4398/mcp --header "Authorization: Bearer <token>"`。
+- Claude Code：`claude mcp add --transport http codexplus http://127.0.0.1:4398/mcp --header "Authorization: Bearer <token>"`。
 - Claude Desktop：设置里的自定义 connector 由 Anthropic 云端连接，访问不到 `127.0.0.1`；本机 `claude_desktop_config.json` 的 `mcpServers` 只支持 stdio。用 `mcp-remote` 桥接：
 
   ```json
   {
     "mcpServers": {
-      "codexhost": {
+      "codexplus": {
         "command": "npx",
         "args": [
           "-y",
           "mcp-remote",
           "http://127.0.0.1:4398/mcp",
           "--header",
-          "Authorization:${CODEXHOST_AUTH}"
+          "Authorization:${CODEXPLUS_AUTH}"
         ],
-        "env": { "CODEXHOST_AUTH": "Bearer <token>" }
+        "env": { "CODEXPLUS_AUTH": "Bearer <token>" }
       }
     }
   }
@@ -191,4 +191,4 @@ CLI 用 `codexhost thread file <thread> --path <文件> --offset <位置> --limi
 
 - 本地监听只绑定 `127.0.0.1`；tailnet、公网与 webhook 推送见 `openspec/changes/add-remote-client-access`。
 - 外部客户端发起的 Thread 与其他 Thread 一样出现在 Desktop 侧栏；按客户端分组尚未提供。
-- npm 安装没有自带 Node：在 codexhost 会话之外运行 `codexhost client`、`codexhost events` 等命令时，需要 `CODEXHOST_CLI_NODE_PATH` 指向一个 Node。MCP 与 HTTP 客户端不受影响。
+- npm 安装没有自带 Node：在 codexplus 会话之外运行 `codexplus client`、`codexplus events` 等命令时，需要 `CODEXPLUS_CLI_NODE_PATH` 指向一个 Node。MCP 与 HTTP 客户端不受影响。

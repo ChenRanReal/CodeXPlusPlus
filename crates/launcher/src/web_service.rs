@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use codexhost_platform::{
+use codexplus_platform::{
     configure_background_command, configure_detached_service_command, node_entrypoint_path,
     spawn_supervised,
 };
@@ -53,7 +53,7 @@ impl ReadyOwner {
     /// process is confirmed absent or replaced. An error means presence could
     /// not be inspected and must not be treated as an exit.
     pub fn web_running(&self) -> Result<bool, Box<dyn Error>> {
-        match codexhost_platform::observe_process_identity(self.web_pid) {
+        match codexplus_platform::observe_process_identity(self.web_pid) {
             Ok(Some(identity)) => Ok(identity.parent_id == self.pid
                 && (self.web_started_at_micros == 0
                     || identity.started_at_micros == self.web_started_at_micros)),
@@ -95,7 +95,7 @@ pub(super) fn owner(data: &Path) -> Result<Option<ReadyOwner>, Box<dyn Error>> {
     // A supervisor that cannot be inspected is not known to have exited:
     // report the failure instead of treating it as absent, so ensure and stop
     // never race a live Web on the strength of a failed query.
-    match codexhost_platform::observe_process_identity(record.pid) {
+    match codexplus_platform::observe_process_identity(record.pid) {
         Ok(Some(identity)) if identity.started_at_micros == record.started_at_micros => {
             Ok(Some(record))
         }
@@ -201,8 +201,8 @@ fn serve(options: &Options) -> Result<(), Box<dyn Error>> {
         .ready
         .as_ref()
         .ok_or("Internal Web startup requires --ready-file")?;
-    let _independent = codexhost_platform::register_independent_service()?;
-    let supervisor = codexhost_platform::process_snapshot(std::process::id())?;
+    let _independent = codexplus_platform::register_independent_service()?;
+    let supervisor = codexplus_platform::process_snapshot(std::process::id())?;
     let node_ready = options.data.join("web-service-node-ready.json");
     let stop = options.data.join(STOP);
     remove_file(&stop)?;
@@ -237,8 +237,8 @@ fn serve(options: &Options) -> Result<(), Box<dyn Error>> {
                 )
                 .arg("--ch-launcher")
                 .arg(env::current_exe()?)
-                .env("CODEXHOST_DATA_DIR", &options.data)
-                .envs(codexhost_platform::proxy_environment())
+                .env("CODEXPLUS_DATA_DIR", &options.data)
+                .envs(codexplus_platform::proxy_environment())
                 .stderr(Stdio::piped());
             configure_background_command(&mut command);
             let mut child = spawn_supervised(&mut command)?;
@@ -273,7 +273,7 @@ fn serve(options: &Options) -> Result<(), Box<dyn Error>> {
                             started_at_micros: supervisor.started_at_micros,
                             executable: supervisor.executable.clone(),
                             web_pid: child.id(),
-                            web_started_at_micros: codexhost_platform::process_identity(child.id())
+                            web_started_at_micros: codexplus_platform::process_identity(child.id())
                                 .map(|process| process.started_at_micros)
                                 .unwrap_or(0),
                             version: env!("CARGO_PKG_VERSION").into(),
@@ -354,7 +354,7 @@ fn serve(options: &Options) -> Result<(), Box<dyn Error>> {
 // reuse is excluded by the started_at_micros comparison.
 fn remove_ready_record_if_owned(
     data: &Path,
-    supervisor: &codexhost_platform::ProcessSnapshot,
+    supervisor: &codexplus_platform::ProcessSnapshot,
 ) -> Result<(), Box<dyn Error>> {
     let _guard = lifecycle_lock(data, READY_LOCK)?;
     let file = data.join(READY);
@@ -371,7 +371,7 @@ fn remove_ready_record_if_owned(
     Ok(())
 }
 
-// A supervisor can exit (crash, forced restart of CodeHost) while its Node
+// A supervisor can exit (crash, forced restart of CodeX++) while its Node
 // Web child keeps running and holds the fixed port. The ready record then
 // names a dead supervisor, so `owner` reports no service and the next
 // startup would launch a new Web that cannot bind the port. When the record
@@ -406,7 +406,7 @@ fn stop_orphaned_web_service(
     };
     // A supervisor that could not be inspected is not known to have exited;
     // report the failure so the record stays available for retries.
-    match codexhost_platform::observe_process_identity(record.pid) {
+    match codexplus_platform::observe_process_identity(record.pid) {
         Ok(Some(identity)) if identity.started_at_micros == record.started_at_micros => {
             return Ok(false);
         }
@@ -446,7 +446,7 @@ fn stop_orphaned_web_service(
         remove_file(&file)?;
         return Ok(false);
     }
-    let identity = match codexhost_platform::observe_process_identity(record.web_pid) {
+    let identity = match codexplus_platform::observe_process_identity(record.web_pid) {
         Ok(Some(identity)) => identity,
         Ok(None) => {
             // The child is confirmed gone; the record is no longer retryable.
@@ -466,11 +466,11 @@ fn stop_orphaned_web_service(
     // Terminate only the verified Node instance. Unix signal delivery here is
     // scoped to this single identity (SIGTERM, then SIGKILL); it does not
     // claim an atomic cross-platform reclaim of the whole process tree.
-    codexhost_platform::terminate_process_identity(&identity, false)?;
+    codexplus_platform::terminate_process_identity(&identity, false)?;
     let started = Instant::now();
     let mut forced = false;
     loop {
-        match codexhost_platform::observe_process_identity(record.web_pid) {
+        match codexplus_platform::observe_process_identity(record.web_pid) {
             Ok(None) => break,
             Ok(Some(current)) if current.started_at_micros != record.web_started_at_micros => {
                 break;
@@ -480,7 +480,7 @@ fn stop_orphaned_web_service(
             Err(_) => {}
         }
         if !forced && started.elapsed() > Duration::from_secs(5) {
-            codexhost_platform::terminate_process_identity(&identity, true)?;
+            codexplus_platform::terminate_process_identity(&identity, true)?;
             forced = true;
         }
         if started.elapsed() > Duration::from_secs(10) {
@@ -509,7 +509,7 @@ pub(super) fn stop(
     publish_status(&options.data.join(STOP), "stop\n")?;
     let started = Instant::now();
     loop {
-        match codexhost_platform::observe_process_identity(record.pid) {
+        match codexplus_platform::observe_process_identity(record.pid) {
             Ok(Some(identity)) if identity.started_at_micros == record.started_at_micros => {}
             // Absent or replaced: the supervisor is confirmed gone.
             Ok(_) => break,
@@ -572,7 +572,7 @@ pub fn run(arguments: &[String]) -> Result<(), Box<dyn Error>> {
         "ensure" => ensure(&options, None),
         "serve" => serve(&options),
         "stop" => stop(&options, None).map(|_| ()),
-        _ => Err("usage: codexhost web-service <ensure|stop> --node <file> --host-node <file> --web-runtime <file> --host-runtime <file> --data <directory>".into()),
+        _ => Err("usage: codexplus web-service <ensure|stop> --node <file> --host-node <file> --web-runtime <file> --host-runtime <file> --data <directory>".into()),
     }
 }
 

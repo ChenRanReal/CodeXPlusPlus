@@ -9,7 +9,7 @@ import type { ChatViewSlotProps } from "../contract/slots.ts";
 import { restoreResponseAnnotationRange } from "./response-selection.ts";
 import css from "./SelectionActions.module.css";
 
-const HIGHLIGHT_NAME = "codexhost-response-annotation";
+const HIGHLIGHT_NAME = "codexplus-response-annotation";
 const MARK_HEIGHT = 24;
 
 export function lastSelectionRect(range: Range): DOMRect | undefined {

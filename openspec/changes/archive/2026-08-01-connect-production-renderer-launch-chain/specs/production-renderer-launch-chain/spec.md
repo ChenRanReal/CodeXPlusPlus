@@ -2,17 +2,17 @@
 
 ### Requirement: 安装入口显示生产Agent控件
 
-受支持Desktop build中，安装后的codexhost Launcher SHALL通过正式Desktop Controller安装Renderer Extension，并 SHALL显示Codex、Pi与Claude Code Composer Agent控件。生产行为 MUST复用`versioned-renderer-agent-routing`定义的Composer、transport、标题隔离和fail-closed语义。
+受支持Desktop build中，安装后的codexplus Launcher SHALL通过正式Desktop Controller安装Renderer Extension，并 SHALL显示Codex、Pi与Claude Code Composer Agent控件。生产行为 MUST复用`versioned-renderer-agent-routing`定义的Composer、transport、标题隔离和fail-closed语义。
 
 #### Scenario: 用户点击安装后的App
 
-- **WHEN**用户无参数启动已安装codexhost并且Desktop结构受支持
+- **WHEN**用户无参数启动已安装codexplus并且Desktop结构受支持
 - **THEN**官方Codex Desktop MUST启动并在主Composer显示Codex、Pi与Claude Code Agent控件
 - **AND**生产Renderer MUST NOT显示任何开发诊断控件
 
 #### Scenario: 无参数入口初始选择Pi
 
-- **WHEN**用户无参数启动已安装codexhost
+- **WHEN**用户无参数启动已安装codexplus
 - **THEN**Launcher MUST让生产Renderer把新Composer初始显示为Pi
 - **AND**Host对未携带外部transport carrier的创建 MUST使用Codex作为安全fallback
 
@@ -31,7 +31,7 @@
 #### Scenario: 用户选择Claude Code并提交
 
 - **WHEN**用户在生产Agent控件选择Claude Code并提交新Thread
-- **THEN**原生创建 MUST携带`codexhost/claude-code-native`并由默认注册的Claude Code Adapter处理
+- **THEN**原生创建 MUST携带`codexplus/claude-code-native`并由默认注册的Claude Code Adapter处理
 - **AND**Claude未安装或未认证时 MUST返回明确Harness错误且 MUST NOT回落Codex或Pi
 
 ### Requirement: 生产Renderer编排归属Desktop Control

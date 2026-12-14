@@ -83,7 +83,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: "harness_list",
-    description: "List the Harnesses this codexhost can delegate to.",
+    description: "List the Harnesses this codexplus can delegate to.",
     inputSchema: { type: "object", properties: {} },
     call: () => ({ route: "/v1/harness/list", body: {} }),
   },
@@ -601,7 +601,7 @@ export function externalClientMcp(route: ExternalClientRouter): ExternalClientSt
           rpcResult(id, {
             protocolVersion,
             capabilities: { tools: { listChanged: false } },
-            serverInfo: { name: "codexhost", version: "1" },
+            serverInfo: { name: "codexplus", version: "1" },
             instructions:
               "Delegate work to agents on this device. Use host_info and project_list to choose a device and workspace, then harness_list to select an Agent; delegate_start without parentThread needs cwd. Results are read with thread_read; completion events come from events_poll.",
           }),

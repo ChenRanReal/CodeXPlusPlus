@@ -24,8 +24,8 @@ describe("release distribution metadata", () => {
       target: "windows-arm64",
     });
 
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-distribution-"));
-    const output = path.join(root, "codexhost-distribution.json");
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-distribution-"));
+    const output = path.join(root, "codexplus-distribution.json");
     try {
       await writeDistributionMetadata(output, {
         version: "1.2.3",

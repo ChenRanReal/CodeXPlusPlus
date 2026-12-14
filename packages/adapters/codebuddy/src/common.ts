@@ -4,12 +4,12 @@ import {
   type HarnessErrorCode,
   type HarnessResult,
   type HarnessSessionCapabilities,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   type HarnessCommandCatalog,
   type HarnessId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export const CODEBUDDY_ID = harnessIdSchema.parse("codebuddy");
 export interface CodeBuddyRuntimeProfile {

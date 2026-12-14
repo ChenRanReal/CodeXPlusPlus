@@ -24,7 +24,7 @@
 - **不解析错误文字。** 失败分类只看结构化字段：authorization 终态、problem 类型、`Retry-After`。`acme-client` 会把错误响应转成只有文字的 `Error`，所以关闭它的库内重试，用它公开的 axios 实例记录响应。
 - **不做备用证书机构的自动切换。**
 - **不做 CAA `accounturi`。** 每台电脑账户不同，要给每个子域写 DNS 记录，而且挡不住控制 Relay 的一方。
-- **证书机构地址可用环境变量 `CODEXHOST_RELAY_ACME_DIRECTORY` 覆盖。** 默认是 Let's Encrypt 生产环境。真实环境验收要先用 Let's Encrypt staging，自动化测试要用本地 Pebble，所以这个覆盖确实需要。
+- **证书机构地址可用环境变量 `CODEXPLUS_RELAY_ACME_DIRECTORY` 覆盖。** 默认是 Let's Encrypt 生产环境。真实环境验收要先用 Let's Encrypt staging，自动化测试要用本地 Pebble，所以这个覆盖确实需要。
 
 ## Capabilities
 
@@ -40,6 +40,6 @@
 
 - `packages/web-server`：新增证书管理模块（`src/remote-relay/` 下），扩展进程内 TLS 以应答 `acme-tls/1`；新增依赖 `acme-client`。
 - `packages/remote-relay`：增加 ClientHello 解析的公开导出，电脑端复用它读取 ALPN。
-- `packages/shared-contracts`、`apps/web-ui`（`ui-codexhost`）：证书状态。
+- `packages/shared-contracts`、`apps/web-ui`（`ui-codexplus`）：证书状态。
 - 新电脑首次申请受证书机构对同一注册域名的新证书限额约束，部署者需参考 [Let's Encrypt 速率限制](https://letsencrypt.org/docs/rate-limits/)。
 - 证书会进入公开的证书透明日志，中转地址因此是公开的；访问安全依赖 token，不依赖地址保密。

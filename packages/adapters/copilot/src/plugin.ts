@@ -1,5 +1,5 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
-import { createHarnessInstaller, resolveNpmUninstaller } from "@codexhost/harness-discovery";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
+import { createHarnessInstaller, resolveNpmUninstaller } from "@codexplus/harness-discovery";
 import { CopilotAdapter } from "./adapter.js";
 import { resolveCopilotExecutable } from "./command.js";
 import { createCopilotInstallation } from "./installation.js";

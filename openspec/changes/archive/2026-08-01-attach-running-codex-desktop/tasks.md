@@ -25,7 +25,7 @@
 
 ## 5. Launcher Integration
 
-- [x] 5.1 Preserve the existing no-Desktop launch path and reuse a live codexhost-controlled instance
+- [x] 5.1 Preserve the existing no-Desktop launch path and reuse a live codexplus-controlled instance
 - [x] 5.2 Keep Start Menu and CLI errors explicit for an independently started official Desktop without automatically terminating it
 - [x] 5.3 Add Launcher CLI integration coverage for clean launch, controlled reuse, stale recovery, and official-instance rejection
 
@@ -34,4 +34,4 @@
 - [x] 6.1 Run focused Rust format, Clippy, and Launcher/platform tests plus desktop-control lint, typecheck, and tests
 - [x] 6.2 Run strict OpenSpec validation and update affected architecture/checklist documentation to supersede unconditional rejection
 - [x] 6.3 Run a controlled real Windows capability Probe and record the unsupported second-activation result without sensitive data
-- [x] 6.4 Run real Windows user-behavior scenarios for official-first launch, clean codexhost launch, repeat/double launch, official reactivation, stale recovery, and user quit
+- [x] 6.4 Run real Windows user-behavior scenarios for official-first launch, clean codexplus launch, repeat/double launch, official reactivation, stale recovery, and user quit

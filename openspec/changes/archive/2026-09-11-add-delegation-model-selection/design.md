@@ -24,7 +24,7 @@ Delegation 当前只传递目标 Harness、任务、cwd 和父 Thread。外部 H
 
 ## Decisions
 
-### 使用 `codexhost harness inspect <harness>` 暴露公共发现能力
+### 使用 `codexplus harness inspect <harness>` 暴露公共发现能力
 
 控制面增加 Harness inspection 操作，外部 Harness 直接调用注册 Adapter 的 `inspect({cwd, refresh})`。响应保留公共 Catalog 的 opaque Model Ref、展示标签、默认 Model、Thinking Options、每个 Model 支持的 Thinking 以及 configuration capabilities。
 

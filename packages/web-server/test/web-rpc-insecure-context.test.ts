@@ -8,16 +8,16 @@ import { defined } from "./support/defined.ts";
 
 for (const scenario of [
   {
-    file: "ui-codexhost/src/client/api.ts",
+    file: "ui-codexplus/src/client/api.ts",
     expression: 'module.exports.harnessCommandApi.inspect("session")',
-    method: "codexhost/threadCommands",
+    method: "codexplus/threadCommands",
     args: { request: { sessionId: "session" } },
   },
   {
     file: "ui-model-selection/src/client/preferences-api.ts",
     expression:
       'module.exports.preferenceCall("patch", { operation: { kind: "favorite", harnessId: "pi", modelId: "model", enabled: true } })',
-    method: "codexhost/preferences/patch",
+    method: "codexplus/preferences/patch",
     args: {
       operation: { kind: "favorite", harnessId: "pi", modelId: "model", enabled: true },
     },

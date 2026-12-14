@@ -1,5 +1,5 @@
-import { installRendererDraftPrewarmPolicyDirect } from "@codexhost/desktop-control";
-import { harnessIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { installRendererDraftPrewarmPolicyDirect } from "@codexplus/desktop-control";
+import { harnessIdSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { installCurrentRendererAdapter } from "../src/versioned-renderer-adapter.js";
 
@@ -24,9 +24,9 @@ function manager(hostId: string) {
   const nativeSend = vi.fn<
     (method: string, params: unknown, options?: unknown) => Promise<unknown>
   >(async (method, params) => {
-    if (method === "codexhost/harness/inspect") return ready;
-    if (method === "codexhost/thread/inspect") return { owner: "codex", locked: true };
-    if (method === "codexhost/settings/idle-release/set") return params;
+    if (method === "codexplus/harness/inspect") return ready;
+    if (method === "codexplus/thread/inspect") return { owner: "codex", locked: true };
+    if (method === "codexplus/settings/idle-release/set") return params;
     return { threadId: "thread-test", usage: null };
   });
   const requestClient = {
@@ -104,7 +104,7 @@ async function setup(initialHostId: string) {
 }
 
 afterEach(() => {
-  window.__codexhostHostRoutingV1?.dispose();
+  window.__codexplusHostRoutingV1?.dispose();
   vi.unstubAllGlobals();
 });
 
@@ -131,7 +131,7 @@ it.each(["local", remoteId])(
         expect(adapter.modelControl?.clientForHost?.(remoteId)).toBe(remote);
       }
       expect(fixture.remote.nativeSend).not.toHaveBeenCalledWith(
-        "codexhost/settings/idle-release/set",
+        "codexplus/settings/idle-release/set",
         expect.anything(),
       );
     } finally {
@@ -178,7 +178,7 @@ it.each(["local", remoteId])(
   "reuses the validated %s route when reading current Host identity",
   async (hostId) => {
     const { adapter, managers } = await setup(hostId);
-    const routing = window.__codexhostHostRoutingV1;
+    const routing = window.__codexplusHostRoutingV1;
     assert(routing);
     const forComposer = vi.spyOn(routing, "forComposer");
     const hostIdForComposer = vi.spyOn(routing, "hostIdForComposer");
@@ -215,20 +215,20 @@ it.each(["local", remoteId])(
     try {
       const native = hostId === "local" ? local : remote;
       await adapter.modelControl?.inspectHarness(piRequest, { priority: "background" });
-      expect(native.nativeSend).toHaveBeenLastCalledWith("codexhost/harness/inspect", piRequest, {
+      expect(native.nativeSend).toHaveBeenLastCalledWith("codexplus/harness/inspect", piRequest, {
         priority: "background",
       });
 
       const client = adapter.modelControl?.clientForHost?.(hostId);
       fiber.memoizedProps.executionTargetHostId = hostId === "local" ? remoteId : "local";
       await client?.inspectHarness(piRequest, { priority: "background" });
-      expect(native.nativeSend).toHaveBeenLastCalledWith("codexhost/harness/inspect", piRequest, {
+      expect(native.nativeSend).toHaveBeenLastCalledWith("codexplus/harness/inspect", piRequest, {
         priority: "background",
       });
       await client?.inspectThread(threadRequest);
-      expect(native.nativeSend).toHaveBeenLastCalledWith("codexhost/thread/inspect", threadRequest);
+      expect(native.nativeSend).toHaveBeenLastCalledWith("codexplus/thread/inspect", threadRequest);
       await client?.inspectHarness(piRequest);
-      expect(native.nativeSend).toHaveBeenLastCalledWith("codexhost/harness/inspect", piRequest);
+      expect(native.nativeSend).toHaveBeenLastCalledWith("codexplus/harness/inspect", piRequest);
 
       const replacement = manager(hostId);
       managers.set(hostId, replacement);
@@ -239,7 +239,7 @@ it.each(["local", remoteId])(
         ?.clientForHost?.(hostId)
         ?.inspectHarness(piRequest, { priority: "background" });
       expect(replacement.nativeSend).toHaveBeenCalledExactlyOnceWith(
-        "codexhost/harness/inspect",
+        "codexplus/harness/inspect",
         piRequest,
         { priority: "background" },
       );
@@ -360,7 +360,7 @@ it("verifies native remote Codex ownership when that Host does not provide exten
   const { adapter, remote } = await setup(remoteId);
   try {
     remote.nativeSend.mockImplementation(async (method) => {
-      if (method === "codexhost/thread/inspect")
+      if (method === "codexplus/thread/inspect")
         throw Object.assign(new Error("Method not found"), { code: -32601 });
       return { thread: { id: "thread-test", modelProvider: "openai", cliVersion: "0.155.1" } };
     });
@@ -369,7 +369,7 @@ it("verifies native remote Codex ownership when that Host does not provide exten
       locked: true,
     });
     expect(remote.nativeSend.mock.calls.map(([method]) => method)).toEqual([
-      "codexhost/thread/inspect",
+      "codexplus/thread/inspect",
       "thread/read",
     ]);
   } finally {

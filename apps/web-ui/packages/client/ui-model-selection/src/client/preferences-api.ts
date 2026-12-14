@@ -2,14 +2,14 @@ import { randomUUID } from "@deepseek-ai/dsh-util-crypto";
 
 /** Shared preference mutations use the Web auth/same-origin RPC gate. */
 export async function preferenceCall<T>(method: string, args: Record<string, unknown>): Promise<T> {
-  const response = await fetch(`api/codexhost/preferences/${method}`, {
+  const response = await fetch(`api/codexplus/preferences/${method}`, {
     method: "POST",
     credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       type: "client-request",
       rpcId: randomUUID(),
-      method: `codexhost/preferences/${method}`,
+      method: `codexplus/preferences/${method}`,
       payload: { args },
     }),
   });

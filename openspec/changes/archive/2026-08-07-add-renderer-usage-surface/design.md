@@ -30,9 +30,9 @@
 
 Renderer 通过现有 `thread/inspect` 响应获得初始快照。这样不增加通用查询，也不需要把 Node-only Harness 类型引入浏览器构建。
 
-### 2. 使用固定的 `codexhost/thread/usage/inspect` 请求刷新
+### 2. 使用固定的 `codexplus/thread/usage/inspect` 请求刷新
 
-新增固定请求方法 `codexhost/thread/usage/inspect`，参数只有 `threadId`，返回 `{ threadId, usage }`。Host 只对已加载的 External Thread 返回当前内存快照，官方 Codex Thread 或不存在的 Thread 返回 `null`/明确的不可用结果。
+新增固定请求方法 `codexplus/thread/usage/inspect`，参数只有 `threadId`，返回 `{ threadId, usage }`。Host 只对已加载的 External Thread 返回当前内存快照，官方 Codex Thread 或不存在的 Thread 返回 `null`/明确的不可用结果。
 
 Renderer 初始 Thread ownership inspection 同时获得 Usage；原生上下文圆圈发生变化时，Renderer 以受控、去抖的单次查询刷新 Usage。查询结果必须再次校验 Thread ID 和当前 Composer generation，过期结果直接丢弃。
 
@@ -40,9 +40,9 @@ Renderer 初始 Thread ownership inspection 同时获得 Usage；原生上下文
 
 ### 3. Usage 控件作为原生控件左侧 sibling
 
-`renderer-composer-dom` 新增 Usage control 的挂载和销毁逻辑。挂载时优先识别当前 Composer 中语义明确的原生 context usage control，并将 codexhost root 插入其父节点的前面；原生节点本身不写入任何属性和样式。
+`renderer-composer-dom` 新增 Usage control 的挂载和销毁逻辑。挂载时优先识别当前 Composer 中语义明确的原生 context usage control，并将 codexplus root 插入其父节点的前面；原生节点本身不写入任何属性和样式。
 
-如果当前 Desktop build 没有可验证的 context anchor，Usage control 不挂载，而不是猜测 toolbar 子元素位置。这样可避免升级后把控件插入错误位置。控件使用独立的 `data-codexhost-usage-control` 标记，并使用现有 Renderer 控件的 inline style 约定。
+如果当前 Desktop build 没有可验证的 context anchor，Usage control 不挂载，而不是猜测 toolbar 子元素位置。这样可避免升级后把控件插入错误位置。控件使用独立的 `data-codexplus-usage-control` 标记，并使用现有 Renderer 控件的 inline style 约定。
 
 ### 4. 折叠摘要与详情 Popover 分离数据范围
 

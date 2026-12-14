@@ -15,7 +15,7 @@ import {
   type TaskBoardSnapshot,
   type WorkflowRun,
   type WorkflowStage,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 import { clientOrigin } from "./external-client-origin.js";

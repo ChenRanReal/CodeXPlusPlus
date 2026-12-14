@@ -2,10 +2,10 @@
 
 - **日期**：2026-09-05
 - **环境**：Windows 11 / Node.js / Codex Desktop (OpenAI.Codex_26.901.5003.0) / agy.EXE
-- **涉及组件**：`@codexhost/adapter-antigravity`, `packages/host-runtime`, `packages/protocol-core`
+- **涉及组件**：`@codexplus/adapter-antigravity`, `packages/host-runtime`, `packages/protocol-core`
 - **关联原生会话**：`8f08ea60-ce53-4568-813c-ae739a5af63e`（线程 ID：`3c4601e6-f089-4f75-8aa7-38aa8b135a4f`）
 
-> **历史归档说明（现行实现见 [`antigravity-tool-approval.md`](antigravity-tool-approval.md)）**：本文档保留 `agy 1.1.x` PrintMode 阶段对 `ask_question` 交互失败与临时 Hook 问答桥的历史调研记录。自 `agy >= 1.5.8` 起，官方 `agy acp` 原生支持客户端 `elicitation/create`（表单模式），`@codexhost/adapter-antigravity` 已直接通过原生 ACP `elicitation` 承载单选、多选与自由文本提问，不再使用外部 Hook 桥。
+> **历史归档说明（现行实现见 [`antigravity-tool-approval.md`](antigravity-tool-approval.md)）**：本文档保留 `agy 1.1.x` PrintMode 阶段对 `ask_question` 交互失败与临时 Hook 问答桥的历史调研记录。自 `agy >= 1.5.8` 起，官方 `agy acp` 原生支持客户端 `elicitation/create`（表单模式），`@codexplus/adapter-antigravity` 已直接通过原生 ACP `elicitation` 承载单选、多选与自由文本提问，不再使用外部 Hook 桥。
 
 ---
 
@@ -27,10 +27,10 @@
 
 ## 2. 真实日志与数据库证据追踪
 
-通过对 `codexhost` 本地 Mapping Store、Antigravity 运行时生成的转录日志（Transcript）以及落盘步骤文件进行现场调取，梳理出真实的底层事件链：
+通过对 `codexplus` 本地 Mapping Store、Antigravity 运行时生成的转录日志（Transcript）以及落盘步骤文件进行现场调取，梳理出真实的底层事件链：
 
 ### 2.1 会话元数据与转录记录
-- **Mapping Store 文件**：`C:\Users\21240\.codexhost\mapping-store\threads\3c4601e6-f089-4f75-8aa7-38aa8b135a4f.json`
+- **Mapping Store 文件**：`C:\Users\21240\.codexplus\mapping-store\threads\3c4601e6-f089-4f75-8aa7-38aa8b135a4f.json`
 - **Antigravity 实际转录日志**：`C:\Users\21240\.gemini\antigravity-cli\brain\8f08ea60-ce53-4568-813c-ae739a5af63e\.system_generated\logs\transcript_full.jsonl`
 
 现场抓取的关键时序记录如下：
@@ -59,7 +59,7 @@ A1: User Skipped
 针对为什么 `ask_question` 会在瞬间自动返回 `User Skipped`，并且界面连弹窗都没触发，我们对 `agy.EXE`（Google Antigravity CLI 二进制程序）进行了符号提取和反汇编分析。
 
 ### 3.1 核心原因：`agy` 在流式模式下硬编码了自动跳过逻辑
-`codexhost` 驱动 `agy` 进程的标准命令参数为：
+`codexplus` 驱动 `agy` 进程的标准命令参数为：
 ```bash
 agy.EXE --input-format stream-json --output-format stream-json ...
 ```
@@ -170,10 +170,10 @@ if (isAntigravityQuestionTool(rawToolName)) { ... }
 - **原理**：
   `agy` 支持接入第三方 MCP（Model Context Protocol）服务器（`call_mcp_tool`）。MCP 工具在 Antigravity 体系中被视为**外部远程服务**。
 - **可行性逻辑**：
-  1. `codexhost` 在本地拉起一个轻量内置的 MCP Server，向 `agy` 注册一个名为 `codex_ask_user`（或类似）的 MCP 工具。
+  1. `codexplus` 在本地拉起一个轻量内置的 MCP Server，向 `agy` 注册一个名为 `codex_ask_user`（或类似）的 MCP 工具。
   2. 在系统提示词中引导模型：“如需向用户提问选项，请调用 `codex_ask_user`”。
   3. 当模型调用该 MCP 工具时，由于是外部 RPC 调用，`agy` 会**保持阻塞，等待 MCP 响应**（不会触发内部的 70ms 自动跳过）。
-  4. `codexhost` 的 MCP 接收到调用后，唤起 Codex Desktop 的 `request_user_input` 交互卡片。
+  4. `codexplus` 的 MCP 接收到调用后，唤起 Codex Desktop 的 `request_user_input` 交互卡片。
   5. 用户勾选提交后，MCP Server 将结果作为工具输出返回给 `agy`。
 - **代价与权衡**：
   - 需要在 `codex-host` 中维护一个内置 MCP 进程或通信通道，增加了架构复杂度。
@@ -209,7 +209,7 @@ if (isAntigravityQuestionTool(rawToolName)) { ... }
 - Hook 目录通过 `--add-dir` 加入每次 CLI 运行。真实 `/hooks` 查询已验证附加目录可以提供 Hooks，不修改项目或全局 `hooks.json`。
 - 有 Thread ID 时，每个 Thread 固定使用 `<数据目录>/antigravity-history/hooks/<Thread ID>`，跨 Turn 及恢复会话保留，每轮只重写其中的 Hook 文件。下一轮先等上一轮的清理（CLI 退出、桥关闭）完成再准备。清理在 CLI 收到结束信号后最多再等 5 秒进程关闭，避免占着输出不退出的子进程卡住后续轮次和关闭会话；保留的目录不会被删除。同一原生会话的后续 Turn 仍可能引用此前加入的目录：每轮删除再换新目录时，曾出现终端命令以已删除的 Hook 目录为工作目录而失败。目录中不保存鉴权值；没有 Thread ID 时退回每轮私有临时目录，Turn 结束后删除；这个目录不与其他 Turn 共用，所以下一轮无需等待上一轮清理。
 - Adapter 通过已有 `HostQuestionInteraction`、`interaction.respond`、`interaction.closed` 和 `CodexTurnProjector` 完成双向交互，Host 与 Renderer 不新增 Antigravity 专用请求分支。
-- 桥接条目命名为 `codexhost.ask_question`，保存问题与响应，明确区分桥接动作和原生工具结果。
+- 桥接条目命名为 `codexplus.ask_question`，保存问题与响应，明确区分桥接动作和原生工具结果。
 - 当前支持一批单选或文本问题，单选允许自由填写其他答案。现有 Desktop 投影没有多选字段，因此多选请求明确拒绝，不静默伪装成单选。
 - 默认问答等待上限为 10 分钟，同时受 CLI 整轮超时约束。过期、连接断开和 Turn 终止不伪造用户选择；关闭会话时收回等待中的交互并清理私有资源。
 
@@ -228,6 +228,6 @@ if (isAntigravityQuestionTool(rawToolName)) { ... }
 - `packages/host-runtime/test/antigravity-question.real.test.ts`：真实 `agy` 经编译后的 Adapter 和公共 Question 协议投影往返答案，首轮仍为 `turn:1`；等待中的问题可取消，交互关闭先于 Turn 终态；关闭后恢复历史并继续执行成功。
 - TypeScript、改动文件 ESLint，以及单文件 Host 发布 Bundle 构建。
 
-真实集成测试使用 `CODEXHOST_RUN_ANTIGRAVITY_QUESTION_REAL=1` 显式启用，并会消费原生模型用量。可用 `CODEXHOST_ANTIGRAVITY_QUESTION_EVIDENCE_DIR` 保存输出、协议投影和快照，失败时也留证。
+真实集成测试使用 `CODEXPLUS_RUN_ANTIGRAVITY_QUESTION_REAL=1` 显式启用，并会消费原生模型用量。可用 `CODEXPLUS_ANTIGRAVITY_QUESTION_EVIDENCE_DIR` 保存输出、协议投影和快照，失败时也留证。
 
 用户于 2026-09-05 自行验收并提供截图，确认 Desktop 原生提问卡片正常展示，问题、选项及等待回答状态可见。提交后的真人端到端流程、长时间等待、跨平台实机和多选 UI 尚未单独记录验收结果；自动化已验证原生 CLI、Adapter 与公共协议的答案往返。原生工具仍以被阻止的错误步骤保留；桥接条目的成功只表示答案已由桥接层提交，不改写这一原生事实。

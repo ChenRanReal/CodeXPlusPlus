@@ -2,12 +2,12 @@
 
 ### Requirement: Renderer SHALL place Usage beside the native context control
 
-Renderer SHALL mount a codexhost-owned Usage control immediately before a uniquely verified native context usage control in the same Composer toolbar. The Usage control MUST be a sibling element and MUST NOT modify the native context control's DOM attributes, text, styles, event handlers, or state. If the native context anchor cannot be identified uniquely, Renderer MUST leave the Usage control unmounted.
+Renderer SHALL mount a codexplus-owned Usage control immediately before a uniquely verified native context usage control in the same Composer toolbar. The Usage control MUST be a sibling element and MUST NOT modify the native context control's DOM attributes, text, styles, event handlers, or state. If the native context anchor cannot be identified uniquely, Renderer MUST leave the Usage control unmounted.
 
 #### Scenario: Usage mounts to the left of the native context circle
 
 - **WHEN** a supported Composer contains one structurally and semantically verified native context usage control
-- **THEN** Renderer MUST insert the codexhost Usage control before that native control in its parent
+- **THEN** Renderer MUST insert the codexplus Usage control before that native control in its parent
 - **AND** the native control MUST remain unchanged
 
 #### Scenario: Context anchor is missing or ambiguous

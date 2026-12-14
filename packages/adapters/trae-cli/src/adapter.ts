@@ -10,12 +10,12 @@ import type {
   OpenSessionInput,
   ReadStoredHistoryInput,
   StoredHistory,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   harnessPermissionModeIdSchema,
   type HarnessAccountSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { readTraeCreditBalance } from "./account-credits.js";
 import { readTraePersonalSession } from "./account-auth.js";

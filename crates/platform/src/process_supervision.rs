@@ -361,7 +361,7 @@ mod tests {
             .expect("system clock is before the Unix epoch")
             .as_nanos();
         let directory = std::env::temp_dir().join(format!(
-            "codexhost-process-supervision-{}-{unique}",
+            "codexplus-process-supervision-{}-{unique}",
             std::process::id()
         ));
         fs::create_dir(&directory).expect("create temporary directory");
@@ -369,7 +369,7 @@ mod tests {
         let exec_ready = directory.join("exec-ready");
         fs::write(
             &script,
-            "#!/bin/sh\nwhile [ ! -e \"$CODEXHOST_EXEC_READY\" ]; do /bin/sleep 0.01; done\nexec /bin/sleep 30\n",
+            "#!/bin/sh\nwhile [ ! -e \"$CODEXPLUS_EXEC_READY\" ]; do /bin/sleep 0.01; done\nexec /bin/sleep 30\n",
         )
         .expect("write shebang script");
         let mut permissions = fs::metadata(&script)
@@ -379,7 +379,7 @@ mod tests {
         fs::set_permissions(&script, permissions).expect("make shebang script executable");
 
         let mut command = Command::new(&script);
-        command.env("CODEXHOST_EXEC_READY", &exec_ready);
+        command.env("CODEXPLUS_EXEC_READY", &exec_ready);
         let mut child =
             spawn_supervised(&mut command).expect("supervise an interpreter-backed executable");
         fs::write(&exec_ready, b"ready").expect("release the shebang exec transition");
@@ -419,7 +419,7 @@ mod windows_tests {
 
     #[test]
     fn tracks_descendants_after_root_exit() {
-        const MODE: &str = "CODEXHOST_TEST_JOB_ACCOUNTING";
+        const MODE: &str = "CODEXPLUS_TEST_JOB_ACCOUNTING";
         const TEST: &str = "process_supervision::windows_tests::tracks_descendants_after_root_exit";
         let executable = std::env::current_exe().expect("test executable");
         if std::env::var(MODE).as_deref() == Ok("leaf") {

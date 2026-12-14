@@ -1,14 +1,16 @@
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import {
   HarnessPreferenceConflict,
   type HarnessLaunchSettingsStore,
   type HarnessPreferencesStore,
-} from "@codexhost/harness-plugin-files";
-import type { ExternalHarnessId, JsonRpcRequest, JsonValue } from "@codexhost/protocol-core";
+} from "@codexplus/harness-plugin-files";
+import type { ExternalHarnessId, JsonRpcRequest, JsonValue } from "@codexplus/protocol-core";
 import {
+  APP_LOGIN_METHOD,
   CONSOLE_OPEN_METHOD,
   HOST_RESTART_METHOD,
   WEB_OPEN_METHOD,
+  appLoginRequestSchema,
   CREDENTIAL_IMPORTS_METHOD,
   credentialImportsParamsSchema,
   HARNESS_DISPLAY_CAPABILITIES_METHOD,
@@ -78,9 +80,10 @@ import {
   type HarnessPluginDescriptor,
   type HarnessPreferenceSnapshot,
   type LoadedSession,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { storedPreferenceModelMigration } from "./stored-harness-preferences.js";
+import type { HostAppLogin } from "./app-login.js";
 import { handleCredentialImports } from "./credential-imports.js";
 import type { HostExtensionManager } from "./host-extension-manager.js";
 import type { HostSchedules } from "./host-schedules.js";
@@ -136,6 +139,7 @@ export interface DesktopControlRequestHost {
   handleConsoleOpen(request: JsonRpcRequest): Promise<void>;
   handleWebOpen(request: JsonRpcRequest): Promise<void>;
   handleHostRestart(request: JsonRpcRequest): Promise<void>;
+  readonly appLogin: HostAppLogin | undefined;
   handleCodexAccountRequest(request: JsonRpcRequest): Promise<void>;
   inspectHarness(request: JsonRpcRequest): Promise<void>;
   openHarnessWebUi(request: JsonRpcRequest): Promise<void>;
@@ -301,9 +305,9 @@ export class DesktopControlRequests {
       return true;
     }
     if (
-      request.method === "codexhost/update/check" ||
-      request.method === "codexhost/update/start" ||
-      request.method === "codexhost/update/status"
+      request.method === "codexplus/update/check" ||
+      request.method === "codexplus/update/start" ||
+      request.method === "codexplus/update/status"
     ) {
       this.#host.dispatchReply(request, () => this.#host.handleUpdateRequest(request));
       return true;
@@ -331,10 +335,44 @@ export class DesktopControlRequests {
       this.#host.dispatchReply(request, () => this.#host.handleHostRestart(request));
       return true;
     }
+    if (request.method === APP_LOGIN_METHOD) {
+      this.#host.dispatchReply(request, async () => {
+        const parsed = appLoginRequestSchema.safeParse(request.params ?? {});
+        if (!parsed.success) {
+          await this.#host.writeJson(rpcError(request, -32602, "Invalid login startup request"));
+          return;
+        }
+        const appLogin = this.#host.appLogin;
+        if (!appLogin) {
+          await this.#host.writeJson(
+            rpcEnvelope(request, {
+              result: jsonValueSchema.parse({
+                status: "unavailable",
+                reason: "Login startup requires a local Launcher-managed Host",
+                officialCodexLogin: false,
+              }),
+            }),
+          );
+          return;
+        }
+        try {
+          const result =
+            parsed.data.action === "set"
+              ? await appLogin.setEnabled(parsed.data.enabled)
+              : await appLogin.read();
+          await this.#host.writeJson(
+            rpcEnvelope(request, { result: jsonValueSchema.parse(result) }),
+          );
+        } catch (error) {
+          await this.#host.writeJson(rpcError(request, -32092, errorMessage(error).slice(0, 2048)));
+        }
+      });
+      return true;
+    }
     if (
-      request.method === "codexhost/account/usage/inspect" ||
-      request.method === "codexhost/account/list" ||
-      request.method === "codexhost/account/refresh"
+      request.method === "codexplus/account/usage/inspect" ||
+      request.method === "codexplus/account/list" ||
+      request.method === "codexplus/account/refresh"
     ) {
       this.#host.dispatchReply(request, () => this.#host.handleCodexAccountRequest(request));
       return true;
@@ -370,7 +408,7 @@ export class DesktopControlRequests {
       });
       return true;
     }
-    if (request.method === "codexhost/harness/accounts/sources") {
+    if (request.method === "codexplus/harness/accounts/sources") {
       this.#host.dispatchReply(request, async () => {
         if (!harnessAccountSourceListParamsSchema.safeParse(request.params).success) {
           await this.#host.writeJson(
@@ -387,7 +425,7 @@ export class DesktopControlRequests {
       });
       return true;
     }
-    if (request.method === "codexhost/harness/accounts/inspect") {
+    if (request.method === "codexplus/harness/accounts/inspect") {
       this.#host.dispatchReply(request, async () => {
         const params = harnessAccountInspectParamsSchema.safeParse(request.params);
         if (!params.success) {
@@ -411,7 +449,7 @@ export class DesktopControlRequests {
       });
       return true;
     }
-    if (request.method === "codexhost/harness/accounts/list") {
+    if (request.method === "codexplus/harness/accounts/list") {
       this.#host.dispatchReply(request, async () => {
         const params = harnessAccountListParamsSchema.safeParse(request.params);
         if (!params.success) {
@@ -443,7 +481,7 @@ export class DesktopControlRequests {
       this.#host.dispatchReply(request, () => this.#accountDirectory(request));
       return true;
     }
-    if (request.method === "codexhost/harness/inspect") {
+    if (request.method === "codexplus/harness/inspect") {
       this.#host.dispatchReply(request, () => this.#host.inspectHarness(request));
       return true;
     }
@@ -479,7 +517,7 @@ export class DesktopControlRequests {
       });
       return true;
     }
-    if (request.method === "codexhost/harness/web-ui/open") {
+    if (request.method === "codexplus/harness/web-ui/open") {
       this.#host.dispatchReply(request, () => this.#host.openHarnessWebUi(request));
       return true;
     }
@@ -552,7 +590,7 @@ export class DesktopControlRequests {
       this.#host.dispatchReply(request, () => this.#handleWorkflow(request));
       return true;
     }
-    if (request.method === "codexhost/harness/plugins/list") {
+    if (request.method === "codexplus/harness/plugins/list") {
       this.#host.dispatchReply(request, async () => {
         const params = harnessPluginListParamsSchema.safeParse(request.params);
         if (!params.success) {

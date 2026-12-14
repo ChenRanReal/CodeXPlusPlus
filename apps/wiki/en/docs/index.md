@@ -12,10 +12,10 @@ It does not bundle third-party agents or proxy model API calls. Instead, it driv
 ## Quick start
 
 ```bash
-npm install -g @codexhost/cli
-codexhost          # Launch Codex Desktop (opens Web UI if Desktop isn't installed)
-codexhost web      # Start the background Web UI and open 127.0.0.1:4400
-codexhost stop     # Stop all background services
+npm install -g @codexplus/cli
+codexplus          # Launch Codex Desktop (opens Web UI if Desktop isn't installed)
+codexplus web      # Start the background Web UI and open 127.0.0.1:4400
+codexplus stop     # Stop all background services
 ```
 
 macOS and Windows installers are available on [GitHub Releases](https://github.com/BytePioneer-AI/codex-host/releases). See [Installation](/en/docs/quick-start/install) for WinGet and service management.
@@ -32,19 +32,19 @@ Codex Desktop, the Web UI, and the CLI all talk to one shared background Host pr
 
 - **Not a custom chat clone**: Uses the unmodified official Codex Desktop shell (or the matching lightweight Web UI).
 - **Bring your own accounts**: Each agent uses its own local login or API key; CodeX++ never proxies model traffic.
-- **Daemon lifecycle**: Closing the Desktop window or browser tab leaves running tasks alive in the background. Run `codexhost stop` to shut the Host down.
+- **Daemon lifecycle**: Closing the Desktop window or browser tab leaves running tasks alive in the background. Run `codexplus stop` to shut the Host down.
 
 ## Ports and local files
 
-All local listeners bind to `127.0.0.1` by default, and local state lives under `~/.codexhost`:
+All local listeners bind to `127.0.0.1` by default, and local state lives under `~/.codexplus`:
 
 | Port / Path | Purpose |
 | :--- | :--- |
-| `127.0.0.1:4400` | Web UI (`codexhost web`), synced live with Codex Desktop. |
-| `127.0.0.1:4399` | Standalone diagnostics and settings console (`codexhost console`). |
+| `127.0.0.1:4400` | Web UI (`codexplus web`), synced live with Codex Desktop. |
+| `127.0.0.1:4399` | Standalone diagnostics and settings console (`codexplus console`). |
 | `127.0.0.1:4398` | Local orchestration HTTP API (`/v1/*`) and MCP server (`/mcp`). |
-| `~/.codexhost/` | Thread mapping metadata, logs, and plugin settings. |
-| `~/.codexhost/cli-credentials.json` | Short-lived `0600` credentials used by the local CLI. |
+| `~/.codexplus/` | Thread mapping metadata, logs, and plugin settings. |
+| `~/.codexplus/cli-credentials.json` | Short-lived `0600` credentials used by the local CLI. |
 
 ## Where next
 

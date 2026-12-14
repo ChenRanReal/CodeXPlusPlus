@@ -4,7 +4,7 @@ import {
   harnessPermissionModeIdSchema,
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export type OpenCodePermissionMode = "default" | "ask" | "allow";
 
@@ -75,13 +75,13 @@ export function requestedPermissionRules(
   current: PermissionRuleset | undefined,
   permissionMode: OpenCodePermissionMode,
 ): PermissionRuleset {
-  const withoutCodexhostMode = (current ?? []).filter(
-    (rule) => rule.permission !== "*" || rule.pattern !== "*" || !isCodexhostModeRule(rule.action),
+  const withoutCodexplusMode = (current ?? []).filter(
+    (rule) => rule.permission !== "*" || rule.pattern !== "*" || !isCodexplusModeRule(rule.action),
   );
-  if (permissionMode === "default") return withoutCodexhostMode;
-  return [...withoutCodexhostMode, ...openCodePermissionRules(permissionMode)];
+  if (permissionMode === "default") return withoutCodexplusMode;
+  return [...withoutCodexplusMode, ...openCodePermissionRules(permissionMode)];
 }
 
-function isCodexhostModeRule(action: string): boolean {
+function isCodexplusModeRule(action: string): boolean {
   return action === "ask" || action === "allow";
 }

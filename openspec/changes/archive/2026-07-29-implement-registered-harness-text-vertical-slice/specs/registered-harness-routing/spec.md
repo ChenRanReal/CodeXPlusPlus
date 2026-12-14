@@ -4,11 +4,11 @@
 Protocol Core SHALL decode official Codex Models and the finite native transport tokens for Pi and Claude Code. Each external token SHALL identify one external Harness ID without exposing Adapter implementation or native Model configuration.
 
 #### Scenario: Pi transport token is decoded
-- **WHEN** `thread/start.model` is `codexhost/pi-native`
+- **WHEN** `thread/start.model` is `codexplus/pi-native`
 - **THEN** Protocol Core SHALL route the create to external Harness `pi`
 
 #### Scenario: Claude transport token is decoded
-- **WHEN** `thread/start.model` is `codexhost/claude-code-native`
+- **WHEN** `thread/start.model` is `codexplus/claude-code-native`
 - **THEN** Protocol Core SHALL route the create to external Harness `claude-code`
 
 #### Scenario: Official Model is decoded

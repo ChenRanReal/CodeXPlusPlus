@@ -1,8 +1,8 @@
 ## Why
 
-Claude Code 从 2.1.154 起提供会话级的 Ultracode：开启后 Claude 会持续用 Workflow 工具编排多个子智能体完成任务。原生入口是终端里的 `/effort`，宿主程序通过 `--settings` 或 `applyFlagSettings({ ultracode })` 打开。codexhost 目前只能选 Off / Auto / Low / Medium / High / Extra High / Max，Claude Code 用户在 Codex Desktop 里无法开启 Ultracode。
+Claude Code 从 2.1.154 起提供会话级的 Ultracode：开启后 Claude 会持续用 Workflow 工具编排多个子智能体完成任务。原生入口是终端里的 `/effort`，宿主程序通过 `--settings` 或 `applyFlagSettings({ ultracode })` 打开。codexplus 目前只能选 Off / Auto / Low / Medium / High / Extra High / Max，Claude Code 用户在 Codex Desktop 里无法开启 Ultracode。
 
-即使开启了，Workflow 启动的智能体也不是主线程的 Agent 工具调用，codexhost 只会把整次 Workflow 显示为一张普通工具卡，用户看不到派出了哪些智能体、进展如何，也无法点开查看；智能体在主回合结束后发起的工具审批还会被直接拒绝。Ultracode 下几乎每个回合都会走 Workflow，所以两者需要一起交付。
+即使开启了，Workflow 启动的智能体也不是主线程的 Agent 工具调用，codexplus 只会把整次 Workflow 显示为一张普通工具卡，用户看不到派出了哪些智能体、进展如何，也无法点开查看；智能体在主回合结束后发起的工具审批还会被直接拒绝。Ultracode 下几乎每个回合都会走 Workflow，所以两者需要一起交付。
 
 另外，Claude 思考档位切换已在 `444e3928` 实现，但主规格 `claude-code-text-session` 仍写着 "Claude Thinking selection remains unsupported"，与代码不符，本变更一并修正。
 

@@ -1,4 +1,4 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -117,7 +117,7 @@ describe("External Thread sections through AppServerHost", () => {
     try {
       await fixture.ready;
       await expect(
-        fixture.host.handleClientRequest("codexhost/thread/sections/list", {}),
+        fixture.host.handleClientRequest("codexplus/thread/sections/list", {}),
       ).resolves.toEqual({
         result: {
           sections: [
@@ -141,7 +141,7 @@ describe("External Thread sections through AppServerHost", () => {
       const external = await startPiThread(fixture);
       const official = serveOfficialSections(fixture, ["pinned-thread"], { Research: [] });
       const move = (threadId: string, sectionId: string | null) =>
-        fixture.host.handleClientRequest("codexhost/thread/sections/move", { threadId, sectionId });
+        fixture.host.handleClientRequest("codexplus/thread/sections/move", { threadId, sectionId });
       await expect(move("official-thread", "Research")).resolves.toEqual({ result: {} });
       await expect(move("official-thread", null)).resolves.toEqual({ result: {} });
       await expect(move(external, "Research")).resolves.toMatchObject({ error: { code: -32078 } });

@@ -100,7 +100,7 @@ describe("remote sidebar history", () => {
     { hostId: "another" },
     { threadId: "another" },
     { cwd: "/elsewhere" },
-    { modelProvider: "codexhost" },
+    { modelProvider: "codexplus" },
     { displayTitle: "User title" },
   ])("preserves a changed catalog entry", async (patch) => {
     const f = fixture();
@@ -114,7 +114,7 @@ describe("remote sidebar history", () => {
     { requests: [{}] },
     { threadRuntimeStatus: { type: "active" } },
     { resumeState: "resumed" },
-    { modelProvider: "codexhost" },
+    { modelProvider: "codexplus" },
   ])("preserves a cached thread with evidence of work", async (patch) => {
     const f = fixture();
     f.manager.getConversation.mockResolvedValue({ ...f.state, ...patch });

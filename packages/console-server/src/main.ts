@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readRuntimeMetadata } from "@codexhost/update-manager";
+import { readRuntimeMetadata } from "@codexplus/update-manager";
 
 import { createConsoleHarnesses, harnessPluginRoots } from "./harnesses.js";
 import { createConsoleHostClient } from "./host-client.js";
@@ -81,13 +81,13 @@ async function open(arguments_: string[]): Promise<void> {
     launcherExecutable: installation.launcherExecutable,
     browser: parsed.browser,
   });
-  console.log(`codexhost console: ${url}`);
+  console.log(`codexplus console: ${url}`);
 }
 
 async function ensure(arguments_: string[]): Promise<void> {
   if (arguments_.length > 0) usage();
   const { port } = await ensureConsole({ appDirectory, entryPath });
-  console.log(`codexhost console: http://127.0.0.1:${port}/`);
+  console.log(`codexplus console: http://127.0.0.1:${port}/`);
 }
 
 async function stop(arguments_: string[]): Promise<void> {
@@ -109,6 +109,6 @@ const run =
             ? updateFromCommand(appDirectory, rest)
             : usage();
 run.catch((error: unknown) => {
-  console.error(`codexhost console: ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`codexplus console: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);
 });

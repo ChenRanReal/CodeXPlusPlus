@@ -19,12 +19,12 @@ describe("app-server stdout validation", () => {
   });
 
   it("fails on plain-text stdout", () => {
-    const result = parseProtocolLine("codexhost shim started", 2);
+    const result = parseProtocolLine("codexplus shim started", 2);
     expect(result).toEqual({
       error: {
         lineNumber: 2,
         characterLength: 22,
-        preview: "codexhost shim started",
+        preview: "codexplus shim started",
         truncated: false,
       },
     });
@@ -61,7 +61,7 @@ describe("app-server stdout validation", () => {
   });
 
   it("creates and removes differential homes under an explicit safe parent", async () => {
-    const parent = fs.mkdtempSync(path.join(os.homedir(), ".codexhost-gate-test-"));
+    const parent = fs.mkdtempSync(path.join(os.homedir(), ".codexplus-gate-test-"));
     const fakeCodex = path.join(parent, "fake-codex.mjs");
     fs.writeFileSync(
       fakeCodex,

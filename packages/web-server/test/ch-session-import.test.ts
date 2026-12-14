@@ -7,7 +7,7 @@ import {
   harnessSessionImportResultSchema,
   harnessSessionImportSourcesResultSchema,
   harnessSessionListResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { DataDir } from "../src/store.ts";
 import { EventHub, RpcRegistry, StreamRegistry } from "../src/transport.ts";
@@ -38,13 +38,13 @@ function fixture(t: TestContext) {
 it("preserves public import contracts, filtering, pagination and explicit Harness identity", async (t) => {
   const { host, call } = fixture(t);
   assert.deepEqual(
-    harnessSessionImportSourcesResultSchema.parse(await call("codexhost/importSources")),
+    harnessSessionImportSourcesResultSchema.parse(await call("codexplus/importSources")),
     {
       harnesses: host.sources,
     },
   );
   const listed = harnessSessionListResultSchema.parse(
-    await call("codexhost/importCandidates", {
+    await call("codexplus/importCandidates", {
       harnessId: "fake",
       offset: 20,
       limit: 20,
@@ -54,7 +54,7 @@ it("preserves public import contracts, filtering, pagination and explicit Harnes
   assert.equal(listed.candidates.length, 5);
   assert.equal(listed.candidates[0]?.nativeSessionId, "native-20");
   const searched = harnessSessionListResultSchema.parse(
-    await call("codexhost/importCandidates", {
+    await call("codexplus/importCandidates", {
       harnessId: "fake",
       query: "native-24",
       offset: 0,
@@ -63,21 +63,21 @@ it("preserves public import contracts, filtering, pagination and explicit Harnes
   );
   assert.equal(searched.total, 1);
   const imported = harnessSessionImportResultSchema.parse(
-    await call("codexhost/import", {
+    await call("codexplus/import", {
       harnessId: "pi",
       nativeSessionId: "native-2",
     }),
   );
   assert.equal(imported.threadId, "import-pi-native-2");
   assert.deepEqual(
-    await call("codexhost/import", { harnessId: "pi", nativeSessionId: "native-2" }),
+    await call("codexplus/import", { harnessId: "pi", nativeSessionId: "native-2" }),
     imported,
   );
   const fake = harnessSessionListResultSchema.parse(
-    await call("codexhost/importCandidates", { harnessId: "fake" }),
+    await call("codexplus/importCandidates", { harnessId: "fake" }),
   );
   assert.ok(fake.candidates.some((row) => row.nativeSessionId === "native-2"));
-  assert.deepEqual(await call("codexhost/importCandidates", { harnessId: "pi" }), {
+  assert.deepEqual(await call("codexplus/importCandidates", { harnessId: "pi" }), {
     candidates: [],
     total: 0,
   });
@@ -99,7 +99,7 @@ it("returns a confirmed Thread even when refreshing the catalog fails, and never
   await call("session/list");
   host.failCatalogAfterImport = true;
   assert.deepEqual(
-    await call("codexhost/import", { harnessId: "fake", nativeSessionId: "native-2" }),
+    await call("codexplus/import", { harnessId: "fake", nativeSessionId: "native-2" }),
     {
       threadId: "import-fake-native-2",
     },
@@ -107,7 +107,7 @@ it("returns a confirmed Thread even when refreshing the catalog fails, and never
   host.failCatalogAfterImport = false;
   await call("session/list");
   host.importError = "Native Session disappeared";
-  const failed = await rpc.dispatch("codexhost/import", {
+  const failed = await rpc.dispatch("codexplus/import", {
     args: {
       request: {
         harnessId: "fake",

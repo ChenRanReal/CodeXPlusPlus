@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: DeepSeek Harness is a finite registered external Harness
-Protocol Core and Host Runtime SHALL recognize `deepseek-harness` and its `codexhost/deepseek-harness-native` transport Model as a registered external Harness without changing official Codex, Pi, or Claude Code routing.
+Protocol Core and Host Runtime SHALL recognize `deepseek-harness` and its `codexplus/deepseek-harness-native` transport Model as a registered external Harness without changing official Codex, Pi, or Claude Code routing.
 
 #### Scenario: DeepSeek transport Model is decoded
 - **WHEN** `thread/start.model` carries the DeepSeek Harness transport Model

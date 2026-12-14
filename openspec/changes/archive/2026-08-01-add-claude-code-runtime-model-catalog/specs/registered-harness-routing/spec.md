@@ -4,11 +4,11 @@
 Protocol Core SHALL decode official Codex Models and the finite native transport carriers for Pi and Claude Code. Each external carrier SHALL identify one external Harness ID and MAY carry only that Harness's bounded opaque Model Ref according to its registered format, without exposing Adapter implementation or native Model configuration.
 
 #### Scenario: Pi transport token is decoded
-- **WHEN** `thread/start.model` is `codexhost/pi-native` or a valid selected Pi carrier
+- **WHEN** `thread/start.model` is `codexplus/pi-native` or a valid selected Pi carrier
 - **THEN** Protocol Core routes the create to external Harness `pi` and preserves any opaque Pi Model/Thinking selection
 
 #### Scenario: Claude transport token is decoded
-- **WHEN** `thread/start.model` is `codexhost/claude-code-native` or that token plus one valid opaque Claude Model Ref
+- **WHEN** `thread/start.model` is `codexplus/claude-code-native` or that token plus one valid opaque Claude Model Ref
 - **THEN** Protocol Core routes the create to external Harness `claude-code` and preserves only the optional opaque Model Ref
 
 #### Scenario: Malformed Claude carrier is received

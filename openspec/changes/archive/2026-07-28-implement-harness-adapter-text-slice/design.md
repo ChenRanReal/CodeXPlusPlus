@@ -9,7 +9,7 @@ The existing Renderer route and Host transport token remain the Thread-to-Harnes
 **Goals:**
 
 - Introduce a small, executable Adapter/Session interface for the current text path.
-- Make Pi transport and lifecycle behavior local to `@codexhost/adapter-pi`.
+- Make Pi transport and lifecycle behavior local to `@codexplus/adapter-pi`.
 - Give accepted Turns and started Items complete, ordered, unique terminal events.
 - Preserve lazy first-Turn Pi startup, same-Thread Session reuse, Codex projection, and bounded shutdown.
 - Make the same interface usable by a fake in Host tests and later concrete Adapters.

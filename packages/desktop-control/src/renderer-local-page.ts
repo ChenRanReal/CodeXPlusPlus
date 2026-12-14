@@ -8,7 +8,7 @@ export async function openRendererLocalPage(
   targets: () => Promise<readonly { url: string }[]>,
 ): Promise<LocalPageHandle> {
   const conversationId = await execute<string | null>(
-    "window.__codexhostRendererBindingProbeV1?.currentThreadId?.() ?? null",
+    "window.__codexplusRendererBindingProbeV1?.currentThreadId?.() ?? null",
   );
   if (!conversationId) throw new Error("Open a Codex task before starting verification");
   const browserTabId = `manual:${randomUUID()}`;
@@ -23,7 +23,7 @@ export async function openRendererLocalPage(
       open: true,
       active: false,
       source: "browser_use",
-      initiator: "codexhost_local_page",
+      initiator: "codexplus_local_page",
     });
     const deadline = Date.now() + 5000;
     while (!(await targets()).some((target) => target.url === url)) {
@@ -40,7 +40,7 @@ export async function openRendererLocalPage(
     async show() {
       if (closed) return;
       const current = await execute<string | null>(
-        "window.__codexhostRendererBindingProbeV1?.currentThreadId?.() ?? null",
+        "window.__codexplusRendererBindingProbeV1?.currentThreadId?.() ?? null",
       );
       if (current !== conversationId)
         await post({ type: "navigate-to-route", path: `/local/${conversationId}` });
@@ -50,7 +50,7 @@ export async function openRendererLocalPage(
         browserTabId,
         open: true,
         source: "manual",
-        initiator: "codexhost_local_page",
+        initiator: "codexplus_local_page",
       });
     },
     async close() {

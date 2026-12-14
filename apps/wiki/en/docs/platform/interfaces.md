@@ -5,15 +5,15 @@ description: Drive all CodeX++ agents from shell scripts, MCP clients, or extern
 
 # Overview
 
-Whenever CodeX++ is running locally (via Codex Desktop or `codexhost web`), the background Host exposes its orchestration surface on `127.0.0.1:4398`. Shell scripts, Claude Desktop, Cursor, and Slack / Telegram / Feishu bots can spawn agent threads, isolate Git worktrees, steer active turns, and consume completion events.
+Whenever CodeX++ is running locally (via Codex Desktop or `codexplus web`), the background Host exposes its orchestration surface on `127.0.0.1:4398`. Shell scripts, Claude Desktop, Cursor, and Slack / Telegram / Feishu bots can spawn agent threads, isolate Git worktrees, steer active turns, and consume completion events.
 
 ## Choose an interface
 
 | Use case | Interface | Auth | Guide |
 | :--- | :--- | :--- | :--- |
-| **Shell / Python scripts** or agent-to-agent calls under your OS user | **CLI** | **Zero config** (auto-reads `~/.codexhost/cli-credentials.json`) | [CLI Reference](/en/docs/platform/cli) |
-| Calling CodeX++ agents from **Claude Desktop, Claude Code, or Cursor** | **MCP Server** | Client token (`codexhost client add`) | [MCP Server](/en/docs/platform/mcp) |
-| **Always-on bots (Slack / Telegram / Feishu)**, webhooks, or backend services | **HTTP API + Events** | Client token (`codexhost client add`) | [HTTP API](/en/docs/platform/http-events) |
+| **Shell / Python scripts** or agent-to-agent calls under your OS user | **CLI** | **Zero config** (auto-reads `~/.codexplus/cli-credentials.json`) | [CLI Reference](/en/docs/platform/cli) |
+| Calling CodeX++ agents from **Claude Desktop, Claude Code, or Cursor** | **MCP Server** | Client token (`codexplus client add`) | [MCP Server](/en/docs/platform/mcp) |
+| **Always-on bots (Slack / Telegram / Feishu)**, webhooks, or backend services | **HTTP API + Events** | Client token (`codexplus client add`) | [HTTP API](/en/docs/platform/http-events) |
 
 ## Shared behavior
 

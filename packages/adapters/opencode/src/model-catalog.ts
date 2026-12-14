@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 
 import type { Model, Provider } from "@opencode-ai/sdk/v2";
-import { compositeModelRefIds } from "@codexhost/harness-adapter";
+import { compositeModelRefIds } from "@codexplus/harness-adapter";
 
 import {
   harnessModelCatalogSchema,
@@ -12,7 +12,7 @@ import {
   type HarnessModelRef,
   type HarnessThinkingOption,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const MODEL_REF_PREFIX = "opencode-model-v1.";
 const VARIANT_REF_PREFIX = "ocv.";

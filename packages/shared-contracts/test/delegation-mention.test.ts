@@ -14,11 +14,11 @@ import {
 describe("delegation mention carrier", () => {
   it("formats a Desktop-restorable agent mention link", () => {
     expect(formatDelegationMentionLink({ harnessId: "claude-code", label: "Claude Code" })).toBe(
-      "[@Claude Code](subagent://codexhost.claude-code)",
+      "[@Claude Code](subagent://codexplus.claude-code)",
     );
     expect(
       formatDelegationMentionLink({ harnessId: "cursor-cli", label: "Cursor CLI (Experimental)" }),
-    ).toBe("[@Cursor CLI Experimental](subagent://codexhost.cursor-cli)");
+    ).toBe("[@Cursor CLI Experimental](subagent://codexplus.cursor-cli)");
   });
 
   it("rejects Harness ids that would break the carrier", () => {
@@ -28,7 +28,7 @@ describe("delegation mention carrier", () => {
 
   it("strips carriers into readable mentions without duplicates", () => {
     const result = stripDelegationMentions(
-      "[@Claude Code](subagent://codexhost.claude-code) review, then [@Grok](subagent://codexhost.grok) and [@Claude Code](subagent://codexhost.claude-code)",
+      "[@Claude Code](subagent://codexplus.claude-code) review, then [@Grok](subagent://codexplus.grok) and [@Claude Code](subagent://codexplus.claude-code)",
     );
     expect(result.text).toBe("@Claude Code review, then @Grok and @Claude Code");
     expect(result.mentions).toEqual([
@@ -47,11 +47,11 @@ describe("Harness command carrier", () => {
   const link = (invocation: string) => `[@${invocation}](${harnessCommandMentionPath(invocation)})`;
 
   it("encodes invocations into a Desktop-restorable path", () => {
-    expect(harnessCommandMentionPath("/review")).toBe("subagent://codexhost-command.review");
+    expect(harnessCommandMentionPath("/review")).toBe("subagent://codexplus-command.review");
     expect(harnessCommandMentionPath("/frontend-design:frontend-design")).toBe(
-      "subagent://codexhost-command.frontend-design%3Afrontend-design",
+      "subagent://codexplus-command.frontend-design%3Afrontend-design",
     );
-    expect(harnessCommandMentionPath("/a(b)")).toBe("subagent://codexhost-command.a%28b%29");
+    expect(harnessCommandMentionPath("/a(b)")).toBe("subagent://codexplus-command.a%28b%29");
     expect(() => harnessCommandMentionPath("/two words")).toThrow();
   });
 
@@ -85,7 +85,7 @@ describe("Harness command carrier", () => {
   });
 
   it("leaves text without a command chip unchanged", () => {
-    const text = "[@Claude Code](subagent://codexhost.claude-code) /usage";
+    const text = "[@Claude Code](subagent://codexplus.claude-code) /usage";
     expect(restoreHarnessCommandMentions(text)).toBe(text);
     expect(stripDelegationMentions(`${link("/review")}`).mentions).toEqual([]);
   });
@@ -98,7 +98,7 @@ describe("workflow mention carrier", () => {
       label: "规划 → 实施 → 测试 → 验收",
     });
     expect(carrier).toBe(
-      "[@规划 → 实施 → 测试 → 验收](subagent://codexhost-workflow.plan-implement-test-accept)",
+      "[@规划 → 实施 → 测试 → 验收](subagent://codexplus-workflow.plan-implement-test-accept)",
     );
     expect(() => workflowMentionPath("Bad ID!")).toThrow();
     const stripped = stripWorkflowMentions(`${carrier} 新增 CSV 导出`);

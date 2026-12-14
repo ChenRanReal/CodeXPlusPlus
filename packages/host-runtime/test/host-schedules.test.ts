@@ -5,8 +5,8 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
 import {
   decodeHarnessPluginRoute,
   harnessContextWindowOptionIdSchema,
@@ -17,7 +17,7 @@ import {
   hostScheduleListSchema,
   hostScheduleTaskSchema,
   type ClientThreadSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { AppServerHost } from "../src/app-server-host.js";
 import {
@@ -552,7 +552,7 @@ describe("host automatic tasks", () => {
     const env = {
       HOME: root,
       CODEX_HOME: path.join(root, ".codex"),
-      CODEXHOST_DATA_DIR: root,
+      CODEXPLUS_DATA_DIR: root,
     };
     const store = new MappingStore({ directory: path.join(dataDir, "store") });
     await store.initialize();
@@ -737,7 +737,7 @@ describe("observing recovered schedule turns", () => {
             data: [
               {
                 ...turn,
-                codexhostTurnOutcome: { status: "unknown", reason: "Native result missing" },
+                codexplusTurnOutcome: { status: "unknown", reason: "Native result missing" },
               },
             ],
           },

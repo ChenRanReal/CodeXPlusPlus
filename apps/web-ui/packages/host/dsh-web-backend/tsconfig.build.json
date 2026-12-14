@@ -11,7 +11,7 @@
     "paths": {
       "@deepseek-ai/cordis": ["./types/cordis.d.ts"],
       "@deepseek-ai/cordis-plugin-loader": ["./types/loader.d.ts"],
-      "@codexhost/dsh-web-include": ["./types/include.d.ts"],
+      "@codexplus/dsh-web-include": ["./types/include.d.ts"],
       "@deepseek-ai/dsh-client-modules": ["./types/client-modules.d.ts"],
       "@deepseek-ai/dsh-client-hmr": ["./types/client-hmr.d.ts"],
       "@deepseek-ai/dsh-host-webserver": ["./types/webserver.d.ts"],

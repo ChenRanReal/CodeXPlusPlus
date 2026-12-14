@@ -7,7 +7,7 @@ import {
   harnessDisplaySettingsSchema,
   harnessDisplaySetSchema,
   type HarnessDisplaySettings,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import { readHarnessDisplayEntries } from "./harness-display-order.ts";
 import { type EventHub, type RpcRegistry, RpcError } from "./transport.ts";
@@ -30,10 +30,10 @@ export class WebHarnessDisplaySettings {
     this.stop = host.realtime?.subscribe((event) => {
       if (this.closed) return;
       if (event.type === "display-settings-changed")
-        events.emit("codexhost/display-settings-changed");
+        events.emit("codexplus/display-settings-changed");
       else if (event.type === "hello") {
         void this.negotiate().catch(() => {});
-        events.emit("codexhost/display-settings-changed");
+        events.emit("codexplus/display-settings-changed");
       } else if (event.type === "connection" && !event.online) {
         this.generation++;
         this.support = undefined;
@@ -99,7 +99,7 @@ export class WebHarnessDisplaySettings {
         if (this.closed || generation !== this.generation) return;
         const next = JSON.stringify(value.entries);
         if (this.fingerprint !== undefined && this.fingerprint !== next)
-          this.events.emit("codexhost/display-settings-changed");
+          this.events.emit("codexplus/display-settings-changed");
         this.fingerprint = next;
       } catch {
         /* Keep the last confirmed ordering; the compatibility tick retries. */
@@ -158,8 +158,8 @@ export class WebHarnessDisplaySettings {
   }
 
   register(rpc: RpcRegistry) {
-    rpc.register("codexhost/display-settings/get", () => this.get());
-    rpc.register("codexhost/display-settings/capabilities", async () => {
+    rpc.register("codexplus/display-settings/get", () => this.get());
+    rpc.register("codexplus/display-settings/capabilities", async () => {
       const support = this.support ?? this.negotiate();
       const generation = this.generation;
       this.valid(generation);
@@ -167,7 +167,7 @@ export class WebHarnessDisplaySettings {
       this.valid(generation);
       return { events };
     });
-    rpc.register("codexhost/display-settings/set", async (args) => {
+    rpc.register("codexplus/display-settings/set", async (args) => {
       const generation = this.generation;
       this.valid(generation);
       const request = harnessDisplaySetSchema.parse(args.request);
@@ -176,7 +176,7 @@ export class WebHarnessDisplaySettings {
       );
       this.valid(generation);
       this.latest = result;
-      if (!this.eventMode) this.events.emit("codexhost/display-settings-changed");
+      if (!this.eventMode) this.events.emit("codexplus/display-settings-changed");
       return result;
     });
   }

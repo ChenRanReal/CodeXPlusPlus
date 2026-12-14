@@ -4,19 +4,19 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostTurnSnapshot } from "@codexhost/harness-adapter";
+import type { HostTurnSnapshot } from "@codexplus/harness-adapter";
 import {
   HostClientChannel,
   discoverHostClientChannel,
   type HostClientUpdate,
-} from "@codexhost/desktop-control";
+} from "@codexplus/desktop-control";
 import {
   THREAD_STEER_STRICT_TARGET_PARAM,
   clientThreadSnapshotSchema,
   hostTurnIdSchema,
   jsonObjectSchema,
   type ClientChannelEvent,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { ClientChannelEvents } from "../src/client-channel-events.js";
 import { routeDelegationRequest } from "../src/delegation-control-server.js";
 import { DelegationControlRegistry } from "../src/delegation-control-registry.js";
@@ -83,7 +83,7 @@ describe("public authenticated owner channel", () => {
     Object.defineProperty(fixture.adapter, "commandCatalog", { get: readCatalog });
 
     await expect(
-      a.request("codexhost/harness/commands/inspect", { harnessId: "pi", cwd: "/synthetic" }),
+      a.request("codexplus/harness/commands/inspect", { harnessId: "pi", cwd: "/synthetic" }),
     ).rejects.toMatchObject({
       code: -32602,
       message: 'Client draft command inspection requires harnessId "codex"',
@@ -95,12 +95,12 @@ describe("public authenticated owner channel", () => {
     const { fixture, a, events } = await setup();
     const inspect = vi.spyOn(fixture.adapter, "inspect");
     const changes = () => events.filter((event) => event.type === "harness-inspection-changed");
-    await a.request("codexhost/harness/inspect", { harnessId: "pi" });
+    await a.request("codexplus/harness/inspect", { harnessId: "pi" });
     expect(changes()).toHaveLength(0);
     const ready = await fixture.adapter.inspect();
     const pending = Promise.withResolvers<typeof ready>();
     inspect.mockReturnValueOnce(pending.promise);
-    const refreshed = a.request("codexhost/harness/inspect", {
+    const refreshed = a.request("codexplus/harness/inspect", {
       harnessId: "pi",
       refresh: true,
       purpose: "availability",
@@ -116,7 +116,7 @@ describe("public authenticated owner channel", () => {
       status: "unavailable",
       error: { code: "authenticationRequired", message: "Please log in", retryable: true },
     });
-    await fixture.host.handleConsoleRequest("codexhost/harness/inspect", {
+    await fixture.host.handleConsoleRequest("codexplus/harness/inspect", {
       harnessId: "pi",
       refresh: true,
       credentialAccess: "retry",
@@ -169,7 +169,7 @@ describe("public authenticated owner channel", () => {
     "broadcasts a Codex refresh after its failure=%s result",
     async (fails) => {
       const { fixture, a, events } = await setup();
-      const response = a.request("codexhost/harness/inspect", {
+      const response = a.request("codexplus/harness/inspect", {
         harnessId: "codex",
         refresh: true,
       });
@@ -254,7 +254,7 @@ describe("public authenticated owner channel", () => {
     const { fixture, a, events } = await setup({ externalOnly: true, officialRuntimeScope: scope });
     const journal = fixture.host.clientEvents;
     const before = journal.cursor;
-    const inspect = () => a.request("codexhost/harness/inspect", { harnessId: "codex" });
+    const inspect = () => a.request("codexplus/harness/inspect", { harnessId: "codex" });
     await expect(inspect()).resolves.toMatchObject({
       catalog: { models: [expect.objectContaining({ label: "original-model" })] },
     });
@@ -281,7 +281,7 @@ describe("public authenticated owner channel", () => {
   it("forwards the GUI's paginated Revert with canonical identities and notifies both clients", async () => {
     const adapter = rollbackCapableAdapter();
     const { fixture, a, b, events } = await setup({ externalAdapters: new Map([["pi", adapter]]) });
-    const threadId = await startExternalThread(fixture, "codexhost/pi-native", 1, {
+    const threadId = await startExternalThread(fixture, "codexplus/pi-native", 1, {
       historyMode: "paginated",
     });
     const first = await completePiTurn(fixture, threadId, 2);
@@ -304,9 +304,9 @@ describe("public authenticated owner channel", () => {
 
   it("shares confirmed display order across Desktop, Web and Console without Harness execution", async () => {
     const { fixture, a, b, events } = await setup();
-    const get = "codexhost/harness/display-settings/get";
-    const set = "codexhost/harness/display-settings/set";
-    expect(await a.request("codexhost/harness/display-settings/capabilities", {})).toEqual({
+    const get = "codexplus/harness/display-settings/get";
+    const set = "codexplus/harness/display-settings/set";
+    expect(await a.request("codexplus/harness/display-settings/capabilities", {})).toEqual({
       events: true,
     });
     const first = [{ agent: "pi", section: "more" }];
@@ -323,7 +323,7 @@ describe("public authenticated owner channel", () => {
     await b.request(set, { entries: second });
     expect(
       await fixture.collector.waitFor(
-        (message) => message.method === "codexhost/harness/display-settings/changed",
+        (message) => message.method === "codexplus/harness/display-settings/changed",
       ),
     ).toMatchObject({ params: {} });
     expect(await fixture.host.handleConsoleRequest(get, {})).toEqual({
@@ -354,8 +354,8 @@ describe("public authenticated owner channel", () => {
     const { fixture, a, b, events } = await setup();
     const model = fixture.adapter.catalog.defaultModel;
     assert(model, "Expected a default Model in the fake catalog");
-    const patchMethod = "codexhost/harness/preferences/patch";
-    const getMethod = "codexhost/harness/preferences/get";
+    const patchMethod = "codexplus/harness/preferences/patch";
+    const getMethod = "codexplus/harness/preferences/get";
     writeRequest(fixture.desktopInput, {
       id: 700,
       method: patchMethod,
@@ -573,7 +573,7 @@ describe("public authenticated owner channel", () => {
     expect(served?.fingerprint).toEqual(expect.any(String));
     const shortened = served?.items.find((item) => item.type === "commandExecution");
     expect((shortened?.aggregatedOutput as string).length).toBeLessThan(output.length);
-    expect(shortened?.codexhostTruncated).toEqual({
+    expect(shortened?.codexplusTruncated).toEqual({
       fields: [{ path: ["aggregatedOutput"], originalLength: output.length }],
     });
 
@@ -634,7 +634,7 @@ describe("public authenticated owner channel", () => {
     const id = await startPiThread(fixture);
     writeRequest(fixture.desktopInput, {
       id: 77,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: { threadId: id, model: { id: "fake-model-v1.secondary" } },
     });
     await fixture.collector.waitFor((value) => value.id === 77);
@@ -642,7 +642,7 @@ describe("public authenticated owner channel", () => {
       expect(
         events.some(
           (event) =>
-            event.type === "changed" && event.method === "codexhost/thread/configuration/updated",
+            event.type === "changed" && event.method === "codexplus/thread/configuration/updated",
         ),
       ).toBe(true),
     );
@@ -706,7 +706,7 @@ describe("public authenticated owner channel", () => {
           (event) =>
             event.type === "changed" &&
             event.threadId === id &&
-            event.method === "codexhost/thread/queue/updated" &&
+            event.method === "codexplus/thread/queue/updated" &&
             event.cursor.sequence > before.cursor.sequence,
         ),
       ).toBe(true),

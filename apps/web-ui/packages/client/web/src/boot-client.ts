@@ -59,7 +59,7 @@ export const BUILTIN_CLIENT_PLUGIN_IDS: ReadonlySet<string> = new Set([
   "@deepseek-ai/dsh-client-connection",
   "@deepseek-ai/dsh-api-workspace-controller",
   "@deepseek-ai/dsh-client-ui-directory-picker-browse",
-  "@deepseek-ai/dsh-client-ui-codexhost",
+  "@deepseek-ai/dsh-client-ui-codexplus",
   "@deepseek-ai/dsh-api-workspace-files",
   "@deepseek-ai/dsh-client-hmr",
 ]);

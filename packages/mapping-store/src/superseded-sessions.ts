@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { mkdir, open, readFile, rm, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 
-import { harnessIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 import { replaceFile } from "./atomic-replace.js";
@@ -13,10 +13,10 @@ import { replaceFile } from "./atomic-replace.js";
  *
  * Editing or rolling back a message makes a Harness derive a new Native Session; the Thread then
  * points at the new one and the old one stays in native storage with no mapping. Without this
- * record it looks like a Session the user never brought into codexhost and is offered for import
+ * record it looks like a Session the user never brought into codexplus and is offered for import
  * as a duplicate of the Thread it came from.
  *
- * The file is separate from Thread records on purpose: an older codexhost ignores it instead of
+ * The file is separate from Thread records on purpose: an older codexplus ignores it instead of
  * quarantining Thread records that carry an unknown field.
  */
 

@@ -6,8 +6,8 @@ import { execFile, type SpawnOptions } from "node:child_process";
 import { promisify } from "node:util";
 import type * as ChildProcess from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
 import { HermesGatewayTransport } from "../src/gateway-transport.js";
 import { openGatewaySession } from "../src/gateway-open.js";
 import { HermesAdapter } from "../src/hermes-adapter.js";
@@ -41,7 +41,7 @@ const object = (value: unknown): ObjectValue =>
   value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as ObjectValue)
     : {};
-const python = process.env.CODEXHOST_HERMES_NATIVE_TEST_PYTHON;
+const python = process.env.CODEXPLUS_HERMES_NATIVE_TEST_PYTHON;
 
 // Runs the installed, verified gateway and real clarify tool against a local
 // deterministic OpenAI-compatible server. No external model or user state.
@@ -298,14 +298,14 @@ describe.skipIf(!python)("Hermes native outgoing delegation discovery", () => {
     );
     const temporarySkills = async () =>
       (await readdir(os.tmpdir()))
-        .filter((name) => name.startsWith("codexhost-hermes-delegation-"))
+        .filter((name) => name.startsWith("codexplus-hermes-delegation-"))
         .sort();
     const before = await temporarySkills();
     const cli = path.join(home, "host-cli");
     const runtimeToken = "fake-runtime-token-do-not-log";
     await writeFile(
       cli,
-      `#!/bin/sh\n[ "$1" = "--help" ] || exit 10\n[ "$CODEXHOST_THREAD_ID" = "native-parent" ] || exit 11\n[ "$CODEXHOST_RUNTIME_ENDPOINT" = "local-runtime" ] || exit 12\n[ "$CODEXHOST_RUNTIME_TOKEN" = "${runtimeToken}" ] || exit 13\n[ "$CODEXHOST_CLI_PATH" = "$0" ] || exit 14\nprintf '%s\\n' 'native-delegation-env-ok'\n`,
+      `#!/bin/sh\n[ "$1" = "--help" ] || exit 10\n[ "$CODEXPLUS_THREAD_ID" = "native-parent" ] || exit 11\n[ "$CODEXPLUS_RUNTIME_ENDPOINT" = "local-runtime" ] || exit 12\n[ "$CODEXPLUS_RUNTIME_TOKEN" = "${runtimeToken}" ] || exit 13\n[ "$CODEXPLUS_CLI_PATH" = "$0" ] || exit 14\nprintf '%s\\n' 'native-delegation-env-ok'\n`,
       { mode: 0o700 },
     );
     const modelBodies: ObjectValue[] = [];
@@ -332,7 +332,7 @@ describe.skipIf(!python)("Hermes native outgoing delegation discovery", () => {
             type: "function",
             function: {
               name: "terminal",
-              arguments: JSON.stringify({ command: '"$CODEXHOST_CLI_PATH" --help' }),
+              arguments: JSON.stringify({ command: '"$CODEXPLUS_CLI_PATH" --help' }),
             },
           };
           const message = toolCall
@@ -382,12 +382,12 @@ describe.skipIf(!python)("Hermes native outgoing delegation discovery", () => {
       HERMES_HOME: home,
       OPENAI_API_KEY: "local-test",
       OPENAI_BASE_URL: url,
-      CODEXHOST_HERMES_GATEWAY_PYTHON: python,
+      CODEXPLUS_HERMES_GATEWAY_PYTHON: python,
       HERMES_TUI_SKILLS: "existing-guide",
-      CODEXHOST_CLI_PATH: cli,
-      CODEXHOST_THREAD_ID: "native-parent",
-      CODEXHOST_RUNTIME_ENDPOINT: "local-runtime",
-      CODEXHOST_RUNTIME_TOKEN: runtimeToken,
+      CODEXPLUS_CLI_PATH: cli,
+      CODEXPLUS_THREAD_ID: "native-parent",
+      CODEXPLUS_RUNTIME_ENDPOINT: "local-runtime",
+      CODEXPLUS_RUNTIME_TOKEN: runtimeToken,
     };
     const adapter = new HermesAdapter({
       command: path.join(path.dirname(python), "hermes"),
@@ -398,7 +398,7 @@ describe.skipIf(!python)("Hermes native outgoing delegation discovery", () => {
         kind: "create",
         cwd: home,
         executionPolicy: "unattended-full-access",
-        environment: { CODEXHOST_THREAD_ID: "" },
+        environment: { CODEXPLUS_THREAD_ID: "" },
       });
       if (!opened.ok) throw new Error(opened.error.message);
       let session = opened.value;
@@ -418,7 +418,7 @@ describe.skipIf(!python)("Hermes native outgoing delegation discovery", () => {
               "-c",
               `import json
 from tools.skills_tool import skill_view
-assert not json.loads(skill_view("codexhost-runtime:delegation"))["success"]
+assert not json.loads(skill_view("codexplus-runtime:delegation"))["success"]
 `,
             ],
             { cwd: home, env: environment, timeout: 20_000 },
@@ -452,7 +452,7 @@ assert not json.loads(skill_view("codexhost-runtime:delegation"))["success"]
             : [],
         );
         if (phase !== "without-delegation")
-          expect(JSON.stringify(systems)).toContain("CODEXHOST_CLI_PATH");
+          expect(JSON.stringify(systems)).toContain("CODEXPLUS_CLI_PATH");
         if (phase === "without-delegation")
           expect(JSON.stringify(systems)).not.toContain("delegate start");
         else expect(JSON.stringify(systems)).toContain("delegate start");
@@ -497,14 +497,14 @@ describe.skipIf(!python)("Hermes native discovery resource lifetime", () => {
     const environment = {
       ...process.env,
       HERMES_HOME: home,
-      CODEXHOST_CLI_PATH: "test-cli",
-      CODEXHOST_THREAD_ID: "test-parent",
-      CODEXHOST_RUNTIME_ENDPOINT: "test-endpoint",
-      CODEXHOST_RUNTIME_TOKEN: "test-token",
+      CODEXPLUS_CLI_PATH: "test-cli",
+      CODEXPLUS_THREAD_ID: "test-parent",
+      CODEXPLUS_RUNTIME_ENDPOINT: "test-endpoint",
+      CODEXPLUS_RUNTIME_TOKEN: "test-token",
     };
     const temporarySkills = async () =>
       (await readdir(os.tmpdir()))
-        .filter((name) => name.startsWith("codexhost-hermes-delegation-"))
+        .filter((name) => name.startsWith("codexplus-hermes-delegation-"))
         .sort();
     const before = await temporarySkills();
     const transport = new HermesGatewayTransport(python, home, environment, 1000);

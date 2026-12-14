@@ -61,7 +61,7 @@
   position: relative;
 }
 
-:global(::highlight(codexhost-response-annotation)) {
+:global(::highlight(codexplus-response-annotation)) {
   background-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent);
   text-decoration: underline var(--dsw-alias-state-business-primary);
 }

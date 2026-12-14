@@ -1,5 +1,5 @@
 /** Human-readable access details printed after main.ts emits the local readiness link. */
-import type { WebNetworkAccessUrl } from "@codexhost/shared-contracts";
+import type { WebNetworkAccessUrl } from "@codexplus/shared-contracts";
 
 const KIND_LABEL: Record<WebNetworkAccessUrl["kind"], string> = {
   public: "Public",

@@ -9,7 +9,7 @@ export function readControllerLifecycle(
   nonce: string,
   stop: () => void,
 ): ControllerLifecycle | undefined {
-  if (process.env.CODEXHOST_CONTROLLER_LIFECYCLE !== "1") return undefined;
+  if (process.env.CODEXPLUS_CONTROLLER_LIFECYCLE !== "1") return undefined;
   const bytes = Buffer.alloc(32);
   let offset = 0;
   while (offset < bytes.length) {

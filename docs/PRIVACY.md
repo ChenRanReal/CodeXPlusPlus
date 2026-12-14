@@ -26,7 +26,7 @@ With your confirmation, supported Codex or Grok credentials can be copied into P
 
 ## Storage and deletion
 
-CodexHost stores settings, session mappings, diagnostic logs, and some Adapter-maintained conversation history locally. The default Host data directory is `~/.codexhost`, or the directory configured through `CODEXHOST_DATA_DIR`; managed SSH installations normally use `~/.codexhost/remote/data`. Harnesses and Codex Desktop also maintain their own storage.
+CodexHost stores settings, session mappings, diagnostic logs, and some Adapter-maintained conversation history locally. The default Host data directory is `~/.codexplus`, or the directory configured through `CODEXPLUS_DATA_DIR`; managed SSH installations normally use `~/.codexplus/remote/data`. Harnesses and Codex Desktop also maintain their own storage.
 
 Host Runtime logs are stored locally and are not automatically uploaded by the logger. They are rotated and cleaned up on a best-effort basis; other stored data has no universal expiration period.
 

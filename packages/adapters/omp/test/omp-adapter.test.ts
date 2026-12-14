@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { HarnessOutput, HostEvent, HostUsage } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HostEvent, HostUsage } from "@codexplus/harness-adapter";
 import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
@@ -13,7 +13,7 @@ import {
   nativeSessionRefSchema,
   type HarnessThinkingOptionId,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { OmpAccountCredits } from "../src/omp-account-credits.js";
 import {
@@ -652,10 +652,10 @@ describe("OMP Adapter Session environment", () => {
       kind: "create",
       cwd: "/synthetic",
       environment: {
-        CODEXHOST_CLI_PATH: "/opt/codexhost",
-        CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-        CODEXHOST_RUNTIME_TOKEN: "token",
-        CODEXHOST_THREAD_ID: "thread-1",
+        CODEXPLUS_CLI_PATH: "/opt/codexplus",
+        CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+        CODEXPLUS_RUNTIME_TOKEN: "token",
+        CODEXPLUS_THREAD_ID: "thread-1",
       },
     });
     expect(opened.ok).toBe(true);
@@ -668,10 +668,10 @@ describe("OMP Adapter Session environment", () => {
     expect(createTransport).toHaveBeenCalledWith(
       expect.objectContaining({
         environment: expect.objectContaining({
-          CODEXHOST_CLI_PATH: "/opt/codexhost",
-          CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-          CODEXHOST_RUNTIME_TOKEN: "token",
-          CODEXHOST_THREAD_ID: "thread-1",
+          CODEXPLUS_CLI_PATH: "/opt/codexplus",
+          CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+          CODEXPLUS_RUNTIME_TOKEN: "token",
+          CODEXPLUS_THREAD_ID: "thread-1",
         }),
       }),
     );
@@ -1029,7 +1029,7 @@ describe("OMP faulted history", () => {
   it.each(["valid", "wrong identity", "wrong cwd", "cleanup failed"])(
     "reads durable history after a fault without reviving the source: %s",
     async (scenario) => {
-      const directory = path.join(tmpdir(), `codexhost-omp-faulted-${randomUUID()}`);
+      const directory = path.join(tmpdir(), `codexplus-omp-faulted-${randomUUID()}`);
       await mkdir(directory, { recursive: true });
       temporaryDirectories.push(directory);
       const first = new FakeOmpTransport();
@@ -1148,7 +1148,7 @@ async function nextEvent(iterator: AsyncIterator<HarnessOutput>) {
 
 describe("OMP Adapter usage metering", () => {
   it("switches quota when a response starts and restores the confirmed account on failure", async () => {
-    const root = path.join(tmpdir(), `codexhost-omp-quota-${randomUUID()}`);
+    const root = path.join(tmpdir(), `codexplus-omp-quota-${randomUUID()}`);
     await mkdir(root);
     const project = path.join(root, "project");
     await mkdir(project);
@@ -1290,7 +1290,7 @@ console.log(JSON.stringify({ reports }));`,
           kind: "resume",
           cwd,
           nativeRef,
-          environment: { OMP_QUOTA_TEST_PROFILE: profile, CODEXHOST_THREAD_ID: threadId },
+          environment: { OMP_QUOTA_TEST_PROFILE: profile, CODEXPLUS_THREAD_ID: threadId },
         });
       const resumed = await Promise.all([
         resume("a", "thread-1"),
@@ -1698,7 +1698,7 @@ describe("OMP Adapter Subagents", () => {
   });
 
   it("reads a completed Subagent transcript from disk without spawning an OMP process", async () => {
-    const root = path.join(tmpdir(), `codexhost-omp-subagent-${randomUUID()}`);
+    const root = path.join(tmpdir(), `codexplus-omp-subagent-${randomUUID()}`);
     const parentSessionFile = path.join(root, "parent.jsonl");
     const transcriptDirectory = path.join(root, "parent");
     await mkdir(transcriptDirectory, { recursive: true });

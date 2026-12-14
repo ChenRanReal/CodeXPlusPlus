@@ -10,7 +10,7 @@ describe("Claude Probe runner profiles", () => {
     const result = spawnSync(process.execPath, [runner, "hermetic"], {
       cwd: path.resolve(import.meta.dirname, "../.."),
       encoding: "utf8",
-      env: { ...process.env, CODEXHOST_CLAUDE_LIVE: "" },
+      env: { ...process.env, CODEXPLUS_CLAUDE_LIVE: "" },
     });
     expect(result.status).toBe(0);
     expect(result.stderr).not.toContain("may use network/model quota");

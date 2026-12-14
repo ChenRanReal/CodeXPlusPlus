@@ -11,7 +11,7 @@ import {
   hostExtensionsAssetResultSchema,
   hostExtensionsRpcSchemas,
   type HostExtensionsRpcParams,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RequestAuth } from "./auth.ts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { RequestTrust } from "./request-trust.ts";

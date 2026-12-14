@@ -13,7 +13,7 @@ import {
   type RemoteHostManifestV1,
 } from "./remote-host-install.js";
 
-const CODEXHOST_STATUS_METHOD = "codexhost/update/status";
+const CODEXPLUS_STATUS_METHOD = "codexplus/update/status";
 const DIRECT_PROBE_TIMEOUT_MS = 5_000;
 const PROBE_TIMEOUT_MS = 5_000;
 // A small server needs about ten seconds to bring the Host up when idle, and longer right
@@ -23,7 +23,7 @@ const START_TIMEOUT_MS = 45_000;
 export interface RemoteHostRuntimeStatus {
   state: "stopped" | "running" | "conflict" | "unknown";
   socketPath: string;
-  protocol?: "codexhost" | "stock-codex" | "unknown";
+  protocol?: "codexplus" | "stock-codex" | "unknown";
   message?: string;
 }
 
@@ -50,11 +50,11 @@ export function classifyRemoteHostProbeResponse(
 ): RemoteHostRuntimeStatus | null {
   if (response.id !== 1) return null;
   const message = typeof response.error?.message === "string" ? response.error.message : "";
-  if (message.includes(`unknown variant \`${CODEXHOST_STATUS_METHOD}\``)) {
+  if (message.includes(`unknown variant \`${CODEXPLUS_STATUS_METHOD}\``)) {
     return { state: "conflict", socketPath, protocol: "stock-codex" };
   }
   if (response.result !== undefined || response.error?.code === -32090) {
-    return { state: "running", socketPath, protocol: "codexhost" };
+    return { state: "running", socketPath, protocol: "codexplus" };
   }
   return null;
 }
@@ -143,7 +143,7 @@ export async function probeWebSocket(input: {
         socket.send(
           JSON.stringify({
             id: 1,
-            method: CODEXHOST_STATUS_METHOD,
+            method: CODEXPLUS_STATUS_METHOD,
             params: {},
           }),
         );
@@ -226,7 +226,7 @@ async function probeProtocol(
 
 function installedManifest(status: RemoteHostInstallationStatus): RemoteHostManifestV1 {
   if (status.state === "not-installed") {
-    throw new Error("Remote Host is not installed. Run: codexhost remote install");
+    throw new Error("Remote Host is not installed. Run: codexplus remote install");
   }
   return status;
 }
@@ -238,15 +238,15 @@ function managedEnvironment(
   return {
     ...environment,
     CODEX_INSTALL_DIR: path.dirname(manifest.wrapperPath),
-    CODEXHOST_STOCK_CODEX_PATH: manifest.stockCodexPath,
-    CODEXHOST_HOST_NODE_PATH: manifest.nodePath,
-    CODEXHOST_HOST_RUNTIME_PATH: manifest.hostRuntimePath,
-    CODEXHOST_DATA_DIR: manifest.dataDirectory,
+    CODEXPLUS_STOCK_CODEX_PATH: manifest.stockCodexPath,
+    CODEXPLUS_HOST_NODE_PATH: manifest.nodePath,
+    CODEXPLUS_HOST_RUNTIME_PATH: manifest.hostRuntimePath,
+    CODEXPLUS_DATA_DIR: manifest.dataDirectory,
     ...(manifest.sharedDataDirectory
-      ? { CODEXHOST_SHARED_DATA_DIR: manifest.sharedDataDirectory }
+      ? { CODEXPLUS_SHARED_DATA_DIR: manifest.sharedDataDirectory }
       : {}),
-    CODEXHOST_REMOTE_SSH_MANAGED: "1",
-    CODEXHOST_REMOTE_EXECUTION_SESSION: manifest.executionSession ?? "ssh",
+    CODEXPLUS_REMOTE_SSH_MANAGED: "1",
+    CODEXPLUS_REMOTE_EXECUTION_SESSION: manifest.executionSession ?? "ssh",
     PATH: `${path.dirname(manifest.wrapperPath)}${path.delimiter}${path.dirname(manifest.stockCodexPath)}${path.delimiter}${environment.PATH ?? "/usr/bin:/bin"}`,
   };
 }
@@ -260,7 +260,7 @@ async function defaultRunTerminator(
   const child = spawn(
     manifest.shimPath,
     [
-      "--codexhost-remote-terminate",
+      "--codexplus-remote-terminate",
       role,
       "--socket",
       socketPath,
@@ -428,7 +428,7 @@ export async function stopRemoteHost(
   if (current.state === "stopped") return { state: "stopped", changed: false, socketPath };
   if (current.state !== "running") {
     throw new Error(
-      current.message ?? `Remote Host socket is not owned by codexhost: ${socketPath}`,
+      current.message ?? `Remote Host socket is not owned by codexplus: ${socketPath}`,
     );
   }
   await lifecycle.runTerminator(manifest, socketPath, "managed", environment);

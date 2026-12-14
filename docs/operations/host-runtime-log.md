@@ -2,14 +2,14 @@
 
 Host Runtime 的 stderr 由 Codex Desktop 接管，Desktop 只保留最后一行，`npm start` 也会在就绪后脱离终端。因此 Runtime 把自己的诊断输出另存一份到文件，崩溃后仍有据可查。
 
-- 位置：`<数据目录>/logs/host-runtime-<进程号>.log`，数据目录为 `CODEXHOST_DATA_DIR`，未设置时是 `~/.codexhost`。
+- 位置：`<数据目录>/logs/host-runtime-<进程号>.log`，数据目录为 `CODEXPLUS_DATA_DIR`，未设置时是 `~/.codexplus`。
 - 始终开启，无需配置。每个进程独立写入和轮转，避免多个 Runtime 争用同一文件。单个文件上限 5 MiB，超过后轮转为同名 `.log.1`，每个进程至多保留一份旧文件；单次输出超过上限时只保留末尾完整 UTF-8 字符。
 - 每行带 UTC 时间和进程号。Runtime 启动及轮转时会按修改时间清理旧的 `host-runtime-<进程号>.log[.1]`，为当前文件预留空间，并将这类日志控制在 20 个文件、50 MiB。仍在运行的进程会保留当前文件，因此并发 Runtime 很多时可能暂时超过上限；同目录的其他诊断日志不参与清理。
 - 日志目录使用 `0700`、当前文件与轮转文件使用 `0600`；启动时也会收紧已有对象的权限（权限位按平台支持生效）。
 
 记录内容：
 
-- Runtime 写到 stderr 的诊断（`codexhost Host Runtime: ...` 等）；
+- Runtime 写到 stderr 的诊断（`codexplus Host Runtime: ...` 等）；
 - 外部 Harness 的失败调用，逐条记录 `External Harness error (harnessId=..., threadId=..., operation=..., code=...)` 与原生错误信息，覆盖创建、读取历史、恢复、Fork、回滚与 Session 导入；有对应 Thread 时记录 `threadId`，Session 列表／解析阶段没有 Thread 则省略。`External Turn failed (...)` 同时记录该 Turn 的失败原因。成功的调用不记录；
 - 未捕获异常与未处理 Promise 拒绝的完整堆栈（`FATAL <来源>: ...`），记录后进程仍按原样退出，行为不变；
 - Runtime 启动与退出码。
@@ -24,7 +24,7 @@ Host Runtime 的 stderr 由 Codex Desktop 接管，Desktop 只保留最后一行
 
 `Server-Timing` 响应头始终保留。在浏览器开发者工具的 Network → `session/list` → Timing 中，可以直接查看各阶段耗时，无须开启日志。
 
-详细性能 JSON 日志默认关闭。只有进程环境变量 `CODEXHOST_TRACE_SESSION_LIST=1` 才开启以下三类记录：
+详细性能 JSON 日志默认关闭。只有进程环境变量 `CODEXPLUS_TRACE_SESSION_LIST=1` 才开启以下三类记录：
 
 - Web：`[session/list]`，输出到 Web 服务的标准输出。
 - Host 聚合目录：`[thread/catalog/read]`。
@@ -35,13 +35,13 @@ Host Runtime 的 stderr 由 Codex Desktop 接管，Desktop 只保留最后一行
 从源码同时启用 Web 和共享 Host 的记录（macOS / Linux）：
 
 ```bash
-CODEXHOST_TRACE_SESSION_LIST=1 npm start -- web --restart-host
+CODEXPLUS_TRACE_SESSION_LIST=1 npm start -- web --restart-host
 ```
 
 PowerShell：
 
 ```powershell
-$env:CODEXHOST_TRACE_SESSION_LIST = "1"
+$env:CODEXPLUS_TRACE_SESSION_LIST = "1"
 npm start -- web --restart-host
 ```
 
@@ -50,7 +50,7 @@ npm start -- web --restart-host
 排查结束后，使用相同启动方式将变量设为 `0`，或移除变量并重新启动对应服务，即恢复默认关闭。例如：
 
 ```bash
-CODEXHOST_TRACE_SESSION_LIST=0 npm start -- web --restart-host
+CODEXPLUS_TRACE_SESSION_LIST=0 npm start -- web --restart-host
 ```
 
 手工保存的 `session-list-probe-*.json`、`official-thread-list-probe-*.json` 只是测量结果，不是功能依赖，可单独删除；不要为清理它们而删除会话数据、认证文件或整个日志目录。
@@ -71,6 +71,6 @@ CODEXHOST_TRACE_SESSION_LIST=0 npm start -- web --restart-host
 - `counts` 记录 Mapping Store、分区位置、共享目录、外部候选和最终返回条数；`officialUnavailable` 标记官方程序不可用而沿用外部目录回退的次数，避免把空回退当作成功读取了原生目录。
 - 不记录游标值、查询目录、标题、会话 ID、正文、完整请求或上游错误内容。日志沿用上述文件、权限和轮转规则，写诊断失败不改变 RPC 结果。
 
-Web 使用的 `codexhost/thread/catalog/read` 每次完成输出一条 `[thread/catalog/read]` JSON 记录：`includeArchived` 标明请求范围，`officialUnavailable` 标明是否因初始化阶段明确不可用而仅返回外部目录，`returnedRows` 为去重后的条目数。`sources` 分别统计本地元数据、共享目录、官方初始化及未归档／归档查询的累计耗时、请求次数和成功状态。官方每个未结束的请求分支只读一页 20 条，按更新时间倒序；普通刷新不遍历历史，归档分支仅在显式请求时读取。原生置顶分区查询不等于全局历史扫描。来源之间可并行，不将其耗时相加作为总耗时；`totalMs` 是整次聚合等待。此记录同样不包含会话内容、标识或游标，诊断失败不改变响应。
+Web 使用的 `codexplus/thread/catalog/read` 每次完成输出一条 `[thread/catalog/read]` JSON 记录：`includeArchived` 标明请求范围，`officialUnavailable` 标明是否因初始化阶段明确不可用而仅返回外部目录，`returnedRows` 为去重后的条目数。`sources` 分别统计本地元数据、共享目录、官方初始化及未归档／归档查询的累计耗时、请求次数和成功状态。官方每个未结束的请求分支只读一页 20 条，按更新时间倒序；普通刷新不遍历历史，归档分支仅在显式请求时读取。原生置顶分区查询不等于全局历史扫描。来源之间可并行，不将其耗时相加作为总耗时；`totalMs` 是整次聚合等待。此记录同样不包含会话内容、标识或游标，诊断失败不改变响应。
 
 Host 内部诊断需要更新并重启共享 Host，仅重启 Web 不会生效。重启 Host 会中断其任务，应在任务结束后进行。

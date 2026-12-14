@@ -3,7 +3,7 @@ import {
   HOST_EXTENSIONS_RPC as rpc,
   type HostExtensionPageApi,
   type HostExtensionRuntimeEntry,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { installDesktopExtensionHost } from "../src/desktop-extension-host.js";
 import { moduleEntry } from "./fixtures/desktop-extension-modules.js";
@@ -36,7 +36,7 @@ const flush = async () => vi.advanceTimersByTimeAsync(0);
 const css = ".capsule { color: var(--cx-page-accent); }";
 
 afterEach(() => {
-  delete window.__codexhostDesktopExtensionsV1;
+  delete window.__codexplusDesktopExtensionsV1;
   vi.useRealTimers();
   vi.restoreAllMocks();
   document.documentElement.removeAttribute("data-theme");

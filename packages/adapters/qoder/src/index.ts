@@ -1,6 +1,6 @@
 export { QoderAdapter, type QoderAdapterOptions } from "./qoder-adapter.js";
 export {
-  CODEXHOST_QODER_COMMAND,
+  CODEXPLUS_QODER_COMMAND,
   QoderExecutableError,
   qoderDiscoverySpec,
   resolveQoderExecutable,

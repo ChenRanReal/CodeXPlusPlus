@@ -2,7 +2,7 @@
 
 A real Claude Code Session showed two native `user` records inserted by model selection between already mapped conversation Turns: a `<command-name>/model</command-name>` envelope and `<local-command-stdout>Set model to ...</local-command-stdout>`. `mapClaudeSnapshot()` currently classifies every text-bearing `user` record as human. `ExternalThreadRepository.alignSnapshot()` correctly verifies that persisted identities remain a subsequence of the Native Snapshot, but then calls append-oriented `upsertTurnMappings()`. A first recovery from `[A, D]` against `[A, B, C, D]` therefore persists `[A, D, B, C]`; a second recovery rejects that order.
 
-Paseo independently classifies Claude transcript noise at its Provider boundary, including exact local-command output wrappers, before creating user Timeline entries. It also avoids this exact alignment failure by owning a persistent Timeline rather than a Host-to-Native identity sequence. codexhost can borrow the boundary-classification approach, but its PRD requires the Native Session to remain the only Transcript source and Mapping Store identities to support exact Fork and rollback.
+Paseo independently classifies Claude transcript noise at its Provider boundary, including exact local-command output wrappers, before creating user Timeline entries. It also avoids this exact alignment failure by owning a persistent Timeline rather than a Host-to-Native identity sequence. codexplus can borrow the boundary-classification approach, but its PRD requires the Native Session to remain the only Transcript source and Mapping Store identities to support exact Fork and rollback.
 
 ## Goals / Non-Goals
 
@@ -37,7 +37,7 @@ Alternative: discard every `<command-name>` record. Rejected because this would 
 
 `alignSnapshot()` continues to require every persisted Native Turn to appear exactly once and in the same relative order in the latest Snapshot. A missing existing Turn, reordered existing pair, cross-Session identity, or changed Host/Native association still fails before writing.
 
-This is intentionally stricter than Paseo's Timeline hydration because codexhost uses persisted identities for Desktop Turn stability and exact Fork/rollback boundaries.
+This is intentionally stricter than Paseo's Timeline hydration because codexplus uses persisted identities for Desktop Turn stability and exact Fork/rollback boundaries.
 
 ### 3. Reconcile a complete ordered mapping set atomically
 

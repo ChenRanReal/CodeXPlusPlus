@@ -3,7 +3,7 @@ import type {
   PromptResponse,
   RequestPermissionResponse,
 } from "@agentclientprotocol/sdk";
-import type { HarnessOutput, HostEvent } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HostEvent } from "@codexplus/harness-adapter";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path, { resolve } from "node:path";
@@ -16,7 +16,7 @@ import {
   nativeSessionRefSchema,
   nativeTurnRefSchema,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import type { GrokCompactResult } from "../src/grok-manual-compaction.js";
@@ -588,20 +588,20 @@ describe("Grok Adapter ACP projection", () => {
       kind: "create",
       cwd: "/synthetic",
       environment: {
-        CODEXHOST_CLI_PATH: "/opt/codexhost",
-        CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-        CODEXHOST_RUNTIME_TOKEN: "token",
-        CODEXHOST_THREAD_ID: "thread-1",
+        CODEXPLUS_CLI_PATH: "/opt/codexplus",
+        CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+        CODEXPLUS_RUNTIME_TOKEN: "token",
+        CODEXPLUS_THREAD_ID: "thread-1",
       },
     });
     expect(opened.ok).toBe(true);
     expect(createTransport).toHaveBeenCalledWith(
       expect.objectContaining({
         environment: expect.objectContaining({
-          CODEXHOST_CLI_PATH: "/opt/codexhost",
-          CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-          CODEXHOST_RUNTIME_TOKEN: "token",
-          CODEXHOST_THREAD_ID: "thread-1",
+          CODEXPLUS_CLI_PATH: "/opt/codexplus",
+          CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+          CODEXPLUS_RUNTIME_TOKEN: "token",
+          CODEXPLUS_THREAD_ID: "thread-1",
         }),
       }),
     );
@@ -3793,7 +3793,7 @@ describe("Grok Adapter ACP projection", () => {
   );
 
   it("reads a Grok Subagent transcript from the child Native Session", async () => {
-    const grokHome = await mkdtemp(path.join(os.tmpdir(), "codexhost-grok-subagent-"));
+    const grokHome = await mkdtemp(path.join(os.tmpdir(), "codexplus-grok-subagent-"));
     const cwd = "/workspace";
     const childId = "01a0child-0000-7000-8000-000000000001";
     const sessionDir = path.join(

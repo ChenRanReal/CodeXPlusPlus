@@ -2,7 +2,7 @@
 
 当前实现已验证四目标注册表、Node.js 24.13.1官方归档与SHA-256、esbuild Host Bundle，以及macOS arm64/x64自包含目录。实现位于`packages/release-staging`，包含通用原子目录替换、内部Manifest和逐文件SHA清单，但没有生成可安装产物。
 
-codexhost不拥有第二套主UI，不打包或修改官方Codex Desktop，也不自动安装Pi或Claude Code可执行文件。公开组合包含Pi与Claude Code Adapter，Claude继续使用用户安装的可执行文件。macOS不购买Developer ID、不公证；Windows目标安装器为WiX 4 MSI。四个目标保持独立产物，不生成Universal Binary。
+codexplus不拥有第二套主UI，不打包或修改官方Codex Desktop，也不自动安装Pi或Claude Code可执行文件。公开组合包含Pi与Claude Code Adapter，Claude继续使用用户安装的可执行文件。macOS不购买Developer ID、不公证；Windows目标安装器为WiX 4 MSI。四个目标保持独立产物，不生成Universal Binary。
 
 ## Goals / Non-Goals
 
@@ -28,7 +28,7 @@ codexhost不拥有第二套主UI，不打包或修改官方Codex Desktop，也�
 
 发布源码统一位于`scripts/release/`：共享Payload逻辑在目录根部，macOS与Windows封装分别位于`macos/`和`windows/`；测试位于`tests/release/`。它们是构建基础设施，不是安装后运行的应用Package，也不放入只拥有Gate和Probe的`tools/`。
 
-不选cargo-packager：它只简化macOS部分，Windows MSI仍固定依赖WiX 3，不能满足WiX 4；为单一简单App再引入一套打包器不会减少总体维护面。不选Tauri或Electron：codexhost不需要额外应用UI和WebView Runtime。
+不选cargo-packager：它只简化macOS部分，Windows MSI仍固定依赖WiX 3，不能满足WiX 4；为单一简单App再引入一套打包器不会减少总体维护面。不选Tauri或Electron：codexplus不需要额外应用UI和WebView Runtime。
 
 ### 2. 一个目标注册表拥有全部供应链差异
 
@@ -47,8 +47,8 @@ codexhost不拥有第二套主UI，不打包或修改官方Codex Desktop，也�
 
 ```text
 build/release/<version>/<target>/payload/
-├── bin/codexhost[.exe]
-├── libexec/codexhost-shim[.exe]
+├── bin/codexplus[.exe]
+├── libexec/codexplus-shim[.exe]
 ├── runtime/node[.exe]
 ├── app/host-runtime.mjs
 ├── app/renderer-extension.js
@@ -68,19 +68,19 @@ Node Runtime只来自目标固定的Node.js 24.13.1官方归档。缓存和下�
 
 ### 5. macOS使用标准App Bundle和ad-hoc签名
 
-macOS脚本将Launcher放入`codexhost.app/Contents/MacOS/codexhost`，将其余Payload映射到`Contents/Resources/{libexec,runtime,app,licenses}`，并把第三方声明放入`Contents/Resources`。Launcher同时保留普通`<root>/bin`布局解析。
+macOS脚本将Launcher放入`codexplus.app/Contents/MacOS/codexplus`，将其余Payload映射到`Contents/Resources/{libexec,runtime,app,licenses}`，并把第三方声明放入`Contents/Resources`。Launcher同时保留普通`<root>/bin`布局解析。
 
-脚本生成固定`Info.plist`，先签名Node、Shim和Launcher，再ad-hoc签名App，使用`codesign --verify --deep --strict`验证。随后把App和指向`/Applications`的符号链接放入临时目录，使用系统`hdiutil`生成并验证`codexhost-<version>-<target>.dmg`。首版没有品牌图标时允许使用系统默认App和磁盘图标。
+脚本生成固定`Info.plist`，先签名Node、Shim和Launcher，再ad-hoc签名App，使用`codesign --verify --deep --strict`验证。随后把App和指向`/Applications`的符号链接放入临时目录，使用系统`hdiutil`生成并验证`codexplus-<version>-<target>.dmg`。首版没有品牌图标时允许使用系统默认App和磁盘图标。
 
 ### 6. Windows使用WiX Toolset 4 MSI
 
-WiX源码显式声明十三个Payload文件（含生产Desktop Controller与三份Claude SDK许可证）、per-user安装目录、开始菜单快捷方式、卸载注册和固定UpgradeCode。PowerShell脚本把目标映射到WiX `x64`或`arm64`，直接调用固定版本WiX 4 CLI生成`codexhost-<version>-<target>.msi`。
+WiX源码显式声明十三个Payload文件（含生产Desktop Controller与三份Claude SDK许可证）、per-user安装目录、开始菜单快捷方式、卸载注册和固定UpgradeCode。PowerShell脚本把目标映射到WiX `x64`或`arm64`，直接调用固定版本WiX 4 CLI生成`codexplus-<version>-<target>.msi`。
 
 MSI不内置官方Codex Desktop、Pi或构建工具，也不要求管理员权限。后续Authenticode可作为artifact生成后的独立步骤增加，不改变Payload或WXS所有权。
 
 ### 7. 点击启动默认选择Pi，显式CLI保持兼容
 
-安装快捷方式和Finder启动都不携带参数。Launcher无参数时等价于`codexhost launch --agent pi`，使安装后的生产Renderer把新Composer初始显示为Pi。Host对未携带外部transport carrier的请求固定使用Codex fallback；Pi由既有carrier显式路由，因此用户切换Codex后不会继续进入Pi。`inspect`、显式`launch --agent codex|pi`和开发路径覆盖保持可用。
+安装快捷方式和Finder启动都不携带参数。Launcher无参数时等价于`codexplus launch --agent pi`，使安装后的生产Renderer把新Composer初始显示为Pi。Host对未携带外部transport carrier的请求固定使用Codex fallback；Pi由既有carrier显式路由，因此用户切换Codex后不会继续进入Pi。`inspect`、显式`launch --agent codex|pi`和开发路径覆盖保持可用。
 
 ### 8. Release Workflow使用真实操作系统Runner
 

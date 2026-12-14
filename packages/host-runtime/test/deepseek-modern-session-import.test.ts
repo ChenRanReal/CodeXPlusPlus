@@ -2,15 +2,15 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import type { HarnessResult } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import { transportModelIdForHarness } from "@codexhost/protocol-core";
+import type { HarnessResult } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import { transportModelIdForHarness } from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   type DeepSeekModernSessionCandidate,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { HarnessSessionImporter } from "../src/harness-session-import.js";
@@ -61,7 +61,7 @@ class ModernCandidateAdapter extends FakeHarnessAdapter {
 }
 
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-dsh-import-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-dsh-import-"));
   directories.push(directory);
   const store = new MappingStore({ directory });
   const repository = new ExternalThreadRepository(store);
@@ -336,7 +336,7 @@ describe("HarnessSessionImporter — DSH behavior preservation", () => {
   });
 
   it("resolves competing importer instances to one ready mapping", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-dsh-import-race-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-dsh-import-race-"));
     directories.push(directory);
     const firstReadyEntered = Promise.withResolvers<undefined>();
     const releaseFirstReady = Promise.withResolvers<undefined>();

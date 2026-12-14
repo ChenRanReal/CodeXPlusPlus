@@ -1,4 +1,4 @@
-import type { HarnessLocalPage } from "@codexhost/harness-adapter/plugin";
+import type { HarnessLocalPage } from "@codexplus/harness-adapter/plugin";
 import { ZcodeError } from "../errors.js";
 import { createCaptchaConfigSource, type CaptchaConfig } from "./config.js";
 import { writeVerification, type VerificationRecord } from "./diagnostics.js";

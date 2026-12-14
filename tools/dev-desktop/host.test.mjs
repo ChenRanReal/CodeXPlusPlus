@@ -13,7 +13,7 @@ afterEach(async () => {
   );
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "codexhost-fingerprint-"));
+  const root = await mkdtemp(path.join(tmpdir(), "codexplus-fingerprint-"));
   directories.push(root);
   const data = path.join(root, "data");
   await mkdir(data);
@@ -44,8 +44,8 @@ async function fixture() {
     run,
     webRunning,
     environment: {
-      CODEXHOST_DATA_DIR: data,
-      CODEXHOST_NPM_PACKAGE_ROOT: "/old",
+      CODEXPLUS_DATA_DIR: data,
+      CODEXPLUS_NPM_PACKAGE_ROOT: "/old",
       HTTPS_PROXY: "http://proxy",
     },
   };
@@ -68,7 +68,7 @@ describe("development Host restart", () => {
           f.data,
         ],
       });
-      expect(env).toEqual({ CODEXHOST_DATA_DIR: f.data, HTTPS_PROXY: "http://proxy" });
+      expect(env).toEqual({ CODEXPLUS_DATA_DIR: f.data, HTTPS_PROXY: "http://proxy" });
       await expect(readFile(f.record)).rejects.toThrow();
       return { code: 0 };
     });
@@ -77,7 +77,7 @@ describe("development Host restart", () => {
       runtime: f.artifacts.hostRuntime,
       fingerprint: await developmentHostFingerprint(f.root),
     });
-    expect(f.environment.CODEXHOST_NPM_PACKAGE_ROOT).toBe("/old");
+    expect(f.environment.CODEXPLUS_NPM_PACKAGE_ROOT).toBe("/old");
     f.run.mockClear();
     f.webRunning.mockClear();
     await restartDevelopmentHost(f);

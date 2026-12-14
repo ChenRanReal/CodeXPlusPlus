@@ -3,7 +3,7 @@ import {
   sameHarnessModelRef,
   type HarnessModelCatalog,
   type HarnessModelRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { resolveDelegationModelArgument } from "./delegation-model-argument.js";
 import { normalizeOfficialCodexModelRef } from "./official-codex-model-ref.js";

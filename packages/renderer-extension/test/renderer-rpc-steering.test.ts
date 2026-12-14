@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { THREAD_STEERING_CONTEXT_PARAM } from "@codexhost/shared-contracts";
+import { THREAD_STEERING_CONTEXT_PARAM } from "@codexplus/shared-contracts";
 import { installRendererRpcSteering } from "../src/renderer-rpc-steering.js";
 
 const INTERRUPTED = "Interrupted before the steer was accepted.";
@@ -95,7 +95,7 @@ function fixture(delivery = "newTurn", pausedOther = false) {
     },
     async sendRequest(method: string, params: unknown): Promise<unknown> {
       requests.push({ method, params });
-      if (method === "codexhost/thread/steering/inspect") return { delivery };
+      if (method === "codexplus/thread/steering/inspect") return { delivery };
       if (fail) throw new Error("Harness rejected input");
       if (method === "turn/start") {
         activeTurnId = "replacement";
@@ -346,7 +346,7 @@ describe("native RPC steering preparation", () => {
     const f = fixture("official");
     const original = f.raw.sendRequest.bind(f.raw);
     vi.spyOn(f.raw, "sendRequest").mockImplementation(async (method, params) => {
-      if (method.startsWith("codexhost/")) throw { code: -32601, message: "Method not found" };
+      if (method.startsWith("codexplus/")) throw { code: -32601, message: "Method not found" };
       if (method === "thread/read")
         return { thread: { id: "thread", modelProvider: "openai", cliVersion: "1.0" } };
       return original(method, params);
@@ -382,7 +382,7 @@ describe("native RPC steering preparation", () => {
         f.controller.forHost("local").getTurnCoordinator().sendMessage({}, f.prepare),
       ).rejects.toThrow("previously paused");
       expect(
-        f.requests.every((request) => request.method === "codexhost/thread/steering/inspect"),
+        f.requests.every((request) => request.method === "codexplus/thread/steering/inspect"),
       ).toBe(true);
       expect(f.native.removeQueuedMessage).not.toHaveBeenCalled();
       expect(f.native.resumeInterruptedQueuedMessages).not.toHaveBeenCalled();

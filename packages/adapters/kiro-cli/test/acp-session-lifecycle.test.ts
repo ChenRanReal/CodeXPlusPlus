@@ -7,15 +7,15 @@ import type {
   HarnessSession,
   HostCommand,
   InteractionRespondCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   hostItemIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
-import { CodexTurnProjector } from "@codexhost/protocol-core";
+} from "@codexplus/shared-contracts";
+import { CodexTurnProjector } from "@codexplus/protocol-core";
 import type * as KiroCommand from "../src/command.js";
 import { KiroAdapter } from "../src/kiro-adapter.js";
 

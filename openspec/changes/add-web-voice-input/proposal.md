@@ -34,5 +34,5 @@ Web（尤其是手机）上长句输入不便。实测证明，用本机 Codex �
 - `packages/host-runtime`：复用现有 Codex 凭证解析，新增转写服务及两个客户端通道方法（可用性、转写）。
 - `packages/shared-contracts`：上述方法的请求、结果与错误类型，不含凭证字段。
 - `packages/web-server`：新增浏览器音频上传路由与可用性查询，管理临时音频文件。
-- `apps/web-ui`（`ui-codexhost`）：麦克风按钮与录音交互，使用现有输入框插入接口。
+- `apps/web-ui`（`ui-codexplus`）：麦克风按钮与录音交互，使用现有输入框插入接口。
 - 不新增依赖、持久化格式或 Desktop 改动；官方转写服务为内部接口，见 design 风险。

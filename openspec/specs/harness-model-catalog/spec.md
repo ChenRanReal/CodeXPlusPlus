@@ -105,22 +105,22 @@ A Session SHALL accept `model.select` only while open and Idle, SHALL serialize 
 - **THEN** the Adapter faults the Session and rejects later writes or Turns
 
 ### Requirement: Host exposes only fixed Model control operations
-Host Runtime SHALL handle fixed codexhost inspection and Pi Thread Model-selection methods, SHALL runtime-validate their params and results, and SHALL not expose a generic Harness or native RPC escape hatch.
+Host Runtime SHALL handle fixed codexplus inspection and Pi Thread Model-selection methods, SHALL runtime-validate their params and results, and SHALL not expose a generic Harness or native RPC escape hatch.
 
 #### Scenario: Renderer reads the Pi draft catalog
-- **WHEN** the Renderer sends `codexhost/harness/inspect` for Pi
+- **WHEN** the Renderer sends `codexplus/harness/inspect` for Pi
 - **THEN** Host calls `HarnessAdapter.inspect` and returns the normalized inspection without opening a Thread Session
 
 #### Scenario: Renderer selects an existing Pi Thread Model
-- **WHEN** the Renderer sends `codexhost/thread/model/select` with a current-process Pi Thread ID and valid Model Ref while the Session is Idle
+- **WHEN** the Renderer sends `codexplus/thread/model/select` with a current-process Pi Thread ID and valid Model Ref while the Session is Idle
 - **THEN** Host executes `model.select`, waits until the ordered state event is consumed, and returns the observed effective Model state
 
 #### Scenario: Control references a Codex or unknown Thread
-- **WHEN** a codexhost Model control method references a Thread not owned by the current Host Pi route
+- **WHEN** a codexplus Model control method references a Thread not owned by the current Host Pi route
 - **THEN** Host returns an explicit error and does not forward the custom method to the official Codex app-server
 
 #### Scenario: Official request is unrelated
-- **WHEN** a Codex-owned or unknown official app-server request does not use a codexhost control method or Pi resource
+- **WHEN** a Codex-owned or unknown official app-server request does not use a codexplus control method or Pi resource
 - **THEN** Host preserves the stock transparent forwarding path
 
 ### Requirement: Draft Model selection is bound to the exact Pi creation
@@ -133,23 +133,23 @@ The Renderer SHALL bind a selected Pi Model to the same logical Composer and nat
 
 #### Scenario: Pi draft uses the native default
 - **WHEN** a Pi draft submits without an explicit Model Ref
-- **THEN** the generic `codexhost/pi-native` carrier continues to route Pi and Pi Native Mode keeps its current Model
+- **THEN** the generic `codexplus/pi-native` carrier continues to route Pi and Pi Native Mode keeps its current Model
 
 #### Scenario: Two Composer drafts select different Models
 - **WHEN** two logical Composers select different Pi Models
 - **THEN** each creation carries only its own Ref and neither request can consume the other Composer's state
 
 ### Requirement: Renderer displays an Agent-separated Pi Model control
-For the supported Desktop build, the Renderer SHALL show a codexhost-owned Pi Model option control separately from the Agent control and SHALL display only normalized labels and confirmed selection state.
+For the supported Desktop build, the Renderer SHALL show a codexplus-owned Pi Model option control separately from the Agent control and SHALL display only normalized labels and confirmed selection state.
 
 #### Scenario: User selects Pi
 - **WHEN** a new Composer changes its Agent to Pi and inspection succeeds
 - **THEN** the Model control displays the Pi RPC catalog and selects the most recent valid Pi preference or the current/default Model Ref
-- **AND** it never displays `codexhost/pi-native` or the selected transport carrier as a Model
+- **AND** it never displays `codexplus/pi-native` or the selected transport carrier as a Model
 
 #### Scenario: User keeps Codex
 - **WHEN** the Composer Agent is Codex
-- **THEN** codexhost does not inject Pi entries into the official Codex Model picker or modify the user's Codex Model configuration
+- **THEN** codexplus does not inject Pi entries into the official Codex Model picker or modify the user's Codex Model configuration
 
 #### Scenario: Catalog request becomes stale
 - **WHEN** a prior catalog request resolves after the Composer changed Agent, target, request generation, or was disposed
@@ -164,7 +164,7 @@ For the supported Desktop build, the Renderer SHALL show a codexhost-owned Pi Mo
 - **THEN** Pi Model discovery or selection is disabled and no generic request or guessed identity fallback is used
 
 ### Requirement: Draft state and Existing Thread recovery have distinct sources
-The Renderer SHALL keep active unsubmitted draft Model state in the logical Composer and MAY initialize a new default Composer from the most recent per-Harness Model and Thinking preference shared by codexhost Renderer windows. It SHALL validate that preference against the current Catalog before binding it to the Composer. An Existing Thread SHALL recover its confirmed current Model and Thinking state from the resumed Native Session Snapshot and SHALL NOT infer it from the new-Thread preference, cached UI state, or another Thread.
+The Renderer SHALL keep active unsubmitted draft Model state in the logical Composer and MAY initialize a new default Composer from the most recent per-Harness Model and Thinking preference shared by codexplus Renderer windows. It SHALL validate that preference against the current Catalog before binding it to the Composer. An Existing Thread SHALL recover its confirmed current Model and Thinking state from the resumed Native Session Snapshot and SHALL NOT infer it from the new-Thread preference, cached UI state, or another Thread.
 
 #### Scenario: Same-process Composer replacement or revisit
 - **WHEN** an equivalent logical Pi Composer is replaced or revisited in the same Renderer process

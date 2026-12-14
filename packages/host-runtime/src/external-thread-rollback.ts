@@ -3,21 +3,21 @@ import type {
   HarnessError,
   HarnessSession,
   HarnessSessionState,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   mapExternalThreadHarnessError,
   type DecodedThreadRollbackRequest,
   type ExternalHarnessId,
   type ExternalThreadRpcError,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   permissionModeFixedAtCreate,
   sameHarnessModelRef,
   type HostTurnId,
   type NativeCheckpointRef,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   externalThreadValue,

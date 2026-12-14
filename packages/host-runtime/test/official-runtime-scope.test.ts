@@ -9,7 +9,7 @@ import type {
   OfficialAppServerExit,
   OfficialAppServerConnection,
 } from "../src/official-app-server-connection.js";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { JsonLineCollector } from "./app-server-host-fixture.js";
 
 function fixture() {
@@ -42,7 +42,7 @@ describe("Desktop initialization without native admission", () => {
     try {
       await expect(client.initializeProtocol(params)).resolves.toEqual({
         result: {
-          userAgent: "codexhost",
+          userAgent: "codexplus",
           codexHome: "/synthetic/home",
           platformFamily: process.platform === "win32" ? "windows" : "unix",
           platformOs:

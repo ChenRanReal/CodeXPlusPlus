@@ -52,9 +52,9 @@ export async function restartDevelopmentHost({
 }) {
   const env = { ...environment };
   for (const key of Object.keys(env)) {
-    if (key.startsWith("CODEXHOST_NPM_") || key === "CODEXHOST_DEV_VERSION") delete env[key];
+    if (key.startsWith("CODEXPLUS_NPM_") || key === "CODEXPLUS_DEV_VERSION") delete env[key];
   }
-  const data = path.resolve(env.CODEXHOST_DATA_DIR || path.join(homedir(), ".codexhost"));
+  const data = path.resolve(env.CODEXPLUS_DATA_DIR || path.join(homedir(), ".codexplus"));
   const owner = await readHost(data);
   const currentFingerprint = await fingerprint(root);
   const recordPath = path.join(data, "dev-host-fingerprint.json");
@@ -90,7 +90,7 @@ export async function restartDevelopmentHost({
     }))
   )
     return;
-  console.log("codexhost dev: restarting shared Host; running tasks will be interrupted");
+  console.log("codexplus dev: restarting shared Host; running tasks will be interrupted");
   const result = await run(
     {
       command: artifacts.launcher,

@@ -6,7 +6,7 @@ Define the supported Desktop build contract for Composer-scoped Codex, Pi, and C
 ## Requirements
 ### Requirement: Composer Agent freezes at submission
 
-The Renderer Extension SHALL keep Agent state isolated by logical Composer, SHALL keep the selected Agent mutable while the user edits a draft, SHALL synchronously freeze the final Agent when that draft is submitted, and SHALL persist the Agent of the most recently submitted Composer for later new-Thread drafts across codexhost Renderer windows.
+The Renderer Extension SHALL keep Agent state isolated by logical Composer, SHALL keep the selected Agent mutable while the user edits a draft, SHALL synchronously freeze the final Agent when that draft is submitted, and SHALL persist the Agent of the most recently submitted Composer for later new-Thread drafts across codexplus Renderer windows.
 
 #### Scenario: Ordinary Chat composer is present
 
@@ -42,7 +42,7 @@ The Renderer Extension SHALL keep Agent state isolated by logical Composer, SHAL
 #### Scenario: User opens a new Thread
 
 - **WHEN** a conversation Composer is replaced by a new default Composer
-- **THEN** the new Composer starts in draft phase with the valid persisted Agent used by the most recently submitted Composer in a codexhost Renderer window
+- **THEN** the new Composer starts in draft phase with the valid persisted Agent used by the most recently submitted Composer in a codexplus Renderer window
 - **AND** it uses the configured default, normally Codex, when no valid preference exists
 
 #### Scenario: User only opens an existing Thread
@@ -92,11 +92,11 @@ The Renderer Extension SHALL keep Agent state isolated by logical Composer, SHAL
 - **THEN** the Agent controls are disabled and selecting another Agent requires a new Thread
 
 ### Requirement: Versioned Adapter drives the native create Model state
-For a supported Desktop build, the Renderer Adapter SHALL synchronously update the uniquely associated Composer's optimistic native Model state to a bounded internal Pi transport carrier only when that Composer selects Pi. The generic carrier SHALL be `codexhost/pi-native`; an explicit selected Pi Model SHALL be represented by the same carrier plus an opaque Harness Model Ref and SHALL remain internal rather than user-visible.
+For a supported Desktop build, the Renderer Adapter SHALL synchronously update the uniquely associated Composer's optimistic native Model state to a bounded internal Pi transport carrier only when that Composer selects Pi. The generic carrier SHALL be `codexplus/pi-native`; an explicit selected Pi Model SHALL be represented by the same carrier plus an opaque Harness Model Ref and SHALL remain internal rather than user-visible.
 
 #### Scenario: Pi conversation create
 - **WHEN** a supported Adapter observes the unique Pi Composer without an explicit Pi Model Ref before native creation
-- **THEN** the native conversation `thread/start` carries `codexhost/pi-native` as its internal Model transport token
+- **THEN** the native conversation `thread/start` carries `codexplus/pi-native` as its internal Model transport token
 
 #### Scenario: Pi conversation create with selected Model
 - **WHEN** a supported Pi Composer has selected a valid Pi Model Ref before native creation
@@ -222,12 +222,12 @@ The versioned Renderer Agent control SHALL use an explicit enabled-Agent list co
 
 #### Scenario: Claude create is submitted
 - **WHEN** a locked Claude Composer creates a Thread on a supported Renderer build
-- **THEN** the existing optimistic Model atom SHALL carry `codexhost/claude-code-native` or its bounded selected-Model form
+- **THEN** the existing optimistic Model atom SHALL carry `codexplus/claude-code-native` or its bounded selected-Model form
 - **AND** no shared request object or official persistent Model default SHALL be modified
 
 #### Scenario: Claude create uses native default
 - **WHEN** a locked Claude Composer without an explicit selected Ref creates a Thread on a supported Renderer build
-- **THEN** the optimistic Model atom carries `codexhost/claude-code-native`
+- **THEN** the optimistic Model atom carries `codexplus/claude-code-native`
 - **AND** no shared request object or official persistent Model default is modified
 
 #### Scenario: Claude create uses selected Model
@@ -399,7 +399,7 @@ For a supported Desktop build, Renderer SHALL use the fixed Harness inspection a
 
 #### Scenario: User selects Claude Code
 - **WHEN** a new Claude Composer requests inspection and Claude returns a ready selectable Catalog
-- **THEN** the existing codexhost Model control displays normalized Claude labels, selects the most recent valid Claude preference or the default Ref, and may display the bounded resolved Model label
+- **THEN** the existing codexplus Model control displays normalized Claude labels, selects the most recent valid Claude preference or the default Ref, and may display the bounded resolved Model label
 - **AND** it does not show a Claude Thinking selector while `selectThinkingOption=false`
 
 #### Scenario: User selects Pi after Claude
@@ -409,7 +409,7 @@ For a supported Desktop build, Renderer SHALL use the fixed Harness inspection a
 
 #### Scenario: User returns to Codex
 - **WHEN** an external Composer changes to Codex before submission
-- **THEN** Renderer hides the codexhost Model control and restores the captured opaque official Model state
+- **THEN** Renderer hides the codexplus Model control and restores the captured opaque official Model state
 - **AND** it does not write any external selection through the official persistent Model setter
 
 #### Scenario: External inspection is unavailable
@@ -448,12 +448,12 @@ Renderer SHALL scope selected Claude Model Ref, resolved Model display, Catalog,
 
 ### Requirement: Renderer projects provider-native Permission Mode controls
 
-On the supported Desktop build, Renderer SHALL identify the unique official permission trigger by its semantic navigation attribute and bounded Composer ownership. Codex SHALL retain that official trigger unchanged. A Harness without selectable Permission Modes SHALL hide it without a replacement. Any external Harness that reports a validated Permission Mode catalog SHALL hide it and mount a codexhost picker in the same parent and position using only that Adapter catalog's identities and semantics. Renderer MAY apply shared locale-specific presentation to known catalog labels and descriptions, but Adapters MUST NOT construct locale-specific catalogs, and unknown presentation text MUST remain unchanged.
+On the supported Desktop build, Renderer SHALL identify the unique official permission trigger by its semantic navigation attribute and bounded Composer ownership. Codex SHALL retain that official trigger unchanged. A Harness without selectable Permission Modes SHALL hide it without a replacement. Any external Harness that reports a validated Permission Mode catalog SHALL hide it and mount a codexplus picker in the same parent and position using only that Adapter catalog's identities and semantics. Renderer MAY apply shared locale-specific presentation to known catalog labels and descriptions, but Adapters MUST NOT construct locale-specific catalogs, and unknown presentation text MUST remain unchanged.
 
 #### Scenario: User selects Codex
 
 - **WHEN** the current Composer belongs to Codex
-- **THEN** the official Codex permission control SHALL remain visible and codexhost SHALL perform no Permission Mode request
+- **THEN** the official Codex permission control SHALL remain visible and codexplus SHALL perform no Permission Mode request
 
 #### Scenario: User selects Pi
 
@@ -499,7 +499,7 @@ Renderer SHALL persist the last user-selected Claude Permission Mode as one prov
 
 ### Requirement: Renderer applies Claude mode changes through the owning Session
 
-A Claude draft selection SHALL update the provider preference and its bounded request-local carrier. An Existing Thread selection SHALL call only `codexhost/thread/permission-mode/select`, then apply the current catalog mode returned by Host. Native rejection SHALL leave the Thread on its prior current mode and show an ordinary selection error; it SHALL NOT fault the Renderer or route the Thread to Codex. Because the picker label returns to the prior mode, a rejected selection SHALL also show a visible failure mark on the picker trigger until the next successful selection or refresh, and the rejection reason SHALL remain available in the trigger tooltip and accessible label.
+A Claude draft selection SHALL update the provider preference and its bounded request-local carrier. An Existing Thread selection SHALL call only `codexplus/thread/permission-mode/select`, then apply the current catalog mode returned by Host. Native rejection SHALL leave the Thread on its prior current mode and show an ordinary selection error; it SHALL NOT fault the Renderer or route the Thread to Codex. Because the picker label returns to the prior mode, a rejected selection SHALL also show a visible failure mark on the picker trigger until the next successful selection or refresh, and the rejection reason SHALL remain available in the trigger tooltip and accessible label.
 
 #### Scenario: Existing Claude mode changes successfully
 
@@ -527,7 +527,7 @@ Renderer Model target uniqueness、Adapter readiness和Draft Prewarm clearing SH
 - **AND** 受管Desktop SHALL继续运行并允许后续恢复
 
 #### Scenario: 主进程Title Policy不可用
-- **WHEN** Renderer通过直接CDP安装且`__codexhostMainProcessTitlePolicyV1`不存在
+- **WHEN** Renderer通过直接CDP安装且`__codexplusMainProcessTitlePolicyV1`不存在
 - **THEN** Adapter SHALL继续验证Model target、Draft routing和Host control prerequisites
 - **AND** Title Policy缺失 SHALL NOT单独将Adapter置为unsupported
 - **AND** Renderer SHALL NOT创建伪造的Title Policy readiness marker
@@ -557,7 +557,7 @@ The supported Renderer Agent control SHALL include Grok when production configur
 
 #### Scenario: User selects Grok for a new Thread
 - **WHEN** Grok inspection is ready and the user selects Grok before submission
-- **THEN** the Composer SHALL carry `codexhost/grok-native` or its bounded selected configuration for that exact create
+- **THEN** the Composer SHALL carry `codexplus/grok-native` or its bounded selected configuration for that exact create
 - **AND** the Agent SHALL freeze as Grok when submitted
 
 #### Scenario: Grok is not installed or unavailable
@@ -583,7 +583,7 @@ A compatible Renderer SHALL expose DeepSeek Harness as an external Agent and inj
 
 #### Scenario: User selects DeepSeek Harness
 - **WHEN** DeepSeek Harness inspection is available and the user selects it for a new Thread
-- **THEN** the Renderer SHALL submit `codexhost/deepseek-harness-native` with the selected DeepSeek Model and optional Permission Mode configuration
+- **THEN** the Renderer SHALL submit `codexplus/deepseek-harness-native` with the selected DeepSeek Model and optional Permission Mode configuration
 
 #### Scenario: DeepSeek Harness is unavailable
 - **WHEN** inspection reports the DeepSeek runtime unavailable
@@ -663,7 +663,7 @@ The modules that own version-locked Composer Model targeting, request/prewarm ow
 - **AND** inspection SHALL not install, reload, or mutate those policies in read-only mode
 
 #### Scenario: Audit support is absent from production entry
-- **WHEN** the production Renderer entry installs codexhost binding
+- **WHEN** the production Renderer entry installs codexplus binding
 - **THEN** it SHALL continue using the existing production installation and status interfaces
 - **AND** it SHALL NOT automatically execute or persist the local contract audit
 

@@ -10,10 +10,10 @@ import {
   createDshStreamUplink,
   type DshStreamInput,
   type DshStreamUplink,
-} from "@codexhost/dsh-web-backend/stream-input";
+} from "@codexplus/dsh-web-backend/stream-input";
 
-export { SessionRuntimeError as RpcError } from "@codexhost/session-runtime";
-import { SessionRuntimeError as RpcError } from "@codexhost/session-runtime";
+export { SessionRuntimeError as RpcError } from "@codexplus/session-runtime";
+import { SessionRuntimeError as RpcError } from "@codexplus/session-runtime";
 import type { RequestAuth } from "./auth.ts";
 import { SessionListTiming } from "./session-list-timing.ts";
 
@@ -74,7 +74,7 @@ export class RpcRegistry {
         ok: false,
         error: {
           code: "gateway/not-found",
-          message: `codexhost: no handler for ${method}`,
+          message: `codexplus: no handler for ${method}`,
           details: {},
         },
       };

@@ -2,8 +2,8 @@ import { z } from "zod";
 
 import { updateSemanticVersionSchema } from "./updates.js";
 
-export const RELEASE_ANNOUNCEMENT_GET_METHOD = "codexhost/announcement/get";
-export const RELEASE_ANNOUNCEMENT_ACKNOWLEDGE_METHOD = "codexhost/announcement/acknowledge";
+export const RELEASE_ANNOUNCEMENT_GET_METHOD = "codexplus/announcement/get";
+export const RELEASE_ANNOUNCEMENT_ACKNOWLEDGE_METHOD = "codexplus/announcement/acknowledge";
 export const RELEASE_ANNOUNCEMENT_MAX_THEMES = 12;
 
 export const releaseAnnouncementThemeSchema = z.strictObject({
@@ -19,7 +19,7 @@ export const releaseAnnouncementContentSchema = z.strictObject({
   themes: z.array(releaseAnnouncementThemeSchema).min(1).max(RELEASE_ANNOUNCEMENT_MAX_THEMES),
 });
 
-/** The announcement for the running codexhost version, parsed from its GitHub Release. */
+/** The announcement for the running codexplus version, parsed from its GitHub Release. */
 export const releaseAnnouncementSchema = z
   .strictObject({
     version: updateSemanticVersionSchema,

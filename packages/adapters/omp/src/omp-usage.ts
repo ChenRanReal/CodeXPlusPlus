@@ -3,7 +3,7 @@ import {
   parseHostUsageRequest,
   type HostUsage,
   type HostUsageRequest,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 import { activeOmpEntries, type OmpSessionHistory } from "./omp-history.js";
 

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import type { ClientThreadSnapshot } from "@codexhost/shared-contracts";
+import type { ClientThreadSnapshot } from "@codexplus/shared-contracts";
 import { canEditQueuedInput, queueInputRevision } from "../src/ch-queue-edit.ts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { ChThreadHistory } from "../src/ch-thread-history.ts";
@@ -55,7 +55,7 @@ function createQueueFixture(t: TestContext) {
       deletedAtLeastOnce = true;
       return { deleted: true } as T;
     }
-    if (method === "codexhost/thread/queue/send-now") {
+    if (method === "codexplus/thread/queue/send-now") {
       if (onQueueSendNow) await onQueueSendNow(params);
       const items = queues.get(threadId) ?? [];
       const index = items.findIndex((item) => item.id === String(params.itemId ?? ""));
@@ -239,7 +239,7 @@ it("projects queue attachments via projectInput, computes queueState.editable, a
     },
   ]);
 
-  fx.host.changed(fx.thread.id, "codexhost/thread/queue/updated");
+  fx.host.changed(fx.thread.id, "codexplus/thread/queue/updated");
   const projResult = await fx.dispatch("session/projections", { sessionId: fx.thread.id });
   assert.ok(projResult.ok);
   const values = (
@@ -283,7 +283,7 @@ it("projects queue attachments via projectInput, computes queueState.editable, a
 
   // Removing the queued item revokes preview authorization when not referenced by transcript turns.
   fx.queues.set(fx.thread.id, []);
-  fx.host.changed(fx.thread.id, "codexhost/thread/queue/updated");
+  fx.host.changed(fx.thread.id, "codexplus/thread/queue/updated");
   await fx.dispatch("session/projections", { sessionId: fx.thread.id });
   const revoked = await fx.dispatch("session/attachment", {
     sessionId: fx.thread.id,
@@ -323,7 +323,7 @@ it("matches revisions across raw external snapshots and normalized thread/queue/
     .values.queueState.editable["q-app"];
   assert.ok(revision, "raw snapshot item without text_elements must project as editable");
 
-  const edited = await fx.dispatch("codexhost/editQueueItem", {
+  const edited = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: fx.thread.id,
     itemId: "q-app",
     revision,
@@ -360,7 +360,7 @@ it("does not cache placeholder image projections so transiently missing Web imag
 
   // Restore the backing Web image bytes; next refresh must project real metadata and mark editable.
   writeFileSync(saved.path, originalBytes);
-  fx.host.changed(fx.thread.id, "codexhost/thread/queue/updated");
+  fx.host.changed(fx.thread.id, "codexplus/thread/queue/updated");
   const second = await fx.dispatch("session/projections", { sessionId: fx.thread.id });
   assert.ok(second.ok);
   const secondValues = (
@@ -413,7 +413,7 @@ it("takes plain text, mixed Web attachments, duplicate images, and attachment-on
   ]);
 
   // 1. Mixed duplicate images + file + text
-  const mixedRes = await fx.dispatch("codexhost/editQueueItem", {
+  const mixedRes = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: fx.thread.id,
     itemId: "q-mixed",
     revision: queueInputRevision(mixedInput),
@@ -448,7 +448,7 @@ it("takes plain text, mixed Web attachments, duplicate images, and attachment-on
   assert.ok(resend.ok);
 
   // 2. Attachment-only (empty text)
-  const onlyRes = await fx.dispatch("codexhost/editQueueItem", {
+  const onlyRes = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: fx.thread.id,
     itemId: "q-only",
     revision: queueInputRevision(attachmentOnlyInput),
@@ -458,7 +458,7 @@ it("takes plain text, mixed Web attachments, duplicate images, and attachment-on
   assert.equal((onlyRes.value as { attachments: unknown[] }).attachments.length, 1);
 
   // 3. Plain text
-  const textRes = await fx.dispatch("codexhost/editQueueItem", {
+  const textRes = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: fx.thread.id,
     itemId: "q-text",
     revision: queueInputRevision(plainTextInput),
@@ -568,7 +568,7 @@ it("rejects revision mismatch, unsupported/external blocks, symlinks, corrupted 
   );
 
   for (const entry of items) {
-    const res = await fx.dispatch("codexhost/editQueueItem", {
+    const res = await fx.dispatch("codexplus/editQueueItem", {
       sessionId: fx.thread.id,
       itemId: entry.id,
       revision: entry.revision ?? queueInputRevision(entry.input),
@@ -578,7 +578,7 @@ it("rejects revision mismatch, unsupported/external blocks, symlinks, corrupted 
   }
 
   // Invalid params and uncommitted drafts reject before touching Host queue.
-  const invalidRes = await fx.dispatch("codexhost/editQueueItem", {
+  const invalidRes = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: fx.thread.id,
     itemId: "",
     revision: "rev",
@@ -589,7 +589,7 @@ it("rejects revision mismatch, unsupported/external blocks, symlinks, corrupted 
   const createdDraft = await fx.dispatch("session/create", { cwd: fx.root });
   assert.ok(createdDraft.ok);
   const draftId = (createdDraft.value as { sessionId: string }).sessionId;
-  const draftRes = await fx.dispatch("codexhost/editQueueItem", {
+  const draftRes = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: draftId,
     itemId: "q-1",
     revision: "rev",
@@ -604,7 +604,7 @@ it("rejects revision mismatch, unsupported/external blocks, symlinks, corrupted 
   fx.queues.set(roThread.id, [
     { id: "q-ro", clientUserMessageId: "c-ro", input: roInput, presentationInput: null },
   ]);
-  const roRes = await fx.dispatch("codexhost/editQueueItem", {
+  const roRes = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: roThread.id,
     itemId: "q-ro",
     revision: queueInputRevision(roInput),
@@ -664,7 +664,7 @@ it("enforces image count and total byte limits for queued attachment editing", a
       presentationInput: null,
     },
   ]);
-  const res = await fx.dispatch("codexhost/editQueueItem", {
+  const res = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: fx.thread.id,
     itemId: "q-too-many",
     revision: queueInputRevision(tooManyInput),
@@ -693,7 +693,7 @@ it("allows plain-text queue edit on continuable subagents while blocking attachm
     .values.queueState.editable;
   assert.deepEqual(editable, { "q-sub-text": queueInputRevision(plainInput) });
 
-  const rejected = await fx.dispatch("codexhost/editQueueItem", {
+  const rejected = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: sub.id,
     itemId: "q-sub-img",
     revision: queueInputRevision(imageInput),
@@ -702,7 +702,7 @@ it("allows plain-text queue edit on continuable subagents while blocking attachm
   assert.equal(rejected.error.code, "session/queue-edit-unsupported");
   assert.equal(fx.deleteCalls.length, 0);
 
-  const accepted = await fx.dispatch("codexhost/editQueueItem", {
+  const accepted = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: sub.id,
     itemId: "q-sub-text",
     revision: queueInputRevision(plainInput),
@@ -735,7 +735,7 @@ for (const failure of ["missing", "throw"] as const)
     };
 
     fx.setDeleteMode(failure);
-    const res = await fx.dispatch("codexhost/editQueueItem", {
+    const res = await fx.dispatch("codexplus/editQueueItem", {
       sessionId: fx.thread.id,
       itemId: "q-rb",
       revision: queueInputRevision(input),
@@ -760,7 +760,7 @@ it("still returns restored attachments when post-delete view refresh fails", asy
   ]);
   fx.setFailNextSnapshotAfterDelete(true);
 
-  const res = await fx.dispatch("codexhost/editQueueItem", {
+  const res = await fx.dispatch("codexplus/editQueueItem", {
     sessionId: fx.thread.id,
     itemId: "q-rf",
     revision: queueInputRevision(input),
@@ -810,7 +810,7 @@ it("serializes concurrent queue steer and queue edit within the same thread", as
   });
   await steerStarted.promise;
 
-  const editPromise = fx.dispatch("codexhost/editQueueItem", {
+  const editPromise = fx.dispatch("codexplus/editQueueItem", {
     sessionId: fx.thread.id,
     itemId: "q-race",
     revision: queueInputRevision(input),

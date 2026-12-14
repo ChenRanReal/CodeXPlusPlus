@@ -5,10 +5,10 @@ use std::thread;
 use std::time::Duration;
 
 #[cfg(not(target_os = "windows"))]
-use codexhost_platform::process_exists;
+use codexplus_platform::process_exists;
 #[cfg(target_os = "windows")]
-use codexhost_platform::process_started_at_micros;
-use codexhost_platform::{PlatformError, ProcessSnapshot, process_snapshot};
+use codexplus_platform::process_started_at_micros;
+use codexplus_platform::{PlatformError, ProcessSnapshot, process_snapshot};
 
 #[cfg(target_os = "windows")]
 // Four waits plus the initial observation cap transient exit-state retries at 80 ms.
@@ -227,7 +227,7 @@ mod tests {
             id: 42,
             parent_id: 7,
             process_group_id: 42,
-            executable: PathBuf::from("codexhost-shim.exe"),
+            executable: PathBuf::from("codexplus-shim.exe"),
             started_at_micros,
         }
     }

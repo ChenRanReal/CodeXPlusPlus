@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { it } from "node:test";
-import type { HostClientUpdate } from "@codexhost/desktop-control";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
 import { PeerChHostClient, type PeerChTransport } from "../src/peer-ch-host-client.ts";
 import { PeerThreadSource, resolvePeerHarnessIcon } from "../src/peer-thread-source.ts";
 import { RpcError } from "../src/transport.ts";
 
-function makeRow(id: string, modelProvider = "codexhost") {
+function makeRow(id: string, modelProvider = "codexplus") {
   return {
     id,
     cwd: "/remote/project",
@@ -57,14 +57,14 @@ it("paginates catalog/read, supplements tree ancestors, and enforces cursor prog
   const { transport } = makeFakeTransport((_route, body) => {
     const method = body.method;
     const params = (body.params ?? {}) as Record<string, unknown>;
-    if (method === "codexhost/thread/tree/read") {
+    if (method === "codexplus/thread/tree/read") {
       return { parents: { child: "ancestor" } };
     }
-    if (method === "codexhost/thread/catalog/read") {
+    if (method === "codexplus/thread/catalog/read") {
       const live = (params.officialCursor as { live?: string | null } | undefined)?.live;
       if (live === undefined) {
         return {
-          threads: [makeRow("child", "codexhost")],
+          threads: [makeRow("child", "codexplus")],
           ownership: [{ threadId: "child", owner: "external", harnessId: "claude-code" }],
           officialCursor: { live: "cursor-2" },
           archivedThreadIds: ["old-archived"],
@@ -81,9 +81,9 @@ it("paginates catalog/read, supplements tree ancestors, and enforces cursor prog
       };
     }
     if (method === "thread/read" && params.threadId === "ancestor") {
-      return { thread: makeRow("ancestor", "codexhost") };
+      return { thread: makeRow("ancestor", "codexplus") };
     }
-    if (method === "codexhost/thread/ownership/list") {
+    if (method === "codexplus/thread/ownership/list") {
       return {
         threads: [{ threadId: "ancestor", owner: "external", harnessId: "claude-code" }],
       };
@@ -114,7 +114,7 @@ it("paginates catalog/read, supplements tree ancestors, and enforces cursor prog
     hostId: "remote-peer:stalled",
     host: new PeerChHostClient(
       makeFakeTransport((_r, body) => {
-        if (body.method === "codexhost/thread/tree/read") return { parents: {} };
+        if (body.method === "codexplus/thread/tree/read") return { parents: {} };
         return {
           threads: [makeRow("t1")],
           ownership: [{ threadId: "t1", owner: "codex" }],
@@ -136,7 +136,7 @@ it("paginates catalog/read, supplements tree ancestors, and enforces cursor prog
     hostId: "remote-peer:unbounded",
     host: new PeerChHostClient(
       makeFakeTransport((_r, body) => {
-        if (body.method === "codexhost/thread/tree/read") return { parents: {} };
+        if (body.method === "codexplus/thread/tree/read") return { parents: {} };
         pageCount++;
         return {
           threads: [makeRow(`t-${pageCount}`)],
@@ -158,10 +158,10 @@ it("paginates catalog/read, supplements tree ancestors, and enforces cursor prog
 it("falls back to thread/list on -32601 and degrades gracefully when tree/read fails", async (t) => {
   // 1. Legacy peer without catalog/read (-32601) falls back to thread/list with ownershipAvailable=false.
   const legacyTransport = makeFakeTransport((_r, body) => {
-    if (body.method === "codexhost/thread/catalog/read") {
+    if (body.method === "codexplus/thread/catalog/read") {
       throw new RpcError("remote/request-failed", "Method not found", { hostCode: -32601 });
     }
-    if (body.method === "codexhost/thread/tree/read") {
+    if (body.method === "codexplus/thread/tree/read") {
       throw new RpcError("remote/request-failed", "Method not found", { hostCode: -32601 });
     }
     if (body.method === "thread/list") {
@@ -169,7 +169,7 @@ it("falls back to thread/list on -32601 and degrades gracefully when tree/read f
       if (cursor === null) {
         return { data: [makeRow("legacy-1", "openai")], nextCursor: "p2" };
       }
-      return { data: [makeRow("legacy-2", "codexhost")], nextCursor: null };
+      return { data: [makeRow("legacy-2", "codexplus")], nextCursor: null };
     }
     throw new Error(`Unexpected method: ${String(body.method)}`);
   }).transport;
@@ -193,12 +193,12 @@ it("falls back to thread/list on -32601 and degrades gracefully when tree/read f
 
   // 2. Peer with catalog/read but failing tree/read returns ownershipAvailable=true and parents={}.
   const noTreeTransport = makeFakeTransport((_r, body) => {
-    if (body.method === "codexhost/thread/tree/read") {
+    if (body.method === "codexplus/thread/tree/read") {
       throw new RpcError("remote/request-failed", "Tree unavailable");
     }
-    if (body.method === "codexhost/thread/catalog/read") {
+    if (body.method === "codexplus/thread/catalog/read") {
       return {
-        threads: [makeRow("t-1", "codexhost")],
+        threads: [makeRow("t-1", "codexplus")],
         ownership: [{ threadId: "t-1", owner: "external", harnessId: "pi" }],
         officialCursor: { live: null },
         archivedThreadIds: [],
@@ -228,7 +228,7 @@ it("caches catalog per peer, invalidates on hello, and resolves peer icons witho
   );
   let pluginListCalls = 0;
   const fake = makeFakeTransport((_r, body) => {
-    if (body.method === "codexhost/harness/plugins/list") {
+    if (body.method === "codexplus/harness/plugins/list") {
       pluginListCalls++;
       return {
         plugins: [
@@ -322,7 +322,7 @@ it("preserves prewarmed catalog across initial same-epoch hello, waits for newly
   let releaseTree: (() => void) | undefined;
 
   const fake = makeFakeTransport((_r, body) => {
-    if (body.method === "codexhost/harness/plugins/list") {
+    if (body.method === "codexplus/harness/plugins/list") {
       pluginListCalls++;
       if (pluginListCalls === 1) {
         return {
@@ -356,12 +356,12 @@ it("preserves prewarmed catalog across initial same-epoch hello, waits for newly
           });
       });
     }
-    if (body.method === "codexhost/thread/catalog/read") {
+    if (body.method === "codexplus/thread/catalog/read") {
       const live = (body.params as { officialCursor?: { live?: string | null } } | undefined)
         ?.officialCursor?.live;
       if (live === undefined) {
         return {
-          threads: [makeRow("page-1-ext", "codexhost")],
+          threads: [makeRow("page-1-ext", "codexplus")],
           ownership: [{ threadId: "page-1-ext", owner: "external", harnessId: "antigravity" }],
           officialCursor: { live: "cursor-2" },
           archivedThreadIds: [],
@@ -374,7 +374,7 @@ it("preserves prewarmed catalog across initial same-epoch hello, waits for newly
         archivedThreadIds: [],
       };
     }
-    if (body.method === "codexhost/thread/tree/read") {
+    if (body.method === "codexplus/thread/tree/read") {
       return new Promise((resolve) => {
         releaseTree = () => resolve({ parents: {} });
       });
@@ -478,7 +478,7 @@ it("preserves prewarmed catalog across initial same-epoch hello, waits for newly
 it("marks awaited presentation response as stale when a new-epoch hello arrives mid-flight", async (t) => {
   let releaseFirstList: (() => void) | undefined;
   const fake = makeFakeTransport((_r, body) => {
-    if (body.method === "codexhost/harness/plugins/list") {
+    if (body.method === "codexplus/harness/plugins/list") {
       return new Promise((resolve) => {
         releaseFirstList = () =>
           resolve({

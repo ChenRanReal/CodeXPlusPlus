@@ -2,7 +2,7 @@
 
 ## 1. 协议对接
 
-- [x] 1.1 按固定 tag `dsh-v0.2.1-rc.1` → `dsh-v0.2.1-rc.2`（9 个提交）审计 codexhost 使用的对接点，并逐条比对两个 tag 的 `docs/persistence-schema.json`。验证：只有 `web/deepseek-search-llm-request` 一条记录的 schema 变化，无新增或删除；审计写入验证记录。
+- [x] 1.1 按固定 tag `dsh-v0.2.1-rc.1` → `dsh-v0.2.1-rc.2`（9 个提交）审计 codexplus 使用的对接点，并逐条比对两个 tag 的 `docs/persistence-schema.json`。验证：只有 `web/deepseek-search-llm-request` 一条记录的 schema 变化，无新增或删除；审计写入验证记录。
 - [x] 1.2 V4 日志校验接受辅助搜索请求体的可选 `thinking: {type: "disabled"}`。验证：`v4-journal.test.ts` 正反例、rc.2 实录夹具回放、`session.test.ts` 实时回合；改动前这些用例失败。
 
 ## 2. 验证与发布信息

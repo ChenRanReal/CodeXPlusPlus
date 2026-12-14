@@ -13,7 +13,7 @@ import { startServer } from "./support/server.ts";
 const output = `process.stdout.write(Buffer.from(${JSON.stringify(PNG)}, 'base64'));`;
 
 async function fixture(t: TestContext, script: string, timeout = 2000) {
-  const directory = mkdtempSync(join(tmpdir(), "codexhost-capture-test-"));
+  const directory = mkdtempSync(join(tmpdir(), "codexplus-capture-test-"));
   const path = join(directory, "capture.cjs");
   const started = join(directory, "started");
   writeFileSync(
@@ -48,7 +48,7 @@ it("returns one binary PNG with a fresh capture time and no cache", async (t) =>
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "image/png");
   assert.match(response.headers.get("cache-control") ?? "", /no-store/u);
-  assert.ok(Number.isFinite(Date.parse(response.headers.get("x-codexhost-captured-at") ?? "")));
+  assert.ok(Number.isFinite(Date.parse(response.headers.get("x-codexplus-captured-at") ?? "")));
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), Buffer.from(PNG, "base64"));
 });
 
@@ -120,7 +120,7 @@ it(
   "gates the real screenshot HTTP route with Web authentication and same origin",
   { timeout: 20_000 },
   async (t) => {
-    const directory = mkdtempSync(join(tmpdir(), "codexhost-capture-auth-"));
+    const directory = mkdtempSync(join(tmpdir(), "codexplus-capture-auth-"));
     t.after(() => rmSync(directory, { recursive: true, force: true }));
     const url = await startServer(
       t,

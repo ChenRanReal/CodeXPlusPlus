@@ -1,6 +1,6 @@
 ## Why
 
-Codex Desktop 26.901.20858 disables Electron/Node CLI Inspector arguments through an Electron fuse, so codexhost can no longer reach `webContents` to install its Renderer Extension. Chromium Renderer CDP remains available and supports the required page evaluation and new-document injection primitives, so production control must move to that surviving boundary.
+Codex Desktop 26.901.20858 disables Electron/Node CLI Inspector arguments through an Electron fuse, so codexplus can no longer reach `webContents` to install its Renderer Extension. Chromium Renderer CDP remains available and supports the required page evaluation and new-document injection primitives, so production control must move to that surviving boundary.
 
 ## What Changes
 

@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/web-server",
+  "name": "@codexplus/web-server",
   "version": "0.0.0",
   "description": "Web gateway for the shared CodexHost service",
   "private": true,
@@ -14,12 +14,12 @@
     "pack": "node --import tsx scripts/pack.ts"
   },
   "dependencies": {
-    "@codexhost/desktop-control": "0.0.0",
-    "@codexhost/dsh-web-backend": "0.0.0",
-    "@codexhost/harness-discovery": "0.0.0",
-    "@codexhost/remote-relay": "0.0.0",
-    "@codexhost/session-runtime": "0.0.0",
-    "@codexhost/shared-contracts": "0.0.0",
+    "@codexplus/desktop-control": "0.0.0",
+    "@codexplus/dsh-web-backend": "0.0.0",
+    "@codexplus/harness-discovery": "0.0.0",
+    "@codexplus/remote-relay": "0.0.0",
+    "@codexplus/session-runtime": "0.0.0",
+    "@codexplus/shared-contracts": "0.0.0",
     "@deepseek-ai/dsh-file-reference": "*",
     "@peculiar/x509": "1.14.3",
     "acme-client": "5.4.0",
@@ -37,9 +37,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@codexhost/harness-adapter": "0.0.0",
-    "@codexhost/harness-plugin-files": "0.0.0",
-    "@codexhost/host-runtime": "0.0.0",
+    "@codexplus/harness-adapter": "0.0.0",
+    "@codexplus/harness-plugin-files": "0.0.0",
+    "@codexplus/host-runtime": "0.0.0",
     "@types/semver": "^7.8.0",
     "@types/ws": "8.18.1",
     "esbuild": "0.28.1",

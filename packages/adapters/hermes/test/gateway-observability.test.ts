@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessOutput, HostEvent, HostItemSnapshot } from "@codexhost/harness-adapter";
-import { parseHostUsage } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput, HostEvent, HostItemSnapshot } from "@codexplus/harness-adapter";
+import { parseHostUsage } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { HermesGatewayTransport, type GatewayRecord } from "../src/gateway-transport.js";
 import { HermesGatewaySessionTransport } from "../src/gateway-session-transport.js";
 import { HermesSession } from "../src/hermes-session.js";

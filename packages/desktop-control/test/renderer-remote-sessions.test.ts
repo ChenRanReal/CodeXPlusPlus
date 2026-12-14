@@ -22,7 +22,7 @@ function fixture() {
     ["remote-control:b", { manager: manager() }],
   ]);
   const target: RemoteSessionTarget = {
-    __codexhostHostRoutingV1: {
+    __codexplusHostRoutingV1: {
       knownHostIds: () => ["local", ...routes.keys()],
       forHost: (id) => routes.get(id) ?? null,
     },
@@ -139,7 +139,7 @@ describe("Desktop remote session boundary", () => {
     ).rejects.toThrow(/did not confirm the selected Harness/);
     expect(send.mock.calls.map(([method]) => method)).toEqual([
       "thread/start",
-      "codexhost/thread/inspect",
+      "codexplus/thread/inspect",
     ]);
   });
 
@@ -150,7 +150,7 @@ describe("Desktop remote session boundary", () => {
     const request = { kind: "usage", hostId, threadId: "same", epoch: snapshot.epoch } as const;
     await rendererRemoteSession(f.target, request);
     expect(f.route(hostId).manager.sendRequest).toHaveBeenCalledWith(
-      "codexhost/thread/usage/inspect",
+      "codexplus/thread/usage/inspect",
       { threadId: "same" },
     );
     expect(f.route("remote-control:b").manager.sendRequest).not.toHaveBeenCalled();
@@ -164,7 +164,7 @@ describe("Desktop remote session boundary", () => {
   it("shows configured offline hosts and restores only already-enabled connections once", async () => {
     const f = fixture();
     const writes: unknown[] = [];
-    f.target.__codexhostRendererBindingProbeV1 = {
+    f.target.__codexplusRendererBindingProbeV1 = {
       async remoteConnections(input) {
         const op = input as { action: string; hostId?: string };
         if (op.action === "catalog")
@@ -314,7 +314,7 @@ describe("Desktop remote session boundary", () => {
     expect(send.mock.calls.map(([method]) => method)).toEqual([
       "thread/read",
       "thread/read",
-      "codexhost/thread/inspect",
+      "codexplus/thread/inspect",
       "thread/resume",
       "turn/start",
     ]);

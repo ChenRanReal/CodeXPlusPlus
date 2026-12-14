@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import type { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
+import type { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
@@ -11,7 +11,7 @@ import {
   type HostTurnId,
   LOADED_SESSIONS_METHOD,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   createFixture,
@@ -195,7 +195,7 @@ describe("AppServerHost background terminals", () => {
         harnessId: harnessIdSchema.parse("pi"),
         cwd: "/synthetic",
         title: "Unloaded",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         ephemeral: false,
         historyMode: "legacy",
       });

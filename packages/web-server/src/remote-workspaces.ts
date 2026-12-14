@@ -1,4 +1,4 @@
-import { remotePeerWorkspaceId, type RemotePeerColor } from "@codexhost/shared-contracts";
+import { remotePeerWorkspaceId, type RemotePeerColor } from "@codexplus/shared-contracts";
 import type { WorkspaceView } from "./workspaces.ts";
 
 export interface RemoteWorkspaceHost {

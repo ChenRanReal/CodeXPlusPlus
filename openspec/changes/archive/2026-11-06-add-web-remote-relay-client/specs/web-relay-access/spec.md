@@ -36,7 +36,7 @@
 
 #### Scenario: 更新后地址不变
 
-- **WHEN** 升级 codexhost 后重新开启中转
+- **WHEN** 升级 codexplus 后重新开启中转
 - **THEN** 注册得到的地址与升级前相同
 
 #### Scenario: 删除密钥
@@ -80,7 +80,7 @@
 #### Scenario: Relay 不支持当前协议版本
 
 - **WHEN** Relay 拒绝当前协议版本
-- **THEN** Web 停止重连，提示更新 codexhost
+- **THEN** Web 停止重连，提示更新 codexplus
 
 ### Requirement: 在电脑上解开 TLS
 

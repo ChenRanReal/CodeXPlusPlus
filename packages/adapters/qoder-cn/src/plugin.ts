@@ -1,8 +1,8 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 import {
   createHarnessAdapter as createQoderAdapter,
   type QoderAdapter,
-} from "@codexhost/adapter-qoder";
+} from "@codexplus/adapter-qoder";
 
 export function createHarnessAdapter(context: HarnessPluginContext): QoderAdapter {
   return createQoderAdapter(context, "cn");

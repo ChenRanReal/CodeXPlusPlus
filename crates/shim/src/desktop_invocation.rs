@@ -2,9 +2,9 @@
 //! private app-servers must not become another owner of the Host Runtime.
 
 #[cfg(any(target_os = "macos", target_os = "windows", test))]
-use codexhost_platform::ProcessSnapshot;
+use codexplus_platform::ProcessSnapshot;
 #[cfg(any(target_os = "windows", test))]
-use codexhost_platform::node_entrypoint_path;
+use codexplus_platform::node_entrypoint_path;
 #[cfg(any(target_os = "macos", target_os = "windows", test))]
 use std::ffi::{OsStr, OsString};
 #[cfg(any(target_os = "macos", test))]
@@ -46,7 +46,7 @@ pub(crate) fn classify_desktop_caller(
             && std::env::var_os(super::INTERNAL_ORIGINATOR_OVERRIDE_ENV).as_deref()
                 == Some(OsStr::new(super::DESKTOP_ORIGINATOR));
         if is_helper_descendant(std::process::id(), launcher_id, desktop_app_server, |id| {
-            codexhost_platform::process_snapshot(id).ok()
+            codexplus_platform::process_snapshot(id).ok()
         }) {
             DesktopCaller::Helper
         } else {
@@ -59,7 +59,7 @@ pub(crate) fn classify_desktop_caller(
             .ok()
             .and_then(|value| value.parse::<u32>().ok())
             .is_some_and(|id| id != 0)
-            && std::env::var_os("CODEXHOST_LAUNCHER_EXECUTABLE").is_some();
+            && std::env::var_os("CODEXPLUS_LAUNCHER_EXECUTABLE").is_some();
         let installation = macos_desktop_installation(_stock_codex_path);
         classify_macos_caller(
             std::process::id(),
@@ -72,7 +72,7 @@ pub(crate) fn classify_desktop_caller(
             launcher_managed,
             _arguments,
             std::env::var_os(super::INTERNAL_ORIGINATOR_OVERRIDE_ENV).as_deref(),
-            |id| codexhost_platform::process_snapshot(id).ok(),
+            |id| codexplus_platform::process_snapshot(id).ok(),
         )
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
@@ -82,8 +82,8 @@ pub(crate) fn classify_desktop_caller(
 #[cfg(target_os = "macos")]
 fn macos_desktop_installation(
     stock_codex_path: &std::path::Path,
-) -> Option<codexhost_platform::DesktopInstallation> {
-    use codexhost_platform::discover_codex_desktop_from_root;
+) -> Option<codexplus_platform::DesktopInstallation> {
+    use codexplus_platform::discover_codex_desktop_from_root;
 
     // Find the validated Desktop among the CLI's enclosing app bundles; newer
     // layouts nest the CLI in its own app.

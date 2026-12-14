@@ -259,7 +259,7 @@ describe("CH file summary that grows during a live Turn", () => {
     assert.equal(view.log.events.filter((entry) => entry.type === "tool/result").length, 0);
     assert.deepEqual(
       (
-        view.log.projections.codexhostTurnChanges as Record<string, Array<{ path: string }>>
+        view.log.projections.codexplusTurnChanges as Record<string, Array<{ path: string }>>
       )[1]?.map((diff) => diff.path),
       ["a.ts", "b.ts", "c.ts"],
     );
@@ -286,7 +286,7 @@ describe("CH file summary that grows during a live Turn", () => {
     });
     const current: ChThread["turns"][number] = {
       ...turn(["a.ts"], "completed", "inProgress"),
-      codexhostFileOperations: [{ beforeItemId: null, item: edit("a1", "a.ts", "old A", "new A") }],
+      codexplusFileOperations: [{ beforeItemId: null, item: edit("a1", "a.ts", "old A", "new A") }],
     };
     const view = new ChThreadView(thread([]), "pi", () => {});
     const diffs = (source: ChThreadView) =>
@@ -300,7 +300,7 @@ describe("CH file summary that grows during a live Turn", () => {
       { id: "reason", type: "reasoning", summary: ["Check B"] },
       { id: "answer", type: "agentMessage", text: "Done" },
     ];
-    current.codexhostFileOperations = [
+    current.codexplusFileOperations = [
       { beforeItemId: "reason", item: edit("a1", "a.ts", "old A", "new A") },
       { beforeItemId: "answer", item: edit("b1", "b.ts", "old B", "new B") },
       { beforeItemId: "answer", item: edit("a2", "a.ts", "new A", "final A") },
@@ -314,7 +314,7 @@ describe("CH file summary that grows during a live Turn", () => {
     assert.deepEqual(diffs(view), expected);
     assert.deepEqual(
       (
-        view.log.projections.codexhostTurnChanges as Record<string, Array<{ path: string }>>
+        view.log.projections.codexplusTurnChanges as Record<string, Array<{ path: string }>>
       )[1]?.map((diff) => diff.path),
       ["a.ts", "b.ts"],
     );

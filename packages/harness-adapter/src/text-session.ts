@@ -5,6 +5,7 @@ import type {
   AccountCreditsSnapshot,
   HarnessInstallationState,
   HarnessCommandCatalog,
+  HarnessDirectoryAccount as SharedHarnessDirectoryAccount,
   HarnessId,
   HarnessInspection,
   HarnessModelCatalog,
@@ -24,7 +25,7 @@ import type {
   NativeCheckpointRef,
   NativeSessionRef,
   NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { HostUsage, HostUsageRequest, HostUsageRequestTiming } from "./usage.js";
 import type { HarnessSessionUsageCapability } from "./session-usage.js";
@@ -44,7 +45,7 @@ export type {
   HarnessContextWindowOptionId,
   HarnessThinkingOption,
   HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export type HarnessErrorCode =
   | "notInstalled"
@@ -764,7 +765,7 @@ export interface HarnessSessionImportPrepared {
   session?: HarnessSession;
 }
 
-/** Optional discovery of existing Native Sessions that codexhost can map and resume. */
+/** Optional discovery of existing Native Sessions that codexplus can map and resume. */
 export interface HarnessSessionImportCapability {
   listCandidates(): Promise<HarnessResult<readonly HarnessSessionImportCandidate[]>>;
   /** Read-only revalidation. Omission keeps older discovery-only plugins valid, not importable. */
@@ -787,7 +788,7 @@ export interface HarnessDirectoryAccount {
   readonly signedIn: boolean;
   readonly current: boolean;
   readonly removable?: boolean;
-  readonly dailyCheckin?: import("@codexhost/shared-contracts").HarnessDirectoryAccount["dailyCheckin"];
+  readonly dailyCheckin?: SharedHarnessDirectoryAccount["dailyCheckin"];
 }
 
 export interface HarnessAccountDirectoryAddInput {
@@ -813,7 +814,7 @@ export interface HarnessAccountDirectory {
 }
 
 /** Prompt text scoped by Host to a single eligible Session launch. */
-export const HARNESS_STARTUP_INSTRUCTIONS_ENV = "CODEXHOST_STARTUP_INSTRUCTIONS";
+export const HARNESS_STARTUP_INSTRUCTIONS_ENV = "CODEXPLUS_STARTUP_INSTRUCTIONS";
 
 export interface HarnessAdapter {
   /** Harnesses replaced by this verified local CLI for discovery and update scheduling. */

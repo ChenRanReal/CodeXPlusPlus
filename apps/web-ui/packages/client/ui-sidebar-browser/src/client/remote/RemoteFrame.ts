@@ -9,7 +9,7 @@ import {
   type SidebarBrowserServerMessage,
   type SidebarBrowserState,
   type SidebarBrowserTransport,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 import {
   emptyBrowserFrame,
   type BrowserFrame,

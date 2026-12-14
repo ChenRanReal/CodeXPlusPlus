@@ -2,7 +2,7 @@ import {
   DEFAULT_IDLE_RELEASE_SETTINGS,
   idleReleaseSettingsSchema,
   type IdleReleaseSettings,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RendererModelClient } from "./renderer-model-client.js";
 import {
   HARNESS_PREFERENCES_UPDATED_EVENT,
@@ -12,9 +12,9 @@ import {
 } from "./renderer-harness-preferences.js";
 
 /** Legacy key is read by the one-time migration only. */
-export const IDLE_RELEASE_STORAGE_KEY = "codexhost.idle-release.v1";
-export const IDLE_RELEASE_CHANGE_EVENT = "codexhost:idle-release-changed";
-export const IDLE_RELEASE_STATUS_EVENT = "codexhost:idle-release-status";
+export const IDLE_RELEASE_STORAGE_KEY = "codexplus.idle-release.v1";
+export const IDLE_RELEASE_CHANGE_EVENT = "codexplus:idle-release-changed";
+export const IDLE_RELEASE_STATUS_EVENT = "codexplus:idle-release-status";
 export type IdleReleaseSyncStatus = "pending" | "applied" | "unavailable" | "failed";
 export function readIdleReleasePreference(owner: Window): IdleReleaseSettings {
   void owner;

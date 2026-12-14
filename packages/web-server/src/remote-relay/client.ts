@@ -23,8 +23,8 @@ import {
   type CertificateAuthority,
   type RegistrationResponse,
   type RelayNotice,
-} from "@codexhost/remote-relay/protocol";
-import type { WebRelayState } from "@codexhost/shared-contracts";
+} from "@codexplus/remote-relay/protocol";
+import type { WebRelayState } from "@codexplus/shared-contracts";
 import type { relayIdentity } from "./identity.ts";
 
 type ConnectingReason = Extract<WebRelayState, { status: "connecting" }>["reason"];

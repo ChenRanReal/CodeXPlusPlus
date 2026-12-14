@@ -1,7 +1,7 @@
 /** Text-only Skill references; no catalog lookup or Skill body is needed for recognition. */
-export const SKILL_REFERENCE_SOURCE = "codexhost-skill";
-export const DESKTOP_SKILL_MENTION_PATH_PREFIX = "subagent://codexhost-skill.";
-const DESKTOP_MENTION = /\[@[^\]\r\n]+\]\(<?subagent:\/\/codexhost-skill\.([^\s)>]+)>?\)/gu;
+export const SKILL_REFERENCE_SOURCE = "codexplus-skill";
+export const DESKTOP_SKILL_MENTION_PATH_PREFIX = "subagent://codexplus-skill.";
+const DESKTOP_MENTION = /\[@[^\]\r\n]+\]\(<?subagent:\/\/codexplus-skill\.([^\s)>]+)>?\)/gu;
 const LINK =
   /\[\$([^\]\r\n]+)\]\((?:<([^<>\r\n]+)>|([^\s()]+))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?\)/gu;
 

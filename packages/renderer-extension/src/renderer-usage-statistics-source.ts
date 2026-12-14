@@ -1,4 +1,4 @@
-import type { RendererHostRouting } from "@codexhost/desktop-control/renderer-bindings";
+import type { RendererHostRouting } from "@codexplus/desktop-control/renderer-bindings";
 
 import type { CodexSshConnection } from "./codex-ssh-adapter.js";
 import type {

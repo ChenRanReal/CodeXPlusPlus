@@ -1,4 +1,4 @@
-import { HARNESS_MODEL_REF_MAX_LENGTH, harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { HARNESS_MODEL_REF_MAX_LENGTH, harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { normalizeStoredGrokModelRef, parseGrokModelState } from "../src/grok-models.js";

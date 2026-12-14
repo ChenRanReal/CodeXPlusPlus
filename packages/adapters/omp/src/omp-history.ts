@@ -6,7 +6,7 @@ import type {
   HostThreadSnapshot,
   HostToolOutput,
   HistoricalTurnOutcome,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostItemIdSchema,
@@ -17,7 +17,7 @@ import {
   type JsonObject,
   type JsonValue,
   type NativeCheckpointRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { createOmpModelIndex, type OmpNativeModelRef } from "./omp-model-catalog.js";
 import { projectOmpToolItem } from "./omp-tool-presentation.js";

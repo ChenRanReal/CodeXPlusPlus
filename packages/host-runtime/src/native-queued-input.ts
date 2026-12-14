@@ -1,4 +1,4 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import type { NativeClientReply } from "./native-client-channel.js";
 
 const object = (value: unknown): value is JsonObject =>

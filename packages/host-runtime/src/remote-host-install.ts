@@ -17,9 +17,9 @@ import path from "node:path";
 
 const MANIFEST_FORMAT = 1;
 // Kept only so status/install can identify and migrate preview installs.
-const WRAPPER_MARKER = "# codexhost remote SSH wrapper v1";
-const PROFILE_START = "# >>> codexhost remote SSH >>>";
-const PROFILE_END = "# <<< codexhost remote SSH <<<";
+const WRAPPER_MARKER = "# codexplus remote SSH wrapper v1";
+const PROFILE_START = "# >>> codexplus remote SSH >>>";
+const PROFILE_END = "# <<< codexplus remote SSH <<<";
 
 export interface RemoteHostManifestV1 {
   format: 1;
@@ -74,7 +74,7 @@ function resolvePaths(options: RemoteHostInstallOptions): ResolvedRemoteHostPath
   if (!home || home === path.parse(home).root) {
     throw new Error("A non-root HOME is required for remote Host installation");
   }
-  const installRoot = path.resolve(options.installRoot ?? path.join(home, ".codexhost", "remote"));
+  const installRoot = path.resolve(options.installRoot ?? path.join(home, ".codexplus", "remote"));
   const profilePath = path.resolve(
     options.profilePath ??
       path.join(
@@ -226,7 +226,7 @@ function managedBlockRange(contents: string): { start: number; end: number } | n
 
 class MalformedManagedProfileBlockError extends Error {
   constructor() {
-    super("Shell profile contains a malformed codexhost remote SSH block");
+    super("Shell profile contains a malformed codexplus remote SSH block");
     this.name = "MalformedManagedProfileBlockError";
   }
 }
@@ -241,16 +241,16 @@ function installManagedProfileBlock(contents: string, manifest: RemoteHostManife
   const environment = [
     `export CODEX_INSTALL_DIR=${shellQuote(path.dirname(manifest.wrapperPath))}`,
     `export PATH=${shellQuote(path.dirname(manifest.wrapperPath))}:${shellQuote(path.dirname(manifest.nodePath))}:${shellQuote(path.dirname(manifest.stockCodexPath))}:"\${PATH:-/usr/local/bin:/usr/bin:/bin}"`,
-    `export CODEXHOST_STOCK_CODEX_PATH=${shellQuote(manifest.stockCodexPath)}`,
-    `export CODEXHOST_HOST_NODE_PATH=${shellQuote(manifest.nodePath)}`,
-    `export CODEXHOST_HOST_RUNTIME_PATH=${shellQuote(manifest.hostRuntimePath)}`,
-    `export CODEXHOST_DATA_DIR=${shellQuote(manifest.dataDirectory)}`,
+    `export CODEXPLUS_STOCK_CODEX_PATH=${shellQuote(manifest.stockCodexPath)}`,
+    `export CODEXPLUS_HOST_NODE_PATH=${shellQuote(manifest.nodePath)}`,
+    `export CODEXPLUS_HOST_RUNTIME_PATH=${shellQuote(manifest.hostRuntimePath)}`,
+    `export CODEXPLUS_DATA_DIR=${shellQuote(manifest.dataDirectory)}`,
     ...(manifest.sharedDataDirectory
-      ? [`export CODEXHOST_SHARED_DATA_DIR=${shellQuote(manifest.sharedDataDirectory)}`]
+      ? [`export CODEXPLUS_SHARED_DATA_DIR=${shellQuote(manifest.sharedDataDirectory)}`]
       : []),
-    "export CODEXHOST_REMOTE_SSH_MANAGED='1'",
+    "export CODEXPLUS_REMOTE_SSH_MANAGED='1'",
     ...(manifest.executionSession
-      ? [`export CODEXHOST_REMOTE_EXECUTION_SESSION=${shellQuote(manifest.executionSession)}`]
+      ? [`export CODEXPLUS_REMOTE_EXECUTION_SESSION=${shellQuote(manifest.executionSession)}`]
       : []),
   ];
   const block = [
@@ -372,7 +372,7 @@ async function backupProfile(
   action: string,
 ): Promise<string> {
   const timestamp = new Date().toISOString().replaceAll(/[-:.TZ]/gu, "");
-  const backupPath = `${profilePath}.codexhost-${action}-${timestamp}.bak`;
+  const backupPath = `${profilePath}.codexplus-${action}-${timestamp}.bak`;
   const metadata = await stat(profilePath).catch(() => null);
   await writeAtomic(backupPath, contents, metadata?.mode ?? 0o600);
   return backupPath;
@@ -448,19 +448,19 @@ export async function installRemoteHost(
     );
   }
   const nodePath = await executable(options.nodePath, "Node runtime");
-  const shimPath = await executable(options.shimPath, "codexhost Shim");
-  const hostRuntimePath = await existingFile(options.hostRuntimePath, "codexhost Host Runtime");
+  const shimPath = await executable(options.shimPath, "codexplus Shim");
+  const hostRuntimePath = await existingFile(options.hostRuntimePath, "codexplus Host Runtime");
 
   const nonempty = (value: string | undefined): string | undefined =>
     value?.trim() ? value : undefined;
   const sharedSelection =
     options.sharedDataDirectory ??
-    nonempty(environment.CODEXHOST_SHARED_DATA_DIR) ??
-    (environment.CODEXHOST_REMOTE_SSH_MANAGED !== "1"
-      ? nonempty(environment.CODEXHOST_DATA_DIR)
+    nonempty(environment.CODEXPLUS_SHARED_DATA_DIR) ??
+    (environment.CODEXPLUS_REMOTE_SSH_MANAGED !== "1"
+      ? nonempty(environment.CODEXPLUS_DATA_DIR)
       : undefined) ??
     previousManifest?.sharedDataDirectory ??
-    path.join(paths.home, ".codexhost");
+    path.join(paths.home, ".codexplus");
   if (
     typeof sharedSelection !== "string" ||
     !sharedSelection.trim() ||

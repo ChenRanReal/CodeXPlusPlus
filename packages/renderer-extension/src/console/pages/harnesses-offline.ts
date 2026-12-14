@@ -20,13 +20,13 @@ interface ConsoleHarness {
 }
 
 /**
- * Harness list while codexhost is not running: manifests and installation
+ * Harness list while codexplus is not running: manifests and installation
  * paths only, read and written by the console without the Host.
  */
 export function createOfflineHarnessesPage(
   messages: ConsoleMessages,
   label: string,
-  codexhostRunning: () => boolean,
+  codexplusRunning: () => boolean,
 ): RendererSettingsPageDefinition {
   return Object.freeze({
     id: "connections",
@@ -149,7 +149,7 @@ export function createOfflineHarnessesPage(
             document,
             "span",
             {},
-            codexhostRunning() ? messages.offlineHarnessUnreachable : messages.offlineHarnessNote,
+            codexplusRunning() ? messages.offlineHarnessUnreachable : messages.offlineHarnessNote,
           ),
         ),
         list,

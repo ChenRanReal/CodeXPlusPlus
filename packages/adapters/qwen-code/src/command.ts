@@ -6,14 +6,14 @@ import {
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoveryDependencies,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 const QWEN_NPM_ENTRY = "node_modules/@qwen-code/qwen-code/cli-entry.js";
 
 export const qwenCodeDiscoverySpec: HarnessDiscoverySpec = {
   id: "qwen-code",
   command: "qwen",
-  commandEnvironmentVariable: "CODEXHOST_QWEN_COMMAND",
+  commandEnvironmentVariable: "CODEXPLUS_QWEN_COMMAND",
   installRoots: {
     posix: ["~/.npm-global/bin", "~/.local/bin", VERSION_MANAGER_ROOTS],
     windows: ["${APPDATA}/npm", "~/.local/bin", VERSION_MANAGER_ROOTS],

@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { SessionEvent } from "@github/copilot-sdk";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { HostEvent } from "@codexhost/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
 import { CopilotItems, projectHistory } from "../src/projection.js";
 import { forkBoundary, rootMessages } from "../src/history.js";
 import { sessionRef, sessionIdFromRef } from "../src/refs.js";

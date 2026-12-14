@@ -150,11 +150,11 @@ export function releaseBuildCommands(
         "--release",
         "--locked",
         "--package",
-        "codexhost-launcher",
+        "codexplus-launcher",
         "--package",
-        "codexhost-shim",
+        "codexplus-shim",
         "--package",
-        "codexhost-updater",
+        "codexplus-updater",
       ],
     },
     // Linux releases have no native Desktop shell; Web and Codex Desktop remain the interfaces.
@@ -245,7 +245,7 @@ export async function writeThirdPartyNotices(root, payloadRoot) {
   const licensesDirectory = path.join(payloadRoot, "licenses");
   await mkdir(licensesDirectory, { recursive: true });
   const notices = [
-    "codexhost third-party notices",
+    "codexplus third-party notices",
     "",
     "Node.js 24.22.1",
     "License: see licenses/Node.js-LICENSE.txt",
@@ -307,17 +307,17 @@ export async function writeThirdPartyNotices(root, payloadRoot) {
 export function expectedPayloadPaths(target) {
   const paths = [
     ...expectedWebPaths(target),
-    `bin/codexhost${target.executableSuffix}`,
-    `libexec/codexhost-shim${target.executableSuffix}`,
-    ...(target.hostPlatform === "win32" ? ["libexec/codexhost-node-repl.exe"] : []),
+    `bin/codexplus${target.executableSuffix}`,
+    `libexec/codexplus-shim${target.executableSuffix}`,
+    ...(target.hostPlatform === "win32" ? ["libexec/codexplus-node-repl.exe"] : []),
     ...(target.hostPlatform === "darwin"
       ? MACOS_SHELL_BUNDLE_PATHS
       : target.hostPlatform === "linux"
         ? []
-        : [`libexec/codexhost-shell${target.executableSuffix}`]),
-    `libexec/codexhost-updater${target.executableSuffix}`,
+        : [`libexec/codexplus-shell${target.executableSuffix}`]),
+    `libexec/codexplus-updater${target.executableSuffix}`,
     `runtime/node${target.executableSuffix}`,
-    "app/codexhost-distribution.json",
+    "app/codexplus-distribution.json",
     "app/console-server.mjs",
     "app/console-web.js",
     "app/desktop-controller.mjs",
@@ -349,7 +349,7 @@ export function expectedPayloadPaths(target) {
     "THIRD_PARTY_NOTICES.txt",
   ];
   if (target.hostPlatform === "win32") {
-    paths.push(`bin/codexhost-start${target.executableSuffix}`);
+    paths.push(`bin/codexplus-start${target.executableSuffix}`);
   }
   return paths.sort();
 }
@@ -396,7 +396,7 @@ export async function validatePayload({ payloadRoot, target, root }) {
         "app/renderer-extension.js",
       ].includes(file.relative)
     ) {
-      forbiddenReferences.push("@anthropic-ai/", "@codexhost/adapter-claude-code");
+      forbiddenReferences.push("@anthropic-ai/", "@codexplus/adapter-claude-code");
     }
     if (forbiddenReferences.some((reference) => text.includes(reference))) {
       throw new Error(`release Payload file contains a forbidden reference: ${file.relative}`);
@@ -422,36 +422,36 @@ export async function prepareReleasePayload({ target, root = repositoryRoot }) {
 
   const rustOutput = path.join(root, "target", target.rustTarget, "release");
   await copyReleaseFile(
-    path.join(rustOutput, `codexhost${target.executableSuffix}`),
-    path.join(payloadRoot, "bin", `codexhost${target.executableSuffix}`),
+    path.join(rustOutput, `codexplus${target.executableSuffix}`),
+    path.join(payloadRoot, "bin", `codexplus${target.executableSuffix}`),
     "release Launcher",
     true,
   );
   if (target.hostPlatform === "win32") {
     await copyReleaseFile(
-      path.join(rustOutput, `codexhost-start${target.executableSuffix}`),
-      path.join(payloadRoot, "bin", `codexhost-start${target.executableSuffix}`),
+      path.join(rustOutput, `codexplus-start${target.executableSuffix}`),
+      path.join(payloadRoot, "bin", `codexplus-start${target.executableSuffix}`),
       "release Start Menu Launcher",
       true,
     );
   }
   await copyReleaseFile(
-    path.join(rustOutput, `codexhost-shim${target.executableSuffix}`),
-    path.join(payloadRoot, "libexec", `codexhost-shim${target.executableSuffix}`),
+    path.join(rustOutput, `codexplus-shim${target.executableSuffix}`),
+    path.join(payloadRoot, "libexec", `codexplus-shim${target.executableSuffix}`),
     "release Shim",
     true,
   );
   if (target.hostPlatform === "win32") {
     await copyReleaseFile(
-      path.join(rustOutput, "codexhost-node-repl.exe"),
-      path.join(payloadRoot, "libexec", "codexhost-node-repl.exe"),
+      path.join(rustOutput, "codexplus-node-repl.exe"),
+      path.join(payloadRoot, "libexec", "codexplus-node-repl.exe"),
       "release Desktop tool proxy",
       true,
     );
   }
   await copyReleaseFile(
-    path.join(rustOutput, `codexhost-updater${target.executableSuffix}`),
-    path.join(payloadRoot, "libexec", `codexhost-updater${target.executableSuffix}`),
+    path.join(rustOutput, `codexplus-updater${target.executableSuffix}`),
+    path.join(payloadRoot, "libexec", `codexplus-updater${target.executableSuffix}`),
     "release Updater",
     true,
   );
@@ -466,7 +466,7 @@ export async function prepareReleasePayload({ target, root = repositoryRoot }) {
   );
   if (target.hostPlatform === "darwin") {
     await stageMacosShellBundle({
-      sourceExecutable: path.join(shellOutput, `codexhost-shell${target.executableSuffix}`),
+      sourceExecutable: path.join(shellOutput, `codexplus-shell${target.executableSuffix}`),
       iconSource: path.join(root, "apps/desktop-shell/src-tauri/icons/AppIcon.icns"),
       destinationRoot: payloadRoot,
       version,
@@ -476,8 +476,8 @@ export async function prepareReleasePayload({ target, root = repositoryRoot }) {
     verifyLinuxGlibcBaseline({ packageRoot: payloadRoot });
   } else {
     await copyReleaseFile(
-      path.join(shellOutput, `codexhost-shell${target.executableSuffix}`),
-      path.join(payloadRoot, "libexec", `codexhost-shell${target.executableSuffix}`),
+      path.join(shellOutput, `codexplus-shell${target.executableSuffix}`),
+      path.join(payloadRoot, "libexec", `codexplus-shell${target.executableSuffix}`),
       "release Desktop shell",
       true,
     );
@@ -533,7 +533,7 @@ export async function prepareReleasePayload({ target, root = repositoryRoot }) {
     path.join(payloadRoot, "app", "console-web.js"),
     "console page Bundle",
   );
-  await writeDistributionMetadata(path.join(payloadRoot, "app", "codexhost-distribution.json"), {
+  await writeDistributionMetadata(path.join(payloadRoot, "app", "codexplus-distribution.json"), {
     version,
     distribution: "installer",
     target: target.id,
@@ -541,7 +541,7 @@ export async function prepareReleasePayload({ target, root = repositoryRoot }) {
 
   const archivePath = await ensureNodeArchive({
     target,
-    cacheDirectory: path.join(root, ".codexhost", "release-cache", "node"),
+    cacheDirectory: path.join(root, ".codexplus", "release-cache", "node"),
   });
   await extractNodeRuntime({ target, archivePath, payloadRoot });
   await runCommand(webBuildCommand(path.join(payloadRoot, "app"), target), root);
@@ -586,7 +586,7 @@ export function linuxArchiveCommand({ payloadRoot, artifactPath, rootName }) {
 
 export async function packageReleaseTarget({ target, root = repositoryRoot }) {
   const prepared = await prepareReleasePayload({ target, root });
-  const artifactName = `codexhost-${prepared.version}-${target.id}`;
+  const artifactName = `codexplus-${prepared.version}-${target.id}`;
   const artifactBase = path.join(prepared.outputRoot, artifactName);
   const artifactPath = `${artifactBase}${releaseArtifactExtension(target)}`;
   const priorExtensions =
@@ -616,7 +616,7 @@ export async function packageReleaseTarget({ target, root = repositoryRoot }) {
         args: [
           path.join(root, "scripts", "release", "macos", "package.sh"),
           prepared.payloadRoot,
-          path.join(prepared.outputRoot, "codexhost.app"),
+          path.join(prepared.outputRoot, "codexplus.app"),
           artifactPath,
           prepared.installerVersion,
         ],
@@ -664,7 +664,7 @@ export async function runReleaseCli(arguments_) {
 const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
 if (invoked === import.meta.url) {
   runReleaseCli(process.argv.slice(2)).catch((error) => {
-    console.error(`codexhost release: ${error instanceof Error ? error.message : error}`);
+    console.error(`codexplus release: ${error instanceof Error ? error.message : error}`);
     process.exitCode = 1;
   });
 }

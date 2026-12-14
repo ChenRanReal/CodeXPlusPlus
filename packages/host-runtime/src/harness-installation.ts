@@ -1,9 +1,9 @@
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import {
   harnessInstallationParamsSchema,
   harnessInstallationStateSchema,
   type HarnessInstallationState,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export class HarnessInstallationError extends Error {
   constructor(

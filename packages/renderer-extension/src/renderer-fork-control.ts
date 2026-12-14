@@ -1,10 +1,10 @@
-import { committedReactAncestors } from "@codexhost/desktop-control/renderer-bindings";
+import { committedReactAncestors } from "@codexplus/desktop-control/renderer-bindings";
 import {
   hostThreadIdSchema,
   hostTurnIdSchema,
   type HostThreadId,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererModelClient } from "./renderer-model-client.js";
 import {

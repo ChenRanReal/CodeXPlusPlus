@@ -8,8 +8,8 @@ import {
   parsePiWorkflowSubagentId,
 } from "../src/pi-subagent-workflow.js";
 import { readPiWorkflowChild } from "../src/pi-workflow-child-history.js";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { PiSubagents } from "../src/pi-subagents.js";
 import { mapPiSnapshot, type PiSessionHistory } from "../src/pi-history.js";
 

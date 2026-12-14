@@ -81,11 +81,11 @@ export class PushNotifier {
   }
 
   register(rpc: RpcRegistry): void {
-    rpc.register("codexhost/pushConfig", () => ({
+    rpc.register("codexplus/pushConfig", () => ({
       publicKey: this.keys.publicKey,
       subscriptions: this.subscriptions.length,
     }));
-    rpc.register("codexhost/pushSubscribe", (args, context) => {
+    rpc.register("codexplus/pushSubscribe", (args, context) => {
       const subscription = (args.subscription ??
         (args.request as { subscription?: unknown } | undefined)?.subscription) as
         Partial<StoredSubscription> | undefined;
@@ -113,13 +113,13 @@ export class PushNotifier {
       this.save();
       return { subscribed: true, subscriptions: this.subscriptions.length };
     });
-    rpc.register("codexhost/pushUnsubscribe", (args) => {
+    rpc.register("codexplus/pushUnsubscribe", (args) => {
       const endpoint = String(args.endpoint ?? "");
       this.subscriptions = this.subscriptions.filter((entry) => entry.endpoint !== endpoint);
       this.save();
       return { subscribed: false, subscriptions: this.subscriptions.length };
     });
-    rpc.register("codexhost/pushTest", async (args, context) => {
+    rpc.register("codexplus/pushTest", async (args, context) => {
       const endpoint = args.endpoint;
       if (typeof endpoint !== "string" || endpoint.trim().length === 0)
         throw new RpcError(
@@ -135,7 +135,7 @@ export class PushNotifier {
           kind: "test",
           title: "通知测试",
           body: "这台设备可以正常接收通知。",
-          tag: "codexhost-test",
+          tag: "codexplus-test",
         },
         endpoint,
       );

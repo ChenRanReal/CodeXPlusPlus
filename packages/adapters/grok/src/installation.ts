@@ -2,7 +2,7 @@ import {
   createInstallationManager,
   installationVersion,
   runInstallationCommand,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolveGrokExecutable } from "./command.js";
 
 const GROK_NPM_PACKAGE = "@xai-official/grok";

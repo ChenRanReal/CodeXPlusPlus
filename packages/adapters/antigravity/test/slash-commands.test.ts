@@ -2,7 +2,7 @@ import {
   harnessCommandCatalogSchema,
   hostTurnIdSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { buildLiveCommandCatalog } from "../src/acp-projection.js";

@@ -1,8 +1,8 @@
-import { releaseAnnouncementSchema } from "@codexhost/shared-contracts";
+import { releaseAnnouncementSchema } from "@codexplus/shared-contracts";
 import {
   fetchGitHubReleaseAnnouncement,
   parseReleaseAnnouncementMarkdown,
-} from "@codexhost/update-manager";
+} from "@codexplus/update-manager";
 import { expect, test, vi } from "vitest";
 
 // Excerpts from the published v0.24.0 notes, retaining the section boundaries.

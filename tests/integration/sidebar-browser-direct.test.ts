@@ -22,7 +22,7 @@ import {
   type SidebarBrowserDirectClientMessage,
   type SidebarBrowserDirectServerMessage,
   type SidebarBrowserServerMessage,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 import { AccessTokenStore } from "../../packages/web-server/src/access-tokens.ts";
 import { AccessAuth, CredentialConnections } from "../../packages/web-server/src/auth.ts";
 import { RequestTrust } from "../../packages/web-server/src/request-trust.ts";
@@ -69,7 +69,7 @@ class TestSocket extends EventEmitter {
 }
 
 function tempData() {
-  const folder = mkdtempSync(join(tmpdir(), "codexhost-direct-test-"));
+  const folder = mkdtempSync(join(tmpdir(), "codexplus-direct-test-"));
   cleanups.push(() => rmSync(folder, { recursive: true, force: true }));
   return new DataDir(folder);
 }

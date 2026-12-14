@@ -1,18 +1,18 @@
 # Claude Code Ultracode 与 Workflow 子智能体
 
-Claude Code 从 2.1.154 起提供会话级的 Ultracode：开启后 Claude 会持续用 Workflow 工具把任务拆给多个子智能体并行完成。codexhost 在 Claude 的思考档位菜单中提供 **Ultracode**，并把 Workflow 派出的智能体显示为可点开的子智能体。
+Claude Code 从 2.1.154 起提供会话级的 Ultracode：开启后 Claude 会持续用 Workflow 工具把任务拆给多个子智能体并行完成。codexplus 在 Claude 的思考档位菜单中提供 **Ultracode**，并把 Workflow 派出的智能体显示为可点开的子智能体。
 
 ## 用户可见行为
 
 ### 档位
 
 - 档位菜单在 Max 之后新增 **Ultracode**，只在 Claude Code 报告支持 `xhigh` 的模型上显示（Claude Code 未报告档位能力的模型照旧显示）。它的含义固定为原生 effort `xhigh` 加会话级 `ultracode`，在 Claude Code 2.1.284 前后两种原生语义下行为一致。
-- Ultracode 需要同时满足三个条件：Claude Code 2.1.154 及以上；Dynamic workflows 已打开（Claude Pro 默认关闭，在 Claude Code 中运行 `/config` 打开，或在 `~/.claude/settings.json` 中设置 `"enableWorkflows": true`）；当前模型支持 Ultracode。codexhost 不会替用户打开 Workflows。
+- Ultracode 需要同时满足三个条件：Claude Code 2.1.154 及以上；Dynamic workflows 已打开（Claude Pro 默认关闭，在 Claude Code 中运行 `/config` 打开，或在 `~/.claude/settings.json` 中设置 `"enableWorkflows": true`）；当前模型支持 Ultracode。codexplus 不会替用户打开 Workflows。
 - Ultracode 会明显增加额度消耗，请按需选择。
 
 ### 未生效时不降级
 
-Claude Code 对 Ultracode 请求一律"接受"，不可用时也不报错，旧版本还会把它当作不认识的设置悄悄合并。codexhost 因此在每次进入 Ultracode 后读回原生会话设置，只有 Claude Code 报告 Ultracode 已生效才继续：
+Claude Code 对 Ultracode 请求一律"接受"，不可用时也不报错，旧版本还会把它当作不认识的设置悄悄合并。codexplus 因此在每次进入 Ultracode 后读回原生会话设置，只有 Claude Code 报告 Ultracode 已生效才继续：
 
 | 时机 | 未生效时的表现 |
 |---|---|
@@ -33,14 +33,14 @@ Claude Code 对 Ultracode 请求一律"接受"，不可用时也不报错，旧�
 
 ### Workflow 子智能体
 
-Ultracode 下（以及提示中出现 "ultracode" 关键词时），Claude 会调用 Workflow 工具。codexhost 的显示方式：
+Ultracode 下（以及提示中出现 "ultracode" 关键词时），Claude 会调用 Workflow 工具。codexplus 的显示方式：
 
 - Workflow 运行前的权限请求显示 Claude Code 提供的 Workflow 描述，不显示脚本。
 - 一次 Workflow 运行显示为一张协作智能体卡片，说明为 Workflow 描述；每个智能体是卡片中的一个子智能体，显示标签、阶段、模型与状态（排队、运行、完成、失败），完成或失败时附带结果或错误摘要。
 - 智能体开始运行后即可点开为只读子线程，首条提示为该智能体收到的任务原文。智能体调用工具或状态变化时，已打开的子线程会刷新。
 - Workflow 在后台运行期间，当前回合保持进行中；Workflow 结束且 Claude 给出汇总后回合才完成。期间发送新消息会先取消当前回合（与下方的取消相同），再开始新回合。
 - 智能体需要权限时，审批标题前带智能体标签，例如 `count:a.txt: Bash`。即使 Claude 的主回复已经结束，这些审批仍可作答；回合结束时未作答的审批会被拒绝。
-- 取消会停止整个 Workflow，未完成的智能体标记为中断。取消时 codexhost 会等 Claude Code 确认停止再结束回合；得不到确认就关闭 Claude Code 进程，下一条消息自动恢复会话。后台运行的普通 Agent 子智能体同样会被停止，Claude 停止后自动开始的回复也会被中断。
+- 取消会停止整个 Workflow，未完成的智能体标记为中断。取消时 codexplus 会等 Claude Code 确认停止再结束回合；得不到确认就关闭 Claude Code 进程，下一条消息自动恢复会话。后台运行的普通 Agent 子智能体同样会被停止，Claude 停止后自动开始的回复也会被中断。
 
 ## 所有权与投影
 
@@ -61,7 +61,7 @@ Ultracode 下（以及提示中出现 "ultracode" 关键词时），Claude 会�
 - Codex 的协作智能体卡片只显示状态与摘要，不显示阶段分组、用量与运行日志；不支持单独停止或续跑某个智能体。
 - 冷读取历史（例如重启后重新打开会话）时，Workflow 与现有 Agent 子智能体一样显示为普通工具项；运行时已创建的子线程仍可打开。
 - 不提供独立于档位的 Ultracode 开关（例如 High + Ultracode）。
-- 后台智能体（Workflow 智能体或后台 Agent）在主回复结束、回合挂起期间发起的审批，作答后 codexhost 会把这条待审批作为已完成的过程保留展示：界面仍显示"待批准"，回合进行中还会显示"正在等待你的回答"，直到回合结束才显示为"请求已完成"。批准本身已经生效，命令会立即执行。
+- 后台智能体（Workflow 智能体或后台 Agent）在主回复结束、回合挂起期间发起的审批，作答后 codexplus 会把这条待审批作为已完成的过程保留展示：界面仍显示"待批准"，回合进行中还会显示"正在等待你的回答"，直到回合结束才显示为"请求已完成"。批准本身已经生效，命令会立即执行。
 
 ## 验证
 

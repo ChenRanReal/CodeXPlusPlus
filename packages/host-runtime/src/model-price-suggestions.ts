@@ -1,4 +1,4 @@
-import type { ModelPriceSuggestion } from "@codexhost/shared-contracts";
+import type { ModelPriceSuggestion } from "@codexplus/shared-contracts";
 import type { ModelPriceTableData } from "./model-prices.js";
 
 function modelWords(value: string): string[] {

@@ -11,7 +11,7 @@ params.tokenUsage.last
 params.tokenUsage.modelContextWindow
 ```
 
-Paseo提供了经过多Harness验证的架构参考：具体Provider/Adapter把原生Telemetry映射为`AgentUsage`和`usage_updated`，Manager持有`lastUsage`，客户端只读取统一快照。该责任分配适合codexhost，但Paseo的持久化Timeline、Daemon Agent Record和自有UI不适合本项目；其Pi实现只在Turn后异步刷新、首次恢复与手动Compact存在缺口，也不应照搬。
+Paseo提供了经过多Harness验证的架构参考：具体Provider/Adapter把原生Telemetry映射为`AgentUsage`和`usage_updated`，Manager持有`lastUsage`，客户端只读取统一快照。该责任分配适合codexplus，但Paseo的持久化Timeline、Daemon Agent Record和自有UI不适合本项目；其Pi实现只在Turn后异步刷新、首次恢复与手动Compact存在缺口，也不应照搬。
 
 ## Goals / Non-Goals
 
@@ -156,7 +156,7 @@ tokenUsage.last其他components = 0
 tokenUsage.modelContextWindow = HostUsage.contextWindowTokens
 ```
 
-`last`在这里是当前Codex上下文表盘的carrier，不作为codexhost的“上一Turn精确Token breakdown”对外承诺；Renderer不新增分项展示。canonical `HostUsage`仍保留unknown为缺失，不把carrier占位值回写Host状态。若当前Desktop开始展示这些占位分项、或视觉Gate证明该carrier语义不成立，本能力fail closed并停止通知，不能改成猜测式DOM表盘。
+`last`在这里是当前Codex上下文表盘的carrier，不作为codexplus的“上一Turn精确Token breakdown”对外承诺；Renderer不新增分项展示。canonical `HostUsage`仍保留unknown为缺失，不把carrier占位值回写Host状态。若当前Desktop开始展示这些占位分项、或视觉Gate证明该carrier语义不成立，本能力fail closed并停止通知，不能改成猜测式DOM表盘。
 
 成本不进入当前Codex Token Usage通知；Host可保留原生Session aggregate cost供未来明确产品需求使用，但本Change不展示或持久化。
 
@@ -168,7 +168,7 @@ tokenUsage.modelContextWindow = HostUsage.contextWindowTokens
 
 `session.usage.changed`与其他Harness输出经过同一个单消费者队列，因此不增加revision、seq或epoch。Host只需要现有response gate和Session对象身份来解决进程内顺序。
 
-这与Paseo的责任划分一致，但不复制其多客户端WebSocket Timeline同步。codexhost不持久化规范化Timeline，断线后从Native Session恢复历史和当前Usage。
+这与Paseo的责任划分一致，但不复制其多客户端WebSocket Timeline同步。codexplus不持久化规范化Timeline，断线后从Native Session恢复历史和当前Usage。
 
 高频原生Provider可以在Adapter内按完整快照去重或短窗合并；Pi只在权威边界刷新，不轮询运行中的Token。UI在Turn运行期间可以显示最近可靠值，但不得标记为实时估算。
 

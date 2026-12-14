@@ -17,18 +17,18 @@ export const CLIENT_CHANNEL_VERSION = 1;
 /** Request-body ceiling of the channel's POST routes; large enough for an inline image prompt. */
 export const CLIENT_REQUEST_LIMIT_BYTES = 128 * 1024 * 1024;
 /** Permit an external Host to start an input admitted to its empty, idle queue. */
-export const THREAD_QUEUE_START_IF_EMPTY_PARAM = "codexhostQueueStartIfEmpty";
+export const THREAD_QUEUE_START_IF_EMPTY_PARAM = "codexplusQueueStartIfEmpty";
 export const CLIENT_CHANNEL_METHODS = [
-  "codexhost/skills/list",
-  "codexhost/voice/status",
-  "codexhost/voice/transcribe",
-  "codexhost/harness/display-settings/get",
-  "codexhost/harness/display-settings/set",
-  "codexhost/harness/display-settings/capabilities",
-  "codexhost/harness/preferences/get",
-  "codexhost/harness/preferences/patch",
+  "codexplus/skills/list",
+  "codexplus/voice/status",
+  "codexplus/voice/transcribe",
+  "codexplus/harness/display-settings/get",
+  "codexplus/harness/display-settings/set",
+  "codexplus/harness/display-settings/capabilities",
+  "codexplus/harness/preferences/get",
+  "codexplus/harness/preferences/patch",
   "thread/list",
-  "codexhost/thread/catalog/read",
+  "codexplus/thread/catalog/read",
   "thread/read",
   "thread/resume",
   "thread/fork",
@@ -37,7 +37,7 @@ export const CLIENT_CHANNEL_METHODS = [
   "thread/items/list",
   "thread/start",
   "thread/name/set",
-  "codexhost/thread/title/generate",
+  "codexplus/thread/title/generate",
   "thread/archive",
   THREAD_ARCHIVE_CONFIRM_METHOD,
   "thread/unarchive",
@@ -50,59 +50,59 @@ export const CLIENT_CHANNEL_METHODS = [
   "thread/queue/delete",
   "thread/queue/reorder",
   "thread/queue/start",
-  "codexhost/thread/queue/send-now",
-  "codexhost/workspace/read",
-  "codexhost/thread/tree/read",
-  "codexhost/thread/pins/list",
-  "codexhost/thread/sections/list",
-  "codexhost/thread/sections/move",
-  "codexhost/thread/pins/set",
-  "codexhost/harness/plugins/list",
-  "codexhost/harness/inspect",
-  "codexhost/thread/inspect",
-  "codexhost/thread/usage/inspect",
-  "codexhost/thread/ownership/list",
-  "codexhost/thread/model/select",
-  "codexhost/thread/thinking/select",
-  "codexhost/thread/context-window/select",
-  "codexhost/thread/permission-mode/select",
-  "codexhost/thread/commands/inspect",
-  "codexhost/harness/commands/inspect",
-  "codexhost/thread/command/execute",
-  "codexhost/thread/fork",
-  "codexhost/harness/session-import/sources",
-  "codexhost/harness/session-import/list",
-  "codexhost/harness/session-import/import",
+  "codexplus/thread/queue/send-now",
+  "codexplus/workspace/read",
+  "codexplus/thread/tree/read",
+  "codexplus/thread/pins/list",
+  "codexplus/thread/sections/list",
+  "codexplus/thread/sections/move",
+  "codexplus/thread/pins/set",
+  "codexplus/harness/plugins/list",
+  "codexplus/harness/inspect",
+  "codexplus/thread/inspect",
+  "codexplus/thread/usage/inspect",
+  "codexplus/thread/ownership/list",
+  "codexplus/thread/model/select",
+  "codexplus/thread/thinking/select",
+  "codexplus/thread/context-window/select",
+  "codexplus/thread/permission-mode/select",
+  "codexplus/thread/commands/inspect",
+  "codexplus/harness/commands/inspect",
+  "codexplus/thread/command/execute",
+  "codexplus/thread/fork",
+  "codexplus/harness/session-import/sources",
+  "codexplus/harness/session-import/list",
+  "codexplus/harness/session-import/import",
   // Host settings shared across Desktop and Web.
   ...HOST_EXTENSION_MANAGEMENT_METHODS,
-  "codexhost/harness/installation",
-  "codexhost/harness/installation/start",
-  "codexhost/harness/installation/status",
-  "codexhost/harness/launch-settings/get",
-  "codexhost/harness/launch-settings/set",
-  "codexhost/harness/web-ui/open",
-  "codexhost/harness/accounts/sources",
-  "codexhost/harness/accounts/list",
-  "codexhost/harness/accounts/inspect",
-  "codexhost/harness/account-directory/list",
-  "codexhost/harness/account-directory/add",
-  "codexhost/harness/account-directory/select",
-  "codexhost/harness/account-directory/remove",
+  "codexplus/harness/installation",
+  "codexplus/harness/installation/start",
+  "codexplus/harness/installation/status",
+  "codexplus/harness/launch-settings/get",
+  "codexplus/harness/launch-settings/set",
+  "codexplus/harness/web-ui/open",
+  "codexplus/harness/accounts/sources",
+  "codexplus/harness/accounts/list",
+  "codexplus/harness/accounts/inspect",
+  "codexplus/harness/account-directory/list",
+  "codexplus/harness/account-directory/add",
+  "codexplus/harness/account-directory/select",
+  "codexplus/harness/account-directory/remove",
   HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
-  "codexhost/harness/credential-imports",
-  "codexhost/account/list",
-  "codexhost/account/refresh",
-  "codexhost/account/usage/inspect",
-  "codexhost/usage/model-prices/get",
-  "codexhost/usage/model-prices/set",
-  "codexhost/usage/model-prices/default",
-  "codexhost/usage/statistics/get",
-  "codexhost/update/check",
-  "codexhost/update/start",
-  "codexhost/update/status",
-  "codexhost/announcement/get",
-  "codexhost/announcement/acknowledge",
-  "codexhost/sessions/loaded/list",
+  "codexplus/harness/credential-imports",
+  "codexplus/account/list",
+  "codexplus/account/refresh",
+  "codexplus/account/usage/inspect",
+  "codexplus/usage/model-prices/get",
+  "codexplus/usage/model-prices/set",
+  "codexplus/usage/model-prices/default",
+  "codexplus/usage/statistics/get",
+  "codexplus/update/check",
+  "codexplus/update/start",
+  "codexplus/update/status",
+  "codexplus/announcement/get",
+  "codexplus/announcement/acknowledge",
+  "codexplus/sessions/loaded/list",
   ...HOST_SCHEDULE_METHODS,
   ...WORKFLOW_METHODS,
 ] as const;
@@ -255,7 +255,7 @@ const clientQueuedSubmissionSchema = z
   .passthrough();
 /** Path of a shortened string inside an Item, e.g. `["aggregatedOutput"]` or `["changes", 0, "diff"]`. */
 const clientItemPathSchema = z.array(z.union([z.string(), z.number().int().nonnegative()]));
-/** An Item's `codexhostTruncated` field, present only when the snapshot request
+/** An Item's `codexplusTruncated` field, present only when the snapshot request
  * opted into `truncateToolOutput`. Shortened fields keep their first
  * characters; `thread/items/list` returns the full Item. Items stay passthrough,
  * so readers validate this field themselves. */
@@ -270,13 +270,13 @@ const clientTurnSchema = z
     id: z.string().min(1),
     status: z.string().min(1),
     /** Native history has no terminal evidence; Desktop's status vocabulary cannot express this. */
-    codexhostTurnOutcome: z.object({ status: z.literal("unknown"), reason: z.string() }).optional(),
+    codexplusTurnOutcome: z.object({ status: z.literal("unknown"), reason: z.string() }).optional(),
     items: z.array(z.object({ id: z.string().min(1), type: z.string().min(1) }).passthrough()),
     /** Original file operations, independent of the cumulative Desktop fileChange card.
      * Insert before the named non-file Item; null appends at the end of the Turn.
      * Absence means the Host only supplies the Desktop summary representation.
      */
-    codexhostFileOperations: z
+    codexplusFileOperations: z
       .array(
         z.object({
           beforeItemId: z.string().nullable(),
@@ -332,14 +332,14 @@ export const clientThreadSnapshotSchema = z.object({
     .object({
       id: z.string().min(1),
       cwd: z.string(),
-      /** External rows use codexhost; native Codex rows retain their official provider. */
+      /** External rows use codexplus; native Codex rows retain their official provider. */
       modelProvider: z.string().min(1),
       createdAt: z.number(),
       updatedAt: z.number(),
       status: z.object({ type: z.string() }).passthrough(),
       name: z.string().nullable().optional(),
       preview: z.string().optional(),
-      codexhostImportSource: clientThreadImportSourceSchema.optional(),
+      codexplusImportSource: clientThreadImportSourceSchema.optional(),
       turns: z.array(clientTurnSchema).length(0),
     })
     .passthrough(),
@@ -369,7 +369,7 @@ export const clientThreadSnapshotSchema = z.object({
 });
 export type ClientThreadSnapshot = z.infer<typeof clientThreadSnapshotSchema>;
 export type ClientFileOperation = NonNullable<
-  ClientThreadSnapshot["turnsPage"]["data"][number]["codexhostFileOperations"]
+  ClientThreadSnapshot["turnsPage"]["data"][number]["codexplusFileOperations"]
 >[number];
 export const clientChannelDescriptorSchema = z.object({
   version: z.literal(CLIENT_CHANNEL_VERSION),

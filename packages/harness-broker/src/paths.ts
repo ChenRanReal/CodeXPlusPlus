@@ -1,8 +1,8 @@
 import os from "node:os";
 import path from "node:path";
-import { harnessPluginIdSchema } from "@codexhost/shared-contracts";
+import { harnessPluginIdSchema } from "@codexplus/shared-contracts";
 
-export const HARNESS_BROKER_DESCRIPTOR_ENV = "CODEXHOST_CLAUDE_BROKER_DESCRIPTOR";
+export const HARNESS_BROKER_DESCRIPTOR_ENV = "CODEXPLUS_CLAUDE_BROKER_DESCRIPTOR";
 export const HARNESS_BROKER_DESCRIPTOR_FILE = "claude-code-broker-v1.json";
 export const HARNESS_BROKER_SOCKET_FILE = "claude-code-broker-v1.sock";
 
@@ -10,7 +10,7 @@ export function defaultHarnessBrokerDirectory(
   environment: NodeJS.ProcessEnv = process.env,
 ): string {
   const home = environment.HOME || os.homedir();
-  return path.join(home, ".codexhost", "harness-broker");
+  return path.join(home, ".codexplus", "harness-broker");
 }
 
 export function defaultHarnessBrokerDescriptorPath(
@@ -36,12 +36,12 @@ export function defaultHarnessBrokerSocketPath(
   return path.join(defaultHarnessBrokerDirectory(environment), HARNESS_BROKER_SOCKET_FILE);
 }
 
-/** LaunchAgent label registered by `codexhost broker install` (Rust keeps the same mapping). */
+/** LaunchAgent label registered by `codexplus broker install` (Rust keeps the same mapping). */
 export function harnessBrokerLaunchAgentLabel(harnessId = "claude-code"): string {
   harnessPluginIdSchema.parse(harnessId);
   return harnessId === "claude-code"
-    ? "ai.bytepioneer.codexhost.native-harness-broker"
-    : `ai.bytepioneer.codexhost.${harnessId}-broker`;
+    ? "ai.bytepioneer.codexplus.native-harness-broker"
+    : `ai.bytepioneer.codexplus.${harnessId}-broker`;
 }
 
 export function harnessBrokerLaunchAgentPlistPath(

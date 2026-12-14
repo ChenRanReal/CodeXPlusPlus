@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: 委派默认模型与思考强度按 Harness 持久化并在新建委派时按三级优先级生效
-codexhost SHALL 在共享 Harness 偏好中为每个 Harness 独立保存被委派时的默认 Model 与默认 Thinking 选项，与普通新会话偏好分离，并支持官方 Codex 与外部 Harness。发起新委派时，Host SHALL 按「本次显式指定 › 委派默认设置 › Agent 原生默认」解析模型与思考强度，不改变既有 CLI 协议、去重语义或已存在的委派子 Thread。
+codexplus SHALL 在共享 Harness 偏好中为每个 Harness 独立保存被委派时的默认 Model 与默认 Thinking 选项，与普通新会话偏好分离，并支持官方 Codex 与外部 Harness。发起新委派时，Host SHALL 按「本次显式指定 › 委派默认设置 › Agent 原生默认」解析模型与思考强度，不改变既有 CLI 协议、去重语义或已存在的委派子 Thread。
 
 #### Scenario: 发起委派未显式指定模型与思考强度
 - **WHEN** 调用方发起一次新委派且省略模型与思考强度参数，且目标 Harness 已保存委派默认模型与思考强度

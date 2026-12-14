@@ -171,7 +171,7 @@ function Stop-ExistingDesktop {
     }
     foreach ($launcherId in $launcherIds) {
         $launcherProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$launcherId" -ErrorAction SilentlyContinue
-        if ($launcherProcess.Name -ne 'codexhost.exe' -or $launcherProcess.CommandLine -notmatch '(?:^|\s)launch(?:\s|$)') {
+        if ($launcherProcess.Name -ne 'codexplus.exe' -or $launcherProcess.CommandLine -notmatch '(?:^|\s)launch(?:\s|$)') {
             continue
         }
         $wait = [Diagnostics.Stopwatch]::StartNew()
@@ -190,10 +190,10 @@ function Stop-ExistingDesktop {
 try {
     Write-LaunchStatus 'checking' '正在确认本机文件与 Codex Desktop。'
     $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
-    $launcher = Join-Path $root 'target/debug/codexhost.exe'
-    $starter = Join-Path $root 'target/debug/codexhost-start.exe'
+    $launcher = Join-Path $root 'target/debug/codexplus.exe'
+    $starter = Join-Path $root 'target/debug/codexplus-start.exe'
     $node = Join-Path $RuntimeDirectory 'node24/node.exe'
-    $shim = Join-Path $root 'target/debug/codexhost-shim.exe'
+    $shim = Join-Path $root 'target/debug/codexplus-shim.exe'
     $runtime = Join-Path $root 'packages/host-runtime/dist/main.js'
     $controller = Join-Path $root 'packages/desktop-control/dist/release-main.js'
     $renderer = Join-Path $root 'packages/renderer-extension/dist/production.js'
@@ -201,18 +201,18 @@ try {
         if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "找不到啟動檔案 $file" }
     }
 
-    $env:CODEXHOST_DATA_DIR = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.codexhost-lite'
-    $env:CODEXHOST_WEB_SERVICE = '0'
-    $env:CODEXHOST_CONSOLE = '0'
+    $env:CODEXPLUS_DATA_DIR = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.codexplus-lite'
+    $env:CODEXPLUS_WEB_SERVICE = '0'
+    $env:CODEXPLUS_CONSOLE = '0'
     $env:PATH = (Split-Path -Parent $node) + [IO.Path]::PathSeparator + $env:PATH
-    $startupPath = Join-Path $env:CODEXHOST_DATA_DIR 'diagnostics/launcher-startup-v1.json'
-    $controllerPath = Join-Path $env:CODEXHOST_DATA_DIR 'diagnostics/desktop-controller-v1.json'
-    $descriptorPath = Join-Path $env:LOCALAPPDATA 'codexhost/desktop-runtime-v1.json'
+    $startupPath = Join-Path $env:CODEXPLUS_DATA_DIR 'diagnostics/launcher-startup-v1.json'
+    $controllerPath = Join-Path $env:CODEXPLUS_DATA_DIR 'diagnostics/desktop-controller-v1.json'
+    $descriptorPath = Join-Path $env:LOCALAPPDATA 'codexplus/desktop-runtime-v1.json'
     $desktopRoots = @(Get-DesktopRoots)
     if ($ReplaceExisting -and $desktopRoots.Count) {
         Write-LaunchStatus 'desktop' '正在关闭之前已经打开的窗口与后台 Host。'
         Stop-ExistingDesktop
-        & $launcher host stop --node $node --host-runtime $runtime --data $env:CODEXHOST_DATA_DIR | Out-Null
+        & $launcher host stop --node $node --host-runtime $runtime --data $env:CODEXPLUS_DATA_DIR | Out-Null
         $desktopRoots = @()
     }
 

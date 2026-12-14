@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { externalTurnInputText, restoreExternalSkillInput } from "./external-turn-input.js";
 
 export class ExternalQueueError extends Error {

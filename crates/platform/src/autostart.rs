@@ -22,15 +22,15 @@ pub struct AutostartCommand {
 }
 
 impl AutostartCommand {
-    fn arguments(&self) -> Result<Vec<String>, PlatformError> {
+    fn arguments_with(&self, tail: &[&str]) -> Result<Vec<String>, PlatformError> {
         #[cfg(target_os = "windows")]
         let executable = if self.wrapper.is_none() {
-            self.executable.with_file_name("codexhost-start.exe")
+            self.executable.with_file_name("codexplus-start.exe")
         } else {
             self.executable.clone()
         };
         #[cfg(not(target_os = "windows"))]
-        let executable = &self.executable;
+        let executable = self.executable.clone();
         let mut arguments = Vec::new();
         for path in std::iter::once(executable.as_path()).chain(self.wrapper.as_deref()) {
             if !path.is_absolute() || !path.is_file() {
@@ -45,12 +45,23 @@ impl AutostartCommand {
                     .to_owned(),
             );
         }
-        if cfg!(target_os = "windows") && self.wrapper.is_none() {
-            arguments.push("--autostart".into());
-        } else {
-            arguments.extend(["web".into(), "--background".into()]);
-        }
+        arguments.extend(tail.iter().copied().map(str::to_owned));
         Ok(arguments)
+    }
+
+    /// Background Host and Web. The packaged Windows helper hides the console.
+    fn arguments(&self) -> Result<Vec<String>, PlatformError> {
+        if cfg!(target_os = "windows") && self.wrapper.is_none() {
+            self.arguments_with(&["--autostart"])
+        } else {
+            self.arguments_with(&["web", "--background"])
+        }
+    }
+
+    /// Open CodeX++ the same way a login would open the app. The packaged
+    /// Windows helper with no arguments already does that.
+    fn app_arguments(&self) -> Result<Vec<String>, PlatformError> {
+        self.arguments_with(&[])
     }
 }
 
@@ -80,8 +91,8 @@ fn validate_arguments(arguments: &[String]) -> Result<(), PlatformError> {
     Ok(())
 }
 
-pub fn autostart_status() -> AutostartStatus {
-    match native::read() {
+fn status_of(read: Result<Option<String>, PlatformError>) -> AutostartStatus {
+    match read {
         Ok(None) => AutostartStatus::Off,
         Ok(Some(content)) => match native::validate(&content) {
             Ok(()) => AutostartStatus::On,
@@ -89,6 +100,10 @@ pub fn autostart_status() -> AutostartStatus {
         },
         Err(error) => AutostartStatus::Invalid(error.to_string()),
     }
+}
+
+pub fn autostart_status() -> AutostartStatus {
+    status_of(native::read())
 }
 
 pub fn enable_autostart(command: &AutostartCommand) -> Result<(), PlatformError> {
@@ -100,11 +115,52 @@ pub fn disable_autostart() -> Result<(), PlatformError> {
 }
 
 pub fn refresh_autostart(command: &AutostartCommand) -> Result<(), PlatformError> {
+    refresh_entry(
+        native::read,
+        native::render,
+        native::write,
+        &command.arguments()?,
+    )
+}
+
+/// Login entry that opens CodeX++. Separate from background Web autostart.
+pub fn app_login_status() -> AutostartStatus {
+    status_of(native::read_app())
+}
+
+pub fn enable_app_login(command: &AutostartCommand) -> Result<(), PlatformError> {
+    if crate::codex_login::official_codex_login_enabled() {
+        return Err(PlatformError::Invalid(
+            crate::codex_login::OFFICIAL_CODEX_LOGIN_CONFLICT.into(),
+        ));
+    }
+    native::write_app(&native::render_app(&command.app_arguments()?)?)
+}
+
+pub fn disable_app_login() -> Result<(), PlatformError> {
+    native::remove_app()
+}
+
+pub fn refresh_app_login(command: &AutostartCommand) -> Result<(), PlatformError> {
+    refresh_entry(
+        native::read_app,
+        native::render_app,
+        native::write_app,
+        &command.app_arguments()?,
+    )
+}
+
+fn refresh_entry(
+    read: fn() -> Result<Option<String>, PlatformError>,
+    render: fn(&[String]) -> Result<String, PlatformError>,
+    write: fn(&str) -> Result<(), PlatformError>,
+    arguments: &[String],
+) -> Result<(), PlatformError> {
     // Presence is the opt-in, including a stale entry whose program was removed.
-    if let Some(current) = native::read()? {
-        let content = native::render(&command.arguments()?)?;
+    if let Some(current) = read()? {
+        let content = render(arguments)?;
         if current != content {
-            native::write(&content)?;
+            write(&content)?;
         }
     }
     Ok(())
@@ -136,8 +192,9 @@ fn home() -> Result<PathBuf, PlatformError> {
 }
 
 #[cfg(any(target_os = "macos", test))]
-fn launch_agent(arguments: &[String]) -> String {
+fn launch_agent(label: &str, arguments: &[String]) -> String {
     use crate::macos_native_harness_broker::xml_text;
+    let label = xml_text(label);
     let arguments = arguments
         .iter()
         .map(|argument| format!("<string>{}</string>", xml_text(argument)))
@@ -147,7 +204,7 @@ fn launch_agent(arguments: &[String]) -> String {
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
 <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"https://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
 <plist version=\"1.0\"><dict>\n\
-<key>Label</key><string>ai.bytepioneer.codexhost.autostart</string>\n\
+<key>Label</key><string>{label}</string>\n\
 <key>ProgramArguments</key><array>\n{arguments}\n</array>\n\
 <key>RunAtLoad</key><true/>\n\
 </dict></plist>\n"
@@ -155,8 +212,8 @@ fn launch_agent(arguments: &[String]) -> String {
 }
 
 #[cfg(any(target_os = "linux", test))]
-fn systemd_unit(arguments: &[String]) -> String {
-    let command = arguments
+fn systemd_exec(arguments: &[String]) -> String {
+    arguments
         .iter()
         .map(|argument| {
             serde_json::to_string(argument)
@@ -165,9 +222,24 @@ fn systemd_unit(arguments: &[String]) -> String {
                 .replace('$', "$$")
         })
         .collect::<Vec<_>>()
-        .join(" ");
+        .join(" ")
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn systemd_unit(arguments: &[String]) -> String {
+    let command = systemd_exec(arguments);
     format!(
-        "[Unit]\nDescription=codexhost login startup\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart={command}\n\n[Install]\nWantedBy=default.target\n"
+        "[Unit]\nDescription=codexplus login startup\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart={command}\n\n[Install]\nWantedBy=default.target\n"
+    )
+}
+
+/// `codexplus` with no arguments can supervise Desktop until it exits, so this
+/// unit must not be Type=oneshot: that would hold the user session open.
+#[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
+fn systemd_app_unit(arguments: &[String]) -> String {
+    let command = systemd_exec(arguments);
+    format!(
+        "[Unit]\nDescription=CodeX++ login startup\n\n[Service]\nType=simple\nExecStart={command}\n\n[Install]\nWantedBy=default.target\n"
     )
 }
 
@@ -198,7 +270,7 @@ fn windows_run_command(arguments: &[String]) -> Result<String, PlatformError> {
     let length = command.encode_utf16().count();
     if length > 260 {
         return Err(PlatformError::Invalid(format!(
-            "Windows Run autostart command is {length} characters; the limit is 260. Install codexhost and Node at shorter paths."
+            "Windows Run autostart command is {length} characters; the limit is 260. Install codexplus and Node at shorter paths."
         )));
     }
     Ok(command)

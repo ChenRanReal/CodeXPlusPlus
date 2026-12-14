@@ -1,16 +1,16 @@
-import type { HostEvent } from "@codexhost/harness-adapter";
+import type { HostEvent } from "@codexplus/harness-adapter";
 import {
   CodexTurnProjector,
   type JsonObject,
   type JsonValue,
   type ProjectableHostEvent,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   THREAD_MANUAL_COMPACTION_STARTED_METHOD,
   type HostInteractionId,
   type HostItemId,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-runtime.js";
 import type { ExternalThreadQueue } from "./external-thread-queue.js";

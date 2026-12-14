@@ -15,13 +15,13 @@ fn launcher_command() -> Result<std::process::Command, Box<dyn std::error::Error
     use std::env;
     use std::process::Command;
 
-    use codexhost_platform::{canonical_existing_file, configure_background_command};
+    use codexplus_platform::{canonical_existing_file, configure_background_command};
 
     let executable = env::current_exe()?;
     let directory = executable
         .parent()
-        .ok_or("codexhost Start Menu executable has no parent directory")?;
-    let launcher = canonical_existing_file(&directory.join("codexhost.exe"))?;
+        .ok_or("codexplus Start Menu executable has no parent directory")?;
+    let launcher = canonical_existing_file(&directory.join("codexplus.exe"))?;
     let mut command = Command::new(launcher);
     configure_background_command(&mut command);
     Ok(command)
@@ -35,7 +35,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// Opens the codexhost console without flashing a terminal window.
+/// Opens the codexplus console without flashing a terminal window.
 #[cfg(target_os = "windows")]
 fn run_console() -> Result<(), Box<dyn std::error::Error>> {
     let output = launcher_command()?.arg("console").output()?;
@@ -52,8 +52,8 @@ fn run_autostart() -> Result<std::process::ExitStatus, Box<dyn std::error::Error
 }
 
 /// Forwards a launch to the console Launcher without creating a console window
-/// for it. Scripts that launch codexhost from Explorer can start this
-/// GUI-subsystem executable instead of `codexhost.exe` to avoid the console
+/// for it. Scripts that launch codexplus from Explorer can start this
+/// GUI-subsystem executable instead of `codexplus.exe` to avoid the console
 /// flash that `Start-Process -WindowStyle Hidden` still produces for a console
 /// application.
 #[cfg(target_os = "windows")]
@@ -69,7 +69,7 @@ fn run_launch() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> 
 fn run_launch_window() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> {
     use std::process::Command;
 
-    use codexhost_platform::configure_background_command;
+    use codexplus_platform::configure_background_command;
 
     let executable = std::env::current_exe()?;
     let script =
@@ -129,7 +129,7 @@ fn launch_window_powershell(script: &std::path::Path) -> Option<std::path::PathB
 fn run_script() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> {
     use std::process::Command;
 
-    use codexhost_platform::configure_background_command;
+    use codexplus_platform::configure_background_command;
 
     let mut arguments = std::env::args_os().skip(2);
     let powershell = arguments
@@ -159,13 +159,13 @@ fn main() {
     let argument = std::env::args().nth(1);
     if argument.as_deref() == Some("--autostart") {
         // Login startup has no UI, including on failure. The Launcher records
-        // background startup failures for `codexhost status`.
+        // background startup failures for `codexplus status`.
         std::process::exit(run_autostart().map_or(1, |status| status.code().unwrap_or(1)));
     }
     if argument.as_deref() == Some(CONSOLE_ARGUMENT) {
         if let Err(error) = run_console() {
-            codexhost_platform::show_error_dialog(&format!(
-                "codexhost console could not open: {error}"
+            codexplus_platform::show_error_dialog(&format!(
+                "codexplus console could not open: {error}"
             ));
         }
         return;
@@ -180,7 +180,7 @@ fn main() {
         std::process::exit(run_script().map_or(1, |status| status.code().unwrap_or(1)));
     }
     if let Err(error) = run() {
-        codexhost_platform::show_error_dialog(&format!("codexhost could not start: {error}"));
+        codexplus_platform::show_error_dialog(&format!("codexplus could not start: {error}"));
     }
 }
 

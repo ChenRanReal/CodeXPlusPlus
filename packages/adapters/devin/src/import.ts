@@ -1,6 +1,6 @@
-import type { HarnessSessionImportSource } from "@codexhost/harness-adapter";
-import type { HarnessSessionImportCandidate, NativeSessionRef } from "@codexhost/shared-contracts";
-import { nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import type { HarnessSessionImportSource } from "@codexplus/harness-adapter";
+import type { HarnessSessionImportCandidate, NativeSessionRef } from "@codexplus/shared-contracts";
+import { nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { listDevinSessions, type DevinSessionListing } from "./sessions.js";
 
 interface DevinSessionRow {

@@ -3,7 +3,7 @@ import {
   CONSOLE_REMOTE_CONNECTIONS_METHOD,
   REMOTE_SSH_SETUP_METHOD,
   RUNTIME_STATUS_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { RuntimeMaintenance } from "../src/runtime-maintenance.js";
 import { createFixture, stopFixture } from "./app-server-host-fixture.js";
 
@@ -16,7 +16,7 @@ it("limits console remote management to validated settings requests", async () =
   const setup = vi.spyOn(maintenance, "setupSsh");
   const fixture = createFixture({
     runtimeMaintenance: maintenance,
-    environment: { CODEXHOST_CONTROL_PORT: "", CODEXHOST_CONTROL_NONCE: "" },
+    environment: { CODEXPLUS_CONTROL_PORT: "", CODEXPLUS_CONTROL_NONCE: "" },
   });
   try {
     await fixture.ready;
@@ -42,7 +42,7 @@ it("limits console remote management to validated settings requests", async () =
       "result",
     );
     expect(
-      await fixture.host.handleConsoleRequest("codexhost/remote/update", { version: "0.12.0" }),
+      await fixture.host.handleConsoleRequest("codexplus/remote/update", { version: "0.12.0" }),
     ).toMatchObject({ error: { code: -32601 } });
     expect(await fixture.host.handleConsoleRequest("thread/start", {})).toMatchObject({
       error: { code: -32601 },

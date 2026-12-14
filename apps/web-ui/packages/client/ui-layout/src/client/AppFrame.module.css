@@ -79,14 +79,14 @@
   background: transparent;
 }
 
-:global(body[data-codexhost-wallpaper]) .frame,
-:global(body[data-codexhost-wallpaper]) .centerCol,
-:global(body[data-codexhost-wallpaper]) .rightbarCol,
-:global(body[data-codexhost-wallpaper]) .bottomRow {
+:global(body[data-codexplus-wallpaper]) .frame,
+:global(body[data-codexplus-wallpaper]) .centerCol,
+:global(body[data-codexplus-wallpaper]) .rightbarCol,
+:global(body[data-codexplus-wallpaper]) .bottomRow {
   background: transparent;
 }
 
-:global(html:is(:not([data-platform="darwin"]), [data-tauri-shell]) body[data-codexhost-wallpaper])
+:global(html:is(:not([data-platform="darwin"]), [data-tauri-shell]) body[data-codexplus-wallpaper])
   .sidebarCol {
   background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 22%, transparent);
   -webkit-backdrop-filter: blur(8px);
@@ -95,7 +95,7 @@
 
 :global(
     html:is(:not([data-platform="darwin"]), [data-tauri-shell])
-      body[data-ds-dark-theme][data-codexhost-wallpaper]
+      body[data-ds-dark-theme][data-codexplus-wallpaper]
   )
   .sidebarCol {
   background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 26%, transparent);
@@ -103,7 +103,7 @@
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   :global(
-      html:is(:not([data-platform="darwin"]), [data-tauri-shell]) body[data-codexhost-wallpaper]
+      html:is(:not([data-platform="darwin"]), [data-tauri-shell]) body[data-codexplus-wallpaper]
     )
     .sidebarCol {
     background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 92%, transparent);
@@ -209,13 +209,13 @@
 
 /* Tauri macOS shell uses an opaque window rather than Electron vibrancy. */
 :global([data-platform="darwin"][data-tauri-shell])
-  :global(body:not([data-codexhost-wallpaper]))
+  :global(body:not([data-codexplus-wallpaper]))
   .frame,
 :global([data-platform="darwin"][data-tauri-shell])
-  :global(body:not([data-codexhost-wallpaper]))
+  :global(body:not([data-codexplus-wallpaper]))
   .sidebarCol,
 :global([data-platform="darwin"][data-tauri-shell])
-  :global(body[data-ds-dark-theme]:not([data-codexhost-wallpaper]))
+  :global(body[data-ds-dark-theme]:not([data-codexplus-wallpaper]))
   .sidebarCol {
   background: var(--dsw-specific-sidebar-fill);
 }

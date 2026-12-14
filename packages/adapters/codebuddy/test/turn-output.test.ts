@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { HostEvent, TurnOutcome } from "@codexhost/harness-adapter";
-import { CodexTurnProjector } from "@codexhost/protocol-core";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent, TurnOutcome } from "@codexplus/harness-adapter";
+import { CodexTurnProjector } from "@codexplus/protocol-core";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { CodeBuddyTurnOutput } from "../src/projection.js";
 
 function fixture() {

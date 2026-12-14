@@ -16,7 +16,7 @@ import type {
 import {
   startWebNativeExtensionHost,
   type WebNativeExtensionHostHandle,
-} from "@deepseek-ai/dsh-client-ui-codexhost/src/client/native-extensions/index.ts";
+} from "@deepseek-ai/dsh-client-ui-codexplus/src/client/native-extensions/index.ts";
 import { bootClient, partitionBootManifest } from "./boot-client.ts";
 import { BootPage } from "./boot-page.ts";
 import { PwaInstall } from "./pwa-install.ts";

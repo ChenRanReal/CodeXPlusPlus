@@ -4,7 +4,7 @@ import { z } from "zod";
  * Machine-wide usage statistics of the Host's own machine: every native session of the Harnesses
  * that expose local usage, deduplicated by request and priced by Model ID at read time.
  */
-export const USAGE_STATISTICS_METHOD = "codexhost/usage/statistics/get";
+export const USAGE_STATISTICS_METHOD = "codexplus/usage/statistics/get";
 
 export const USAGE_STATISTICS_RANGES = ["today", "7d", "30d", "90d", "all"] as const;
 export type UsageStatisticsRange = (typeof USAGE_STATISTICS_RANGES)[number];

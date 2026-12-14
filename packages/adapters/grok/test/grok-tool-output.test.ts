@@ -1,4 +1,4 @@
-import { hostItemIdSchema } from "@codexhost/shared-contracts";
+import { hostItemIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {

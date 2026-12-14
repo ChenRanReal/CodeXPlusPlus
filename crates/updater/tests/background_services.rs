@@ -8,7 +8,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 // A platform package installed as its own global package in `$HOME/node_modules`.
-const PACKAGE: &str = "node_modules/@codexhost/cli-fixture";
+const PACKAGE: &str = "node_modules/@codexplus/cli-fixture";
 
 struct Fixture {
     root: PathBuf,
@@ -17,7 +17,7 @@ struct Fixture {
 impl Fixture {
     fn new(fail_install: bool) -> Self {
         let root = std::env::temp_dir().join(format!(
-            "codexhost-update-services-{}-{:?}",
+            "codexplus-update-services-{}-{:?}",
             std::process::id(),
             thread::current().id()
         ));
@@ -25,7 +25,7 @@ impl Fixture {
         for name in ["web-running", "host-running", "console-running"] {
             fs::write(root.join(name), "running").unwrap();
         }
-        let launcher = root.join(PACKAGE).join("bin/codexhost");
+        let launcher = root.join(PACKAGE).join("bin/codexplus");
         fs::write(
             &launcher,
             r#"#!/bin/sh
@@ -80,10 +80,10 @@ fn failed_pre_update_shutdown_does_not_install_and_preserves_the_gui_error() {
 
 fn assert_managed_update_failure(stop_fails: bool) {
     let mut fixture = Fixture::new(true);
-    let launcher = fixture.root.join(PACKAGE).join("bin/codexhost");
+    let launcher = fixture.root.join(PACKAGE).join("bin/codexplus");
     let script = fs::read_to_string(&launcher).unwrap().replace(
         "[ \"$3\" = /bin/sh ]",
-        "[ \"$3\" = /bin/sh ]\n[ \"$4\" = --data ]\n[ \"$5\" = \"$HOME/data\" ]\n[ \"$CODEXHOST_DATA_DIR\" = \"$HOME/data\" ]",
+        "[ \"$3\" = /bin/sh ]\n[ \"$4\" = --data ]\n[ \"$5\" = \"$HOME/data\" ]\n[ \"$CODEXPLUS_DATA_DIR\" = \"$HOME/data\" ]",
     );
     let script = if stop_fails {
         script.replace(
@@ -117,14 +117,14 @@ fn assert_managed_update_failure(stop_fails: bool) {
     )
     .unwrap();
     fs::write(&path, serde_json::to_vec(&request).unwrap()).unwrap();
-    let mut updater = Command::new(env!("CARGO_BIN_EXE_codexhost-updater"))
+    let mut updater = Command::new(env!("CARGO_BIN_EXE_codexplus-updater"))
         .args(["apply", "--request"])
         .arg(path)
         .env_clear()
         .env("PATH", "/usr/bin:/bin")
         .env("HOME", &fixture.root)
         .env("USERPROFILE", &fixture.root)
-        .env("CODEXHOST_DATA_DIR", fixture.root.join("wrong-data"))
+        .env("CODEXPLUS_DATA_DIR", fixture.root.join("wrong-data"))
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
@@ -212,7 +212,7 @@ fn rejected_lock_handoff_does_not_stop_or_recover_services() {
         .unwrap(),
     )
     .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_codexhost-updater"))
+    let output = Command::new(env!("CARGO_BIN_EXE_codexplus-updater"))
         .args(["apply", "--request"])
         .arg(path)
         .env_clear()

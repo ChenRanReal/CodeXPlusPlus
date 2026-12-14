@@ -2,10 +2,10 @@ import { findNavigationHost, navigationHostSelectorMatches } from "./navigation-
 import { SETTINGS_TRIGGER_ATTRIBUTE } from "./trigger.js";
 
 const RAIL_DESTINATION_SELECTOR = "[data-sidebar-destination]";
-const RAIL_OPEN_ATTRIBUTE = "data-codexhost-settings-open";
-const RAIL_STYLE_ATTRIBUTE = "data-codexhost-settings-rail-style";
-const RAIL_EDGE_PROPERTY = "--codexhost-settings-rail-right";
-const RAIL_TOP_PROPERTY = "--codexhost-settings-rail-top";
+const RAIL_OPEN_ATTRIBUTE = "data-codexplus-settings-open";
+const RAIL_STYLE_ATTRIBUTE = "data-codexplus-settings-rail-style";
+const RAIL_EDGE_PROPERTY = "--codexplus-settings-rail-right";
+const RAIL_TOP_PROPERTY = "--codexplus-settings-rail-top";
 
 /**
  * Native rail buttons draw their selected state with `[data-selected]::before`

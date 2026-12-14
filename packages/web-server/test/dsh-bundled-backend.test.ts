@@ -24,7 +24,7 @@ it("keeps the workspace changes wire fields under a bundled build", async (t) =>
   const entry = join(root, "entry.ts");
   writeFileSync(
     entry,
-    `import { createDshWebBackend } from "@codexhost/dsh-web-backend";\n` +
+    `import { createDshWebBackend } from "@codexplus/dsh-web-backend";\n` +
       `const backend = await createDshWebBackend({\n` +
       `  workspaceRoot: ${JSON.stringify(workspace)},\n` +
       `  threadWorkspace: (id) => (id === "local-thread" ? ${JSON.stringify(workspace)} : undefined),\n` +

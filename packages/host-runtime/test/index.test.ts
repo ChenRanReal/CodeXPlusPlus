@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { JsonRpcRequest } from "@codexhost/protocol-core";
+import type { JsonRpcRequest } from "@codexplus/protocol-core";
 
 import { classifyCreateRequestRoute, packageMetadata } from "../src/index.js";
 
@@ -7,13 +7,13 @@ describe("host-runtime package", () => {
   it("declares the composition-root dependencies", () => {
     expect(packageMetadata.dependencies).toHaveLength(7);
     expect(
-      packageMetadata.dependencies.some((name) => name.startsWith("@codexhost/adapter-")),
+      packageMetadata.dependencies.some((name) => name.startsWith("@codexplus/adapter-")),
     ).toBe(false);
-    expect(packageMetadata.dependencies).toContain("@codexhost/protocol-core");
-    expect(packageMetadata.dependencies).toContain("@codexhost/harness-adapter");
-    expect(packageMetadata.dependencies).toContain("@codexhost/harness-broker");
-    expect(packageMetadata.dependencies).toContain("@codexhost/shared-contracts");
-    expect(packageMetadata.dependencies).toContain("@codexhost/update-manager");
+    expect(packageMetadata.dependencies).toContain("@codexplus/protocol-core");
+    expect(packageMetadata.dependencies).toContain("@codexplus/harness-adapter");
+    expect(packageMetadata.dependencies).toContain("@codexplus/harness-broker");
+    expect(packageMetadata.dependencies).toContain("@codexplus/shared-contracts");
+    expect(packageMetadata.dependencies).toContain("@codexplus/update-manager");
   });
 
   it("classifies create routes without exposing Model values or request IDs", () => {
@@ -29,31 +29,31 @@ describe("host-runtime package", () => {
       selectedHarness: "codex",
       selectionSource: "official-model",
     });
-    expect(classifyCreateRequestRoute(request("codexhost/pi-native"))).toEqual({
+    expect(classifyCreateRequestRoute(request("codexplus/pi-native"))).toEqual({
       requestMethod: "thread/start",
       modelCarrier: "pi-transport",
       selectedHarness: "pi",
       selectionSource: "transport-model",
     });
-    expect(classifyCreateRequestRoute(request("codexhost/claude-code-native"))).toEqual({
+    expect(classifyCreateRequestRoute(request("codexplus/claude-code-native"))).toEqual({
       requestMethod: "thread/start",
       modelCarrier: "claude-code-transport",
       selectedHarness: "claude-code",
       selectionSource: "transport-model",
     });
-    expect(classifyCreateRequestRoute(request("codexhost/grok-native"))).toEqual({
+    expect(classifyCreateRequestRoute(request("codexplus/grok-native"))).toEqual({
       requestMethod: "thread/start",
       modelCarrier: "grok-transport",
       selectedHarness: "grok",
       selectionSource: "transport-model",
     });
-    expect(classifyCreateRequestRoute(request("codexhost/opencode-native"))).toEqual({
+    expect(classifyCreateRequestRoute(request("codexplus/opencode-native"))).toEqual({
       requestMethod: "thread/start",
       modelCarrier: "opencode-transport",
       selectedHarness: "opencode",
       selectionSource: "transport-model",
     });
-    expect(classifyCreateRequestRoute(request("codexhost/deepseek-harness-native"))).toEqual({
+    expect(classifyCreateRequestRoute(request("codexplus/deepseek-harness-native"))).toEqual({
       requestMethod: "thread/start",
       modelCarrier: "deepseek-harness-transport",
       selectedHarness: "deepseek-harness",

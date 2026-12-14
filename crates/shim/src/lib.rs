@@ -10,8 +10,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-use codexhost_platform::discover_desktop_managed_codex_cli;
-use codexhost_platform::{
+use codexplus_platform::discover_desktop_managed_codex_cli;
+use codexplus_platform::{
     CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV, canonical_existing_file,
     configure_background_command, node_entrypoint_path, proxy_environment, spawn_supervised,
     validate_proxy_target,
@@ -29,12 +29,12 @@ use local_runtime_lease::{LocalRuntimeAdmission, admit_local_runtime};
 
 pub type ShimResult<T> = Result<T, Box<dyn Error>>;
 
-pub const HOST_NODE_PATH_ENV: &str = "CODEXHOST_HOST_NODE_PATH";
-pub const HOST_RUNTIME_PATH_ENV: &str = "CODEXHOST_HOST_RUNTIME_PATH";
-pub const REMOTE_SSH_MANAGED_ENV: &str = "CODEXHOST_REMOTE_SSH_MANAGED";
-const DATA_DIRECTORY_ENV: &str = "CODEXHOST_DATA_DIR";
-const LAUNCHER_PID_ENV: &str = "CODEXHOST_LAUNCHER_PID";
-const REMOTE_LISTENER_CHILD_ENV: &str = "CODEXHOST_REMOTE_LISTENER_CHILD";
+pub const HOST_NODE_PATH_ENV: &str = "CODEXPLUS_HOST_NODE_PATH";
+pub const HOST_RUNTIME_PATH_ENV: &str = "CODEXPLUS_HOST_RUNTIME_PATH";
+pub const REMOTE_SSH_MANAGED_ENV: &str = "CODEXPLUS_REMOTE_SSH_MANAGED";
+const DATA_DIRECTORY_ENV: &str = "CODEXPLUS_DATA_DIR";
+const LAUNCHER_PID_ENV: &str = "CODEXPLUS_LAUNCHER_PID";
+const REMOTE_LISTENER_CHILD_ENV: &str = "CODEXPLUS_REMOTE_LISTENER_CHILD";
 const INTERNAL_ORIGINATOR_OVERRIDE_ENV: &str = "CODEX_INTERNAL_ORIGINATOR_OVERRIDE";
 const DESKTOP_ORIGINATOR: &str = "Codex Desktop";
 /// Hidden app-server options that take several values each. Codex Desktop passes them to set
@@ -178,7 +178,7 @@ fn process_tree_refresh_due(
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 fn wait_for_child(
-    child: &mut codexhost_platform::SupervisedChild,
+    child: &mut codexplus_platform::SupervisedChild,
     signals: &ShutdownSignals,
     desktop_input: Option<&std::sync::mpsc::Receiver<io::Result<u64>>>,
 ) -> ShimResult<ChildOutcome> {
@@ -207,7 +207,7 @@ fn wait_for_child(
         let has_live_processes = if refresh_process_tree {
             let has_live_processes = child.has_live_processes()?;
             #[cfg(all(target_os = "macos", feature = "test-utils"))]
-            if let Some(path) = env::var_os("CODEXHOST_TEST_PROCESS_OBSERVATIONS") {
+            if let Some(path) = env::var_os("CODEXPLUS_TEST_PROCESS_OBSERVATIONS") {
                 // The stderr pump holds its output lock for the child's lifetime.
                 // Use a test-only file to acknowledge completed observations.
                 std::fs::OpenOptions::new()
@@ -258,7 +258,7 @@ fn wait_for_child(
 
 #[cfg(target_os = "windows")]
 fn wait_for_child(
-    child: &mut codexhost_platform::SupervisedChild,
+    child: &mut codexplus_platform::SupervisedChild,
     _signals: &ShutdownSignals,
     desktop_input: Option<&std::sync::mpsc::Receiver<io::Result<u64>>>,
 ) -> ShimResult<ChildOutcome> {
@@ -408,7 +408,7 @@ fn should_replace_shim_with_stock_codex(
 /// Returns whether the app-server invocation belongs to the Skysight memory summarizer.
 ///
 /// Skysight starts a short-lived stock Codex app-server with the dedicated `openai-memgen`
-/// provider. That auxiliary server must not be replaced by the long-lived codexhost Host Runtime.
+/// provider. That auxiliary server must not be replaced by the long-lived codexplus Host Runtime.
 #[must_use]
 fn is_skysight_memory_app_server(arguments: &[OsString]) -> bool {
     const CONFIG_OPTIONS: &[&str] = &["-c", "--config"];
@@ -665,7 +665,7 @@ fn stop_detached_listener(child: &mut std::process::Child) {
 fn ensure_remote_listener_environment() -> ShimResult<()> {
     if let Some(launcher_id) = env::var_os(LAUNCHER_PID_ENV) {
         return Err(format!(
-            "refusing to start the managed remote listener inside a local codexhost Desktop session (Launcher PID {}); the remote SSH bootstrap leaked into a local process, so start remote listeners only from an SSH session",
+            "refusing to start the managed remote listener inside a local codexplus Desktop session (Launcher PID {}); the remote SSH bootstrap leaked into a local process, so start remote listeners only from an SSH session",
             launcher_id.to_string_lossy()
         )
         .into());
@@ -811,16 +811,16 @@ fn child_command(
     #[cfg(target_os = "windows")]
     let remote_proxy_environment = if desktop_helper || env::var_os(STOCK_CODEX_PATH_ENV).is_none()
     {
-        codexhost_platform::desktop_helper_proxy_environment()
+        codexplus_platform::desktop_helper_proxy_environment()
     } else {
         remote_proxy_environment
     };
     if !desktop_helper && should_start_host_runtime(arguments) {
         if inherited_remote_profile {
             if is_managed_remote_listener(arguments) {
-                return Err("managed remote listener inherited a local codexhost Launcher session; start remote listeners only from an SSH session".into());
+                return Err("managed remote listener inherited a local codexplus Launcher session; start remote listeners only from an SSH session".into());
             }
-            return Err("local Desktop inherited remote Host bootstrap; restart through codexhost with a clean local environment".into());
+            return Err("local Desktop inherited remote Host bootstrap; restart through codexplus with a clean local environment".into());
         }
         match host_paths {
             (Some(node_path), Some(runtime_path)) => {
@@ -857,7 +857,7 @@ fn child_command(
         // stock helper's descendants. The official CLI still performs policy,
         // authentication, and tool approvals using its normal configuration.
         for (name, _) in env::vars_os() {
-            if name.to_string_lossy().starts_with("CODEXHOST_") {
+            if name.to_string_lossy().starts_with("CODEXPLUS_") {
                 command.env_remove(name);
             }
         }
@@ -928,7 +928,7 @@ fn resolve_stock_codex_path(
 /// A child that exits before its identity is recorded leaves no process to snapshot. Its exit
 /// status and stderr are the real diagnosis, so the proxy reports them instead of the
 /// registration error; the unpublished lease is released when it drops.
-fn child_exited_during_startup(child: &mut codexhost_platform::SupervisedChild) -> bool {
+fn child_exited_during_startup(child: &mut codexplus_platform::SupervisedChild) -> bool {
     let deadline = Instant::now() + Duration::from_millis(250);
     loop {
         match child.try_wait() {
@@ -959,13 +959,13 @@ pub fn run_proxy_with_observer(
     let mut local_runtime_lease = None;
     if local_host_runtime {
         let data_directory = PathBuf::from(
-            env::var_os(DATA_DIRECTORY_ENV).ok_or("CODEXHOST_DATA_DIR is unavailable")?,
+            env::var_os(DATA_DIRECTORY_ENV).ok_or("CODEXPLUS_DATA_DIR is unavailable")?,
         );
         match admit_local_runtime(&data_directory, &desktop_caller)? {
             LocalRuntimeAdmission::Owner(lease) => local_runtime_lease = Some(lease),
             LocalRuntimeAdmission::OfficialCli(reason) => {
                 eprintln!(
-                    "codexhost shim: {reason}; this app-server was not started by Codex Desktop, so it runs on the official CLI"
+                    "codexplus shim: {reason}; this app-server was not started by Codex Desktop, so it runs on the official CLI"
                 );
                 desktop_helper = true;
                 local_host_runtime = false;
@@ -1038,7 +1038,7 @@ pub fn run_proxy_with_observer(
     observer.exit(child_id, &outcome.status, started.elapsed());
 
     if let Some(signal) = outcome.forwarded_signal {
-        eprintln!("codexhost shim: forwarded shutdown signal {signal}");
+        eprintln!("codexplus shim: forwarded shutdown signal {signal}");
     }
     // Normal cleanup must not replace a failed child's last stderr line with a success notice.
     let preserve_child_error = outcome.status.code().is_some_and(|code| code != 0)
@@ -1046,16 +1046,16 @@ pub fn run_proxy_with_observer(
         && !outcome.desktop_input_closed
         && !outcome.forced;
     if outcome.terminated_descendants && !preserve_child_error {
-        eprintln!("codexhost shim: terminated official CLI descendants after root exit");
+        eprintln!("codexplus shim: terminated official CLI descendants after root exit");
     }
     if outcome.desktop_input_closed {
-        eprintln!("codexhost shim: closed the local Host Runtime after Desktop stdin EOF");
+        eprintln!("codexplus shim: closed the local Host Runtime after Desktop stdin EOF");
     }
     if outcome.forced {
-        eprintln!("codexhost shim: forced official CLI process-group termination after timeout");
+        eprintln!("codexplus shim: forced official CLI process-group termination after timeout");
     }
     if let Some(signal) = exit_signal(&outcome.status) {
-        eprintln!("codexhost shim: official CLI terminated by signal {signal}");
+        eprintln!("codexplus shim: official CLI terminated by signal {signal}");
     }
     Ok(if outcome.desktop_input_closed {
         0
@@ -1072,17 +1072,17 @@ pub fn run_from_environment() -> ShimResult<i32> {
     let arguments = env::args_os().skip(1).collect::<Vec<_>>();
     #[cfg(target_os = "macos")]
     if arguments.first().and_then(|argument| argument.to_str())
-        == Some(codexhost_platform::AQUA_SPAWN_ARGUMENT)
+        == Some(codexplus_platform::AQUA_SPAWN_ARGUMENT)
     {
         if arguments.len() != 2 {
             return Err("Aqua spawn helper requires exactly one private socket path".into());
         }
-        codexhost_platform::run_aqua_spawn_helper(Path::new(&arguments[1]))?;
+        codexplus_platform::run_aqua_spawn_helper(Path::new(&arguments[1]))?;
         return Ok(0);
     }
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     if arguments.first().and_then(|argument| argument.to_str())
-        == Some("--codexhost-remote-terminate")
+        == Some("--codexplus-remote-terminate")
     {
         let lifecycle_arguments = arguments[1..]
             .iter()
@@ -1508,7 +1508,7 @@ mod tests {
         let signals = ShutdownSignals::install().expect("install shutdown signals");
         let mut command = Command::new("/usr/bin/true");
         let mut child =
-            codexhost_platform::spawn_supervised(&mut command).expect("spawn supervised child");
+            codexplus_platform::spawn_supervised(&mut command).expect("spawn supervised child");
         let _ = child.wait().expect("wait for child");
         observe_sigterm(&signals);
     }
@@ -1522,7 +1522,7 @@ mod tests {
         let mut command = Command::new("/bin/sleep");
         command.arg("30");
         let mut child =
-            codexhost_platform::spawn_supervised(&mut command).expect("spawn supervised child");
+            codexplus_platform::spawn_supervised(&mut command).expect("spawn supervised child");
         observe_sigterm(&signals);
         child.force_terminate().expect("terminate child");
         let _ = child.wait().expect("wait for child");

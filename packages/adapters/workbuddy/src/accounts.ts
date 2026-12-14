@@ -3,13 +3,13 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { homedir } from "node:os";
 import path from "node:path";
 
-import type { CodeBuddyAccountStoreLike } from "@codexhost/adapter-codebuddy";
-import type { HarnessDirectoryAccount } from "@codexhost/harness-adapter";
+import type { CodeBuddyAccountStoreLike } from "@codexplus/adapter-codebuddy";
+import type { HarnessDirectoryAccount } from "@codexplus/harness-adapter";
 import {
   DailyCheckinScheduler,
   formatDailyCheckinNotification,
-} from "@codexhost/harness-adapter/daily-checkin";
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+} from "@codexplus/harness-adapter/daily-checkin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
 import { checkinWorkBuddyAccount, workBuddyAccountCheckedIn } from "./account-checkin.js";
 
@@ -462,9 +462,9 @@ export class WorkBuddyAccountStore implements CodeBuddyAccountStoreLike {
 }
 
 export function workBuddyDataDirectory(environment: NodeJS.ProcessEnv): string {
-  return environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexhost");
+  return environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexplus");
 }
 
 export function adoptedWorkBuddyHome(environment: NodeJS.ProcessEnv): string {

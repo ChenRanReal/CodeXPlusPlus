@@ -6,15 +6,15 @@ import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import type {
   HarnessUsageEntry,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
-import { parseHarnessUsageEntry } from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter";
+import { parseHarnessUsageEntry } from "@codexplus/harness-adapter/usage-statistics";
 import type {
   UsageStatisticsParams,
   UsageStatisticsRange,
   UsageStatisticsResult,
   UsageStatisticsSession,
   UsageStatisticsTotals,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { withHostSessionTitles, type UsageSessionTitleRecord } from "./usage-session-titles.js";
 import { readUsageStatisticsSources } from "./usage-statistics-sources.js";

@@ -2,11 +2,11 @@ import {
   HARNESS_AUTO_UPDATE_COMPLETED_METHOD,
   harnessAutoUpdateCompletedSchema,
   type HarnessAutoUpdateCompleted,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RendererMessageTarget } from "./renderer-manual-compaction.js";
 
-const STYLE_ID = "codexhost-auto-update-notice-style";
-const NOTICE_ID = "codexhost-auto-update-notice";
+const STYLE_ID = "codexplus-auto-update-notice-style";
+const NOTICE_ID = "codexplus-auto-update-notice";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -90,7 +90,7 @@ function show(document: Document, body: string): void {
   document.defaultView?.setTimeout(remove, 15_000);
 }
 
-/** Desktop drops codexhost notifications from its own table; the window still receives them. */
+/** Desktop drops codexplus notifications from its own table; the window still receives them. */
 export function installHarnessAutoUpdateNotice(
   hostId: string,
   messages: RendererMessageTarget | null,

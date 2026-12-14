@@ -19,7 +19,7 @@ import { FakeChChannel, startFakeChChannel } from "./support/ch-channel.ts";
 import { startFakeChDebugger } from "./support/ch-host.ts";
 import { startServer } from "./support/server.ts";
 import { defined } from "./support/defined.ts";
-import type { WebFileDiff, WebTurnFileSummary } from "@codexhost/shared-contracts";
+import type { WebFileDiff, WebTurnFileSummary } from "@codexplus/shared-contracts";
 
 class Streams extends StreamRegistry {
   endpoints = new Map<string, StreamHandler>();
@@ -47,7 +47,7 @@ it("keeps first-screen and live projections compact while scoped RPCs return unc
   row.turns = Array.from({ length: 7 }, (_, index) => ({
     id: `turn-${index}`,
     status: index === 6 ? "inProgress" : "completed",
-    codexhostFileOperations: [],
+    codexplusFileOperations: [],
     items: [
       {
         id: `user-${index}`,
@@ -99,7 +99,7 @@ it("keeps first-screen and live projections compact while scoped RPCs return unc
   );
   const snapshot = defined(frames[0]);
   const baseline = defined(snapshot.projections);
-  const summaries = baseline.values.codexhostTurnChanges as Record<string, WebTurnFileSummary[]>;
+  const summaries = baseline.values.codexplusTurnChanges as Record<string, WebTurnFileSummary[]>;
   assert.equal(Object.keys(summaries).length, 5);
   assert.equal(JSON.stringify(snapshot).includes("UNCHANGED_CONTENT_LINE"), false);
   for (const files of Object.values(summaries)) {
@@ -114,7 +114,7 @@ it("keeps first-screen and live projections compact while scoped RPCs return unc
     );
   }
   const read = (sessionId: string, turn: number, path?: string) =>
-    rpc.dispatch("codexhost/turnDiffs", {
+    rpc.dispatch("codexplus/turnDiffs", {
       args: { request: { sessionId, turn, ...(path === undefined ? {} : { path }) } },
     });
   const full: Record<string, WebFileDiff[]> = {};
@@ -137,7 +137,7 @@ it("keeps first-screen and live projections compact while scoped RPCs return unc
   const before = Buffer.byteLength(
     JSON.stringify({
       ...snapshot,
-      projections: { ...baseline, values: { ...baseline.values, codexhostTurnChanges: full } },
+      projections: { ...baseline, values: { ...baseline.values, codexplusTurnChanges: full } },
     }),
   );
   const after = Buffer.byteLength(JSON.stringify(snapshot));
@@ -159,7 +159,7 @@ it("keeps first-screen and live projections compact while scoped RPCs return unc
     !frames.some(
       (frame) =>
         frame.type === "projection" &&
-        frame.key === "codexhostTurnChanges" &&
+        frame.key === "codexplusTurnChanges" &&
         JSON.stringify(frame.value).includes("src/latest.ts"),
     )
   ) {
@@ -167,7 +167,7 @@ it("keeps first-screen and live projections compact while scoped RPCs return unc
     await delay(10);
   }
   const delta = frames
-    .filter((frame) => frame.type === "projection" && frame.key === "codexhostTurnChanges")
+    .filter((frame) => frame.type === "projection" && frame.key === "codexplusTurnChanges")
     .at(-1);
   assert.equal(JSON.stringify(delta).includes("UNCHANGED_CONTENT_LINE"), false);
 });
@@ -194,7 +194,7 @@ it(
     host.add("official", directory);
     const request = host.request.bind(host);
     host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-      if (method === "codexhost/thread/inspect" && params.threadId === "official")
+      if (method === "codexplus/thread/inspect" && params.threadId === "official")
         return { owner: "codex", locked: true } as T;
       return request<T>(method, params);
     };
@@ -208,7 +208,7 @@ it(
       ["--import", "tsx", "src/main.ts"],
       [
         "--session-source",
-        "codexhost",
+        "codexplus",
         "--ch-cdp",
         debug.endpoint,
         "--ch-control-directory",
@@ -217,13 +217,13 @@ it(
       { authenticated: true },
     );
     const send = (headers: Record<string, string>) =>
-      fetch(new URL("/api/codexhost/turnDiffs", url), {
+      fetch(new URL("/api/codexplus/turnDiffs", url), {
         method: "POST",
         headers: { "content-type": "application/json", ...headers },
         body: JSON.stringify({
           type: "client-request",
           rpcId: "diff",
-          method: "codexhost/turnDiffs",
+          method: "codexplus/turnDiffs",
           payload: { args: { request: { sessionId: "official", turn: 1 } } },
         }),
       });

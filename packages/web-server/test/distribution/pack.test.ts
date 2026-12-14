@@ -28,7 +28,7 @@ it(
   "runs bundled plugins after relocation without Desktop or workspace module resolution",
   { timeout: 60_000 },
   async (t) => {
-    const root = mkdtempSync(join(tmpdir(), "codexhost-distribution-"));
+    const root = mkdtempSync(join(tmpdir(), "codexplus-distribution-"));
     t.after(() => {
       rmSync(root, { recursive: true, force: true });
     });
@@ -88,28 +88,28 @@ console.log(JSON.stringify({ launch: typeof chromium.launchPersistentContext, as
     // Exercise the installed CLI's own resource resolution, without a runtime-path override.
     const cliEnvironment = Object.fromEntries(
       Object.entries(process.env).filter(
-        ([key]) => !key.startsWith("CODEXHOST_") && !["NODE_OPTIONS", "NODE_PATH"].includes(key),
+        ([key]) => !key.startsWith("CODEXPLUS_") && !["NODE_OPTIONS", "NODE_PATH"].includes(key),
       ),
     );
     const { stdout: help } = await exec(
-      join(moved, "native", process.platform === "win32" ? "codexhost.exe" : "codexhost"),
+      join(moved, "native", process.platform === "win32" ? "codexplus.exe" : "codexplus"),
       ["delegate", "--help"],
       {
         cwd: root,
-        env: { ...cliEnvironment, CODEXHOST_CLI_NODE_PATH: process.execPath },
+        env: { ...cliEnvironment, CODEXPLUS_CLI_NODE_PATH: process.execPath },
         timeout: 10_000,
       },
     );
-    assert.match(help, /codexhost thread read/u);
+    assert.match(help, /codexplus thread read/u);
     assert.equal(
-      JSON.parse(readFileSync(join(moved, "package.json"), "utf8")).bin["codexhost-web"],
+      JSON.parse(readFileSync(join(moved, "package.json"), "utf8")).bin["codexplus-web"],
       "./app/server.mjs",
     );
     const hostData = join(root, "host-data");
     const environment = { ...cliEnvironment, HOME: root, USERPROFILE: root };
     const stopHost = async () => {
       await exec(
-        join(moved, "native", process.platform === "win32" ? "codexhost.exe" : "codexhost"),
+        join(moved, "native", process.platform === "win32" ? "codexplus.exe" : "codexplus"),
         [
           "host",
           "stop",
@@ -259,10 +259,10 @@ console.log(JSON.stringify({ launch: typeof chromium.launchPersistentContext, as
         env: {
           PATH: process.env.PATH,
           HOME: root,
-          CODEXHOST_CODEX_COMMAND: "/unsafe/codex",
-          CODEXHOST_RUNTIME_TOKEN: "test-host-token",
-          CODEXHOST_WEB_DATA: "/desktop/data",
-          CODEXHOST_IMPORT_RECENT: "10",
+          CODEXPLUS_CODEX_COMMAND: "/unsafe/codex",
+          CODEXPLUS_RUNTIME_TOKEN: "test-host-token",
+          CODEXPLUS_WEB_DATA: "/desktop/data",
+          CODEXPLUS_IMPORT_RECENT: "10",
           NODE_OPTIONS: "--no-warnings",
           NODE_PATH: "/unsafe/modules",
         },
@@ -270,7 +270,7 @@ console.log(JSON.stringify({ launch: typeof chromium.launchPersistentContext, as
     );
     const received = JSON.parse(stdout) as { args: string[]; env: NodeJS.ProcessEnv };
     assert.equal(
-      Object.keys(received.env).some((key) => key.startsWith("CODEXHOST_")),
+      Object.keys(received.env).some((key) => key.startsWith("CODEXPLUS_")),
       false,
     );
     assert.equal(received.env.NODE_OPTIONS, undefined);
@@ -294,7 +294,7 @@ console.log(JSON.stringify({ launch: typeof chromium.launchPersistentContext, as
     const previewEnv = {
       PATH: process.env.PATH,
       HOME: root,
-      CODEXHOST_RUNTIME_TOKEN: "test-host-token",
+      CODEXPLUS_RUNTIME_TOKEN: "test-host-token",
     };
     const { stdout: allStdout } = await exec(
       process.execPath,
@@ -309,7 +309,7 @@ console.log(JSON.stringify({ launch: typeof chromium.launchPersistentContext, as
     });
     assert.deepEqual(JSON.parse(defaultStdout).args, all.args);
     assert.equal(all.args[all.args.indexOf("--host") + 1], "0.0.0.0");
-    assert.equal(all.env.CODEXHOST_RUNTIME_TOKEN, undefined);
+    assert.equal(all.env.CODEXPLUS_RUNTIME_TOKEN, undefined);
     assert.equal(all.args.includes("--no-auth"), false);
     assert.equal(all.args.includes("--import-recent"), false);
     const { stdout: codexStdout } = await exec(

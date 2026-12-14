@@ -1,4 +1,4 @@
-import { encodeHarnessPluginRoute } from "@codexhost/shared-contracts";
+import { encodeHarnessPluginRoute } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { hostModelCatalog } from "../src/host-model-catalog.js";
@@ -7,7 +7,7 @@ describe("Host Model catalog", () => {
   it("keeps one complete official entry per distinct Transport Model", () => {
     const pluginRoute = encodeHarnessPluginRoute({ harnessId: "pi", model: { id: "pi-fast" } });
 
-    const catalog = hostModelCatalog([pluginRoute, "codexhost/pi-native", pluginRoute]);
+    const catalog = hostModelCatalog([pluginRoute, "codexplus/pi-native", pluginRoute]);
 
     expect(catalog).toHaveLength(2);
     expect(catalog[0]).toMatchObject({
@@ -26,9 +26,9 @@ describe("Host Model catalog", () => {
     // Only one entry may claim the default, or Desktop cannot pick a Model at all.
     expect(catalog[0].isDefault).toBe(true);
     expect(catalog[1]).toMatchObject({
-      id: "codexhost/pi-native",
-      model: "codexhost/pi-native",
-      displayName: "codexhost/pi-native",
+      id: "codexplus/pi-native",
+      model: "codexplus/pi-native",
+      displayName: "codexplus/pi-native",
       isDefault: false,
     });
   });

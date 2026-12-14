@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
 
 import { SESSION_TODO_INSTRUCTIONS } from "./delegation-skill.js";
 
@@ -7,7 +7,7 @@ export const SESSION_TODOS_UNAVAILABLE =
   "Session todo recording is unavailable in this Thread. Disregard any earlier Host instructions about recording or updating session todos.";
 
 const guidanceSuffix = `\n\n${SESSION_TODO_INSTRUCTIONS}`;
-const inactiveMarker = "<!-- codexhost: inactive startup context -->";
+const inactiveMarker = "<!-- codexplus: inactive startup context -->";
 
 /** Narrow native protocol values to JSON objects. */
 function isRecord(value: JsonValue | undefined): value is JsonObject {

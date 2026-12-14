@@ -2,7 +2,7 @@ import {
   mergeUsageOutputTimings,
   type UsageMeasurementsSnapshot,
   type UsageOutputTiming,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   hostDerivedUsageFields,
   parseHostUsage,
@@ -11,7 +11,7 @@ import {
   type HostUsageRequest,
   type HostUsageRequestTiming,
   type HostEvent,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 export interface ModelPrice {
   input: number;

@@ -4,14 +4,14 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promi
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { HostClientChannel } from "@codexhost/desktop-control";
+import { HostClientChannel } from "@codexplus/desktop-control";
 import {
   DEFAULT_HOST_EXTENSION_STATS_URL,
   installHostExtension,
   updateHostExtensionConfiguration,
-} from "@codexhost/harness-plugin-files";
-import { MappingStore } from "@codexhost/mapping-store";
-import type { JsonObject } from "@codexhost/protocol-core";
+} from "@codexplus/harness-plugin-files";
+import { MappingStore } from "@codexplus/mapping-store";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   HOST_EXTENSION_CATALOG_MIRROR_URL,
   HOST_EXTENSION_CATALOG_URL,
@@ -19,7 +19,7 @@ import {
   HOST_EXTENSION_MANAGEMENT_METHODS,
   hostExtensionsRpcSchemas as schemas,
   type HostExtensionManifestV2,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { makeZip } from "../../../tests/fixtures/desktop-extension-zip.js";
 import { AppServerHost } from "../src/app-server-host.js";
@@ -115,8 +115,8 @@ function startHost({
     environment: {
       HOME: root,
       CODEX_HOME: path.join(root, ".codex"),
-      CODEXHOST_DATA_DIR: dataDir,
-      ...(remote ? { CODEXHOST_REMOTE_SSH_MANAGED: "1" } : {}),
+      CODEXPLUS_DATA_DIR: dataDir,
+      ...(remote ? { CODEXPLUS_REMOTE_SSH_MANAGED: "1" } : {}),
     },
     desktopInput: input,
     desktopOutput: output,
@@ -432,8 +432,8 @@ it("reports download stats asynchronously for catalog install and update only", 
   };
   const statsCalls: Array<{ url: string; method: string | undefined }> = [];
 
-  vi.stubEnv("CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL", undefined);
-  vi.stubEnv("CODEXHOST_DESKTOP_EXTENSIONS_CATALOG_URL", undefined);
+  vi.stubEnv("CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL", undefined);
+  vi.stubEnv("CODEXPLUS_DESKTOP_EXTENSIONS_CATALOG_URL", undefined);
   vi.stubGlobal("fetch", async (input: string | URL, init?: RequestInit) => {
     const href = String(input);
     if (href.startsWith(`${DEFAULT_HOST_EXTENSION_STATS_URL}/install/`)) {
@@ -454,7 +454,7 @@ it("reports download stats asynchronously for catalog install and update only", 
           {
             id: "focus-sample",
             version: currentVersion,
-            format: "codexhost",
+            format: "codexplus",
             targets: ["desktop", "web"],
             apis: { page: 1 },
             name: { en: "Focus Sample", "zh-CN": "专注示例" },

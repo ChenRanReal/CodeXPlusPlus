@@ -7,7 +7,7 @@ import lockfile from "proper-lockfile";
 import {
   hostExtensionIdSchema,
   hostExtensionResourcePathSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export function desktopExtensionsStatusPath(dataDirectory: string): string {
   return path.join(dataDirectory, "diagnostics", "desktop-extensions-v1.json");

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
-import type { HostCommand } from "@codexhost/harness-adapter";
+import type { HostCommand } from "@codexplus/harness-adapter";
 import {
   createFixture,
   requestId,

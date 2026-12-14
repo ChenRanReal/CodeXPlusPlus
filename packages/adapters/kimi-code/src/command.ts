@@ -5,13 +5,13 @@ import {
   resolveHarnessExecutable,
   targetPath,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export class KimiExecutableError extends Error {
   readonly code = "KIMI_NOT_FOUND";
 }
 
-export const KIMI_COMMAND_ENV = "CODEXHOST_KIMI_COMMAND";
+export const KIMI_COMMAND_ENV = "CODEXPLUS_KIMI_COMMAND";
 
 export const kimiDiscoverySpec: HarnessDiscoverySpec = {
   id: "kimi-code",

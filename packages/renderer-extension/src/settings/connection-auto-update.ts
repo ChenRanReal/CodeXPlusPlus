@@ -3,7 +3,7 @@ import {
   HARNESS_AUTO_UPDATE_INTERVAL_HOURS,
   harnessAutoUpdateSettingsSchema,
   type HarnessAutoUpdateSettings,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   HARNESS_PREFERENCES_UPDATED_EVENT,
   rendererHarnessPreferences,

@@ -37,7 +37,7 @@
 - 校验会重新列出每个已访问的目录，检查每个子目录的 `SKILL.md`（包括之前不存在的），`mtime` 和大小都未变的文件沿用已解析的结果。
 - 同一索引同时只运行一次扫描。已被淘汰的索引不再发布结果。
 - 首次扫描未完成时，查询最多等待 1 秒，之后返回已有的部分结果并标记 `complete: false`。
-- 结果变化时，全局版本号 `revision` 加一，并发出 `codexhost/skills/changed`：工作区变化带 `cwd`，全局变化不带。
+- 结果变化时，全局版本号 `revision` 加一，并发出 `codexplus/skills/changed`：工作区变化带 `cwd`，全局变化不带。
 - 只有确认文件或目录不存在时才移除对应的 Skill；权限、I/O 等错误保留上次结果并附带告警，下次校验时重试。一个目录失败不影响其他目录。
 
 ## 去重与同名
@@ -48,7 +48,7 @@
 
 契约在 `packages/shared-contracts/src/skills.ts`。
 
-- `codexhost/skills/list { threadId? | cwd? }` → `{ revision, complete, skills, warnings? }`。每个 Skill 含 `name`、`description?`、`path`、`scope`（`project` 或 `global`）和 `source`（来源展示名）。两个参数都不传时只返回全局结果。
+- `codexplus/skills/list { threadId? | cwd? }` → `{ revision, complete, skills, warnings? }`。每个 Skill 含 `name`、`description?`、`path`、`scope`（`project` 或 `global`）和 `source`（来源展示名）。两个参数都不传时只返回全局结果。
 - `threadId` 必须指向本地外部 Thread，且不是子会话。Host 只读取所有权记录里的工作目录，不打开、不恢复 Session，也不启动 Harness。
 - 共享 Host 模式下，Desktop 侧的 Host 进程不建立自己的索引，查询和变化通知都来自共享 Host。
 
@@ -72,8 +72,8 @@
 
 ## Desktop
 
-- `#` 菜单中外部 Thread 与草稿的 Skills 分组来自 Skill 库，收到 `codexhost/skills/changed` 后刷新打开着的菜单。
-- Desktop 原生输入框不会把粘贴的规范文本识别为 chip，因此选中 Skill 时插入原生 mention carrier `subagent://codexhost-skill.<编码后的名称与路径>`，并只为这类 carrier 加上 Skill 图标样式。在外部 Harness 输入框中粘贴规范文本时转换为 carrier，复制时还原为规范文本。
+- `#` 菜单中外部 Thread 与草稿的 Skills 分组来自 Skill 库，收到 `codexplus/skills/changed` 后刷新打开着的菜单。
+- Desktop 原生输入框不会把粘贴的规范文本识别为 chip，因此选中 Skill 时插入原生 mention carrier `subagent://codexplus-skill.<编码后的名称与路径>`，并只为这类 carrier 加上 Skill 图标样式。在外部 Harness 输入框中粘贴规范文本时转换为 carrier，复制时还原为规范文本。
 - Host 在外部 Thread 的 `turn/start`、`turn/steer` 和排队写入前，把消息里的全部 carrier 原地还原为规范文本，不移动位置。
 - Desktop 用户消息不显示 Skill chip：刚发送时显示为 `@名称` 普通文字，历史中保存的是规范文本原文。
 

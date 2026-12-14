@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use crate::macos_native_harness_broker::xml_text;
 use crate::{PlatformError, ProcessSnapshot, process_snapshot};
 
-pub const AQUA_SPAWN_ARGUMENT: &str = "--codexhost-aqua-spawn";
+pub const AQUA_SPAWN_ARGUMENT: &str = "--codexplus-aqua-spawn";
 const TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_REQUEST_BYTES: u64 = 8 * 1024 * 1024;
 
@@ -172,7 +172,7 @@ pub fn spawn_in_desktop_session(command: &Command) -> Result<ProcessSnapshot, Pl
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    let label = format!("ai.bytepioneer.codexhost.remote-launch.{nonce}");
+    let label = format!("ai.bytepioneer.codexplus.remote-launch.{nonce}");
     let directory = std::env::temp_dir().join(format!("ch-aqua-{nonce}"));
     DirBuilder::new().mode(0o700).create(&directory)?;
     let handoff = Handoff {

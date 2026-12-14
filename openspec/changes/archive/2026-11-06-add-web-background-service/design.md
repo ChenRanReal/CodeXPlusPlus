@@ -5,7 +5,7 @@
 - Host 已有后台机制：`host ensure` 通过脱离前台的 `host serve` 监管进程启动 Node，用就绪文件交换状态，用 `shared-host-lifecycle.lock` 串行化生命周期操作。`host stop` 通过 Node 的 `--stop` 调用 Host 的 `/v1/shutdown`。
 - Web 由 `preview.mjs` 或 `app/server.mjs` 在前台运行。连接 Host 时，它已能通过 Launcher 的 `host ensure` 按需拉起 Host，并在断线后重新发现。
 - 现有发行内容（`scripts/release/prepare-payload.mjs`）不含 Web。Web 自己的发行目录约 266 MB，其中 LibreOffice 148 MB、`node-pty` 26 MB（含全部平台的预编译文件）、Harness 插件 23 MB。发布流水线在各目标平台的 Runner 上分别构建。
-- `codexhost` 已能在 GUI 运行时切到现有窗口（Launcher 归属的 Attached 路径）。未安装 Desktop 时现在返回错误并打开 Console。
+- `codexplus` 已能在 GUI 运行时切到现有窗口（Launcher 归属的 Attached 路径）。未安装 Desktop 时现在返回错误并打开 Console。
 
 ## Decisions
 
@@ -15,9 +15,9 @@
 
 **锁顺序。** 启动先 Host 后 Web。需要同时操作时始终先取 Web 锁，再取 Host 锁，避免死锁。
 
-**停止顺序。** `codexhost stop` 依次关闭 GUI、Web、Host、远程服务、Broker、Console，全部复用现有入口，不新增停止机制：GUI 按运行描述文件判断，由结束 Controller 关闭 Desktop；远程服务和 Broker 用现有的 `remote stop`、`broker stop`；Console 用 `/api/shutdown`。某一步失败时继续关闭其余进程，最后报告失败项。
+**停止顺序。** `codexplus stop` 依次关闭 GUI、Web、Host、远程服务、Broker、Console，全部复用现有入口，不新增停止机制：GUI 按运行描述文件判断，由结束 Controller 关闭 Desktop；远程服务和 Broker 用现有的 `remote stop`、`broker stop`；Console 用 `/api/shutdown`。某一步失败时继续关闭其余进程，最后报告失败项。
 
-`codexhost` 的 Web 拉起放在后台线程，不延长 GUI 启动时间，失败写入记录。版本不一致时的替换在打开 GUI 前同步完成，否则 GUI 可能连上即将被替换的 Host。设置 `CODEXHOST_WEB_SERVICE=0` 时不拉起 Web，用于现有启动测试和 Gate，与 `CODEXHOST_CONSOLE=0` 对应。
+`codexplus` 的 Web 拉起放在后台线程，不延长 GUI 启动时间，失败写入记录。版本不一致时的替换在打开 GUI 前同步完成，否则 GUI 可能连上即将被替换的 Host。设置 `CODEXPLUS_WEB_SERVICE=0` 时不拉起 Web，用于现有启动测试和 Gate，与 `CODEXPLUS_CONSOLE=0` 对应。
 
 **监管循环。** Web 在开始监听后才写就绪文件。退出后按四类处理：
 
@@ -28,11 +28,11 @@
 | 就绪前退出 | 写入失败原因并退出，不重试 |
 | 其他 | 退避重启（1、2、4 秒，上限 30 秒），连续运行 60 秒后重置 |
 
-**启动选项保存在 Web 数据目录。** Web 的后台模式读取 `<web-data>/service.json`（`host`、`port`、`publicUrl`、`trustedProxies`），不用命令行默认值，也不沿用 `preview-launch` 的 `0.0.0.0`。`codexhost web` 把用户给出的选项交给一次性的 Web 进程（`--save-service-options`，不监听），由它校验并保存：内容变化时以专用退出码退出，没有变化时退出码为 0，校验失败时命令失败，已保存的值不变。内容变化且 Web 在运行时，Launcher 先停止再拉起 Web。连接设备页的开关写入同一个文件，再以专用退出码退出。放弃让 Rust 解析该文件，也放弃每次启动都带参数：自启和 `codexhost` 必须和用户上次的选择一致。
+**启动选项保存在 Web 数据目录。** Web 的后台模式读取 `<web-data>/service.json`（`host`、`port`、`publicUrl`、`trustedProxies`），不用命令行默认值，也不沿用 `preview-launch` 的 `0.0.0.0`。`codexplus web` 把用户给出的选项交给一次性的 Web 进程（`--save-service-options`，不监听），由它校验并保存：内容变化时以专用退出码退出，没有变化时退出码为 0，校验失败时命令失败，已保存的值不变。内容变化且 Web 在运行时，Launcher 先停止再拉起 Web。连接设备页的开关写入同一个文件，再以专用退出码退出。放弃让 Rust 解析该文件，也放弃每次启动都带参数：自启和 `codexplus` 必须和用户上次的选择一致。
 
 **任务数由 Host 计算。** `/v1/shutdown` 的响应带上运行中的任务数，`--stop` 把结果写到标准输出，Launcher 只转发。旧 Host 不返回时只输出已停止。这样 Rust 不需要理解任务。远程服务没有任务数接口，不为此新增，只提示它已停止。
 
-**版本一致检查只放在面向用户的入口。** 就绪记录增加版本字段，`codexhost` 和 `codexhost web` 比较版本和运行入口，不一致就走现有的 `host restart` 和 Web 的等价操作。旧记录没有版本字段，按不一致处理。`host ensure` 不变，避免影响 Shim、Web 和开发入口。Desktop 仍持有的旧 Host 不能被停止时，沿用现有拒绝并提示用户先关闭 Desktop。
+**版本一致检查只放在面向用户的入口。** 就绪记录增加版本字段，`codexplus` 和 `codexplus web` 比较版本和运行入口，不一致就走现有的 `host restart` 和 Web 的等价操作。旧记录没有版本字段，按不一致处理。`host ensure` 不变，避免影响 Shim、Web 和开发入口。Desktop 仍持有的旧 Host 不能被停止时，沿用现有拒绝并提示用户先关闭 Desktop。
 
 **Host 和 Web 用各自的 Node。** Host 不管由哪个入口拉起，都和 GUI 路径选同一个 Node：macOS 上优先用 Desktop 的 `cua_node`，因为原生工具会校验 Host 的进程身份。Web 依赖按发行 Node 编译的 `node-pty`，所以始终用发行 Node 或 npm 的 Node，并通过 `--ch-node` 记住 Host 的 Node，Host 崩溃后重新拉起时不会换。
 
@@ -50,7 +50,7 @@
 | Windows | 当前用户的 `Run` 注册表项 | 命令行超过系统的 260 字符限制时开启失败并说明原因，不引入中间脚本 |
 | Linux | systemd 用户服务，`Type=oneshot` + `RemainAfterExit` | 没有 systemd 时不提供；linger 由用户决定，文档说明 |
 
-自启项执行 `codexhost web --background`，只确保服务运行，不打开界面。用户入口是 `codexhost autostart on|off|status`，连接设备页也通过 Launcher 调用它：`status` 输出一行 `on`、`off` 或 `invalid <原因>`，`on`、`off` 失败时退出码非零并把原因写到 stderr。npm 版要记录 wrapper 和当前 Node 路径，由 npm wrapper 传给 Launcher，`codexhost` 每次运行时刷新。
+自启项执行 `codexplus web --background`，只确保服务运行，不打开界面。用户入口是 `codexplus autostart on|off|status`，连接设备页也通过 Launcher 调用它：`status` 输出一行 `on`、`off` 或 `invalid <原因>`，`on`、`off` 失败时退出码非零并把原因写到 stderr。npm 版要记录 wrapper 和当前 Node 路径，由 npm wrapper 传给 Launcher，`codexplus` 每次运行时刷新。
 
 **发行布局。** 新增 `app/web-server.mjs`、`app/web/` 和 Web 专用的 `app/web-modules/`；Harness 插件直接复用 `app/plugins`，不再放一份。`node-pty` 只保留当前目标的预编译文件。不带 LibreOffice 引擎包，但保留很小的入口包和 `koffi`。`preview.mjs` 和开发专用选项不进入发行内容。
 
@@ -67,16 +67,16 @@
 
 **Serve 写入。** 按 Tailscale v1.104.1 源码已确认的行为实现：`--bg` 会直接替换同路径转发；不带 `--set-path` 的 `off` 会删除该端口所有路径；缺少 HTTPS 能力时可能退出码为 0 却没有写入。所以每次操作前后都重新读取状态，关闭时明确指定根路径。接口要求本机访问，与查看 token 使用同一判断。
 
-**设置入口。** Host 新增一个打开连接设备页的接口，内部运行 Launcher 的 `codexhost web --connect-devices`，结构与现有的 `codexhost/console/open` 相同；按钮放在 Codex 设置的“远程连接”页顶部，和 SSH 连接分开说明，Console 不增加入口。开发版没有后台 Web，点击时提示运行 `npm start web`。这个开关只在打开浏览器的登录链接后加 `#connect-devices`，页面读到后用现有的 `openSection` 打开设置弹窗并清除 hash，不新增路由。不新增 Web 状态接口：状态看连接设备页和 `codexhost status`。
+**设置入口。** Host 新增一个打开连接设备页的接口，内部运行 Launcher 的 `codexplus web --connect-devices`，结构与现有的 `codexplus/console/open` 相同；按钮放在 Codex 设置的“远程连接”页顶部，和 SSH 连接分开说明，Console 不增加入口。开发版没有后台 Web，点击时提示运行 `npm start web`。这个开关只在打开浏览器的登录链接后加 `#connect-devices`，页面读到后用现有的 `openSection` 打开设置弹窗并清除 hash，不新增路由。不新增 Web 状态接口：状态看连接设备页和 `codexplus status`。
 
 ## Risks / Trade-offs
 
 - [后台 Web 和 `npm start web` 共用 Web 数据目录和默认端口] → 端口冲突时提示失败，不结束对方；`npm stop` 增加对后台 Web 的识别。
-- [`codexhost stop` 关闭 GUI 时，用户未保存的 Composer 草稿可能丢失] → 用户主动执行，不做确认；会话记录保留。
-- [开发时的前台 `npm start web` 不在 `codexhost stop` 的范围内，可能重新拉起 Host] → 开发者用 `npm stop`。
-- [`codexhost stop` 中断其他电脑上的远程任务] → 用户主动执行，不做确认；会话记录保留，命令输出说明如何恢复。
+- [`codexplus stop` 关闭 GUI 时，用户未保存的 Composer 草稿可能丢失] → 用户主动执行，不做确认；会话记录保留。
+- [开发时的前台 `npm start web` 不在 `codexplus stop` 的范围内，可能重新拉起 Host] → 开发者用 `npm stop`。
+- [`codexplus stop` 中断其他电脑上的远程任务] → 用户主动执行，不做确认；会话记录保留，命令输出说明如何恢复。
 - [本机登录链接写入就绪文件和命令输出] → 本机 token 只对本机访问有效，文件仅当前用户可读；SSH 环境下通过端口转发访问时同样满足本机条件。
-- [退避重启掩盖持续崩溃] → 记录最近的退出原因，由 `codexhost status` 显示。
+- [退避重启掩盖持续崩溃] → 记录最近的退出原因，由 `codexplus status` 显示。
 - [安装失败或电脑离线时手机可能无法恢复连接] → 尽力恢复可用安装并保留失败记录；安装文件已损坏、休眠或断网仍可能需要电脑端处理。
 - [Office 组件下载较慢，或国内网络访问 npm 官方源失败] → 只影响 Word、PPT 预览，提示检查网络；校验值固定，以后要加镜像也不影响安全性。
 
@@ -84,7 +84,7 @@
 
 没有持久化迁移。token、Web 设置和会话记录继续使用现有目录，第一次启动没有 `service.json` 时使用默认值。已从源码运行过 Web 的用户沿用原 token。
 
-回滚到旧版后，旧版不识别后台 Web；需要先运行新版的 `codexhost stop`，并关闭自启项。文档说明这一点。
+回滚到旧版后，旧版不识别后台 Web；需要先运行新版的 `codexplus stop`，并关闭自启项。文档说明这一点。
 
 ## Open Questions
 

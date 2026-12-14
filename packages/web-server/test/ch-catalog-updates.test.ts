@@ -67,7 +67,7 @@ it("retains an omitted official Thread without probing it or broadcasting deleti
   let omit = false;
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
     const value = await request<T>(method, params);
-    if (method !== "codexhost/thread/catalog/read" || !omit) return value;
+    if (method !== "codexplus/thread/catalog/read" || !omit) return value;
     const catalog = value as {
       threads: Array<{ id: string }>;
       ownership: Array<{ threadId: string }>;

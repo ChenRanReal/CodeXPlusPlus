@@ -2,7 +2,7 @@
 
 ### Requirement: Local DSH Web profile is the runtime source of truth
 
-The DeepSeek Harness Adapter SHALL use a compatible loopback Host started from the user's local DSH Web profile. The supported release set SHALL contain only Legacy `0.1.1-rc.2` and Modern `0.1.2-rc.1`. codexhost MUST NOT substitute a private Cordis composition, private credentials provider, private Skill catalog, or private Native Session store.
+The DeepSeek Harness Adapter SHALL use a compatible loopback Host started from the user's local DSH Web profile. The supported release set SHALL contain only Legacy `0.1.1-rc.2` and Modern `0.1.2-rc.1`. codexplus MUST NOT substitute a private Cordis composition, private credentials provider, private Skill catalog, or private Native Session store.
 
 #### Scenario: Compatible DSH Web is already running
 
@@ -13,7 +13,7 @@ The DeepSeek Harness Adapter SHALL use a compatible loopback Host started from t
 #### Scenario: DSH Web is not running
 
 - **WHEN** no compatible Legacy Host is attached and an exact `0.1.2-rc.1` local DSH command is available
-- **THEN** codexhost SHALL start its Web profile on an OS-selected loopback port, authenticate through that process's readiness token and wait a bounded time for Remote readiness
+- **THEN** codexplus SHALL start its Web profile on an OS-selected loopback port, authenticate through that process's readiness token and wait a bounded time for Remote readiness
 - **AND** normal use SHALL NOT require the user to start DSH manually
 
 #### Scenario: Modern DSH Web is already running
@@ -76,7 +76,7 @@ The Adapter SHALL discover the selectable Permission Mode catalog from the nativ
 
 - **WHEN** the settings catalog, command capability, projection, projection options or post-selection readback is missing, malformed, stale or inconsistent
 - **THEN** the affected inspection, open, read or selection SHALL fail closed
-- **AND** codexhost SHALL NOT report the requested mode optimistically
+- **AND** codexplus SHALL NOT report the requested mode optimistically
 
 #### Scenario: Supported Modern Session requests unattended full access
 
@@ -96,12 +96,12 @@ The Adapter SHALL distinguish an attached Legacy Host from a Modern Host process
 
 #### Scenario: Adapter closes after connecting to user Host
 
-- **WHEN** codexhost shuts down after using an already-running exact rc.2 wire Host
+- **WHEN** codexplus shuts down after using an already-running exact rc.2 wire Host
 - **THEN** it SHALL close its event connection without terminating DSH Web
 
 #### Scenario: Adapter closes a managed Host
 
-- **WHEN** codexhost started exact rc.1 Web and later shuts down
+- **WHEN** codexplus started exact rc.1 Web and later shuts down
 - **THEN** it SHALL release claimed Remote events, close Sessions/control/events streams and request bounded process termination
 - **AND** official Native Session persistence SHALL remain available on the next DSH start
 

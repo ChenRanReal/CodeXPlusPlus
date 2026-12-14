@@ -4,7 +4,7 @@ import path from "node:path";
 
 const OPEN_TIMEOUT_MS = 30_000;
 const OUTPUT_LIMIT = 16 * 1024;
-const CONSOLE_URL_PREFIX = "codexhost console: ";
+const CONSOLE_URL_PREFIX = "codexplus console: ";
 
 export interface HostConsoleOpener {
   open(): Promise<{ url: string }>;
@@ -99,7 +99,7 @@ export function createHostConsoleOpener(
             return;
           }
           const detail = stderr.trim().split(/\r?\n/u).at(-1);
-          reject(new Error(detail || "codexhost console could not be opened"));
+          reject(new Error(detail || "codexplus console could not be opened"));
         });
       });
     },

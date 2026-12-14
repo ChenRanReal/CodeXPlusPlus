@@ -39,13 +39,13 @@ describe("Renderer tooling observer", () => {
 
       closest(selector) {
         if (selector === "button[data-agent]") return this;
-        if (selector === "[data-codexhost-agent-control]") return control;
+        if (selector === "[data-codexplus-agent-control]") return control;
         return null;
       }
 
       getAttribute(name) {
         if (name === "aria-pressed") return String(this.selected);
-        if (name === "data-codexhost-agent-control") return "composer-1";
+        if (name === "data-codexplus-agent-control") return "composer-1";
         return null;
       }
     }
@@ -78,7 +78,7 @@ describe("Renderer tooling observer", () => {
     try {
       await installRendererObserver(async (source) => {
         new Function(source)();
-        return window_.__codexhostRendererBindingObserverV1.status();
+        return window_.__codexplusRendererBindingObserverV1.status();
       });
       const click = documentListeners.get("click");
       expect(click.capture).toBe(true);
@@ -94,7 +94,7 @@ describe("Renderer tooling observer", () => {
       }, 5);
       await vi.waitFor(
         () => {
-          expect(window_.__codexhostRendererBindingObserverV1.status().switchCounters).toEqual({
+          expect(window_.__codexplusRendererBindingObserverV1.status().switchCounters).toEqual({
             attempts: 1,
             committed: 1,
             rejected: 0,

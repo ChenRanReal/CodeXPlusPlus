@@ -14,15 +14,15 @@ describe("platform packagers", () => {
     expect(source).toContain("codesign --verify --deep --strict");
     expect(source).toContain('runtime/node" -e');
     expect(source).not.toContain("--options runtime");
-    expect(source).toContain('"$ASSETS_DIR/codexhost-icon.png"');
+    expect(source).toContain('"$ASSETS_DIR/codexplus-icon.png"');
     expect(source).not.toContain("sips -s format png");
     expect(source).toContain("iconutil -c icns");
     expect(source).toContain("CFBundleIconFile");
-    expect(source).toContain("codexhost.icns");
+    expect(source).toContain("codexplus.icns");
     expect(source).toContain("create-dmg");
     expect(source).toContain("--window-size 800 400");
     expect(source).toContain("--window-pos 200 120");
-    expect(source).toContain('--icon "codexhost.app" 200 190');
+    expect(source).toContain('--icon "codexplus.app" 200 190');
     expect(source).toContain("--app-drop-link 600 185");
     expect(source).toContain("installer-background.png");
     expect(source).not.toContain("layout_dmg_window");
@@ -58,10 +58,10 @@ describe("platform packagers", () => {
       "Revalidate tag and selected CI policy immediately before GitHub publication",
     );
 
-    expect(workflow).toContain("codexhost-*.dmg");
-    expect(workflow).toContain("codexhost-*.exe");
-    expect(workflow).toContain("codexhost-*.tar.gz");
-    expect(workflow).not.toContain("codexhost-*.msi");
+    expect(workflow).toContain("codexplus-*.dmg");
+    expect(workflow).toContain("codexplus-*.exe");
+    expect(workflow).toContain("codexplus-*.tar.gz");
+    expect(workflow).not.toContain("codexplus-*.msi");
     expect(workflow).toContain("npm run release:npm --");
     expect(workflow).toContain("Build npm package from installer outputs");
     expect(workflow).toContain("Build and smoke-test Linux npm package");
@@ -73,7 +73,7 @@ describe("platform packagers", () => {
     expect(linuxPackageCommand).not.toContain("--skip-build");
     expect(workflow).toContain("--skip-build");
     expect(workflow).toContain("--pack");
-    expect(workflow).toContain("codexhost-cli-*-${{ matrix.target }}.tgz");
+    expect(workflow).toContain("codexplus-cli-*-${{ matrix.target }}.tgz");
     expect(workflow).toContain("Build installer package");
     expect(workflow).toContain("if: runner.os != 'Linux'");
     expect(workflow).toContain("target: linux-x64");
@@ -98,15 +98,15 @@ describe("platform packagers", () => {
     expect(workflow).toContain("publish-release:");
     const publishRelease = workflow.slice(workflow.indexOf("  publish-release:"));
     expect(publishRelease).toContain("gh release create");
-    expect(publishRelease).toContain('"codexhost-${VERSION}-windows-x64.exe"');
-    expect(publishRelease).toContain('"codexhost-${VERSION}-windows-arm64.exe"');
-    expect(publishRelease).toContain('"codexhost-${VERSION}-macos-x64.dmg"');
-    expect(publishRelease).toContain('"codexhost-${VERSION}-macos-arm64.dmg"');
-    expect(publishRelease).toContain('"codexhost-${VERSION}-linux-x64.tar.gz"');
-    expect(publishRelease).toContain('"codexhost-${VERSION}-linux-arm64.tar.gz"');
-    expect(publishRelease).not.toContain('"codexhost-cli-${VERSION}');
+    expect(publishRelease).toContain('"codexplus-${VERSION}-windows-x64.exe"');
+    expect(publishRelease).toContain('"codexplus-${VERSION}-windows-arm64.exe"');
+    expect(publishRelease).toContain('"codexplus-${VERSION}-macos-x64.dmg"');
+    expect(publishRelease).toContain('"codexplus-${VERSION}-macos-arm64.dmg"');
+    expect(publishRelease).toContain('"codexplus-${VERSION}-linux-x64.tar.gz"');
+    expect(publishRelease).toContain('"codexplus-${VERSION}-linux-arm64.tar.gz"');
+    expect(publishRelease).not.toContain('"codexplus-cli-${VERSION}');
     expect(workflow).not.toContain("softprops/action-gh-release");
-    expect(workflow).not.toContain("codexhost-*.sha256");
+    expect(workflow).not.toContain("codexplus-*.sha256");
     expect(workflow).not.toContain("checksums.txt");
     expect(workflow).not.toContain("update.json");
     expect(releaseBuilder).not.toContain("checksumPath");
@@ -123,7 +123,7 @@ describe("platform packagers", () => {
       "utf8",
     );
     const helper =
-      'Source: "{#PayloadRoot}\\libexec\\codexhost-updater.exe"; DestName: "codexhost-install-helper.exe"; Flags: dontcopy';
+      'Source: "{#PayloadRoot}\\libexec\\codexplus-updater.exe"; DestName: "codexplus-install-helper.exe"; Flags: dontcopy';
     expect(installer).toContain(helper);
     expect(installer.indexOf(helper)).toBeLessThan(
       installer.indexOf('Source: "{#PayloadRoot}\\*"'),
@@ -131,15 +131,15 @@ describe("platform packagers", () => {
     const code = installer.split("[Code]")[1];
     expect(code).toContain("function PrepareToInstall(var NeedsRestart: Boolean): String;");
     expect(code).not.toMatch(/InitializeSetup|InitializeWizard|MsgBox|WizardForm/);
-    expect(code).toContain("ExtractTemporaryFile('codexhost-install-helper.exe')");
-    expect(code).toContain("ExpandConstant('{tmp}\\codexhost-install-helper.exe')");
+    expect(code).toContain("ExtractTemporaryFile('codexplus-install-helper.exe')");
+    expect(code).toContain("ExpandConstant('{tmp}\\codexplus-install-helper.exe')");
     expect(code).toContain(
       "'prepare-install --install-root ' + AddQuotes(AddBackslash(ExpandConstant('{app}')) + '.')",
     );
     expect(code).toContain("ExecAndLogOutput(");
     expect(code).toContain("ewWaitUntilTerminated, ResultCode, nil");
     expect(code).toContain("else if ResultCode <> 0 then begin");
-    expect(code).toContain("Could not close the running codexhost installation");
+    expect(code).toContain("Could not close the running codexplus installation");
     expect(installer).not.toMatch(/CloseApplications\s*=\s*no/i);
     expect(installer).not.toMatch(/taskkill|powershell|\[Run\]/i);
   });
@@ -151,8 +151,9 @@ describe("platform packagers", () => {
     );
     const uninstall = installer.split(/\[UninstallRun\]\r?\n/u)[1].split(/\r?\n\[/u)[0];
     expect(uninstall.trim().split(/\r?\n/u)).toEqual([
-      'Filename: "{app}\\bin\\codexhost.exe"; Parameters: "stop"; Flags: runhidden; RunOnceId: "StopCodexhostServices"',
-      'Filename: "{app}\\bin\\codexhost.exe"; Parameters: "autostart off"; Flags: runhidden; RunOnceId: "DisableCodexhostAutostart"',
+      'Filename: "{app}\\bin\\codexplus.exe"; Parameters: "stop"; Flags: runhidden; RunOnceId: "StopCodexplusServices"',
+      'Filename: "{app}\\bin\\codexplus.exe"; Parameters: "autostart off"; Flags: runhidden; RunOnceId: "DisableCodexplusAutostart"',
+      'Filename: "{app}\\bin\\codexplus.exe"; Parameters: "autostart app-off"; Flags: runhidden; RunOnceId: "DisableCodexplusAppLogin"',
     ]);
     expect(installer.split("[Code]")[1]).not.toMatch(/autostart|unins|Serve/u);
     expect(installer).not.toMatch(/\[Registry\]|RegDelete|taskkill|powershell/iu);
@@ -178,11 +179,11 @@ describe("platform packagers", () => {
     expect(script).toContain('ValidateSet("x64", "arm64")');
     expect(script).toContain("Inno Setup 6\\ISCC.exe");
     expect(script).toContain("Inno Setup build");
-    expect(installer).toContain("DefaultDirName={localappdata}\\Programs\\codexhost");
+    expect(installer).toContain("DefaultDirName={localappdata}\\Programs\\codexplus");
     expect(installer).toContain("PrivilegesRequired=lowest");
     expect(installer).toContain("DisableProgramGroupPage=yes");
     expect(installer.split(/\r?\n/)).toContain(
-      'Name: "{userdesktop}\\codexhost"; Filename: "{app}\\bin\\codexhost-start.exe"; WorkingDir: "{app}"',
+      'Name: "{userdesktop}\\codexplus"; Filename: "{app}\\bin\\codexplus-start.exe"; WorkingDir: "{app}"',
     );
     expect(installer).toContain("ArchitecturesAllowed=x64compatible");
     expect(installer).toContain("ArchitecturesAllowed=arm64");

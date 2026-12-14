@@ -8,7 +8,7 @@ import {
   type HarnessCommandCatalog,
   type SkillsListParams,
   type SkillsListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { ChHarnessCatalog } from "./ch-harness-catalog.ts";
 import { ChRealtime } from "./ch-realtime.ts";
 import { nextCatalogCursor, readSessionPage } from "./ch-session-page.ts";
@@ -225,7 +225,7 @@ export class PeerThreadSource {
         for (const id of page.archivedThreadIds) archivedIds.add(id);
         for (const item of page.ownership) {
           const row = pageById.get(item.threadId) ?? rows.get(item.threadId);
-          if (item.owner === "external" && item.harnessId && row?.modelProvider === "codexhost") {
+          if (item.owner === "external" && item.harnessId && row?.modelProvider === "codexplus") {
             harnessIds.set(item.threadId, item.harnessId);
           } else if (item.owner === "codex" && !harnessIds.has(item.threadId)) {
             harnessIds.set(item.threadId, "codex");
@@ -272,7 +272,7 @@ export class PeerThreadSource {
             includeTurns: false,
           }),
           this.host
-            .request<{ threads: unknown[] }>("codexhost/thread/ownership/list", {
+            .request<{ threads: unknown[] }>("codexplus/thread/ownership/list", {
               threadIds: [id],
             })
             .then((value) => threadOwnershipSchema.parse(value.threads[0]))
@@ -283,13 +283,13 @@ export class PeerThreadSource {
           if (
             owner.owner === "external" &&
             owner.harnessId &&
-            result.thread.modelProvider === "codexhost"
+            result.thread.modelProvider === "codexplus"
           ) {
             harnessIds.set(id, owner.harnessId);
           } else if (owner.owner === "codex" && !harnessIds.has(id)) {
             harnessIds.set(id, "codex");
           }
-        } else if (result.thread.modelProvider !== "codexhost" && !harnessIds.has(id)) {
+        } else if (result.thread.modelProvider !== "codexplus" && !harnessIds.has(id)) {
           harnessIds.set(id, "codex");
         }
         if ((result.thread as { archived?: unknown }).archived === true) {
@@ -357,7 +357,7 @@ export class PeerThreadSource {
       this.knownRows.get(threadId) ?? {
         id: threadId,
         cwd: "",
-        modelProvider: "codexhost",
+        modelProvider: "codexplus",
         createdAt: 0,
         updatedAt: 0,
         status: { type: "idle" },
@@ -366,7 +366,7 @@ export class PeerThreadSource {
     const harnessId =
       meta?.harnessId ??
       this.knownHarnesses.get(threadId) ??
-      (baseRow.modelProvider !== "codexhost" ? "codex" : "remote");
+      (baseRow.modelProvider !== "codexplus" ? "codex" : "remote");
     const projector = this.options.projector?.(threadId);
     const history = new ChThreadHistory(
       this.host,
@@ -395,7 +395,7 @@ export class PeerThreadSource {
       return { revision: 0, complete: true, skills: [] };
     }
     try {
-      return skillsListResultSchema.parse(await this.host.request("codexhost/skills/list", params));
+      return skillsListResultSchema.parse(await this.host.request("codexplus/skills/list", params));
     } catch (error) {
       if (isMethodUnavailableError(error)) {
         this.skillsListUnavailable = true;
@@ -411,7 +411,7 @@ export class PeerThreadSource {
     }
     try {
       return harnessCommandCatalogSchema.parse(
-        await this.host.request("codexhost/thread/commands/inspect", { threadId }),
+        await this.host.request("codexplus/thread/commands/inspect", { threadId }),
       );
     } catch (error) {
       if (isMethodUnavailableError(error)) {
@@ -428,7 +428,7 @@ export class PeerThreadSource {
     }
     try {
       return harnessCommandCatalogSchema.parse(
-        await this.host.request("codexhost/harness/commands/inspect", {
+        await this.host.request("codexplus/harness/commands/inspect", {
           harnessId,
           ...(cwd ? { cwd } : {}),
         }),

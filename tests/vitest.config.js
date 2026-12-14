@@ -24,7 +24,7 @@ const include = [
   "evals/**/*.test.ts",
 ];
 
-// CODEXHOST_TEST_SCOPE=platform runs only platform-sensitive files. Secondary
+// CODEXPLUS_TEST_SCOPE=platform runs only platform-sensitive files. Secondary
 // OS lanes (macOS and Windows) use it; Linux x64 covers pure-logic files.
 // Linux ARM64 CI runs native checks and package smoke instead of TS tests.
 function platformIndependentFiles() {
@@ -33,7 +33,7 @@ function platformIndependentFiles() {
     .filter((file) => !isPlatformTest(path.join(root, file)));
 }
 
-const platformOnly = process.env.CODEXHOST_TEST_SCOPE === "platform";
+const platformOnly = process.env.CODEXPLUS_TEST_SCOPE === "platform";
 
 export default defineConfig({
   root,

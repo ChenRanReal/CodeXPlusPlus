@@ -1,6 +1,6 @@
 # CodeBuddy native Harness plugin
 
-CodeBuddy runs as an independent `codebuddy` Harness using its installed, signed-in CLI. The plugin uses native ACP over stdio through the existing `@agentclientprotocol/sdk` dependency. It does not substitute a Claude executable, translate CodeBuddy into an OpenAI-compatible provider, or store native credentials in codexhost.
+CodeBuddy runs as an independent `codebuddy` Harness using its installed, signed-in CLI. The plugin uses native ACP over stdio through the existing `@agentclientprotocol/sdk` dependency. It does not substitute a Claude executable, translate CodeBuddy into an OpenAI-compatible provider, or store native credentials in codexplus.
 
 ## Interface selection
 
@@ -10,7 +10,7 @@ The following official interfaces were compared against CodeBuddy CLI **2.148.0*
 | --- | --- |
 | [CLI overview](https://www.codebuddy.ai/docs/zh/cli/overview) and bidirectional print mode | Useful CLI automation surface. Stream-json resembles Claude's format, but that resemblance does not establish equivalent permissions, configuration or history semantics. |
 | [ACP](https://www.codebuddy.ai/docs/zh/cli/acp) | Selected. Native Session creation/loading, structured streaming, permission requests, configuration options and cancellation work through one owned subprocess. A live prompt returned `userMessageId`, matching the native transcript and subsequent `session/load` replay. |
-| [Daemon](https://www.codebuddy.ai/docs/zh/cli/daemon) | Provides a shared background lifecycle for native HTTP/Web clients. codexhost already owns Session processes, so this would add another service, lifetime and credential boundary. No daemon is started by this plugin. |
+| [Daemon](https://www.codebuddy.ai/docs/zh/cli/daemon) | Provides a shared background lifecycle for native HTTP/Web clients. codexplus already owns Session processes, so this would add another service, lifetime and credential boundary. No daemon is started by this plugin. |
 | [HTTP API](https://www.codebuddy.ai/docs/zh/cli/http-api) | REST Runs and ACP over HTTP are available. The current HTTP documentation and installed CLI use password authentication by default; the daemon page's older local-auth description is not a reliable current default. A second listener and HTTP credentials are unnecessary for a local Harness subprocess. |
 | [TypeScript SDK](https://www.codebuddy.ai/docs/zh/cli/sdk-typescript) | A credible alternative: `query()` and the experimental Session API expose configuration and permission callbacks. SDK **0.3.256** was inspected and probed against the installed CLI. A Session with `requestTimeoutMs` failed during startup; without that option it connected, but returned a legacy 12-model/four-mode catalog instead of ACP's 15-model/eight-mode catalog. The SDK also bundles a CLI and has distinct settings-source defaults. These concrete differences favor the installed CLI's ACP surface for this integration. |
 | [Python SDK](https://www.codebuddy.ai/docs/zh/cli/sdk-python) | Exposes an asyncio client with multi-turn receive, interruption and model/permission controls. It would introduce an additional language/runtime boundary without addressing the observed TypeScript/native catalog differences. It was reviewed, not executed. |
@@ -21,7 +21,7 @@ The pre-existing [PR #110](https://github.com/BytePioneer-AI/codex-host/pull/110
 
 `packages/adapters/codebuddy` owns discovery, ACP, native configuration, history, usage and interactions. Host Runtime retains Thread mapping and public event projection. Its package dependencies and concrete Adapter registration remain unchanged.
 
-The plugin uses the shared executable-discovery mechanism, including npm shims on Windows and version-manager roots on macOS/Linux. `CODEXHOST_CODEBUDDY_COMMAND` can select a specific installation. An explicit invalid installation does not silently fall back. Authentication, native settings, tools and MCP configuration remain CodeBuddy's responsibility. Per-Thread environment values override the factory's environment on both create and resume.
+The plugin uses the shared executable-discovery mechanism, including npm shims on Windows and version-manager roots on macOS/Linux. `CODEXPLUS_CODEBUDDY_COMMAND` can select a specific installation. An explicit invalid installation does not silently fall back. Authentication, native settings, tools and MCP configuration remain CodeBuddy's responsibility. Per-Thread environment values override the factory's environment on both create and resume.
 
 Inspection creates a disposable protocol Session with `--no-session-persistence`, reads native configuration and closes the process. It sends no prompt and persists no user transcript. Results, including negative results, are cached by cwd until explicit refresh; there is no periodic discovery loop.
 
@@ -104,8 +104,8 @@ parent prevents in-flight observations from emitting late events.
 Managed macOS remote execution uses the [native Aqua broker](../../platforms/macos/native-aqua-broker.md):
 
 ```sh
-codexhost broker install --harness codebuddy
-codexhost broker status --harness codebuddy
+codexplus broker install --harness codebuddy
+codexplus broker status --harness codebuddy
 ```
 
 The native CLI runs in the login user's Aqua session, keeping its own credentials.

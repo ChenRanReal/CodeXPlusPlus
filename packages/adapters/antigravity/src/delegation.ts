@@ -1,14 +1,14 @@
-import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexplus/harness-adapter";
 
 const DELEGATION_ENVIRONMENT_KEYS = [
-  "CODEXHOST_CLI_PATH",
-  "CODEXHOST_RUNTIME_ENDPOINT",
-  "CODEXHOST_RUNTIME_TOKEN",
-  "CODEXHOST_THREAD_ID",
+  "CODEXPLUS_CLI_PATH",
+  "CODEXPLUS_RUNTIME_ENDPOINT",
+  "CODEXPLUS_RUNTIME_TOKEN",
+  "CODEXPLUS_THREAD_ID",
 ] as const;
 
-export const ANTIGRAVITY_DELEGATION_INSTRUCTIONS = `This Antigravity Session runs inside codexhost.
-When the user requests cross-Harness delegation, use the executable specified by the CODEXHOST_CLI_PATH environment variable through your native shell tool. Use delegate start and thread send/read/wait/watch/answer/cancel as documented. Prefer --watch true (or thread watch) over polling loops when waiting on delegated work, and pass multiline or special-character input through --task-file / --message-file. Use --help or harness list when you need to discover commands or targets. Use --format compact for results. Keep the inherited CODEXHOST_RUNTIME_ENDPOINT, CODEXHOST_RUNTIME_TOKEN and CODEXHOST_THREAD_ID environment variables for every call; they identify this Runtime and parent Thread. Never print their values, substitute another executable, or delegate without user authorization. Native Antigravity subagents are separate from cross-Harness delegation.
+export const ANTIGRAVITY_DELEGATION_INSTRUCTIONS = `This Antigravity Session runs inside codexplus.
+When the user requests cross-Harness delegation, use the executable specified by the CODEXPLUS_CLI_PATH environment variable through your native shell tool. Use delegate start and thread send/read/wait/watch/answer/cancel as documented. Prefer --watch true (or thread watch) over polling loops when waiting on delegated work, and pass multiline or special-character input through --task-file / --message-file. Use --help or harness list when you need to discover commands or targets. Use --format compact for results. Keep the inherited CODEXPLUS_RUNTIME_ENDPOINT, CODEXPLUS_RUNTIME_TOKEN and CODEXPLUS_THREAD_ID environment variables for every call; they identify this Runtime and parent Thread. Never print their values, substitute another executable, or delegate without user authorization. Native Antigravity subagents are separate from cross-Harness delegation.
 For an explicit Model, Thinking level, or speed, read harness inspect --help and inspect the target. Pass the exact advertised Model Ref for the requested speed via --model and the Thinking option ID via --thinking. If a requested selection is unavailable, report it and ask before choosing a different one.`;
 
 /** Only variable names enter the prompt; credentials remain in the process environment. */

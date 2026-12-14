@@ -4,15 +4,15 @@ import {
   type HarnessAccountDirectoryListResult,
   type HarnessAccountListResult,
   type HarnessAccountSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { applyRendererPopoverChrome } from "../renderer-usage-control.js";
 import type { RendererCodexAccountClient } from "./accounts-page.js";
 import type { RendererSettingsLocale } from "./localization.js";
 
-export const ACCOUNT_AUTO_SWITCH_STORAGE_KEY = "codexhost.accountAutoSwitch.v1";
-export const ACCOUNT_AUTO_SWITCH_CHANGED_EVENT = "codexhost:account-auto-switch-changed";
-export const ACCOUNT_AUTO_SWITCH_APPLIED_EVENT = "codexhost:account-auto-switch-applied";
+export const ACCOUNT_AUTO_SWITCH_STORAGE_KEY = "codexplus.accountAutoSwitch.v1";
+export const ACCOUNT_AUTO_SWITCH_CHANGED_EVENT = "codexplus:account-auto-switch-changed";
+export const ACCOUNT_AUTO_SWITCH_APPLIED_EVENT = "codexplus:account-auto-switch-applied";
 
 export interface AccountAutoSwitchRule {
   readonly id: string;
@@ -506,7 +506,7 @@ export async function executeAccountAutoSwitch(
   };
 }
 
-const TOAST_ATTRIBUTE = "data-codexhost-auto-switch-toast";
+const TOAST_ATTRIBUTE = "data-codexplus-auto-switch-toast";
 
 export function showAccountAutoSwitchNotice(
   ownerDocument: Document,

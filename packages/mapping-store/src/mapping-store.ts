@@ -2,7 +2,7 @@ import {
   usageMeasurementsSchema,
   mergeUsageOutputTimings,
   type UsageMeasurementsSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import {
@@ -23,7 +23,7 @@ import type {
   HostThreadId,
   HostTurnId,
   NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { replaceFile } from "./atomic-replace.js";
 import {
@@ -1584,7 +1584,7 @@ export class MappingStore {
     if (typeof existing.pid === "number" && lockOwnerIsLive(existing)) {
       throw new MappingStoreError(
         "STORE_LOCKED",
-        `Another codexhost process owns Mapping Store at ${this.#directory} (owner PID ${existing.pid}; startedAt: ${typeof existing.startedAt === "string" ? existing.startedAt : "unknown"})`,
+        `Another codexplus process owns Mapping Store at ${this.#directory} (owner PID ${existing.pid}; startedAt: ${typeof existing.startedAt === "string" ? existing.startedAt : "unknown"})`,
       );
     }
     try {

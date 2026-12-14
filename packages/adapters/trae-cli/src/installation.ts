@@ -6,7 +6,7 @@ import {
   runInstallationCommand,
   versionFromOutput,
   type InstallationState,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 import { resolveTraeExecutable } from "./command.js";
 

@@ -8,12 +8,12 @@ import {
   type HarnessDiscoveryDependencies,
   type HarnessDiscoveryInput,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export const copilotDiscoverySpec: HarnessDiscoverySpec = {
   id: "copilot",
   command: "copilot",
-  commandEnvironmentVariable: "CODEXHOST_COPILOT_COMMAND",
+  commandEnvironmentVariable: "CODEXPLUS_COPILOT_COMMAND",
   installRoots: {
     posix: ["~/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", VERSION_MANAGER_ROOTS],
     windows: ["${APPDATA}/npm", "${LOCALAPPDATA}/Microsoft/WinGet/Links", VERSION_MANAGER_ROOTS],
@@ -37,7 +37,7 @@ export function resolveCopilotExecutable(
   if (!resolution) {
     throw new CopilotLaunchError(
       "notInstalled",
-      "Copilot CLI was not found. Install the official CLI or set CODEXHOST_COPILOT_COMMAND.",
+      "Copilot CLI was not found. Install the official CLI or set CODEXPLUS_COPILOT_COMMAND.",
     );
   }
   const platform = input.platform ?? process.platform;
@@ -75,7 +75,7 @@ export function resolveCopilotExecutable(
     }
     throw new CopilotLaunchError(
       "unsupported",
-      "Copilot command shim has no matching npm JavaScript/executable entrypoint. Repair this installation or set CODEXHOST_COPILOT_COMMAND to its actual entrypoint.",
+      "Copilot command shim has no matching npm JavaScript/executable entrypoint. Repair this installation or set CODEXPLUS_COPILOT_COMMAND to its actual entrypoint.",
     );
   }
   return targetPath(platform).isAbsolute(executable) ? executable : path.resolve(executable);

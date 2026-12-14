@@ -33,9 +33,9 @@ import {
   type HarnessCommandCapability,
   type HarnessError,
   type HarnessSessionCapabilities,
-} from "@codexhost/harness-adapter";
-import { sessionImportTitle } from "@codexhost/harness-adapter/session-import";
-import type { HarnessModelCatalog, HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { sessionImportTitle } from "@codexplus/harness-adapter/session-import";
+import type { HarnessModelCatalog, HostTurnId } from "@codexplus/shared-contracts";
 import {
   decodeOpenCodeModelRef,
   decodeOpenCodeVariant,
@@ -335,7 +335,7 @@ export class V2Session implements HarnessSession {
           sessionID: this.info.id,
           text: command.input.map((p) => p.text).join("\n"),
           delivery: "queue",
-          metadata: { "codexhost.turnId": active.turnId },
+          metadata: { "codexplus.turnId": active.turnId },
         });
       if (this.#closed) {
         await this.client.session.interrupt({ sessionID: this.info.id, resume: false });
@@ -493,7 +493,7 @@ export class V2Session implements HarnessSession {
         active.compact
           ? turn.input.length !== 0
           : prompt?.type !== "user" ||
-            prompt.metadata?.["codexhost.turnId"] !== active.turnId ||
+            prompt.metadata?.["codexplus.turnId"] !== active.turnId ||
             turn.input.length !== 1
       )
         throw new Error("Concurrent native input cannot be assigned to this Host Turn");

@@ -4,8 +4,8 @@ import { packageMetadata } from "../src/index.js";
 describe("protocol-core package", () => {
   it("declares only public Workspace dependencies", () => {
     expect(packageMetadata.dependencies).toEqual([
-      "@codexhost/harness-adapter",
-      "@codexhost/mapping-store",
+      "@codexplus/harness-adapter",
+      "@codexplus/mapping-store",
     ]);
   });
 });

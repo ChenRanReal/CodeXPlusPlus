@@ -29,7 +29,7 @@ describe("remote settings Controller channel", () => {
       attach: async () => {},
       remoteConnections,
     });
-    const environment = { CODEXHOST_CONTROL_PORT: String(port), CODEXHOST_CONTROL_NONCE: nonce };
+    const environment = { CODEXPLUS_CONTROL_PORT: String(port), CODEXPLUS_CONTROL_NONCE: nonce };
     try {
       await expect(
         requestDesktopRemoteConnections(environment, { action: "runtime", hostId: "office" }),
@@ -37,7 +37,7 @@ describe("remote settings Controller channel", () => {
       expect(remoteConnections).toHaveBeenCalledWith({ action: "runtime", hostId: "office" });
       await expect(
         requestDesktopRemoteConnections(
-          { ...environment, CODEXHOST_CONTROL_NONCE: "0".repeat(32) },
+          { ...environment, CODEXPLUS_CONTROL_NONCE: "0".repeat(32) },
           { action: "list" },
         ),
       ).resolves.toMatchObject({
@@ -69,7 +69,7 @@ describe("remote settings Controller channel", () => {
     });
     try {
       const reply = await requestDesktopRemoteConnections(
-        { CODEXHOST_CONTROL_PORT: String(port), CODEXHOST_CONTROL_NONCE: nonce },
+        { CODEXPLUS_CONTROL_PORT: String(port), CODEXPLUS_CONTROL_NONCE: nonce },
         { action: "read-thread", hostId: "mac", input: { threadId: "t", view: "result" } },
       );
       if (mib === 2)
@@ -111,7 +111,7 @@ describe("remote settings Controller channel", () => {
       if (!address || typeof address === "string") throw new Error("No port");
       try {
         const reply = await requestDesktopRemoteConnections(
-          { CODEXHOST_CONTROL_PORT: String(address.port), CODEXHOST_CONTROL_NONCE: nonce },
+          { CODEXPLUS_CONTROL_PORT: String(address.port), CODEXPLUS_CONTROL_NONCE: nonce },
           { action: "list" },
         );
         if (oversized) expect(reply).toMatchObject({ error: { code: -32094 } });
@@ -135,7 +135,7 @@ describe("remote settings Controller channel", () => {
     try {
       await expect(
         requestDesktopRemoteConnections(
-          { CODEXHOST_CONTROL_PORT: String(port), CODEXHOST_CONTROL_NONCE: nonce },
+          { CODEXPLUS_CONTROL_PORT: String(port), CODEXPLUS_CONTROL_NONCE: nonce },
           { action: "connect", hostId: "office", enabled: false },
           100,
         ),
@@ -155,14 +155,14 @@ describe("remote settings Controller channel", () => {
     const remoteConnections = vi.fn(async () => ({ state: "connected", error: null }));
     await expect(
       runInNewContext(remoteConnectionsExpression(request), {
-        window: { __codexhostRendererBindingProbeV1: { remoteConnections } },
+        window: { __codexplusRendererBindingProbeV1: { remoteConnections } },
       }),
     ).resolves.toEqual({ result: { state: "connected", error: null } });
     expect(remoteConnections).toHaveBeenCalledWith(request);
     await expect(
       runInNewContext(remoteConnectionsExpression({ action: "list" }), { window: {} }),
     ).resolves.toMatchObject({
-      error: { code: -32090, message: expect.stringContaining("Restart Codex through codexhost") },
+      error: { code: -32090, message: expect.stringContaining("Restart Codex through codexplus") },
     });
     await expect(requestDesktopRemoteConnections({}, { action: "list" })).resolves.toMatchObject({
       error: { code: -32090 },

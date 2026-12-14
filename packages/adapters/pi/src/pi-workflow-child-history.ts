@@ -3,8 +3,8 @@ import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 import path from "node:path";
 
-import type { HarnessResult, HostThreadSnapshot } from "@codexhost/harness-adapter";
-import { jsonValueSchema } from "@codexhost/shared-contracts";
+import type { HarnessResult, HostThreadSnapshot } from "@codexplus/harness-adapter";
+import { jsonValueSchema } from "@codexplus/shared-contracts";
 import { activePiEntries, mapPiSnapshot, type PiSessionHistory } from "./pi-history.js";
 import { piSubagentSnapshot } from "./pi-subagents.js";
 import {

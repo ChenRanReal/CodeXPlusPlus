@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { CopilotSession } from "@github/copilot-sdk";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import { CopilotAdapter } from "../src/adapter.js";
 import { modelRef } from "../src/configuration.js";
 import type { createCopilotClient as NativeClientFactory } from "../src/client.js";
@@ -25,7 +25,7 @@ vi.mock("../src/client.js", async (importOriginal) => {
   };
 });
 
-describe.runIf(process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1")(
+describe.runIf(process.env.CODEXPLUS_COPILOT_NATIVE_TEST === "1")(
   "Copilot native autonomous input",
   () => {
     it("observes native SDK input without a Host turn.start and retains its historical identity", async () => {

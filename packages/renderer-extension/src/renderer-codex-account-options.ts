@@ -1,4 +1,4 @@
-import type { CodexAccountSummary } from "@codexhost/shared-contracts";
+import type { CodexAccountSummary } from "@codexplus/shared-contracts";
 
 export interface CodexAccountDisplayName {
   readonly local: string;

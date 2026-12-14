@@ -26,6 +26,7 @@ import {
   type RendererDesktopExtensionsClient,
   type RendererUpdateClient,
 } from "./settings/pages.js";
+import type { RendererAppLoginClient } from "./settings/startup-page.js";
 import type {
   RendererSessionImportClient,
   RendererImportedThreadOpener,
@@ -55,6 +56,7 @@ const DESKTOP_SETTINGS_PAGE_IDS = new Set([
   "host-schedules",
   "workflows",
   "delegation",
+  "startup",
 ]);
 
 import { createTaskBoardPage } from "./settings/task-board-page.js";
@@ -73,6 +75,7 @@ export interface RendererSettingsLifecycleOptions {
     getTarget(): SessionTodoTarget | null;
   };
   getRestartClient?(): RendererHostRestartClient | null;
+  getAppLoginClient?(): RendererAppLoginClient | null;
   getSessionImportClient?(hostId?: string): RendererSessionImportClient | null;
   getLoadedSessionsClient?(): LoadedSessionsClient | null;
   getDesktopExtensionsClient?(): RendererDesktopExtensionsClient | null;
@@ -201,7 +204,7 @@ export function installRendererSettingsLifecycle(
     const getDesktopExtensionsClient = options.getDesktopExtensionsClient ?? (() => null);
     const nextPluginPages = createDesktopExtensionPluginPagesSource({
       messages,
-      getHost: () => ownerWindow.__codexhostDesktopExtensionsV1 ?? null,
+      getHost: () => ownerWindow.__codexplusDesktopExtensionsV1 ?? null,
       getClient: getDesktopExtensionsClient,
     });
     const definitions = createDefaultRendererSettingsPages(
@@ -239,6 +242,7 @@ export function installRendererSettingsLifecycle(
             if (!disposed && !signal.aborted) shell?.close();
           }
         : null,
+      options.getAppLoginClient ?? (() => null),
     ).filter(({ id }) => DESKTOP_SETTINGS_PAGE_IDS.has(id));
     sessionTodos = options.sessionTodos
       ? createSessionTodoUi({
@@ -336,7 +340,7 @@ export function installRendererSettingsLifecycle(
     options.onLocaleChange?.(locale);
     if (reopenBoard)
       ownerWindow.document
-        .querySelector<HTMLButtonElement>("[data-codexhost-task-board-trigger]")
+        .querySelector<HTMLButtonElement>("[data-codexplus-task-board-trigger]")
         ?.click();
 
     if (reopen) {

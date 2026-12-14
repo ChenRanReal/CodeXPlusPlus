@@ -1,4 +1,4 @@
-import { harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { parseQwenCodeModelState } from "../src/qwen-models.js";

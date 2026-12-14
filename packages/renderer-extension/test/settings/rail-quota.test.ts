@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 
 import { installRendererRailQuota, RAIL_QUOTA_ATTRIBUTE } from "../../src/settings/rail-quota.js";
 import {
@@ -155,7 +155,7 @@ describe("Left rail Harness quota widget", () => {
 
     // Clicking Antigravity ring opens popover showing ONLY Antigravity's accounts (not Codex or Qoder CN).
     buttons[0]!.click();
-    const popover = document.querySelector<HTMLElement>("[data-codexhost-rail-quota-popover]")!;
+    const popover = document.querySelector<HTMLElement>("[data-codexplus-rail-quota-popover]")!;
     expect(popover).not.toBeNull();
     expect(popover.textContent).toContain("Antigravity CLI");
     expect(popover.textContent).toContain("first@gmail.com");
@@ -178,7 +178,7 @@ describe("Left rail Harness quota widget", () => {
     )!;
     manageBtn.click();
     expect(onOpenAccounts).toHaveBeenCalledOnce();
-    expect(document.querySelector("[data-codexhost-rail-quota-popover]")).toBeNull();
+    expect(document.querySelector("[data-codexplus-rail-quota-popover]")).toBeNull();
 
     control.dispose();
     expect(footer.querySelector(`[${RAIL_QUOTA_ATTRIBUTE}]`)).toBeNull();
@@ -219,7 +219,7 @@ describe("Left rail Harness quota widget", () => {
       // Denominator-less credit balances keep only the neutral gray track ring.
       expect(button.querySelectorAll("svg circle")).toHaveLength(1);
       button.click();
-      const popover = document.querySelector("[data-codexhost-rail-quota-popover]")!;
+      const popover = document.querySelector("[data-codexplus-rail-quota-popover]")!;
       const expirations = popover.querySelectorAll("time");
       expect(popover.textContent).toContain("145.5");
       expect(expirations).toHaveLength(1);
@@ -373,7 +373,7 @@ describe("Left rail Harness quota widget", () => {
     )!;
     expect(deepseekButton.querySelectorAll("svg circle")).toHaveLength(1);
     deepseekButton.click();
-    const popover = document.querySelector<HTMLElement>("[data-codexhost-rail-quota-popover]")!;
+    const popover = document.querySelector<HTMLElement>("[data-codexplus-rail-quota-popover]")!;
     expect(popover.textContent).toContain("DeepSeek Harness");
     expect(popover.textContent).toContain("CNY 33.02");
 
@@ -515,7 +515,7 @@ describe("Left rail Harness quota widget", () => {
     footer
       .querySelector<HTMLButtonElement>('button[data-rail-quota-harness="cursor-cli"]')!
       .click();
-    const popover = document.querySelector<HTMLElement>("[data-codexhost-rail-quota-popover]")!;
+    const popover = document.querySelector<HTMLElement>("[data-codexplus-rail-quota-popover]")!;
     const refreshBtn = popover.querySelector<HTMLButtonElement>('button[aria-label="刷新额度"]')!;
     refreshBtn.click();
     await vi.waitFor(() => {
@@ -661,13 +661,13 @@ describe("Left rail Harness quota widget", () => {
     // Open popover first, then drag Qoder CN (index 2) above Antigravity (index 0).
     const qoderButton = initialButtons[2]!;
     qoderButton.click();
-    expect(document.querySelector("[data-codexhost-rail-quota-popover]")).not.toBeNull();
+    expect(document.querySelector("[data-codexplus-rail-quota-popover]")).not.toBeNull();
 
     dispatchPointer(qoderButton, "pointerdown", { clientY: 198 });
     dispatchPointer(window, "pointermove", { clientY: 112 });
 
     // Active drag closes the popover and shifts siblings downward live.
-    expect(document.querySelector("[data-codexhost-rail-quota-popover]")).toBeNull();
+    expect(document.querySelector("[data-codexplus-rail-quota-popover]")).toBeNull();
     expect(initialButtons[0]!.style.transform).toBe("translateY(40px)");
     expect(initialButtons[1]!.style.transform).toBe("translateY(40px)");
 
@@ -684,7 +684,7 @@ describe("Left rail Harness quota widget", () => {
     dispatchPointer(window, "pointerup", { clientY: 112 });
     // Trailing click immediately after pointerup is suppressed so the popover stays closed.
     qoderButton.click();
-    expect(document.querySelector("[data-codexhost-rail-quota-popover]")).toBeNull();
+    expect(document.querySelector("[data-codexplus-rail-quota-popover]")).toBeNull();
 
     const reorderedButtons = [
       ...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]"),
@@ -705,7 +705,7 @@ describe("Left rail Harness quota widget", () => {
     // Wait a tick for click suppression to expire; normal click opens the popover again.
     await new Promise((resolve) => setTimeout(resolve, 10));
     reorderedButtons[0]!.click();
-    expect(document.querySelector("[data-codexhost-rail-quota-popover]")?.textContent).toContain(
+    expect(document.querySelector("[data-codexplus-rail-quota-popover]")?.textContent).toContain(
       "Qoder CN",
     );
 
@@ -1119,7 +1119,7 @@ describe("Left rail Harness quota widget", () => {
         codex.compareDocumentPosition(harness) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
       codex.click();
-      const popover = document.querySelector("[data-codexhost-rail-quota-popover]")!;
+      const popover = document.querySelector("[data-codexplus-rail-quota-popover]")!;
       expect(popover.textContent).toContain("Codex · Plus");
       expect(popover.textContent).toContain("本周");
       expect(popover.textContent).toContain("后重置");

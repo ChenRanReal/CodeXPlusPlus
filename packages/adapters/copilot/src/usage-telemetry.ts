@@ -1,5 +1,5 @@
 import type { SessionEvent } from "@github/copilot-sdk";
-import type { HostUsage } from "@codexhost/harness-adapter";
+import type { HostUsage } from "@codexplus/harness-adapter";
 
 type Receipt = Extract<SessionEvent, { type: "assistant.usage" }>["data"];
 export type LiveUsage = Pick<

@@ -34,4 +34,4 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: 涉及运行问题时，请提供 codexhost／Desktop／Harness 版本、OS、安装方式和连接方式。
+      description: 涉及运行问题时，请提供 codexplus／Desktop／Harness 版本、OS、安装方式和连接方式。

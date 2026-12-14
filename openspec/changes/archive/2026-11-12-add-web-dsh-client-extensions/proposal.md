@@ -30,4 +30,4 @@ Web 已保留 DSH 客户端运行机制，但用户无法安装外部发布包�
 
 ## Impact
 
-影响 Web 服务端、DSH 客户端启动和 codexhost 设置入口、浏览器安全的管理契约及 Web 发行验证。插件状态存储于 Web 数据目录，不修改 Harness 插件或用户 DSH profile。
+影响 Web 服务端、DSH 客户端启动和 codexplus 设置入口、浏览器安全的管理契约及 Web 发行验证。插件状态存储于 Web 数据目录，不修改 Harness 插件或用户 DSH profile。

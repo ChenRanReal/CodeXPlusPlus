@@ -4,9 +4,9 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { WEB_RUNTIME_PACKAGES } from "@codexhost/dsh-web-backend/plugin-resolution";
+import { WEB_RUNTIME_PACKAGES } from "@codexplus/dsh-web-backend/plugin-resolution";
 
-export { WEB_RUNTIME_PACKAGES } from "@codexhost/dsh-web-backend/plugin-resolution";
+export { WEB_RUNTIME_PACKAGES } from "@codexplus/dsh-web-backend/plugin-resolution";
 
 /** Compile imported TypeScript once per shared package, keeping only its public Node entry. */
 export async function packWebRuntime(out: string): Promise<void> {

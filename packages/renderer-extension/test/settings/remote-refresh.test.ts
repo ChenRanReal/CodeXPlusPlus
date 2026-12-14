@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { RuntimeStatus } from "@codexhost/shared-contracts";
+import type { RuntimeStatus } from "@codexplus/shared-contracts";
 import type { CodexSshConnection } from "../../src/codex-ssh-adapter.js";
 import type {
   RemoteCardAction,

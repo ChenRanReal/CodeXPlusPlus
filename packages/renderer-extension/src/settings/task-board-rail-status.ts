@@ -19,7 +19,7 @@ export function installTaskBoardRailStatus(options: {
 }): { update(cards: readonly TaskBoardCountCard[]): void; dispose(): void } {
   const { button, ownerDocument, copy, openWindow } = options;
   const badge = ownerDocument.createElement("span");
-  badge.setAttribute("data-codexhost-task-board-badge", "");
+  badge.setAttribute("data-codexplus-task-board-badge", "");
   badge.style.position = "absolute";
   badge.style.top = "1px";
   badge.style.right = "1px";
@@ -64,7 +64,7 @@ export function installTaskBoardRailStatus(options: {
     if (!popover) {
       popover = ownerDocument.createElement("div");
       popover.hidden = true;
-      popover.setAttribute("data-codexhost-task-board-status", "");
+      popover.setAttribute("data-codexplus-task-board-status", "");
       popover.setAttribute("role", "dialog");
       popover.setAttribute("aria-label", copy.title);
       applyRendererPopoverChrome(popover);

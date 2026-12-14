@@ -2,8 +2,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import {
   GOTGENES_EXTENSION,
   GOTGENES_PREFIX,
@@ -390,8 +390,8 @@ describe("gotgenes native subagent observation", () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "gotgenes-extension-"));
     homes.push(directory);
     const [first, second] = await Promise.all([
-      ensureGotgenesExtension({ CODEXHOST_DATA_DIR: directory }),
-      ensureGotgenesExtension({ CODEXHOST_DATA_DIR: directory }),
+      ensureGotgenesExtension({ CODEXPLUS_DATA_DIR: directory }),
+      ensureGotgenesExtension({ CODEXPLUS_DATA_DIR: directory }),
     ]);
     expect(first).toBe(second);
     expect(first).toContain(path.join(directory, "extensions", "pi-subagent-observer"));

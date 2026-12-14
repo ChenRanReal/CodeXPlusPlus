@@ -19,7 +19,7 @@
 ## 3. Capture、本地证据与合成 Fixture 契约
 
 - [x] 3.1 定义原始 Capture、场景结果、能力矩阵和本地 Gate 报告的最小结构，不执行 Harness 版本查询
-- [x] 3.2 实现真实 Capture、Session、能力矩阵和报告只写入 `.codexhost/gate-c/`的路径约束
+- [x] 3.2 实现真实 Capture、Session、能力矩阵和报告只写入 `.codexplus/gate-c/`的路径约束
 - [x] 3.3 定义只允许 Fake Pi 固定合成数据进入仓库 Fixture 的生成边界
 - [x] 3.4 增加测试，确认普通检查和 Fixture 生成不会读取本机 Pi、用户 Session、用户配置或本地真实证据
 - [x] 3.5 实现只读合成 Golden 比较和显式生成命令，测试失败路径不得自动覆盖已评审 Fixture

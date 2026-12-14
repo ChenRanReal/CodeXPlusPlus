@@ -91,8 +91,8 @@ for (const keySource of ["old", "missing-key", "missing-subscription"] as const)
     else assert.deepEqual(Array.from(f.options[0]?.applicationServerKey ?? []), [251, 255]);
     const methods =
       keySource === "old"
-        ? ["codexhost/pushSubscribe"]
-        : ["codexhost/pushConfig", "codexhost/pushSubscribe"];
+        ? ["codexplus/pushSubscribe"]
+        : ["codexplus/pushConfig", "codexplus/pushSubscribe"];
     assert.equal(f.requests.length, methods.length);
     for (const [index, request] of f.requests.entries()) {
       const method = methods[index];
@@ -111,7 +111,7 @@ for (const keySource of ["old", "missing-key", "missing-subscription"] as const)
         method,
         payload: {
           args:
-            method === "codexhost/pushSubscribe"
+            method === "codexplus/pushSubscribe"
               ? { subscription: f.subscription, userAgent: "iPhone" }
               : {},
         },

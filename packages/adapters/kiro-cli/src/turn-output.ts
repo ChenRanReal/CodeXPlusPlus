@@ -4,8 +4,8 @@ import type {
   HostFileChangeItem,
   HostItemOutcome,
   TurnOutcome,
-} from "@codexhost/harness-adapter";
-import { hostItemIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostItemIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import type { KiroTransportEvent } from "./acp-transport.js";
 import { projectKiroFileChanges } from "./file-diff.js";
 import { projectKiroToolCall } from "./projection.js";

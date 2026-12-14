@@ -1,6 +1,6 @@
 ## Context
 
-Codex Desktop `26.727.40816` 的最后一条消息编辑流程已经完整存在：铅笔入口回填原文本，提交编辑时直接为当前 Thread 发送 `thread/rollback { threadId, numTurns: 1 }`，成功后再发送新的 `turn/start`。codexhost 需要为支持该能力的 External Thread 实现相同协议语义。
+Codex Desktop `26.727.40816` 的最后一条消息编辑流程已经完整存在：铅笔入口回填原文本，提交编辑时直接为当前 Thread 发送 `thread/rollback { threadId, numTurns: 1 }`，成功后再发送新的 `turn/start`。codexplus 需要为支持该能力的 External Thread 实现相同协议语义。
 
 当前 Native Session 继续作为完整历史唯一事实源。Host 不解释 Pi Entry、Claude Message 或可见 Transcript；各 HarnessAdapter 通过公开的结构化原生能力实现历史派生。底层可以创建新的 Native Session，但 Desktop 可见的 Host Thread 身份保持不变。
 

@@ -7,7 +7,7 @@ import {
   usageMeasurementsSchema,
   mergeUsageOutputTimings,
   type UsageMeasurementsSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const fields = ["outputTokensPerSecond", "timeToFirstOutputMs"] as const;
 type Field = (typeof fields)[number];

@@ -1,4 +1,4 @@
-import type { LiveHarnessCommand } from "@codexhost/harness-adapter";
+import type { LiveHarnessCommand } from "@codexplus/harness-adapter";
 
 /** Entry of Grok's ACP `available_commands_update`. */
 export interface GrokAvailableCommand {

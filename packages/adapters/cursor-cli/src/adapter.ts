@@ -2,7 +2,7 @@ import {
   configureSubagentEvent,
   configureSubagentSnapshot,
   type SubagentConfiguration,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import path from "node:path";
 import { fetchCursorAccount } from "./account-usage.js";
 import { CursorSessionImport } from "./session-import.js";
@@ -42,12 +42,12 @@ import {
   type ThinkingSelectCompleted,
   type PermissionModeSelectCommand,
   type PermissionModeSelectCompleted,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   harnessPermissionModeIdSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   cursorCapabilities,
   CURSOR_MODES,
@@ -80,7 +80,7 @@ import type {
   HarnessAccountDirectory,
   HarnessExecutionPolicy,
   HarnessSubagentCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import type { CursorAccountStore } from "./accounts.js";
 import { resolveCursorExecutable } from "./command.js";
 

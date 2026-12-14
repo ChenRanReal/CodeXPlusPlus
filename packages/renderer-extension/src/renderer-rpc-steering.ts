@@ -1,4 +1,4 @@
-import { THREAD_STEERING_CONTEXT_PARAM } from "@codexhost/shared-contracts";
+import { THREAD_STEERING_CONTEXT_PARAM } from "@codexplus/shared-contracts";
 import { prepareRpcSteeringQueue } from "./renderer-rpc-steering-queue.js";
 import { inspectRendererSteeringDelivery } from "./renderer-steering-delivery.js";
 
@@ -197,7 +197,7 @@ export function installRendererRpcSteering(value: unknown): (() => void) | null 
             ) {
               // Cleanup must not report failure for an already-accepted submission.
               await finish(result.turnId).catch(() =>
-                console.error("codexhost could not reconcile native steering queue"),
+                console.error("codexplus could not reconcile native steering queue"),
               );
             }
             return result;

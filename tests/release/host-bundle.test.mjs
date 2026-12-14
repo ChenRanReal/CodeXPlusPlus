@@ -62,17 +62,17 @@ async function runPackagedHost(host, directory, requests) {
   );
   const environment = { ...process.env };
   for (const key of Object.keys(environment))
-    if (key.startsWith("CODEXHOST_") || key === "NODE_PATH") delete environment[key];
+    if (key.startsWith("CODEXPLUS_") || key === "NODE_PATH") delete environment[key];
   Object.assign(environment, {
     HOME: directory,
     USERPROFILE: directory,
     CODEX_HOME: path.join(directory, ".codex"),
-    CODEXHOST_DATA_DIR: path.join(directory, "data"),
-    CODEXHOST_PLUGIN_DIRECTORY: path.join(directory, "user-plugins"),
-    CODEXHOST_STOCK_CODEX_PATH: process.execPath,
-    CODEXHOST_CLAUDE_COMMAND: path.join(directory, "missing-claude"),
-    CODEXHOST_ANTIGRAVITY_COMMAND: path.join(directory, "missing-antigravity"),
-    CODEXHOST_COPILOT_COMMAND: path.join(directory, "missing-copilot"),
+    CODEXPLUS_DATA_DIR: path.join(directory, "data"),
+    CODEXPLUS_PLUGIN_DIRECTORY: path.join(directory, "user-plugins"),
+    CODEXPLUS_STOCK_CODEX_PATH: process.execPath,
+    CODEXPLUS_CLAUDE_COMMAND: path.join(directory, "missing-claude"),
+    CODEXPLUS_ANTIGRAVITY_COMMAND: path.join(directory, "missing-antigravity"),
+    CODEXPLUS_COPILOT_COMMAND: path.join(directory, "missing-copilot"),
   });
   const child = spawn(process.execPath, [host, "app-server"], {
     cwd: directory,
@@ -115,7 +115,7 @@ async function runPackagedHost(host, directory, requests) {
 
 describe("release Host and independent plugin Bundles", () => {
   it("rejects generated plugin output paths that overlap source packages", async () => {
-    const repositoryRoot = await mkdtemp(path.join(os.tmpdir(), "codexhost-plugin-source-"));
+    const repositoryRoot = await mkdtemp(path.join(os.tmpdir(), "codexplus-plugin-source-"));
     const pluginPath = "packages/adapters/antigravity";
     const source = path.resolve(import.meta.dirname, "../..");
     try {
@@ -182,7 +182,7 @@ describe("release Host and independent plugin Bundles", () => {
   });
 
   it("runs relocated release artifacts with the preinstalled set, an unknown plugin, and no plugins", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-plugin-release-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-plugin-release-"));
     const app = path.join(directory, "build", "app");
     const relocated = path.join(directory, "relocated runtime", "app");
     const repositoryRoot = path.resolve(import.meta.dirname, "../..");
@@ -266,7 +266,7 @@ describe("release Host and independent plugin Bundles", () => {
       await mkdir(path.dirname(relocated), { recursive: true });
       await rename(app, relocated);
       const requests = [
-        { id: 1, method: "codexhost/harness/plugins/list", params: {} },
+        { id: 1, method: "codexplus/harness/plugins/list", params: {} },
         { id: 2, method: "initialize", params: {} },
       ];
       const first = await runPackagedHost(

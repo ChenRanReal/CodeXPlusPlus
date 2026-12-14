@@ -105,7 +105,7 @@ export const BashRow = memo(function BashRow({
   const running = state === "running" || state === "preparing";
   // CodexHost: running commands stream their output tail through a projection.
   const liveOutputs = (useProjection as unknown as (key: string) => unknown)(
-    "codexhostToolOutput",
+    "codexplusToolOutput",
   ) as Readonly<Record<string, string>> | undefined;
   const liveOutput = running ? liveOutputs?.[callId] : undefined;
   const toggleFromKeyboard = useCallback(

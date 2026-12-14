@@ -9,7 +9,7 @@ import {
   type HarnessPermissionMode,
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { ModernProjectionRow } from "./control-store.js";
 import { ModernRemoteConnectionError } from "./remote-connection.js";

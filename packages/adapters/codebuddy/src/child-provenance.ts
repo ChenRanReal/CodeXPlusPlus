@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
-import type { NativeSessionRef } from "@codexhost/shared-contracts";
+import type { NativeSessionRef } from "@codexplus/shared-contracts";
 import { CodeBuddyError, record, text } from "./common.js";
 import { validCodeBuddyChildId } from "./subagent-tool.js";
 

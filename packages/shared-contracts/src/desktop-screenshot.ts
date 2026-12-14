@@ -1,6 +1,6 @@
 /** Browser-safe contract for an explicit, single primary-desktop screenshot. */
 export const DESKTOP_SCREENSHOT_PATH = "/api/desktop/screenshot";
-export const DESKTOP_SCREENSHOT_TIME_HEADER = "x-codexhost-captured-at";
+export const DESKTOP_SCREENSHOT_TIME_HEADER = "x-codexplus-captured-at";
 export const DESKTOP_SCREENSHOT_ERRORS = [
   "unsupported",
   "permission-denied",

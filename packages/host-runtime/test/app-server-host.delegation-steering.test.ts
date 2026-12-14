@@ -1,7 +1,7 @@
 import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import type { HostCommand } from "@codexhost/harness-adapter";
+import type { JsonObject } from "@codexplus/protocol-core";
+import type { HostCommand } from "@codexplus/harness-adapter";
 import type { DelegationControlApi } from "../src/delegation-types.js";
 import { startDelegationControlServer } from "../src/delegation-control-server.js";
 import { runDelegationCli } from "../src/delegation-cli.js";
@@ -90,8 +90,8 @@ describe("Delegation steering through CLI and Host", () => {
       const server = await startDelegationControlServer({ token: "test-token", api });
       try {
         const environment = {
-          CODEXHOST_RUNTIME_ENDPOINT: server.endpoint,
-          CODEXHOST_RUNTIME_TOKEN: "test-token",
+          CODEXPLUS_RUNTIME_ENDPOINT: server.endpoint,
+          CODEXPLUS_RUNTIME_TOKEN: "test-token",
         };
         const output = new PassThrough();
         const diagnostics = new PassThrough();
@@ -185,8 +185,8 @@ describe("Delegation steering through CLI and Host", () => {
         await runDelegationCli({
           arguments: ["thread", "send", threadId, "--message", "adjust", "--steer", "true"],
           environment: {
-            CODEXHOST_RUNTIME_ENDPOINT: server.endpoint,
-            CODEXHOST_RUNTIME_TOKEN: "test-token",
+            CODEXPLUS_RUNTIME_ENDPOINT: server.endpoint,
+            CODEXPLUS_RUNTIME_TOKEN: "test-token",
           },
           output: new PassThrough(),
           diagnosticOutput: diagnostics,

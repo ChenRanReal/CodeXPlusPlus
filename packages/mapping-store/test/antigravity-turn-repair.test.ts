@@ -5,7 +5,7 @@ import {
   hostThreadIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MappingStore, type StoredTurnMappingV1 } from "../src/index.js";
 
@@ -32,7 +32,7 @@ describe("Antigravity boundary repair", () => {
   let directory: string;
   let store: MappingStore;
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(tmpdir(), "codexhost-agy-repair-"));
+    directory = await mkdtemp(path.join(tmpdir(), "codexplus-agy-repair-"));
     store = new MappingStore({ directory });
     await store.initialize();
     await store.createProvisional({

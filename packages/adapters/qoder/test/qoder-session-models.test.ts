@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HarnessOutputChannel } from "@codexhost/harness-adapter";
+import { HarnessOutputChannel } from "@codexplus/harness-adapter";
 import { QoderAdapter } from "../src/qoder-adapter.js";
 import {
   parseQoderModelCatalog,

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@deepseek-ai/dsh-client-ui-primitives";
-import type { WebToolOutputPreview, WebToolOutputReference } from "@codexhost/shared-contracts";
+import type { WebToolOutputPreview, WebToolOutputReference } from "@codexplus/shared-contracts";
 import type { ToolResultNode, UseDisclosure } from "@deepseek-ai/dsh-client-ui-chat/client";
 import type { TranslateNS } from "@deepseek-ai/dsh-client-ui-slots";
 

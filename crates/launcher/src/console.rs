@@ -1,4 +1,4 @@
-//! Launcher integration with the codexhost console.
+//! Launcher integration with the codexplus console.
 //!
 //! The console is a Node process (`console-server.mjs`) that serves a local
 //! page independent of Codex Desktop. The Launcher only starts it, hands it the
@@ -14,16 +14,16 @@ use std::sync::Mutex;
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use codexhost_platform::{DesktopIdentity, DesktopInstallation, node_entrypoint_path};
+use codexplus_platform::{DesktopIdentity, DesktopInstallation, node_entrypoint_path};
 use serde_json::{Value, json};
 
 use crate::runtime_instance::default_descriptor_path;
 
 /// `0` disables starting, opening, and announcing the console during launch.
-pub const CONSOLE_ENV: &str = "CODEXHOST_CONSOLE";
-const LAUNCHER_EXECUTABLE_ENV: &str = "CODEXHOST_LAUNCHER_EXECUTABLE";
+pub const CONSOLE_ENV: &str = "CODEXPLUS_CONSOLE";
+const LAUNCHER_EXECUTABLE_ENV: &str = "CODEXPLUS_LAUNCHER_EXECUTABLE";
 const INSPECT_SCHEMA_VERSION: u8 = 1;
-const CONSOLE_URL_PREFIX: &str = "codexhost console: ";
+const CONSOLE_URL_PREFIX: &str = "codexplus console: ";
 const CONTROLLER_STATUS_FILE: &str = "desktop-controller-v1.json";
 const INTEGRATION_POLL_INTERVAL: Duration = Duration::from_secs(5);
 const PERSISTENT_INTEGRATION_FAILURE_MS: u64 = 60_000;
@@ -73,10 +73,10 @@ fn node_command(command: &ConsoleCommand) -> Result<Command, Box<dyn Error>> {
         .arg(node_entrypoint_path(&command.console_server))
         .env(LAUNCHER_EXECUTABLE_ENV, &launcher)
         // The console checks and downloads updates itself when no Host is running.
-        .envs(codexhost_platform::proxy_environment())
+        .envs(codexplus_platform::proxy_environment())
         .stdin(Stdio::null());
     #[cfg(target_os = "windows")]
-    codexhost_platform::configure_background_command(&mut process);
+    codexplus_platform::configure_background_command(&mut process);
     Ok(process)
 }
 
@@ -135,9 +135,9 @@ fn console_url(command: &ConsoleCommand) -> Result<String, Box<dyn Error>> {
     process.arg("open").arg("--no-browser");
     let output = process.stderr(Stdio::inherit()).output()?;
     if !output.status.success() {
-        return Err("codexhost console could not be started".into());
+        return Err("codexplus console could not be started".into());
     }
-    parse_console_url(&output.stdout).ok_or_else(|| "codexhost console returned no address".into())
+    parse_console_url(&output.stdout).ok_or_else(|| "codexplus console returned no address".into())
 }
 
 /// Presents terminal addresses or opens the overview for graphical launch failures.
@@ -200,7 +200,7 @@ pub fn presentation() -> Option<Presentation> {
 
 /// Opens the console once if the Desktop Controller of this launch reports a
 /// persistent Renderer integration failure, the case in which Codex Desktop
-/// runs without codexhost features and the Launcher still reported success.
+/// runs without codexplus features and the Launcher still reported success.
 fn watch_integration() {
     let (Some(status_path), Some(launch_started)) = (
         crate::startup_record::diagnostics_directory()
@@ -248,7 +248,7 @@ fn integration_failing(document: &Value, launch_started_ms: u64, now_ms: u64) ->
 
 fn show(reason: Option<&str>) -> bool {
     show_with(reason, |url| {
-        codexhost_platform::open_external_url(url).is_ok()
+        codexplus_platform::open_external_url(url).is_ok()
     })
 }
 
@@ -278,7 +278,7 @@ fn show_with(reason: Option<&str>, open: impl FnOnce(&str) -> bool) -> bool {
     let url = match console_url(&command) {
         Ok(url) => url,
         Err(error) => {
-            eprintln!("codexhost launcher: {error}");
+            eprintln!("codexplus launcher: {error}");
             return false;
         }
     };
@@ -398,7 +398,7 @@ pub fn inspect_json(
     let (desktop, desktop_error) = match discovered {
         Ok(installation) => {
             let process_ids =
-                codexhost_platform::desktop_process_ids_for_installation(&installation)
+                codexplus_platform::desktop_process_ids_for_installation(&installation)
                     .unwrap_or_default();
             (desktop_json(&installation, &process_ids), Value::Null)
         }
@@ -459,7 +459,7 @@ mod tests {
         *PRESENTATION.lock().expect("presentation") = None;
         *LAUNCH_CONSOLE.lock().expect("console state") = None;
 
-        let root = env::temp_dir().join(format!("codexhost-console-early-{}", std::process::id()));
+        let root = env::temp_dir().join(format!("codexplus-console-early-{}", std::process::id()));
         std::fs::create_dir_all(&root).expect("create fixture");
         let console_server = root.join("console-server.mjs");
         std::fs::write(&console_server, "fixture").expect("console entry");
@@ -468,7 +468,7 @@ mod tests {
         std::fs::write(
             &node,
             format!(
-                "#!/bin/sh\nprintf '%s\\n' \"$3\" >> '{}'\nif [ \"$3\" = ensure ] || [ \"$3\" = open ]; then echo 'codexhost console: http://127.0.0.1:4399/'; fi\n",
+                "#!/bin/sh\nprintf '%s\\n' \"$3\" >> '{}'\nif [ \"$3\" = ensure ] || [ \"$3\" = open ]; then echo 'codexplus console: http://127.0.0.1:4399/'; fi\n",
                 calls.display()
             ),
         )
@@ -527,11 +527,11 @@ mod tests {
         *LAUNCH_CONSOLE.lock().expect("console state") = None;
 
         let root = env::temp_dir().join(format!(
-            "codexhost-console-stop-{service}-{}",
+            "codexplus-console-stop-{service}-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(&root).expect("create fixture");
-        let live = codexhost_platform::process_snapshot(std::process::id()).expect("fixture owner");
+        let live = codexplus_platform::process_snapshot(std::process::id()).expect("fixture owner");
         let mut web = (service == "web").then(|| {
             Command::new("sleep")
                 .arg("30")
@@ -566,7 +566,7 @@ mod tests {
         std::fs::write(
             &node,
             format!(
-                "#!/bin/sh\nprintf '%s\\n' \"$3\" >> '{}'\nif [ \"$3\" = ensure ]; then echo 'codexhost console: http://127.0.0.1:4399/'; fi\n",
+                "#!/bin/sh\nprintf '%s\\n' \"$3\" >> '{}'\nif [ \"$3\" = ensure ]; then echo 'codexplus console: http://127.0.0.1:4399/'; fi\n",
                 calls.display()
             ),
         )
@@ -684,13 +684,13 @@ mod tests {
     fn accepts_only_a_loopback_console_address() {
         assert_eq!(
             parse_console_url(
-                b"noise\ncodexhost console: http://127.0.0.1:4399/?view=diagnostics\n"
+                b"noise\ncodexplus console: http://127.0.0.1:4399/?view=diagnostics\n"
             )
             .as_deref(),
             Some("http://127.0.0.1:4399/?view=diagnostics")
         );
         assert_eq!(
-            parse_console_url(b"codexhost console: https://example.com/\n"),
+            parse_console_url(b"codexplus console: https://example.com/\n"),
             None
         );
         assert_eq!(parse_console_url(b"nothing"), None);
@@ -698,7 +698,7 @@ mod tests {
 
     #[test]
     fn console_command_falls_back_to_installed_resources() {
-        let installed = Path::new("/opt/codexhost/app/console-server.mjs");
+        let installed = Path::new("/opt/codexplus/app/console-server.mjs");
         let command = console_command_for(
             Path::new("/usr/bin/node"),
             Path::new("/repo/packages/host-runtime/dist/main.js"),
@@ -722,7 +722,7 @@ mod tests {
         use std::net::TcpListener;
 
         let root = env::temp_dir().join(format!(
-            "codexhost-runtime-inspect-{}-{}",
+            "codexplus-runtime-inspect-{}-{}",
             std::process::id(),
             crate::runtime_instance::random_nonce().expect("fixture nonce")
         ));
@@ -749,7 +749,7 @@ mod tests {
 
     #[test]
     fn desktop_json_serializes_windows_package_with_and_without_appx_activation() {
-        use codexhost_platform::WindowsAppxActivationIdentity;
+        use codexplus_platform::WindowsAppxActivationIdentity;
 
         let msix_installation = DesktopInstallation {
             identity: DesktopIdentity::WindowsPackage {

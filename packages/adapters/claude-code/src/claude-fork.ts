@@ -5,7 +5,7 @@ import type {
   HarnessResult,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
@@ -13,7 +13,7 @@ import {
   type HarnessConfigurationState,
   type NativeCheckpointRef,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { mapClaudeSnapshotWithCheckpointIds, matchesClaudeCheckpointId } from "./claude-history.js";
 import type { ClaudePendingSessions } from "./pending-session.js";

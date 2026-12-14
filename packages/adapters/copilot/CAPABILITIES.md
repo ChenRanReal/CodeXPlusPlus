@@ -49,7 +49,7 @@
 | C2 | 手动安装指引 | 必做 | P1 | 支持 | manifest.json | 官方 CLI 文档；Manifest schema 检查 | 展示 npm 安装、原生登录、显式路径指引；不自动安装 |
 | C3 | 版本检查与更新 | 必做 | P1 | 支持 | src/installation.ts | 真实安装 check：1.0.102；test/installation.test.ts | 只更新所选 npm prefix、合并并发更新；实际 CLI 无可用更新，未升级它 |
 | C4 | 首次安装与卸载 | 可选 | P2 | 已实现 | src/plugin.ts | 官方 `@github/copilot` npm 包，按已检测的全局前缀卸载 | 已安装但未登录时保持现有安装 |
-| C5 | 自定义启动路径 | 条件必做 | P1 | 不适用 | — | S8：目标为独立 Copilot CLI；当前连接页规范 | 本方案不依赖桌面应用内置 CLI；显式命令覆盖走公共 discovery 的 CODEXHOST_COPILOT_COMMAND，不套用应用目录设置 |
+| C5 | 自定义启动路径 | 条件必做 | P1 | 不适用 | — | S8：目标为独立 Copilot CLI；当前连接页规范 | 本方案不依赖桌面应用内置 CLI；显式命令覆盖走公共 discovery 的 CODEXPLUS_COPILOT_COMMAND，不套用应用目录设置 |
 | C6 | 会话导入 | 可选 | P2 | 待验证 | 未实现 | S1：listSessions；S4：持久事件只读读取 | 只读 resolve 后返回完整 nativeRef；列表可见不代表一定可恢复，运行状态未知用 null |
 | C7 | 全局用量统计 | 可选 | P2 | 待验证 | 未实现 | S3：用量事件；原生存储格式尚未验证 | 必须直接只读本地存储，不为全局统计启动 SDK/CLI；验证跨 Fork 的去重身份 |
 | C8 | 账号额度 | 可选 | P2 | 支持 | src/account.ts、src/account-usage.ts | 原生 quota.refresh/providerQuotas；account.test.ts、account.native.test.ts；公共 Host 账号接口 | 新鲜查询与 15 秒浮窗缓存；明确 AI Credits/requests 单位，不把会话花费当余额；查询草稿清理，无模型 Turn |
@@ -118,5 +118,5 @@
 - 本次额度接入已通过格式、OpenSpec 严格校验及最新 macOS payload 构建/文件校验；没有遗留以账号测试临时目录为 cwd 的 Copilot 进程。
 - 速度与缓存补充验收：123 项聚焦检查、12 项浏览器检查及 1 项真实 CLI 速度/刷新/冷恢复验收通过；原生计时字段存在且已验证，缺失时不估算。
 - 速度展示沿用公共 Host/Renderer 字段；类型、lint/边界、格式、OpenSpec 与最新 macOS payload 校验通过，没有新增 Copilot 专用 UI 分支。
-- 补充真实 Host 用量链路验收：隔离 Loader 加载 Copilot 插件，真实模型请求完成后，公共 codexhost/thread/usage/inspect 返回生成/API 速度、最近/累计缓存命中率及 TTFT；私有 sessionCacheUsage 已转换并剥离。定向原生检查 1 通过，2 个无关用例按名称过滤跳过。
+- 补充真实 Host 用量链路验收：隔离 Loader 加载 Copilot 插件，真实模型请求完成后，公共 codexplus/thread/usage/inspect 返回生成/API 速度、最近/累计缓存命中率及 TTFT；私有 sessionCacheUsage 已转换并剥离。定向原生检查 1 通过，2 个无关用例按名称过滤跳过。
 - 局部审查修正：诊断分型/脱敏与阶段、同 cwd inspect 合并及清理、严格 resume 取消重复预读、Windows npm 同安装入口解析、完成状态单一事实已完成。插件/Loader 聚焦测试 143 通过、9 跳过；真实 CLI 无模型恢复夹具 2 通过；类型、lint/边界、格式检查通过。Windows 启动仍仅 fixture 覆盖，未声称实机验收；额度与 AI Credits 保留。

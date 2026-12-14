@@ -6,10 +6,10 @@ import {
   idleReleaseSettingsSchema,
   type HarnessPreferenceSnapshot,
   type HarnessPreferenceOperation,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RendererModelClient } from "./renderer-model-client.js";
 
-export const HARNESS_PREFERENCES_UPDATED_EVENT = "codexhost:harness-preferences-updated";
+export const HARNESS_PREFERENCES_UPDATED_EVENT = "codexplus:harness-preferences-updated";
 interface State {
   generation: number;
   snapshot?: HarnessPreferenceSnapshot;
@@ -89,9 +89,9 @@ function legacyOperations(owner: Window, hostId: string): HarnessPreferenceOpera
     };
     let legacyPermission: string | undefined;
     if (hostId === "local") {
-      const idle = idleReleaseSettingsSchema.safeParse(json("codexhost.idle-release.v1"));
+      const idle = idleReleaseSettingsSchema.safeParse(json("codexplus.idle-release.v1"));
       if (idle.success) operations.push({ kind: "idleRelease", value: idle.data });
-      const permission = storage.getItem("codexhost.claude-code.permission-mode.v1");
+      const permission = storage.getItem("codexplus.claude-code.permission-mode.v1");
       if (permission) {
         const configuration = harnessDefaultConfigurationSchema.safeParse({
           permissionModeId: permission,
@@ -101,9 +101,9 @@ function legacyOperations(owner: Window, hostId: string): HarnessPreferenceOpera
     }
     for (let index = 0; index < storage.length; index++) {
       const key = storage.key(index);
-      if (!key?.startsWith("codexhost.model-favorites.v1:")) continue;
+      if (!key?.startsWith("codexplus.model-favorites.v1:")) continue;
       const id = installedHarnessPluginIdSchema.safeParse(
-        key.slice("codexhost.model-favorites.v1:".length),
+        key.slice("codexplus.model-favorites.v1:".length),
       );
       if (!id.success || id.data === "codex") continue;
       const value: unknown = json(key);
@@ -115,7 +115,7 @@ function legacyOperations(owner: Window, hostId: string): HarnessPreferenceOpera
         });
     }
     const key =
-      "codexhost.new-thread-preference.v1" +
+      "codexplus.new-thread-preference.v1" +
       (hostId === "local" ? "" : `.host.${encodeURIComponent(hostId)}`);
     const value = json(key) as {
       lastAgent?: unknown;

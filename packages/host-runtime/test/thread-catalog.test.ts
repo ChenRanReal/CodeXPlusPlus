@@ -1,11 +1,11 @@
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
-import type { JsonObject, OfficialThreadListPage } from "@codexhost/protocol-core";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
+import type { JsonObject, OfficialThreadListPage } from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   nativeSessionRefSchema,
   threadCatalogReadResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readThreadCatalog, type ThreadCatalogInput } from "../src/thread-catalog.js";
 import { OfficialAdmissionError } from "../src/codex-runtime/official-work-gate.js";
@@ -28,7 +28,7 @@ function external(id: string, timestamp: number, archived = false): StoredThread
     cwd: "/private-workspace",
     title: "private-title",
     archived,
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
     turnMappings: [],
@@ -52,13 +52,13 @@ function input(records: StoredThreadRecordV1[] = []): ThreadCatalogInput {
 }
 
 describe("source-separated Thread catalog", () => {
-  beforeEach(() => vi.stubEnv("CODEXHOST_TRACE_SESSION_LIST", "1"));
+  beforeEach(() => vi.stubEnv("CODEXPLUS_TRACE_SESSION_LIST", "1"));
   afterEach(() => vi.unstubAllEnvs());
 
   it.each([undefined, "0"])(
     "keeps details opt-in with trace=%s but always reports failures",
     async (trace) => {
-      vi.stubEnv("CODEXHOST_TRACE_SESSION_LIST", trace);
+      vi.stubEnv("CODEXPLUS_TRACE_SESSION_LIST", trace);
       const options = input();
       await expect(readThreadCatalog(options)).resolves.toMatchObject({ threads: [] });
       expect(options.diagnose).not.toHaveBeenCalled();

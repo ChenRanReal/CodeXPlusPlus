@@ -1,7 +1,7 @@
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { OpenCode, type OpenCodeClient } from "@opencode/client";
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
 import { openCodeServerInvocation, resolveOpenCodeExecutable } from "../command.js";
 import type { OpenCodeServerOptions } from "../server-connection.js";
 

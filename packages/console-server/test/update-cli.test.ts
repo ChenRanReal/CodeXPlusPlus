@@ -7,7 +7,7 @@ const target: ConsoleUpdateTarget = {
   distribution: null,
   appDirectory: "/unused",
   runtimeDescriptorPath: null,
-  codexhostRunning: false,
+  codexplusRunning: false,
 };
 
 function fixture() {
@@ -43,8 +43,8 @@ describe("update command", () => {
     const host = createHostUpdates({ available: async () => true, request });
     await runUpdateCommand(target, host, vi.fn());
     expect(request.mock.calls.map(([method]) => method)).toEqual([
-      "codexhost/update/check",
-      "codexhost/update/start",
+      "codexplus/update/check",
+      "codexplus/update/start",
     ]);
   });
   it("checks and prepares an upgrade without claiming installation succeeded", async () => {
@@ -62,7 +62,7 @@ describe("update command", () => {
     const write = vi.fn();
     await runUpdateCommand(target, updates, write);
     expect(updates.start).not.toHaveBeenCalled();
-    expect(write).toHaveBeenLastCalledWith("codexhost 1.0.0 is up to date.");
+    expect(write).toHaveBeenLastCalledWith("codexplus 1.0.0 is up to date.");
   });
 
   it("does not start an update the npm registry cannot install yet", async () => {

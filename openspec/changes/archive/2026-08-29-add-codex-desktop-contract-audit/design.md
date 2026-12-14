@@ -1,6 +1,6 @@
 ## Context
 
-codexhost binds to private Codex Desktop surfaces across `packages/renderer-extension` and `packages/desktop-control`. The existing `tools/renderer-binding/run.mjs` exercises the core Agent-routing chain in a controlled lifecycle, while `inspectRendererDom()` provides a small generic DOM summary. Neither provides one default-read-only audit covering every consumed GUI surface, a reviewed-baseline comparison, or a per-surface verdict suitable for deciding whether an upstream Desktop update affects codexhost.
+codexplus binds to private Codex Desktop surfaces across `packages/renderer-extension` and `packages/desktop-control`. The existing `tools/renderer-binding/run.mjs` exercises the core Agent-routing chain in a controlled lifecycle, while `inspectRendererDom()` provides a small generic DOM summary. Neither provides one default-read-only audit covering every consumed GUI surface, a reviewed-baseline comparison, or a per-surface verdict suitable for deciding whether an upstream Desktop update affects codexplus.
 
 The audit must remain developer tooling. Production startup deliberately treats Renderer integration failures as recoverable and must not regain a compatibility modal or blocking version gate. The tool must also avoid persisting user content or entire upstream applications.
 
@@ -8,7 +8,7 @@ The audit must remain developer tooling. Production startup deliberately treats 
 
 **Goals:**
 
-- Provide one local command that audits the installed or already-running Codex Desktop against the semantic contracts consumed by codexhost.
+- Provide one local command that audits the installed or already-running Codex Desktop against the semantic contracts consumed by codexplus.
 - Make read-only live inspection the default and controlled installation/reload an explicit opt-in tier.
 - Keep contract discovery local to the owning production modules and expose sanitized inspection summaries instead of duplicating selectors or private structure knowledge in the runner.
 - Produce schema-validated JSON and human-readable Markdown with per-surface evidence and verdicts.
@@ -66,7 +66,7 @@ Alternative: one boolean compatible flag. Rejected because it hides unexercised 
 
 ### 4. Make the reviewed baseline explicit and bounded
 
-Reports are stored under `.codexhost/update-impact/<version-or-build>/`. A baseline manifest contains only schema version, Desktop version/build, Chromium/protocol identity, app.asar integrity, relevant bounded marker counts or hashes, per-surface normalized results, checks run, timestamp, and verdict. The command accepts an explicit baseline path and never silently substitutes an arbitrary older report.
+Reports are stored under `.codexplus/update-impact/<version-or-build>/`. A baseline manifest contains only schema version, Desktop version/build, Chromium/protocol identity, app.asar integrity, relevant bounded marker counts or hashes, per-surface normalized results, checks run, timestamp, and verdict. The command accepts an explicit baseline path and never silently substitutes an arbitrary older report.
 
 The first MVP will compare normalized reports rather than performing broad minified-source diffs. Source extraction can be added later only for contracts that cannot be localized from live and metadata evidence.
 

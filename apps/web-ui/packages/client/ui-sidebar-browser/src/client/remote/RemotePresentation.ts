@@ -5,7 +5,7 @@ import {
   type SidebarBrowserFrameHeader,
   type SidebarBrowserMouseButton,
   type SidebarBrowserServerMessage,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 import type { BrowserPresentation } from "../view/BrowserPresentation.ts";
 import css from "./Remote.module.css";
 import { TouchScroll } from "./TouchScroll.ts";

@@ -28,7 +28,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_codexhost_mark" />
+                android:src="@drawable/ic_codexplus_mark" />
         </FrameLayout>
 
         <TextView
@@ -58,7 +58,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/checkUpdateButton"
-            style="@style/Widget.Codexhost.Button.IconTonal"
+            style="@style/Widget.Codexplus.Button.IconTonal"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:contentDescription="@string/check_update"
@@ -189,7 +189,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/emptyAddButton"
-                    style="@style/Widget.Codexhost.Button.Primary"
+                    style="@style/Widget.Codexplus.Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
@@ -233,7 +233,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/addHostButton"
-                style="@style/Widget.Codexhost.Button.Primary"
+                style="@style/Widget.Codexplus.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/add_host"

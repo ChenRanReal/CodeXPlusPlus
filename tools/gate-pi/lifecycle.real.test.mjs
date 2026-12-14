@@ -17,11 +17,11 @@ async function waitFor(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-for (const [id, variable, Adapter] of [["pi", "CODEXHOST_PI_REAL_COMMAND", PiAdapter]]) {
+for (const [id, variable, Adapter] of [["pi", "CODEXPLUS_PI_REAL_COMMAND", PiAdapter]]) {
   const command = process.env[variable];
   describe.runIf(Boolean(command))(`${id} native lifecycle`, () => {
     it("streams, cancels without overlap, edits and resumes empty and retained history", async () => {
-      const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-lifecycle-")));
+      const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-lifecycle-")));
       const responses = new Set();
       let overlapping = false;
       let heldClosed = false;

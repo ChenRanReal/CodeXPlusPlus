@@ -37,7 +37,7 @@ describe("reviewed Gate A fixtures", () => {
       args: ["-c", "features.code_mode_host=true", "app-server", "--analytics-default-enabled"],
       environmentPresence: {
         CODEX_CLI_PATH: true,
-        CODEXHOST_STOCK_CODEX_PATH: true,
+        CODEXPLUS_STOCK_CODEX_PATH: true,
       },
     });
     expect(fixture.processId).not.toBe(fixture.parentProcessId);
@@ -67,7 +67,7 @@ describe("reviewed Gate A fixtures", () => {
       "thread/start",
       "thread/read",
       "thread/resume",
-      "codexhost/unknown-method",
+      "codexplus/unknown-method",
     ]);
     expect(fixture.responseShapes[1].result.data).toBe("<DYNAMIC_MODEL_CATALOG>");
     expectPrivacyReviewed(fixture);
@@ -85,7 +85,7 @@ describe("reviewed Gate A fixtures", () => {
       args: ["-c", "features.code_mode_host=true", "app-server", "--analytics-default-enabled"],
       environmentPresence: {
         CODEX_CLI_PATH: true,
-        CODEXHOST_STOCK_CODEX_PATH: true,
+        CODEXPLUS_STOCK_CODEX_PATH: true,
       },
     });
     expectPrivacyReviewed(fixture);

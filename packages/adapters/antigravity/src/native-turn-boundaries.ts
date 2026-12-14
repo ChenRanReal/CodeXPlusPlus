@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
-import type { HarnessError } from "@codexhost/harness-adapter";
+import type { HarnessError } from "@codexplus/harness-adapter";
 import { nativeStepCreatedAtMs } from "./native-request-timing.js";
 
 export function nativeConversationDbPath(id: string, home = os.homedir()): string {

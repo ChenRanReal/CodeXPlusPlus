@@ -31,20 +31,20 @@ pub type DesktopProcess = super::windows_desktop::WindowsDesktopProcess;
 #[cfg(not(target_os = "windows"))]
 pub type DesktopProcess = Child;
 
-const CODEXHOST_RELEASES_LATEST_URL: &str =
+const CODEXPLUS_RELEASES_LATEST_URL: &str =
     "https://github.com/BytePioneer-AI/codex-host/releases/latest";
-const REMOTE_SSH_MANAGED_ENV: &str = "CODEXHOST_REMOTE_SSH_MANAGED";
+const REMOTE_SSH_MANAGED_ENV: &str = "CODEXPLUS_REMOTE_SSH_MANAGED";
 const REMOTE_PROFILE_ONLY_ENVIRONMENT: [&str; 3] = [
     "CODEX_INSTALL_DIR",
-    "CODEXHOST_DATA_DIR",
+    "CODEXPLUS_DATA_DIR",
     REMOTE_SSH_MANAGED_ENV,
 ];
 
-fn remove_codexhost_environment(command: &mut Command, names: impl IntoIterator<Item = OsString>) {
+fn remove_codexplus_environment(command: &mut Command, names: impl IntoIterator<Item = OsString>) {
     for name in names {
         if name == CODEX_CLI_PATH_ENV
             || (cfg!(target_os = "windows") && name == "CODEX_NODE_REPL_PATH")
-            || name.to_string_lossy().starts_with("CODEXHOST_")
+            || name.to_string_lossy().starts_with("CODEXPLUS_")
         {
             command.env_remove(name);
         }
@@ -79,7 +79,7 @@ fn managed_desktop_environment(
 
 #[cfg(target_os = "windows")]
 fn managed_node_repl_override(shim: &Path, existing: Option<OsString>) -> Option<OsString> {
-    const WRAPPER: &str = "codexhost-node-repl.exe";
+    const WRAPPER: &str = "codexplus-node-repl.exe";
     if existing.as_ref().is_some_and(|value| {
         !Path::new(value)
             .file_name()
@@ -100,7 +100,7 @@ mod node_repl_override_tests {
 
     #[test]
     fn appx_environment_preserves_explicit_node_repl_override() {
-        const CHILD: &str = "CODEXHOST_TEST_APPX_NODE_REPL_ENV";
+        const CHILD: &str = "CODEXPLUS_TEST_APPX_NODE_REPL_ENV";
         if std::env::var_os(CHILD).is_none() {
             // Isolate process environment from parallel tests; never mutate the
             // environment of the multi-threaded test runner.
@@ -127,11 +127,11 @@ mod node_repl_override_tests {
         }
 
         let directory =
-            std::env::temp_dir().join(format!("codexhost-appx-node-env-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-appx-node-env-{}", std::process::id()));
         std::fs::create_dir(&directory).expect("isolated AppX fixture");
-        let shim = directory.join("codexhost-shim.exe");
+        let shim = directory.join("codexplus-shim.exe");
         std::fs::write(&shim, b"fixture").unwrap();
-        std::fs::write(directory.join("codexhost-node-repl.exe"), b"fixture").unwrap();
+        std::fs::write(directory.join("codexplus-node-repl.exe"), b"fixture").unwrap();
         let installation = DesktopInstallation {
             identity: DesktopIdentity::WindowsPackage {
                 package_name: "fixture".into(),
@@ -169,10 +169,10 @@ mod node_repl_override_tests {
     #[test]
     fn uses_packaged_wrapper_and_preserves_user_override() {
         let directory =
-            std::env::temp_dir().join(format!("codexhost-tool-override-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-tool-override-{}", std::process::id()));
         std::fs::create_dir(&directory).expect("isolated launcher fixture");
-        let shim = directory.join("codexhost-shim.exe");
-        let wrapper = directory.join("codexhost-node-repl.exe");
+        let shim = directory.join("codexplus-shim.exe");
+        let wrapper = directory.join("codexplus-node-repl.exe");
         assert!(managed_node_repl_override(&shim, None).is_none());
         std::fs::write(&wrapper, b"fixture").unwrap();
         let expected = Some(canonical_existing_file(&wrapper).unwrap().into_os_string());
@@ -180,7 +180,7 @@ mod node_repl_override_tests {
         assert_eq!(
             managed_node_repl_override(
                 &shim,
-                Some("C:/old/libexec/codexhost-node-repl.exe".into())
+                Some("C:/old/libexec/codexplus-node-repl.exe".into())
             ),
             expected
         );
@@ -237,7 +237,7 @@ fn stock_desktop_command(installation: &DesktopInstallation) -> Result<Command, 
         "stock Desktop launch currently supports Windows, macOS, and Linux only",
     ));
 
-    remove_codexhost_environment(&mut command, std::env::vars_os().map(|(name, _)| name));
+    remove_codexplus_environment(&mut command, std::env::vars_os().map(|(name, _)| name));
     command
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -351,13 +351,13 @@ pub fn reveal_file(path: &Path) -> Result<(), PlatformError> {
     open_external_url(folder)
 }
 
-pub fn open_latest_codexhost_release() -> Result<(), PlatformError> {
-    open_external_url(CODEXHOST_RELEASES_LATEST_URL)
+pub fn open_latest_codexplus_release() -> Result<(), PlatformError> {
+    open_external_url(CODEXPLUS_RELEASES_LATEST_URL)
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 fn configure_external_command(command: &mut Command) {
-    remove_codexhost_environment(command, std::env::vars_os().map(|(name, _)| name));
+    remove_codexplus_environment(command, std::env::vars_os().map(|(name, _)| name));
     command
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -1000,8 +1000,8 @@ mod tests {
     #[cfg(target_os = "macos")]
     use super::desktop_launch_command;
     use super::{
-        CODEXHOST_RELEASES_LATEST_URL, DesktopSession, configure_managed_desktop_environment,
-        external_url_command, remove_codexhost_environment,
+        CODEXPLUS_RELEASES_LATEST_URL, DesktopSession, configure_managed_desktop_environment,
+        external_url_command, remove_codexplus_environment,
     };
     #[cfg(target_os = "linux")]
     use super::{
@@ -1095,7 +1095,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn managed_launch_supervises_the_desktop_executable_directly() {
-        let directory = temporary_directory("codexhost-direct-desktop");
+        let directory = temporary_directory("codexplus-direct-desktop");
         let desktop = directory.join("ChatGPT");
         fs::copy("/bin/sleep", &desktop).expect("copy fake Desktop");
         fs::set_permissions(&desktop, fs::Permissions::from_mode(0o755))
@@ -1239,7 +1239,7 @@ mod tests {
         );
         assert!(match result {
             PlatformError::UnmanagedDesktopConflict => true,
-            PlatformError::Invalid(message) => message.contains("outside codexhost"),
+            PlatformError::Invalid(message) => message.contains("outside codexplus"),
             _ => false,
         });
     }
@@ -1284,8 +1284,8 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn launch_services_forwards_only_the_ephemeral_inspector_argument() {
-        let directory = temporary_directory("codexhost-desktop-launch-args");
-        let shim = directory.join("codexhost-shim");
+        let directory = temporary_directory("codexplus-desktop-launch-args");
+        let shim = directory.join("codexplus-shim");
         fs::write(&shim, b"shim").expect("write fake Shim");
         let installation = DesktopInstallation {
             #[cfg(target_os = "macos")]
@@ -1334,32 +1334,32 @@ mod tests {
 
     #[test]
     fn latest_release_uses_only_the_fixed_github_url() {
-        let command = external_url_command(CODEXHOST_RELEASES_LATEST_URL);
+        let command = external_url_command(CODEXPLUS_RELEASES_LATEST_URL);
         #[cfg(target_os = "macos")]
         assert_eq!(command.get_program(), "/usr/bin/open");
         #[cfg(target_os = "linux")]
         assert_eq!(command.get_program(), "xdg-open");
         assert_eq!(
             command.get_args().collect::<Vec<_>>(),
-            [CODEXHOST_RELEASES_LATEST_URL]
+            [CODEXPLUS_RELEASES_LATEST_URL]
         );
     }
 
     #[test]
-    fn stock_launch_removes_all_codexhost_environment() {
+    fn stock_launch_removes_all_codexplus_environment() {
         let mut command = Command::new("/usr/bin/true");
-        remove_codexhost_environment(
+        remove_codexplus_environment(
             &mut command,
             [
                 OsString::from("CODEX_CLI_PATH"),
-                OsString::from("CODEXHOST_HOST_RUNTIME_PATH"),
+                OsString::from("CODEXPLUS_HOST_RUNTIME_PATH"),
                 OsString::from("UNRELATED"),
             ],
         );
         let environment = command.get_envs().collect::<Vec<_>>();
         assert!(environment.contains(&(std::ffi::OsStr::new("CODEX_CLI_PATH"), None)));
         assert!(
-            environment.contains(&(std::ffi::OsStr::new("CODEXHOST_HOST_RUNTIME_PATH"), None,))
+            environment.contains(&(std::ffi::OsStr::new("CODEXPLUS_HOST_RUNTIME_PATH"), None,))
         );
         assert!(!environment.iter().any(|(name, _)| *name == "UNRELATED"));
     }
@@ -1375,50 +1375,50 @@ mod tests {
                     OsString::from("/remote/bin"),
                 ),
                 (
-                    OsString::from("CODEXHOST_DATA_DIR"),
+                    OsString::from("CODEXPLUS_DATA_DIR"),
                     OsString::from("/remote/data"),
                 ),
                 (
-                    OsString::from("CODEXHOST_HOST_RUNTIME_PATH"),
+                    OsString::from("CODEXPLUS_HOST_RUNTIME_PATH"),
                     OsString::from("/remote/runtime/app/host-runtime.mjs"),
                 ),
                 (
-                    OsString::from("CODEXHOST_REMOTE_SSH_MANAGED"),
+                    OsString::from("CODEXPLUS_REMOTE_SSH_MANAGED"),
                     OsString::from("1"),
                 ),
                 (
-                    OsString::from("CODEXHOST_NPM_PACKAGE_ROOT"),
+                    OsString::from("CODEXPLUS_NPM_PACKAGE_ROOT"),
                     OsString::from("/global/npm"),
                 ),
             ],
             &[
                 (
-                    OsString::from("CODEXHOST_HOST_RUNTIME_PATH"),
+                    OsString::from("CODEXPLUS_HOST_RUNTIME_PATH"),
                     OsString::from("/global/npm/app/host-runtime.mjs"),
                 ),
                 (
-                    OsString::from("CODEXHOST_DATA_DIR"),
-                    OsString::from("/home/codex/.codexhost"),
+                    OsString::from("CODEXPLUS_DATA_DIR"),
+                    OsString::from("/home/codex/.codexplus"),
                 ),
             ],
         );
 
         let environment = command.get_envs().collect::<Vec<_>>();
         assert!(environment.contains(&(
-            std::ffi::OsStr::new("CODEXHOST_HOST_RUNTIME_PATH"),
+            std::ffi::OsStr::new("CODEXPLUS_HOST_RUNTIME_PATH"),
             Some(std::ffi::OsStr::new("/global/npm/app/host-runtime.mjs")),
         )));
         assert!(environment.contains(&(
-            std::ffi::OsStr::new("CODEXHOST_DATA_DIR"),
-            Some(std::ffi::OsStr::new("/home/codex/.codexhost")),
+            std::ffi::OsStr::new("CODEXPLUS_DATA_DIR"),
+            Some(std::ffi::OsStr::new("/home/codex/.codexplus")),
         )));
-        for name in ["CODEX_INSTALL_DIR", "CODEXHOST_REMOTE_SSH_MANAGED"] {
+        for name in ["CODEX_INSTALL_DIR", "CODEXPLUS_REMOTE_SSH_MANAGED"] {
             assert!(environment.contains(&(std::ffi::OsStr::new(name), None)));
         }
         assert!(
             !environment
                 .iter()
-                .any(|(name, _)| *name == "CODEXHOST_NPM_PACKAGE_ROOT")
+                .any(|(name, _)| *name == "CODEXPLUS_NPM_PACKAGE_ROOT")
         );
     }
 
@@ -1431,15 +1431,15 @@ mod tests {
                 OsString::from("/remote/bin"),
             ),
             (
-                OsString::from("CODEXHOST_DATA_DIR"),
+                OsString::from("CODEXPLUS_DATA_DIR"),
                 OsString::from("/remote/data"),
             ),
             (
-                OsString::from("CODEXHOST_HOST_RUNTIME_PATH"),
+                OsString::from("CODEXPLUS_HOST_RUNTIME_PATH"),
                 OsString::from("/remote/runtime/app/host-runtime.mjs"),
             ),
             (
-                OsString::from("CODEXHOST_REMOTE_SSH_MANAGED"),
+                OsString::from("CODEXPLUS_REMOTE_SSH_MANAGED"),
                 OsString::from("1"),
             ),
         ];
@@ -1450,11 +1450,11 @@ mod tests {
             inherited,
             &[
                 (
-                    OsString::from("CODEXHOST_DATA_DIR"),
-                    OsString::from("/home/codex/.codexhost"),
+                    OsString::from("CODEXPLUS_DATA_DIR"),
+                    OsString::from("/home/codex/.codexplus"),
                 ),
                 (
-                    OsString::from("CODEXHOST_HOST_RUNTIME_PATH"),
+                    OsString::from("CODEXPLUS_HOST_RUNTIME_PATH"),
                     OsString::from("/local/npm/app/host-runtime.mjs"),
                 ),
             ],
@@ -1463,11 +1463,11 @@ mod tests {
         let output = command.output().expect("read managed child environment");
         assert!(output.status.success());
         let environment = String::from_utf8(output.stdout).expect("UTF-8 environment");
-        assert!(environment.contains("CODEXHOST_DATA_DIR=/home/codex/.codexhost\n"));
+        assert!(environment.contains("CODEXPLUS_DATA_DIR=/home/codex/.codexplus\n"));
         assert!(
-            environment.contains("CODEXHOST_HOST_RUNTIME_PATH=/local/npm/app/host-runtime.mjs\n")
+            environment.contains("CODEXPLUS_HOST_RUNTIME_PATH=/local/npm/app/host-runtime.mjs\n")
         );
-        assert!(!environment.contains("CODEXHOST_REMOTE_SSH_MANAGED="));
+        assert!(!environment.contains("CODEXPLUS_REMOTE_SSH_MANAGED="));
         assert!(!environment.contains("CODEX_INSTALL_DIR="));
         assert!(!environment.contains("/remote/data"));
         assert!(!environment.contains("/remote/runtime"));
@@ -1498,15 +1498,15 @@ mod tests {
                     inherited,
                     &[
                         (
-                            OsString::from("CODEXHOST_HOST_RUNTIME_PATH"),
+                            OsString::from("CODEXPLUS_HOST_RUNTIME_PATH"),
                             OsString::from(runtime),
                         ),
                         (
-                            OsString::from("CODEXHOST_HOST_NODE_PATH"),
+                            OsString::from("CODEXPLUS_HOST_NODE_PATH"),
                             OsString::from("/local/selected-node"),
                         ),
                         (
-                            OsString::from("CODEXHOST_NPM_NODE_PATH"),
+                            OsString::from("CODEXPLUS_NPM_NODE_PATH"),
                             OsString::from("/local/npm-node"),
                         ),
                     ],
@@ -1516,11 +1516,11 @@ mod tests {
                     "-c",
                     r#"
                     if [ -n "${SSH_CONNECTION:-}" ] || [ -n "${SSH_CLIENT:-}" ]; then
-                        export CODEXHOST_HOST_RUNTIME_PATH=/remote/app/host-runtime.mjs
-                        export CODEXHOST_HOST_NODE_PATH=/remote/node
-                        export CODEXHOST_REMOTE_SSH_MANAGED=1
+                        export CODEXPLUS_HOST_RUNTIME_PATH=/remote/app/host-runtime.mjs
+                        export CODEXPLUS_HOST_NODE_PATH=/remote/node
+                        export CODEXPLUS_REMOTE_SSH_MANAGED=1
                     fi
-                    printf '%s\n' "$CODEXHOST_HOST_RUNTIME_PATH" "$CODEXHOST_HOST_NODE_PATH" "$CODEXHOST_NPM_NODE_PATH" "${CODEXHOST_REMOTE_SSH_MANAGED:-}" "${SSH_TTY:-}" "$SSH_AUTH_SOCK"
+                    printf '%s\n' "$CODEXPLUS_HOST_RUNTIME_PATH" "$CODEXPLUS_HOST_NODE_PATH" "$CODEXPLUS_NPM_NODE_PATH" "${CODEXPLUS_REMOTE_SSH_MANAGED:-}" "${SSH_TTY:-}" "$SSH_AUTH_SOCK"
                 "#,
                 ]);
                 let output = command.output().expect("run managed child shell");

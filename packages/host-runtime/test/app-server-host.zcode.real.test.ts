@@ -7,7 +7,7 @@ import {
   encodeHarnessPluginRoute,
   harnessIdSchema,
   hostThreadIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { writePersonalProviderFixture } from "../../../tests/fixtures/zcode-provider.js";
 import {
   createFixture,
@@ -19,11 +19,11 @@ import {
 } from "./app-server-host-fixture.js";
 
 // Path to an installed ZCode.app; the run uses an isolated HOME/ZCODE_DATA_BASE_DIR.
-const app = process.env.CODEXHOST_TEST_ZCODE_APP;
+const app = process.env.CODEXPLUS_TEST_ZCODE_APP;
 describe.skipIf(!app)("ZCode installed plugin through Host routing", () => {
   it("creates and executes a persistent native Thread without entering the official path", async () => {
     if (!app) throw new Error("No installed ZCode");
-    const root = await mkdtemp(path.join(tmpdir(), "codexhost-zcode-host-"));
+    const root = await mkdtemp(path.join(tmpdir(), "codexplus-zcode-host-"));
     const plugins = path.join(root, "plugins");
     await mkdir(plugins);
     await cp(
@@ -82,7 +82,7 @@ describe.skipIf(!app)("ZCode installed plugin through Host routing", () => {
       externalAdapters: new Map(),
       environment: {
         PATH: process.env.PATH,
-        CODEXHOST_ZCODE_APP: app,
+        CODEXPLUS_ZCODE_APP: app,
         HOME: root,
         ZCODE_DATA_BASE_DIR: root,
         ZCODE_CREDENTIAL_SECRET: "fixture-only",
@@ -123,7 +123,7 @@ describe.skipIf(!app)("ZCode installed plugin through Host routing", () => {
       expect(reread?.turnMappings).toEqual(persisted?.turnMappings);
       writeRequest(fixture.desktopInput, {
         id: 713,
-        method: "codexhost/thread/usage/inspect",
+        method: "codexplus/thread/usage/inspect",
         params: { threadId },
       });
       const usage = await fixture.collector.waitFor((message) => requestId(message, 713));

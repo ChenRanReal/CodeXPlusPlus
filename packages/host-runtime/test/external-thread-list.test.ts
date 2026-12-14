@@ -1,11 +1,11 @@
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
-import { decodeThreadListRequest, type JsonObject } from "@codexhost/protocol-core";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
+import { decodeThreadListRequest, type JsonObject } from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -34,7 +34,7 @@ function record(id: string, input: Partial<StoredThreadRecordV1> = {}): StoredTh
     cwd: "/workspace",
     title: `Title ${id}`,
     archived: false,
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
     turnMappings: [],
@@ -203,7 +203,7 @@ describe("External Thread metadata catalog", () => {
     expect(
       listExternalThreadMetadata({
         records: [active, archived],
-        query: query({ searchTerm: "needle", modelProviders: ["codexhost"] }),
+        query: query({ searchTerm: "needle", modelProviders: ["codexplus"] }),
         runtimeFor: () => null,
       }).data.map((entry) => entry.thread.id),
     ).toEqual(["active"]);

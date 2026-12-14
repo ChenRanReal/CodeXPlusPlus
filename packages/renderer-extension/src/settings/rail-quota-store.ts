@@ -2,9 +2,9 @@ import type {
   HarnessAccountListResult,
   HarnessAccountSource,
   HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
-export const RAIL_QUOTA_STORAGE_KEY = "codexhost.railQuotaState.v1";
+export const RAIL_QUOTA_STORAGE_KEY = "codexplus.railQuotaState.v1";
 
 export type RailQuotaAccountRow = HarnessAccountListResult["accounts"][number];
 

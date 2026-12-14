@@ -15,14 +15,14 @@ import type {
   HostQuestionResponse,
   HostToolExecutionItem,
   HostUsage,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostInteractionIdSchema,
   hostItemIdSchema,
   type HostItemId,
   type HostTurnId,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface ProjectedApproval {
   interaction: HostApprovalInteraction;

@@ -1,6 +1,6 @@
 # 多 Agent 高频协作手册（Review / 对抗审查 / 接力 / 并行开发）
 
-本手册汇总基于 `codexhost` 现有委派原语（`delegate start`、`thread read`、`thread wait`、`thread watch`、`thread send`、`--worktree`）沉淀出的四种高频多 Agent 协作模式。Host 保持协议中立，不强行改写提示词或自动合并分支；编排方按场景组合这些原语即可。
+本手册汇总基于 `codexplus` 现有委派原语（`delegate start`、`thread read`、`thread wait`、`thread watch`、`thread send`、`--worktree`）沉淀出的四种高频多 Agent 协作模式。Host 保持协议中立，不强行改写提示词或自动合并分支；编排方按场景组合这些原语即可。
 
 ---
 
@@ -12,7 +12,7 @@
 1. 将审查指令写入 UTF-8 临时文件（Windows 下避免 shell heredoc），明确要求“只读审查，不修改任何文件，基于 `git diff` 按严重程度列出真实缺陷及文件行号”。
 2. 发起委派并注册 watch（或有界 wait）：
    ```powershell
-   & $env:CODEXHOST_CLI_PATH delegate start `
+   & $env:CODEXPLUS_CLI_PATH delegate start `
      --harness codex `
      --task-name "Read-only review" `
      --task-file .\review-task.txt `
@@ -21,7 +21,7 @@
    ```
 3. 收到完成通知后，读取结果并可用 `--changes` 确认工作区确实没有被改动：
    ```powershell
-   & $env:CODEXHOST_CLI_PATH thread read <thread> --changes --format compact
+   & $env:CODEXPLUS_CLI_PATH thread read <thread> --changes --format compact
    ```
 
 ---
@@ -46,12 +46,12 @@
 **另开 Thread 的做法**：
 1. 只读提取源会话最近上下文与当前工作区变更事实：
    ```powershell
-   & $env:CODEXHOST_CLI_PATH thread read <source-thread> --view messages --changes --format text
+   & $env:CODEXPLUS_CLI_PATH thread read <source-thread> --view messages --changes --format text
    ```
 2. 把“已完成事项、未完成目标、关键约束、已改动文件列表、下一步验证命令”整理成自包含的 UTF-8 任务文件。
 3. 将任务派给目标 Harness（在同一目录接力，或必要时用 `--worktree` 在新分支继续）：
    ```powershell
-   & $env:CODEXHOST_CLI_PATH delegate start `
+   & $env:CODEXPLUS_CLI_PATH delegate start `
      --harness claude-code `
      --task-name "Handoff: <简短任务名>" `
      --task-file .\handoff-task.txt `
@@ -72,7 +72,7 @@
    - **被动异步**：发起时都带 `--watch true`，然后结束当前 Turn，等待 Host 在子任务停下或提问时唤醒；
    - **批量聚合等待**：使用多 Thread `thread wait` 一次盯住整批任务：
      ```powershell
-     & $env:CODEXHOST_CLI_PATH thread wait <t1> <t2> <t3> --when all --timeout-ms 60000 --format compact
+     & $env:CODEXPLUS_CLI_PATH thread wait <t1> <t2> <t3> --when all --timeout-ms 60000 --format compact
      ```
      （若希望哪个先出结果或先提问就立刻处理，用 `--when any`。）
 3. 验收每个子任务时，用 `thread read <id> --changes --format compact` 核对子任务实际改动的文件清单（`staged` / `modified` / `untracked`），确认没有越界修改公共文件，再人工或由主控决定如何合入。
@@ -96,11 +96,11 @@
 - **从中间阶段接力**：若已在当前会话完成规划，可在提示中要求从第 2 阶段起跑（`--from-stage 2`），直接把定案上下文送入实施 → 测试 → 验收。
 - **CLI / 人工控制命令**：
   ```powershell
-  & $env:CODEXHOST_CLI_PATH workflow list --format compact
-  & $env:CODEXHOST_CLI_PATH workflow run --template plan-implement-test-accept --task-file .\task.txt --format compact
-  & $env:CODEXHOST_CLI_PATH workflow status <runId> --format compact
-  & $env:CODEXHOST_CLI_PATH workflow approve <runId> --format compact
-  & $env:CODEXHOST_CLI_PATH workflow reject <runId> --feedback "补充空列表边界测试" --format compact
-  & $env:CODEXHOST_CLI_PATH workflow retry <runId> --format compact
-  & $env:CODEXHOST_CLI_PATH workflow cancel <runId> --format compact
+  & $env:CODEXPLUS_CLI_PATH workflow list --format compact
+  & $env:CODEXPLUS_CLI_PATH workflow run --template plan-implement-test-accept --task-file .\task.txt --format compact
+  & $env:CODEXPLUS_CLI_PATH workflow status <runId> --format compact
+  & $env:CODEXPLUS_CLI_PATH workflow approve <runId> --format compact
+  & $env:CODEXPLUS_CLI_PATH workflow reject <runId> --feedback "补充空列表边界测试" --format compact
+  & $env:CODEXPLUS_CLI_PATH workflow retry <runId> --format compact
+  & $env:CODEXPLUS_CLI_PATH workflow cancel <runId> --format compact
   ```

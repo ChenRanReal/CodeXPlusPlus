@@ -2,7 +2,7 @@ import {
   configureSubagentEvent,
   configureSubagentSnapshot,
   type SubagentConfiguration,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { randomUUID } from "node:crypto";
 import {
   unsupportedSteer,
@@ -33,8 +33,8 @@ import {
   type ModelSelectCompleted,
   type ThinkingSelectCompleted,
   type PermissionModeSelectCompleted,
-} from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, hostItemIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, hostItemIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import type { CliTransport } from "./transport.js";
 import {
   eventSchema,

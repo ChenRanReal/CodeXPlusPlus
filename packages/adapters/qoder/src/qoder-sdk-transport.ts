@@ -34,13 +34,13 @@ import type {
   TurnStartCommand,
   TurnSteerAccepted,
   TurnSteerCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   unsupportedSteer,
   HarnessOutputChannel,
   validateHostApprovalResponse,
   validateHostQuestionResponse,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   QODER_FALLBACK_COMMAND_CATALOG,
   isQoderCompactionCommand,
@@ -69,7 +69,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { QODER_RUNTIMES, qoderAuthForEnvironment, type QoderVariant } from "./qoder-runtime.js";
 

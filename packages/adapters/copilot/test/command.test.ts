@@ -23,7 +23,7 @@ describe("Copilot public executable discovery", () => {
       ]);
       expect(
         resolveCopilotExecutable(
-          { platform: "win32", environment: { CODEXHOST_COPILOT_COMMAND: selected } },
+          { platform: "win32", environment: { CODEXPLUS_COPILOT_COMMAND: selected } },
           {
             isExecutable: (candidate) => files.has(candidate),
             readTextFile: (file) => {
@@ -45,7 +45,7 @@ describe("Copilot public executable discovery", () => {
         resolveCopilotExecutable(
           {
             platform: "win32",
-            environment: { CODEXHOST_COPILOT_COMMAND: selected, PATH: "C:\\Other Install" },
+            environment: { CODEXPLUS_COPILOT_COMMAND: selected, PATH: "C:\\Other Install" },
           },
           {
             isExecutable: (candidate) =>
@@ -79,7 +79,7 @@ describe("Copilot public executable discovery", () => {
     expect(() =>
       resolveCopilotExecutable(
         {
-          environment: { PATH: "/usr/bin", CODEXHOST_COPILOT_COMMAND: "/missing/copilot" },
+          environment: { PATH: "/usr/bin", CODEXPLUS_COPILOT_COMMAND: "/missing/copilot" },
           platform: "linux",
         },
         { isExecutable: (candidate) => candidate === "/usr/bin/copilot" },
@@ -90,7 +90,7 @@ describe("Copilot public executable discovery", () => {
     expect(() =>
       resolveCopilotExecutable(
         {
-          environment: { CODEXHOST_COPILOT_COMMAND: "C:\\custom\\copilot.cmd" },
+          environment: { CODEXPLUS_COPILOT_COMMAND: "C:\\custom\\copilot.cmd" },
           platform: "win32",
         },
         { isExecutable: () => true },

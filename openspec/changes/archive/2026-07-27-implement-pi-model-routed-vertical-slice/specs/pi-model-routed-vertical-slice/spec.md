@@ -6,13 +6,13 @@
 
 #### Scenario: 启动 Pi Agent技术 PoC
 
-- **WHEN**用户通过 `codexhost launch --agent pi`启动受控 Desktop并创建新 Thread
+- **WHEN**用户通过 `codexplus launch --agent pi`启动受控 Desktop并创建新 Thread
 - **THEN**Protocol Facade MUST在该真实 `thread/start`的接收边界建立 Pi创建路由
 - **AND**内部 transport model MUST只映射到 Pi Harness Native Mode，而不是伪装成 Pi实际调用的 Model
 
 #### Scenario: 启动 Codex Agent
 
-- **WHEN**用户通过 `codexhost launch --agent codex`启动受控 Desktop并创建新 Thread
+- **WHEN**用户通过 `codexplus launch --agent codex`启动受控 Desktop并创建新 Thread
 - **THEN**创建 Request MUST保持官方 app-server行为
 - **AND**Protocol Facade MUST NOT把官方 Model或 Thread改写为 Pi
 
@@ -24,7 +24,7 @@
 
 ### Requirement: Shim 只在显式正式配置下启动 Host Runtime
 
-Shim MUST在解析合法 Codex全局参数后识别 `app-server`子命令，并 MUST只在显式正式 codexhost配置下启动 Host Runtime。非 `app-server`子命令、未配置 Host Runtime的官方 CLI和直接启动的官方 Desktop MUST保持官方行为，且 MUST NOT继承 Host-only递归环境。
+Shim MUST在解析合法 Codex全局参数后识别 `app-server`子命令，并 MUST只在显式正式 codexplus配置下启动 Host Runtime。非 `app-server`子命令、未配置 Host Runtime的官方 CLI和直接启动的官方 Desktop MUST保持官方行为，且 MUST NOT继承 Host-only递归环境。
 
 #### Scenario: app-server前存在全局配置参数
 

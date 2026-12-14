@@ -14,7 +14,7 @@ import {
   type SidebarBrowserClientMessage,
   type SidebarBrowserServerMessage,
   type SidebarBrowserState,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 
 import { SidebarBrowserDelivery } from "./sidebar-browser-delivery.ts";
 import {

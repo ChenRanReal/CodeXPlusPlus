@@ -1,7 +1,7 @@
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { access } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
 import { inventoryPythonCandidates, venvPythonFromShim } from "./hermes-inventory.js";
 import { prepareGatewayDelegation } from "./gateway-delegation.js";
 import { withTimeout, HermesTransportError } from "./hermes-transport.js";
@@ -226,7 +226,7 @@ export class HermesGatewayTransport {
     cwd: string,
     environment: NodeJS.ProcessEnv,
   ): Promise<HermesPythonRuntime | null> {
-    const override = environment.CODEXHOST_HERMES_GATEWAY_PYTHON;
+    const override = environment.CODEXPLUS_HERMES_GATEWAY_PYTHON;
     if (override) {
       const transport = new HermesGatewayTransport(override, cwd, environment, 20_000);
       try {
@@ -358,7 +358,7 @@ export class HermesGatewayTransport {
     fatalOnTimeout = true,
   ): Promise<GatewayRecord> {
     if (this.#closed || !this.#child) throw new Error("Hermes gateway is closed");
-    const id = `codexhost-${++this.#nextId}`;
+    const id = `codexplus-${++this.#nextId}`;
     const response = new Promise<GatewayRecord>((resolve, reject) => {
       this.#pending.set(id, { resolve, reject });
       this.#send({ jsonrpc: "2.0", id, method, params });

@@ -17,17 +17,17 @@ afterEach(async () => {
   await Promise.all(directories.splice(0).map((p) => rm(p, { recursive: true, force: true })));
 });
 async function fixture(remote = false, updaterStartTimeoutMs?: number) {
-  const root = await mkdtemp(path.join(tmpdir(), "codexhost-maintenance-"));
+  const root = await mkdtemp(path.join(tmpdir(), "codexplus-maintenance-"));
   directories.push(root);
-  const pkg = path.join(root, "node_modules/@codexhost/cli-darwin-arm64");
+  const pkg = path.join(root, "node_modules/@codexplus/cli-darwin-arm64");
   const runtimePath = path.join(pkg, "app/host-runtime.mjs");
   await Promise.all(
     ["app", "libexec", "../cli/bin"].map((dir) => mkdir(path.join(pkg, dir), { recursive: true })),
   );
   await writeFile(runtimePath, "// build one");
-  await writeFile(path.join(pkg, "libexec/codexhost-updater"), "fixture");
-  await writeFile(path.join(pkg, "../cli/bin/codexhost.js"), "fixture");
-  const metadataPath = path.join(pkg, "app/codexhost-distribution.json");
+  await writeFile(path.join(pkg, "libexec/codexplus-updater"), "fixture");
+  await writeFile(path.join(pkg, "../cli/bin/codexplus.js"), "fixture");
+  const metadataPath = path.join(pkg, "app/codexplus-distribution.json");
   const metadata = (version: string) =>
     writeFile(
       metadataPath,
@@ -40,7 +40,7 @@ async function fixture(remote = false, updaterStartTimeoutMs?: number) {
     environment: {
       PATH: process.env.PATH ?? "",
       HOME: root,
-      CODEXHOST_DATA_DIR: path.join(root, "data"),
+      CODEXPLUS_DATA_DIR: path.join(root, "data"),
     },
     ...(updaterStartTimeoutMs === undefined ? {} : { updaterStartTimeoutMs }),
   });
@@ -67,19 +67,19 @@ function helperStartedBy(statusPath: string, targetVersion: string, updaterPid: 
 }
 describe("runtime maintenance", () => {
   it("reads the workspace version for source launches without distribution metadata", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "codexhost-source-"));
+    const root = await mkdtemp(path.join(tmpdir(), "codexplus-source-"));
     directories.push(root);
     const runtimePath = path.join(root, "packages/host-runtime/dist/main.js");
     await mkdir(path.dirname(runtimePath), { recursive: true });
     await writeFile(runtimePath, "// source build");
     await writeFile(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "codexhost", version: "0.11.0" }),
+      JSON.stringify({ name: "codexplus", version: "0.11.0" }),
     );
     const control = new RuntimeMaintenance({
       runtimePath,
       remote: false,
-      environment: { CODEXHOST_DATA_DIR: path.join(root, "data") },
+      environment: { CODEXPLUS_DATA_DIR: path.join(root, "data") },
     });
     expect(await control.status()).toMatchObject({
       runningVersion: "0.11.0-dev",
@@ -97,8 +97,8 @@ describe("runtime maintenance", () => {
         runtimePath,
         remote,
         environment: {
-          CODEXHOST_DATA_DIR: path.join(root, "data"),
-          CODEXHOST_DEV_VERSION: version,
+          CODEXPLUS_DATA_DIR: path.join(root, "data"),
+          CODEXPLUS_DEV_VERSION: version,
         },
       });
       const status = await configured.status();
@@ -109,7 +109,7 @@ describe("runtime maintenance", () => {
   });
   it("ignores source version overrides in packaged installations", async () => {
     const f = await fixture();
-    f.control.options.environment.CODEXHOST_DEV_VERSION = "0.12.0";
+    f.control.options.environment.CODEXPLUS_DEV_VERSION = "0.12.0";
     expect((await f.control.status()).runningVersion).toBe("0.11.0");
   });
   it("drops a recorded update failure once the target version is the one running", async () => {

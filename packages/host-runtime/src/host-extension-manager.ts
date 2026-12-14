@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { ExtensionBackendProcess } from "@codexhost/extension-backend";
+import { ExtensionBackendProcess } from "@codexplus/extension-backend";
 import {
   discoverHostExtensions,
   fetchHostExtensionCatalog,
@@ -21,14 +21,14 @@ import {
   updateHostExtensionConfiguration,
   writeHostExtensionSettings,
   type HostExtensionDiskInstallation,
-} from "@codexhost/harness-plugin-files";
+} from "@codexplus/harness-plugin-files";
 import {
   jsonObjectSchema,
   type HostExtensionListItem,
   type HostExtensionsRpcParams,
   type HostExtensionsRpcResult,
   type HOST_EXTENSIONS_RPC as RPC,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { errorMessage } from "./desktop-rpc.js";
 
 type Valid = Extract<HostExtensionListItem, { state: "valid" }>;

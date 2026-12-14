@@ -5,27 +5,27 @@ import readline from "node:readline";
 import { PassThrough } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { AntigravityAdapter } from "@codexhost/adapter-antigravity";
-import { MappingStore } from "@codexhost/mapping-store";
-import { encodeExternalTransportSelection } from "@codexhost/protocol-core";
+import { AntigravityAdapter } from "@codexplus/adapter-antigravity";
+import { MappingStore } from "@codexplus/mapping-store";
+import { encodeExternalTransportSelection } from "@codexplus/protocol-core";
 import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { AppServerHost } from "../src/app-server-host.js";
 import type { OfficialAppServerExit } from "../src/official-app-server-connection.js";
 
-const RUN_REAL = process.env.CODEXHOST_RUN_ANTIGRAVITY_SUBAGENTS_REAL === "1";
+const RUN_REAL = process.env.CODEXPLUS_RUN_ANTIGRAVITY_SUBAGENTS_REAL === "1";
 
 describe.skipIf(!RUN_REAL)("Antigravity real Subagent Desktop protocol", () => {
   it("materializes live child progress, reads stable history, restores and cancels", async () => {
-    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexhost-agy-subagents-"));
+    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexplus-agy-subagents-"));
     await writeFile(path.join(workspace, "marker.txt"), "AGY_SUBAGENT_FILE_OK\n");
-    const environment = { ...process.env, CODEXHOST_DATA_DIR: path.join(workspace, "data") };
+    const environment = { ...process.env, CODEXPLUS_DATA_DIR: path.join(workspace, "data") };
     const evidence: unknown[] = [];
     let stage = "start";
     function runtime() {
@@ -256,7 +256,7 @@ describe.skipIf(!RUN_REAL)("Antigravity real Subagent Desktop protocol", () => {
       stage = "passed";
     } finally {
       await host.close();
-      const directory = process.env.CODEXHOST_ANTIGRAVITY_SUBAGENTS_EVIDENCE_DIR;
+      const directory = process.env.CODEXPLUS_ANTIGRAVITY_SUBAGENTS_EVIDENCE_DIR;
       if (directory) {
         await mkdir(directory, { recursive: true });
         await writeFile(

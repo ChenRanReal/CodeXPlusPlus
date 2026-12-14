@@ -13,7 +13,7 @@ import {
   type SessionNotification,
 } from "@agentclientprotocol/sdk";
 
-import { commandInvocation } from "@codexhost/harness-discovery";
+import { commandInvocation } from "@codexplus/harness-discovery";
 
 import { traeInvocation, resolveTraeExecutable } from "./command.js";
 import { applyConfiguredSelection, readTraeSession, type TraeSessionInfo } from "./models.js";
@@ -170,7 +170,7 @@ export class TraeTransport {
         this.#connection.initialize({
           protocolVersion: 1,
           clientCapabilities: { elicitation: { form: {} } },
-          clientInfo: { name: "codexhost", version: "0.26.1" },
+          clientInfo: { name: "codexplus", version: "0.26.1" },
         }),
       );
       if (initialized.protocolVersion !== 1) {

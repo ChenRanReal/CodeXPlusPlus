@@ -4,7 +4,7 @@ The current production `HarnessSession.outputs` stream carries only Host events,
 
 The current Codex app-server types expose the experimental server request `item/tool/requestUserInput`. Desktop returns answers keyed by Question ID. The request requires `threadId`, `turnId`, `itemId`, `questions`, and optional auto-resolution duration. The Host currently forwards all official server requests and has no registry for Host-owned request IDs or responses.
 
-Pi intentionally has no built-in permission popup or model-facing Question Tool. User Extensions can call `ctx.ui` from their own Tools. codexhost must preserve that native capability boundary: it may bridge `extension_ui_request` records that Pi actually emits, but it must not register a Question Tool, explicitly load a codexhost Extension, or otherwise change Pi's default or user-configured Tool set.
+Pi intentionally has no built-in permission popup or model-facing Question Tool. User Extensions can call `ctx.ui` from their own Tools. codexplus must preserve that native capability boundary: it may bridge `extension_ui_request` records that Pi actually emits, but it must not register a Question Tool, explicitly load a codexplus Extension, or otherwise change Pi's default or user-configured Tool set.
 
 ## Goals / Non-Goals
 
@@ -13,7 +13,7 @@ Pi intentionally has no built-in permission popup or model-facing Question Tool.
 - Implement reusable, UI-independent Question semantics in `HarnessAdapter` with exact response and terminal invariants.
 - Render Pi blocking dialogs through the current Codex Desktop native user-input request and return answers to the original Pi callback.
 - Support early Questions, Tool-associated Questions, standalone Extension Questions, Adapter timeout cleanup, cancellation, fault, close, and continuation.
-- Preserve Pi's original capability set by bridging emitted Extension UI requests without injecting a codexhost Tool or Extension.
+- Preserve Pi's original capability set by bridging emitted Extension UI requests without injecting a codexplus Tool or Extension.
 - Preserve transparent routing for official Codex server requests and all non-owned responses.
 
 **Non-Goals:**
@@ -23,7 +23,7 @@ Pi intentionally has no built-in permission popup or model-facing Question Tool.
 - No persistence of Interaction state or answers.
 - No Snapshot, Resume, Mapping Store, Fork, Detach, model catalog, or release packaging.
 - No support for RPC fire-and-forget Extension UI methods beyond ignoring them safely or reporting a non-sensitive notice where already supported.
-- No codexhost-provided model-facing Pi Question Tool.
+- No codexplus-provided model-facing Pi Question Tool.
 - No other Harness integration or semantic calibration.
 
 ## Decisions
@@ -76,17 +76,17 @@ All pending Interactions close before `turn.completed`. A transport fault first 
 
 ### 7. Preserve Pi's native capability set
 
-The Pi Adapter starts Pi with its normal RPC arguments and does not pass a codexhost-owned `--extension`, register a model-facing Question Tool, write into `~/.pi` or the project, or mutate Pi settings. Default and user-configured Extension discovery remains owned by Pi. If a user-installed Extension calls `ctx.ui.select`, `ctx.ui.confirm`, `ctx.ui.input`, or `ctx.ui.editor`, the same native RPC bridge handles the resulting callback.
+The Pi Adapter starts Pi with its normal RPC arguments and does not pass a codexplus-owned `--extension`, register a model-facing Question Tool, write into `~/.pi` or the project, or mutate Pi settings. Default and user-configured Extension discovery remains owned by Pi. If a user-installed Extension calls `ctx.ui.select`, `ctx.ui.confirm`, `ctx.ui.input`, or `ctx.ui.editor`, the same native RPC bridge handles the resulting callback.
 
 This keeps capability ownership explicit: the generic Interaction abstraction and Pi RPC mapping are reactive compatibility layers, not a source of new model capabilities. Tests assert that production startup has no Extension injection and exercise the bridge with reviewed synthetic native RPC records.
 
-Alternative: explicitly load a controlled codexhost Question Extension. Rejected because Pi has no default Question Tool and codexhost must not expand a Harness capability set merely to exercise a generic abstraction.
+Alternative: explicitly load a controlled codexplus Question Extension. Rejected because Pi has no default Question Tool and codexplus must not expand a Harness capability set merely to exercise a generic abstraction.
 
 ### 8. Keep timeout and privacy semantics explicit
 
 The Pi transport performs native timeout resolution and Codex receives the same duration. The Adapter owns the bounded timer so a lost UI response cannot leak the native callback or Host Interaction state. When timeout, cancellation, fault, close, or Thread deletion resolves a Question without a Desktop response, the Host emits `serverRequest/resolved` for the numeric Host request ID and rejects any late answer at the Adapter boundary.
 
-The current Desktop build does not automatically send a response for `autoResolutionMs`, and its `serverRequest/resolved` path does not remove this external Thread's visible `requestUserInput` control. Pi therefore continues correctly after timeout, but Desktop keeps the stale Question and withholds the Composer until the user clicks an option or Skip; that late response is consumed without reaching Pi. This limits timeout compatibility for user Extensions but does not affect the default Pi flow because codexhost injects no Question Tool.
+The current Desktop build does not automatically send a response for `autoResolutionMs`, and its `serverRequest/resolved` path does not remove this external Thread's visible `requestUserInput` control. Pi therefore continues correctly after timeout, but Desktop keeps the stale Question and withholds the Composer until the user clicks an option or Skip; that late response is consumed without reaching Pi. This limits timeout compatibility for user Extensions but does not affect the default Pi flow because codexplus injects no Question Tool.
 
 Prompts and answers, especially secret text, are not written to diagnostics, route observations, committed Fixtures, Mapping Store, or ordinary test output. Tests assert structure, IDs, counts, and enum-like outcomes only.
 
@@ -97,7 +97,7 @@ Prompts and answers, especially secret text, are not written to diagnostics, rou
 - [Codex free-text UI may not preserve multiline editor prefill] -> Verify actual rendering; use honest text fallback or report unsupported instead of pretending fidelity.
 - [Pi timeout and Desktop auto-resolution can race] -> Use one pending-state transition and reject all later paths idempotently; document the Desktop limit for user Extensions.
 - [User Extensions can emit sensitive Questions] -> Never log prompt or answer bodies and keep complete native IDs private.
-- [Bridge work could accidentally expand Pi's Tool set] -> Keep Extension loading out of production startup and assert the absence of codexhost-owned Tool injection.
+- [Bridge work could accidentally expand Pi's Tool set] -> Keep Extension loading out of production startup and assert the absence of codexplus-owned Tool injection.
 - [Host-owned server request IDs can collide with official requests] -> Reserve a bounded negative safe-integer range, use an exact pending registry, and transparently forward all IDs outside that range.
 
 ## Migration Plan

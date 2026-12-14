@@ -29,11 +29,11 @@ Claude Code、Pi、OMP 和 Grok 已使用公共可执行文件发现。DeepSeek 
 - Pi、OMP 补充 Node Runtime PATH，但仍保留自己的 Windows invocation；
 - DeepSeek 两项都仍为 Adapter 内实现。
 
-## “公共发现包负责 Codex Desktop/codexhost 的安装发现”
+## “公共发现包负责 Codex Desktop/codexplus 的安装发现”
 
 **错误。**
 
-`@codexhost/harness-discovery` 只负责外部 Harness CLI。Codex Desktop/codexhost 的原生应用定位、验证、Launcher 和平台集成不属于该包。
+`@codexplus/harness-discovery` 只负责外部 Harness CLI。Codex Desktop/codexplus 的原生应用定位、验证、Launcher 和平台集成不属于该包。
 
 ## “只要扫描 NVM 就足够”
 
@@ -54,18 +54,18 @@ Claude Code、Pi、OMP 和 Grok 已使用公共可执行文件发现。DeepSeek 
 当前策略覆盖常见目录，不遍历整个磁盘。任意自定义目录仍应通过以下 Host 配置显式指定：
 
 ```text
-CODEXHOST_CLAUDE_COMMAND
-CODEXHOST_PI_COMMAND
-CODEXHOST_OMP_COMMAND
-CODEXHOST_GROK_COMMAND
-CODEXHOST_DEEPSEEK_HARNESS_COMMAND
+CODEXPLUS_CLAUDE_COMMAND
+CODEXPLUS_PI_COMMAND
+CODEXPLUS_OMP_COMMAND
+CODEXPLUS_GROK_COMMAND
+CODEXPLUS_DEEPSEEK_HARNESS_COMMAND
 ```
 
-## `PI_COMMAND` 与 `CODEXHOST_PI_COMMAND` 是同一个配置入口
+## `PI_COMMAND` 与 `CODEXPLUS_PI_COMMAND` 是同一个配置入口
 
 **需要限定。**
 
-- Host Runtime 的对外环境变量是 `CODEXHOST_PI_COMMAND`，读取后作为显式 Adapter option 传入；
+- Host Runtime 的对外环境变量是 `CODEXPLUS_PI_COMMAND`，读取后作为显式 Adapter option 传入；
 - Pi Adapter 的发现规格还兼容直接传入环境中的 `PI_COMMAND`。
 
 OMP 也存在类似的 Host 外部变量与 Adapter 内兼容变量分层。文档必须说明作用层级，不能把名称直接互换。
@@ -86,4 +86,4 @@ Adapter 优先连接现有 Host；不可用时才查找并启动本地 `dsh` 或
 
 **错误。**
 
-`@codexhost/harness-discovery` 标记为 `private: true`，不在 npm 发布计划中。它是内部模块边界，代码随正式 codexhost 运行产物交付。
+`@codexplus/harness-discovery` 标记为 `private: true`，不在 npm 发布计划中。它是内部模块边界，代码随正式 codexplus 运行产物交付。

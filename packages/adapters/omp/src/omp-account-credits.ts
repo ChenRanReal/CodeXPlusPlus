@@ -1,8 +1,8 @@
-import { runInstallationCommand } from "@codexhost/harness-discovery";
+import { runInstallationCommand } from "@codexplus/harness-discovery";
 import {
   type AccountCreditsSnapshot,
   type HarnessAccountSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { resolveOmpExecutable } from "./command.js";
 import { activeOmpEntries, type OmpSessionHistory } from "./omp-history.js";
 

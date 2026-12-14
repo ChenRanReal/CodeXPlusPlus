@@ -2,7 +2,7 @@ import {
   hostThreadIdSchema,
   hostTurnIdSchema,
   type ThreadInspection,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -304,7 +304,7 @@ describe("Renderer external Thread Fork control", () => {
     const client = clientWith({
       owner: "external",
       harnessId: "pi",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       history: { fork: true, forkAcrossCwd: true, rollbackLastTurn: false },
       locked: true,
     });
@@ -327,7 +327,7 @@ describe("Renderer external Thread Fork control", () => {
     const client = clientWith({
       owner: "external",
       harnessId: "pi",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       history: { fork: true, forkAcrossCwd: true, rollbackLastTurn: false },
       locked: true,
     });
@@ -347,7 +347,7 @@ describe("Renderer external Thread Fork control", () => {
     const client = clientWith({
       owner: "external",
       harnessId: "claude-code",
-      transportModelId: "codexhost/claude-code-native",
+      transportModelId: "codexplus/claude-code-native",
       history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: false },
       locked: true,
     });

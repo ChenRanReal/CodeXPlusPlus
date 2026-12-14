@@ -8,7 +8,7 @@ Web 设置中的「界面扩展」（Interface extensions）支持安装、启�
 
 图标优先读取导出清单中的 `icon` 相对路径，未声明时读取 `./icon` 导出，不扫描文件猜测图标。支持 SVG、PNG、JPEG、WebP，原始文件不超过 256 KiB；清单图标在解析符号链接后仍须位于清单目录内，导出图标须属于插件包。服务端以图片 data URL 返回，页面以 `img` 渲染；缺失或解码失败时显示默认插件图标。非法声明或不可读文件提供独立的元信息诊断，保留有效文字，不将其视为插件加载失败，也不阻止启停和卸载。读取元信息不执行插件入口，不需要启用或重新安装插件；元信息不写入安装记录。
 
-当前支持可信 Web 插件的前后端协同加载、管理和故障恢复，不启动另一套 DSH Agent Runtime。完整主题选择与配置持久化、更多面板和展示插件的兼容验收，以及 codexhost 原生格式和 GUI 第三方插件运行时仍未实现。分类和后续边界见[界面扩展插件方案](../proposals/ui-extension-plugins.md)。
+当前支持可信 Web 插件的前后端协同加载、管理和故障恢复，不启动另一套 DSH Agent Runtime。完整主题选择与配置持久化、更多面板和展示插件的兼容验收，以及 codexplus 原生格式和 GUI 第三方插件运行时仍未实现。分类和后续边界见[界面扩展插件方案](../proposals/ui-extension-plugins.md)。
 
 ## 安装与生效
 
@@ -44,13 +44,13 @@ Web 设置中的「界面扩展」（Interface extensions）支持安装、启�
 - 客户端代码和 JavaScript 分块在插件装配时形成资源快照；Loader 增删通过 ClientModules 更新模块图，由官方 client-hmr 通知页面。开发构建变化沿用官方 bundle 监听，不提供 Node 模块代码替换或安装包原地升级。外置资源请求携带版本时，旧版本或未知版本返回未找到，避免旧页面缓存新版分块。
 - 主题和增量插槽按包逐项验证；私有 DOM/CSS 依赖不获得跨版本兼容保证。插件可使用现有 Web 后端服务，但缺失的必需服务会使启动装配失败；不为插件补造 Agent、Provider、tools/hooks、工作流或会话存储能力，不改变 Harness 执行与 Thread 数据归属。
 
-内置品牌在 `sidebar.brand.mark`、`sidebar.brand.name` 和 `conversation.hero.brand.mark` 三个槽位提供 `priority: 1` 的回退内容，允许原生主题以默认优先级提供自己的品牌。主题的品牌文字和图形按原包显示，不自动改写为 codexhost。
+内置品牌在 `sidebar.brand.mark`、`sidebar.brand.name` 和 `conversation.hero.brand.mark` 三个槽位提供 `priority: 1` 的回退内容，允许原生主题以默认优先级提供自己的品牌。主题的品牌文字和图形按原包显示，不自动改写为 codexplus。
 
 扩展是与 Web 同进程、与页面同权限的可信代码。Cordis 管理路由、组件、订阅及 disposer 的生命周期，不提供沙箱、权限审批或任意副作用隔离；静态检查与一次成功加载也不代表包的所有功能已经验证。
 
 ## 状态与持久化
 
-安装包和启用选择保存在当前 [Web 数据目录](standalone-web.md#web-数据目录)，默认是 `~/.codexhost/web/`，与产品发行目录分离：
+安装包和启用选择保存在当前 [Web 数据目录](standalone-web.md#web-数据目录)，默认是 `~/.codexplus/web/`，与产品发行目录分离：
 
 ```text
 <Web 数据目录>/ui-extensions/
@@ -62,7 +62,7 @@ Web 设置中的「界面扩展」（Interface extensions）支持安装、启�
 
 当前界面扩展配置以安装与启用信息为主，没有通用第三方配置编辑器。既有浅色/深色等浏览器偏好沿用本地存储规则，不代表任意自定义主题 ID 或第三方设置都已接通保存和恢复。
 
-安装交互适配自 DSH `ui-plugin-manager` 的弹窗和基础组件，来源解析复用其 `plugin-manager/install-spec` 的独立代码；Web 安装记录、RPC 与客户端兼容校验由 codexhost 管理，不挂载 DSH 的完整插件后端。
+安装交互适配自 DSH `ui-plugin-manager` 的弹窗和基础组件，来源解析复用其 `plugin-manager/install-spec` 的独立代码；Web 安装记录、RPC 与客户端兼容校验由 codexplus 管理，不挂载 DSH 的完整插件后端。
 
 安装和状态写入失败会保留此前登记的安装记录。注册文件损坏时停止加载用户扩展，管理页显示读取错误并拒绝覆盖该文件；需要停止对应 Web 服务后恢复有效的 `installed.json` 备份。产品不会修改 Harness 插件启用文件或原生 DSH profile。
 
@@ -140,4 +140,4 @@ macOS 上的 Chromium 浏览器验收在源码模式和仓库外的发行目录�
 
 原包另含依赖具体 SVG 和 DOM 结构的装饰 CSS，上述验收不承诺这些细节在其他页面或版本的表现。Windows、Linux、手机端及其他第三方插件尚未进行同等原包验收；自定义主题选择器和配置持久化仍不属于当前交付。验收使用隔离 Web 数据和模拟 Host，不发起真实模型请求。
 
-相关自动化入口是 [安装与持久化测试](../../packages/web-server/test/ui-extensions.test.ts)。真实归档测试仅在设置 `CODEXHOST_TEST_DSH_EXTENSION_ARCHIVE` 时执行；真实 GitHub 来源测试通过 `CODEXHOST_TEST_DSH_EXTENSION_GITHUB` 指定上述固定地址。跳过真实来源的结果不能作为原包兼容证据。
+相关自动化入口是 [安装与持久化测试](../../packages/web-server/test/ui-extensions.test.ts)。真实归档测试仅在设置 `CODEXPLUS_TEST_DSH_EXTENSION_ARCHIVE` 时执行；真实 GitHub 来源测试通过 `CODEXPLUS_TEST_DSH_EXTENSION_GITHUB` 指定上述固定地址。跳过真实来源的结果不能作为原包兼容证据。

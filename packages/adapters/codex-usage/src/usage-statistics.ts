@@ -8,7 +8,7 @@ import type {
   HarnessUsageEntry,
   HarnessUsageSource,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   HarnessUsageSourceChangedError,
   jsonlRecords,
@@ -16,7 +16,7 @@ import {
   parseHarnessUsageEntry,
   usageSessionTitle,
   withUsageSession,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 import { CodexCounters, object, usage } from "./counters.js";
 import { copyRelation, rolloutLines } from "./rollout-io.js";
 

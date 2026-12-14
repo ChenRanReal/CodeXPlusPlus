@@ -6,7 +6,7 @@ import {
   updateStartResultSchema,
   updateStatusResultSchema,
   updateStatusSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const status = {
   version: "1.2.3",

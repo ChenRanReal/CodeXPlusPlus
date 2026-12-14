@@ -1,5 +1,5 @@
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { HarnessInstallationTasks } from "../src/harness-installation-tasks.js";
 

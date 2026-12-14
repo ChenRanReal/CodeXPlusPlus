@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
-import type { HarnessOutput, HarnessSessionState } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HarnessSessionState } from "@codexplus/harness-adapter";
 import {
   harnessInspectionSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { DevinAdapter, DevinSession } from "../src/adapter.js";
 import { devinCatalog, devinModelRef, devinThinkingOptionId } from "../src/models.js";
 import { DevinTransport, type DevinSessionInfo } from "../src/transport.js";

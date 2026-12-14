@@ -8,7 +8,7 @@ import {
   remoteConnectionsRequestSchema,
   type RemoteConnectionsReply,
   type RemoteConnectionsRequest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const MAX_REPLY_BYTES = 1024 * 1024;
 
@@ -19,8 +19,8 @@ export function remoteConnectionsExpression(input: RemoteConnectionsRequest): st
     return `(async () => { try { return {result:await (${rendererRemoteSession.toString()})(window,${JSON.stringify(request.operation)},${rendererRemoteDelivery.toString()})}; } catch(error) {return {error:{code:typeof error?.code === "number" ? error.code : -32603,message:String(error?.message ?? error)}};} })()`;
   return `(async () => {
     try {
-      const api = window.__codexhostRendererBindingProbeV1;
-      if (!api?.remoteConnections) return {error:{code:-32090,message:"Remote connection management is unavailable. Restart Codex through codexhost"}};
+      const api = window.__codexplusRendererBindingProbeV1;
+      if (!api?.remoteConnections) return {error:{code:-32090,message:"Remote connection management is unavailable. Restart Codex through codexplus"}};
       return {result:await api.remoteConnections(${JSON.stringify(request)})};
     } catch (error) {
       return {error:{code:typeof error?.code === "number" ? error.code : -32603,message:String(error?.message ?? error)}};
@@ -40,8 +40,8 @@ export async function requestDesktopRemoteConnections(
   const readThread = request.data.action === "read-thread" || request.data.action === "session";
   const maxReplyBytes = readThread ? REMOTE_THREAD_REPLY_MAX_BYTES : MAX_REPLY_BYTES;
   const deadline = timeoutMs ?? (readThread ? REMOTE_THREAD_CONTROL_TIMEOUT_MS : 30_000);
-  const port = Number(environment.CODEXHOST_CONTROL_PORT);
-  const nonce = environment.CODEXHOST_CONTROL_NONCE;
+  const port = Number(environment.CODEXPLUS_CONTROL_PORT);
+  const nonce = environment.CODEXPLUS_CONTROL_NONCE;
   if (
     !Number.isInteger(port) ||
     port < 1 ||
@@ -52,7 +52,7 @@ export async function requestDesktopRemoteConnections(
     return {
       error: {
         code: -32090,
-        message: "Remote connection management is unavailable. Restart Codex through codexhost",
+        message: "Remote connection management is unavailable. Restart Codex through codexplus",
       },
     };
   return new Promise((resolve) => {
@@ -71,7 +71,7 @@ export async function requestDesktopRemoteConnections(
       finish({
         error: {
           code: -32090,
-          message: "Remote connection management is unavailable. Restart Codex through codexhost",
+          message: "Remote connection management is unavailable. Restart Codex through codexplus",
         },
       });
     const timer = setTimeout(
@@ -112,7 +112,7 @@ export async function requestDesktopRemoteConnections(
           error: {
             code: -32096,
             message:
-              "Desktop Controller rejected the request. Check the connection configuration, update codexhost, and reopen CodeX++.",
+              "Desktop Controller rejected the request. Check the connection configuration, update codexplus, and reopen CodeX++.",
           },
         });
         return;

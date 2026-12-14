@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  CODEXHOST_LATEST_RELEASE_URL,
+  CODEXPLUS_LATEST_RELEASE_URL,
   compareSemanticVersions,
   expectedInstallerAssetName,
   fetchLatestGitHubRelease,
@@ -9,7 +9,7 @@ import {
   parseLatestGitHubRelease,
   selectInstallerReleaseArtifact,
   type GitHubCliRunner,
-} from "@codexhost/update-manager";
+} from "@codexplus/update-manager";
 
 function release(overrides: Record<string, unknown> = {}) {
   return {
@@ -20,11 +20,11 @@ function release(overrides: Record<string, unknown> = {}) {
     body: "## Changes\n\n- Safer updates",
     assets: [
       {
-        name: "codexhost-1.2.3-windows-x64.exe",
+        name: "codexplus-1.2.3-windows-x64.exe",
         size: 42,
         digest: `sha256:${"ab".repeat(32)}`,
         browser_download_url:
-          "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexhost-1.2.3-windows-x64.exe",
+          "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexplus-1.2.3-windows-x64.exe",
         uploader: { login: "github-actions" },
       },
     ],
@@ -39,18 +39,18 @@ describe("GitHub Release update discovery", () => {
     expect(parsed.version).toBe("1.2.3");
     expect(parsed.releaseNotes).toBe("## Changes\n\n- Safer updates");
     expect(selectInstallerReleaseArtifact(parsed, "windows-x64")).toEqual({
-      name: "codexhost-1.2.3-windows-x64.exe",
+      name: "codexplus-1.2.3-windows-x64.exe",
       source: {
-        url: "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexhost-1.2.3-windows-x64.exe",
+        url: "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexplus-1.2.3-windows-x64.exe",
         sha256: "ab".repeat(32),
         size: 42,
       },
     });
     expect(expectedInstallerAssetName("1.2.3", "macos-arm64")).toBe(
-      "codexhost-1.2.3-macos-arm64.dmg",
+      "codexplus-1.2.3-macos-arm64.dmg",
     );
     expect(expectedInstallerAssetName("1.2.3", "linux-x64")).toBe(
-      "codexhost-1.2.3-linux-x64.tar.gz",
+      "codexplus-1.2.3-linux-x64.tar.gz",
     );
   });
 
@@ -67,10 +67,10 @@ describe("GitHub Release update discovery", () => {
       release({
         assets: [
           {
-            name: "codexhost-1.2.3-windows-x64.exe",
+            name: "codexplus-1.2.3-windows-x64.exe",
             size: 42,
             browser_download_url:
-              "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexhost-1.2.3-windows-x64.exe",
+              "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexplus-1.2.3-windows-x64.exe",
           },
         ],
       }),
@@ -112,7 +112,7 @@ describe("GitHub Release update discovery", () => {
       version: "1.2.3",
     });
     expect(fetchImpl).toHaveBeenCalledWith(
-      CODEXHOST_LATEST_RELEASE_URL,
+      CODEXPLUS_LATEST_RELEASE_URL,
       expect.objectContaining({ redirect: "error" }),
     );
   });
@@ -198,7 +198,7 @@ describe("GitHub Release update discovery", () => {
     });
     await expect(
       fetchLatestGitHubReleaseWithGitHubCli({
-        environment: { CODEXHOST_GH_COMMAND: "/custom/gh" },
+        environment: { CODEXPLUS_GH_COMMAND: "/custom/gh" },
         run,
       }),
     ).resolves.toBeNull();

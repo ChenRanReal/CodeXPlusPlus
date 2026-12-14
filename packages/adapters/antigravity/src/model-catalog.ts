@@ -25,7 +25,7 @@ import {
   type HarnessModelRef,
   type HarnessThinkingOption,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { AntigravityAcpAvailableModel, AntigravityAcpConfigOption } from "./acp-types.js";
 

@@ -4,7 +4,7 @@ import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { DraftAgentController } from "../src/agent-selection-state.js";
 import { restoredThreadOwnership } from "../src/renderer-binding-probe.js";
 import { modelSelectionForAgent } from "../src/versioned-renderer-adapter.js";

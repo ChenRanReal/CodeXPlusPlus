@@ -9,7 +9,7 @@ afterEach(() => {
 
 it("publishes the installed forHost, so a healthy wrapper is never treated as displaced", async () => {
   const fakeWindow = {
-    __codexhostHostRoutingV1: { dispose: vi.fn() },
+    __codexplusHostRoutingV1: { dispose: vi.fn() },
     addEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   } as unknown as Window & typeof globalThis & Record<string, never>;
@@ -25,17 +25,17 @@ it("publishes the installed forHost, so a healthy wrapper is never treated as di
   const native = () => ({});
   const controller = { forHost: native };
   const state = fakeWindow as unknown as {
-    __codexhostInstallRpcSteeringV1(value: unknown): boolean;
-    __codexhostRpcSteeringV1?: { controller: unknown; forHost: unknown; release(): void };
+    __codexplusInstallRpcSteeringV1(value: unknown): boolean;
+    __codexplusRpcSteeringV1?: { controller: unknown; forHost: unknown; release(): void };
   };
 
-  expect(state.__codexhostInstallRpcSteeringV1(controller)).toBe(true);
-  const marker = state.__codexhostRpcSteeringV1;
+  expect(state.__codexplusInstallRpcSteeringV1(controller)).toBe(true);
+  const marker = state.__codexplusRpcSteeringV1;
   expect(marker?.controller).toBe(controller);
   expect(controller.forHost).not.toBe(native);
   expect(marker?.forHost).toBe(controller.forHost);
 
   marker?.release();
-  expect(state.__codexhostRpcSteeringV1).toBeUndefined();
+  expect(state.__codexplusRpcSteeringV1).toBeUndefined();
   expect(controller.forHost).toBe(native);
 });

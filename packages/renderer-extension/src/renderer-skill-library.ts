@@ -1,4 +1,4 @@
-import type { SkillsListParams, SkillsListResult } from "@codexhost/shared-contracts";
+import type { SkillsListParams, SkillsListResult } from "@codexplus/shared-contracts";
 import type { RendererDelegationSkillSource } from "./renderer-delegation-mention.js";
 import type { RendererModelClient } from "./renderer-model-client.js";
 import type { RendererSettingsLocale } from "./settings/localization.js";

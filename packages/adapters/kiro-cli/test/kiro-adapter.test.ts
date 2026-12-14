@@ -6,15 +6,15 @@ import type {
   HarnessPermissionModeId,
   HarnessThinkingOptionId,
   HostInteraction,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostItemIdSchema,
   hostTurnIdSchema,
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
-import { CodexTurnProjector, projectCodexApprovalRequest } from "@codexhost/protocol-core";
+} from "@codexplus/shared-contracts";
+import { CodexTurnProjector, projectCodexApprovalRequest } from "@codexplus/protocol-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -1143,7 +1143,7 @@ describe("Kiro regression lifecycle", () => {
       const result = await adapter.open({
         kind,
         cwd: "/workspace",
-        environment: { MARKER: "thread", CODEXHOST_THREAD_ID: "thread" },
+        environment: { MARKER: "thread", CODEXPLUS_THREAD_ID: "thread" },
         ...(kind === "resume"
           ? {
               nativeRef: nativeSessionRefSchema.parse({
@@ -1159,7 +1159,7 @@ describe("Kiro regression lifecycle", () => {
       expect(environment).toEqual({
         MARKER: "thread",
         BASE: "base",
-        CODEXHOST_THREAD_ID: "thread",
+        CODEXPLUS_THREAD_ID: "thread",
       });
       if (result.ok) expect(result.value.initialState.effectiveModel?.id).toBe("claude-sonnet-4.5");
       await adapter.close();
@@ -1209,7 +1209,7 @@ describe("Kiro regression lifecycle", () => {
         const result = await adapter.open({
           kind,
           cwd: directory,
-          environment: { MARKER: "thread", CODEXHOST_THREAD_ID: "child" },
+          environment: { MARKER: "thread", CODEXPLUS_THREAD_ID: "child" },
           sourceRef: nativeSessionRefSchema.parse({
             harnessId: "kiro-cli",
             nativeSessionId: "source",
@@ -1228,9 +1228,9 @@ describe("Kiro regression lifecycle", () => {
         } as Parameters<KiroAdapter["open"]>[0]);
         expect(result.ok).toBe(true);
         expect(environments).toEqual([
-          { MARKER: "thread", CODEXHOST_THREAD_ID: "child" },
-          { MARKER: "thread", CODEXHOST_THREAD_ID: "child" },
-          { MARKER: "thread", CODEXHOST_THREAD_ID: "child" },
+          { MARKER: "thread", CODEXPLUS_THREAD_ID: "child" },
+          { MARKER: "thread", CODEXPLUS_THREAD_ID: "child" },
+          { MARKER: "thread", CODEXPLUS_THREAD_ID: "child" },
         ]);
         await adapter.close();
       } finally {

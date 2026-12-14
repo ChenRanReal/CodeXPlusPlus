@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use codexhost_platform::{ProcessSnapshot, process_snapshot, terminate_process_instance};
+use codexplus_platform::{ProcessSnapshot, process_snapshot, terminate_process_instance};
 
 struct Fixture {
     directory: PathBuf,
@@ -39,20 +39,20 @@ while True:
     }
 
     fn command(&self) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_codexhost-shim"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_codexplus-shim"));
         for (key, _) in std::env::vars_os() {
-            if key.to_string_lossy().starts_with("CODEXHOST_") {
+            if key.to_string_lossy().starts_with("CODEXPLUS_") {
                 command.env_remove(key);
             }
         }
         command
             .args(["app-server", "--listen", "unix://"])
-            .env("CODEXHOST_STOCK_CODEX_PATH", self.directory.join("codex"))
-            .env("CODEXHOST_REMOTE_SSH_MANAGED", "1")
-            .env("CODEXHOST_DATA_DIR", self.directory.join("data"))
+            .env("CODEXPLUS_STOCK_CODEX_PATH", self.directory.join("codex"))
+            .env("CODEXPLUS_REMOTE_SSH_MANAGED", "1")
+            .env("CODEXPLUS_DATA_DIR", self.directory.join("data"))
             .env("CODEX_HOME", &self.directory)
             .env("FAILURE_READY", self.directory.join("ready"))
-            .env_remove("CODEXHOST_LAUNCHER_PID")
+            .env_remove("CODEXPLUS_LAUNCHER_PID")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -107,7 +107,7 @@ fn failed_start_cleans_descendants(session: &str) {
     let fixture = Fixture::new(session);
     let child = fixture
         .command()
-        .env("CODEXHOST_REMOTE_EXECUTION_SESSION", session)
+        .env("CODEXPLUS_REMOTE_EXECUTION_SESSION", session)
         .spawn()
         .unwrap();
     let descendants = fixture.descendants();
@@ -142,8 +142,8 @@ fn rejected_desktop_handoff_cleans_descendants_ignoring_sigterm() {
     let socket = fixture.directory.join("ipc");
     let listener = UnixListener::bind(&socket).unwrap();
     fs::set_permissions(&socket, fs::Permissions::from_mode(0o600)).unwrap();
-    let helper = Command::new(env!("CARGO_BIN_EXE_codexhost-shim"))
-        .arg(codexhost_platform::AQUA_SPAWN_ARGUMENT)
+    let helper = Command::new(env!("CARGO_BIN_EXE_codexplus-shim"))
+        .arg(codexplus_platform::AQUA_SPAWN_ARGUMENT)
         .arg(&socket)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -154,7 +154,7 @@ fn rejected_desktop_handoff_cleans_descendants_ignoring_sigterm() {
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();
     let mut command = fixture.command();
-    command.env("CODEXHOST_REMOTE_LISTENER_CHILD", "1");
+    command.env("CODEXPLUS_REMOTE_LISTENER_CHILD", "1");
     let environment = command
         .get_envs()
         .filter_map(|(key, value)| {

@@ -4,7 +4,7 @@ import { it } from "node:test";
 import { deflateRawSync } from "node:zlib";
 import { SessionLog, type WireEvent } from "../src/session-log.ts";
 import { capText } from "../src/projector.ts";
-import { webToolOutputPreviews } from "@codexhost/shared-contracts";
+import { webToolOutputPreviews } from "@codexplus/shared-contracts";
 import {
   readToolOutput,
   toolOutputRecords,

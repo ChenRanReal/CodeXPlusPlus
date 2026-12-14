@@ -25,7 +25,7 @@ import {
 const github = /^https:\/\/github\.com\/([\w-]+)\/([\w-][\w.-]*)\/?$/u;
 const githubHeaders = {
   accept: "application/vnd.github+json",
-  "user-agent": "codexhost-desktop-extension-registry",
+  "user-agent": "codexplus-desktop-extension-registry",
 };
 const safeAssetName = /^[\w.-]+\.zip$/iu;
 const sourcesSchema = z
@@ -156,7 +156,7 @@ async function readRepositoryStars(api, headers) {
 async function readDownloadCounts() {
   try {
     const { data } = desktopExtensionHttpUrlSchema.safeParse(
-      process.env.CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL?.trim() || process.env.STATS_URL,
+      process.env.CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL?.trim() || process.env.STATS_URL,
     );
     if (data === undefined) return;
     const url = new URL(data);

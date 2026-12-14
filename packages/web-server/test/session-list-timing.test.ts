@@ -27,12 +27,12 @@ interface Diagnostic {
 }
 
 function fixture(t: TestContext, trace = true) {
-  const previous = process.env.CODEXHOST_TRACE_SESSION_LIST;
-  if (trace) process.env.CODEXHOST_TRACE_SESSION_LIST = "1";
-  else delete process.env.CODEXHOST_TRACE_SESSION_LIST;
+  const previous = process.env.CODEXPLUS_TRACE_SESSION_LIST;
+  if (trace) process.env.CODEXPLUS_TRACE_SESSION_LIST = "1";
+  else delete process.env.CODEXPLUS_TRACE_SESSION_LIST;
   t.after(() => {
-    if (previous === undefined) delete process.env.CODEXHOST_TRACE_SESSION_LIST;
-    else process.env.CODEXHOST_TRACE_SESSION_LIST = previous;
+    if (previous === undefined) delete process.env.CODEXPLUS_TRACE_SESSION_LIST;
+    else process.env.CODEXPLUS_TRACE_SESSION_LIST = previous;
   });
   const root = mkdtempSync(join(tmpdir(), "ch-list-timing-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -168,7 +168,7 @@ for (const background of [false, true]) {
     const request = f.host.request.bind(f.host);
     let blocked = false;
     f.host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-      if (method === "codexhost/thread/catalog/read" && !blocked) {
+      if (method === "codexplus/thread/catalog/read" && !blocked) {
         blocked = true;
         entered.resolve(undefined);
         await gate.promise;
@@ -187,7 +187,7 @@ for (const background of [false, true]) {
     assert.equal(joined.catalog.stages.host_catalog?.calls, 1);
     assert.equal(joined.stages.catalog_wait?.calls, 1);
     assert.equal(
-      f.host.requests.filter(({ method }) => method === "codexhost/thread/catalog/read").length,
+      f.host.requests.filter(({ method }) => method === "codexplus/thread/catalog/read").length,
       1,
     );
     if (!background) {
@@ -220,7 +220,7 @@ it("logs a failed phase once, preserves the RPC error, and leaves unrelated RPCs
   f.host.add("thread", f.root);
   const request = f.host.request.bind(f.host);
   f.host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/thread/catalog/read")
+    if (method === "codexplus/thread/catalog/read")
       throw new RpcError("host/offline", "Sensitive error text");
     return request<T>(method, params);
   };

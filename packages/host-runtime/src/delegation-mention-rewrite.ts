@@ -3,8 +3,8 @@ import {
   stripWorkflowMentions,
   type DelegationMention,
   type WorkflowMention,
-} from "@codexhost/shared-contracts";
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
+} from "@codexplus/shared-contracts";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
 
 import { DELEGATION_SKILL_NAME } from "./delegation-skill.js";
 
@@ -31,14 +31,14 @@ function describeWorkflows(workflows: readonly WorkflowMention[]): string {
 export function delegationMentionInstruction(mentions: readonly DelegationMention[]): string {
   if (mentions.length === 1) {
     return [
-      `[codexhost delegation] The user mentioned ${describeTargets(mentions)}.`,
+      `[codexplus delegation] The user mentioned ${describeTargets(mentions)}.`,
       `Use the ${DELEGATION_SKILL_NAME} skill to delegate this request to that Harness`,
-      "with `delegate start --harness <id>` through the executable in CODEXHOST_CLI_PATH, instead of doing the task yourself.",
+      "with `delegate start --harness <id>` through the executable in CODEXPLUS_CLI_PATH, instead of doing the task yourself.",
     ].join(" ");
   }
   return [
-    `[codexhost delegation] The user mentioned multiple Harnesses in order: ${describeTargets(mentions)}.`,
-    `Use the ${DELEGATION_SKILL_NAME} skill through the executable in CODEXHOST_CLI_PATH.`,
+    `[codexplus delegation] The user mentioned multiple Harnesses in order: ${describeTargets(mentions)}.`,
+    `Use the ${DELEGATION_SKILL_NAME} skill through the executable in CODEXPLUS_CLI_PATH.`,
     "If the user describes a sequential pipeline or stage dependencies (such as plan -> implement -> test -> accept), DO NOT launch all Harnesses in parallel;",
     "run them strictly in order via `workflow run --spec-file <stages.json> --task-file <file>` (or delegate one stage at a time with `--watch true` and wait for completion before launching the next).",
     "Only start multiple `delegate start --harness <id>` calls together when the subtasks are genuinely independent.",
@@ -48,8 +48,8 @@ export function delegationMentionInstruction(mentions: readonly DelegationMentio
 export function workflowMentionInstruction(workflows: readonly WorkflowMention[]): string {
   const first = workflows[0]!;
   return [
-    `[codexhost workflow] The user selected sequential workflow ${describeWorkflows(workflows)}.`,
-    `Use the ${DELEGATION_SKILL_NAME} skill through the executable in CODEXHOST_CLI_PATH to start this workflow once with`,
+    `[codexplus workflow] The user selected sequential workflow ${describeWorkflows(workflows)}.`,
+    `Use the ${DELEGATION_SKILL_NAME} skill through the executable in CODEXPLUS_CLI_PATH to start this workflow once with`,
     `\`workflow run --template ${first.workflowId} --task-file <utf8-file>\` (include any relevant context or prior plan in the task file, and pass \`--from-stage <n>\` if the user asks to start from a later stage), then end your Turn.`,
     "Do NOT call `delegate start` for individual stages yourself; the Host Runtime runs each stage strictly in order, handles fallbacks and rework rounds, and notifies this Thread on gates, questions, failure, or completion.",
   ].join(" ");

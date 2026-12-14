@@ -104,17 +104,17 @@ pub(super) fn ensure_start_allowed(data: &Path) -> io::Result<()> {
     else {
         return Ok(());
     };
-    let Ok(owner_process) = codexhost_platform::process_snapshot(owner) else {
+    let Ok(owner_process) = codexplus_platform::process_snapshot(owner) else {
         return Ok(());
     };
-    let helper = operation.join(format!("codexhost-updater{}", std::env::consts::EXE_SUFFIX));
+    let helper = operation.join(format!("codexplus-updater{}", std::env::consts::EXE_SUFFIX));
     if owner_process.executable.canonicalize()? == helper.canonicalize()? {
         let mut current = std::process::id();
         for _ in 0..16 {
             if current == owner {
                 return Ok(());
             }
-            let Ok(process) = codexhost_platform::process_snapshot(current) else {
+            let Ok(process) = codexplus_platform::process_snapshot(current) else {
                 break;
             };
             if process.parent_id <= 1 || process.parent_id == current {

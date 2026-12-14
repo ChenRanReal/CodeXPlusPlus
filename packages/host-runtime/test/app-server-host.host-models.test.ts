@@ -1,5 +1,5 @@
-import { encodeHarnessPluginRoute } from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { encodeHarnessPluginRoute } from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -21,7 +21,7 @@ describe("Host Model provider", () => {
     writeRequest(fixture.desktopInput, {
       id: 50,
       method: "model/list",
-      params: { modelProvider: "codexhost", includeHidden: true, cursor: null, limit: 100 },
+      params: { modelProvider: "codexplus", includeHidden: true, cursor: null, limit: 100 },
     });
     const response = await fixture.collector.waitFor((message) => requestId(message, 50));
 

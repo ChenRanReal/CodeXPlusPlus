@@ -5,13 +5,13 @@ import type {
   HostItem,
   HostItemSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
   nativeTurnRefSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   CodexTurnProjector,
   projectHistoricalTurn,
@@ -291,8 +291,8 @@ describe("external Harness file summaries", () => {
         item: { id: "a2", arguments: { path: "a.ts", oldText: "new A", newText: "final A" } },
       },
     ];
-    expect(projector.snapshotTurn().codexhostFileOperations).toMatchObject(expected);
-    expect(projector.pendingTurn()).not.toHaveProperty("codexhostFileOperations");
+    expect(projector.snapshotTurn().codexplusFileOperations).toMatchObject(expected);
+    expect(projector.pendingTurn()).not.toHaveProperty("codexplusFileOperations");
     expect(files(projector.snapshotTurn())[0]?.changes.map((change) => change.path)).toEqual([
       "a.ts",
       "b.ts",
@@ -302,8 +302,8 @@ describe("external Harness file summaries", () => {
       turnId,
       outcome: { status: "succeeded" },
     });
-    expect(completed.completedTurn).not.toHaveProperty("codexhostFileOperations");
-    expect(projector.snapshotTurn(completed.completedTurn).codexhostFileOperations).toMatchObject(
+    expect(completed.completedTurn).not.toHaveProperty("codexplusFileOperations");
+    expect(projector.snapshotTurn(completed.completedTurn).codexplusFileOperations).toMatchObject(
       expected,
     );
     const snapshot: HostTurnSnapshot = {
@@ -318,7 +318,7 @@ describe("external Harness file summaries", () => {
       outcome: { status: "succeeded" },
     };
     expect(
-      projectHistoricalTurn({ turnId, cwd: "/w", snapshot }).codexhostFileOperations,
+      projectHistoricalTurn({ turnId, cwd: "/w", snapshot }).codexplusFileOperations,
     ).toMatchObject(expected);
   });
 
@@ -360,7 +360,7 @@ describe("external Harness file summaries", () => {
         },
       });
     }
-    expect(projector.snapshotTurn().codexhostFileOperations).toMatchObject([
+    expect(projector.snapshotTurn().codexplusFileOperations).toMatchObject([
       { item: { id: "edit", status: "completed" } },
       { item: { id: "failed", status: "failed", error: { message: "not found" } } },
     ]);

@@ -1,4 +1,4 @@
-import type { JsonRpcRequest } from "@codexhost/shared-contracts";
+import type { JsonRpcRequest } from "@codexplus/shared-contracts";
 
 export interface DecodedThreadInjectItemsRequest {
   threadId: string;

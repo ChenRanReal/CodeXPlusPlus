@@ -6,13 +6,13 @@ import type {
   HarnessUsageEntry,
   HarnessUsageSource,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   nativeTimeMs,
   usageEntryFromRequest,
   usageSessionTitle,
   withUsageSession,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 import type { SessionMessageInfo } from "@opencode/client";
 
 import { v2UsageRequest } from "./v2/usage.js";

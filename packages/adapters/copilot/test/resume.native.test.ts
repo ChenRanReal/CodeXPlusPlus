@@ -15,7 +15,7 @@ const resumeConfig = {
   onPermissionRequest: () => ({ kind: "denied-interactively-by-user" as const }),
 };
 
-describe.runIf(process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1")(
+describe.runIf(process.env.CODEXPLUS_COPILOT_NATIVE_TEST === "1")(
   "real Copilot strict resume of owned journal fixtures (no model requests)",
   () => {
     it("rejects missing and corrupt journals without creating or repairing history", async () => {

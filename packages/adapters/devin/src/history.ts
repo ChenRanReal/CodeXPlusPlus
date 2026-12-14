@@ -4,8 +4,8 @@ import type {
   HarnessError,
   HostThreadSnapshot,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
-import { nativeCheckpointRefSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { nativeCheckpointRefSchema } from "@codexplus/shared-contracts";
 import { devinReplayTurnKey, devinSnapshot } from "./projection.js";
 import { DevinTransport, type DevinTransportOptions } from "./transport.js";
 

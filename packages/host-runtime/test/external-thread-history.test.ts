@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 
 import {
   ExternalHistoryRequestError,
@@ -65,10 +65,10 @@ describe("External Thread history pagination", () => {
   });
 
   it("projects summary and full Turn item views", () => {
-    const turns = [{ ...turn(1), codexhostFileOperations: [] }];
+    const turns = [{ ...turn(1), codexplusFileOperations: [] }];
     for (const itemsView of ["summary", "notLoaded"]) {
       expect(listExternalTurns(turns, { itemsView }).data[0]).not.toHaveProperty(
-        "codexhostFileOperations",
+        "codexplusFileOperations",
       );
     }
     expect(listExternalTurns(turns, {}).data[0]).toMatchObject({
@@ -77,7 +77,7 @@ describe("External Thread history pagination", () => {
     });
     expect(listExternalTurns(turns, { itemsView: "full" }).data[0]).toMatchObject({
       itemsView: "full",
-      codexhostFileOperations: [],
+      codexplusFileOperations: [],
       items: [{ id: "user-1" }, { id: "tool-1" }, { id: "agent-1" }],
     });
   });

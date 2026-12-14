@@ -3,12 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import type { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import { HarnessPreferencesStore } from "@codexhost/harness-plugin-files";
-import { MappingStore } from "@codexhost/mapping-store";
-import { CodexTurnProjector, type ExternalHarnessId } from "@codexhost/protocol-core";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import type { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import { HarnessPreferencesStore } from "@codexplus/harness-plugin-files";
+import { MappingStore } from "@codexplus/mapping-store";
+import { CodexTurnProjector, type ExternalHarnessId } from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   harnessModelCatalogSchema,
@@ -18,7 +18,7 @@ import {
   hostThreadIdSchema,
   hostItemIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import { runDelegationCli } from "../src/delegation-cli.js";
@@ -36,7 +36,7 @@ async function fixture(
   environment: NodeJS.ProcessEnv = {},
   externalThreadBusy: (thread: ExternalThread) => boolean = (thread) => thread.running,
 ) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-delegation-coordinator-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-delegation-coordinator-"));
   environment = { CODEX_HOME: directory, ...environment };
   const store = new MappingStore({ directory });
   const preferences = new HarnessPreferencesStore(directory);
@@ -227,8 +227,8 @@ describe("HarnessDelegationCoordinator", () => {
             "parent-thread",
           ],
           environment: {
-            CODEXHOST_RUNTIME_ENDPOINT: server.endpoint,
-            CODEXHOST_RUNTIME_TOKEN: "test-token",
+            CODEXPLUS_RUNTIME_ENDPOINT: server.endpoint,
+            CODEXPLUS_RUNTIME_TOKEN: "test-token",
           },
           output,
         }),
@@ -258,7 +258,7 @@ describe("HarnessDelegationCoordinator", () => {
         harnessId: harnessIdSchema.parse("pi"),
         cwd: "/synthetic",
         title: "Parent",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         ephemeral: false,
         historyMode: "paginated",
       });
@@ -277,7 +277,7 @@ describe("HarnessDelegationCoordinator", () => {
         harnessId: harnessIdSchema.parse("pi"),
         cwd: "/synthetic",
         title: "Plain",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         ephemeral: false,
         historyMode: "paginated",
       });
@@ -303,7 +303,7 @@ describe("HarnessDelegationCoordinator", () => {
         harnessId: harnessIdSchema.parse("pi"),
         cwd: "/synthetic",
         title: "Project review",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         ephemeral: false,
         historyMode: "paginated",
       });
@@ -360,7 +360,7 @@ describe("HarnessDelegationCoordinator", () => {
           harnessId: harnessIdSchema.parse("pi"),
           cwd: "/synthetic",
           ...(title !== undefined ? { title } : {}),
-          transportModelId: "codexhost/pi-native",
+          transportModelId: "codexplus/pi-native",
           ephemeral: false,
           historyMode: "paginated",
         });
@@ -470,9 +470,9 @@ describe("HarnessDelegationCoordinator", () => {
 
   it("receives, persists, and resumes WorkBuddy delegation through the ordinary Thread path", async () => {
     const environment = {
-      CODEXHOST_CLI_PATH: "/opt/codexhost/bin/codexhost",
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-      CODEXHOST_RUNTIME_TOKEN: "runtime-token",
+      CODEXPLUS_CLI_PATH: "/opt/codexplus/bin/codexplus",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+      CODEXPLUS_RUNTIME_TOKEN: "runtime-token",
     };
     const adapter = new RecordingAdapter(harnessIdSchema.parse("workbuddy"));
     const value = await fixture(adapter, async () => undefined, environment);
@@ -497,7 +497,7 @@ describe("HarnessDelegationCoordinator", () => {
         executionPolicy: "unattended-full-access",
         environment: {
           ...environment,
-          CODEXHOST_THREAD_ID: started.threadId,
+          CODEXPLUS_THREAD_ID: started.threadId,
         },
       });
       await expect(value.repository.find(started.threadId)).resolves.toMatchObject({
@@ -526,7 +526,7 @@ describe("HarnessDelegationCoordinator", () => {
         kind: "resume",
         environment: {
           ...environment,
-          CODEXHOST_THREAD_ID: started.threadId,
+          CODEXPLUS_THREAD_ID: started.threadId,
         },
         nativeRef: { harnessId: "workbuddy" },
       });
@@ -550,7 +550,7 @@ describe("HarnessDelegationCoordinator", () => {
         harnessId: harnessIdSchema.parse("pi"),
         cwd: "/parent-workspace",
         title: "parent",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         ephemeral: false,
         historyMode: "paginated",
       });
@@ -612,7 +612,7 @@ describe("HarnessDelegationCoordinator", () => {
       });
       expect(adapter.openInputs[0]).toMatchObject({ model, thinkingOptionId });
       expect(result.configuration?.requested).toEqual({ model, thinkingOptionId });
-      expect((await value.repository.list())[0]?.transportModelId).not.toBe("codexhost/pi-native");
+      expect((await value.repository.list())[0]?.transportModelId).not.toBe("codexplus/pi-native");
     } finally {
       await value.close();
     }

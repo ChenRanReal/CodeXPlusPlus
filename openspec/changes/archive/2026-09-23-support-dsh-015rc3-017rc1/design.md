@@ -8,7 +8,7 @@
 
 **Goals:** 证明并交付 `0.1.5-rc.3` 与 `0.1.7-rc.1` 的本机托管 Web 对接；保留已验证的旧版本行为；使 OpenSpec、代码、测试、版本提示和验证记录一致；向 upstream `main` 提交可审阅的中文 PR。
 
-**Non-Goals:** 移植 DSH 新 UI、浏览器/计算机操作、全部 0.1.7 产品功能，或把 DSH 原生 Session 迁移逻辑复制进 codexhost；不升级其他 Harness 或重构公共包。
+**Non-Goals:** 移植 DSH 新 UI、浏览器/计算机操作、全部 0.1.7 产品功能，或把 DSH 原生 Session 迁移逻辑复制进 codexplus；不升级其他 Harness 或重构公共包。
 
 ## Decisions
 
@@ -28,7 +28,7 @@
 
 ## Migration Plan
 
-先提交规划和协议证据，再实现与验证；只有通过相应版本的真实 Gate 才把它写进“已验证”列表。发布后使用 DSH 自身提供的 V3→V4 迁移；本变更不自动升级用户 CLI 或降级原生数据。回退 codexhost 时，较旧 Adapter 不保证读取已迁移至 V4 的会话；不得把 V4 旧 checkpoint 当 V3 使用。
+先提交规划和协议证据，再实现与验证；只有通过相应版本的真实 Gate 才把它写进“已验证”列表。发布后使用 DSH 自身提供的 V3→V4 迁移；本变更不自动升级用户 CLI 或降级原生数据。回退 codexplus 时，较旧 Adapter 不保证读取已迁移至 V4 的会话；不得把 V4 旧 checkpoint 当 V3 使用。
 
 ## Open Questions
 

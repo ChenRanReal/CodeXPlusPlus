@@ -8,7 +8,7 @@ import { hostThreadIdSchema, hostTurnIdSchema } from "./ids.js";
  * compaction as manual only through its own client-side registration, so the
  * Renderer uses this signal to register the compaction the same way.
  */
-export const THREAD_MANUAL_COMPACTION_STARTED_METHOD = "codexhost/thread/manual-compaction/started";
+export const THREAD_MANUAL_COMPACTION_STARTED_METHOD = "codexplus/thread/manual-compaction/started";
 export const threadManualCompactionStartedSchema = z.strictObject({
   threadId: hostThreadIdSchema,
   turnId: hostTurnIdSchema,

@@ -6,8 +6,8 @@ import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 import type { PermissionUpdate, Query, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
-import { harnessThinkingOptionIdSchema } from "@codexhost/shared-contracts";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexplus/harness-adapter";
+import { harnessThinkingOptionIdSchema } from "@codexplus/shared-contracts";
 
 import {
   ClaudeSdkModelInspector,
@@ -1163,8 +1163,8 @@ describe("ClaudeSdkTransport process environment", () => {
 
     await value.transport.start();
     expect(options(value).env).toMatchObject({
-      CLAUDE_CODE_ENTRYPOINT: "codexhost-sdk",
-      CLAUDE_AGENT_SDK_CLIENT_APP: "codexhost-claude-code-adapter/0.0.0",
+      CLAUDE_CODE_ENTRYPOINT: "codexplus-sdk",
+      CLAUDE_AGENT_SDK_CLIENT_APP: "codexplus-claude-code-adapter/0.0.0",
     });
     await value.transport.close();
   });
@@ -1385,7 +1385,7 @@ describe("ClaudeSdkTransport Model control", () => {
   it("detects Model selection without probing Context Usage", async () => {
     const value = fixture();
     value.fakeQuery.getContextUsage.mockRejectedValueOnce(new Error("must not be called"));
-    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-inspect-"));
+    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-inspect-"));
     try {
       const inspector = new ClaudeSdkModelInspector({
         command: process.execPath,
@@ -1404,7 +1404,7 @@ describe("ClaudeSdkTransport Model control", () => {
 
   it("inspects initialization Models with persistence disabled", async () => {
     const value = fixture();
-    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-inspect-"));
+    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-inspect-"));
     const inspector = new ClaudeSdkModelInspector({
       command: process.execPath,
       environment: { CLAUDE_CONFIG_DIR: configDirectory, PATH: "/usr/bin:/bin:/usr/sbin:/sbin" },
@@ -1467,7 +1467,7 @@ describe("ClaudeSdkTransport Model control", () => {
         },
       ],
     });
-    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-picker-"));
+    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-picker-"));
     try {
       await writeFile(
         path.join(configDirectory, "settings.json"),

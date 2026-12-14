@@ -5,7 +5,7 @@ import type {
   HarnessModelCatalog,
   HarnessModelRef,
   HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   createDelegationDefaultPill,

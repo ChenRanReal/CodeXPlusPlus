@@ -25,4 +25,4 @@ Shared Contracts SHALL export one strict browser-safe Harness Session Import can
 #### Scenario: Shared Contracts is bundled for browser
 
 - **WHEN** the representative import Schemas are bundled from the package public entry
-- **THEN** the build SHALL contain no Node.js builtin, Electron private API, DSH package or other codexhost Runtime dependency
+- **THEN** the build SHALL contain no Node.js builtin, Electron private API, DSH package or other codexplus Runtime dependency

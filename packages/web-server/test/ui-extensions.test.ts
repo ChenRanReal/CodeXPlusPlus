@@ -20,7 +20,7 @@ import {
   commandInvocation,
   resolveHarnessExecutable,
   withNodeRuntimeOnPath,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 import { DataDir } from "../src/store.ts";
 import { extensionInstallSpec } from "../src/ui-extension-install.ts";
@@ -37,7 +37,7 @@ function item<T>(values: readonly T[], index = 0): T {
 }
 
 function dataDir(t: TestContext): DataDir {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-ui-extensions-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-ui-extensions-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   return new DataDir(root);
 }

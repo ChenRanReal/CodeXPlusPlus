@@ -21,7 +21,7 @@
   background: var(--dsw-alias-bg-base);
 }
 
-:global(body[data-codexhost-wallpaper]) .root[data-expanded] [data-open] [data-disclosure-row] {
+:global(body[data-codexplus-wallpaper]) .root[data-expanded] [data-open] [data-disclosure-row] {
   background: color-mix(in srgb, var(--dsw-alias-bg-base) 76%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -29,7 +29,7 @@
 }
 
 :global(
-    body[data-codexhost-wallpaper]
+    body[data-codexplus-wallpaper]
       [data-chat-flow-key]:not([data-chat-flow-key] *, [data-chat-near-viewport])
   )
   .root[data-expanded]

@@ -2,7 +2,7 @@
 
 ### Requirement: Session visibility is one-way
 
-codexhost SHALL list and restore DeepSeek Native Sessions as standard Threads only when Mapping Store contains a ready External Thread record. Normal create MAY establish that record for either supported generation. A pre-existing Session MAY enter Mapping Store only after the user invokes the explicit local import flow and Host proves that it is an eligible exact `0.1.2-rc.1` Modern Session. Legacy Sessions, Subagents, blank Sessions and all other unmapped DSH Sessions MUST NOT be claimed as codexhost Thread ownership.
+codexplus SHALL list and restore DeepSeek Native Sessions as standard Threads only when Mapping Store contains a ready External Thread record. Normal create MAY establish that record for either supported generation. A pre-existing Session MAY enter Mapping Store only after the user invokes the explicit local import flow and Host proves that it is an eligible exact `0.1.2-rc.1` Modern Session. Legacy Sessions, Subagents, blank Sessions and all other unmapped DSH Sessions MUST NOT be claimed as codexplus Thread ownership.
 
 #### Scenario: DSH contains pre-existing Modern Sessions
 
@@ -22,8 +22,8 @@ codexhost SHALL list and restore DeepSeek Native Sessions as standard Threads on
 - **THEN** explicit Session import SHALL be unavailable
 - **AND** existing Legacy create and mapped recovery behavior SHALL remain unchanged
 
-#### Scenario: codexhost restarts
+#### Scenario: codexplus restarts
 
 - **WHEN** Mapping Store contains created and explicitly imported DeepSeek Native Session references while DSH contains additional Sessions
-- **THEN** codexhost SHALL restore only the mapped Sessions through their exact Native IDs
+- **THEN** codexplus SHALL restore only the mapped Sessions through their exact Native IDs
 - **AND** it SHALL not automatically enumerate additional DSH Sessions into standard ownership

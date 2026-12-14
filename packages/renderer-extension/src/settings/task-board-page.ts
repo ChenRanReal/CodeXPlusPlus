@@ -8,7 +8,7 @@ import {
   type TaskBoardAgent,
   type TaskBoardRequest,
   type TaskBoardSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { createRendererAgentIcon, rendererAgentLabel } from "../renderer-agent-icon.js";
 import { createRendererSettingsIcon, type RendererSettingsIconName } from "./icons.js";
@@ -160,7 +160,7 @@ export function createTaskBoardPage(
   button.type = "button";
   button.title = copy.title;
   button.setAttribute("aria-label", copy.title);
-  button.setAttribute("data-codexhost-task-board-trigger", "");
+  button.setAttribute("data-codexplus-task-board-trigger", "");
   button.style.position = "relative";
   button.style.display = "inline-flex";
   button.style.alignItems = "center";
@@ -184,7 +184,7 @@ export function createTaskBoardPage(
     const emphasized = Boolean(controller) || buttonHovered;
     button.style.background = emphasized ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
     button.style.color = emphasized ? RAIL_ICON_HOVER_COLOR : RAIL_ICON_COLOR;
-    if (button.dataset.codexhostNavLayout === "sidebar" && !emphasized) {
+    if (button.dataset.codexplusNavLayout === "sidebar" && !emphasized) {
       const sample = button.ownerDocument.querySelector<HTMLElement>("[data-sidebar-destination]");
       const color = sample ? button.ownerDocument.defaultView?.getComputedStyle(sample).color : "";
       if (color) button.style.color = color;
@@ -203,7 +203,7 @@ export function createTaskBoardPage(
 
   // Shadow host & root page surface.
   const host = doc.createElement("div");
-  host.setAttribute("data-codexhost-task-board-shell", "v1");
+  host.setAttribute("data-codexplus-task-board-shell", "v1");
   host.lang = copy.locale;
   host.style.colorScheme = "inherit";
   const shadow = host.attachShadow({ mode: "open" });

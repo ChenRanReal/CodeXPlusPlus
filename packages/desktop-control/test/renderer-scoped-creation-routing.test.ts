@@ -30,7 +30,7 @@ function fixture() {
 describe("draft-scoped native creation routing", () => {
   it("restores only the identified draft's route and preserves other creation inputs", async () => {
     const f = fixture();
-    f.control.selectDraft(draft, "codexhost/pi-native");
+    f.control.selectDraft(draft, "codexplus/pi-native");
     const input = {
       collaborationMode: mode("gpt-reserve"),
       permissionsConfig: { sandbox: "workspace-write" },
@@ -39,7 +39,7 @@ describe("draft-scoped native creation routing", () => {
     };
     const options = { clientThreadId: draft, onSettled: vi.fn() };
     const result = await f.manager.startConversation(input, options);
-    expect(result).toEqual({ ...input, collaborationMode: mode("codexhost/pi-native") });
+    expect(result).toEqual({ ...input, collaborationMode: mode("codexplus/pi-native") });
     expect(input.collaborationMode.settings.model).toBe("gpt-reserve");
     expect(f.started).toHaveBeenCalledWith(result, options);
     expect(f.started.mock.contexts[0]).toBe(f.manager);
@@ -52,8 +52,8 @@ describe("draft-scoped native creation routing", () => {
       await ready.promise;
       return input;
     });
-    f.control.selectDraft(draft, "codexhost/pi-native");
-    f.control.selectDraft("client-new-thread:b", "codexhost/claude-code-native");
+    f.control.selectDraft(draft, "codexplus/pi-native");
+    f.control.selectDraft("client-new-thread:b", "codexplus/claude-code-native");
     const first = f.manager.startConversation(
       { collaborationMode: mode("gpt-reserve") },
       { clientThreadId: draft },
@@ -62,27 +62,27 @@ describe("draft-scoped native creation routing", () => {
       { collaborationMode: mode("gpt-reserve") },
       { clientThreadId: "client-new-thread:b" },
     );
-    f.control.selectDraft(draft, "codexhost/opencode-native");
+    f.control.selectDraft(draft, "codexplus/opencode-native");
     ready.resolve(undefined);
-    await expect(first).resolves.toMatchObject({ collaborationMode: mode("codexhost/pi-native") });
+    await expect(first).resolves.toMatchObject({ collaborationMode: mode("codexplus/pi-native") });
     await expect(second).resolves.toMatchObject({
-      collaborationMode: mode("codexhost/claude-code-native"),
+      collaborationMode: mode("codexplus/claude-code-native"),
     });
   });
 
   it("keeps official reserve, unrelated drafts and explicit schedules unchanged", async () => {
     const f = fixture();
-    f.control.selectDraft(draft, "codexhost/pi-native");
+    f.control.selectDraft(draft, "codexplus/pi-native");
     for (const options of [{}, { clientThreadId: "client-new-thread:official" }]) {
       const input = { collaborationMode: mode("gpt-reserve") };
       await expect(f.manager.startConversation(input, options)).resolves.toBe(input);
     }
     const scheduled = {
-      collaborationMode: mode("codexhost/claude-code-native"),
+      collaborationMode: mode("codexplus/claude-code-native"),
       cwd: "/project",
       input: [],
     };
-    const explicit = { collaborationMode: mode("codexhost/opencode-native") };
+    const explicit = { collaborationMode: mode("codexplus/opencode-native") };
     await expect(f.manager.startConversation(explicit, { clientThreadId: draft })).resolves.toBe(
       explicit,
     );
@@ -93,7 +93,7 @@ describe("draft-scoped native creation routing", () => {
     const f = fixture();
     const sourceMode = mode("gpt-reserve");
     const serialized = JSON.stringify(sourceMode);
-    f.control.selectDraft(draft, "codexhost/pi-native", [sourceMode]);
+    f.control.selectDraft(draft, "codexplus/pi-native", [sourceMode]);
     const copied = { ...sourceMode, settings: { ...sourceMode.settings, reasoning_effort: "low" } };
     expect(JSON.stringify(copied)).toBe(
       JSON.stringify({
@@ -107,7 +107,7 @@ describe("draft-scoped native creation routing", () => {
         { clientThreadId: "client-new-thread:background" },
       ),
     ).resolves.toMatchObject({
-      collaborationMode: { settings: { model: "codexhost/pi-native", reasoning_effort: "low" } },
+      collaborationMode: { settings: { model: "codexplus/pi-native", reasoning_effort: "low" } },
     });
     f.control.selectDraft(draft, null);
     const official = { collaborationMode: copied };
@@ -124,14 +124,14 @@ describe("draft-scoped native creation routing", () => {
     const source = mode("native");
     const other = "client-new-thread:other";
     const background = { clientThreadId: "client-new-thread:background" };
-    f.control.selectDraft(draft, "codexhost/pi-native", [source]);
+    f.control.selectDraft(draft, "codexplus/pi-native", [source]);
     const retired = { collaborationMode: { ...source } };
     f.control.selectDraft(draft, null);
-    f.control.selectDraft(other, "codexhost/claude-code-native", [source]);
+    f.control.selectDraft(other, "codexplus/claude-code-native", [source]);
     await expect(
       f.manager.startConversation({ collaborationMode: { ...source } }, background),
-    ).resolves.toMatchObject({ collaborationMode: mode("codexhost/claude-code-native") });
-    f.control.selectDraft(draft, "codexhost/pi-native");
+    ).resolves.toMatchObject({ collaborationMode: mode("codexplus/claude-code-native") });
+    f.control.selectDraft(draft, "codexplus/pi-native");
     await expect(f.manager.startConversation(retired, background)).resolves.toBe(retired);
   });
 
@@ -139,27 +139,27 @@ describe("draft-scoped native creation routing", () => {
     const f = fixture();
     const source = mode("native");
     const frozen = Object.freeze(mode("native"));
-    expect(() => f.control.selectDraft(draft, "codexhost/pi-native", [source, frozen])).toThrow();
+    expect(() => f.control.selectDraft(draft, "codexplus/pi-native", [source, frozen])).toThrow();
     const input = { collaborationMode: source };
     await expect(f.manager.startConversation(input, { clientThreadId: draft })).resolves.toBe(
       input,
     );
     const other = "client-new-thread:other";
-    f.control.selectDraft(draft, "codexhost/pi-native", [source]);
-    expect(() => f.control.selectDraft(other, "codexhost/claude-code-native", [source])).toThrow();
+    f.control.selectDraft(draft, "codexplus/pi-native", [source]);
+    expect(() => f.control.selectDraft(other, "codexplus/claude-code-native", [source])).toThrow();
     const official = { collaborationMode: mode("native") };
     await expect(f.manager.startConversation(official, { clientThreadId: other })).resolves.toBe(
       official,
     );
     await expect(
       f.manager.startConversation(input, { clientThreadId: "client-new-thread:background" }),
-    ).resolves.toMatchObject({ collaborationMode: mode("codexhost/pi-native") });
+    ).resolves.toMatchObject({ collaborationMode: mode("codexplus/pi-native") });
   });
 
   it("clears all draft routes on adapter disposal and does not route through another Host", async () => {
     const local = fixture();
     const remote = fixture();
-    local.control.selectDraft(draft, "codexhost/pi-native");
+    local.control.selectDraft(draft, "codexplus/pi-native");
     const input = { collaborationMode: mode("gpt-reserve") };
     await expect(remote.manager.startConversation(input, { clientThreadId: draft })).resolves.toBe(
       input,

@@ -1,4 +1,4 @@
-import { committedReactAncestors } from "@codexhost/desktop-control/renderer-bindings";
+import { committedReactAncestors } from "@codexplus/desktop-control/renderer-bindings";
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -18,7 +18,7 @@ export function isNativeModelLockedAppearanceButton(button: Element): boolean {
     button.disabled !== true ||
     button.getAttribute("data-composer-navigation-target") !== "reasoning" ||
     button.hasAttribute("aria-haspopup") ||
-    button.hasAttribute("data-codexhost-model-control")
+    button.hasAttribute("data-codexplus-model-control")
   ) {
     return false;
   }

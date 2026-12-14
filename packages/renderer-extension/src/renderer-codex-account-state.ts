@@ -1,4 +1,4 @@
-import type { CodexAccountListResult, CodexAccountSummary } from "@codexhost/shared-contracts";
+import type { CodexAccountListResult, CodexAccountSummary } from "@codexplus/shared-contracts";
 import type { RendererModelClient } from "./renderer-model-client.js";
 
 export function resolveCurrentCodexAccountId(

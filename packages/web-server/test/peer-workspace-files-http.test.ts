@@ -62,7 +62,7 @@ async function withServer(
 }
 
 test("Peer workspace-files RPC serves confined read, stat, list, baseFile readBytes multipart, Office convert, and download", async () => {
-  const outer = await mkdtemp(join(tmpdir(), "codexhost-peer-ws-files-"));
+  const outer = await mkdtemp(join(tmpdir(), "codexplus-peer-ws-files-"));
   const workspace = join(outer, "workspace");
   const outsideFile = join(outer, "secret.txt");
   const fakePdf = Buffer.from("%PDF-1.4\nconfined-office\n%%EOF\n");
@@ -331,7 +331,7 @@ test(
   "TOCTOU regression: parent directory swapped to outside symlink between validation and open is rejected across read, readBytes, Office, list, and download",
   { skip: process.platform === "win32" },
   async () => {
-    const outer = await mkdtemp(join(tmpdir(), "codexhost-peer-toctou-"));
+    const outer = await mkdtemp(join(tmpdir(), "codexplus-peer-toctou-"));
     const workspace = join(outer, "workspace");
     const outsideDir = join(outer, "outside");
     const subDir = join(workspace, "sub");
@@ -457,7 +457,7 @@ test(
 );
 
 test("Peer early abort cancels resolveWorkspaceRoot before starting Office conversion and aborts active convertOffice", async () => {
-  const outer = await mkdtemp(join(tmpdir(), "codexhost-peer-abort-"));
+  const outer = await mkdtemp(join(tmpdir(), "codexplus-peer-abort-"));
   const workspace = join(outer, "workspace");
   await mkdir(workspace, { recursive: true });
   await writeFile(join(workspace, "slides.pptx"), "pptx-bytes");
@@ -588,7 +588,7 @@ test(
   "Peer workspace-files enforces symlink escape rejection consistently across preview, Office, and download",
   { skip: process.platform === "win32" },
   async () => {
-    const outer = await mkdtemp(join(tmpdir(), "codexhost-peer-symlink-"));
+    const outer = await mkdtemp(join(tmpdir(), "codexplus-peer-symlink-"));
     const workspace = join(outer, "workspace");
     const outsideDir = join(outer, "outside");
     let officeCalled = 0;
@@ -774,7 +774,7 @@ test("validatePeerWorkspacePath handles Windows /D:/... drive prefix and rejects
 });
 
 test("Peer workspace-files /search lists matching workspace paths, excludes .git/node_modules, and rejects unknown threads and invalid queries", async () => {
-  const outer = await mkdtemp(join(tmpdir(), "codexhost-peer-ws-search-"));
+  const outer = await mkdtemp(join(tmpdir(), "codexplus-peer-ws-search-"));
   const workspace = join(outer, "workspace");
   const searchCache = new WorkspaceFileSearchCache();
   try {

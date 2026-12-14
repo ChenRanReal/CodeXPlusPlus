@@ -4,7 +4,7 @@ import {
   resolveBinaryUninstaller,
   resolveNpmUninstaller,
   userInstallationPaths,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolveQoderExecutable } from "./qoder-command.js";
 import type { QoderVariant } from "./qoder-runtime.js";
 

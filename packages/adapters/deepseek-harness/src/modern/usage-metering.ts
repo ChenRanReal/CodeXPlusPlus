@@ -1,4 +1,4 @@
-import { parseHostUsageRequest, type HostUsageRequest } from "@codexhost/harness-adapter";
+import { parseHostUsageRequest, type HostUsageRequest } from "@codexplus/harness-adapter";
 
 import { expandAssistantStream } from "../profiles/v4.js";
 import type { ModernJournalEvent } from "./journal.js";

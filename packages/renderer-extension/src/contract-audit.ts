@@ -1,4 +1,4 @@
-import { findScopedDraftModelBinding } from "@codexhost/desktop-control/renderer-bindings";
+import { findScopedDraftModelBinding } from "@codexplus/desktop-control/renderer-bindings";
 
 import {
   CODEX_COMPOSER_SELECTOR,
@@ -72,7 +72,7 @@ export interface RendererContractAuditInspection {
 
 declare global {
   interface Window {
-    __codexhostContractAuditV1?: RendererContractAuditApi;
+    __codexplusContractAuditV1?: RendererContractAuditApi;
   }
 }
 
@@ -150,11 +150,11 @@ export function inspectRendererContracts(
   ownerWindow: Window = window,
 ): RendererContractAuditInspection {
   const composers = [...ownerWindow.document.querySelectorAll<Element>(CODEX_COMPOSER_SELECTOR)];
-  const binding = ownerWindow.__codexhostRendererBindingProbeV1;
+  const binding = ownerWindow.__codexplusRendererBindingProbeV1;
   const status = binding?.status();
   const adapterState = status?.adapter.state ?? "absent";
-  const titlePolicy = ownerWindow.__codexhostMainProcessTitlePolicyV1;
-  const draftPolicy = ownerWindow.__codexhostDraftPrewarmPolicyV1;
+  const titlePolicy = ownerWindow.__codexplusMainProcessTitlePolicyV1;
+  const draftPolicy = ownerWindow.__codexplusDraftPrewarmPolicyV1;
   return {
     schemaVersion: RENDERER_CONTRACT_AUDIT_SCHEMA_VERSION,
     composer: inspectRendererComposerContract(ownerWindow.document),

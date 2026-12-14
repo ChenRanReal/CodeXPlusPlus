@@ -71,7 +71,7 @@ export function retainRendererHostResponses(
       !retired &&
       event.type === "started" &&
       typeof event.method === "string" &&
-      event.method.startsWith("codexhost/")
+      event.method.startsWith("codexplus/")
     )
       pending.add(id);
     else if (event.type === "completed" || event.type === "failed") {

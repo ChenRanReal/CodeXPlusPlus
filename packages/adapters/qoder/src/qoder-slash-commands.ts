@@ -2,12 +2,12 @@ import {
   isExcludedLiveCommand,
   type HarnessCommandInvocation,
   type HarnessResult,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
   type HarnessCommandDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { QoderSlashCommand } from "./qoder-sdk-types.js";
 
 export const QODER_FALLBACK_COMMAND_CATALOG: HarnessCommandCatalog =

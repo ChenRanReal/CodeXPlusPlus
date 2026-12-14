@@ -7,7 +7,7 @@ import {
   resolveHarnessExecutable,
   runInstallationCommand,
   versionFromOutput,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolveOmpExecutable } from "./command.js";
 
 export function createOmpInstallation(environment: NodeJS.ProcessEnv, command?: string) {

@@ -12,7 +12,7 @@ import {
   type HarnessPreferenceScope,
   type HarnessPreferenceSnapshot,
   type HarnessPreferenceValues,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 type Document = ReturnType<typeof harnessPreferencesDocumentSchema.parse>;
 type MigrateModels = (values: HarnessPreferenceValues, migrated: Set<string>) => Promise<void>;

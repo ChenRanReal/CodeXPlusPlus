@@ -8,7 +8,7 @@
 
 ### Requirement: 自动申请证书
 
-注册成功后，如果没有可用证书，Web SHALL 向证书机构申请，使用 TLS-ALPN-01 验证。可用证书 MUST 同时满足：覆盖当前主机名、处于有效期内、与证书私钥匹配。ACME 账户私钥和证书私钥 MUST 在本机生成，MUST NOT 发送给 Relay 或其他任何一方。申请成功后新证书 SHALL 立即用于手机连接，不重启 Web 或 Host。证书机构默认是 Let's Encrypt 生产环境，可用环境变量 `CODEXHOST_RELAY_ACME_DIRECTORY` 改为其他 ACME 目录。
+注册成功后，如果没有可用证书，Web SHALL 向证书机构申请，使用 TLS-ALPN-01 验证。可用证书 MUST 同时满足：覆盖当前主机名、处于有效期内、与证书私钥匹配。ACME 账户私钥和证书私钥 MUST 在本机生成，MUST NOT 发送给 Relay 或其他任何一方。申请成功后新证书 SHALL 立即用于手机连接，不重启 Web 或 Host。证书机构默认是 Let's Encrypt 生产环境，可用环境变量 `CODEXPLUS_RELAY_ACME_DIRECTORY` 改为其他 ACME 目录。
 
 #### Scenario: 首次开启中转
 

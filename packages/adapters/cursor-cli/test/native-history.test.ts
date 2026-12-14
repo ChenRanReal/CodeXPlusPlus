@@ -29,7 +29,7 @@ function field(id: number, value: Buffer | string) {
   return Buffer.concat([varint(id * 8 + 2), varint(data.length), data]);
 }
 function fixture(texts = ["first", "second"], notifications: number[] = []) {
-  const home = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-history-"));
+  const home = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-history-"));
   temporary.push(home);
   const sessionId = randomUUID();
   const directory = path.join(home, ".cursor", "acp-sessions", sessionId);
@@ -146,7 +146,7 @@ describe("Cursor CLI approvalMode", () => {
   it.each(["allowlist", "unrestricted"])(
     "uses Windows USERPROFILE rather than HOME when its mode is %s",
     (mode) => {
-      const root = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-approval-"));
+      const root = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-approval-"));
       temporary.push(root);
       const environment = {
         HOME: path.join(root, "home"),
@@ -164,7 +164,7 @@ describe("Cursor CLI approvalMode", () => {
   it.each(["darwin", "linux", "win32"])(
     "keeps absolute override precedence and native default paths on %s",
     (platform) => {
-      const root = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-approval-"));
+      const root = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-approval-"));
       temporary.push(root);
       const environment = {
         HOME: path.join(root, "home"),
@@ -190,11 +190,11 @@ describe("Cursor CLI approvalMode", () => {
     },
   );
   it("detects unrestricted and stays false for missing or other modes", () => {
-    const missing = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-approval-"));
+    const missing = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-approval-"));
     temporary.push(missing);
     expect(cursorCliApprovalModeIsUnrestricted({ CURSOR_CONFIG_DIR: missing })).toBe(false);
 
-    const allowlist = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-approval-"));
+    const allowlist = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-approval-"));
     temporary.push(allowlist);
     writeFileSync(
       path.join(allowlist, "cli-config.json"),
@@ -202,7 +202,7 @@ describe("Cursor CLI approvalMode", () => {
     );
     expect(cursorCliApprovalModeIsUnrestricted({ CURSOR_CONFIG_DIR: allowlist })).toBe(false);
 
-    const unrestricted = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-approval-"));
+    const unrestricted = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-approval-"));
     temporary.push(unrestricted);
     writeFileSync(
       path.join(unrestricted, "cli-config.json"),
@@ -210,7 +210,7 @@ describe("Cursor CLI approvalMode", () => {
     );
     expect(cursorCliApprovalModeIsUnrestricted({ CURSOR_CONFIG_DIR: unrestricted })).toBe(true);
 
-    const broken = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-approval-"));
+    const broken = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-approval-"));
     temporary.push(broken);
     writeFileSync(path.join(broken, "cli-config.json"), "{");
     expect(cursorCliApprovalModeIsUnrestricted({ CURSOR_CONFIG_DIR: broken })).toBe(false);

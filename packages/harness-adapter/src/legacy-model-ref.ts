@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 
-import type { HarnessModelCatalog, HarnessModelRef } from "@codexhost/shared-contracts";
+import type { HarnessModelCatalog, HarnessModelRef } from "@codexplus/shared-contracts";
 
 export function normalizeLegacyBase64ModelRef(
   ref: HarnessModelRef,

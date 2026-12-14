@@ -4,7 +4,7 @@ import {
   harnessPermissionModeCatalogSchema,
   nativeSessionRefSchema,
   type HarnessPermissionModeCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { parseModernModelCatalog } from "../../src/modern/catalog.js";
 import {

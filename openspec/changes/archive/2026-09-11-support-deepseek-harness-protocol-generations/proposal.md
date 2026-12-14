@@ -1,6 +1,6 @@
 ## Why
 
-DeepSeek Harness 在 `0.1.2-alpha.1` 删除旧 `Host ApiProxy`，改用带浏览器认证的 Connection + Typert Remote。codexhost `v0.4.4` 仍精确依赖 `0.1.1-rc.2` 的旧 Host 客户端，因此无法连接正式候选版 `0.1.2-rc.1`。直接在现有 2400 余行 Session 实现中插入版本分支，会把两套认证、传输、历史、projection、交互和生命周期混在一起，并使后续升级无法独立验证。
+DeepSeek Harness 在 `0.1.2-alpha.1` 删除旧 `Host ApiProxy`，改用带浏览器认证的 Connection + Typert Remote。codexplus `v0.4.4` 仍精确依赖 `0.1.1-rc.2` 的旧 Host 客户端，因此无法连接正式候选版 `0.1.2-rc.1`。直接在现有 2400 余行 Session 实现中插入版本分支，会把两套认证、传输、历史、projection、交互和生命周期混在一起，并使后续升级无法独立验证。
 
 ## What Changes
 

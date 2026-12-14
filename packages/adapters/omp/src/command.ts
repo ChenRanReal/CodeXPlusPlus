@@ -2,9 +2,9 @@ import {
   resolveHarnessExecutable,
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
-export { withNodeRuntimeOnPath } from "@codexhost/harness-discovery";
+export { withNodeRuntimeOnPath } from "@codexplus/harness-discovery";
 
 export interface OmpExecutableDependencies {
   platform: NodeJS.Platform;

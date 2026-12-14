@@ -2,7 +2,7 @@ import type {
   HostExtensionCatalogEntry,
   HostExtensionsCatalogResult,
   HostExtensionsListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../src/settings/icons.js", () => ({
@@ -240,7 +240,7 @@ const HASH_B = "b".repeat(64);
 const HASH_C = "c".repeat(64);
 
 const CATALOG_TREE: HostExtensionCatalogEntry = {
-  format: "codexhost",
+  format: "codexplus",
   id: "sidebar-thread-tree",
   version: "0.2.0",
   name: { en: "Sidebar Thread Tree", "zh-CN": "侧栏委派树" },
@@ -249,7 +249,7 @@ const CATALOG_TREE: HostExtensionCatalogEntry = {
     en: "Group delegated Threads cleanly.\n\nSupports live status indicators.",
     "zh-CN": "清晰归组委派子任务。\n\n支持实时状态指示。",
   },
-  author: "codexhost",
+  author: "codexplus",
   repository: "https://github.com/BytePioneer-AI/codex-host",
   stars: 1200,
   downloads: 3200,
@@ -263,7 +263,7 @@ const CATALOG_TREE: HostExtensionCatalogEntry = {
 };
 
 const CATALOG_THEME: HostExtensionCatalogEntry = {
-  format: "codexhost",
+  format: "codexplus",
   id: "nord-palette",
   version: "1.0.0",
   name: { en: "Nord Palette", "zh-CN": "极光配色" },
@@ -303,7 +303,7 @@ function sampleInstalledList(
           name: { en: "Sidebar Thread Tree", "zh-CN": "侧栏委派树" },
           version: "0.1.0",
           description: { en: "Groups delegated Threads.", "zh-CN": "在侧栏归组委派子任务。" },
-          author: "codexhost",
+          author: "codexplus",
           repository: "https://github.com/BytePioneer-AI/codex-host",
           categories: ["interface", "workflow"],
           desktop: { apiVersion: 1, script: "desktop.js" },

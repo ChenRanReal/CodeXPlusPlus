@@ -24,10 +24,15 @@ export * from "./thread-questions.js";
 export * from "./web.js";
 export * from "./web-tool-output.js";
 export {
+  APP_LOGIN_METHOD,
   CONSOLE_HOST_METHODS,
   CONSOLE_OPEN_METHOD,
   HOST_RESTART_METHOD,
+  appLoginRequestSchema,
+  appLoginStateSchema,
   isConsoleHostMethod,
+  type AppLoginRequest,
+  type AppLoginState,
   type ConsoleHostMethod,
   consoleAnnouncementSchema,
   type ConsoleAnnouncement,
@@ -170,7 +175,7 @@ export type {
 } from "./harness-plugins.js";
 export * from "./harness-launch-settings.js";
 export * from "./harness-installation.js";
-export { codexhostErrorSchema } from "./errors.js";
+export { codexplusErrorSchema } from "./errors.js";
 export * from "./task-board.js";
 export * from "./session-todos.js";
 export {
@@ -192,7 +197,7 @@ export type {
   CodexAccountSummary,
 } from "./codex-accounts.js";
 export { REASONING_TRANSCRIPT_COMMAND } from "./reasoning-transcript.js";
-export type { CodexhostError } from "./errors.js";
+export type { CodexplusError } from "./errors.js";
 export {
   HARNESS_SESSION_IMPORT_CWD_MAX_LENGTH,
   HARNESS_SESSION_IMPORT_ID_MAX_LENGTH,
@@ -459,7 +464,7 @@ export { WORKSPACE_CONTRACT_VERSION } from "./version.js";
 export const workspaceContractVersionSchema = z.literal(WORKSPACE_CONTRACT_VERSION);
 
 export const packageMetadata = {
-  name: "@codexhost/shared-contracts",
+  name: "@codexplus/shared-contracts",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
 } as const;
 

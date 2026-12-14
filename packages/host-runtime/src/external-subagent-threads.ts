@@ -4,10 +4,10 @@ import type {
   HostSubagentState,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
-import type { StoredThreadRecordV1, StoredTurnMappingV1 } from "@codexhost/mapping-store";
-import { projectHistoricalTurn, type JsonObject, type TodoPlan } from "@codexhost/protocol-core";
-import { hostThreadIdSchema, type NativeSessionRef } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { StoredThreadRecordV1, StoredTurnMappingV1 } from "@codexplus/mapping-store";
+import { projectHistoricalTurn, type JsonObject, type TodoPlan } from "@codexplus/protocol-core";
+import { hostThreadIdSchema, type NativeSessionRef } from "@codexplus/shared-contracts";
 
 import { withoutInjectedText } from "./external-thread-side-chat.js";
 import type { ExternalThreadStore } from "./external-thread-repository.js";

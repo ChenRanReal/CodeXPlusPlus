@@ -7,7 +7,7 @@ import {
   type ModelPriceOverride,
   type ModelPriceOverrides,
   type ModelPriceOverridesSet,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { button, h } from "./dom.js";
 import type { ConsoleMessages } from "./messages.js";

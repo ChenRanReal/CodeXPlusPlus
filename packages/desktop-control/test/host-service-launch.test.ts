@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
-import type { ClientChannelDescriptor } from "@codexhost/shared-contracts";
+import type { ClientChannelDescriptor } from "@codexplus/shared-contracts";
 
 const native = vi.hoisted(() => vi.fn());
 vi.mock("node:child_process", async (original) => ({
@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "codexhost-service-discovery-"));
+  const root = await mkdtemp(path.join(tmpdir(), "codexplus-service-discovery-"));
   cleanup.push(() => rm(root, { recursive: true, force: true }));
   const token = randomBytes(32).toString("hex"),
     epoch = randomUUID();
@@ -98,16 +98,16 @@ it.each(["0", "1"])(
   "boots through the native Launcher with sanitized environment, external client port and Web service preference %s",
   async (webService) => {
     const f = await fixture();
-    vi.stubEnv("CODEXHOST_RUNTIME_TOKEN", "fixture-poison");
+    vi.stubEnv("CODEXPLUS_RUNTIME_TOKEN", "fixture-poison");
     vi.stubEnv("NODE_OPTIONS", "--fixture-poison");
     vi.stubEnv("NODE_PATH", "/fixture-poison");
-    vi.stubEnv("CODEXHOST_WEB_SERVICE", webService);
-    vi.stubEnv("CODEXHOST_EXTERNAL_CLIENT_PORT", "4402");
+    vi.stubEnv("CODEXPLUS_WEB_SERVICE", webService);
+    vi.stubEnv("CODEXPLUS_EXTERNAL_CLIENT_PORT", "4402");
     const npmPaths = {
-      CODEXHOST_NPM_NODE_PATH: path.join(f.root, "node"),
-      CODEXHOST_NPM_CLI_PATH: path.join(f.root, "npm-cli.js"),
-      CODEXHOST_NPM_LAUNCHER_PATH: path.join(f.root, "codexhost.js"),
-      CODEXHOST_NPM_PACKAGE_ROOT: path.join(f.root, "package"),
+      CODEXPLUS_NPM_NODE_PATH: path.join(f.root, "node"),
+      CODEXPLUS_NPM_CLI_PATH: path.join(f.root, "npm-cli.js"),
+      CODEXPLUS_NPM_LAUNCHER_PATH: path.join(f.root, "codexplus.js"),
+      CODEXPLUS_NPM_PACKAGE_ROOT: path.join(f.root, "package"),
     };
     for (const [key, value] of Object.entries(npmPaths)) vi.stubEnv(key, value);
     native.mockImplementation((_file, _args, _options, callback) => {
@@ -135,12 +135,12 @@ it.each(["0", "1"])(
     expect(options.env.NODE_PATH).toBeUndefined();
     expect(
       Object.fromEntries(
-        Object.entries(options.env).filter(([key]) => key.startsWith("CODEXHOST_")),
+        Object.entries(options.env).filter(([key]) => key.startsWith("CODEXPLUS_")),
       ),
     ).toEqual({
       ...npmPaths,
-      CODEXHOST_WEB_SERVICE: webService,
-      CODEXHOST_EXTERNAL_CLIENT_PORT: "4402",
+      CODEXPLUS_WEB_SERVICE: webService,
+      CODEXPLUS_EXTERNAL_CLIENT_PORT: "4402",
     });
     expect(options.env.PATH).toBe(process.env.PATH);
   },
@@ -148,12 +148,12 @@ it.each(["0", "1"])(
 
 it("does not preserve relative npm installation paths", async () => {
   const f = await fixture();
-  vi.stubEnv("CODEXHOST_WEB_SERVICE", "invalid");
+  vi.stubEnv("CODEXPLUS_WEB_SERVICE", "invalid");
   for (const key of [
-    "CODEXHOST_NPM_NODE_PATH",
-    "CODEXHOST_NPM_CLI_PATH",
-    "CODEXHOST_NPM_LAUNCHER_PATH",
-    "CODEXHOST_NPM_PACKAGE_ROOT",
+    "CODEXPLUS_NPM_NODE_PATH",
+    "CODEXPLUS_NPM_CLI_PATH",
+    "CODEXPLUS_NPM_LAUNCHER_PATH",
+    "CODEXPLUS_NPM_PACKAGE_ROOT",
   ])
     vi.stubEnv(key, "relative-path");
   native.mockImplementation((_file, _args, _options, callback) => {
@@ -161,7 +161,7 @@ it("does not preserve relative npm installation paths", async () => {
   });
   await ensureHostService(f.launch);
   const options = native.mock.calls[0]?.[2] as { env: NodeJS.ProcessEnv };
-  expect(Object.keys(options.env).some((key) => key.startsWith("CODEXHOST_"))).toBe(false);
+  expect(Object.keys(options.env).some((key) => key.startsWith("CODEXPLUS_"))).toBe(false);
 });
 
 it("adds the caller's npm entrypoint when it has left this process's environment", async () => {
@@ -170,7 +170,7 @@ it("adds the caller's npm entrypoint when it has left this process's environment
   native.mockImplementation((_file, _args, _options, callback) => {
     void f.save(f.descriptor).then(() => callback(null, "", ""), callback);
   });
-  await ensureHostService({ ...f.launch, environment: { CODEXHOST_NPM_NODE_PATH: node } });
+  await ensureHostService({ ...f.launch, environment: { CODEXPLUS_NPM_NODE_PATH: node } });
   const options = native.mock.calls[0]?.[2] as { env: NodeJS.ProcessEnv };
-  expect(options.env.CODEXHOST_NPM_NODE_PATH).toBe(node);
+  expect(options.env.CODEXPLUS_NPM_NODE_PATH).toBe(node);
 });

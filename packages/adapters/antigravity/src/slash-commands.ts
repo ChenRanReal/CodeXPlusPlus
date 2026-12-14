@@ -1,9 +1,9 @@
-import type { HarnessCommandInvocation, HarnessResult } from "@codexhost/harness-adapter";
+import type { HarnessCommandInvocation, HarnessResult } from "@codexplus/harness-adapter";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
   type HarnessCommandDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export const ANTIGRAVITY_COMMAND_CATALOG: HarnessCommandCatalog = harnessCommandCatalogSchema.parse(
   {

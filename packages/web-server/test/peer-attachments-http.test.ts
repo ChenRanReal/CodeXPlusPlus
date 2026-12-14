@@ -15,7 +15,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import * as c from "@codexhost/shared-contracts";
+import * as c from "@codexplus/shared-contracts";
 import { ChFileInputs } from "../src/ch-file-inputs.ts";
 import {
   readVerifiedAttachmentFile,

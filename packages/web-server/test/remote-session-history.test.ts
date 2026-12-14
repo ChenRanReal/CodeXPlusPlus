@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import type { RemoteSessionOperation } from "@codexhost/shared-contracts";
+import type { RemoteSessionOperation } from "@codexplus/shared-contracts";
 import type { ChThread, ChTurn } from "../src/ch-thread-view.ts";
 import { readRemoteHistory } from "../src/remote-session-history.ts";
 import { RemoteSessions, remoteSessionId } from "../src/remote-sessions.ts";
 import { EventHub, RpcRegistry, StreamRegistry, type StreamSink } from "../src/transport.ts";
-import { RemoteSessionError } from "@codexhost/desktop-control";
+import { RemoteSessionError } from "@codexplus/desktop-control";
 
 const identity = { hostId: "remote-ssh-discovered:fixture", threadId: "thread" };
 function turn(id: string, status = "completed", text = id): ChTurn {

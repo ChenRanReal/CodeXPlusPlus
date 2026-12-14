@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Local DSH Web profile is the runtime source of truth
-The DeepSeek Harness Adapter SHALL use a compatible loopback Host started from the user's local DSH Web profile. codexhost MUST NOT substitute a private Cordis composition, private credentials provider, private Skill catalog, or private Native Session store.
+The DeepSeek Harness Adapter SHALL use a compatible loopback Host started from the user's local DSH Web profile. codexplus MUST NOT substitute a private Cordis composition, private credentials provider, private Skill catalog, or private Native Session store.
 
 #### Scenario: Compatible DSH Web is already running
 - **WHEN** the configured loopback endpoint serves a compatible DSH Host
@@ -10,7 +10,7 @@ The DeepSeek Harness Adapter SHALL use a compatible loopback Host started from t
 
 #### Scenario: DSH Web is not running
 - **WHEN** no compatible Host is reachable and a configured local DSH command is available
-- **THEN** codexhost SHALL start its Web profile and wait a bounded time for the Host API
+- **THEN** codexplus SHALL start its Web profile and wait a bounded time for the Host API
 - **AND** normal use SHALL NOT require the user to start DSH manually
 
 #### Scenario: Endpoint belongs to another service
@@ -18,29 +18,29 @@ The DeepSeek Harness Adapter SHALL use a compatible loopback Host started from t
 - **THEN** the Adapter SHALL report unavailable or protocol error
 - **AND** it MUST NOT terminate, replace, or send Session content to that service
 
-### Requirement: codexhost creates official DSH Native Sessions
-Every new DeepSeek Thread SHALL be backed by a Session created through the local DSH Host and persisted by the official DSH Session store. codexhost MUST NOT parse or duplicate the DSH Native transcript.
+### Requirement: codexplus creates official DSH Native Sessions
+Every new DeepSeek Thread SHALL be backed by a Session created through the local DSH Host and persisted by the official DSH Session store. codexplus MUST NOT parse or duplicate the DSH Native transcript.
 
-#### Scenario: New codexhost DeepSeek Thread is created
+#### Scenario: New codexplus DeepSeek Thread is created
 - **WHEN** Host Runtime opens the Adapter with `kind=create`
 - **THEN** the Adapter SHALL call the native Session create API with the Thread cwd
 - **AND** SHALL publish the returned DSH Session ID as the stable Native Session reference
 
 #### Scenario: Official DSH lists Sessions
-- **WHEN** DSH Web lists its persisted Sessions after codexhost creates and uses a DeepSeek Thread
-- **THEN** the codexhost-created Native Session SHALL be present with the same Session ID and transcript
+- **WHEN** DSH Web lists its persisted Sessions after codexplus creates and uses a DeepSeek Thread
+- **THEN** the codexplus-created Native Session SHALL be present with the same Session ID and transcript
 
 ### Requirement: Session visibility is one-way
-codexhost SHALL list and restore only DeepSeek Native Sessions referenced by its own persisted external Thread records. It MUST NOT import, enumerate into Threads, or claim ownership of pre-existing DSH Sessions.
+codexplus SHALL list and restore only DeepSeek Native Sessions referenced by its own persisted external Thread records. It MUST NOT import, enumerate into Threads, or claim ownership of pre-existing DSH Sessions.
 
 #### Scenario: DSH contains older official Sessions
-- **WHEN** the local DSH store contains Sessions created outside codexhost
+- **WHEN** the local DSH store contains Sessions created outside codexplus
 - **THEN** those Sessions SHALL remain visible in official DSH Web
-- **AND** they SHALL NOT appear in codexhost unless a future explicit import capability is defined
+- **AND** they SHALL NOT appear in codexplus unless a future explicit import capability is defined
 
-#### Scenario: codexhost restarts
+#### Scenario: codexplus restarts
 - **WHEN** Mapping Store contains one DeepSeek Native Session reference and DSH contains additional Sessions
-- **THEN** codexhost SHALL restore only the mapped Session through its exact Native ID
+- **THEN** codexplus SHALL restore only the mapped Session through its exact Native ID
 
 ### Requirement: Public history and live events are authoritative
 The Adapter SHALL build Snapshot and live Harness outputs only from the official DSH Host history and event APIs. It SHALL preserve native event order for each loaded Session.
@@ -60,7 +60,7 @@ The Adapter SHALL map native prompt, cancellation, text, Reasoning, Tool, struct
 
 #### Scenario: Full-profile tool executes
 - **WHEN** the active local DSH profile invokes any registered tool and emits its standard Tool events
-- **THEN** codexhost SHALL project the Tool lifecycle generically
+- **THEN** codexplus SHALL project the Tool lifecycle generically
 - **AND** the tool's availability and behavior SHALL remain owned by DSH
 
 #### Scenario: Active turn requests an unsupported interaction
@@ -69,17 +69,17 @@ The Adapter SHALL map native prompt, cancellation, text, Reasoning, Tool, struct
 - **AND** it MUST NOT auto-approve, fabricate a response, or remain pending indefinitely
 
 #### Scenario: Native cancellation is accepted
-- **WHEN** codexhost cancels an active DeepSeek Turn and the Host accepts `session.cancel`
+- **WHEN** codexplus cancels an active DeepSeek Turn and the Host accepts `session.cancel`
 - **THEN** the Adapter SHALL accept cancellation and complete the Turn exactly once from authoritative native state
 
 ### Requirement: DSH Host lifecycle ownership is bounded
 The Adapter SHALL distinguish an existing external Host from a Host process it started. It MUST NOT stop an externally owned Host, and SHALL stop only its managed process during Adapter shutdown.
 
 #### Scenario: Adapter closes after connecting to user Host
-- **WHEN** codexhost shuts down after using an already-running DSH Web Host
+- **WHEN** codexplus shuts down after using an already-running DSH Web Host
 - **THEN** it SHALL close its event connection without terminating DSH Web
 
 #### Scenario: Adapter closes a managed Host
-- **WHEN** codexhost started DSH Web and later shuts down
+- **WHEN** codexplus started DSH Web and later shuts down
 - **THEN** it SHALL request bounded process termination after closing Sessions and connections
 - **AND** official Native Session persistence SHALL remain available on the next DSH start

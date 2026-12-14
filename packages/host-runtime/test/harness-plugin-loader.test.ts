@@ -5,16 +5,16 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
 import {
   harnessPluginDescriptorSchema,
   harnessPluginManifestSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { loadHarnessPlugins, type HarnessPluginDiagnostic } from "../src/harness-plugin-loader.js";
 import { HarnessPluginRegistry } from "../src/harness-plugin-registry.js";
 import { installedHarnessPluginOptions } from "../src/installed-harness-plugins.js";
-import { pluginResourcePath, readPluginIcon } from "@codexhost/harness-plugin-files";
+import { pluginResourcePath, readPluginIcon } from "@codexplus/harness-plugin-files";
 
 const roots: string[] = [];
 const context = {
@@ -25,7 +25,7 @@ const context = {
 const fakeModule = pathToFileURL(path.resolve("packages/harness-adapter/dist/testing.js")).href;
 
 async function root(enabled: string[] = []): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "codexhost-plugins-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "codexplus-plugins-"));
   roots.push(directory);
   await writeFile(path.join(directory, "enabled.json"), JSON.stringify({ version: 1, enabled }));
   return directory;
@@ -286,11 +286,11 @@ describe("Harness plugin discovery and loading", () => {
     }
   });
   it.each([
-    ["codebuddy", "CodeBuddy", "CODEXHOST_CODEBUDDY_COMMAND"],
-    ["workbuddy", "WorkBuddy", "CODEXHOST_WORKBUDDY_COMMAND"],
-    ["qoder", "Qoder", "CODEXHOST_QODER_COMMAND"],
-    ["qoder-cn", "Qoder CN", "CODEXHOST_QODERCN_COMMAND"],
-    ["zcode", "ZCode", "CODEXHOST_ZCODE_APP"],
+    ["codebuddy", "CodeBuddy", "CODEXPLUS_CODEBUDDY_COMMAND"],
+    ["workbuddy", "WorkBuddy", "CODEXPLUS_WORKBUDDY_COMMAND"],
+    ["qoder", "Qoder", "CODEXPLUS_QODER_COMMAND"],
+    ["qoder-cn", "Qoder CN", "CODEXPLUS_QODERCN_COMMAND"],
+    ["zcode", "ZCode", "CODEXPLUS_ZCODE_APP"],
   ])(
     "loads the relocated %s bundle without workspace dependencies and isolates factories",
     async (id, name, commandVariable) => {
@@ -791,22 +791,22 @@ describe("Harness plugin registry lifetime", () => {
 
   it("uses the configured Host data directory and omits a remote URL opener", () => {
     const data = path.resolve("host-data");
-    expect(installedHarnessPluginOptions({ CODEXHOST_DATA_DIR: data }, true).pluginRoots[1]).toBe(
+    expect(installedHarnessPluginOptions({ CODEXPLUS_DATA_DIR: data }, true).pluginRoots[1]).toBe(
       path.join(data, "plugins"),
     );
     expect(installedHarnessPluginOptions({}, true).pluginContext.openLocalUrl).toBeUndefined();
     expect(
       installedHarnessPluginOptions(
         {
-          CODEXHOST_CONTROL_PORT: "43210",
-          CODEXHOST_CONTROL_NONCE: "1".repeat(32),
+          CODEXPLUS_CONTROL_PORT: "43210",
+          CODEXPLUS_CONTROL_NONCE: "1".repeat(32),
         },
         true,
       ).pluginContext.openLocalPage,
     ).toBeUndefined();
     const custom = path.resolve("custom-plugins");
     expect(
-      installedHarnessPluginOptions({ CODEXHOST_PLUGIN_DIRECTORY: custom }).pluginRoots[1],
+      installedHarnessPluginOptions({ CODEXPLUS_PLUGIN_DIRECTORY: custom }).pluginRoots[1],
     ).toBe(custom);
   });
 });

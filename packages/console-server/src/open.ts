@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import { readRuntimeMetadata } from "@codexhost/update-manager";
+import { readRuntimeMetadata } from "@codexplus/update-manager";
 
 import { consoleBundleCandidates } from "./page.js";
 import { CONSOLE_REQUEST_HEADER } from "./request-guard.js";
@@ -75,7 +75,7 @@ export async function stopConsole(environment: NodeJS.ProcessEnv = process.env):
   if ((await probeConsole(port)).kind !== "console") return false;
   await requestShutdown(port);
   const probe = await waitFor(port, (next) => next.kind !== "console", 5_000);
-  if (probe.kind === "console") throw new Error(`codexhost console did not stop on port ${port}`);
+  if (probe.kind === "console") throw new Error(`codexplus console did not stop on port ${port}`);
   return true;
 }
 
@@ -156,7 +156,7 @@ export async function ensureConsole(
     startDetachedServer(options.entryPath, environment);
     probe = await waitFor(port, (next) => next.kind === "console", 10_000);
     if (probe.kind !== "console") {
-      throw new Error(`codexhost console did not start on port ${port}`);
+      throw new Error(`codexplus console did not start on port ${port}`);
     }
   }
   return { port };

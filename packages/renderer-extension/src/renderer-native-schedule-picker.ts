@@ -1,5 +1,5 @@
 /** Narrow listbox picker for the native schedule dialog. HTML option elements cannot draw a
- * Harness Logo, so the codexhost selection rows use this popup instead. It owns display and keyboard
+ * Harness Logo, so the codexplus selection rows use this popup instead. It owns display and keyboard
  * interaction only; selection meaning stays with the caller. */
 export interface SchedulePickerItem {
   value: string;

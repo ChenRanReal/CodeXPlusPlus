@@ -1,7 +1,7 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 
 /**
- * Official per-Thread requests that clients without the codexhost renderer (such as the ChatGPT
+ * Official per-Thread requests that clients without the codexplus renderer (such as the ChatGPT
  * iOS app over SSH) send around every open or send. External Threads have no official
  * attachments, and their permissions belong to the Harness, so these answer
  * with the empty official response shape rather than an error that aborts the client's flow.

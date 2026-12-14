@@ -93,7 +93,7 @@ describe("Grok Fork ACP envelope", () => {
   });
 
   it("locates a Native Session cwd and original workspace from summary.json", async () => {
-    const grokHome = await mkdtemp(path.join(os.tmpdir(), "codexhost-grok-locate-"));
+    const grokHome = await mkdtemp(path.join(os.tmpdir(), "codexplus-grok-locate-"));
     const sessionId = "01a0locate-0000-7000-8000-000000000001";
     const cwd = "/source/project";
     await mkdir(path.join(grokHome, "sessions", encodeURIComponent(cwd), sessionId), {

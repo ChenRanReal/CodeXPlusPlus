@@ -128,7 +128,7 @@ export async function runTextHistoryScenarios({ repositoryRoot, executable }) {
   const fork = await forkSession(sessionId, {
     dir: workspace.cwd,
     upToMessageId: checkpoint,
-    title: "codexhost-claude-probe-fork",
+    title: "codexplus-claude-probe-fork",
   });
   const [forkHistory, sourceAfterFork] = await Promise.all([
     getSessionMessages(fork.sessionId, { dir: workspace.cwd, includeSystemMessages: true }),

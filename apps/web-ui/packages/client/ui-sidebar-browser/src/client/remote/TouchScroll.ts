@@ -1,4 +1,4 @@
-import type { SidebarBrowserClientMessage } from "@codexhost/shared-contracts/sidebar-browser";
+import type { SidebarBrowserClientMessage } from "@codexplus/shared-contracts/sidebar-browser";
 
 type Point = { readonly x: number; readonly y: number };
 type Wheel = Extract<SidebarBrowserClientMessage, { type: "wheel" }>;

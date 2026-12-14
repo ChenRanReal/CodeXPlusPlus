@@ -10,7 +10,7 @@ import {
 } from "./report.mjs";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "../..");
-const defaultOutputRoot = path.join(repositoryRoot, ".codexhost", "update-impact");
+const defaultOutputRoot = path.join(repositoryRoot, ".codexplus", "update-impact");
 const defaultEndpoint = "http://127.0.0.1:9222";
 const defaultInspectorEndpoint = "http://127.0.0.1:9223";
 const productionRendererAgents = Object.freeze([
@@ -32,7 +32,7 @@ function usage() {
     [--endpoint <loopback-url>] [--inspector-endpoint <loopback-url>]
     [--baseline <audit-report.json>] [--output <directory>]
     [--desktop-version <version>] [--desktop-build <build>]
-    [--asar-integrity <sha256:value>] [--launcher <absolute-codexhost-file>]
+    [--asar-integrity <sha256:value>] [--launcher <absolute-codexplus-file>]
 
 Read-only mode is the default. Controlled mode installs the existing production Renderer policies
 and binding in the selected Desktop; it still does not submit, create a Thread, open Settings, fork,
@@ -148,7 +148,7 @@ function readDesktopIdentity(options) {
       asarIntegrity: options.asarIntegrity,
     };
   }
-  const launcher = options.launcher ?? path.join(repositoryRoot, "target", "debug", "codexhost");
+  const launcher = options.launcher ?? path.join(repositoryRoot, "target", "debug", "codexplus");
   if (!path.isAbsolute(launcher) || !fs.existsSync(launcher)) {
     throw new Error(
       "Desktop identity requires --desktop-version, --desktop-build, and --asar-integrity, or a built --launcher",

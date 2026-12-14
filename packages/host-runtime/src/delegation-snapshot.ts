@@ -1,4 +1,4 @@
-import type { JsonObject, RoutedHarnessId } from "@codexhost/protocol-core";
+import type { JsonObject, RoutedHarnessId } from "@codexplus/protocol-core";
 
 import {
   DelegationControlError,

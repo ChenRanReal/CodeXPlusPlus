@@ -3,27 +3,27 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { expect, it } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { AppServerHost } from "../src/app-server-host.js";
 import { prepareLocalCodex } from "../src/native-account-host.js";
 import { SharedThreadOwner } from "../src/shared-thread-owner.js";
 import { PINNED_THREAD_SECTION_ID } from "../src/external-thread-pins.js";
 
-const executable = process.env.CODEXHOST_TEST_STOCK_CODEX;
+const executable = process.env.CODEXPLUS_TEST_STOCK_CODEX;
 
 it.skipIf(!executable)(
   "persists official and External pins in their owners with a real backend, without Desktop or model requests",
   async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-headless-pins-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-headless-pins-"));
     const environment = {
       PATH: process.env.PATH,
       HOME: directory,
       USERPROFILE: directory,
       CODEX_HOME: path.join(directory, "native"),
-      CODEXHOST_DATA_DIR: path.join(directory, "host"),
+      CODEXPLUS_DATA_DIR: path.join(directory, "host"),
     };
     const diagnostics = new PassThrough();
     diagnostics.resume();
@@ -45,7 +45,7 @@ it.skipIf(!executable)(
       owner?.close();
     };
     const open = async () => {
-      const store = new MappingStore({ directory: environment.CODEXHOST_DATA_DIR });
+      const store = new MappingStore({ directory: environment.CODEXPLUS_DATA_DIR });
       await store.initialize();
       owner = new SharedThreadOwner();
       host = new AppServerHost({
@@ -68,12 +68,12 @@ it.skipIf(!executable)(
       let current = await open();
       expect(official.officialRuntimeScope.owner.running).toBe(false);
       const started = await current.handleClientRequest("thread/start", {
-        model: "codexhost/pi-native",
+        model: "codexplus/pi-native",
         cwd: directory,
       });
       if (!("result" in started)) throw new Error(started.error.message);
       const threadId = String(((started.result as JsonObject).thread as JsonObject).id);
-      const pin = await current.handleClientRequest("codexhost/thread/pins/set", {
+      const pin = await current.handleClientRequest("codexplus/thread/pins/set", {
         threadId,
         pinned: true,
       });
@@ -83,7 +83,7 @@ it.skipIf(!executable)(
       if (!("result" in created)) throw new Error(created.error.message);
       const nativeId = String(((created.result as JsonObject).thread as JsonObject).id);
       expect(
-        await current.handleClientRequest("codexhost/thread/pins/set", {
+        await current.handleClientRequest("codexplus/thread/pins/set", {
           threadId: nativeId,
           pinned: true,
         }),
@@ -99,7 +99,7 @@ it.skipIf(!executable)(
       await official.close();
       official = await startNative();
       current = await open();
-      expect(await current.handleClientRequest("codexhost/thread/pins/list", {})).toEqual({
+      expect(await current.handleClientRequest("codexplus/thread/pins/list", {})).toEqual({
         result: { threadIds: [nativeId, threadId] },
       });
       const desktop = owner?.connect();
@@ -125,7 +125,7 @@ it.skipIf(!executable)(
           beforeThreadId: null,
         }),
       ).toMatchObject({ result: {} });
-      expect(await current.handleClientRequest("codexhost/thread/pins/list", {})).toEqual({
+      expect(await current.handleClientRequest("codexplus/thread/pins/list", {})).toEqual({
         result: { threadIds: [threadId] },
       });
       expect(
@@ -135,11 +135,11 @@ it.skipIf(!executable)(
           beforeThreadId: threadId,
         }),
       ).toMatchObject({ result: {} });
-      expect(await current.handleClientRequest("codexhost/thread/pins/list", {})).toEqual({
+      expect(await current.handleClientRequest("codexplus/thread/pins/list", {})).toEqual({
         result: { threadIds: [nativeId, threadId] },
       });
       expect(
-        await current.handleClientRequest("codexhost/thread/pins/set", {
+        await current.handleClientRequest("codexplus/thread/pins/set", {
           threadId: nativeId,
           pinned: false,
         }),
@@ -150,14 +150,14 @@ it.skipIf(!executable)(
         }),
       ).toMatchObject({ result: { thread: { id: nativeId, section: null } } });
       expect(
-        await current.handleClientRequest("codexhost/thread/pins/set", { threadId, pinned: false }),
+        await current.handleClientRequest("codexplus/thread/pins/set", { threadId, pinned: false }),
       ).toEqual({ result: { threadIds: [] } });
       desktop.close();
       await close();
       await official.close();
       official = await startNative();
       current = await open();
-      expect(await current.handleClientRequest("codexhost/thread/pins/list", {})).toEqual({
+      expect(await current.handleClientRequest("codexplus/thread/pins/list", {})).toEqual({
         result: { threadIds: [] },
       });
       const native = await official.officialRuntimeScope.owner.controlRequest("thread/list", {

@@ -1,4 +1,4 @@
-import type { RendererHostRpcManager } from "@codexhost/desktop-control/renderer-bindings";
+import type { RendererHostRpcManager } from "@codexplus/desktop-control/renderer-bindings";
 import { loadCodexNativeServices } from "./codex-native-services.js";
 
 type ThreadKey = { hostId: string; threadId: string };
@@ -72,7 +72,7 @@ function emptyCachedThread(value: unknown, key: ThreadKey, cwd: string): boolean
     value.hostId === key.hostId &&
     value.cwd === cwd &&
     (!value.title || value.title === cwd) &&
-    value.modelProvider !== "codexhost" &&
+    value.modelProvider !== "codexplus" &&
     value.resumeState === "needs_resume" &&
     record(value.threadRuntimeStatus) &&
     value.threadRuntimeStatus.type === "notLoaded" &&
@@ -115,7 +115,7 @@ export async function reconcileRemoteSidebarThread(
     (!record(entry) ||
       entry.hostId !== key.hostId ||
       entry.threadId !== key.threadId ||
-      entry.modelProvider === "codexhost" ||
+      entry.modelProvider === "codexplus" ||
       entry.cwd !== cwd ||
       entry.displayTitle !== cwd)
   )

@@ -1,13 +1,13 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
-import { createHarnessInstaller, npmInstallation } from "@codexhost/harness-discovery";
+import { createHarnessInstaller, npmInstallation } from "@codexplus/harness-discovery";
 import { adoptedDeepSeekHome, DeepSeekAccountStore, deepSeekDataDirectory } from "./accounts.js";
 import { deepSeekEnvironment, resolveDeepSeekCommand } from "./executable.js";
 import { DeepSeekHarnessAdapter } from "./deepseek-harness-adapter.js";
 import { createDeepSeekInstallation } from "./installation.js";
 
-export const DEEPSEEK_HARNESS_COMMAND_ENV = "CODEXHOST_DEEPSEEK_HARNESS_COMMAND";
-export const DEEPSEEK_HARNESS_ENDPOINT_ENV = "CODEXHOST_DEEPSEEK_HARNESS_ENDPOINT";
+export const DEEPSEEK_HARNESS_COMMAND_ENV = "CODEXPLUS_DEEPSEEK_HARNESS_COMMAND";
+export const DEEPSEEK_HARNESS_ENDPOINT_ENV = "CODEXPLUS_DEEPSEEK_HARNESS_ENDPOINT";
 
 export function createHarnessAdapter(context: HarnessPluginContext): DeepSeekHarnessAdapter {
   const environment = { ...context.environment };

@@ -1,6 +1,6 @@
 ## Why
 
-Codex Desktop exposes `Use a new worktree` for the same message-level Fork action that external Pi Threads already handle, but it supplies a Desktop-created target `cwd` and the Host currently rejects every cwd change. Pi 0.82.1 can natively fork a source Session into a caller-selected cwd through `pi --fork` / `SessionManager.forkFrom`, so codexhost can support the Desktop option without creating or managing Git Worktrees and without replaying Transcript content.
+Codex Desktop exposes `Use a new worktree` for the same message-level Fork action that external Pi Threads already handle, but it supplies a Desktop-created target `cwd` and the Host currently rejects every cwd change. Pi 0.82.1 can natively fork a source Session into a caller-selected cwd through `pi --fork` / `SessionManager.forkFrom`, so codexplus can support the Desktop option without creating or managing Git Worktrees and without replaying Transcript content.
 
 ## What Changes
 
@@ -9,7 +9,7 @@ Codex Desktop exposes `Use a new worktree` for the same message-level Fork actio
 - Keep the supported Desktop's `thread/fork -> thread/rollback` composition exact when the derived Thread cwd differs from its source by re-Forking the retained source Checkpoint into the derived target cwd.
 - Implement Pi cross-cwd Fork with the native CLI `--fork <source-session>` path, then perform a native RPC history Fork only when a non-tail boundary still needs slicing.
 - Continue rejecting non-empty rollout `path`, Harness or transport Model ownership changes, malformed workspace roots, and unsupported Adapter capability.
-- Update product and architecture baselines to distinguish Desktop-provisioned Worktree consumption from Worktree creation, deletion, Git branch management, or project file rollback by codexhost.
+- Update product and architecture baselines to distinguish Desktop-provisioned Worktree consumption from Worktree creation, deletion, Git branch management, or project file rollback by codexplus.
 - Add hermetic Host, Adapter, transport, persistence, and protocol tests plus a controlled real Pi/Worktree Gate.
 
 ## Capabilities

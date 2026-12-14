@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
   harnessPluginDescriptorSchema,
   harnessPluginManifestSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const adapters = new URL("../../packages/adapters/", import.meta.url);
 export const testPluginIds = readdirSync(adapters).filter((id) =>

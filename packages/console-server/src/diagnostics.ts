@@ -228,7 +228,7 @@ export const PERSISTENT_INTEGRATION_FAILURE_MS = 60_000;
  * startup can fail harmlessly while Codex is still loading: the page script is
  * already registered and runs once the page finishes, and the Controller
  * recovers on its next attempt. Only repeated or lasting failures mean
- * codexhost features are missing.
+ * codexplus features are missing.
  */
 export function integrationFailing(
   renderer: RendererIntegrationStatus | undefined,
@@ -240,7 +240,7 @@ export function integrationFailing(
 
 /**
  * The Controller keeps Desktop running when Renderer installation fails, so a
- * "running" Launcher can still mean codexhost features are missing. That case
+ * "running" Launcher can still mean codexplus features are missing. That case
  * is reported separately from a clean run.
  */
 export function summarize(input: SummaryInput): ConsoleSummary {

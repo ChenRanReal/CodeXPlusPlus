@@ -4,12 +4,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import { OpenCodeAdapter } from "../../packages/adapters/opencode/dist/index.js";
 import { describe, it } from "vitest";
-const command = process.env.CODEXHOST_OPENCODE_REAL_COMMAND;
+const command = process.env.CODEXPLUS_OPENCODE_REAL_COMMAND;
 describe.runIf(Boolean(command))("OpenCode cancellation with a local model", () => {
   it("closes the old request before continuation and preserves warm and cold history", async () => {
     const root = await mkdtemp("/private/tmp/opencode-controlled-");
     const model = "adjust-model",
-      provider = "codexhost-adjust-test";
+      provider = "codexplus-adjust-test";
     let firstClosed = false,
       agentRequests = 0,
       overlappingRequests = false,

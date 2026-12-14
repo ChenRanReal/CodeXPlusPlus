@@ -7,7 +7,7 @@ function nativePermissionButton(
     target?: string;
     includeOwner?: boolean;
     ownerDepth?: number;
-    codexhost?: boolean;
+    codexplus?: boolean;
     hasMenu?: boolean;
   } = {},
 ): Element {
@@ -16,7 +16,7 @@ function nativePermissionButton(
     ["data-composer-navigation-target", target],
     ["aria-haspopup", options.hasMenu === false ? "dialog" : "menu"],
   ]);
-  if (options.codexhost) attributes.set("data-codexhost-permission-mode-control", "composer-1");
+  if (options.codexplus) attributes.set("data-codexplus-permission-mode-control", "composer-1");
   const owner =
     options.includeOwner === false
       ? null
@@ -76,9 +76,9 @@ describe("versioned native Permission Mode control ownership", () => {
     );
   });
 
-  it("never recaptures the codexhost replacement control", () => {
+  it("never recaptures the codexplus replacement control", () => {
     expect(
-      isNativePermissionModeControlCandidate(nativePermissionButton({ codexhost: true })),
+      isNativePermissionModeControlCandidate(nativePermissionButton({ codexplus: true })),
     ).toBe(false);
   });
 });

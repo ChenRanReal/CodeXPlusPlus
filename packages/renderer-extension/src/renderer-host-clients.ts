@@ -1,12 +1,12 @@
 import type {
   RendererHostRoute,
   RendererHostRouting,
-} from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/desktop-control/renderer-bindings";
 import {
   HARNESS_PREFERENCES_CHANGED_METHOD,
   HARNESS_DISPLAY_CHANGED_METHOD,
   SKILLS_CHANGED_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createRendererModelClient,
   THREAD_USAGE_UPDATED_METHOD,

@@ -7,7 +7,7 @@ import {
   writeJsonFrame,
   type JsonObject,
   type JsonValue,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 import type {
   OfficialAppServerConnection,

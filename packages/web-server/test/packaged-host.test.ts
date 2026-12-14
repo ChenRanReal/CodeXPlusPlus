@@ -6,7 +6,7 @@ import { it } from "node:test";
 import { snapshotPackagedHost } from "../src/packaged-host.ts";
 
 it("publishes complete, deduplicated Host payloads that survive replacement of Web output", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "codexhost-snapshot-"));
+  const root = await mkdtemp(join(tmpdir(), "codexplus-snapshot-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const distribution = join(root, "web"),
     data = join(root, "data");
@@ -14,21 +14,21 @@ it("publishes complete, deduplicated Host payloads that survive replacement of W
     await mkdir(join(distribution, directory), { recursive: true });
   const files = {
     "app/host-runtime.mjs": "export const version = 1;",
-    "native/codexhost": "launcher",
+    "native/codexplus": "launcher",
     "adapters/enabled.json": '{"version":1,"enabled":["fixture"]}',
     "adapters/fixture/plugin.mjs": "export const version = 1;",
     "adapters/fixture/assets/worker.mjs": "worker version 1",
   };
   for (const [file, content] of Object.entries(files))
     await writeFile(join(distribution, file), content);
-  await chmod(join(distribution, "native/codexhost"), 0o755);
+  await chmod(join(distribution, "native/codexplus"), 0o755);
   const [first, duplicate] = await Promise.all([
     snapshotPackagedHost(distribution, data),
     snapshotPackagedHost(distribution, data),
   ]);
   assert.equal(first, duplicate);
   if (process.platform !== "win32")
-    assert.equal((await stat(join(first, "native/codexhost"))).mode & 0o777, 0o755);
+    assert.equal((await stat(join(first, "native/codexplus"))).mode & 0o777, 0o755);
   await writeFile(join(distribution, "adapters/fixture/assets/worker.mjs"), "worker version 2");
   const second = await snapshotPackagedHost(distribution, data);
   assert.notEqual(first, second, "runtime assets participate in build identity");
@@ -43,7 +43,7 @@ it("publishes complete, deduplicated Host payloads that survive replacement of W
 });
 
 it("does not publish a partial payload when a required runtime file is missing", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "codexhost-snapshot-failure-"));
+  const root = await mkdtemp(join(tmpdir(), "codexplus-snapshot-failure-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await assert.rejects(snapshotPackagedHost(join(root, "missing"), root));
   assert.deepEqual(await readdir(join(root, "host-builds")), []);

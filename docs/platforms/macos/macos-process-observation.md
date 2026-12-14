@@ -32,7 +32,7 @@ shim 必须持续观察后代进程，以保留短命父进程、脱离进程组
 相关测试命令：
 
 ```sh
-cargo test --locked -p codexhost-platform -p codexhost-shim -p codexhost-launcher --features codexhost-shim/test-utils
+cargo test --locked -p codexplus-platform -p codexplus-shim -p codexplus-launcher --features codexplus-shim/test-utils
 ```
 
 这些测试包含真实进程的字节转发、信号转发、忽略终止信号后的升级清理、逃逸后代

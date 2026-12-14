@@ -7,8 +7,8 @@
 ## 命令
 
 ```powershell
-codexhost thread handoff <thread> --harness claude-code --note "接着看测试"
-codexhost thread handoff <thread> --harness pi --note-file note.md
+codexplus thread handoff <thread> --harness claude-code --note "接着看测试"
+codexplus thread handoff <thread> --harness pi --note-file note.md
 ```
 
 `--note` 和 `--note-file` 互斥。笔记是用户看得见的那一轮；移交文件写在它前面，回放这条消息时不再显示。不写笔记时，这一轮的可见文字是继续在当前目录工作。

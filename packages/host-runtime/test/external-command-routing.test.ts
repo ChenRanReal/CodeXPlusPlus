@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HarnessResult, HarnessSession } from "@codexhost/harness-adapter";
+import type { HarnessResult, HarnessSession } from "@codexplus/harness-adapter";
 import {
   harnessCommandDescriptorSchema,
   type HarnessCommandCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   ExternalCommandError,

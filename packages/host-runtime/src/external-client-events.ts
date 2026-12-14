@@ -6,7 +6,7 @@ import { DelegationControlError, type ThreadWatchOutcome } from "./delegation-ty
 import { isValidClientName } from "./external-clients.js";
 
 export const DEFAULT_EVENT_RETENTION_DAYS = 7;
-export const EVENT_RETENTION_DAYS_ENV = "CODEXHOST_CLIENT_EVENT_RETENTION_DAYS";
+export const EVENT_RETENTION_DAYS_ENV = "CODEXPLUS_CLIENT_EVENT_RETENTION_DAYS";
 const DAY_MS = 24 * 60 * 60_000;
 const SEGMENT = /^(\d{4}-\d{2}-\d{2})\.jsonl$/u;
 

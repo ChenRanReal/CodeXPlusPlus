@@ -7,10 +7,10 @@
 ## 命令
 
 ```powershell
-codexhost quota advice --label 5h --used 92 --resets-at 2026-12-12T18:00:00Z --window-minutes 300
+codexplus quota advice --label 5h --used 92 --resets-at 2026-12-12T18:00:00Z --window-minutes 300
 
 # 或多个窗口
-codexhost quota advice --windows-file windows.json --locale zh-CN
+codexplus quota advice --windows-file windows.json --locale zh-CN
 ```
 
 `windows.json` 示例：

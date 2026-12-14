@@ -22,11 +22,11 @@ describe("Desktop Skill carriers", () => {
     expect(restoreDesktopSkillMentions(canonical)).toBe(canonical);
   });
   it.each([
-    "[@broken](subagent://codexhost-skill.%ZZ)",
-    "[@broken](subagent://codexhost-skill.null)",
+    "[@broken](subagent://codexplus-skill.%ZZ)",
+    "[@broken](subagent://codexplus-skill.null)",
     `[@broken](${desktopSkillMentionPath({ name: "bad", path: "relative/SKILL.md" })})`,
-    "[@Pi](subagent://codexhost.pi)",
-    "[@compact](subagent://codexhost-command.compact)",
+    "[@Pi](subagent://codexplus.pi)",
+    "[@compact](subagent://codexplus-command.compact)",
     "[$native](/native/SKILL.md)",
   ])("preserves malformed carriers and other native inputs: %s", (text) => {
     expect(restoreDesktopSkillMentions(text)).toBe(text);

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { DesktopMcpConfigTransform, rewriteDesktopMcpRequest } from "../src/desktop-mcp-config.js";
 
 const original = { command: "/official/node_repl", env: { source: "provided" } };

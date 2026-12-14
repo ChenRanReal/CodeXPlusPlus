@@ -28,7 +28,7 @@ describe("native RPC contract discovery", () => {
     expect(install).not.toHaveBeenCalled();
     expect(command).toHaveBeenLastCalledWith(
       "Runtime.releaseObjectGroup",
-      expect.objectContaining({ objectGroup: expect.stringContaining("codexhost-native-rpc-") }),
+      expect.objectContaining({ objectGroup: expect.stringContaining("codexplus-native-rpc-") }),
     );
   });
   it("derives dependency bindings from the factory caller after symbols are renamed", () => {

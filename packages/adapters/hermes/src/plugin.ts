@@ -1,11 +1,11 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
-import { createHarnessInstaller, runInstallationCommand } from "@codexhost/harness-discovery";
+import { createHarnessInstaller, runInstallationCommand } from "@codexplus/harness-discovery";
 import { HermesAdapter } from "./hermes-adapter.js";
 import { createHermesInstallation } from "./installation.js";
 import { resolveHermesExecutable } from "./command.js";
 
-export const HERMES_COMMAND_ENV = "CODEXHOST_HERMES_COMMAND";
+export const HERMES_COMMAND_ENV = "CODEXPLUS_HERMES_COMMAND";
 
 export function createHarnessAdapter(context: HarnessPluginContext): HermesAdapter {
   const environment = { ...context.environment };

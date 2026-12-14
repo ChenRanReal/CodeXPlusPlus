@@ -1,4 +1,4 @@
-import type { HarnessPluginDescriptor } from "@codexhost/shared-contracts";
+import type { HarnessPluginDescriptor } from "@codexplus/shared-contracts";
 import { createRendererAgentIcon } from "../renderer-agent-icon.js";
 import type { DelegationMessages } from "./delegation-messages.js";
 
@@ -514,7 +514,7 @@ export function createDelegationDiagram(
 
   // Dynamic SVG Wires
   const createWire = (wireId: string, laneIndex: number): WireNodes => {
-    const gradId = `codexhost-dlg-grad-${uid}-${wireId}`;
+    const gradId = `codexplus-dlg-grad-${uid}-${wireId}`;
     const grad = createSvgElement(doc, "linearGradient", {
       id: gradId,
       gradientUnits: "userSpaceOnUse",

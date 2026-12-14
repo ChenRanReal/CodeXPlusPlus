@@ -3,7 +3,7 @@
 //! The Launcher's stderr is lost once it detaches (and was never visible for
 //! Finder / Start Menu launches). Each launch therefore keeps its stage
 //! timeline, the discovered Codex Desktop identity, and its outcome in a small
-//! bounded file that the codexhost console reads. Recording is best effort:
+//! bounded file that the codexplus console reads. Recording is best effort:
 //! failing to write never changes launch behavior.
 
 use std::env;
@@ -15,7 +15,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-const DATA_DIRECTORY_ENV: &str = "CODEXHOST_DATA_DIR";
+const DATA_DIRECTORY_ENV: &str = "CODEXPLUS_DATA_DIR";
 const RECORD_FILE: &str = "launcher-startup-v1.json";
 const RECORD_SCHEMA_VERSION: u8 = 1;
 const MAX_RECORDS: usize = 10;
@@ -187,12 +187,12 @@ fn home_directory() -> Option<PathBuf> {
 }
 
 /// Matches the Host Runtime's data directory
-/// rule: `CODEXHOST_DATA_DIR` when set, otherwise `~/.codexhost`.
+/// rule: `CODEXPLUS_DATA_DIR` when set, otherwise `~/.codexplus`.
 pub fn data_directory() -> Option<PathBuf> {
     env::var_os(DATA_DIRECTORY_ENV)
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
-        .or_else(|| home_directory().map(|home| home.join(".codexhost")))
+        .or_else(|| home_directory().map(|home| home.join(".codexplus")))
 }
 
 pub fn diagnostics_directory() -> Option<PathBuf> {
@@ -342,7 +342,7 @@ mod tests {
     #[test]
     fn persist_writes_a_readable_bounded_file() {
         let directory = env::temp_dir().join(format!(
-            "codexhost-startup-record-{}-{}",
+            "codexplus-startup-record-{}-{}",
             std::process::id(),
             now_ms()
         ));

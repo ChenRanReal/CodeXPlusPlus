@@ -2,13 +2,13 @@
 
 ## Purpose
 
-记录 codexhost 连接诊断（Connections 设置页）的端到端实现约定：Adapter 如何采集失败阶段、耗时与脱敏 stderr，Renderer 如何在不新增专用 RPC 的前提下展示、刷新与复制诊断。本文档面向后续新增 Harness，目标是让新 Harness 只需满足 Adapter 侧约定即可自动获得完整诊断展示能力。
+记录 codexplus 连接诊断（Connections 设置页）的端到端实现约定：Adapter 如何采集失败阶段、耗时与脱敏 stderr，Renderer 如何在不新增专用 RPC 的前提下展示、刷新与复制诊断。本文档面向后续新增 Harness，目标是让新 Harness 只需满足 Adapter 侧约定即可自动获得完整诊断展示能力。
 
 ## Requirements
 
 ### Requirement: 错误契约必须结构化且向后兼容
 
-`HarnessError`（`packages/harness-adapter/src/text-session.ts`）与共享的 `CodexhostError`（`packages/shared-contracts/src/errors.ts`）MUST 只增加可选字段：`stage`、`durationMs`、`stderrTail`。原有必填字段（`code`、`message`、`retryable`）及其语义 MUST NOT 改变，旧错误实例 MUST 继续可解析。Adapter 或 Renderer MUST NOT 把阶段、耗时、stderr 拼接进单个 `message` 字符串。
+`HarnessError`（`packages/harness-adapter/src/text-session.ts`）与共享的 `CodexplusError`（`packages/shared-contracts/src/errors.ts`）MUST 只增加可选字段：`stage`、`durationMs`、`stderrTail`。原有必填字段（`code`、`message`、`retryable`）及其语义 MUST NOT 改变，旧错误实例 MUST 继续可解析。Adapter 或 Renderer MUST NOT 把阶段、耗时、stderr 拼接进单个 `message` 字符串。
 
 #### Scenario: 旧 Harness 返回无诊断字段的错误
 

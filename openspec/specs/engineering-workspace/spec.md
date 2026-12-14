@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义 codexhost 工程 Workspace、固定工具链、统一质量命令、模块边界和跨平台 CI 的可复现基线。
+定义 codexplus 工程 Workspace、固定工具链、统一质量命令、模块边界和跨平台 CI 的可复现基线。
 ## Requirements
 ### Requirement: 工具链兼容且依赖可复现
 

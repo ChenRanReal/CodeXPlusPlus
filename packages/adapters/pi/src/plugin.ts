@@ -1,11 +1,11 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
-import { createHarnessInstaller } from "@codexhost/harness-discovery";
+import { createHarnessInstaller } from "@codexplus/harness-discovery";
 import { PiAdapter } from "./pi-adapter.js";
 import { createPiInstallation } from "./installation.js";
 import { resolvePiUninstaller } from "./uninstall.js";
 
-export const PI_COMMAND_ENV = "CODEXHOST_PI_COMMAND";
+export const PI_COMMAND_ENV = "CODEXPLUS_PI_COMMAND";
 
 export function createHarnessAdapter(context: HarnessPluginContext): PiAdapter {
   const environment = { ...context.environment };

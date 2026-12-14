@@ -14,7 +14,7 @@ CodexHost SHALL NOT provide Codex multi-account lifecycle. Host SHALL NOT store 
 
 #### Scenario: Removed Host account methods have no dedicated handler
 
-- **WHEN** a client sends `codexhost/account/switch`, `codexhost/account/login/start`, `codexhost/account/login/cancel`, `codexhost/account/logout`, `codexhost/account/delete`, `codexhost/account/recover`, or `codexhost/account/rate-limit-reset/consume`
+- **WHEN** a client sends `codexplus/account/switch`, `codexplus/account/login/start`, `codexplus/account/login/cancel`, `codexplus/account/logout`, `codexplus/account/delete`, `codexplus/account/recover`, or `codexplus/account/rate-limit-reset/consume`
 - **THEN** Host SHALL NOT run a dedicated handler for that method
 - **AND** Host SHALL NOT return an account-specific unavailable or unsupported result
 - **AND** the request SHALL follow the same path as other methods Host does not own
@@ -22,7 +22,7 @@ CodexHost SHALL NOT provide Codex multi-account lifecycle. Host SHALL NOT store 
 #### Scenario: No Host credential vault is used
 
 - **WHEN** Host starts or the accounts page refreshes
-- **THEN** Host SHALL NOT read, write, rewrite, or salvage `.codexhost-native-accounts`
+- **THEN** Host SHALL NOT read, write, rewrite, or salvage `.codexplus-native-accounts`
 - **AND** leftover Vault or 0.8.x account records MAY remain on disk unused
 
 #### Scenario: Switching is not performed by replacing native auth
@@ -60,7 +60,7 @@ Settings → Accounts SHALL be a read-only identity and quota page. It SHALL sho
 - **WHEN** official rate limits include reset credits for the current Codex account
 - **THEN** the page SHALL show the available count
 - **AND** the page SHALL NOT offer a use-reset or consume action
-- **AND** Host SHALL NOT perform `codexhost/account/rate-limit-reset/consume` or keep a dedicated handler for it
+- **AND** Host SHALL NOT perform `codexplus/account/rate-limit-reset/consume` or keep a dedicated handler for it
 
 ### Requirement: Official Desktop authentication SHALL remain native
 

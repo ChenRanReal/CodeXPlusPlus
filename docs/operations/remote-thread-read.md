@@ -4,12 +4,12 @@ The delegation CLI can read a native Codex or external Harness Thread through an
 existing Codex Desktop remote connection:
 
 ```sh
-codexhost thread read 'thread://THREAD_ID?hostId=remote-ssh-discovered%3Amac' --view messages --from 1 --to 10
-codexhost thread read THREAD_ID --host remote-ssh-discovered:mac --view result
+codexplus thread read 'thread://THREAD_ID?hostId=remote-ssh-discovered%3Amac' --view messages --from 1 --to 10
+codexplus thread read THREAD_ID --host remote-ssh-discovered:mac --view result
 ```
 
 The local CLI, Host Runtime, Desktop renderer and remote Host must include this
-feature. Installing codexhost on both machines alone is not enough: the local
+feature. Installing codexplus on both machines alone is not enough: the local
 Desktop must have the requested Host connection available. The Host ID is the
 Desktop connection identity, not an arbitrary SSH hostname or URL.
 
@@ -31,7 +31,7 @@ submission after a Runtime restart.
 
 The authenticated local Runtime delegates a fixed `read-thread` operation over
 the existing Launcher/Controller channel. The renderer selects exactly that
-Host's existing request client. The remote `codexhost/thread/delegation-read`
+Host's existing request client. The remote `codexplus/thread/delegation-read`
 operation uses the same Harness-aware snapshot projection as local CLI reads.
 Shared external Threads remain routed to their shared owner.
 

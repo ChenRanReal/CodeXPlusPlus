@@ -2,13 +2,13 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import type { HarnessSession } from "@codexhost/harness-adapter";
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
+import type { HarnessSession } from "@codexplus/harness-adapter";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { DelegationControlError } from "../src/delegation-types.js";
@@ -46,7 +46,7 @@ function threadRecord(harness: string, session: string): StoredThreadRecordV1 {
     cwd: path.resolve("/work/app"),
     title: "Fix the build",
     archived: false,
-    transportModelId: "codexhost/pi",
+    transportModelId: "codexplus/pi",
     ephemeral: false,
     historyMode: "paginated",
     turnMappings: [],
@@ -107,7 +107,7 @@ describe("handoff document", () => {
 
 describe("same-thread handoff", () => {
   it("starts a new session on the target harness and parks the one it left", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-handoff-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-handoff-"));
     directories.push(directory);
     const events: string[] = [];
     const current = threadRecord("pi", "pi-session");
@@ -161,7 +161,7 @@ describe("same-thread handoff", () => {
   });
 
   it("resumes the parked native session when the directory matches", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-handoff-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-handoff-"));
     directories.push(directory);
     const current = threadRecord("pi", "pi-session");
     const parkedRef = nativeSessionRefSchema.parse({
@@ -188,7 +188,7 @@ describe("same-thread handoff", () => {
           seenEntryId: "user-1",
           nativeSessionRef: parkedRef,
           turnMappings: [],
-          transportModelId: "codexhost/claude-code",
+          transportModelId: "codexplus/claude-code",
           injectedTurnPrefixes: [],
         },
       ],
@@ -218,7 +218,7 @@ describe("same-thread handoff", () => {
   });
 
   it("puts the previous harness back when the new turn never starts", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-handoff-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-handoff-"));
     directories.push(directory);
     const events: string[] = [];
     const session = {
@@ -249,7 +249,7 @@ describe("same-thread handoff", () => {
   });
 
   it("refuses an official thread and a busy turn before opening a session", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-handoff-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-handoff-"));
     directories.push(directory);
     const events: string[] = [];
     const session = { initialState: {}, close: async () => undefined } as unknown as HarnessSession;

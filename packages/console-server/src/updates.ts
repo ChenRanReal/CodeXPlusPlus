@@ -7,7 +7,7 @@ import type {
   UpdateStartResult,
   UpdateStatus,
   UpdateStatusResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   acquireUpdateOperationLock,
   cleanupTerminalUpdateState,
@@ -24,12 +24,12 @@ import {
   readRuntimeMetadata,
   type BackgroundUpdateManager,
   type BackgroundUpdateStatus,
-  type CodexhostLatestRelease,
+  type CodexplusLatestRelease,
   type CommonUpdateOptions,
   type DistributionMetadata,
   type PreparedBackgroundUpdate,
   type NpmReleaseAvailability,
-} from "@codexhost/update-manager";
+} from "@codexplus/update-manager";
 
 const ERROR_MAX_LENGTH = 500;
 
@@ -49,7 +49,7 @@ export interface ConsoleUpdateTarget {
   appDirectory: string;
   /** Launcher runtime descriptor path from `inspect --json`. */
   runtimeDescriptorPath: string | null;
-  codexhostRunning: boolean;
+  codexplusRunning: boolean;
   dataDirectory?: string;
   restartTarget?: "desktop" | "web";
 }
@@ -72,7 +72,7 @@ export interface CreateConsoleUpdatesOptions {
   processExecutable?: string;
   stateDirectory?: string;
   manager?: BackgroundUpdateManager;
-  fetchLatest?(signal?: AbortSignal): Promise<CodexhostLatestRelease>;
+  fetchLatest?(signal?: AbortSignal): Promise<CodexplusLatestRelease>;
   npmRelease?: NpmReleaseAvailability;
 }
 
@@ -123,7 +123,7 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
     options.stateDirectory ?? defaultUpdateStateDirectory(platform, environment);
   const fetchLatest =
     options.fetchLatest ??
-    (async (signal?: AbortSignal): Promise<CodexhostLatestRelease> => {
+    (async (signal?: AbortSignal): Promise<CodexplusLatestRelease> => {
       const timeoutSignal = AbortSignal.timeout(15_000);
       const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
       const authenticated = await fetchLatestGitHubReleaseWithGitHubCli({
@@ -133,7 +133,7 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
       });
       return authenticated ?? fetchLatestGitHubRelease({ signal: requestSignal });
     });
-  let candidate: CodexhostLatestRelease | null = null;
+  let candidate: CodexplusLatestRelease | null = null;
   let handedOff = false;
 
   let currentStatusPath: string | null = null;
@@ -158,13 +158,13 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
   async function installable(
     metadata: DistributionMetadata,
     target: ConsoleUpdateTarget,
-    release: CodexhostLatestRelease,
+    release: CodexplusLatestRelease,
   ): Promise<{ available: boolean; error: string | null }> {
     if (installationKind(metadata) === "npm") {
       try {
         const available = await npmRelease.installable({
-          nodePath: absoluteEnvironmentPath(environment, "CODEXHOST_NPM_NODE_PATH"),
-          npmCliPath: absoluteEnvironmentPath(environment, "CODEXHOST_NPM_CLI_PATH"),
+          nodePath: absoluteEnvironmentPath(environment, "CODEXPLUS_NPM_NODE_PATH"),
+          npmCliPath: absoluteEnvironmentPath(environment, "CODEXPLUS_NPM_CLI_PATH"),
           packageRoot: path.dirname(target.appDirectory),
           version: release.version,
         });
@@ -187,7 +187,7 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
   async function prepare(
     metadata: DistributionMetadata,
     target: ConsoleUpdateTarget,
-    release: CodexhostLatestRelease,
+    release: CodexplusLatestRelease,
     onPrepared: NonNullable<CommonUpdateOptions["onPrepared"]>,
   ): Promise<PreparedBackgroundUpdate> {
     const resourcesRoot = path.dirname(target.appDirectory);
@@ -199,7 +199,7 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
       updaterExecutable: path.join(
         resourcesRoot,
         "libexec",
-        platform === "win32" ? "codexhost-updater.exe" : "codexhost-updater",
+        platform === "win32" ? "codexplus-updater.exe" : "codexplus-updater",
       ),
       stateDirectory: stateDirectory(),
       dataDirectory: target.dataDirectory ?? dataDirectory(environment),
@@ -208,7 +208,7 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
     };
     const kind = installationKind(metadata);
     if (kind === "npm") {
-      const packageRoot = absoluteEnvironmentPath(environment, "CODEXHOST_NPM_PACKAGE_ROOT");
+      const packageRoot = absoluteEnvironmentPath(environment, "CODEXPLUS_NPM_PACKAGE_ROOT");
       if (packageRoot !== resourcesRoot) {
         throw new ConsoleUpdateError(
           "unsupported",
@@ -218,9 +218,9 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
       return manager.prepareNpm({
         ...common,
         packageRoot,
-        nodePath: absoluteEnvironmentPath(environment, "CODEXHOST_NPM_NODE_PATH"),
-        npmCliPath: absoluteEnvironmentPath(environment, "CODEXHOST_NPM_CLI_PATH"),
-        npmLauncherPath: absoluteEnvironmentPath(environment, "CODEXHOST_NPM_LAUNCHER_PATH"),
+        nodePath: absoluteEnvironmentPath(environment, "CODEXPLUS_NPM_NODE_PATH"),
+        npmCliPath: absoluteEnvironmentPath(environment, "CODEXPLUS_NPM_CLI_PATH"),
+        npmLauncherPath: absoluteEnvironmentPath(environment, "CODEXPLUS_NPM_LAUNCHER_PATH"),
       });
     }
     const artifact = selectInstallerReleaseArtifact(release, metadata.target).source;
@@ -284,7 +284,7 @@ export function createConsoleUpdates(options: CreateConsoleUpdatesOptions): Cons
     },
 
     async start(target: ConsoleUpdateTarget): Promise<UpdateStartResult> {
-      if (target.codexhostRunning) {
+      if (target.codexplusRunning) {
         throw new ConsoleUpdateError(
           "codex-running",
           "CodeX++ is running; update from Codex settings or quit Codex Desktop first",

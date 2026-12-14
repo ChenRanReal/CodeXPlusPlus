@@ -45,7 +45,7 @@ it("lists native and external Threads and continues native history with its orig
   assert.ok(workspaces.archivedSessionIds().includes("native-archived"));
   assert.ok(
     host.requests
-      .filter((r) => r.method === "codexhost/thread/catalog/read")
+      .filter((r) => r.method === "codexplus/thread/catalog/read")
       .every((r) => r.params.modelProviders === undefined),
   );
   const projections = await call<{ values: Record<string, unknown> }>("session/projections", {
@@ -90,7 +90,7 @@ it("lists native and external Threads and continues native history with its orig
   );
   assert.deepEqual(
     host.requests
-      .filter((r) => r.method === "codexhost/harness/inspect" && r.params.refresh === true)
+      .filter((r) => r.method === "codexplus/harness/inspect" && r.params.refresh === true)
       .map((r) => r.params)
       .sort((left, right) => String(left.harnessId).localeCompare(String(right.harnessId))),
     [
@@ -143,7 +143,7 @@ it("omits unavailable Codex, exposes inspection errors and restores its entry af
   );
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/harness/inspect" && params.harnessId === "codex")
+    if (method === "codexplus/harness/inspect" && params.harnessId === "codex")
       return {
         status: "error",
         error: { code: "unavailable", message: "official catalog failed", retryable: false },

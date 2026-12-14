@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { stripDelegationMentions } from "@codexhost/shared-contracts";
+import { stripDelegationMentions } from "@codexplus/shared-contracts";
 import {
   ICON_MEDIUM_STROKE,
   ICON_REGULAR_STROKE,

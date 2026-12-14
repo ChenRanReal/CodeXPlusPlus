@@ -163,7 +163,7 @@ export class CodeBuddyAcpClient implements CodeBuddyClient {
       () =>
         this.#connection.initialize({
           protocolVersion: 1,
-          clientInfo: { name: "codexhost", version: "0.0.0" },
+          clientInfo: { name: "codexplus", version: "0.0.0" },
           clientCapabilities: { _meta: { "codebuddy.ai": { question: true } } },
         }),
       "ACP initialize",

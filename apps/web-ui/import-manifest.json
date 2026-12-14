@@ -1,11 +1,11 @@
 {
-  "source": "deepseek-harness (codexhost-web fork)",
+  "source": "deepseek-harness (codexplus-web fork)",
   "version": "0.2.1-alpha.1",
   "webPluginRuntimeUpstream": {
-    "source": "codexhost-web fork",
+    "source": "codexplus-web fork",
     "commit": "a28f8758b4579787e8511a2a45401e2c29ba2199",
     "scope": "Cordis Include patch dialect; WebServer routes and index injections; client-modules; bare package classification from app-boot profile resolution",
-    "adaptation": "Embedded HTTP carrier without a second listener; Node resolve hooks limited to installed Web plugins and shared framework packages; Include uses the private @codexhost/dsh-web-include name to avoid changing Host Runtime's separate Cordis peers; no DSH CLI or Agent startup"
+    "adaptation": "Embedded HTTP carrier without a second listener; Node resolve hooks limited to installed Web plugins and shared framework packages; Include uses the private @codexplus/dsh-web-include name to avoid changing Host Runtime's separate Cordis peers; no DSH CLI or Agent startup"
   },
   "clientHmrUpstream": {
     "repository": "https://github.com/deepseek-ai/deepseek-harness",
@@ -91,7 +91,7 @@
     }
   },
   "extensionInstallUpstream": {
-    "source": "codexhost-web fork",
+    "source": "codexplus-web fork",
     "commit": "a28f8758b4579787e8511a2a45401e2c29ba2199",
     "scope": "ui-plugin-manager install dialog structure and styles; plugin-manager install-spec parser",
     "adaptation": "Web-only prebuilt extension validation and installation; existing Modal/Button primitives; public GitHub archives, local directory snapshots and explicit npm registry selection"
@@ -158,14 +158,14 @@
     "@deepseek-ai/dsh-client-connection",
     "@deepseek-ai/dsh-api-workspace-controller",
     "@deepseek-ai/dsh-client-ui-directory-picker-browse",
-    "@deepseek-ai/dsh-client-ui-codexhost",
+    "@deepseek-ai/dsh-client-ui-codexplus",
     "@deepseek-ai/dsh-api-workspace-files",
     "@deepseek-ai/dsh-client-hmr"
   ],
   "packages": [
     "@deepseek-ai/cordis",
     "@deepseek-ai/cordis-plugin-loader",
-    "@codexhost/dsh-web-include",
+    "@codexplus/dsh-web-include",
     "@deepseek-ai/dsh-host-webserver",
     "@deepseek-ai/cosmokit",
     "@deepseek-ai/dsh-agent-preset-registry",
@@ -192,7 +192,7 @@
     "@deepseek-ai/dsh-client-ui-attachment",
     "@deepseek-ai/dsh-client-ui-brand-official",
     "@deepseek-ai/dsh-client-ui-chat",
-    "@deepseek-ai/dsh-client-ui-codexhost",
+    "@deepseek-ai/dsh-client-ui-codexplus",
     "@deepseek-ai/dsh-client-ui-commands",
     "@deepseek-ai/dsh-client-ui-conversation",
     "@deepseek-ai/dsh-client-ui-directory-picker-browse",

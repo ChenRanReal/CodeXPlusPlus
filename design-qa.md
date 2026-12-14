@@ -1,10 +1,10 @@
-# codexhost Settings Modal Design QA
+# codexplus Settings Modal Design QA
 
 - Visual target: `/var/folders/0d/hh4p_gx94p78zvmvtgq7884w0000gn/T/codex-clipboard-665ffe30-607d-4f2d-b573-f62e63bce890.png` (Codex Desktop visual language).
 - Prior implementation: `/var/folders/0d/hh4p_gx94p78zvmvtgq7884w0000gn/T/codex-clipboard-bb639760-feb2-47d7-9dd9-e10971b78113.png`.
-- Final implementation: `/tmp/codexhost-settings-refined-matched-v2.png`.
-- Same-size comparison: `/tmp/codexhost-settings-polish-comparison-v2.png`.
-- Theme coverage: `/tmp/codexhost-settings-refined-light.png` and `/tmp/codexhost-settings-refined-dark-v2.png`.
+- Final implementation: `/tmp/codexplus-settings-refined-matched-v2.png`.
+- Same-size comparison: `/tmp/codexplus-settings-polish-comparison-v2.png`.
+- Theme coverage: `/tmp/codexplus-settings-refined-light.png` and `/tmp/codexplus-settings-refined-dark-v2.png`.
 - Viewport: 924 × 716 CSS px at device scale factor 2; prior and final captures are both 1848 × 1432 pixels.
 - State: Settings → Connections → Local → Pi not installed.
 
@@ -22,7 +22,7 @@ The navigation, list header, selected Pi row, status labels, inspector header, i
 - P2 fixed in iteration 1: the modal, sidebar, navigation rows, headings, and controls were oversized relative to Codex Desktop.
 - P2 fixed in iteration 2: the Connections page still had too many competing borders, heavy list rows, large logos, a nested bordered callout, and a full-width action. The final pass reduced row and icon dimensions, removed the callout border, made its CTA content-width, and softened the table header and dividers.
 - P2 fixed in iteration 2: programmatic initial focus produced a blue outline that looked like a second selection state. Initial focus is retained for accessibility but uses `focusVisible: false`; keyboard focus-visible behavior remains.
-- P3 accepted: codexhost keeps its product mark and a persistent settings header instead of copying Codex's application toolbar. This preserves product identity without changing the content hierarchy.
+- P3 accepted: codexplus keeps its product mark and a persistent settings header instead of copying Codex's application toolbar. This preserves product identity without changing the content hierarchy.
 
 ## Required fidelity surfaces
 

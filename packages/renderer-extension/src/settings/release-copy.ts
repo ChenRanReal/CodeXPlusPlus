@@ -2,7 +2,7 @@ import { RENDERER_SETTINGS_BRAND_NAME, type RendererSettingsMessages } from "./l
 
 /** Use the current product name when displaying upstream release prose. */
 export function releaseProse(text: string): string {
-  return text.replace(/\bcodexhost\b/giu, RENDERER_SETTINGS_BRAND_NAME);
+  return text.replace(/\bcodexplus\b/giu, RENDERER_SETTINGS_BRAND_NAME);
 }
 
 /** Render a snippet, keeping legacy command and package names intact when copied. */
@@ -11,7 +11,7 @@ export function releaseSnippet(
   snippet: string,
   messages: RendererSettingsMessages,
 ): HTMLElement {
-  if (!/codexhost/iu.test(snippet)) {
+  if (!/codexplus/iu.test(snippet)) {
     const code = document.createElement("code");
     code.textContent = snippet;
     return code;

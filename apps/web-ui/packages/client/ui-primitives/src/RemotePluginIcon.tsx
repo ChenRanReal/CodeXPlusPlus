@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { HarnessPluginDescriptor } from "@codexhost/shared-contracts";
+import type { HarnessPluginDescriptor } from "@codexplus/shared-contracts";
 
 type Presentation = NonNullable<HarnessPluginDescriptor["iconStyle"]>;
 type Presentations = Record<string, Presentation | null>;
@@ -95,7 +95,7 @@ function load(url: string): Promise<CatalogEntry> {
       const value: unknown = await response.json();
       if (!value || typeof value !== "object" || Array.isArray(value))
         throw new Error("Invalid icon catalog");
-      const stale = response.headers.get("x-codexhost-icon-stale") === "1";
+      const stale = response.headers.get("x-codexplus-icon-stale") === "1";
       const prev = resolved.get(url);
       const freshRevision =
         !stale && prev?.stale ? prev.freshRevision + 1 : (prev?.freshRevision ?? 0);

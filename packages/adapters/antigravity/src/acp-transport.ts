@@ -9,8 +9,8 @@ import {
   type InitializeResponse,
   type JsonRpcId,
 } from "@agentclientprotocol/sdk";
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
-import { commandInvocation as antigravityInvocation } from "@codexhost/harness-discovery";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
+import { commandInvocation as antigravityInvocation } from "@codexplus/harness-discovery";
 
 import { projectAcpSessionUpdate } from "./acp-projection.js";
 import { resolveAntigravityExecutable } from "./command.js";

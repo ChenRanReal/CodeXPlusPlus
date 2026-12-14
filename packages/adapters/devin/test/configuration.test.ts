@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { DevinAdapter, DevinSession } from "../src/adapter.js";
 import { devinCatalog, devinModelRef } from "../src/models.js";
 import { DevinTransport, type DevinSessionInfo } from "../src/transport.js";

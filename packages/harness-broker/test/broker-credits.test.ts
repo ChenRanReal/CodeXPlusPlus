@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { afterEach, expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { harnessIdSchema, type AccountCreditsSnapshot } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { harnessIdSchema, type AccountCreditsSnapshot } from "@codexplus/shared-contracts";
 import { BrokeredHarnessAdapter, startHarnessBrokerServer } from "../src/index.js";
 
 const cleanups: Array<() => Promise<void>> = [];

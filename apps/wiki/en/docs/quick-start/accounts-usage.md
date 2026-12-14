@@ -15,7 +15,7 @@ With CodeX++, only native Codex threads use Codex quota. When Codex hits its lim
 
 ## Quota overview
 
-Open **codexhost Settings → Accounts** to check live plan allowances and prepaid balances in one table:
+Open **codexplus Settings → Accounts** to check live plan allowances and prepaid balances in one table:
 
 - **Supported agents**: Codex (5-hour / 7-day windows and reset-card expirations), Claude Code, Grok, Cursor, Kimi Code, Qoder, Antigravity, and Pi providers with balance endpoints (such as DeepSeek).
 - **View toggle**: Switch between **Remaining** and **Used** percentages with local reset countdowns.
@@ -25,7 +25,7 @@ Open **codexhost Settings → Accounts** to check live plan allowances and prepa
 
 If you are already signed in to Codex or Grok via OAuth on your machine, you can share those credentials with Pi in one click:
 
-1. Open **codexhost Settings → Accounts**.
+1. Open **codexplus Settings → Accounts**.
 2. Click **Import to Pi** under your Codex or Grok account.
 3. Confirm the provider entry name and save.
 
@@ -43,4 +43,4 @@ In sessions that report usage metrics, click the usage indicator in the bottom s
 
 ### Global usage dashboard
 
-Open **Usage Statistics** in **codexhost Settings** or the **Local Console (`codexhost console`)**. CodeX++ scans and deduplicates native session logs across Codex and external agents, breaking down token totals and estimated spend by model, agent, and date.
+Open **Usage Statistics** in **codexplus Settings** or the **Local Console (`codexplus console`)**. CodeX++ scans and deduplicates native session logs across Codex and external agents, breaking down token totals and estimated spend by model, agent, and date.

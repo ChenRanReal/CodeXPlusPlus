@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { harnessModelSelectionStateSchema } from "@codexhost/shared-contracts";
+import { harnessModelSelectionStateSchema } from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { DataDir } from "../src/store.ts";
 import { Workspaces } from "../src/workspaces.ts";
@@ -38,7 +38,7 @@ async function fixture(t: TestContext, native = false) {
   const behavior = { rejectModel: false, rejectThinking: false, modelId: "confirmed-model" };
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/thread/model/select") {
+    if (method === "codexplus/thread/model/select") {
       host.requests.push({ method, params });
       if (behavior.rejectModel) throw new RpcError("model/rejected", "Model rejected");
       if (native && (params.model as { id: string }).id === configuration.effectiveModel?.id)
@@ -49,7 +49,7 @@ async function fixture(t: TestContext, native = false) {
       });
       return structuredClone(configuration) as T;
     }
-    if (method === "codexhost/thread/thinking/select") {
+    if (method === "codexplus/thread/thinking/select") {
       host.requests.push({ method, params });
       if (behavior.rejectThinking) throw new RpcError("thinking/rejected", "Thinking rejected");
       configuration = harnessModelSelectionStateSchema.parse({
@@ -59,7 +59,7 @@ async function fixture(t: TestContext, native = false) {
       return structuredClone(configuration) as T;
     }
     const result = await request<T>(method, params);
-    return method === "codexhost/thread/inspect"
+    return method === "codexplus/thread/inspect"
       ? ({ ...result, ...structuredClone(configuration) } as T)
       : result;
   };
@@ -135,9 +135,9 @@ it(
     assert.deepEqual(
       f.host.requests.slice(before).map(({ method }) => method),
       [
-        "codexhost/thread/inspect",
-        "codexhost/thread/model/select",
-        "codexhost/thread/thinking/select",
+        "codexplus/thread/inspect",
+        "codexplus/thread/model/select",
+        "codexplus/thread/thinking/select",
       ],
     );
     assert.deepEqual(
@@ -153,14 +153,14 @@ it("changes native Thinking without resubmitting the unchanged Model", async (t)
   assert.ok((await f.select("high", "native")).ok);
   assert.deepEqual(
     f.host.requests.slice(before).map(({ method }) => method),
-    ["codexhost/thread/inspect", "codexhost/thread/thinking/select"],
+    ["codexplus/thread/inspect", "codexplus/thread/thinking/select"],
   );
   assert.deepEqual(f.selections().at(-1)?.value, expectedSelection("native", "high", "codex"));
   const confirmed = f.host.requests.length;
   assert.ok((await f.select("high", "native")).ok);
   assert.deepEqual(
     f.host.requests.slice(confirmed).map(({ method }) => method),
-    ["codexhost/thread/inspect"],
+    ["codexplus/thread/inspect"],
   );
 });
 
@@ -170,7 +170,7 @@ it("does not submit settings when native Model and Thinking are already selected
   assert.ok((await f.select("auto", "native")).ok);
   assert.deepEqual(
     f.host.requests.slice(before).map(({ method }) => method),
-    ["codexhost/thread/inspect"],
+    ["codexplus/thread/inspect"],
   );
   assert.deepEqual(f.selections(), []);
 });
@@ -182,9 +182,9 @@ it("still submits a changed native Model before changing Thinking", async (t) =>
   assert.deepEqual(
     f.host.requests.slice(before).map(({ method }) => method),
     [
-      "codexhost/thread/inspect",
-      "codexhost/thread/model/select",
-      "codexhost/thread/thinking/select",
+      "codexplus/thread/inspect",
+      "codexplus/thread/model/select",
+      "codexplus/thread/thinking/select",
     ],
   );
   assert.deepEqual(
@@ -199,7 +199,7 @@ it("does not reapply Thinking already confirmed by the Model switch", async (t) 
   assert.ok((await f.select("auto")).ok);
   assert.deepEqual(
     f.host.requests.slice(before).map(({ method }) => method),
-    ["codexhost/thread/inspect", "codexhost/thread/model/select"],
+    ["codexplus/thread/inspect", "codexplus/thread/model/select"],
   );
   assert.deepEqual(f.selections().at(-1)?.value, expectedSelection("confirmed-model"));
 });

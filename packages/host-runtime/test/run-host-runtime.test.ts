@@ -20,48 +20,48 @@ describe("Host Runtime composition", () => {
     const launcher = path.join(
       root,
       "bin",
-      process.platform === "win32" ? "codexhost.exe" : "codexhost",
+      process.platform === "win32" ? "codexplus.exe" : "codexplus",
     );
     try {
       expect(delegationCliEnvironment({}, runtime)).toEqual({});
       mkdirSync(path.dirname(launcher), { recursive: true });
       writeFileSync(launcher, "synthetic executable");
       expect(delegationCliEnvironment({}, runtime)).toEqual({
-        CODEXHOST_CLI_PATH: launcher,
-        CODEXHOST_CLI_NODE_PATH: process.execPath,
+        CODEXPLUS_CLI_PATH: launcher,
+        CODEXPLUS_CLI_NODE_PATH: process.execPath,
       });
       expect(
         delegationCliEnvironment(
-          { CODEXHOST_CLI_PATH: "/explicit/cli", CODEXHOST_CLI_NODE_PATH: process.execPath },
+          { CODEXPLUS_CLI_PATH: "/explicit/cli", CODEXPLUS_CLI_NODE_PATH: process.execPath },
           runtime,
         ),
       ).toEqual({
-        CODEXHOST_CLI_PATH: "/explicit/cli",
-        CODEXHOST_CLI_NODE_PATH: process.execPath,
+        CODEXPLUS_CLI_PATH: "/explicit/cli",
+        CODEXPLUS_CLI_NODE_PATH: process.execPath,
       });
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
   it("keeps the native Launcher as the CLI and supplies npm's Node only when present", () => {
-    const launcher = path.resolve("/opt/codexhost/bin/codexhost");
+    const launcher = path.resolve("/opt/codexplus/bin/codexplus");
     const node = path.resolve("/usr/local/bin/node");
 
-    expect(delegationCliEnvironment({ CODEXHOST_LAUNCHER_EXECUTABLE: launcher })).toEqual({
-      CODEXHOST_CLI_PATH: launcher,
+    expect(delegationCliEnvironment({ CODEXPLUS_LAUNCHER_EXECUTABLE: launcher })).toEqual({
+      CODEXPLUS_CLI_PATH: launcher,
     });
     expect(
       delegationCliEnvironment({
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        CODEXHOST_NPM_NODE_PATH: node,
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        CODEXPLUS_NPM_NODE_PATH: node,
       }),
-    ).toEqual({ CODEXHOST_CLI_PATH: launcher, CODEXHOST_CLI_NODE_PATH: node });
+    ).toEqual({ CODEXPLUS_CLI_PATH: launcher, CODEXPLUS_CLI_NODE_PATH: node });
     expect(
       delegationCliEnvironment({
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        CODEXHOST_NPM_NODE_PATH: "node",
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        CODEXPLUS_NPM_NODE_PATH: "node",
       }),
-    ).toEqual({ CODEXHOST_CLI_PATH: launcher });
+    ).toEqual({ CODEXPLUS_CLI_PATH: launcher });
     expect(delegationCliEnvironment({})).toEqual({});
   });
 
@@ -95,7 +95,7 @@ describe("Host Runtime composition", () => {
     expect(hasLauncherManagedUpdateRuntime({})).toBe(false);
     expect(
       hasLauncherManagedUpdateRuntime({
-        CODEXHOST_LAUNCHER_PID: "4321",
+        CODEXPLUS_LAUNCHER_PID: "4321",
       }),
     ).toBe(true);
   });
@@ -103,8 +103,8 @@ describe("Host Runtime composition", () => {
   it("keeps application updates off for a source launch while runtime maintenance stays on", () => {
     const sourceRuntime = path.resolve("repo", "packages", "host-runtime", "dist", "main.js");
     const environment = {
-      CODEXHOST_LAUNCHER_PID: "4321",
-      CODEXHOST_HOST_RUNTIME_PATH: sourceRuntime,
+      CODEXPLUS_LAUNCHER_PID: "4321",
+      CODEXPLUS_HOST_RUNTIME_PATH: sourceRuntime,
     };
 
     expect(resolveHostRuntimePaths({ environment })).toEqual({
@@ -112,7 +112,7 @@ describe("Host Runtime composition", () => {
       maintenance: sourceRuntime,
     });
 
-    const packagedRuntime = path.resolve("opt", "codexhost", "app", "host-runtime.mjs");
+    const packagedRuntime = path.resolve("opt", "codexplus", "app", "host-runtime.mjs");
     expect(
       resolveHostRuntimePaths({
         environment,
@@ -129,8 +129,8 @@ describe("Host Runtime composition", () => {
     const packageRoot = path.resolve("global", "platform-package");
     const remoteRuntime = path.resolve("remote", "runtime", "app", "host-runtime.mjs");
     const environment = {
-      CODEXHOST_LAUNCHER_PID: "4321",
-      CODEXHOST_NPM_PACKAGE_ROOT: packageRoot,
+      CODEXPLUS_LAUNCHER_PID: "4321",
+      CODEXPLUS_NPM_PACKAGE_ROOT: packageRoot,
     };
 
     expect(hasLauncherManagedUpdateRuntime(environment, remoteRuntime)).toBe(false);

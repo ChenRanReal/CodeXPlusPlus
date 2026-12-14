@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { DESKTOP_EXTENSION_ICON_MAX_BYTES } from "@codexhost/shared-contracts";
+import { DESKTOP_EXTENSION_ICON_MAX_BYTES } from "@codexplus/shared-contracts";
 import { buildCatalog } from "../../../registry/desktop-extensions/validate-and-build-catalog.mjs";
 import { extensionZip } from "../../../tests/fixtures/desktop-extension-zip.js";
 
@@ -16,7 +16,7 @@ const statsBase = "https://stats.example/counter/";
 let directory: URL;
 
 beforeEach(async () => {
-  vi.stubEnv("CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL", undefined);
+  vi.stubEnv("CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL", undefined);
   vi.stubEnv("STATS_URL", undefined);
   directory = pathToFileURL(
     (await mkdtemp(path.join(tmpdir(), "desktop-extension-registry-"))) + path.sep,
@@ -95,7 +95,7 @@ it("writes stargazers_count for both assets using a single authenticated reposit
   mockGitHub(
     (headers) => {
       expect(headers.get("authorization")).toBe("Bearer test-token");
-      expect(headers.get("user-agent")).toBe("codexhost-desktop-extension-registry");
+      expect(headers.get("user-agent")).toBe("codexplus-desktop-extension-registry");
       if (requestsLeft-- <= 0) return new Response(null, { status: 429 });
       return Response.json({ stargazers_count: 42 });
     },
@@ -156,7 +156,7 @@ it.each([
   ],
   ["invalid JSON", () => new Response("not JSON")],
 ] as const)("omits download counts when stats are %s", async (_label, stats) => {
-  vi.stubEnv("CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL", statsBase);
+  vi.stubEnv("CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL", statsBase);
   mockGitHub(
     () => Response.json({}),
     undefined,
@@ -164,7 +164,7 @@ it.each([
   );
   expect(JSON.parse(await syncCatalog()).extensions[1]).toMatchObject({ downloads: 12 });
 
-  if (!stats) vi.stubEnv("CODEXHOST_DESKTOP_EXTENSIONS_STATS_URL", undefined);
+  if (!stats) vi.stubEnv("CODEXPLUS_DESKTOP_EXTENSIONS_STATS_URL", undefined);
   mockGitHub(() => Response.json({}), undefined, stats);
   const { extensions } = JSON.parse(await syncCatalog());
   expect(extensions).toHaveLength(2);

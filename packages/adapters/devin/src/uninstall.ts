@@ -1,6 +1,6 @@
 import { lstat, readFile, realpath, rm, unlink } from "node:fs/promises";
 import path from "node:path";
-import { userInstallationPaths } from "@codexhost/harness-discovery";
+import { userInstallationPaths } from "@codexplus/harness-discovery";
 import { resolveDevinExecutable } from "./command.js";
 
 /** Matches the public installer distribution and leaves the parent Devin data directory intact. */

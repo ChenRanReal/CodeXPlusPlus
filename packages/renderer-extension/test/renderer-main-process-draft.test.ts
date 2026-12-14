@@ -1,5 +1,5 @@
-import { installRendererDraftPrewarmPolicyDirect } from "@codexhost/desktop-control";
-import { decodeHarnessPluginRoute } from "@codexhost/shared-contracts";
+import { installRendererDraftPrewarmPolicyDirect } from "@codexplus/desktop-control";
+import { decodeHarnessPluginRoute } from "@codexplus/shared-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { RendererAgent } from "../src/agent-selection-state.js";
@@ -122,7 +122,7 @@ async function setup() {
 }
 
 afterEach(() => {
-  window.__codexhostHostRoutingV1?.dispose();
+  window.__codexplusHostRoutingV1?.dispose();
   vi.unstubAllGlobals();
 });
 

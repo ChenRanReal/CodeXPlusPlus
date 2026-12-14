@@ -1,8 +1,8 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   THREAD_ARCHIVE_CONFIRM_METHOD,
   threadArchiveConfirmResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { OfficialRuntimeClient } from "../src/codex-runtime/official-runtime-scope.js";
 import {

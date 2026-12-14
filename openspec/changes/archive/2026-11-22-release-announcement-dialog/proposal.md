@@ -2,7 +2,7 @@
 
 ## Why
 
-用户升级 codexhost 后，看不到这一版新增了什么，只有主动打开设置里的“更新”页才能读到发布说明，而那里显示的是 GitHub 上最新版的说明，不一定是正在运行的版本。参考 Cindy 的做法，升级后首次打开时弹出一页按主题排版的“更新公告”，让用户一眼看到本版变化和贡献者。Release Notes 模板已改为“总结 + 主题 + 作者”的写法（`codexhost-release` Skill），公告页直接用它，不需要另写一份文案。
+用户升级 codexplus 后，看不到这一版新增了什么，只有主动打开设置里的“更新”页才能读到发布说明，而那里显示的是 GitHub 上最新版的说明，不一定是正在运行的版本。参考 Cindy 的做法，升级后首次打开时弹出一页按主题排版的“更新公告”，让用户一眼看到本版变化和贡献者。Release Notes 模板已改为“总结 + 主题 + 作者”的写法（`codexplus-release` Skill），公告页直接用它，不需要另写一份文案。
 
 ## What Changes
 
@@ -33,6 +33,6 @@
 - `packages/host-runtime`：新增公告读取和确认已读两个 RPC，持久化已读版本。
 - `packages/shared-contracts`：公告数据 schema 和 RPC 名称；加入 Desktop、Web、Console 的 RPC 允许列表。
 - `packages/renderer-extension`：公告对话框组件、启动时触发、设置“更新”页的入口；Web 设置复用同一份代码。
-- `apps/web-ui`（`ui-codexhost`）：连上 Host 后触发公告。
+- `apps/web-ui`（`ui-codexplus`）：连上 Host 后触发公告。
 - `packages/web-server`：如果 Web 的 Host RPC 需要经过它转发，则同步放行这两个 RPC。
 - 发布流程：沿用已改好的 Release Notes 模板，不改发布工作流。

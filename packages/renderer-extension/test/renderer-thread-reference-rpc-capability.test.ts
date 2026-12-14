@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import type { RendererModelClient } from "../src/renderer-model-client.js";
 import type { RendererMessageTarget } from "../src/renderer-manual-compaction.js";
 import { restoreThreadReferenceCapability } from "../src/renderer-thread-reference-capability.js";

@@ -1,4 +1,4 @@
-import { desktopImageAttachmentPaths } from "@codexhost/shared-contracts";
+import { desktopImageAttachmentPaths } from "@codexplus/shared-contracts";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -82,7 +82,7 @@ export function createRemoteAttachmentSender(
     if (
       !isRecord(conversation) ||
       conversation.id !== params.threadId ||
-      conversation.modelProvider !== "codexhost"
+      conversation.modelProvider !== "codexplus"
     )
       return send(params);
 

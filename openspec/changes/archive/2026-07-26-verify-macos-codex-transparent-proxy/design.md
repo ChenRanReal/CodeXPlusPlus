@@ -107,7 +107,7 @@ Shim 必须处理 Desktop 可能发送的 `SIGTERM`、`SIGINT`、`SIGHUP` 等受
 现有 Windows Fixture 和报告不覆盖、不被 macOS 运行覆盖。新资产使用明确平台目录或文件名，例如：
 
 ```text
-.codexhost/gate-a/macos/                 # 本地原始证据，忽略
+.codexplus/gate-a/macos/                 # 本地原始证据，忽略
  tests/fixtures/gate-a/macos/             # 可提交脱敏摘要
 ```
 
@@ -155,7 +155,7 @@ macOS `PASS` 不替代 Windows 证据；共享代码改动还必须通过现有 
 
 - LaunchServices `open -n -W --env` 已证明可创建全新 Desktop、传递本次进程级 `CODEX_CLI_PATH`、提供可等待句柄并形成独立 Desktop process group，因此成为唯一生产候选路径。
 - direct executable 已证明环境继承、完整主窗口、Dock/菜单、已有实例拒绝、正常退出和错误传播，但继承调用者 process group，生命周期隔离弱于 LaunchServices，因此只保留为对照。
-- 真实调用链已确认为 `Desktop → codexhost-shim → App bundle 官方 CLI`；官方 CLI 直连/Shim 的10个非 live/live场景全部相等，未知差异为空。
+- 真实调用链已确认为 `Desktop → codexplus-shim → App bundle 官方 CLI`；官方 CLI 直连/Shim 的10个非 live/live场景全部相等，未知差异为空。
 - hermetic与真实生命周期证据覆盖POSIX信号、Crash、Shim/Desktop强制终止、逃逸后代清理和无孤儿进程。Desktop正常退出时Shim收到`SIGTERM`并将官方CLI收敛为signal 15。
 - 自动化宿主的Accessibility权限曾阻塞UI输入；最终改用用户人工操作、Gate只读监控的方式，在同一受监督LaunchServices实例和专用Thread中完成新建、流式回复、只读Tool、继续、取消、重新进入已有Thread继续以及正常退出。可提交证据只保留版本和布尔结果。
 - 当前记录版本的macOS Gate A证据完整，结论为`PASS`。这只验证官方Codex CLI透明代理，不表示Pi RPC、Protocol Core或PiAdapter已实现。

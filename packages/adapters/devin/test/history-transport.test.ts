@@ -3,13 +3,13 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import {
   harnessPermissionModeIdSchema,
   hostTurnIdSchema,
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { DevinAdapter } from "../src/adapter.js";
 import { devinModelRef, devinThinkingOptionId } from "../src/models.js";
 

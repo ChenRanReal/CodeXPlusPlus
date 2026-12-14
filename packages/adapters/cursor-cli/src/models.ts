@@ -1,8 +1,8 @@
 import {
   harnessModelRefSchema,
   harnessPermissionModeCatalogSchema,
-} from "@codexhost/shared-contracts";
-import type { HarnessModelCatalog, HarnessSessionCapabilities } from "@codexhost/harness-adapter";
+} from "@codexplus/shared-contracts";
+import type { HarnessModelCatalog, HarnessSessionCapabilities } from "@codexplus/harness-adapter";
 import type { CursorSessionInfo, CursorNativeModel } from "./transport.js";
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 import { cursorThinking, cursorThinkingState, isCursorThinkingOption } from "./thinking.js";

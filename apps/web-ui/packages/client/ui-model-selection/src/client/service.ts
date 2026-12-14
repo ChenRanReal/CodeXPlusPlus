@@ -54,9 +54,9 @@ export class ModelDirectoryResolver extends Service {
     super(ctx, "modelDirectories");
     this.catalog = new ModelCatalogDirectory(ctx);
     void this.migrateLegacyFavorites().catch(() => {});
-    ctx.remote.$on("codexhost/preferences-changed", () => this.refreshCatalogs());
-    ctx.remote.$on("codexhost/display-settings-changed", () => this.refreshCatalogs());
-    ctx.remote.$on("codexhost/harness-inspection-changed", () => this.catalog.refresh());
+    ctx.remote.$on("codexplus/preferences-changed", () => this.refreshCatalogs());
+    ctx.remote.$on("codexplus/display-settings-changed", () => this.refreshCatalogs());
+    ctx.remote.$on("codexplus/harness-inspection-changed", () => this.catalog.refresh());
     ctx.effect(() => {
       const focus = () => this.refreshCatalogs();
       const visible = () => {
@@ -100,7 +100,7 @@ export class ModelDirectoryResolver extends Service {
   private async migrateLegacyFavorites() {
     const grouped = new Map<string, string[]>();
     try {
-      const old: unknown = JSON.parse(localStorage.getItem("codexhost:model-favorites:v1") ?? "[]");
+      const old: unknown = JSON.parse(localStorage.getItem("codexplus:model-favorites:v1") ?? "[]");
       if (Array.isArray(old))
         for (const key of old) {
           try {

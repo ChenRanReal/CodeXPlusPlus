@@ -1,4 +1,4 @@
-import { remoteConnectionsRequestSchema } from "@codexhost/shared-contracts";
+import { remoteConnectionsRequestSchema } from "@codexplus/shared-contracts";
 import type { RemoteConnectionsControl } from "./remote-connections-control.js";
 
 /** Uses the same native settings and Host clients as the embedded settings page. */

@@ -171,7 +171,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
 
-                <ai.bytepioneer.codexhost.android.QrViewfinderView
+                <ai.bytepioneer.codexplus.android.QrViewfinderView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
 
@@ -221,7 +221,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/permitCameraButton"
-                        style="@style/Widget.Codexhost.Button.Primary"
+                        style="@style/Widget.Codexplus.Button.Primary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="22dp"
@@ -229,7 +229,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/switchToManualButton"
-                        style="@style/Widget.Codexhost.Button.Secondary"
+                        style="@style/Widget.Codexplus.Button.Secondary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -281,7 +281,7 @@
                         android:padding="20dp">
 
                         <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.Codexhost.TextInputLayout"
+                            style="@style/Widget.Codexplus.TextInputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/connection_link"
@@ -298,7 +298,7 @@
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.Codexhost.TextInputLayout"
+                            style="@style/Widget.Codexplus.TextInputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="14dp"
@@ -317,7 +317,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/verifyButton"
-                            style="@style/Widget.Codexhost.Button.Primary"
+                            style="@style/Widget.Codexplus.Button.Primary"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="20dp"

@@ -7,7 +7,7 @@ import { isPlatformTest } from "./platform-tests.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const files = globSync("packages/web-server/test/*.test.ts", { cwd: root })
   .map((file) => path.join(root, file))
-  .filter((file) => process.env.CODEXHOST_TEST_SCOPE !== "platform" || isPlatformTest(file));
+  .filter((file) => process.env.CODEXPLUS_TEST_SCOPE !== "platform" || isPlatformTest(file));
 
 // Node's test runner with no file arguments would discover unrelated suites.
 if (!files.length) throw new Error("No Web Host tests selected");

@@ -5,7 +5,7 @@ import {
   harnessInstallationTaskSchema,
   type HarnessInstallationParams,
   type HarnessInstallationState,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RendererRequestOptions } from "./renderer-request-sender.js";
 
 /** Native request capacity is held only while submitting or reading a task. */

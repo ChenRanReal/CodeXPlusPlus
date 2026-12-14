@@ -2,13 +2,13 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { HostAgentMessageItem } from "@codexhost/harness-adapter";
-import { CodexTurnProjector, projectHistoricalTurn } from "@codexhost/protocol-core";
+import type { HostAgentMessageItem } from "@codexplus/harness-adapter";
+import { CodexTurnProjector, projectHistoricalTurn } from "@codexplus/protocol-core";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   ChThreadView,
   type ChThread,
@@ -86,7 +86,7 @@ it("keeps Web native Markdown stable across live snapshots and Desktop-projected
     expect(historical.items).toContainEqual(
       expect.objectContaining({
         type: "agentMessage",
-        codexhostNativeText: text,
+        codexplusNativeText: text,
         text: expect.stringContaining("web-native-media-%25252F-"),
       }),
     );

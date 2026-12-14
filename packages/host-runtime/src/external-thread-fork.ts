@@ -1,6 +1,6 @@
 import nodePath from "node:path";
 
-import type { HarnessAdapter, HarnessError, HarnessSession } from "@codexhost/harness-adapter";
+import type { HarnessAdapter, HarnessError, HarnessSession } from "@codexplus/harness-adapter";
 import {
   decodeExternalTransportSelection,
   encodeExternalTransportSelection,
@@ -9,14 +9,14 @@ import {
   type ExternalHarnessId,
   type ExternalThreadRpcError,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   permissionModeFixedAtCreate,
   sameHarnessModelRef,
   type HarnessPermissionModeId,
   type NativeCheckpointRef,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   createExternalThreadRecordInput,
@@ -66,7 +66,7 @@ export async function executeExternalThreadFork(input: {
   if (
     fork.path ||
     (fork.model !== undefined && fork.model !== source.transportModelId) ||
-    (fork.modelProvider !== undefined && fork.modelProvider !== "codexhost")
+    (fork.modelProvider !== undefined && fork.modelProvider !== "codexplus")
   ) {
     return {
       ok: false,

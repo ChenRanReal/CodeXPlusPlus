@@ -7,7 +7,7 @@ import {
   REMOTE_CONTROLLER_REQUEST_MAX_BYTES,
   type RemoteSessionOperation,
   type RemoteConnectionsReply,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { requestDesktopRemoteConnections } from "./remote-connections-control.js";
 import { readRemoteProjectMetadata } from "./remote-project-metadata.js";
 
@@ -101,10 +101,10 @@ export function remoteSessionDescriptorPaths(
   home = homedir(),
   uid = process.getuid?.(),
 ): string[] {
-  const explicit = environment.CODEXHOST_DESKTOP_RUNTIME_DESCRIPTOR;
+  const explicit = environment.CODEXPLUS_DESKTOP_RUNTIME_DESCRIPTOR;
   if (explicit) {
     if (!isAbsolute(explicit))
-      throw new Error("CODEXHOST_DESKTOP_RUNTIME_DESCRIPTOR must be absolute");
+      throw new Error("CODEXPLUS_DESKTOP_RUNTIME_DESCRIPTOR must be absolute");
     return [explicit];
   }
   const bases =
@@ -122,7 +122,7 @@ export function remoteSessionDescriptorPaths(
     ...new Set(
       bases
         .filter((base): base is string => !!base && isAbsolute(base))
-        .map((base) => join(base, "codexhost", "desktop-runtime-v1.json")),
+        .map((base) => join(base, "codexplus", "desktop-runtime-v1.json")),
     ),
   ];
 }
@@ -152,14 +152,14 @@ export async function requestRemoteSession(
   );
   if (unique.size !== 1)
     throw new Error(
-      "Desktop descriptor unavailable or ambiguous. Start codexhost Desktop, or set CODEXHOST_DESKTOP_RUNTIME_DESCRIPTOR to its private desktop-runtime-v1.json path.",
+      "Desktop descriptor unavailable or ambiguous. Start codexplus Desktop, or set CODEXPLUS_DESKTOP_RUNTIME_DESCRIPTOR to its private desktop-runtime-v1.json path.",
     );
   const value = [...unique.values()][0];
   if (!value) throw new Error("Desktop descriptor unavailable");
   // Discovery finishes before dispatch. Never try another descriptor after a lost reply.
   const environment = {
-    CODEXHOST_CONTROL_PORT: String(value.control_port),
-    CODEXHOST_CONTROL_NONCE: value.nonce,
+    CODEXPLUS_CONTROL_PORT: String(value.control_port),
+    CODEXPLUS_CONTROL_NONCE: value.nonce,
   };
   const request = (operation: RemoteSessionOperation) =>
     requestDesktopRemoteConnections(environment, { action: "session", operation });

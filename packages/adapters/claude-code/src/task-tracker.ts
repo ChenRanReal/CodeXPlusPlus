@@ -1,4 +1,4 @@
-import type { JsonValue } from "@codexhost/shared-contracts";
+import type { JsonValue } from "@codexplus/shared-contracts";
 
 interface ClaudeTask {
   id: string;

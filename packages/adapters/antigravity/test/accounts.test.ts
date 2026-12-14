@@ -12,7 +12,7 @@ import {
 const tempRoots: string[] = [];
 
 function makeTempRoot(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "codexhost-agy-accounts-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "codexplus-agy-accounts-"));
   tempRoots.push(dir);
   return dir;
 }
@@ -164,7 +164,7 @@ describe("AntigravityAccountStore", () => {
       payloadFor("first@gmail.com", "tok-1"),
     );
     // Refreshed token for the second account was persisted to its vault slot.
-    expect(entries.get(`codexhost:antigravity:${second.id}`)).toBe(
+    expect(entries.get(`codexplus:antigravity:${second.id}`)).toBe(
       payloadFor("second@gmail.com", "tok-2-refreshed"),
     );
   });
@@ -261,7 +261,7 @@ describe("AntigravityAccountStore", () => {
     expect(entries.get(ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET)).toBe(
       payloadFor("pro@gmail.com", "tok-pro-refreshed"),
     );
-    expect(entries.get(`codexhost:antigravity:${pro.id}`)).toBe(
+    expect(entries.get(`codexplus:antigravity:${pro.id}`)).toBe(
       payloadFor("pro@gmail.com", "tok-pro-refreshed"),
     );
     expect(results).toEqual([

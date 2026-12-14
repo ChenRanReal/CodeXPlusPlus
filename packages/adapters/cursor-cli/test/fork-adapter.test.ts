@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { harnessPermissionModeIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { ForkSessionInput } from "@codexhost/harness-adapter";
+import { harnessPermissionModeIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
+import type { ForkSessionInput } from "@codexplus/harness-adapter";
 import { CursorAdapter } from "../src/adapter.js";
 import { CursorTransport, type CursorSessionInfo } from "../src/transport.js";
 import { forkCursorSession } from "../src/fork.js";

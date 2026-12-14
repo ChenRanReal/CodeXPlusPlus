@@ -1,6 +1,6 @@
 import type { RequestPermissionRequest } from "@agentclientprotocol/sdk";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
-import { projectCodexApprovalRequest } from "@codexhost/protocol-core";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
+import { projectCodexApprovalRequest } from "@codexplus/protocol-core";
 import { describe, expect, it } from "vitest";
 
 import {

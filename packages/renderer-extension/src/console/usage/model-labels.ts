@@ -1,4 +1,4 @@
-import type { UsageStatisticsResult } from "@codexhost/shared-contracts";
+import type { UsageStatisticsResult } from "@codexplus/shared-contracts";
 
 /** A display label is never a filter/price key. Conflicting Harness labels stay unmerged. */
 export function usageModelLabel(

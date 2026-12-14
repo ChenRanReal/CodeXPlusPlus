@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { CursorAdapter } from "@codexhost/adapter-cursor-cli";
-import { MappingStore } from "@codexhost/mapping-store";
+import { CursorAdapter } from "@codexplus/adapter-cursor-cli";
+import { MappingStore } from "@codexplus/mapping-store";
 import {
   harnessSessionImportResultSchema,
   jsonRpcRequestSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { ExternalThreadRepository } from "../src/external-thread-repository.js";
 import { SessionImportRequests } from "../src/session-import-requests.js";
@@ -21,7 +21,7 @@ afterEach(async () => {
 
 it("exposes Cursor's public import capability and persists its resolved policy without opening an Agent", async () => {
   const root = await realpath(
-    await mkdtemp(path.join(os.tmpdir(), "codexhost-cursor-host-import-")),
+    await mkdtemp(path.join(os.tmpdir(), "codexplus-cursor-host-import-")),
   );
   cleanup.push(() => rm(root, { recursive: true, force: true }));
   const adapter = new CursorAdapter({ environment: { HOME: root, USERPROFILE: root } });
@@ -62,16 +62,16 @@ it("exposes Cursor's public import capability and persists its resolved policy w
   });
   const request = (method: string, params: JsonObject) =>
     rpc.handle(jsonRpcRequestSchema.parse({ id: 1, method, params }));
-  expect(await request("codexhost/harness/session-import/sources", {})).toMatchObject({
+  expect(await request("codexplus/harness/session-import/sources", {})).toMatchObject({
     body: { result: { harnesses: [{ harnessId: "cursor-cli" }] } },
   });
   expect(
-    await request("codexhost/harness/session-import/list", { harnessId: "cursor-cli" }),
+    await request("codexplus/harness/session-import/list", { harnessId: "cursor-cli" }),
   ).toMatchObject({ body: { result: { candidates: [candidate], total: 1 } } });
   const params = { harnessId: "cursor-cli", nativeSessionId };
   const [first, second] = await Promise.all([
-    request("codexhost/harness/session-import/import", params),
-    request("codexhost/harness/session-import/import", params),
+    request("codexplus/harness/session-import/import", params),
+    request("codexplus/harness/session-import/import", params),
   ]);
   const result = harnessSessionImportResultSchema.parse(first.body.result);
   expect(second.body.result).toEqual(result);
@@ -79,7 +79,7 @@ it("exposes Cursor's public import capability and persists its resolved policy w
   expect(resolve).toHaveBeenCalledOnce();
   expect(open).not.toHaveBeenCalled();
   expect(
-    await request("codexhost/harness/session-import/list", { harnessId: "cursor-cli" }),
+    await request("codexplus/harness/session-import/list", { harnessId: "cursor-cli" }),
   ).toMatchObject({ body: { result: { candidates: [], total: 0 } } });
   await repository.close();
   const reopened = new ExternalThreadRepository(new MappingStore({ directory }));

@@ -3,7 +3,7 @@ import {
   harnessCommandCatalogSchema,
   threadCommandExecuteResultSchema,
   type HarnessCommandCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { ChThread } from "./ch-thread-view.ts";
 import { RpcError } from "./transport.ts";
@@ -17,13 +17,13 @@ export class ChHarnessCommands {
   async inspect(sessionId: string): Promise<HarnessCommandCatalog> {
     const thread = await this.resolve(sessionId);
     return harnessCommandCatalogSchema.parse(
-      await this.host.request("codexhost/thread/commands/inspect", { threadId: thread.id }),
+      await this.host.request("codexplus/thread/commands/inspect", { threadId: thread.id }),
     );
   }
   /** Draft catalog from its workspace; the Host reads it without creating a Thread. */
   async inspectDraft(harnessId: string, cwd?: string): Promise<HarnessCommandCatalog> {
     return harnessCommandCatalogSchema.parse(
-      await this.host.request("codexhost/harness/commands/inspect", {
+      await this.host.request("codexplus/harness/commands/inspect", {
         harnessId,
         ...(cwd ? { cwd } : {}),
       }),
@@ -41,7 +41,7 @@ export class ChHarnessCommands {
       if (!command || (command.argumentMode !== "none" && command.invocation !== "/compact"))
         throw new RpcError("command/unavailable", "Select an available direct command again.");
       return threadCommandExecuteResultSchema.parse(
-        await this.host.request("codexhost/thread/command/execute", {
+        await this.host.request("codexplus/thread/command/execute", {
           threadId: thread.id,
           commandId: command.id,
         }),

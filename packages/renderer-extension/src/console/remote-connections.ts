@@ -7,7 +7,7 @@ import {
   remoteSshSetupResultSchema,
   runtimeStatusSchema,
   type RemoteConnectionsRequest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RemoteConnectionsControl } from "../remote-connections-control.js";
 import type { hostRequestManager } from "./api.js";
 

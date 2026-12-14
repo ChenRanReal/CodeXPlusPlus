@@ -228,7 +228,7 @@ export function parseDesktopExtensionManifest(value: unknown): DesktopExtensionM
   if (header.data.desktopApi > DESKTOP_EXTENSION_API_VERSION) {
     return {
       state: "incompatible",
-      error: `Desktop API ${header.data.desktopApi} requires a newer codexhost`,
+      error: `Desktop API ${header.data.desktopApi} requires a newer codexplus`,
     };
   }
   const manifest = desktopExtensionManifestSchema.safeParse(value);

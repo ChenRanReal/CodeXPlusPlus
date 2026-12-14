@@ -14,7 +14,7 @@ Renderer Model target uniqueness、Adapter readiness和Draft Prewarm clearing SH
 - **AND** 受管Desktop SHALL继续运行并允许后续恢复
 
 #### Scenario: 主进程Title Policy不可用
-- **WHEN** Renderer通过直接CDP安装且`__codexhostMainProcessTitlePolicyV1`不存在
+- **WHEN** Renderer通过直接CDP安装且`__codexplusMainProcessTitlePolicyV1`不存在
 - **THEN** Adapter SHALL继续验证Model target、Draft routing和Host control prerequisites
 - **AND** Title Policy缺失 SHALL NOT单独将Adapter置为unsupported
 - **AND** Renderer SHALL NOT创建伪造的Title Policy readiness marker

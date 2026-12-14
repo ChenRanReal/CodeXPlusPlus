@@ -4,8 +4,8 @@ import {
   type HostApprovalEffect,
   type HostInteraction,
   type HostInteractionResponse,
-} from "@codexhost/harness-adapter";
-import { hostInteractionIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostInteractionIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import { record, text } from "./protocol.js";
 import { ZcodeError } from "./errors.js";
 

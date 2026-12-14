@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { encodeHarnessPluginRoute, harnessPluginRouteSchema } from "@codexhost/shared-contracts";
+import { encodeHarnessPluginRoute, harnessPluginRouteSchema } from "@codexplus/shared-contracts";
 import {
   createDraftPrewarmPolicyBridge,
   type RendererHostRequestBridge,

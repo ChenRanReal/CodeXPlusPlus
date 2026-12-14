@@ -2,7 +2,7 @@
 import {
   externalThreadForkResultSchema,
   threadInspectionSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { ChThreadView } from "./ch-thread-view.ts";
 import { RpcError } from "./transport.ts";
@@ -18,7 +18,7 @@ export async function forkChThread(
 ): Promise<{ sessionId: string }> {
   const threadId = view.thread.id;
   const owner = threadInspectionSchema.parse(
-    await host.request("codexhost/thread/inspect", { threadId }),
+    await host.request("codexplus/thread/inspect", { threadId }),
   );
   if (owner.history?.fork === false)
     return forkUnavailable(threadId, "This Thread does not support native forking.");
@@ -46,7 +46,7 @@ export async function forkChThread(
     return { sessionId: id };
   }
   const result = externalThreadForkResultSchema.parse(
-    await host.request("codexhost/thread/fork", { threadId, lastTurnId }),
+    await host.request("codexplus/thread/fork", { threadId, lastTurnId }),
   );
   return { sessionId: result.threadId };
 }

@@ -15,7 +15,7 @@ import {
   parseHostExtensionManifest,
   type HostExtensionManifest,
   type HostExtensionManifestResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { assertPrivateExtensionEntry, readHostFile, utf8 } from "./host-extension-io.js";
 
 export const PACKAGE_INDEX = ".host-extension-generation.json";

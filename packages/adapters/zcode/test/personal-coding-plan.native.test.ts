@@ -6,13 +6,13 @@ import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promi
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { ZcodeAdapter } from "../src/adapter.js";
 import { resolveInstallation } from "../src/installation.js";
 import { writePersonalProviderFixture } from "../../../../tests/fixtures/zcode-provider.js";
 
-const app = process.env.CODEXHOST_TEST_ZCODE_APP;
+const app = process.env.CODEXPLUS_TEST_ZCODE_APP;
 const secret = "coding-plan-native-fixture";
 function encrypt(value: string) {
   const iv = randomBytes(12);
@@ -71,7 +71,7 @@ describe.skipIf(!app)("Personal Coding Plan with the installed ZCode CLI", () =>
   )(
     "discovers, authenticates, switches and resumes $family/$credentialKind independently of Start Plan",
     async ({ family, credentialKind }) => {
-      if (!app) throw new Error("CODEXHOST_TEST_ZCODE_APP is required");
+      if (!app) throw new Error("CODEXPLUS_TEST_ZCODE_APP is required");
       const root = await realpath(await mkdtemp(path.join(tmpdir(), "zcode-coding-native-")));
       const apiKey =
         credentialKind === "project"

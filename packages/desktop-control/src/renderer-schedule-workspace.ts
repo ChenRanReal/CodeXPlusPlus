@@ -1,4 +1,4 @@
-import { decodeHarnessPluginRoute, hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { decodeHarnessPluginRoute, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { committedReactAncestors } from "./renderer-react-ownership.js";
 import { discoverRendererHosts, type RendererHostRoot } from "./renderer-host-discovery.js";
 import type { RendererHostRouting } from "./renderer-host-routing.js";

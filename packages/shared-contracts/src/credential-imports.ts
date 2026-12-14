@@ -48,7 +48,7 @@ export const credentialImportsRequestSchema = z.discriminatedUnion("action", [
 export type CredentialImportsRequest = z.infer<typeof credentialImportsRequestSchema>;
 /**
  * Display-only summary of a login that already exists in the target Harness but was not created by
- * codexhost: which Provider it belongs to and how it authenticates, plus an account label when one
+ * codexplus: which Provider it belongs to and how it authenticates, plus an account label when one
  * can be read locally. Never carries a credential value or an expiry.
  */
 export const credentialOtherLoginSchema = z
@@ -84,4 +84,4 @@ export const credentialImportsParamsSchema = z
     request: credentialImportsRequestSchema,
   })
   .strict();
-export const CREDENTIAL_IMPORTS_METHOD = "codexhost/harness/credential-imports";
+export const CREDENTIAL_IMPORTS_METHOD = "codexplus/harness/credential-imports";

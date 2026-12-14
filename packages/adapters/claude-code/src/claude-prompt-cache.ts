@@ -1,4 +1,4 @@
-import type { HostUsage } from "@codexhost/harness-adapter";
+import type { HostUsage } from "@codexplus/harness-adapter";
 
 /** Main-session native timestamps survive Renderer reloads and Session reopening. */
 export function lastClaudeAssistantResponseUnix(messages: readonly unknown[]): number | undefined {

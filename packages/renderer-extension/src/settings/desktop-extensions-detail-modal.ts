@@ -6,7 +6,7 @@ import {
   type HostExtensionSettings,
   type JsonObject,
   type JsonValue,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createExtensionPlatformBadgeElement } from "./desktop-extensions-card.js";
 import { renderSafeMarkdown } from "./desktop-extensions-markdown.js";
 import {

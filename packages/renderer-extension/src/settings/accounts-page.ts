@@ -6,7 +6,7 @@ import type {
   CodexAccountUsageResult,
   HarnessPluginDescriptor,
   HarnessPluginListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   mountCredentialImports,

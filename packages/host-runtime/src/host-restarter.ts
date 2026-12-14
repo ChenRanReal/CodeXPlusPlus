@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
-import type { HostRestartResult } from "@codexhost/shared-contracts";
+import type { HostRestartResult } from "@codexplus/shared-contracts";
 
 const DETACH_TIMEOUT_MS = 15_000;
 const OUTPUT_LIMIT = 16 * 1024;
@@ -29,8 +29,8 @@ export function createHostRestarter(
       ? (environmentOrOptions as CreateHostRestarterOptions)
       : { environment: environmentOrOptions as NodeJS.ProcessEnv };
   const environment = options.environment;
-  const launcher = environment.CODEXHOST_LAUNCHER_EXECUTABLE;
-  if (!launcher || !path.isAbsolute(launcher) || environment.CODEXHOST_REMOTE_SSH_MANAGED === "1") {
+  const launcher = environment.CODEXPLUS_LAUNCHER_EXECUTABLE;
+  if (!launcher || !path.isAbsolute(launcher) || environment.CODEXPLUS_REMOTE_SSH_MANAGED === "1") {
     return undefined;
   }
   const spawnProcess = options.spawnProcess ?? spawn;
@@ -39,15 +39,15 @@ export function createHostRestarter(
     restart() {
       if (active) return active;
       const args = ["restart", "--detach"];
-      const dataDirectory = environment.CODEXHOST_DATA_DIR;
+      const dataDirectory = environment.CODEXPLUS_DATA_DIR;
       if (dataDirectory && path.isAbsolute(dataDirectory)) {
         args.push("--data", dataDirectory);
       }
-      const node = environment.CODEXHOST_HOST_NODE_PATH ?? options.nodePath ?? process.execPath;
+      const node = environment.CODEXPLUS_HOST_NODE_PATH ?? options.nodePath ?? process.execPath;
       if (node && path.isAbsolute(node)) {
         args.push("--node", node);
       }
-      const runtime = environment.CODEXHOST_HOST_RUNTIME_PATH;
+      const runtime = environment.CODEXPLUS_HOST_RUNTIME_PATH;
       if (runtime && path.isAbsolute(runtime)) {
         args.push("--host-runtime", runtime);
       }
@@ -77,7 +77,7 @@ export function createHostRestarter(
           }
           const detail = stderr.trim().split(/\r?\n/u).at(-1);
           reject(
-            new Error(detail || `codexhost restart could not be started (${code ?? "error"})`),
+            new Error(detail || `codexplus restart could not be started (${code ?? "error"})`),
           );
         });
       }).catch((error: unknown) => {

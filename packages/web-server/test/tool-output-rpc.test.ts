@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import { webToolOutputPreviews, type WebToolOutputReference } from "@codexhost/shared-contracts";
+import { webToolOutputPreviews, type WebToolOutputReference } from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { DataDir } from "../src/store.ts";
 import { Workspaces } from "../src/workspaces.ts";
@@ -45,7 +45,7 @@ it("authorizes projected output reads, previews relay follow/page, and preserves
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
     // Native Codex is a supported owner now. Access revocation must be an
     // authoritative Host refusal, not merely a native ownership label.
-    if (denied && method === "codexhost/thread/inspect")
+    if (denied && method === "codexplus/thread/inspect")
       throw new RpcError("host/rejected", "Thread access revoked");
     return original<T>(method, params);
   };

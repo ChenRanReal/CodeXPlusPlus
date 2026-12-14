@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import type { TestContext } from "node:test";
-import { createRelay, type RelayOptions } from "@codexhost/remote-relay";
+import { createRelay, type RelayOptions } from "@codexplus/remote-relay";
 import { DataDir } from "../../src/store.ts";
 
 export const certPath = fileURLToPath(new URL("../fixtures/relay/cert.pem", import.meta.url));

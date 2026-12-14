@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export const THREAD_QUESTIONS_LIST_METHOD = "codexhost/thread/questions/list";
-export const THREAD_QUESTION_RESPOND_METHOD = "codexhost/thread/question/respond";
+export const THREAD_QUESTIONS_LIST_METHOD = "codexplus/thread/questions/list";
+export const THREAD_QUESTION_RESPOND_METHOD = "codexplus/thread/question/respond";
 
 const field = z.discriminatedUnion("type", [
   z.object({

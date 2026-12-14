@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
+import { BrokeredHarnessAdapter } from "@codexplus/harness-broker";
 
 import { warmup } from "../src/plugin.js";
 

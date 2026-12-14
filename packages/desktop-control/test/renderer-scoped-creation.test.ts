@@ -34,9 +34,9 @@ function fixture() {
 describe("native prewarm consumption isolation", () => {
   it("keeps native pool ownership and allows matching external prewarms", async () => {
     const f = fixture();
-    f.consume.mockResolvedValue(warmed("pi-draft", "codexhost/pi-native"));
-    await expect(f.creation.createConversation(mode("codexhost/pi-native"))).resolves.toEqual(
-      warmed("pi-draft", "codexhost/pi-native"),
+    f.consume.mockResolvedValue(warmed("pi-draft", "codexplus/pi-native"));
+    await expect(f.creation.createConversation(mode("codexplus/pi-native"))).resolves.toEqual(
+      warmed("pi-draft", "codexplus/pi-native"),
     );
     expect(f.pool.hasPrewarmedThread).toHaveBeenCalledOnce();
     expect(f.pool.hasPrewarmedThread.mock.contexts[0]).toBe(f.pool);
@@ -46,7 +46,7 @@ describe("native prewarm consumption isolation", () => {
   });
   it("does not let the official entry consume an external draft at the same cwd", async () => {
     const f = fixture();
-    f.consume.mockResolvedValue(warmed("pi-draft", "codexhost/pi-native"));
+    f.consume.mockResolvedValue(warmed("pi-draft", "codexplus/pi-native"));
     await expect(f.creation.createConversation(mode("gpt-5"))).resolves.toBeNull();
     expect(f.discarded).toHaveBeenCalledExactlyOnceWith("pi-draft");
     expect(f.deleted).not.toHaveBeenCalled();
@@ -55,11 +55,11 @@ describe("native prewarm consumption isolation", () => {
     const f = fixture();
     const first = Promise.withResolvers<undefined>();
     const official = f.creation.createConversation(mode("gpt-5"), first.promise);
-    f.consume.mockResolvedValueOnce(warmed("pi", "codexhost/pi-native"));
-    await expect(f.creation.createConversation(mode("codexhost/pi-native"))).resolves.toEqual(
-      warmed("pi", "codexhost/pi-native"),
+    f.consume.mockResolvedValueOnce(warmed("pi", "codexplus/pi-native"));
+    await expect(f.creation.createConversation(mode("codexplus/pi-native"))).resolves.toEqual(
+      warmed("pi", "codexplus/pi-native"),
     );
-    f.consume.mockResolvedValueOnce(warmed("other-pi", "codexhost/pi-native"));
+    f.consume.mockResolvedValueOnce(warmed("other-pi", "codexplus/pi-native"));
     first.resolve(undefined);
     await expect(official).resolves.toBeNull();
     expect(f.discarded).toHaveBeenCalledExactlyOnceWith("other-pi");
@@ -68,12 +68,12 @@ describe("native prewarm consumption isolation", () => {
     const f = fixture();
     f.consume
       .mockResolvedValueOnce(warmed("native", "gpt-5"))
-      .mockResolvedValueOnce(warmed("pi", "codexhost/pi-native"));
+      .mockResolvedValueOnce(warmed("pi", "codexplus/pi-native"));
     await expect(
-      f.creation.createConversation(mode("codexhost/claude-code-native")),
+      f.creation.createConversation(mode("codexplus/claude-code-native")),
     ).resolves.toBeNull();
     await expect(
-      f.creation.createConversation(mode("codexhost/claude-code-native")),
+      f.creation.createConversation(mode("codexplus/claude-code-native")),
     ).resolves.toBeNull();
     expect(f.deleted).toHaveBeenCalledWith("native");
     expect(f.discarded).toHaveBeenCalledWith("pi");
@@ -97,7 +97,7 @@ describe("native prewarm consumption isolation", () => {
         if (failure === "throw") throw new Error("Cleanup unavailable");
         return Promise.reject(new Error("Cleanup unavailable"));
       });
-      await expect(f.creation.createConversation(mode("codexhost/pi-native"))).resolves.toBeNull();
+      await expect(f.creation.createConversation(mode("codexplus/pi-native"))).resolves.toBeNull();
       expect(f.deleted).toHaveBeenCalledExactlyOnceWith("official");
     },
   );
@@ -202,9 +202,9 @@ it("binds the Desktop 26.1209 Model tuple without changing another draft or nati
   expect(binding).toMatchObject({ update });
   if (!binding) throw new Error("Missing current Desktop draft binding");
   const writer = createScopedDraftModelWriter();
-  writer.apply(draftId, binding, "codexhost/claude-code-native");
+  writer.apply(draftId, binding, "codexplus/claude-code-native");
   expect(draft.modelSettings).toEqual({
-    model: "codexhost/claude-code-native",
+    model: "codexplus/claude-code-native",
     reasoningEffort: null,
     profile: null,
   });
@@ -356,8 +356,8 @@ it.each(["52-slot", "26.1103 (53-slot)", "55-slot", "reshuffled"] as const)(
     expect(binding?.creationModes?.[0]).toBe(activeMode);
     if (!binding) throw new Error("Missing verified creation writer");
     const writer = createScopedDraftModelWriter();
-    writer.apply(draftId, binding, "codexhost/pi-native");
-    expect(draft.modelSettings).toMatchObject({ model: "codexhost/pi-native" });
+    writer.apply(draftId, binding, "codexplus/pi-native");
+    expect(draft.modelSettings).toMatchObject({ model: "codexplus/pi-native" });
     expect(draft.isManuallyChanged).toBe(true);
     writer.apply(draftId, binding, null);
     expect(draft.modelSettings).toBe(original.modelSettings);
@@ -398,13 +398,13 @@ it("keeps drafts independent and restores native settings without default persis
   const setB = (f: (value: typeof b) => typeof b) => {
     b = f(b);
   };
-  writer.apply("a", { update: setA }, "codexhost/pi-native");
+  writer.apply("a", { update: setA }, "codexplus/pi-native");
   expect(a.isManuallyChanged).toBe(true);
   expect(b).toBe(original);
-  writer.apply("b", { update: setB }, "codexhost/claude-code-native");
+  writer.apply("b", { update: setB }, "codexplus/claude-code-native");
   writer.apply("a", { update: setA }, null);
   expect(a.modelSettings).toBe(original.modelSettings);
-  expect((b.modelSettings as { model: string }).model).toBe("codexhost/claude-code-native");
+  expect((b.modelSettings as { model: string }).model).toBe("codexplus/claude-code-native");
   writer.dispose();
   expect(b.modelSettings).toBe(original.modelSettings);
 });
@@ -421,8 +421,8 @@ it.each(["restore", "dispose"])(
         queued.push(updater);
       },
     };
-    writer.apply("draft", binding, "codexhost/pi-native");
-    writer.apply("draft", binding, "codexhost/claude-code-native");
+    writer.apply("draft", binding, "codexplus/pi-native");
+    writer.apply("draft", binding, "codexplus/claude-code-native");
     if (operation === "restore") writer.apply("draft", binding, null);
     else writer.dispose();
     for (const updater of queued) draft = updater(draft);
@@ -442,10 +442,10 @@ it("keeps the original native settings across queued external selections", () =>
       queued.push(updater);
     },
   };
-  writer.apply("draft", binding, "codexhost/pi-native");
-  writer.apply("draft", binding, "codexhost/claude-code-native");
+  writer.apply("draft", binding, "codexplus/pi-native");
+  writer.apply("draft", binding, "codexplus/claude-code-native");
   for (const updater of queued.splice(0)) draft = updater(draft);
-  expect(draft.modelSettings).toMatchObject({ model: "codexhost/claude-code-native" });
+  expect(draft.modelSettings).toMatchObject({ model: "codexplus/claude-code-native" });
   writer.apply("draft", binding, null);
   for (const updater of queued) draft = updater(draft);
   expect(draft).toEqual(original);
@@ -455,16 +455,16 @@ it("keeps the original native settings across queued external selections", () =>
 it("marks the draft as manually changed even when the transport Model is already set", () => {
   const writer = createScopedDraftModelWriter();
   const original = {
-    modelSettings: { model: "codexhost/pi-native", reasoningEffort: null, profile: null },
+    modelSettings: { model: "codexplus/pi-native", reasoningEffort: null, profile: null },
     isManuallyChanged: false,
   };
   let draft: Record<string, unknown> = original;
   const update = (f: (current: typeof draft) => typeof draft) => {
     draft = f(draft);
   };
-  writer.apply("draft", { update }, "codexhost/pi-native");
+  writer.apply("draft", { update }, "codexplus/pi-native");
   expect(draft.isManuallyChanged).toBe(true);
-  expect(draft.modelSettings).toMatchObject({ model: "codexhost/pi-native" });
+  expect(draft.modelSettings).toMatchObject({ model: "codexplus/pi-native" });
   writer.dispose();
   expect(draft).toEqual(original);
 });
@@ -476,7 +476,7 @@ it("keeps a later native Model choice instead of restoring its own carrier", () 
   const update = (f: (current: typeof draft) => typeof draft) => {
     draft = f(draft);
   };
-  writer.apply("draft", { update }, "codexhost/claude-code-native");
+  writer.apply("draft", { update }, "codexplus/claude-code-native");
   draft = {
     ...draft,
     modelSettings: { ...(draft.modelSettings as Record<string, unknown>), model: "gpt-6.3-astra" },

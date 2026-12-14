@@ -10,7 +10,7 @@ import {
 const target = {
   nodePath: "/prefix/bin/node",
   npmCliPath: "/prefix/lib/node_modules/npm/bin/npm-cli.js",
-  packageRoot: "/prefix/lib/node_modules/@codexhost/cli-darwin-arm64",
+  packageRoot: "/prefix/lib/node_modules/@codexplus/cli-darwin-arm64",
   version: "1.2.3",
 };
 const published = { code: 0, stdout: "1.2.3\n", stderr: "" };
@@ -38,8 +38,8 @@ function registry(answers: Record<string, NpmCommandResult>) {
 describe("npm release availability", () => {
   it("installs the CLI together with the platform package this installation runs", () => {
     expect(npmReleasePackages(target.packageRoot, "1.2.3")).toEqual([
-      "@codexhost/cli@1.2.3",
-      "@codexhost/cli-darwin-arm64@1.2.3",
+      "@codexplus/cli@1.2.3",
+      "@codexplus/cli-darwin-arm64@1.2.3",
     ]);
     expect(() => npmReleasePackages("/elsewhere/platform-package", "1.2.3")).toThrow(
       "Unknown platform package path",
@@ -48,15 +48,15 @@ describe("npm release availability", () => {
 
   it.each([
     ["both packages are published", {}, true],
-    ["the mirror has not synced the CLI", { "@codexhost/cli": unsynced }, false],
-    ["the mirror has no platform package yet", { "@codexhost/cli-darwin-arm64": notFound }, false],
+    ["the mirror has not synced the CLI", { "@codexplus/cli": unsynced }, false],
+    ["the mirror has no platform package yet", { "@codexplus/cli-darwin-arm64": notFound }, false],
   ])("answers whether %s", async (_case, answers, expected) => {
     const availability = createNpmReleaseAvailability(registry(answers).run);
     await expect(availability.installable(target)).resolves.toBe(expected);
   });
 
   it("reports an unreachable registry instead of guessing", async () => {
-    const availability = createNpmReleaseAvailability(registry({ "@codexhost/cli": offline }).run);
+    const availability = createNpmReleaseAvailability(registry({ "@codexplus/cli": offline }).run);
     await expect(availability.installable(target)).rejects.toThrow(
       "Could not query the npm registry: npm error code ENOTFOUND",
     );
@@ -64,7 +64,7 @@ describe("npm release availability", () => {
 
   it("asks the registry once for a published release and again later for a missing one", async () => {
     let time = 0;
-    const answers: Record<string, NpmCommandResult> = { "@codexhost/cli": unsynced };
+    const answers: Record<string, NpmCommandResult> = { "@codexplus/cli": unsynced };
     const fake = registry(answers);
     const availability = createNpmReleaseAvailability(fake.run, () => time);
 
@@ -79,7 +79,7 @@ describe("npm release availability", () => {
     await expect(availability.installable(target)).resolves.toBe(false);
     expect(fake.asked).toHaveLength(2);
 
-    delete answers["@codexhost/cli"];
+    delete answers["@codexplus/cli"];
     time += 5 * 60_000;
     await expect(availability.installable(target)).resolves.toBe(true);
     time += 24 * 60 * 60_000;
@@ -88,7 +88,7 @@ describe("npm release availability", () => {
   });
 
   it.each([
-    [notFound, "npm registry does not have codexhost 1.2.3 yet; retry later"],
+    [notFound, "npm registry does not have codexplus 1.2.3 yet; retry later"],
     [offline, "npm could not download the update: npm error code ENOTFOUND"],
   ])("explains a failed download", async (result, message) => {
     await expect(prefetchNpmRelease(target, async () => result)).rejects.toThrow(message);

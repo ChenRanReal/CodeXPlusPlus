@@ -59,9 +59,9 @@ const OUTCOMES = new Set<ThreadWatchOutcome>([
 ]);
 
 export function defaultDelegationWatchDirectory(environment: NodeJS.ProcessEnv): string {
-  const dataDirectory = environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(os.homedir(), ".codexhost");
+  const dataDirectory = environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(os.homedir(), ".codexplus");
   return path.join(dataDirectory, "delegation-watches");
 }
 

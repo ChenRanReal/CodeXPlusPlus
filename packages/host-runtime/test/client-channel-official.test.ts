@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { ClientChannelHost } from "../src/client-channel-host.js";
 import { ClientChannelEvents } from "../src/client-channel-events.js";
 import { officialCodexModelRef } from "../src/official-codex-model-ref.js";
@@ -98,16 +98,16 @@ it("routes official and external fork, queue, configuration, command, pin and us
     error: { code: -32602, message: "threadId is required" },
   });
   expect(
-    await host.handleClientRequest("codexhost/thread/fork", { threadId: "official" }),
+    await host.handleClientRequest("codexplus/thread/fork", { threadId: "official" }),
   ).toMatchObject({ error: { code: -32078 } });
   for (const method of [
-    "codexhost/thread/model/select",
-    "codexhost/thread/thinking/select",
-    "codexhost/thread/permission-mode/select",
-    "codexhost/thread/commands/inspect",
-    "codexhost/thread/command/execute",
-    "codexhost/thread/pins/set",
-    "codexhost/thread/usage/inspect",
+    "codexplus/thread/model/select",
+    "codexplus/thread/thinking/select",
+    "codexplus/thread/permission-mode/select",
+    "codexplus/thread/commands/inspect",
+    "codexplus/thread/command/execute",
+    "codexplus/thread/pins/set",
+    "codexplus/thread/usage/inspect",
   ]) {
     request.mockClear();
     submit.mockClear();
@@ -119,7 +119,7 @@ it("routes official and external fork, queue, configuration, command, pin and us
   }
   request.mockClear();
   submit.mockClear();
-  await host.handleClientRequest("codexhost/thread/queue/send-now", {
+  await host.handleClientRequest("codexplus/thread/queue/send-now", {
     threadId: "official",
     itemId: "second-queued",
   });
@@ -128,18 +128,18 @@ it("routes official and external fork, queue, configuration, command, pin and us
     queuedSubmissionId: "second-queued",
   });
   expect(request).toHaveBeenCalledTimes(2);
-  await host.handleClientRequest("codexhost/thread/queue/send-now", {
+  await host.handleClientRequest("codexplus/thread/queue/send-now", {
     threadId: "official",
     itemId: "second-queued",
   });
   expect(request).toHaveBeenCalledTimes(2);
   expect(submit).not.toHaveBeenCalled();
-  await host.handleClientRequest("codexhost/thread/queue/send-now", {
+  await host.handleClientRequest("codexplus/thread/queue/send-now", {
     threadId: external,
     itemId: "external-queued",
   });
   expect(submit).toHaveBeenLastCalledWith(
-    "codexhost/thread/queue/send-now",
+    "codexplus/thread/queue/send-now",
     { threadId: external, itemId: "external-queued" },
     undefined,
   );
@@ -158,7 +158,7 @@ it("routes official and external fork, queue, configuration, command, pin and us
     return { result: {} };
   });
   const sendUnconfirmed = () =>
-    host.handleClientRequest("codexhost/thread/queue/send-now", {
+    host.handleClientRequest("codexplus/thread/queue/send-now", {
       threadId: "official",
       itemId: "cleanup-unconfirmed",
     });
@@ -177,13 +177,13 @@ it("routes official and external fork, queue, configuration, command, pin and us
   request.mockClear();
   submit.mockClear();
   expect(
-    await host.handleClientRequest("codexhost/thread/inspect", { threadId: "official" }),
+    await host.handleClientRequest("codexplus/thread/inspect", { threadId: "official" }),
   ).toMatchObject({ result: { owner: "codex", locked: false } });
   expect(request).not.toHaveBeenCalled();
   expect(submit).not.toHaveBeenCalled();
-  await host.handleClientRequest("codexhost/thread/inspect", { threadId: external });
+  await host.handleClientRequest("codexplus/thread/inspect", { threadId: external });
   expect(submit).toHaveBeenCalledExactlyOnceWith(
-    "codexhost/thread/inspect",
+    "codexplus/thread/inspect",
     { threadId: external },
     undefined,
   );
@@ -309,7 +309,7 @@ it("uses official profiles and waits for settings confirmation; forwards command
         fixture.official.stdout.write(`${JSON.stringify({ id: request.id, result })}\n`);
     }
   });
-  const inspection = await fixture.host.handleClientRequest("codexhost/harness/inspect", {
+  const inspection = await fixture.host.handleClientRequest("codexplus/harness/inspect", {
     harnessId: "codex",
   });
   expect(inspection).toMatchObject({
@@ -343,7 +343,7 @@ it("uses official profiles and waits for settings confirmation; forwards command
   ]);
   writeRequest(fixture.desktopInput, {
     id: 1001,
-    method: "codexhost/thread/inspect",
+    method: "codexplus/thread/inspect",
     params: { threadId: "official" },
   });
   expect(await fixture.collector.waitFor((message) => message.id === 1001)).toMatchObject({
@@ -361,7 +361,7 @@ it("uses official profiles and waits for settings confirmation; forwards command
   ] as const) {
     let resolved = false;
     const selectionResult = fixture.host
-      .handleClientRequest(`codexhost/thread/${method}/select`, {
+      .handleClientRequest(`codexplus/thread/${method}/select`, {
         threadId: "official",
         ...selection,
       })
@@ -385,7 +385,7 @@ it("uses official profiles and waits for settings confirmation; forwards command
     });
   }
   expect(
-    await fixture.host.handleClientRequest("codexhost/thread/commands/inspect", {
+    await fixture.host.handleClientRequest("codexplus/thread/commands/inspect", {
       threadId: "official",
     }),
   ).toMatchObject({
@@ -399,7 +399,7 @@ it("uses official profiles and waits for settings confirmation; forwards command
   });
   writeRequest(fixture.desktopInput, {
     id: 1002,
-    method: "codexhost/thread/commands/inspect",
+    method: "codexplus/thread/commands/inspect",
     params: { threadId: "official" },
   });
   expect(await fixture.collector.waitFor((message) => message.id === 1002)).toMatchObject({
@@ -407,7 +407,7 @@ it("uses official profiles and waits for settings confirmation; forwards command
   });
   expect(calls.filter((call) => call.method === "skills/list")).toHaveLength(1);
   expect(
-    await fixture.host.handleClientRequest("codexhost/thread/command/execute", {
+    await fixture.host.handleClientRequest("codexplus/thread/command/execute", {
       threadId: "official",
       commandId: "compact",
     }),
@@ -417,7 +417,7 @@ it("uses official profiles and waits for settings confirmation; forwards command
     params: { threadId: "official" },
   });
   expect(
-    await fixture.host.handleClientRequest("codexhost/thread/command/execute", {
+    await fixture.host.handleClientRequest("codexplus/thread/command/execute", {
       threadId: "official",
       commandId: "review",
       arguments: { text: "check tests" },
@@ -665,9 +665,9 @@ it("only reports official admission failures as notInstalled and preserves other
     .mockRejectedValueOnce(new Error("catalog query failed"));
   cleanup.push(() => request.mockRestore());
   expect(
-    await fixture.host.handleClientRequest("codexhost/harness/inspect", { harnessId: "codex" }),
+    await fixture.host.handleClientRequest("codexplus/harness/inspect", { harnessId: "codex" }),
   ).toMatchObject({ result: { status: "notInstalled" } });
   expect(
-    await fixture.host.handleClientRequest("codexhost/harness/inspect", { harnessId: "codex" }),
+    await fixture.host.handleClientRequest("codexplus/harness/inspect", { harnessId: "codex" }),
   ).toMatchObject({ result: { status: "error", error: { message: "catalog query failed" } } });
 });

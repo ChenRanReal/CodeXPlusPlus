@@ -4,7 +4,7 @@ import {
   sameHarnessModelRef,
   type HarnessModelCatalog,
   type HarnessModelRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   ensureRendererTriggerChipStyle,
   TRIGGER_CHIP_CLASS,
@@ -32,7 +32,7 @@ export function mountRendererModelFastControl(
   const button = document.createElement("button");
   button.type = "button";
   button.className = TRIGGER_CHIP_CLASS;
-  button.dataset.codexhostFastToggle = "true";
+  button.dataset.codexplusFastToggle = "true";
   button.setAttribute("aria-label", "Fast");
   button.hidden = true;
   button.style.cssText =

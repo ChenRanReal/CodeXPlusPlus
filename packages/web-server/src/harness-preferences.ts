@@ -11,7 +11,7 @@ import {
   type HarnessModelServiceTier,
   type HarnessPreferenceOperation,
   type HarnessPreferenceSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import { type EventHub, type RpcRegistry } from "./transport.ts";
 import type { ModelGroup } from "./harnesses.ts";
@@ -27,7 +27,7 @@ export class WebHarnessPreferences {
     if (host.realtime)
       this.unsubscribe = host.realtime.subscribe((event) => {
         if (event.type === "preferences-changed" || event.type === "hello")
-          events.emit("codexhost/preferences-changed");
+          events.emit("codexplus/preferences-changed");
       });
     if (!host.realtime) {
       let revision = -1;
@@ -39,7 +39,7 @@ export class WebHarnessPreferences {
           .then((snapshot) => {
             if (!this.closed && snapshot.revision !== revision) {
               revision = snapshot.revision;
-              events.emit("codexhost/preferences-changed");
+              events.emit("codexplus/preferences-changed");
             }
           })
           .catch(() => {})
@@ -60,7 +60,7 @@ export class WebHarnessPreferences {
     const result = harnessPreferenceSnapshotSchema.parse(
       await this.host.request(HARNESS_PREFERENCES_PATCH_METHOD, input),
     );
-    this.events.emit("codexhost/preferences-changed");
+    this.events.emit("codexplus/preferences-changed");
     return result;
   }
   async configuration(harnessId: string) {
@@ -166,7 +166,7 @@ export class WebHarnessPreferences {
     };
   }
   register(rpc: RpcRegistry) {
-    rpc.register("codexhost/preferences/get", async () => {
+    rpc.register("codexplus/preferences/get", async () => {
       const external = await this.get();
       return {
         idleRelease: external.values.idleRelease ?? DEFAULT_IDLE_RELEASE_SETTINGS,
@@ -174,11 +174,11 @@ export class WebHarnessPreferences {
         revision: external.revision,
       };
     });
-    rpc.register("codexhost/preferences/patch", async (args) => {
+    rpc.register("codexplus/preferences/patch", async (args) => {
       const operation = harnessPreferenceOperationSchema.parse(args.operation);
       return this.patch([operation]);
     });
-    rpc.register("codexhost/preferences/migrate", async (args) => {
+    rpc.register("codexplus/preferences/migrate", async (args) => {
       const favorites = Array.isArray(args.favorites)
         ? (args.favorites as Array<{ provider: string; modelIds: string[] }>)
         : [];

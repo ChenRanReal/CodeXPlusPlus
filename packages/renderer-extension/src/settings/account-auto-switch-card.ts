@@ -1,4 +1,4 @@
-import type { HarnessAccountDirectoryListResult } from "@codexhost/shared-contracts";
+import type { HarnessAccountDirectoryListResult } from "@codexplus/shared-contracts";
 
 import {
   readAccountAutoSwitchConfig,

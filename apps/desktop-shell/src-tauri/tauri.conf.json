@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "CodeX++",
   "version": "0.26.1",
-  "identifier": "com.codexhost.shell",
+  "identifier": "com.codexplus.shell",
   "build": {
     "frontendDist": "../ui"
   },

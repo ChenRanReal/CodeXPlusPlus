@@ -13,7 +13,7 @@ CodexHost currently owns a Codex multi-account control plane: a plaintext v3 Vau
 - Remove Host-owned Codex multi-account lifecycle from contracts, Host, Renderer, switch-only native helpers, tests, and user docs.
 - Keep Settings → Accounts as a read-only identity and quota page.
 - Keep the existing menu bar / taskbar current-account quota display and official Desktop authentication on the official backend.
-- Leave existing `.codexhost-native-accounts` files on disk unread.
+- Leave existing `.codexplus-native-accounts` files on disk unread.
 
 **Non-Goals:**
 
@@ -36,7 +36,7 @@ CodexHost currently owns a Codex multi-account control plane: a plaintext v3 Vau
 
 4. **Official Desktop authentication stays native.** Host continues to forward Desktop `account/login/*` and `account/logout` unchanged. After native auth notifications, Host may update the displayed current identity; it SHALL NOT copy credentials into a Host vault.
 
-5. **Leave leftover Vault files unused.** Stop reading, rewriting, salvaging, and initializing `.codexhost-native-accounts`. Do not delete the directory. Users who need another Codex login use official Desktop login or an external switcher.
+5. **Leave leftover Vault files unused.** Stop reading, rewriting, salvaging, and initializing `.codexplus-native-accounts`. Do not delete the directory. Users who need another Codex login use official Desktop login or an external switcher.
 
 6. **Keep shared runtime by remaining use.** Delete switch-only process stopping, Host recover, and post-switch Thread navigation. Keep ordinary official-backend start/stop, remote connection, and other remaining callers of shared process or runtime code. Do not delete those mechanisms because account switching used them, and do not refactor them as cleanup. Remove the unused change/collection/recovery leases, switch-protection login tracking, and account `changing` phase; retain request admission and backend readiness. Remove Launcher `process-stop` and its exclusive inventory/identity helpers, not the process-instance and process-group termination used by normal shutdown.
 
@@ -46,7 +46,7 @@ CodexHost currently owns a Codex multi-account control plane: a plaintext v3 Vau
 
 - **[Users who relied on in-app Codex switch lose it]** → Document official login and the read-only quota page. This is an accepted product break.
 - **[Leftover Vault still holds plaintext credentials]** → Do not open or copy those files. Deleting them is out of scope; they remain user-local OS-permission files.
-- **[Accidentally drop current quota or other Harness rows]** → Keep official current rate-limit inspect, the existing menu bar / taskbar quota display, and `codexhost/harness/accounts/*`. Do not add a quota surface or refresh.
+- **[Accidentally drop current quota or other Harness rows]** → Keep official current rate-limit inspect, the existing menu bar / taskbar quota display, and `codexplus/harness/accounts/*`. Do not add a quota surface or refresh.
 - **[Leftover switch/login requests look like a still-supported API]** → Remove dedicated handlers so they follow the existing unknown-method path; do not return account `unavailable`.
 - **[Ordinary backend start/stop or remote connection is deleted with switch helpers]** → Remove only switch-only stop/recover/navigation call sites; leave remaining runtime machinery in place.
 - **[Accidentally own official login]** → Do not add Settings device-code login or Host logout as a replacement.

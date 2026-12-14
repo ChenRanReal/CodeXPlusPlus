@@ -4,7 +4,7 @@ import {
   harnessModelCatalogSchema,
   harnessModelRefSchema,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -149,7 +149,7 @@ describe("Renderer Model picker refresh", () => {
 
       renderRendererModelPicker(control, { status: "loading" }, true, "antigravity");
       expect(control.trigger.disabled).toBe(true);
-      expect(control.trigger.hasAttribute("data-codexhost-retry-models")).toBe(false);
+      expect(control.trigger.hasAttribute("data-codexplus-retry-models")).toBe(false);
     } finally {
       control.dispose();
     }

@@ -10,14 +10,14 @@ Web 侧栏把本机 Host 的 Thread 显示成可以展开、收起的树。树�
 
 ## Host 接口
 
-- `codexhost/thread/tree/read`：返回 `{ parents }`，键为子 Thread ID，值为显示父 Thread ID，只包含有委派父 Thread 且未置顶的 Thread。置顶的 Thread 不在 `parents` 中，因此是顶层，它的后代跟随它。
-- 委派关系建立后，或置顶集合变化后（Web 的 `pins/set`、Desktop 的分区移动、进程外置顶同步），Host 发出 `codexhost/thread/tree/changed`，Web 据此刷新列表。
+- `codexplus/thread/tree/read`：返回 `{ parents }`，键为子 Thread ID，值为显示父 Thread ID，只包含有委派父 Thread 且未置顶的 Thread。置顶的 Thread 不在 `parents` 中，因此是顶层，它的后代跟随它。
+- 委派关系建立后，或置顶集合变化后（Web 的 `pins/set`、Desktop 的分区移动、进程外置顶同步），Host 发出 `codexplus/thread/tree/changed`，Web 据此刷新列表。
 
-委派关系由 Mapping Store 的委派记录保存，`codexhost thread list --parent` 的结果与之一致。旧版本保存的手动放置文件 `thread-tree-placements.json` 不再读取，也不会被删除。
+委派关系由 Mapping Store 的委派记录保存，`codexplus thread list --parent` 的结果与之一致。旧版本保存的手动放置文件 `thread-tree-placements.json` 不再读取，也不会被删除。
 
 ### Desktop 只读订阅
 
-`codexhost/thread/tree/watch {}` 返回 `{subscriptionId, snapshot}`；后续 `codexhost/thread/tree/snapshot` 通知使用相同结构。快照包含 `revision`、同 `tree/read` 语义的 `parents`、关系端点的 `nodes`（Harness、已知标题、实时状态及归档标记）和 `truncated`。每次推送替换整份快照；Host 合并短时间内的变化，最多返回 5000 个节点且不会留下悬空关系。`codexhost/thread/tree/unwatch {subscriptionId}` 或连接断开释放订阅。Web 的读取和变化通知保持不变。
+`codexplus/thread/tree/watch {}` 返回 `{subscriptionId, snapshot}`；后续 `codexplus/thread/tree/snapshot` 通知使用相同结构。快照包含 `revision`、同 `tree/read` 语义的 `parents`、关系端点的 `nodes`（Harness、已知标题、实时状态及归档标记）和 `truncated`。每次推送替换整份快照；Host 合并短时间内的变化，最多返回 5000 个节点且不会留下悬空关系。`codexplus/thread/tree/unwatch {subscriptionId}` 或连接断开释放订阅。Web 的读取和变化通知保持不变。
 
 前端 Host 的订阅共享一条到执行所有者的订阅。所有者快照通知不会穿透到 Desktop，前端 Host 用自己的订阅标识和版本号推送。无法联系所有者或对方不支持订阅时，归该所有者的 Thread 状态为 `unknown`。官方 Codex Thread 初次进入树时可以用有界的只读 `thread/read` 初始化，不会 resume；未加载、错误或不能确认执行所有者时为 `unknown`。后续 Turn 和待处理交互覆盖该初始状态。
 
@@ -38,7 +38,7 @@ Web 侧栏把本机 Host 的 Thread 显示成可以展开、收起的树。树�
 - 显示父 Thread 不可见时，子 Thread 显示在顶层。不可见包括：已归档且当前视图不显示归档、尚未加载、属于其他 Host、关系成环。
 - 顶层 Thread 沿用侧栏的排序方式：按更新时间排序时取整棵子树中最近的更新时间；手动排序只作用于顶层。子 Thread 固定按自身更新时间倒序排列，不能拖动排序，但仍可以拖入聊天区域作为会话引用。
 - 有子 Thread 的行点图标（或在该父 Thread 已选中时再次点击该行）展开、收起，悬停图标时显示箭头；已选中的父 Thread 通过点击整行收起时，同时将该子树内后代 Thread 的未读完成提醒标为已读。收起样式默认为“详细”（摘要行），显示子 Thread 数量，以及等待处理、运行中、未读的数量；也可选择“简洁”（图标外圈），不增加行高。外圈只显示后代中优先级最高的状态：待批准 > 运行中 > 未读 > 无活动，无活动用淡虚线表示；14px Harness 图标对应 22px 外圈。图标的悬停提示和读屏名称仍包含完整汇总。展开后摘要与外圈隐藏，各子 Thread 显示各自的状态。有后代运行中或等待处理的顶层 Thread 不会被“显示更多”截断。
-- “会话数的展示方式”在“视图选项”中作为独立菜单分组，提供“详细 / 简洁”两项并在当前项右侧显示勾选；点击保存成功后关闭菜单，失败保留原设置并在菜单内提示。在“设置 → 通用”显示区域中使用带说明的设置行和“详细 / 简洁”分段控件。两处修改均应用于当前浏览器的全部侧栏会话树。`ui-workspace` 浏览器偏好统一注册，保存于 `codexhost.web.preferences.v1:ui-workspace` 的 `user.threadTreeCollapseStyle`（`summary` / `ring`，默认 `summary`），与会话标签偏好共用一份 schema/defaults，不写入 Host。
+- “会话数的展示方式”在“视图选项”中作为独立菜单分组，提供“详细 / 简洁”两项并在当前项右侧显示勾选；点击保存成功后关闭菜单，失败保留原设置并在菜单内提示。在“设置 → 通用”显示区域中使用带说明的设置行和“详细 / 简洁”分段控件。两处修改均应用于当前浏览器的全部侧栏会话树。`ui-workspace` 浏览器偏好统一注册，保存于 `codexplus.web.preferences.v1:ui-workspace` 的 `user.threadTreeCollapseStyle`（`summary` / `ring`，默认 `summary`），与会话标签偏好共用一份 schema/defaults，不写入 Host。
 - 未显式保存样式时，用户亲手展开父 Thread 后，在刚操作的那处父行正下方显示一条临时选择条，并滚入侧栏可见区，不抢占键盘焦点；选择条提供“详细 / 简洁”左右并排对比，电脑和手机均使用同一组四种子会话状态示例，同时只显示一条。点击选项立即保存并永久隐藏引导；“稍后”不保存，下次手动展开仍可提示。保存失败保留选择条并提示错误。深链接自动展开、刷新恢复不触发。是否已选择由偏好字段是否存在判断，不单独记录首次使用标记。
 - 展开状态按 Thread ID 保存在当前浏览器的工作区视图设置中，默认收起。打开某个 Thread 时只展开它的祖先 Thread，不会自动展开它所属的工作区文件夹。每级缩进 24px，最多 3 级，更深的层级使用相同缩进。展开的子树左侧有圆滑转向右下斜线的肘形引导线（约 10×8px、1px 线宽），末端离子图标左缘 6px；竖线位于父图标中心右侧 1px，从父图标下缘留白后开始（根层 12px，其余层 10px），最后一个兄弟的竖线止于肘形，不穿过摘要文字。
 - 任何 Thread 都可以置顶，置顶后整棵子树一起显示在置顶区。置顶的子 Thread 立即成为顶层，不再计入原父 Thread 的子 Thread 数量、汇总状态、排序时间和归档级联；取消置顶后回到委派父 Thread 下。在 Desktop 中置顶的子 Thread 在 Web 中同样显示在置顶区。

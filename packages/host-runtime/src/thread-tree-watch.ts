@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { JsonObject, JsonRpcRequest, JsonValue } from "@codexhost/protocol-core";
+import type { JsonObject, JsonRpcRequest, JsonValue } from "@codexplus/protocol-core";
 import {
   THREAD_TREE_MAX_NODES,
   THREAD_TREE_SNAPSHOT_METHOD,
@@ -10,7 +10,7 @@ import {
   type ThreadTreeSnapshot,
   type HostThreadId,
   type ThreadTreeStatus,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ClientChannelEvents } from "./client-channel-events.js";
 import { rpcEnvelope, rpcError } from "./desktop-rpc.js";
 import type { ExternalThreadRepository } from "./external-thread-repository.js";

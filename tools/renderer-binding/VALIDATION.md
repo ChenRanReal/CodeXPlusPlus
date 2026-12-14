@@ -4,7 +4,7 @@
 
 当前受支持的 Codex Desktop 构建使用 version-locked Renderer Adapter 完成 Composer 级 Agent 绑定：
 
-- Launcher 使用 `codexhost launch` 启动完整 Agent 选择器，不再要求或接受进程级 `--agent` 参数；默认新建 Composer 使用 Codex，其他 Agent 由页面选择器选择。
+- Launcher 使用 `codexplus launch` 启动完整 Agent 选择器，不再要求或接受进程级 `--agent` 参数；默认新建 Composer 使用 Codex，其他 Agent 由页面选择器选择。
 - Renderer Adapter 为新 Thread 的目标 Composer 维护独立 Agent 状态，并在提交时同步锁定最终选择。
 - 选择外部 Harness 时，Adapter 只在对应新 Thread 创建路径写入内部 transport carrier；Codex 选择恢复官方 Model 状态。
 - Host 在真实 `thread/start` 边界按 transport carrier 选择 Harness，并按不可变 Thread ownership 路由后续 Turn。
@@ -43,7 +43,7 @@ Pi title 请求不进入 Codex Harness：PASS
 Pi 的默认 transport carrier 是：
 
 ```text
-codexhost/pi-native
+codexplus/pi-native
 ```
 
 该字符串是内部路由令牌，不代表领域 Model，也不会作为用户可见或持久化的 Codex Model 配置。
@@ -79,4 +79,4 @@ Renderer 选择 Pi
 - 受控运行器：`tools/renderer-binding/run.mjs`
 - 测试 Host 入口：`tools/renderer-binding/observed-host.mjs`
 
-脱敏本地证据保存在 Git 忽略目录 `.codexhost/renderer-binding/`，包括 Renderer 状态报告、Host route 分类和分阶段时序报告。这些本地文件不作为可提交产品数据。
+脱敏本地证据保存在 Git 忽略目录 `.codexplus/renderer-binding/`，包括 Renderer 状态报告、Host route 分类和分阶段时序报告。这些本地文件不作为可提交产品数据。

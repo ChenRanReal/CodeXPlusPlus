@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { HarnessCommandInvocation } from "@codexhost/harness-adapter";
-import type { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { HarnessCommandInvocation } from "@codexplus/harness-adapter";
+import type { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   THREAD_MANUAL_COMPACTION_STARTED_METHOD,
   harnessCommandDescriptorSchema,
   hostItemIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   createFixture,
@@ -50,7 +50,7 @@ function installCompactingCommand(session: FakeHarnessSession, descriptor = comp
 
 describe("manual compaction announcement", () => {
   it.each([
-    ["the command menu", "codexhost/thread/command/execute"],
+    ["the command menu", "codexplus/thread/command/execute"],
     ["a typed /compact", "turn/start"],
   ])(
     "announces a command Turn compaction from %s right before its item/started",
@@ -173,7 +173,7 @@ describe("manual compaction announcement", () => {
     }
   });
 
-  it.each(["codexhost/thread/command/execute", "turn/start"])(
+  it.each(["codexplus/thread/command/execute", "turn/start"])(
     "does not announce automatic compaction inside another command through %s",
     async (requestMethod) => {
       const fixture = createFixture();

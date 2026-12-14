@@ -6,7 +6,7 @@ import {
   harnessIdSchema,
   hostThreadIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { MappingStore } from "../src/index.js";
@@ -26,7 +26,7 @@ function storeAt(directory: string, time = timestamp): MappingStore {
 }
 
 async function fixture(withMetadata = true) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-mapping-quarantine-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-mapping-quarantine-"));
   directories.push(directory);
   const store = storeAt(directory);
   await store.initialize();
@@ -37,7 +37,7 @@ async function fixture(withMetadata = true) {
       harnessId,
       cwd: "/synthetic",
       title: hostThreadId,
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "legacy",
     });

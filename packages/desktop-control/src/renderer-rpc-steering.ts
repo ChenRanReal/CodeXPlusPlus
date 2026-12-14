@@ -37,10 +37,10 @@ export async function installRendererRpcSteeringDirect(
 ): Promise<boolean> {
   try {
     const needed = await client.evaluate<boolean>(`(() => {
-      const steering = window.__codexhostRpcSteeringV1;
+      const steering = window.__codexplusRpcSteeringV1;
       if (steering && steering.controller.forHost === steering.forHost) return false;
       steering?.release();
-      const routing=window.__codexhostHostRoutingV1;
+      const routing=window.__codexplusHostRoutingV1;
       return ['local', ...(routing?.knownHostIds?.() ?? [])].some(id => routing?.forHost(id)?.manager.kind === 'main-process-rpc');
     })()`);
     if (!needed) return false;
@@ -55,7 +55,7 @@ export async function installRendererRpcSteeringDirect(
       const delay = Math.min(RETRY_BASE_MS * 2 ** (attempts - 1), RETRY_MAX_MS);
       retries.set(client, { attempts, nextAt: now() + delay });
       console.error(
-        `codexhost native steering discovery failed (attempt ${attempts}):`,
+        `codexplus native steering discovery failed (attempt ${attempts}):`,
         error instanceof Error ? error.message : String(error),
       );
       return false;
@@ -68,7 +68,7 @@ export async function installRendererRpcSteeringDirect(
 /** Locate the already-owned UI Controller through its snapshot closure. This
  * works across ES-module and bundler layouts without importing native code. */
 async function discoverAndInstall(client: Client): Promise<void> {
-  const group = `codexhost-rpc-steering-${crypto.randomUUID()}`;
+  const group = `codexplus-rpc-steering-${crypto.randomUUID()}`;
   const command = <T>(method: string, params: Record<string, unknown>): Promise<T> =>
     client.command(method, params) as Promise<T>;
   const properties = (objectId: string) =>
@@ -149,7 +149,7 @@ async function discoverAndInstall(client: Client): Promise<void> {
     if (controllers.length !== 1) throw new Error("Native RPC Controller is missing or ambiguous");
     const result = await call(
       controllers[0] as string,
-      "function(){return window.__codexhostInstallRpcSteeringV1?.(this) === true}",
+      "function(){return window.__codexplusInstallRpcSteeringV1?.(this) === true}",
     );
     if (result.exceptionDetails || result.result.value !== true)
       throw new Error("Native RPC steering installation failed");

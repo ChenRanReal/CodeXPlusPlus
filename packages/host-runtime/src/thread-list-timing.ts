@@ -3,7 +3,7 @@ import type {
   DecodedThreadListRequest,
   JsonObject,
   OfficialThreadListPage,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 type Stage =
   | "store"
@@ -107,7 +107,7 @@ export class ThreadListTiming {
     write: (line: string) => void,
   ): void {
     try {
-      if (process.env.CODEXHOST_TRACE_SESSION_LIST !== "1") {
+      if (process.env.CODEXPLUS_TRACE_SESSION_LIST !== "1") {
         if (!ok) write("[thread/list] request failed");
         return;
       }

@@ -1,6 +1,6 @@
 /** Display-only projection; message actions retain the complete logged notice text. */
 import { useSyncExternalStore } from "react";
-import type { ThreadWatchNoticeEntry } from "@codexhost/shared-contracts";
+import type { ThreadWatchNoticeEntry } from "@codexplus/shared-contracts";
 import {
   IconBellOutlineRegular,
   MarkdownAnchor,

@@ -50,7 +50,7 @@ async function agentService(directory: string): Promise<AgentService> {
 
 describe("agent control routes", () => {
   it("runs the add -> start -> pending memory -> accept chain through HTTP", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "codexhost-agents-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "codexplus-agents-"));
     const started: DelegationStartInput[] = [];
     const api = stubApi(async (input) => {
       started.push(input);
@@ -164,7 +164,7 @@ describe("agent control routes", () => {
   });
 
   it("rejects invalid agent profiles and unknown options at the Runtime boundary", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "codexhost-agents-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "codexplus-agents-"));
     const api = stubApi(async () => ({ threadId: "unused" }));
     const agents = await agentService(directory);
     const server = await startDelegationControlServer({ token: TOKEN, api, agentApi: agents });
@@ -295,7 +295,7 @@ describe("agent CLI commands", () => {
   });
 
   it("sends the calling Thread with a memory save and reads --text-file", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "codexhost-agent-cli-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "codexplus-agent-cli-"));
     const file = path.join(directory, "note.txt");
     await writeFile(file, "The user wants findings ordered by severity\n");
     const seen: Array<{ path: string; body: unknown }> = [];

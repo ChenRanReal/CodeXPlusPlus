@@ -4,7 +4,7 @@ The formal architecture already includes Reasoning in the finite Host Item set a
 
 The installed Pi RPC protocol provides structured thinking start/delta/end events and persisted Assistant thinking blocks. The Claude Agent SDK can provide `thinking_delta` stream blocks and complete Assistant `thinking` blocks; redacted or signature-bearing forms do not provide displayable text. The current Codex app-server schema exposes a `reasoning` Thread Item with `summary` and `content` arrays plus summary and content delta notifications, but static schema presence does not prove the current Desktop's visible ordering and rendering behavior.
 
-Paseo is useful comparative evidence: each provider independently converts native thinking to a provider-neutral append-only Reasoning timeline entry, reconciles streamed and complete content, and renders it separately from the final answer. Paseo is AGPL reference material and persists a normalized Timeline, so codexhost will independently implement only the compatible behavioral pattern and will not copy code or persistence semantics.
+Paseo is useful comparative evidence: each provider independently converts native thinking to a provider-neutral append-only Reasoning timeline entry, reconciles streamed and complete content, and renders it separately from the final answer. Paseo is AGPL reference material and persists a normalized Timeline, so codexplus will independently implement only the compatible behavioral pattern and will not copy code or persistence semantics.
 
 This Change overlaps source ownership with the active Pi Slash Command work and possible Claude interaction work. Its artifacts can be reviewed independently, but production implementation must begin from the then-current mainline and re-evaluate those Changes rather than merging their functionality into Reasoning.
 
@@ -125,7 +125,7 @@ The Gate established these version-scoped UI facts:
 - Starting an empty external Agent Message first made completion and answer ordering unstable, so Decision 4 defers only that Codex projection.
 - After a full Desktop/Fake Host restart, sidebar reopen issued real `thread/read` requests and restored the final answer, while Desktop omitted both the earlier summary text and the completed Reasoning indicator. Historical Adapter snapshots and wire Items remain deterministic, but no historical Reasoning UI is required because this product goal is live work awareness.
 
-Using the summary lane is semantically honest because codexhost supplies only text that the native Harness explicitly designated as user-visible thinking; Protocol Core neither fabricates a summary nor claims to expose private chain-of-thought. `summary` is a private Codex UI carrier, not a HarnessAdapter claim about how Pi or Claude generated the text. The Change does not fall back to Agent Message text, custom Renderer UI, or hidden persistence.
+Using the summary lane is semantically honest because codexplus supplies only text that the native Harness explicitly designated as user-visible thinking; Protocol Core neither fabricates a summary nor claims to expose private chain-of-thought. `summary` is a private Codex UI carrier, not a HarnessAdapter claim about how Pi or Claude generated the text. The Change does not fall back to Agent Message text, custom Renderer UI, or hidden persistence.
 
 ### 7. Keep composition, routing, configuration, and load behavior unchanged
 

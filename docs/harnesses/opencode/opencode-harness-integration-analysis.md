@@ -17,9 +17,9 @@ OpenCode 保留一个 Harness ID 和一个预装插件。`versioned-adapter.ts` 
 
 版本选择、协议及状态转换全部属于 OpenCode Adapter。Host、Renderer 和公共契约没有增加按 OpenCode 版本分支。两代实现共用 CLI 发现、模型/Thinking 标识编码、权限模式目录和命令目录；不把 v2 的执行事件伪装为 v1 SDK 消息。
 
-默认使用已有发现规则选择 `opencode`。两版同时安装时可通过 `CODEXHOST_OPENCODE_COMMAND` 指向所需可执行文件；它是执行环境的选择，不是在同一个 Thread 中切换协议。Host 需要重新建立连接才能应用其环境变化。
+默认使用已有发现规则选择 `opencode`。两版同时安装时可通过 `CODEXPLUS_OPENCODE_COMMAND` 指向所需可执行文件；它是执行环境的选择，不是在同一个 Thread 中切换协议。Host 需要重新建立连接才能应用其环境变化。
 
-v1 的已有 Native Ref 不变。v2 的 Session locator 额外记录 `protocol: 2`，公共 `formatVersion` 仍为 `1`。Resume/Fork/Rollback 必须匹配 CLI 主版本；匹配失败保留原记录并提示选择对应安装。codexhost 不迁移 OpenCode 数据库，也不承诺 v1/v2 会话可互换。
+v1 的已有 Native Ref 不变。v2 的 Session locator 额外记录 `protocol: 2`，公共 `formatVersion` 仍为 `1`。Resume/Fork/Rollback 必须匹配 CLI 主版本；匹配失败保留原记录并提示选择对应安装。codexplus 不迁移 OpenCode 数据库，也不承诺 v1/v2 会话可互换。
 
 ### v2 的原生语义与限制
 
@@ -34,7 +34,7 @@ v1 的已有 Native Ref 不变。v2 的 Session locator 额外记录 `protocol: 
 
 ### 验证方式
 
-先运行 `npm run build:typescript`。分别把 `CODEXHOST_OPENCODE_REAL_COMMAND` 设置为 v1/v2 CLI 的绝对路径，再使用 `tests/vitest.config.js` 运行：
+先运行 `npm run build:typescript`。分别把 `CODEXPLUS_OPENCODE_REAL_COMMAND` 设置为 v1/v2 CLI 的绝对路径，再使用 `tests/vitest.config.js` 运行：
 
 - `packages/adapters/opencode/test/opencode-adapter.real.test.ts`：隔离配置下的模型/Thinking/权限切换及冷恢复，不调用 Model。
 - `packages/adapters/opencode/test/opencode-adapter.rollback.real.test.ts`：本机假 Model 驱动真实 CLI，包含审批、Question、原生编辑、Diff、精确 Fork、Rollback、`/compact`、源保留和冷恢复。
@@ -48,18 +48,18 @@ v1 Fork 校验同时修复了既有问题：派生后的 FileChange `sourceItemI
 
 ## 结论
 
-OpenCode 最原生的 codexhost 接入方式不是解析 TUI，也不是只调用 `opencode run --format json`，也不应把 ACP 当作唯一能力面。建议由 codexhost 管理一个只监听 loopback 的 `opencode serve` 子进程，并通过固定、已测试版本的 `@opencode-ai/sdk/v2` 连接它：
+OpenCode 最原生的 codexplus 接入方式不是解析 TUI，也不是只调用 `opencode run --format json`，也不应把 ACP 当作唯一能力面。建议由 codexplus 管理一个只监听 loopback 的 `opencode serve` 子进程，并通过固定、已测试版本的 `@opencode-ai/sdk/v2` 连接它：
 
-- 第一阶段使用 SDK 暴露的现行 Session API、SSE、Question、Permission、Diff、Fork、Revert、Compact 和 Abort，完整投影到 codexhost 的 Harness 契约。
+- 第一阶段使用 SDK 暴露的现行 Session API、SSE、Question、Permission、Diff、Fork、Revert、Compact 和 Abort，完整投影到 codexplus 的 Harness 契约。
 - `@opencode-ai/sdk/v2` 同时包含现行 API 和 `client.v2.*`，因此后续无需更换传输层即可逐项启用原生 V2 能力。
 - OpenCode V2 的 durable event、按 Session replay、queue/steer、幂等 prompt admission、staged revert 等能力很适合平台集成，但官方自己的 V2 parity 清单仍有关键缺口，应先做成实验性 capability，不能直接替换现行执行链。
 - ACP 可以作为标准协议兼容路径或快速 MVP，但它本身也是 OpenCode HTTP SDK 的一次降维投影，会丢失原生 Question、部分 Session 控制和更完整的事件。
-- OpenCode Plugin 的 `experimental_workspace` 是值得利用的“平台能力”：未来可用一个可选插件把 codexhost 管理的本地或远程 workspace 注册给 OpenCode；基础 Harness Adapter 不应依赖这个实验接口。
+- OpenCode Plugin 的 `experimental_workspace` 是值得利用的“平台能力”：未来可用一个可选插件把 codexplus 管理的本地或远程 workspace 注册给 OpenCode；基础 Harness Adapter 不应依赖这个实验接口。
 
 推荐的目标运行时结构：
 
 ```text
-codexhost host-runtime
+codexplus host-runtime
   └─ OpenCode Adapter
       ├─ 启动/监管 opencode serve
       ├─ health + version + OpenAPI capability handshake
@@ -70,7 +70,7 @@ codexhost host-runtime
       │   ├─ client.question.*      原生 Question
       │   ├─ client.permission.*    原生 Approval
       │   └─ client.v2.*            实验性 durable/replay/queue 能力
-      └─ codexhost HarnessSession / HarnessEvent / Interaction 映射
+      └─ codexplus HarnessSession / HarnessEvent / Interaction 映射
 ```
 
 ## 当前分支的落地状态
@@ -90,8 +90,8 @@ OpenCodeAdapter
 
 实现位于 [`packages/adapters/opencode`](../../../packages/adapters/opencode)，并已接入：
 
-- Host Runtime 的默认 Adapter composition、`CODEXHOST_OPENCODE_COMMAND` 显式命令和发布 Bundle closure；
-- Protocol Core 的 `codexhost/opencode-native` carrier；
+- Host Runtime 的默认 Adapter composition、`CODEXPLUS_OPENCODE_COMMAND` 显式命令和发布 Bundle closure；
+- Protocol Core 的 `codexplus/opencode-native` carrier；
 - Renderer 的 Agent picker、Model/Thinking 草稿状态、Thread ownership 恢复和 OpenCode 图标；
 - Text/Reasoning streaming、Tool lifecycle、Question、Approval once/deny、Cancel、Usage、完整 Diff、Native command、Compact、Model 与 variant；
 - transcript Snapshot、精确 Checkpoint Fork、SSE 重连后的 status/messages/pending interaction 对账；
@@ -107,7 +107,7 @@ OpenCodeAdapter
 - V2 durable replay、queue/steer、幂等 admission 和 staged revert；
 - `experimental_workspace` Plugin。它是本文找到的平台扩展点，但仍属于后续实验增强。
 
-生产 Bundle 只导入 `@opencode-ai/sdk/v2/client`。没有使用 SDK 顶层 `v2` 入口，因为后者会把 SDK 自带的 `createOpencodeServer()` 和 `cross-spawn` 一并打包，重复 codexhost 已拥有的进程监管责任。
+生产 Bundle 只导入 `@opencode-ai/sdk/v2/client`。没有使用 SDK 顶层 `v2` 入口，因为后者会把 SDK 自带的 `createOpencodeServer()` 和 `cross-spawn` 一并打包，重复 codexplus 已拥有的进程监管责任。
 
 当前验证结果（最近一次完整验证需在 admission race 修复后重跑）：
 
@@ -142,7 +142,7 @@ OpenCodeAdapter
 
 最新版只下载到临时目录进行验证，没有覆盖本机 `1.18.4`：
 
-- 官方 macOS arm64 CLI：`/private/tmp/codexhost-opencode-v1.18.25-UZLrC3/extracted/opencode`
+- 官方 macOS arm64 CLI：`/private/tmp/codexplus-opencode-v1.18.25-UZLrC3/extracted/opencode`
 - 下载 ZIP SHA-256：`606b09722d98069605e16037fb8c3c7c8ebbfed9ba713079a5efb2e5b065ae27`
 - 官方源码 tag：`v1.18.25`，commit `cb7d8b2f5e44876ef98b661dc10590c915af3a9f`
 - 隔离的 Server 数据和 OpenAPI 探测目录：`/tmp/opencode-runtime.SUbAqe`
@@ -170,13 +170,13 @@ OpenCodeAdapter
 
 官方 OpenAPI 定义见 [`packages/sdk/openapi.json`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/sdk/openapi.json)。实测 Server 已停止，未留下监听进程。
 
-## codexhost 现有 Harness 是怎样接入的
+## codexplus 现有 Harness 是怎样接入的
 
-codexhost 没有让 Renderer 直接理解某个 Harness 的 wire protocol。所有外部 Harness 最终都实现 [`HarnessAdapter` / `HarnessSession`](../../../packages/harness-adapter/src/text-session.ts)，再输出统一的 Turn、Item、Question、Approval、Usage、Subagent、Checkpoint 和历史 Snapshot；分析时注册位于 `adapter-composition.ts`，后续已迁入 [`harness-plugin-loader.ts`](../../../packages/host-runtime/src/harness-plugin-loader.ts)；路由仍由 [`model-routing.ts`](../../../packages/protocol-core/src/model-routing.ts) 承接。
+codexplus 没有让 Renderer 直接理解某个 Harness 的 wire protocol。所有外部 Harness 最终都实现 [`HarnessAdapter` / `HarnessSession`](../../../packages/harness-adapter/src/text-session.ts)，再输出统一的 Turn、Item、Question、Approval、Usage、Subagent、Checkpoint 和历史 Snapshot；分析时注册位于 `adapter-composition.ts`，后续已迁入 [`harness-plugin-loader.ts`](../../../packages/host-runtime/src/harness-plugin-loader.ts)；路由仍由 [`model-routing.ts`](../../../packages/protocol-core/src/model-routing.ts) 承接。
 
 当前仓库有五种有代表性的接入形态：
 
-| Harness | 原生入口 | codexhost 当前做法 | 关键特征 |
+| Harness | 原生入口 | codexplus 当前做法 | 关键特征 |
 | --- | --- | --- | --- |
 | Pi | `pi --mode rpc` | 每个活跃 Session 管理一个 stdin/stdout 私有 JSON RPC 子进程；结合 Session 文件读历史、Fork、Rollback | Model/Thinking、Usage、Tool、Extension UI Question；没有可选 Permission Mode |
 | OMP | `omp --mode rpc` | Pi 同类的私有 RPC Adapter，但有自己的 Session/历史协议 | 在 Pi 类能力上增加 Subagent observe/transcript |
@@ -217,7 +217,7 @@ OpenCode 的最佳类比不是单一现有 Adapter：它在协议层像 DeepSeek
 
 OpenCode 没有另一套已文档化的专有 JSON-RPC Harness 接口。其 Server API 是按资源组织的 HTTP RPC 风格接口，由 OpenAPI 描述；真正的 JSON-RPC 标准接口是 ACP。
 
-直接接 Anthropic/OpenAI/其他 Model Provider API 也不是 OpenCode Harness 接入：那会绕过 OpenCode 的 Agent loop、Tool、Permission、Question、Session、Plugin、规则和文件 Snapshot。Provider API 只能说明模型怎样被调用，不能承担 codexhost 需要的 Harness 语义。
+直接接 Anthropic/OpenAI/其他 Model Provider API 也不是 OpenCode Harness 接入：那会绕过 OpenCode 的 Agent loop、Tool、Permission、Question、Session、Plugin、规则和文件 Snapshot。Provider API 只能说明模型怎样被调用，不能承担 codexplus 需要的 Harness 语义。
 
 ## 为什么首选 Server + SDK
 
@@ -234,7 +234,7 @@ OpenCode 没有另一套已文档化的专有 JSON-RPC Harness 接口。其 Serv
 
 证据：[`packages/sdk/js/package.json`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/sdk/js/package.json)、[SDK 文档](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/web/src/content/docs/sdk.mdx)。
 
-`@opencode-ai/sdk/v2` 创建的 client 既暴露现行分组，如 `client.session`、`client.question`、`client.permission`，又把新接口放在 `client.v2` 下。它还统一处理 directory/workspace 的 header 或 query 重写。因此 codexhost 可以先依赖成熟执行路径，再以 capability gate 渐进启用 V2，而不需要维护两套基础 transport。
+`@opencode-ai/sdk/v2` 创建的 client 既暴露现行分组，如 `client.session`、`client.question`、`client.permission`，又把新接口放在 `client.v2` 下。它还统一处理 directory/workspace 的 header 或 query 重写。因此 codexplus 可以先依赖成熟执行路径，再以 capability gate 渐进启用 V2，而不需要维护两套基础 transport。
 
 SDK 客户端实现与生成代码：
 
@@ -246,7 +246,7 @@ OpenCode 自己的 ACP 实现也导入 `@opencode-ai/sdk/v2`，说明 SDK/Server
 
 ### 进程所有权与安全
 
-codexhost 应负责 Server 的启动、健康检查、退出和重启：
+codexplus 应负责 Server 的启动、健康检查、退出和重启：
 
 1. 在 loopback 上为每个受管实例选择端口。
 2. 生成随机 `OPENCODE_SERVER_PASSWORD`，不要以无密码模式启动。
@@ -257,7 +257,7 @@ codexhost 应负责 Server 的启动、健康检查、退出和重启：
 
 官方 [Server 文档](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/web/src/content/docs/server.mdx) 说明了 Server、认证环境变量和 OpenAPI。`1.18.25` 无密码启动时也会明确给出安全警告。
 
-官方 SDK 自带的 [`createOpencodeServer()`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/sdk/js/src/v2/server.ts) 硬编码从 `PATH` 启动 `opencode`，没有显式 executable 参数，也没有替 codexhost 建立随机 Basic Auth。codexhost 因此应自己实现很小的 `OpenCodeServerTransport`，复用现有 Harness executable discovery、bounded stderr 和跨平台 process-tree shutdown，只把已连接的 `createOpencodeClient()` 交给业务 Adapter。
+官方 SDK 自带的 [`createOpencodeServer()`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/sdk/js/src/v2/server.ts) 硬编码从 `PATH` 启动 `opencode`，没有显式 executable 参数，也没有替 codexplus 建立随机 Basic Auth。codexplus 因此应自己实现很小的 `OpenCodeServerTransport`，复用现有 Harness executable discovery、bounded stderr 和跨平台 process-tree shutdown，只把已连接的 `createOpencodeClient()` 交给业务 Adapter。
 
 初版建议一个 Host Runtime 管理一个 OpenCode Server，多个 Native Session 复用它；但该方案已被 per-Session environment 与 execution-policy 隔离要求否决。当前拓扑是每次 OpenSession 启动一个独立的受管 OpenCode Server；共享 Server 仅保留为后续实验方向，不是当前实现。不要每个 Turn 启动一次 Server，也不要将 loopback 端口暴露给 Renderer。
 
@@ -279,9 +279,9 @@ Remote SSH 场景中，Server 应由远端 Host Runtime 在 workspace 所在机�
 - Question：`question.list`、`question.reply`、`question.reject`。路由见 [`question.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/opencode/src/server/routes/instance/httpapi/groups/question.ts)。
 - Permission：`permission.list`、`permission.reply`。路由见 [`permission.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/opencode/src/server/routes/instance/httpapi/groups/permission.ts)。新 Adapter 应使用 `/permission/{requestID}/reply`，不要依赖已废弃的 Session-scoped response。
 
-这使 codexhost 可以保留原生 Question 和 Approval 语义，而不是把它们伪装成聊天文本。建议的映射是：
+这使 codexplus 可以保留原生 Question 和 Approval 语义，而不是把它们伪装成聊天文本。建议的映射是：
 
-| OpenCode | codexhost 投影 |
+| OpenCode | codexplus 投影 |
 | --- | --- |
 | message/part text delta | assistant text event |
 | reasoning delta | reasoning event |
@@ -317,9 +317,9 @@ Adapter 应在提交 prompt **之前**建立 SSE 订阅，但不能为 Host Turn
 
 ### Question 与 Approval 的保真映射
 
-OpenCode Question 原生结构包含一组问题、选项、`multiple`、`custom`，以及可选的 `{ messageID, callID }` Tool 关联；它可映射为 codexhost `choice` Question，并将 `custom` 映射为 `allowOther`。当前 OpenCode Question 没有 secret 或 multiline 语义，因此不能宣称支持 codexhost 的 secret/multiline text Question。结构定义见 [`question-v1.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/schema/src/v1/question.ts)。
+OpenCode Question 原生结构包含一组问题、选项、`multiple`、`custom`，以及可选的 `{ messageID, callID }` Tool 关联；它可映射为 codexplus `choice` Question，并将 `custom` 映射为 `allowOther`。当前 OpenCode Question 没有 secret 或 multiline 语义，因此不能宣称支持 codexplus 的 secret/multiline text Question。结构定义见 [`question-v1.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/schema/src/v1/question.ts)。
 
-Permission 的 wire reply 是 `once | always | reject`，但 OpenCode `always` 的真实作用域是 **当前 Server 进程内的共享 approved rules**：不持久化，也没有 Session ID 约束。它既不等于 codexhost 的持久 `allowAlways`，在共享 Server 下也不严格等于 `allowForSession`。因此第一版建议：
+Permission 的 wire reply 是 `once | always | reject`，但 OpenCode `always` 的真实作用域是 **当前 Server 进程内的共享 approved rules**：不持久化，也没有 Session ID 约束。它既不等于 codexplus 的持久 `allowAlways`，在共享 Server 下也不严格等于 `allowForSession`。因此第一版建议：
 
 - 直接支持 `allowOnce` 和 `deny`；
 - `allowForSession` 如要支持，由 Adapter 保存 Session-scoped 规则，后续命中时向 OpenCode 自动回复 `once`，不要把原生 `always` 泄漏到其他 Session；
@@ -335,7 +335,7 @@ OpenCode 的 `build`、`plan` 和自定义 Agent 是 Harness Agent；Model 是 `
 
 - Model：从 provider/model catalog 生成 `HarnessModelRef`，V1 每次 prompt 带上选中的 Model；
 - Thinking：只有目标 Model 明确暴露 variant 且通过实测时，才映射为 `HarnessThinkingOption`；
-- Permission Mode：映射为 `default`、`ask`、`allow` 三个 codexhost 模式，使用 Session 原生 PermissionRuleset；不要把 `build/plan` 冒充 Permission Mode；
+- Permission Mode：映射为 `default`、`ask`、`allow` 三个 codexplus 模式，使用 Session 原生 PermissionRuleset；不要把 `build/plan` 冒充 Permission Mode；
 - Agent：初版沿用 OpenCode 默认 Agent；若产品需要切换 `build/plan` 或自定义 Agent，应给 Harness 合约增加独立 Agent capability，或先作为明确命名的 OpenCode command 暴露。
 
 V2 的 `switchAgent` / `switchModel` 适合未来原生 Agent picker，但在 V2 parity Gate 通过前不能替代 V1 prompt 上的稳定 Model/Agent 参数。
@@ -344,7 +344,7 @@ V2 的 `switchAgent` / `switchModel` 适合未来原生 Agent picker，但在 V2
 
 OpenCode `Session.fork({ messageID })` 会复制 **目标 message 之前**的消息；Fork Session 不设置 `parentID`。`parentID` 专用于 Task/Subagent child Session，不能拿它判断 Fork lineage。
 
-为了满足 codexhost 的“Fork 到已完成 Turn”而不是“Fork 到当前 Session 尾部”，建议：
+为了满足 codexplus 的“Fork 到已完成 Turn”而不是“Fork 到当前 Session 尾部”，建议：
 
 1. Snapshot 将该 Turn 最后一个 assistant message ID 记为 `NativeCheckpointRef.checkpointId`；
 2. Fork 时重新读取源 transcript，找到这个 assistant message 后的第一个 message；
@@ -359,14 +359,14 @@ OpenCode `Session.fork({ messageID })` 会复制 **目标 message 之前**的消
 
 ### Diff、Usage 与 Subagent
 
-`session.diff({ messageID })` 是 Turn 级文件变化的首选来源。codexhost `HostFileChange` 要求 path、add/update/delete 和 unified diff；OpenCode V1 `SnapshotFileDiff` 的 `file`、`status`、`patch` 在 schema 中是可选字段，所以 Adapter 必须验证完整性，不能用 additions/deletions 猜 path 或伪造 patch。缺字段时应通过消息/patch part 对账，仍无法得到完整 diff 就不宣称该 Turn 有可用 FileChange。
+`session.diff({ messageID })` 是 Turn 级文件变化的首选来源。codexplus `HostFileChange` 要求 path、add/update/delete 和 unified diff；OpenCode V1 `SnapshotFileDiff` 的 `file`、`status`、`patch` 在 schema 中是可选字段，所以 Adapter 必须验证完整性，不能用 additions/deletions 猜 path 或伪造 patch。缺字段时应通过消息/patch part 对账，仍无法得到完整 diff 就不宣称该 Turn 有可用 FileChange。
 
 Usage 可直接来自 Assistant Message 的 `tokens.input/output/reasoning/cache.read/cache.write` 与 `cost`，Context Window 来自实际 Provider Model 的 `limit.context`。建议：
 
 - 当前 context used = 最新 assistant message 的 input + cache read + cache write；
 - Session total cost = assistant message cost 求和；
 - token 各字段按 OpenCode 原值映射，不把 Provider 估算的美元 cost 说成账单；
-- OpenCode 没有统一的订阅计划窗口时，不填 codexhost plan limit 字段。
+- OpenCode 没有统一的订阅计划窗口时，不填 codexplus plan limit 字段。
 
 OpenCode Task Tool 会创建带 `parentID` 的 child Session，并在 tool metadata 中给出 `parentSessionId`、`sessionId`、model、background/job ID；`session.children()`、child status 和 child messages 可分别映射为 `subagent.state.changed` 与 `subagent.transcript.changed`。`nativeSubagentId` 应使用 child Session ID，Task resume 的 `task_id` 可映射为 send/continue，而普通 Fork 不能误报成 Subagent。源码见 [`task.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/opencode/src/tool/task.ts)。
 
@@ -444,7 +444,7 @@ client.v2.event.subscribe
 
 - V1/现行 API 负责第一版真实执行链；
 - V2 的 event replay、queue/steer、idempotency、staged revert 分别设独立实验 capability；
-- 每项只有通过 codexhost interaction Gate 后才宣称支持；
+- 每项只有通过 codexplus interaction Gate 后才宣称支持；
 - 不用一个笼统的 `supportsV2` 开关掩盖不同能力的成熟度。
 
 ## ACP 能做什么，以及为什么不是最原生路径
@@ -480,7 +480,7 @@ ACP 进程内部会启动 `Server.listen(...)`，再创建 `createOpencodeClient
 - Task/Subagent 主要投影为 Tool call，缺少 child Session identity、状态和 transcript 的完整映射；
 - event translator 只处理 session status、permission、message-part update/delta，无法携带全部原生事件。
 
-所以 ACP 很适合复用标准 Transport/Adapter，但无法提供问题中所说的“更原生能力”。如果 codexhost 后续要支持多个只提供 ACP 的 Harness，ACP 仍可作为共享适配层；OpenCode 专用 Adapter 应优先走 SDK。
+所以 ACP 很适合复用标准 Transport/Adapter，但无法提供问题中所说的“更原生能力”。如果 codexplus 后续要支持多个只提供 ACP 的 Harness，ACP 仍可作为共享适配层；OpenCode 专用 Adapter 应优先走 SDK。
 
 ## Headless CLI 只适合作为 fallback
 
@@ -509,7 +509,7 @@ OpenCode Plugin 会拿到 project、directory、worktree、SDK client、Server U
 
 接口定义见 [`packages/plugin/src/index.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/plugin/src/index.ts)。Custom Tool 可以放在 `.opencode/tools/` 或全局配置目录，用 `@opencode-ai/plugin` 提供类型，并收到 agent/session/message/directory/worktree 上下文；详见 [Custom Tools 文档](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/web/src/content/docs/custom-tools.mdx)。
 
-对 codexhost 最有价值的平台扩展点是：
+对 codexplus 最有价值的平台扩展点是：
 
 ```ts
 experimental_workspace.register(type, WorkspaceAdapter)
@@ -521,12 +521,12 @@ experimental_workspace.register(type, WorkspaceAdapter)
 - Control-plane 类型：[`packages/opencode/src/control-plane/types.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/opencode/src/control-plane/types.ts)
 - 内置 Worktree Adapter：[`packages/opencode/src/control-plane/adapters/worktree.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/opencode/src/control-plane/adapters/worktree.ts)
 
-可选的 `codexhost-opencode-plugin` 因此可以在后续做两类增强：
+可选的 `codexplus-opencode-plugin` 因此可以在后续做两类增强：
 
-1. 把 codexhost 管理的本地 worktree 或远程 workspace 注册给 OpenCode。
+1. 把 codexplus 管理的本地 worktree 或远程 workspace 注册给 OpenCode。
 2. 提供少量真正属于 Host 平台的 tools/hooks，例如请求 Host UI、报告 workspace metadata。
 
-但该 API 名称明确带 `experimental`。第一版 Adapter 应由 codexhost 驱动 OpenCode，而不是强制 OpenCode 加载插件后反向驱动 Host；否则安装、版本耦合、安全授权和远程环境都会变成基础接入的前置条件。
+但该 API 名称明确带 `experimental`。第一版 Adapter 应由 codexplus 驱动 OpenCode，而不是强制 OpenCode 加载插件后反向驱动 Host；否则安装、版本耦合、安全授权和远程环境都会变成基础接入的前置条件。
 
 ## Model、Provider、Account 与凭据
 
@@ -551,7 +551,7 @@ OpenCode Console 还存在多 account/org 的隐藏实验功能，如 `opencode 
 - [`packages/opencode/src/cli/cmd/account.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/opencode/src/cli/cmd/account.ts)
 - [`packages/opencode/src/account/account.ts`](https://github.com/anomalyco/opencode/blob/v1.18.25/packages/opencode/src/account/account.ts)
 
-这些隐藏能力不应被当作稳定的 Harness Account 契约。Provider credential 独立保存在 mode `0600` 的 `auth.json`；codexhost 不应读取、复制、记录或向 Renderer 返回 secret，只应显示 OpenCode 提供的脱敏连接状态和授权动作。
+这些隐藏能力不应被当作稳定的 Harness Account 契约。Provider credential 独立保存在 mode `0600` 的 `auth.json`；codexplus 不应读取、复制、记录或向 Renderer 返回 secret，只应显示 OpenCode 提供的脱敏连接状态和授权动作。
 
 ## 建议的 capability 分层
 
@@ -562,7 +562,7 @@ OpenCode Console 还存在多 account/org 的隐藏实验功能，如 `opencode 
 | Session create/list/load/resume | 支持 | 现行 SDK + SQLite 持久化 |
 | Text/reasoning/tool streaming | 支持 | `/event` SSE + idle barrier + transcript reconciliation |
 | Permission/Approval | 部分支持 | 原生 once/reject；Session/Always scope 按前述策略收敛 |
-| Permission Mode picker | 支持 | codexhost 命名的 `default` / `ask` / `allow`，映射 Session 原生 PermissionRuleset |
+| Permission Mode picker | 支持 | codexplus 命名的 `default` / `ask` / `allow`，映射 Session 原生 PermissionRuleset |
 | Question | 支持其原生子集 | choice/multiple/custom；不宣称 secret/multiline，ACP 路径不支持 |
 | Cancel | 支持 | `session.abort()` |
 | Usage/cost/context | 支持 | message token/cost + Provider Model context limit |
@@ -599,7 +599,7 @@ OpenCode Console 还存在多 account/org 的隐藏实验功能，如 `opencode 
 9. Model/provider/variant 切换、未登录 provider、OAuth 中断、凭据脱敏；Agent 不得误投影为 Permission Mode。
 10. 前台/后台 Task、child Session 状态、取消/失败、父 Turn 完成与 Subagent transcript。
 11. 单 Server 多 Session、跨 cwd 并发、Interaction 路由与 Permission 隔离。
-12. 本地、codexhost remote SSH、Windows、无 OpenCode、旧版 OpenCode、升级/降级场景。
+12. 本地、codexplus remote SSH、Windows、无 OpenCode、旧版 OpenCode、升级/降级场景。
 
 ## 后续落地顺序
 
@@ -611,4 +611,4 @@ OpenCode Console 还存在多 account/org 的隐藏实验功能，如 `opencode 
 6. 以独立实验开关接入 V2 replay、queue/steer、idempotency 和 staged revert。
 7. 最后评估可选 Workspace Plugin；它不是发布第一版 OpenCode Harness 的阻塞项。
 
-在这个顺序下，codexhost 能先获得比 ACP 和 CLI 更完整的 OpenCode 原生交互，同时把快速演进中的 V2 风险隔离在可探测、可回退的 capability 后面。
+在这个顺序下，codexplus 能先获得比 ACP 和 CLI 更完整的 OpenCode 原生交互，同时把快速演进中的 V2 风险隔离在可探测、可回退的 capability 后面。

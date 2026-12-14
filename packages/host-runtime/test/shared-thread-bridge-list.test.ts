@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { SharedThreadBridge } from "../src/shared-thread-bridge.js";
 import type { SharedThreadPeer } from "../src/shared-thread-peer.js";
 
@@ -80,7 +80,7 @@ it("reads a large history without publishing it as newly started Threads", async
 
     const created = {
       method: "thread/started",
-      params: { thread: { id: "new-thread", modelProvider: "codexhost" } },
+      params: { thread: { id: "new-thread", modelProvider: "codexplus" } },
     };
     shared.notify(created);
     expect(publish).toHaveBeenCalledExactlyOnceWith(created);
@@ -189,7 +189,7 @@ it("walks again after a routed section move, which has no Thread notification", 
   const ended = Promise.withResolvers<undefined>();
   const peer: SharedThreadPeer = {
     request: async (method, params) => {
-      if (method === "codexhost/thread/ownership/list")
+      if (method === "codexplus/thread/ownership/list")
         return {
           result: { threads: [{ threadId, owner: "external", harnessId: "pi" }] },
         };

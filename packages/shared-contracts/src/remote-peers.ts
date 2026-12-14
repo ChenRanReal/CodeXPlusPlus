@@ -4,20 +4,20 @@ export const REMOTE_PEER_HOST_ID_PREFIX = "remote-peer:";
 export const REMOTE_PEER_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/u;
 
 export const REMOTE_PEERS_METHODS = {
-  list: "codexhost/remote-peers/list",
-  add: "codexhost/remote-peers/add",
-  update: "codexhost/remote-peers/update",
-  remove: "codexhost/remote-peers/remove",
-  reconnect: "codexhost/remote-peers/reconnect",
-  test: "codexhost/remote-peers/test",
-  listDirs: "codexhost/remote-peers/listDirs",
-  createDir: "codexhost/remote-peers/createDir",
-  createWorkspace: "codexhost/remote-peers/createWorkspace",
-  renameWorkspace: "codexhost/remote-peers/renameWorkspace",
-  deleteWorkspace: "codexhost/remote-peers/deleteWorkspace",
+  list: "codexplus/remote-peers/list",
+  add: "codexplus/remote-peers/add",
+  update: "codexplus/remote-peers/update",
+  remove: "codexplus/remote-peers/remove",
+  reconnect: "codexplus/remote-peers/reconnect",
+  test: "codexplus/remote-peers/test",
+  listDirs: "codexplus/remote-peers/listDirs",
+  createDir: "codexplus/remote-peers/createDir",
+  createWorkspace: "codexplus/remote-peers/createWorkspace",
+  renameWorkspace: "codexplus/remote-peers/renameWorkspace",
+  deleteWorkspace: "codexplus/remote-peers/deleteWorkspace",
 } as const;
 
-export const REMOTE_PEERS_CHANGED_EVENT = "codexhost/remote-peers/changed";
+export const REMOTE_PEERS_CHANGED_EVENT = "codexplus/remote-peers/changed";
 
 export function remotePeerHostId(peerId: string): string {
   return `${REMOTE_PEER_HOST_ID_PREFIX}${peerId}`;

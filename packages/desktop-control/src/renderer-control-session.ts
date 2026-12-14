@@ -333,7 +333,7 @@ const defaultOperations: RendererControlOperations = {
     executeInWebContents(
       inspector,
       rendererWebContentsId,
-      "window.__codexhostRendererBindingProbeV1?.status() ?? null",
+      "window.__codexplusRendererBindingProbeV1?.status() ?? null",
     ),
   readTitlePolicyCounters: readMainProcessTitlePolicyCounters,
 };
@@ -501,9 +501,9 @@ class InstalledRendererControlSession implements RendererControlSession {
 const startupTraceStartedAt = Date.now();
 
 function startupTrace(stage: string): void {
-  if (process.env.CODEXHOST_STARTUP_TRACE !== "1") return;
+  if (process.env.CODEXPLUS_STARTUP_TRACE !== "1") return;
   console.error(
-    `[codexhost startup +${Date.now() - startupTraceStartedAt}ms] renderer-session: ${stage}`,
+    `[codexplus startup +${Date.now() - startupTraceStartedAt}ms] renderer-session: ${stage}`,
   );
 }
 

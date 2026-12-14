@@ -2,7 +2,7 @@
 
 ### Requirement: Production Host SHALL register and route Grok
 
-Protocol Core SHALL include `grok` in the finite external Harness registry and SHALL decode `codexhost/grok-native` plus its bounded selected configuration only as Grok-owned traffic. The production composition root SHALL construct GrokAdapter and inject it through the same `HarnessAdapter` registry used by Pi and Claude Code.
+Protocol Core SHALL include `grok` in the finite external Harness registry and SHALL decode `codexplus/grok-native` plus its bounded selected configuration only as Grok-owned traffic. The production composition root SHALL construct GrokAdapter and inject it through the same `HarnessAdapter` registry used by Pi and Claude Code.
 
 #### Scenario: Grok Thread is created
 - **WHEN** `thread/start.model` contains a valid Grok transport carrier

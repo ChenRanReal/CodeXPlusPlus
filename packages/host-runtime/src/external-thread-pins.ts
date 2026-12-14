@@ -1,5 +1,5 @@
-import type { JsonObject } from "@codexhost/protocol-core";
-import type { StoredSectionPlacementV1, StoredThreadRecordV1 } from "@codexhost/mapping-store";
+import type { JsonObject } from "@codexplus/protocol-core";
+import type { StoredSectionPlacementV1, StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import type { ExternalThreadRepository } from "./external-thread-repository.js";
 import {
   findOfficialSection,

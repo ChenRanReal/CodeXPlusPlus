@@ -1,7 +1,7 @@
 /** Chat-owned Slot declarations and composed component props. */
 import type { ReactNode } from "react";
 import type { MessageId } from "@deepseek-ai/dsh-llm/brand";
-import type { ResponseAnnotation } from "@codexhost/shared-contracts";
+import type { ResponseAnnotation } from "@codexplus/shared-contracts";
 import type { SessionId, SessionSeq } from "@deepseek-ai/dsh-session/types";
 import type {
   CommandNode,

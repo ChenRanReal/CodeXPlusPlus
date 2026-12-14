@@ -62,8 +62,8 @@ describe("shared remote official app-server", () => {
     const waitUntilReady = vi.fn(async () => undefined);
     const listener = createRemoteOfficialAppServerListener({
       stockCodexPath: "/synthetic/codex",
-      arguments: ["app-server", "--listen", "unix:///tmp/codexhost-official.sock"],
-      socketPath: "/tmp/codexhost-official.sock",
+      arguments: ["app-server", "--listen", "unix:///tmp/codexplus-official.sock"],
+      socketPath: "/tmp/codexplus-official.sock",
       environment: { PATH: "/usr/bin" },
       diagnosticOutput: new PassThrough(),
       spawnOfficial,
@@ -76,7 +76,7 @@ describe("shared remote official app-server", () => {
     expect(spawnOfficial).toHaveBeenCalledTimes(1);
     expect(spawnOfficial).toHaveBeenCalledWith(
       "/synthetic/codex",
-      ["app-server", "--listen", "unix:///tmp/codexhost-official.sock"],
+      ["app-server", "--listen", "unix:///tmp/codexplus-official.sock"],
       expect.objectContaining({
         env: { PATH: "/usr/bin" },
         stdio: ["ignore", "ignore", "pipe"],
@@ -84,7 +84,7 @@ describe("shared remote official app-server", () => {
       }),
     );
     expect(waitUntilReady).toHaveBeenCalledWith(
-      "/tmp/codexhost-official.sock",
+      "/tmp/codexplus-official.sock",
       expect.any(Promise),
     );
     expect(child.kill).not.toHaveBeenCalled();
@@ -99,8 +99,8 @@ describe("shared remote official app-server", () => {
     const child = new StubbornOfficialListenerProcess();
     const listener = createRemoteOfficialAppServerListener({
       stockCodexPath: "/synthetic/codex",
-      arguments: ["app-server", "--listen", "unix:///tmp/codexhost-official.sock"],
-      socketPath: "/tmp/codexhost-official.sock",
+      arguments: ["app-server", "--listen", "unix:///tmp/codexplus-official.sock"],
+      socketPath: "/tmp/codexplus-official.sock",
       environment: { PATH: "/usr/bin" },
       diagnosticOutput: new PassThrough(),
       spawnOfficial: vi.fn(

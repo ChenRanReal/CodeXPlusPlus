@@ -17,7 +17,7 @@ import type {
   UpdateStartResult,
   UpdateStatus,
   UpdateStatusResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   createRendererSettingsPageRegistry,
@@ -42,6 +42,7 @@ import {
   type RendererImportedThreadOpener,
 } from "./session-import-page.js";
 import { createAppearanceSettingsPage } from "./appearance-page.js";
+import { createStartupSettingsPage, type RendererAppLoginClient } from "./startup-page.js";
 import {
   createDesktopExtensionsSettingsPage,
   type RendererDesktopExtensionsClient,
@@ -81,10 +82,10 @@ import { createRendererUpdateStatusPoll } from "./update-status-poll.js";
 import { describeUpdateFailure } from "./update-failure-messages.js";
 import { RendererRequestTransportError } from "../renderer-request-sender.js";
 
-export const CODEXHOST_GITHUB_REPOSITORY_URL = "https://github.com/BytePioneer-AI/codex-host";
+export const CODEXPLUS_GITHUB_REPOSITORY_URL = "https://github.com/BytePioneer-AI/codex-host";
 export const CODEX_PLUS_PLUS_REPOSITORY_URL = "https://github.com/ChenRanReal/CodeXPlusPlus";
-export const CODEXHOST_RELEASES_LATEST_URL = `${CODEXHOST_GITHUB_REPOSITORY_URL}/releases/latest`;
-export const CODEXHOST_NPM_MANUAL_UPDATE_COMMAND = "npm install -g @codexhost/cli@latest";
+export const CODEXPLUS_RELEASES_LATEST_URL = `${CODEXPLUS_GITHUB_REPOSITORY_URL}/releases/latest`;
+export const CODEXPLUS_NPM_MANUAL_UPDATE_COMMAND = "npm install -g @codexplus/cli@latest";
 
 interface RendererUserAgentData {
   readonly platform?: string;
@@ -108,7 +109,7 @@ function windowsInstallerDownloadUrl(window: Window | null | undefined, version:
   const hints = navigator ? rendererUserAgentData(navigator) : undefined;
   const identity = `${hints?.architecture ?? ""} ${hints?.platform ?? ""} ${navigator?.platform ?? ""} ${navigator?.userAgent ?? ""}`;
   const architecture = /arm64|aarch64|\barm\b/iu.test(identity) ? "arm64" : "x64";
-  return `https://github.com/BytePioneer-AI/codex-host/releases/download/v${version}/codexhost-${version}-windows-${architecture}.exe`;
+  return `https://github.com/BytePioneer-AI/codex-host/releases/download/v${version}/codexplus-${version}-windows-${architecture}.exe`;
 }
 
 export const DEFAULT_RENDERER_SETTINGS_PAGE_IDS = [
@@ -123,6 +124,7 @@ export const DEFAULT_RENDERER_SETTINGS_PAGE_IDS = [
   "session-import",
   "usage-statistics",
   "appearance",
+  "startup",
   "updates",
   "about",
 ] as const;
@@ -137,7 +139,7 @@ export interface RendererUpdateClient {
     params?: ReleaseAnnouncementGetParams,
   ): Promise<ReleaseAnnouncementGetResult | null>;
   acknowledgeReleaseAnnouncement?(params: ReleaseAnnouncementAcknowledgeParams): Promise<void>;
-  /** Opens the local codexhost console; absent on Hosts that cannot. */
+  /** Opens the local codexplus console; absent on Hosts that cannot. */
   openConsole?(): Promise<unknown>;
   openWeb?(): Promise<unknown>;
 }
@@ -318,7 +320,7 @@ function aboutPage(
         document,
         messages.aboutUpstream,
         messages.aboutUpstreamRepository,
-        CODEXHOST_GITHUB_REPOSITORY_URL,
+        CODEXPLUS_GITHUB_REPOSITORY_URL,
       );
       panel.append(
         product,
@@ -462,7 +464,7 @@ function updatesPage(
           restore(messages.updateCopyFailed);
           return;
         }
-        void clipboard.writeText(CODEXHOST_NPM_MANUAL_UPDATE_COMMAND).then(
+        void clipboard.writeText(CODEXPLUS_NPM_MANUAL_UPDATE_COMMAND).then(
           () => restore(messages.updateCommandCopied),
           () => restore(messages.updateCopyFailed),
         );
@@ -479,7 +481,7 @@ function updatesPage(
       manualWindowsInstallerActions.className = "settings-update-actions";
       const manualWindowsInstallerLink = document.createElement("a");
       manualWindowsInstallerLink.className = "settings-update-link";
-      manualWindowsInstallerLink.href = CODEXHOST_RELEASES_LATEST_URL;
+      manualWindowsInstallerLink.href = CODEXPLUS_RELEASES_LATEST_URL;
       manualWindowsInstallerLink.target = "_blank";
       manualWindowsInstallerLink.rel = "noopener noreferrer";
       manualWindowsInstallerLink.append(
@@ -495,7 +497,7 @@ function updatesPage(
       actions.className = "settings-update-actions";
       const releaseLink = document.createElement("a");
       releaseLink.className = "settings-update-link";
-      releaseLink.href = CODEXHOST_RELEASES_LATEST_URL;
+      releaseLink.href = CODEXPLUS_RELEASES_LATEST_URL;
       releaseLink.target = "_blank";
       releaseLink.rel = "noopener noreferrer";
       releaseLink.append(
@@ -558,9 +560,9 @@ function updatesPage(
         manualTitle.hidden = false;
         manualNpm.hidden = true;
         manualWindowsInstaller.hidden = true;
-        manualWindowsInstallerLink.href = CODEXHOST_RELEASES_LATEST_URL;
+        manualWindowsInstallerLink.href = CODEXPLUS_RELEASES_LATEST_URL;
         releaseLink.hidden = false;
-        releaseLink.href = CODEXHOST_RELEASES_LATEST_URL;
+        releaseLink.href = CODEXPLUS_RELEASES_LATEST_URL;
         controls.className = "settings-update-controls";
         panel.dataset.updateState = "unavailable";
         delete panel.dataset.inline;
@@ -576,7 +578,7 @@ function updatesPage(
       // detail. An interrupted start response cannot establish the outcome;
       // status reads can recover it without submitting another update.
       const renderRequestFailure = (error: unknown): void => {
-        console.error("codexhost update request failed", error);
+        console.error("codexplus update request failed", error);
         renderPendingStatus(
           null,
           error instanceof RendererUpdateRequestTimeoutError
@@ -824,6 +826,7 @@ export function createDefaultRendererSettingsPages(
   getDelegationClient: () => RendererDelegationClient | null = () => null,
   getHostSchedulesClient: () => Partial<RendererHostSchedulesClient> | null = () => null,
   openHostScheduleThread: RendererHostScheduleThreadOpener | null = null,
+  getAppLoginClient: () => RendererAppLoginClient | null = () => null,
 ): readonly RendererSettingsPageDefinition[] {
   return Object.freeze([
     createConnectionsSettingsPage(messages, getDiagnostics, undefined, getRemoteConnections),
@@ -867,6 +870,7 @@ export function createDefaultRendererSettingsPages(
       usageStatisticsHosts,
     ),
     createAppearanceSettingsPage(messages, getLoadedSessionsClient),
+    createStartupSettingsPage(messages, getAppLoginClient),
     updatesPage(messages, getUpdateClient),
     aboutPage(messages, getUpdateClient),
   ]);
@@ -884,6 +888,7 @@ export function createDefaultRendererSettingsRegistry(
   getDesktopExtensionsClient?: () => RendererDesktopExtensionsClient | null,
   getDelegationClient?: () => RendererDelegationClient | null,
   getHostSchedulesClient?: () => Partial<RendererHostSchedulesClient> | null,
+  getAppLoginClient?: () => RendererAppLoginClient | null,
 ): RendererSettingsPageRegistry {
   return createRendererSettingsPageRegistry(
     createDefaultRendererSettingsPages(
@@ -902,11 +907,14 @@ export function createDefaultRendererSettingsRegistry(
       undefined,
       getDelegationClient,
       getHostSchedulesClient,
+      undefined,
+      getAppLoginClient,
     ),
   );
 }
 
 export type { RendererCodexAccountClient } from "./accounts-page.js";
+export type { RendererAppLoginClient } from "./startup-page.js";
 export type { RendererHostSchedulesClient } from "./host-schedules-page.js";
 export type { RendererDelegationClient } from "./delegation-page.js";
 export type { RendererDesktopExtensionsClient } from "./desktop-extensions-page.js";

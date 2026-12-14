@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { CodeBuddySubagents } from "../src/subagents.js";
 import {
   codeBuddyNativeHistory,

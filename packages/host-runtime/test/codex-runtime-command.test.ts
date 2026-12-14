@@ -2,14 +2,14 @@ import { chmod, mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveHarnessExecutable, runInstallationCommand } from "@codexhost/harness-discovery";
-import type * as HarnessDiscovery from "@codexhost/harness-discovery";
+import { resolveHarnessExecutable, runInstallationCommand } from "@codexplus/harness-discovery";
+import type * as HarnessDiscovery from "@codexplus/harness-discovery";
 import {
   CODEX_DISCOVERY_SPEC,
   resolveOfficialCodexExecutable,
 } from "../src/codex-runtime/command.js";
 
-vi.mock("@codexhost/harness-discovery", async (importOriginal) => ({
+vi.mock("@codexplus/harness-discovery", async (importOriginal) => ({
   ...(await importOriginal<typeof HarnessDiscovery>()),
   runInstallationCommand: vi.fn(async () => "codex-cli 0.161.0"),
 }));
@@ -39,9 +39,9 @@ it("prefers the Desktop program over a locally installed codex", async () => {
   expect(runInstallationCommand).not.toHaveBeenCalled();
 });
 
-it("refuses codexhost shim aliases and the routing proxy without executing them", async () => {
+it("refuses codexplus shim aliases and the routing proxy without executing them", async () => {
   const { command, environment } = await installation();
-  const shim = path.join(path.dirname(command), "codexhost-shim");
+  const shim = path.join(path.dirname(command), "codexplus-shim");
   await writeFile(shim, "#!/bin/sh\nexit 0\n");
   await chmod(shim, 0o700);
   await rm(command);
@@ -64,15 +64,15 @@ it("rejects a local codex below 0.161.0", async () => {
 });
 
 it.skipIf(process.platform === "win32")(
-  "continues past a Remote Shim copy that exits nonzero without CODEXHOST_STOCK_CODEX_PATH",
+  "continues past a Remote Shim copy that exits nonzero without CODEXPLUS_STOCK_CODEX_PATH",
   async () => {
-    const remote = await installation(".codexhost/remote/bin");
+    const remote = await installation(".codexplus/remote/bin");
     const official = await installation();
     await writeFile(
       remote.command,
-      '#!/bin/sh\n[ -n "${CODEXHOST_STOCK_CODEX_PATH:-}" ] || exit 1\nprintf "codex-cli 0.169.0\\n"\n',
+      '#!/bin/sh\n[ -n "${CODEXPLUS_STOCK_CODEX_PATH:-}" ] || exit 1\nprintf "codex-cli 0.169.0\\n"\n',
     );
-    const actual = await vi.importActual<typeof HarnessDiscovery>("@codexhost/harness-discovery");
+    const actual = await vi.importActual<typeof HarnessDiscovery>("@codexplus/harness-discovery");
     vi.mocked(runInstallationCommand).mockImplementationOnce(actual.runInstallationCommand);
     const environment = {
       ...remote.environment,
@@ -86,7 +86,7 @@ it.skipIf(process.platform === "win32")(
   },
 );
 
-it.skipIf(process.platform === "win32").each([".codexhost/remote/bin", "custom-remote/bin"])(
+it.skipIf(process.platform === "win32").each([".codexplus/remote/bin", "custom-remote/bin"])(
   "rejects the managed Remote proxy in %s even with a stale stock environment variable",
   async (binDirectory) => {
     const remote = await installation(binDirectory);
@@ -100,14 +100,14 @@ it.skipIf(process.platform === "win32").each([".codexhost/remote/bin", "custom-r
         profilePath: path.join(remote.environment.HOME, ".profile"),
         stockCodexPath: path.join(root, "manifest-only-codex"),
         nodePath: process.execPath,
-        shimPath: path.join(root, "codexhost-shim"),
+        shimPath: path.join(root, "codexplus-shim"),
         hostRuntimePath: path.join(root, "host-runtime.mjs"),
         dataDirectory: path.join(root, "data"),
       }),
     );
     const environment = {
       ...remote.environment,
-      CODEXHOST_STOCK_CODEX_PATH: remote.command,
+      CODEXPLUS_STOCK_CODEX_PATH: remote.command,
       PATH: [remote.environment.PATH, official.environment.PATH].join(path.delimiter),
     };
     expect(await resolveOfficialCodexExecutable(remote.command, environment)).toBeUndefined();

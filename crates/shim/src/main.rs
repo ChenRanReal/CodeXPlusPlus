@@ -7,10 +7,10 @@
 use std::process;
 
 fn main() {
-    let exit_code = match codexhost_shim::run_from_environment() {
+    let exit_code = match codexplus_shim::run_from_environment() {
         Ok(code) => code,
         Err(error) => {
-            eprintln!("codexhost shim: {error}");
+            eprintln!("codexplus shim: {error}");
             1
         }
     };

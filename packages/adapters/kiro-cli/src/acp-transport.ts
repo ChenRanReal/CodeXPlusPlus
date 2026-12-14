@@ -3,9 +3,9 @@ import { Readable, Writable } from "node:stream";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
-import { commandInvocation } from "@codexhost/harness-discovery";
+import { commandInvocation } from "@codexplus/harness-discovery";
 
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
 import {
   ClientSideConnection,
   PROTOCOL_VERSION,
@@ -780,7 +780,7 @@ export class KiroAcpTransport {
             },
           },
         },
-        clientInfo: { name: "codexhost", version: "0.1.6" },
+        clientInfo: { name: "codexplus", version: "0.1.6" },
       }),
       this.#commandTimeoutMs,
       "Kiro ACP initialize",

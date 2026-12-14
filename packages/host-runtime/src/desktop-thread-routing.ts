@@ -17,14 +17,14 @@ import {
   type JsonObject,
   type JsonRpcRequest,
   type JsonValue,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   THREAD_ARCHIVE_CONFIRM_METHOD,
   THREAD_QUESTIONS_LIST_METHOD,
   THREAD_QUESTION_RESPOND_METHOD,
   harnessCommandsInspectParamsSchema,
   type HarnessId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   errorMessage,
@@ -194,7 +194,7 @@ export interface DesktopThreadRoutingHost {
 }
 
 /**
- * Routes Thread-scoped Desktop requests (`thread/*`, `turn/*`, `codexhost/thread/*`) to the
+ * Routes Thread-scoped Desktop requests (`thread/*`, `turn/*`, `codexplus/thread/*`) to the
  * External Thread owner or leaves them to native Codex.
  */
 export class DesktopThreadRouting {
@@ -214,19 +214,19 @@ export class DesktopThreadRouting {
       this.#host.dispatchReply(request, () => this.#host.confirmThreadArchived(request));
       return true;
     }
-    if (request.method === "codexhost/thread/fork") {
+    if (request.method === "codexplus/thread/fork") {
       await this.#host.forkExternalThreadFromRenderer(request);
       return true;
     }
-    if (request.method === "codexhost/thread/inspect") {
+    if (request.method === "codexplus/thread/inspect") {
       await this.#host.inspectThread(request);
       return true;
     }
-    if (request.method === "codexhost/thread/usage/inspect") {
+    if (request.method === "codexplus/thread/usage/inspect") {
       await this.#host.inspectThreadUsage(request);
       return true;
     }
-    if (request.method === "codexhost/thread/ownership/list") {
+    if (request.method === "codexplus/thread/ownership/list") {
       await this.#host.listThreadOwnership(request);
       return true;
     }
@@ -244,27 +244,27 @@ export class DesktopThreadRouting {
       );
       return true;
     }
-    if (request.method === "codexhost/thread/steering/inspect") {
+    if (request.method === "codexplus/thread/steering/inspect") {
       await this.#host.inspectThreadSteering(request);
       return true;
     }
-    if (request.method === "codexhost/thread/model/select") {
+    if (request.method === "codexplus/thread/model/select") {
       await this.#host.selectThreadModel(request);
       return true;
     }
-    if (request.method === "codexhost/thread/thinking/select") {
+    if (request.method === "codexplus/thread/thinking/select") {
       await this.#host.selectThreadThinking(request);
       return true;
     }
-    if (request.method === "codexhost/thread/context-window/select") {
+    if (request.method === "codexplus/thread/context-window/select") {
       await this.#host.selectThreadContextWindow(request);
       return true;
     }
-    if (request.method === "codexhost/thread/permission-mode/select") {
+    if (request.method === "codexplus/thread/permission-mode/select") {
       await this.#host.selectThreadPermissionMode(request);
       return true;
     }
-    if (request.method === "codexhost/harness/commands/inspect") {
+    if (request.method === "codexplus/harness/commands/inspect") {
       const params = harnessCommandsInspectParamsSchema.safeParse(request.params);
       if (!params.success) {
         await this.#host.writeJson(
@@ -279,15 +279,15 @@ export class DesktopThreadRouting {
       }
       return true;
     }
-    if (request.method === "codexhost/thread/commands/inspect") {
+    if (request.method === "codexplus/thread/commands/inspect") {
       await this.#host.inspectThreadCommands(request, origin);
       return true;
     }
-    if (request.method === "codexhost/thread/command/execute") {
+    if (request.method === "codexplus/thread/command/execute") {
       await this.#host.executeThreadCommand(request);
       return true;
     }
-    if (request.method === "codexhost/thread/queue/send-now") {
+    if (request.method === "codexplus/thread/queue/send-now") {
       const params = routingParams(request);
       const resolution =
         typeof params.threadId === "string"

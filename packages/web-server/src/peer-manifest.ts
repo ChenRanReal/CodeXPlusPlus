@@ -3,7 +3,7 @@ import { homedir, hostname } from "node:os";
 import { mkdir, readdir, realpath, stat } from "node:fs/promises";
 import { resolve, dirname, join, relative, isAbsolute } from "node:path";
 import { ZodError } from "zod";
-import * as c from "@codexhost/shared-contracts";
+import * as c from "@codexplus/shared-contracts";
 import type { Workspaces } from "./workspaces.ts";
 import type { RpcRegistry } from "./transport.ts";
 

@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { expect, it } from "vitest";
-import { HarnessPreferencesStore } from "@codexhost/harness-plugin-files";
-import { MappingStore } from "@codexhost/mapping-store";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { HarnessPreferencesStore } from "@codexplus/harness-plugin-files";
+import { MappingStore } from "@codexplus/mapping-store";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   harnessModelRefSchema,
   harnessPreferencePatchSchema,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { AppServerHost } from "../src/app-server-host.js";
 import { OfficialRuntimeScope } from "../src/codex-runtime/official-runtime-scope.js";
 import { runDelegationCli } from "../src/delegation-cli.js";
@@ -131,7 +131,7 @@ it("supports native and saved defaults for headless Codex delegations and export
     desktopInput: new PassThrough(),
     desktopOutput: new PassThrough(),
     diagnosticOutput: new PassThrough(),
-    environment: { CODEXHOST_DATA_DIR: directory },
+    environment: { CODEXPLUS_DATA_DIR: directory },
     mappingStore,
     officialRuntimeScope: scope,
     externalAdapters: new Map(),
@@ -223,9 +223,9 @@ it("supports native and saved defaults for headless Codex delegations and export
         output,
         diagnosticOutput,
         environment: {
-          CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:4321",
-          CODEXHOST_RUNTIME_TOKEN: "test",
-          CODEXHOST_THREAD_ID: input.parentThreadId,
+          CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:4321",
+          CODEXPLUS_RUNTIME_TOKEN: "test",
+          CODEXPLUS_THREAD_ID: input.parentThreadId,
         },
         fetchImpl: async (url, init) =>
           Response.json(
@@ -399,7 +399,7 @@ it("shares native question claims across a Desktop-owned API and the Web service
   const common = {
     stockCodexPath: "/unused",
     arguments: [],
-    environment: { HOME: directory, CODEX_HOME: directory, CODEXHOST_DATA_DIR: directory },
+    environment: { HOME: directory, CODEX_HOME: directory, CODEXPLUS_DATA_DIR: directory },
     mappingStore,
     closeMappingStoreOnExit: false,
     officialRuntimeScope: scope,

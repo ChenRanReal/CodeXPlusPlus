@@ -69,7 +69,7 @@ describe("Hermes native session discovery", () => {
     const read = vi.spyOn(reader, "readHermesSessions").mockResolvedValue([row]);
     const adapter = new HermesAdapter({
       command: process.execPath,
-      environment: { HERMES_HOME: "/profile", CODEXHOST_THREAD_ID: "not-a-chat" },
+      environment: { HERMES_HOME: "/profile", CODEXPLUS_THREAD_ID: "not-a-chat" },
     });
     try {
       expect(await adapter.sessionImport.listCandidates()).toMatchObject({

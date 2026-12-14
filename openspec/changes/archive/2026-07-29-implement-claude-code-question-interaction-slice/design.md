@@ -8,7 +8,7 @@ Before this change, the Claude Adapter used `permissionMode: "dontAsk"`, reporte
 
 **Goals:**
 
-- Preserve Claude Code's native `AskUserQuestion` capability without registering a codexhost-owned Tool.
+- Preserve Claude Code's native `AskUserQuestion` capability without registering a codexplus-owned Tool.
 - Map one or more native choice Questions, including multi-select and Other, into the shared Question contract.
 - Return exact answers to the original SDK callback and preserve Session/Turn/Interaction ordering.
 - Keep native callback identifiers and complete-text answer-key correlation inside the Claude Adapter while sending prompt text only through the ephemeral Host Question path required for UI.

@@ -12,7 +12,7 @@ CodeX++ 在 `http://127.0.0.1:4398/mcp` 提供标准 Streamable HTTP MCP 服务�
 外部 MCP 客户端连接需要显式注册一个客户端令牌（名称仅限小写字母、数字和 `-`）：
 
 ```bash
-codexhost client add claude-desktop
+codexplus client add claude-desktop
 ```
 
 终端会打印出一串 `chc_...` 开头的令牌（只显示这一次，请立即复制保存）。
@@ -20,18 +20,18 @@ codexhost client add claude-desktop
 管理已有令牌：
 
 ```bash
-codexhost client list                  # 查看已注册客户端
-codexhost client remove claude-desktop # 吊销客户端令牌
+codexplus client list                  # 查看已注册客户端
+codexplus client remove claude-desktop # 吊销客户端令牌
 ```
 
 ## 2. 配置客户端
 
-保持桌面端或 `codexhost web` 在后台运行，把下面配置中的 `<你的令牌>` 换成刚才生成的 `chc_...` 令牌。
+保持桌面端或 `codexplus web` 在后台运行，把下面配置中的 `<你的令牌>` 换成刚才生成的 `chc_...` 令牌。
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http codexhost http://127.0.0.1:4398/mcp \
+claude mcp add --transport http codexplus http://127.0.0.1:4398/mcp \
   --header "Authorization: Bearer <你的令牌>"
 ```
 
@@ -42,17 +42,17 @@ claude mcp add --transport http codexhost http://127.0.0.1:4398/mcp \
 ```json
 {
   "mcpServers": {
-    "codexhost": {
+    "codexplus": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
         "http://127.0.0.1:4398/mcp",
         "--header",
-        "Authorization:${CODEXHOST_AUTH}"
+        "Authorization:${CODEXPLUS_AUTH}"
       ],
       "env": {
-        "CODEXHOST_AUTH": "Bearer <你的令牌>"
+        "CODEXPLUS_AUTH": "Bearer <你的令牌>"
       }
     }
   }

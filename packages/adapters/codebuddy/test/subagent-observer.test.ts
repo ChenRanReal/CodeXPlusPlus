@@ -2,7 +2,7 @@ import * as fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { CodeBuddyChildObserver } from "../src/subagent-history.js";
 
 vi.mock("node:fs/promises", async (importOriginal) => {

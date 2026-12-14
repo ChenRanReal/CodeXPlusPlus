@@ -5,7 +5,7 @@ A compatible Renderer SHALL expose DeepSeek Harness as an external Agent and inj
 
 #### Scenario: User selects DeepSeek Harness
 - **WHEN** DeepSeek Harness inspection is available and the user selects it for a new Thread
-- **THEN** the Renderer SHALL submit `codexhost/deepseek-harness-native` with the selected DeepSeek Model configuration
+- **THEN** the Renderer SHALL submit `codexplus/deepseek-harness-native` with the selected DeepSeek Model configuration
 
 #### Scenario: DeepSeek Harness is unavailable
 - **WHEN** inspection reports the DeepSeek runtime unavailable

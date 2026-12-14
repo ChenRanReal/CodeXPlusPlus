@@ -1,6 +1,6 @@
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
-import { harnessIdSchema, hostThreadIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
+import { harnessIdSchema, hostThreadIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DesktopRequestQueue } from "../src/desktop-request-queue.js";
 import type { ExternalThreadRepository } from "../src/external-thread-repository.js";
@@ -34,7 +34,7 @@ async function fixture() {
     cwd: "/synthetic",
     title: "Idle",
     archived: false,
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
     turnMappings: [],

@@ -7,7 +7,7 @@
  * here is the submit plane (phase, claim, attempt) alone.
  */
 import type { Context } from "@deepseek-ai/cordis";
-import type { ResponseAnnotation } from "@codexhost/shared-contracts";
+import type { ResponseAnnotation } from "@codexplus/shared-contracts";
 import type { SessionBinding } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { InboxState } from "@deepseek-ai/dsh-agent/types";
 import type { ObservableSnapshot, SnapshotStore } from "@deepseek-ai/dsh-client-store";

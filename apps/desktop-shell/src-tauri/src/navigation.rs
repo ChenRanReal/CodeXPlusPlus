@@ -46,7 +46,7 @@ pub(crate) fn classify(url: &Url, login_url: Option<&Url>) -> Navigation {
 pub(crate) fn open_browser(url: &Url) {
     let url = url.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        if codexhost_platform::open_external_url(url.as_str()).is_err() {
+        if codexplus_platform::open_external_url(url.as_str()).is_err() {
             // A link can contain credentials; don't write the URL to diagnostics.
             eprintln!("CodeX++: could not open the system browser");
         }
@@ -58,14 +58,14 @@ pub(crate) fn initialization_script() -> String {
     let is_macos = cfg!(target_os = "macos");
     format!(
         r##"
-window.__CODEXHOST_DESKTOP_SHELL__ = true;
+window.__CODEXPLUS_DESKTOP_SHELL__ = true;
 (() => {{
   if (window.top !== window) return;
   const invoke = (name, args) => window.__TAURI_INTERNALS__?.invoke?.(name, args);
 
   if (location.protocol + "//" + location.host === {APP_ORIGIN:?} &&
       [{ONBOARDING:?}, {LOADING:?}].includes(location.pathname)) {{
-    window.__codexhostShell = Object.freeze({{
+    window.__codexplusShell = Object.freeze({{
       chooseSurface: (surface) => invoke("choose_surface", {{ surface }}),
       retry: () => invoke("retry"),
       openConsole: () => invoke("open_console"),
@@ -81,7 +81,7 @@ window.__CODEXHOST_DESKTOP_SHELL__ = true;
   const applyRootAttributes = () => {{
     const root = document.documentElement;
     if (!root) return false;
-    root.setAttribute("data-codexhost-shell", "");
+    root.setAttribute("data-codexplus-shell", "");
     root.setAttribute("data-tauri-shell", "");
     if (isWindows) {{
       root.setAttribute("data-windows-titlebar", "");
@@ -136,7 +136,7 @@ window.__CODEXHOST_DESKTOP_SHELL__ = true;
     "[role='menu']",
     "[role='listbox']",
     "[data-no-window-drag]",
-    "#codexhost-win-caption",
+    "#codexplus-win-caption",
   ].join(",");
 
   const isInteractiveTarget = (target) => {{
@@ -215,9 +215,9 @@ window.__CODEXHOST_DESKTOP_SHELL__ = true;
     }};
 
     const mountCaption = () => {{
-      if (!document.body || document.getElementById("codexhost-win-caption")) return;
+      if (!document.body || document.getElementById("codexplus-win-caption")) return;
       const host = document.createElement("div");
-      host.id = "codexhost-win-caption";
+      host.id = "codexplus-win-caption";
       host.style.cssText = "position:fixed;top:0;right:0;height:36px;z-index:2147483640;display:flex;align-items:stretch;pointer-events:auto;";
       const shadow = host.attachShadow({{ mode: "open" }});
       const style = document.createElement("style");
@@ -361,14 +361,14 @@ mod tests {
     fn initialization_script_defines_shell_bridge_before_dom_root_access() {
         let script = initialization_script();
         let bridge_pos = script
-            .find("window.__codexhostShell = Object.freeze")
+            .find("window.__codexplusShell = Object.freeze")
             .expect("bridge registration must exist");
         let root_pos = script
             .find("document.documentElement")
             .expect("root attribute setup must exist");
         assert!(
             bridge_pos < root_pos,
-            "__codexhostShell must be registered before touching document.documentElement at document_start"
+            "__codexplusShell must be registered before touching document.documentElement at document_start"
         );
         assert!(
             script.contains("if (!root) return false;"),

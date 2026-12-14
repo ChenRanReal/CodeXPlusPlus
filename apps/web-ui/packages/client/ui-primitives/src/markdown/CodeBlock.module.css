@@ -30,15 +30,15 @@
   border-top-right-radius: var(--dsl-code-block-border-radius);
 }
 
-:global(body[data-codexhost-wallpaper]) .block {
+:global(body[data-codexplus-wallpaper]) .block {
   background: color-mix(in srgb, var(--dsl-code-block-background) 84%, transparent);
 }
 
-:global(body[data-codexhost-wallpaper]) .bannerWrap {
+:global(body[data-codexplus-wallpaper]) .bannerWrap {
   background-color: transparent;
 }
 
-:global(body[data-codexhost-wallpaper]) .banner {
+:global(body[data-codexplus-wallpaper]) .banner {
   background: color-mix(in srgb, var(--dsl-code-block-banner-background-color) 88%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -162,7 +162,7 @@
    same rounded surfaces. */
 @supports (-webkit-touch-callout: none) {
   .block,
-  :global(body[data-codexhost-wallpaper]) .block,
+  :global(body[data-codexplus-wallpaper]) .block,
   .bannerWrap {
     border-radius: 0;
     background: transparent;

@@ -47,9 +47,9 @@ if ($remainingDesktopProcesses.Count -ne 0) {
 }
 
 # The native Desktop Launcher owns cleanup of its process tree. Do not stop
-# codexhost by name: an independent shared Host may own running Web tasks.
+# codexplus by name: an independent shared Host may own running Web tasks.
 
-Write-Output "codexhost dev: stopped $($desktopProcessIds.Count) Codex Desktop process(es)"
+Write-Output "codexplus dev: stopped $($desktopProcessIds.Count) Codex Desktop process(es)"
 `;
 
 const macOsDesktopCleanupScript = String.raw`
@@ -71,7 +71,7 @@ if desktop_running; then
   done
 fi
 
-runtime_descriptor="$HOME/Library/Application Support/codexhost/desktop-runtime-v1.json"
+runtime_descriptor="$HOME/Library/Application Support/codexplus/desktop-runtime-v1.json"
 descriptor_value() {
   if [ ! -f "$runtime_descriptor" ]; then
     return 0
@@ -102,7 +102,7 @@ controller_pid() {
 
 # The native Launcher cleans its Desktop tree while preserving transferred
 # independent services. Only the verified Desktop Controller is ours to stop;
-# never kill codexhost by name, since Web may already own a shared Host.
+# never kill codexplus by name, since Web may already own a shared Host.
 runtime_running() {
   [ -n "$(controller_pid)" ]
 }
@@ -127,21 +127,21 @@ fi
 attempt=0
 while runtime_running; do
   if [ "$attempt" -ge 200 ]; then
-    echo 'The previous codexhost runtime did not exit before timeout.' >&2
+    echo 'The previous codexplus runtime did not exit before timeout.' >&2
     exit 1
   fi
   attempt=$((attempt + 1))
   /bin/sleep 0.05
 done
 
-echo 'codexhost dev: stopped the running Codex Desktop'
+echo 'codexplus dev: stopped the running Codex Desktop'
 `;
 
 export function usage() {
   return `usage: npm start [version] [-- --no-build]
        npm start web [-- --port 3181] [--no-watch]
 
-Stop any running Codex Desktop, then build and run the current codexhost worktree.
+Stop any running Codex Desktop, then build and run the current codexplus worktree.
 After building, reuse an unchanged shared Host; restart a changed Host unless the other interface is open.
 If the other interface is open, ask whether to keep Host (default) or restart it, interrupting tasks.
 Non-interactive prompts keep Host and warn; an absent Host is started by the interface.
@@ -207,8 +207,8 @@ export function developmentArtifacts(
 ) {
   const executableSuffix = platform === "win32" ? ".exe" : "";
   return {
-    launcher: path.join(root, "target", "debug", `codexhost${executableSuffix}`),
-    shim: path.join(root, "target", "debug", `codexhost-shim${executableSuffix}`),
+    launcher: path.join(root, "target", "debug", `codexplus${executableSuffix}`),
+    shim: path.join(root, "target", "debug", `codexplus-shim${executableSuffix}`),
     node: nodePath,
     hostRuntime: path.join(root, "packages", "host-runtime", "dist", "main.js"),
     desktopController: path.join(root, "packages", "desktop-control", "dist", "release-main.js"),
@@ -366,7 +366,7 @@ function runWatchedWeb(preview, watcher, root, spawnImplementation, environment)
       watchProcess.once("exit", () => {
         watcherExited = true;
         if (previewExited) return;
-        console.error("codexhost web: the Web UI watcher exited; stopping the Web preview");
+        console.error("codexplus web: the Web UI watcher exited; stopping the Web preview");
         previewProcess.kill("SIGTERM");
       });
     });
@@ -491,11 +491,11 @@ export async function runDevelopmentDesktop({
 
   const startedAt = performance.now();
   const logElapsed = (label, since) => {
-    console.log(`codexhost dev: ${label}: ${((performance.now() - since) / 1000).toFixed(2)}s`);
+    console.log(`codexplus dev: ${label}: ${((performance.now() - since) / 1000).toFixed(2)}s`);
   };
   const cleanupInvocation = runningDesktopCleanupInvocation(platform);
   if (cleanupInvocation) {
-    console.log("codexhost dev: stopping any running Codex Desktop");
+    console.log("codexplus dev: stopping any running Codex Desktop");
     const cleanupResult = await runChild(cleanupInvocation, root, spawnImplementation, environment);
     if (cleanupResult.code !== 0) {
       const reason = cleanupResult.signal
@@ -509,7 +509,7 @@ export async function runDevelopmentDesktop({
 
   if (options.build) {
     const buildStartedAt = performance.now();
-    console.log("codexhost dev: building workspace");
+    console.log("codexplus dev: building workspace");
     const buildResult = await runChild(
       npmBuildInvocation(environment, platform, nodePath),
       root,
@@ -522,30 +522,30 @@ export async function runDevelopmentDesktop({
       return buildResult.code ?? 1;
     }
   } else {
-    console.log("codexhost dev: build skipped (--no-build)");
+    console.log("codexplus dev: build skipped (--no-build)");
   }
 
   const artifacts = developmentArtifacts(root, platform, nodePath);
   validateDevelopmentArtifacts(artifacts);
   const piPath = findPathExecutable("pi", { environment, platform });
-  if (piPath) console.log(`codexhost dev: using Pi at ${piPath}`);
-  else console.warn("codexhost dev: Pi was not found on PATH and will be unavailable");
+  if (piPath) console.log(`codexplus dev: using Pi at ${piPath}`);
+  else console.warn("codexplus dev: Pi was not found on PATH and will be unavailable");
 
-  const launchEnvironment = { ...environment, CODEXHOST_WEB_SERVICE: "0" };
+  const launchEnvironment = { ...environment, CODEXPLUS_WEB_SERVICE: "0" };
   // A Harness launched by an npm installation may inherit its update routing. The Shim
   // prefers that routing over --host-runtime; a source launch must use this worktree instead.
   for (const name of [
-    "CODEXHOST_NPM_NODE_PATH",
-    "CODEXHOST_NPM_CLI_PATH",
-    "CODEXHOST_NPM_LAUNCHER_PATH",
-    "CODEXHOST_NPM_PACKAGE_ROOT",
+    "CODEXPLUS_NPM_NODE_PATH",
+    "CODEXPLUS_NPM_CLI_PATH",
+    "CODEXPLUS_NPM_LAUNCHER_PATH",
+    "CODEXPLUS_NPM_PACKAGE_ROOT",
   ]) {
     delete launchEnvironment[name];
   }
-  delete launchEnvironment.CODEXHOST_DEV_VERSION;
+  delete launchEnvironment.CODEXPLUS_DEV_VERSION;
   if (options.version) {
-    launchEnvironment.CODEXHOST_DEV_VERSION = options.version;
-    console.log(`codexhost dev: source runtime version is ${options.version}`);
+    launchEnvironment.CODEXPLUS_DEV_VERSION = options.version;
+    console.log(`codexplus dev: source runtime version is ${options.version}`);
   }
   await restartDevelopmentHost({
     root,
@@ -568,11 +568,11 @@ export async function runDevelopmentDesktop({
   logElapsed("total elapsed (including cleanup and build)", startedAt);
   if (launchResult.ready) {
     console.log(
-      "codexhost dev: Launcher readiness does not mean Renderer installation is complete",
+      "codexplus dev: Launcher readiness does not mean Renderer installation is complete",
     );
   }
   if (launchResult.signal) {
-    console.error(`codexhost dev: Launcher exited from signal ${launchResult.signal}`);
+    console.error(`codexplus dev: Launcher exited from signal ${launchResult.signal}`);
   }
   return launchResult.code ?? 1;
 }
@@ -584,7 +584,7 @@ if (invoked === import.meta.url) {
       process.exitCode = exitCode;
     })
     .catch((error) => {
-      console.error(`codexhost dev: ${error instanceof Error ? error.message : String(error)}`);
+      console.error(`codexplus dev: ${error instanceof Error ? error.message : String(error)}`);
       process.exitCode = 1;
     });
 }

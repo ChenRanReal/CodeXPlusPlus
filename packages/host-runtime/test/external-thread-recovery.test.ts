@@ -1,7 +1,7 @@
-import type { HarnessSession } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
-import { harnessIdSchema, hostThreadIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessSession } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
+import { harnessIdSchema, hostThreadIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExternalThreadRepository } from "../src/external-thread-repository.js";
 import { ExternalThreadRuntime } from "../src/external-thread-runtime.js";
@@ -37,7 +37,7 @@ async function fixture() {
     cwd: "/synthetic",
     title: "Recovery",
     archived: false,
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
     turnMappings: [],

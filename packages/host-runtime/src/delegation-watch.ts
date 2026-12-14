@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { formatThreadWatchNotice } from "@codexhost/shared-contracts";
+import { formatThreadWatchNotice } from "@codexplus/shared-contracts";
 
 import {
   DEFAULT_WATCH_TIMEOUT_MS,
@@ -129,10 +129,10 @@ function noticeNote(watch: Watch): string | undefined {
       const request = watch.interactionId
         ? `, request ${watch.interactionId}${watch.turnId ? `, Turn ${watch.turnId}` : ""}`
         : "";
-      return `Waiting for an answer${request}. Read the current Question with 'codexhost thread read ${watch.threadId}' and answer it with 'codexhost thread answer <thread> --interaction <id> --answers-file <file>'.`;
+      return `Waiting for an answer${request}. Read the current Question with 'codexplus thread read ${watch.threadId}' and answer it with 'codexplus thread answer <thread> --interaction <id> --answers-file <file>'.`;
     }
     case "timedOut":
-      return `Not stopped after ${duration(watch.timeoutMs)}; run 'codexhost thread watch' again to keep waiting.`;
+      return `Not stopped after ${duration(watch.timeoutMs)}; run 'codexplus thread watch' again to keep waiting.`;
     case "unreadable":
       return `Could not be read for ${Math.round(UNREADABLE_GRACE_MS / 1_000)} s, so its state is unknown (${watch.lastReadError ?? "unknown error"}).`;
     case "notFound":

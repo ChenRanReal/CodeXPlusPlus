@@ -2,7 +2,7 @@ import {
   configureSubagentEvent,
   configureSubagentSnapshot,
   type SubagentConfiguration,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { claudeUsageHistory, type ClaudeUsageRecord } from "./claude-usage.js";
 import { createClaudeUsageStatistics } from "./claude-usage-statistics.js";
 import {
@@ -68,7 +68,7 @@ import {
   type TurnStartCommand,
   type TurnSteerAccepted,
   type TurnSteerCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   accountCreditsSnapshotSchema,
   catalogModelForRef,
@@ -90,13 +90,13 @@ import {
   type HostInteractionId,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { ClaudeAccountStore } from "./accounts.js";
 import { ClaudeBackgroundOccupancy } from "./background-occupancy.js";
 import { ClaudeUltracodeUnavailableError, claudeUltracodeFailure } from "./ultracode.js";
 import { ClaudeSessionImportIndex } from "./claude-session-import.js";
-import { SessionImportScope } from "@codexhost/harness-adapter/session-import";
+import { SessionImportScope } from "@codexplus/harness-adapter/session-import";
 import { ClaudeCodeExecutableError, resolveClaudeCodeExecutable } from "./command.js";
 import { ClaudePendingSessions, isPendingClaudeSession } from "./pending-session.js";
 import { forkClaudeSession } from "./claude-fork.js";
@@ -493,7 +493,7 @@ function claudePermissionModeSelectionFailure(
       return {
         code: "nativeFailure",
         message:
-          "Claude Code started this Session without bypass permissions support; when running as root, set IS_SANDBOX=1 for the codexhost Host, restart it, and reopen the Session",
+          "Claude Code started this Session without bypass permissions support; when running as root, set IS_SANDBOX=1 for the codexplus Host, restart it, and reopen the Session",
         retryable: false,
       };
     }

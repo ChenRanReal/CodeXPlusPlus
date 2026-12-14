@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 
-import { nativeSessionRefSchema, type NativeSessionRef } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema, type NativeSessionRef } from "@codexplus/shared-contracts";
 import {
   storedTurnMappingV1Schema,
   type InjectedTurnPrefix,
   type StoredTurnMappingV1,
-} from "@codexhost/mapping-store";
+} from "@codexplus/mapping-store";
 
 import { writeJsonAtomically } from "./delegation-workflow-store.js";
 import { type HandoffLogEntry } from "./thread-handoff.js";

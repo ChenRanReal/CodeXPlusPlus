@@ -34,7 +34,7 @@ describe("FileDelegationWatchStore adoption race", () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = path.join(await mkdtemp(path.join(os.tmpdir(), "codexhost-watch-")), "watches");
+    directory = path.join(await mkdtemp(path.join(os.tmpdir(), "codexplus-watch-")), "watches");
   });
   afterEach(async () => {
     hooks.beforeRename = undefined;

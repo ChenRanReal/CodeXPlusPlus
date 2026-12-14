@@ -17,8 +17,8 @@ it("preserves the explicit Host in a Desktop thread reference", async () => {
       "4",
     ],
     environment: {
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:1234",
-      CODEXHOST_RUNTIME_TOKEN: "fixture",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:1234",
+      CODEXPLUS_RUNTIME_TOKEN: "fixture",
     },
     output: new PassThrough(),
     diagnosticOutput: new PassThrough(),

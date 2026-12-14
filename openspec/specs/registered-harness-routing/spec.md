@@ -7,11 +7,11 @@ TBD - created by archiving change implement-registered-harness-text-vertical-sli
 Protocol Core SHALL decode official Codex Models and the finite registered native transport carriers. Each external carrier SHALL identify one external Harness ID and MAY carry only that Harness's bounded opaque Model Ref and declared configuration components according to its registered format, without exposing Adapter implementation or native SDK configuration.
 
 #### Scenario: Pi transport token is decoded
-- **WHEN** `thread/start.model` is `codexhost/pi-native` or a valid selected Pi carrier
+- **WHEN** `thread/start.model` is `codexplus/pi-native` or a valid selected Pi carrier
 - **THEN** Protocol Core routes the create to external Harness `pi` and preserves any opaque Pi Model/Thinking selection
 
 #### Scenario: Claude transport token is decoded
-- **WHEN** `thread/start.model` is `codexhost/claude-code-native`, that token plus one valid opaque Claude Model Ref, or the Model form plus one valid Permission Mode ID
+- **WHEN** `thread/start.model` is `codexplus/claude-code-native`, that token plus one valid opaque Claude Model Ref, or the Model form plus one valid Permission Mode ID
 - **THEN** Protocol Core routes the create to external Harness `claude-code` and preserves only the optional opaque Model and mode selection
 
 #### Scenario: Malformed Claude carrier is received
@@ -82,7 +82,7 @@ Hermetic Host tests SHALL use two Fake HarnessAdapters. Real Adapter tests and r
 - **AND** only then MAY the change claim a real Claude-to-Codex-UI text chain
 
 ### Requirement: Host reports persisted Thread ownership without restoring Sessions
-Host Runtime SHALL handle the fixed `codexhost/thread/ownership/list` request by reading external Thread ownership directly from the Mapping Store repository. It SHALL return exactly one ordered ownership entry per requested Thread ID, classify a stored record as its immutable external Harness and an absent record as Codex, and MUST NOT call an Adapter, restore a HarnessSession, read a Snapshot, or forward the request to official Codex.
+Host Runtime SHALL handle the fixed `codexplus/thread/ownership/list` request by reading external Thread ownership directly from the Mapping Store repository. It SHALL return exactly one ordered ownership entry per requested Thread ID, classify a stored record as its immutable external Harness and an absent record as Codex, and MUST NOT call an Adapter, restore a HarnessSession, read a Snapshot, or forward the request to official Codex.
 
 #### Scenario: Batch contains Codex and external Threads
 - **WHEN** a valid ownership request contains an official Thread ID, a persisted Pi Thread ID, and a persisted Claude Code Thread ID
@@ -237,7 +237,7 @@ After a successful current-Thread Model or Permission Mode selection, Host Runti
 
 ### Requirement: Production Host SHALL register and route Grok
 
-Protocol Core SHALL include `grok` in the finite external Harness registry and SHALL decode `codexhost/grok-native` plus its bounded selected configuration only as Grok-owned traffic. The production composition root SHALL construct GrokAdapter and inject it through the same `HarnessAdapter` registry used by Pi and Claude Code.
+Protocol Core SHALL include `grok` in the finite external Harness registry and SHALL decode `codexplus/grok-native` plus its bounded selected configuration only as Grok-owned traffic. The production composition root SHALL construct GrokAdapter and inject it through the same `HarnessAdapter` registry used by Pi and Claude Code.
 
 #### Scenario: Grok Thread is created
 - **WHEN** `thread/start.model` contains a valid Grok transport carrier
@@ -259,7 +259,7 @@ Host Runtime SHALL route Grok Turn, interrupt, read, inspection, configuration, 
 - **AND** Grok output SHALL use the same Host projectors and response-ordering gates as other external Harnesses
 
 ### Requirement: DeepSeek Harness is a finite registered external Harness
-Protocol Core and Host Runtime SHALL recognize `deepseek-harness` and its `codexhost/deepseek-harness-native` transport Model as a registered external Harness without changing official Codex, Pi, or Claude Code routing. A selected DeepSeek carrier MAY contain one opaque Model Ref followed by one optional opaque Permission Mode ID.
+Protocol Core and Host Runtime SHALL recognize `deepseek-harness` and its `codexplus/deepseek-harness-native` transport Model as a registered external Harness without changing official Codex, Pi, or Claude Code routing. A selected DeepSeek carrier MAY contain one opaque Model Ref followed by one optional opaque Permission Mode ID.
 
 #### Scenario: DeepSeek transport Model is decoded
 - **WHEN** `thread/start.model` carries the DeepSeek Harness transport Model
@@ -287,7 +287,7 @@ The Host composition root SHALL construct the DeepSeek Adapter with its explicit
 - **THEN** it SHALL close them through the shared HarnessAdapter lifecycle without a DSH-specific Thread path
 
 ### Requirement: Production Host registers local DSH Host routing
-The production composition root SHALL register DeepSeek Harness through its local DSH Host Adapter configuration. Availability SHALL mean that a compatible configured Host is reachable or a configured local DSH Web command can be started; it MUST NOT mean that a codexhost-owned private runtime is bundled.
+The production composition root SHALL register DeepSeek Harness through its local DSH Host Adapter configuration. Availability SHALL mean that a compatible configured Host is reachable or a configured local DSH Web command can be started; it MUST NOT mean that a codexplus-owned private runtime is bundled.
 
 #### Scenario: Existing local DSH Host is available
 - **WHEN** Host Runtime inspects DeepSeek Harness and the configured loopback DSH Host is compatible
@@ -300,7 +300,7 @@ The production composition root SHALL register DeepSeek Harness through its loca
 - **AND** Codex, Pi, and Claude Code routing SHALL remain unchanged
 
 ### Requirement: DeepSeek ownership remains mapping-driven
-Host Runtime SHALL persist each codexhost-created DSH Native Session reference through the generic external Thread mapping path and SHALL use only those records for codexhost ownership, resume, and list operations.
+Host Runtime SHALL persist each codexplus-created DSH Native Session reference through the generic external Thread mapping path and SHALL use only those records for codexplus ownership, resume, and list operations.
 
 #### Scenario: Official DSH has unrelated Sessions
 - **WHEN** ownership or Thread list is requested while DSH contains Sessions absent from Mapping Store
@@ -308,7 +308,7 @@ Host Runtime SHALL persist each codexhost-created DSH Native Session reference t
 - **AND** it SHALL continue to report mapped DeepSeek Threads as `deepseek-harness`
 
 ### Requirement: Composition no longer packages a private DSH runtime
-Release composition and audit SHALL include the DeepSeek Adapter's official Host client dependencies but SHALL exclude the deleted codexhost Cordis runtime, bridge, and private DSH Session-root configuration.
+Release composition and audit SHALL include the DeepSeek Adapter's official Host client dependencies but SHALL exclude the deleted codexplus Cordis runtime, bridge, and private DSH Session-root configuration.
 
 #### Scenario: Host release bundle is audited
 - **WHEN** the production Host release bundle is built
@@ -316,7 +316,7 @@ Release composition and audit SHALL include the DeepSeek Adapter's official Host
 - **AND** it SHALL NOT require `runtime/cordis.yml`, `runtime/server.mjs`, or `dsh-jsonrpc-agent`
 
 ### Requirement: 委派创建可携带显式 Model 与 Thinking
-`codexhost delegate start` SHALL 接受可选 `--model <opaque-ref>` 与 `--thinking <option-id>`，并在创建目标普通可写 Thread 时应用这些配置。该能力 SHALL 支持全部已注册外部 Harness 和原生 Codex。
+`codexplus delegate start` SHALL 接受可选 `--model <opaque-ref>` 与 `--thinking <option-id>`，并在创建目标普通可写 Thread 时应用这些配置。该能力 SHALL 支持全部已注册外部 Harness 和原生 Codex。
 
 #### Scenario: 外部 Harness 使用显式配置创建
 - **WHEN** 调用方对外部 Harness 指定有效 Model 与 Thinking

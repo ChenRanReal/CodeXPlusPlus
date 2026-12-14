@@ -16,12 +16,12 @@ export async function runIsolatedProfile({ repositoryRoot, workspace, configured
       const entries = requireSuccess(await rpc.send({ type: "get_entries" }));
       const tree = requireSuccess(await rpc.send({ type: "get_tree" }));
       const commands = requireSuccess(await rpc.send({ type: "get_commands" }));
-      const unknown = await rpc.send({ type: "codexhost_gate_unknown" });
+      const unknown = await rpc.send({ type: "codexplus_gate_unknown" });
       const wrongArguments = await rpc.send({ type: "set_model" });
       requireSuccess(
-        await rpc.send({ type: "set_session_name", name: "codexhost-gate-c-isolated" }),
+        await rpc.send({ type: "set_session_name", name: "codexplus-gate-c-isolated" }),
       );
-      requireSuccess(await rpc.send({ type: "bash", command: "echo codexhost-gate-c-isolated" }));
+      requireSuccess(await rpc.send({ type: "bash", command: "echo codexplus-gate-c-isolated" }));
       const finalState = requireSuccess(await rpc.send({ type: "get_state" }));
       const finalEntries = requireSuccess(await rpc.send({ type: "get_entries" }));
       const sessionInsideWorkspace = path

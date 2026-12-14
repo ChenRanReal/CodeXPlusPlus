@@ -24,21 +24,21 @@ if (gatePlatform === "linux" && !["x64", "arm64"].includes(process.arch)) {
   throw new Error("Gate A Linux support currently requires x64 or arm64");
 }
 const platformName = gatePlatform === "darwin" ? "macos" : gatePlatform;
-const launcherPath = path.join(repositoryRoot, "target", "debug", `codexhost${executableSuffix}`);
-const shimPath = path.join(repositoryRoot, "target", "debug", `codexhost-shim${executableSuffix}`);
+const launcherPath = path.join(repositoryRoot, "target", "debug", `codexplus${executableSuffix}`);
+const shimPath = path.join(repositoryRoot, "target", "debug", `codexplus-shim${executableSuffix}`);
 const probePath = path.join(
   repositoryRoot,
   "target",
   "debug",
-  `codexhost-probe${executableSuffix}`,
+  `codexplus-probe${executableSuffix}`,
 );
 const probeShimPath = path.join(
   repositoryRoot,
   "target",
   "debug",
-  `codexhost-shim-probe${executableSuffix}`,
+  `codexplus-shim-probe${executableSuffix}`,
 );
-const localOutput = path.join(repositoryRoot, ".codexhost", "gate-a", platformName);
+const localOutput = path.join(repositoryRoot, ".codexplus", "gate-a", platformName);
 const invocationEvidencePath = path.join(
   repositoryRoot,
   "tests",
@@ -98,12 +98,12 @@ $package.InstallLocation
   }
   cachedLauncherEnvironment = {
     ...process.env,
-    CODEXHOST_PROBE_PACKAGE_NAME: values[0],
-    CODEXHOST_PROBE_PACKAGE_FAMILY: values[1],
-    CODEXHOST_PROBE_PACKAGE_FULL_NAME: values[2],
-    CODEXHOST_PROBE_APP_USER_MODEL_ID: values[3],
-    CODEXHOST_PROBE_DESKTOP_VERSION: values[4],
-    CODEXHOST_PROBE_INSTALL_ROOT: values[5],
+    CODEXPLUS_PROBE_PACKAGE_NAME: values[0],
+    CODEXPLUS_PROBE_PACKAGE_FAMILY: values[1],
+    CODEXPLUS_PROBE_PACKAGE_FULL_NAME: values[2],
+    CODEXPLUS_PROBE_APP_USER_MODEL_ID: values[3],
+    CODEXPLUS_PROBE_DESKTOP_VERSION: values[4],
+    CODEXPLUS_PROBE_INSTALL_ROOT: values[5],
   };
   return cachedLauncherEnvironment;
 }
@@ -122,7 +122,7 @@ function requireProbeBinaries() {
     "build",
     "--locked",
     "--package",
-    "codexhost-gate-a-native",
+    "codexplus-gate-a-native",
     "--features",
     "gate-tools",
   ]);
@@ -270,10 +270,10 @@ function probe(launchModeArgument) {
   console.error("[gate:a] launching isolated Codex Desktop probe");
   const launchArguments = ["--shim", probeShimPath];
   if (platformName === "macos") {
-    const launchMode = launchModeArgument ?? process.env.CODEXHOST_GATE_A_LAUNCH_MODE;
+    const launchMode = launchModeArgument ?? process.env.CODEXPLUS_GATE_A_LAUNCH_MODE;
     if (!["launch-services", "direct-executable"].includes(launchMode)) {
       throw new Error(
-        "macOS probe requires CODEXHOST_GATE_A_LAUNCH_MODE=launch-services or direct-executable",
+        "macOS probe requires CODEXPLUS_GATE_A_LAUNCH_MODE=launch-services or direct-executable",
       );
     }
     launchArguments.push("--launch-mode", launchMode, "--exit-after-capture");

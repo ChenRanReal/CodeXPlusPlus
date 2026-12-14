@@ -2,13 +2,13 @@
 
 The current production Renderer Extension is a browser IIFE installed and restored by Desktop Control. It owns direct-DOM Agent and Model controls, while the versioned Adapter alone touches private Codex React/Fiber state for request routing. There is no settings shell, page composition contract, or credential-safe configuration request path.
 
-The PRD confirms an in-Codex codexhost configuration button for Model, Provider, API Key, OAuth, local models, and default routes, but Model Gateway and Credential Manager are later-stage capabilities. This foundation must provide a real usable UI shell without claiming those Runtime capabilities exist. It must remain browser-only, survive the existing Renderer lifecycle, coexist with the active slash-command change, and avoid the dirty Host Runtime files owned by the current External Thread work.
+The PRD confirms an in-Codex codexplus configuration button for Model, Provider, API Key, OAuth, local models, and default routes, but Model Gateway and Credential Manager are later-stage capabilities. This foundation must provide a real usable UI shell without claiming those Runtime capabilities exist. It must remain browser-only, survive the existing Renderer lifecycle, coexist with the active slash-command change, and avoid the dirty Host Runtime files owned by the current External Thread work.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Install one window-scoped codexhost settings dialog and open it through one compact icon-only trigger immediately before the verified Codex application-header action group.
+- Install one window-scoped codexplus settings dialog and open it through one compact icon-only trigger immediately before the verified Codex application-header action group.
 - Provide a polished responsive settings layout with isolated styles, accessible navigation, focus restoration, keyboard close, and deterministic cleanup.
 - Define an immutable page registry and page mount contract so later capabilities add cohesive pages without editing shell control flow.
 - Give each mounted page a cancellable latest-result async scope that can call a page-owned, method-specific client without exposing a generic Host requester.
@@ -57,7 +57,7 @@ The shell accepts an ordered array of `RendererSettingsPageDefinition` values. E
 
 The initial registry contains Overview, Routes, Providers, Credentials, Local Models, and Gateway. Their foundation implementations render operational availability rows and do not include editable controls or synthetic configuration values. Later changes replace a placeholder definition at composition time with a page module backed by its own contracts and clients.
 
-The registry is immutable for one installation. Dynamic plugin loading is excluded because codexhost does not currently support third-party Renderer plugins and runtime mutation would complicate ordering and disposal.
+The registry is immutable for one installation. Dynamic plugin loading is excluded because codexplus does not currently support third-party Renderer plugins and runtime mutation would complicate ordering and disposal.
 
 ### 4. Give pages a cancellable async scope, not a generic request API
 

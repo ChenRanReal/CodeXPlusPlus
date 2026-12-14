@@ -1,6 +1,6 @@
 # Brand assets
 
-Only Codex and codexhost artwork is bundled into the Renderer. External Harness
+Only Codex and codexplus artwork is bundled into the Renderer. External Harness
 artwork belongs to `packages/adapters/<id>/assets/`, is declared in each plugin's
 manifest, and reaches the Renderer as a validated data URL in the Host directory.
 The Renderer uses an image element, never inline plugin SVG.
@@ -17,7 +17,7 @@ its white background, and `codex-logo-bright.png` uses the official bright blue.
 
 The Desktop navigation rail uses `createRendererSettingsBrandGlyph` in
 `settings/icons.ts`: the upright open C ring and centered solid rounded square
-from `history/codexhost-rail-v1.svg`, without a plate. The original path, square
+from `history/codexplus-rail-v1.svg`, without a plate. The original path, square
 geometry and `12.8 12.2 40 40` viewBox are preserved; the ring stroke is 3.2 units
 (1.6px at 20px, 1.76px at the rail's existing 22px size). Both shapes use
 `currentColor`, following the native button's normal, hover and selected colors.
@@ -25,31 +25,31 @@ Native rail hover/selection backgrounds, update badges and accessibility are
 unchanged. Web retains its colored otter variant; Harness identity artwork is unchanged.
 
 The settings and standalone console headers share `renderer-brand-mark.ts`
-and its stylesheet, using `codexhost-otter-color.svg` with the same original
+and its stylesheet, using `codexplus-otter-color.svg` with the same original
 geometry and deep-blue/green colors as Web. Dark preference adds a `#f4f5f7`
 circular backing and scales the animal to 90%; light preference keeps the original
 colored mark without a backing. Settings retains its 24px mark inside the existing
 26px container; the console retains its 28px mark. Header text and native navigation
 glyphs are unchanged.
 
-`codexhost-otter.ts` retains the original option 05 otter silhouette.
+`codexplus-otter.ts` retains the original option 05 otter silhouette.
 Viewable otter SVG exports:
 
-- [`codexhost-otter-light.svg`](codexhost-otter-light.svg): light-theme monochrome silhouette.
-- [`codexhost-otter-dark.svg`](codexhost-otter-dark.svg): dark-theme two-tone silhouette.
-- [`codexhost-otter-color.svg`](codexhost-otter-color.svg): colored mark shared by settings and console headers.
-- [Web colored mark](../../../../apps/web-ui/packages/client/ui-brand-official/src/assets/codexhost-otter.svg): deep blue body and green module, without a surrounding plate.
+- [`codexplus-otter-light.svg`](codexplus-otter-light.svg): light-theme monochrome silhouette.
+- [`codexplus-otter-dark.svg`](codexplus-otter-dark.svg): dark-theme two-tone silhouette.
+- [`codexplus-otter-color.svg`](codexplus-otter-color.svg): colored mark shared by settings and console headers.
+- [Web colored mark](../../../../apps/web-ui/packages/client/ui-brand-official/src/assets/codexplus-otter.svg): deep blue body and green module, without a surrounding plate.
 
-The otter exports stay in sync with `codexhost-otter.ts`; focused icon tests
+The otter exports stay in sync with `codexplus-otter.ts`; focused icon tests
 check their geometry and palettes. Rail tests check the CH geometry against the
 historical reference.
 
 ## Historical CH marks (v1)
 
-- `history/codexhost-rail-v1.svg`: the previous open C ring and center square,
+- `history/codexplus-rail-v1.svg`: the previous open C ring and center square,
   preserved with the rail's original geometry and stroke. The current rail reuses
   its geometry with a lighter stroke; this reference file remains unchanged.
-- `codexhost-app-icon.svg`: the previous plated CH application mark, retained at
+- `codexplus-app-icon.svg`: the previous plated CH application mark, retained at
   its existing path for compatibility and historical reference. It is no longer
   used by settings, console, native application, or installer icons. Native PNG
   and ICO assets show the ChatGPT knot beside a `++` monogram; see the

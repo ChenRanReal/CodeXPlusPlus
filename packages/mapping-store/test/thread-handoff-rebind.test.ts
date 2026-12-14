@@ -6,7 +6,7 @@ import {
   harnessIdSchema,
   hostThreadIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { MappingStore } from "../src/index.js";
@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 async function readyPi(): Promise<MappingStore> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-rebind-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-rebind-"));
   directories.push(directory);
   const store = new MappingStore({ directory });
   stores.push(store);
@@ -33,7 +33,7 @@ async function readyPi(): Promise<MappingStore> {
     createRequestId: "create-1",
     harnessId: harnessIdSchema.parse("pi"),
     cwd: "/work/app",
-    transportModelId: "codexhost/pi",
+    transportModelId: "codexplus/pi",
     ephemeral: false,
     historyMode: "paginated",
   });
@@ -65,7 +65,7 @@ describe("Thread harness rebind", () => {
       harnessId: harnessIdSchema.parse("claude-code"),
       nativeSessionRef: claude,
       turnMappings: [],
-      transportModelId: "codexhost/claude-code",
+      transportModelId: "codexplus/claude-code",
     });
     expect(rebound.hostThreadId).toBe(current.hostThreadId);
     expect(rebound.harnessId).toBe("claude-code");
@@ -79,7 +79,7 @@ describe("Thread harness rebind", () => {
       harnessId: harnessIdSchema.parse("pi"),
       nativeSessionRef: current.nativeSessionRef,
       turnMappings: [],
-      transportModelId: "codexhost/pi",
+      transportModelId: "codexplus/pi",
     });
     expect(returned.harnessId).toBe("pi");
     expect(store.supersededNativeSessionIds(harnessIdSchema.parse("pi"))).toEqual([]);
@@ -98,7 +98,7 @@ describe("Thread harness rebind", () => {
       expectedNativeSessionRef: current.nativeSessionRef,
       harnessId: harnessIdSchema.parse("claude-code"),
       turnMappings: [],
-      transportModelId: "codexhost/claude-code",
+      transportModelId: "codexplus/claude-code",
     });
     expect(creating.state).toBe("creating");
     expect(creating.nativeSessionRef).toBeUndefined();

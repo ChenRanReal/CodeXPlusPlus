@@ -3,14 +3,14 @@ import {
   desktopSkillMentionPath,
   restoreDesktopSkillMentions,
   skillReferences,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   insertNativeMentionContent,
   nativeSelectionMarkdown,
   type NativeAgentMention,
 } from "./renderer-native-composer-controller.js";
 
-const STYLE_ATTRIBUTE = "data-codexhost-skill-reference-style";
+const STYLE_ATTRIBUTE = "data-codexplus-skill-reference-style";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CUBE = "M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9";
 

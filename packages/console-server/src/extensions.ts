@@ -1,10 +1,10 @@
-import { discoverHostExtensions, fetchHostExtensionCatalog } from "@codexhost/harness-plugin-files";
+import { discoverHostExtensions, fetchHostExtensionCatalog } from "@codexplus/harness-plugin-files";
 import {
   HOST_EXTENSIONS_RPC as RPC,
   hostExtensionsRpcSchemas as schemas,
   type HostExtensionManagementMethod,
   type HostExtensionsListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { HostUnavailableError, type ConsoleHostClient } from "./host-client.js";
 
 const INSTALL = "POST /api/extensions/install";

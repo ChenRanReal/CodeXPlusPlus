@@ -1,12 +1,12 @@
 import { open } from "node:fs/promises";
 import path from "node:path";
 import { homedir } from "node:os";
-import type { StoredSectionPlacementV1, StoredThreadRecordV1 } from "@codexhost/mapping-store";
+import type { StoredSectionPlacementV1, StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   clientWorkspaceSnapshotSchema,
   desktopProjectDefinitions,
   type ClientWorkspaceSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { externalPinIds } from "./external-thread-pins.js";
 

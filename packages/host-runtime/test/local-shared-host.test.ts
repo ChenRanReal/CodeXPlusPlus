@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import { HostClientChannel } from "@codexhost/desktop-control";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import { HostClientChannel } from "@codexplus/desktop-control";
 import {
   CONSOLE_OPEN_METHOD,
   HOST_EXTENSIONS_RPC,
@@ -16,10 +16,10 @@ import {
   THREAD_TREE_WATCH_METHOD,
   THREAD_TREE_SNAPSHOT_METHOD,
   threadTreeWatchResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { OfficialRuntimeClient } from "../src/codex-runtime/official-runtime-scope.js";
 import { PINNED_THREAD_SECTION_ID } from "../src/external-thread-pins.js";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { AppServerHost } from "../src/app-server-host.js";
 import { SharedThreadOwner } from "../src/shared-thread-owner.js";
 import { SharedThreadBridge } from "../src/shared-thread-bridge.js";
@@ -67,7 +67,7 @@ async function setup(
     environment: {
       HOME: root,
       CODEX_HOME: path.join(root, ".codex"),
-      CODEXHOST_DATA_DIR: root,
+      CODEXPLUS_DATA_DIR: root,
       ...environment,
     },
     desktopInput: owner.input,
@@ -86,7 +86,7 @@ async function setup(
   const stop = vi.fn();
   const server = await startClientChannelServer({
     target: host,
-    environment: { CODEXHOST_DATA_DIR: root },
+    environment: { CODEXPLUS_DATA_DIR: root },
     owner: "service",
     externalSession: (streams) => owner.createSession(streams),
     shutdown: { runningTasks: () => new Set(host.runningThreadIds()).size, stop },
@@ -131,7 +131,7 @@ it("lists Host extensions through the local shared Host client channel", async (
 });
 
 it("rejects extension management through the SSH-managed shared Host client channel", async () => {
-  const { web } = await setup(undefined, { CODEXHOST_REMOTE_SSH_MANAGED: "1" });
+  const { web } = await setup(undefined, { CODEXPLUS_REMOTE_SSH_MANAGED: "1" });
   await expect(web.request(HOST_EXTENSIONS_RPC.list, {})).rejects.toMatchObject({
     code: -32601,
     message: "Extension management is only available on the local Host",
@@ -142,7 +142,7 @@ it("keeps unlisted Desktop methods unavailable on the shared Host", async () => 
   const { owner } = await setup();
   const desktop = owner.connect();
   cleanup.push(() => desktop.close());
-  for (const method of [CONSOLE_OPEN_METHOD, "codexhost/extensions/unknown"]) {
+  for (const method of [CONSOLE_OPEN_METHOD, "codexplus/extensions/unknown"]) {
     await expect(desktop.request(method, {})).resolves.toMatchObject({
       error: { code: -32601, message: "Method is unavailable on the shared Thread service" },
     });
@@ -154,10 +154,10 @@ it("returns an actionable failure when authenticated Desktop admission finds a r
   const connected = new Set<AppServerHost>();
   const running = new Set<Promise<number>>();
   const f = await setup((streams, request) => {
-    expect(request.headers["x-codexhost-desktop-context"]).toBeTypeOf("string");
+    expect(request.headers["x-codexplus-desktop-context"]).toBeTypeOf("string");
     return sharedHostDesktop(
       {
-        environment: { CODEXHOST_DATA_DIR: f.root },
+        environment: { CODEXPLUS_DATA_DIR: f.root },
         runtimeUrl: import.meta.url,
         stockCodex: path.join(f.root, "codex.exe"),
         official,
@@ -179,7 +179,7 @@ it("returns an actionable failure when authenticated Desktop admission finds a r
   const official = await prepareLocalCodex({
     stockCodexPath: path.join(f.root, "codex.exe"),
     arguments: ["app-server"],
-    environment: { CODEX_HOME: path.join(f.root, "native-home"), CODEXHOST_DATA_DIR: f.root },
+    environment: { CODEX_HOME: path.join(f.root, "native-home"), CODEXPLUS_DATA_DIR: f.root },
     diagnosticOutput: new PassThrough(),
     deferStart: true,
   });
@@ -190,8 +190,8 @@ it("returns an actionable failure when authenticated Desktop admission finds a r
   try {
     const result = await runLocalDesktopBridge(
       {
-        CODEXHOST_LAUNCHER_EXECUTABLE: path.join(f.root, "unused-launcher"),
-        CODEXHOST_DATA_DIR: f.root,
+        CODEXPLUS_LAUNCHER_EXECUTABLE: path.join(f.root, "unused-launcher"),
+        CODEXPLUS_DATA_DIR: f.root,
       },
       path.join(f.root, "unused-runtime.mjs"),
       path.join(f.root, "codex.exe"),
@@ -221,13 +221,13 @@ it.each([true, false])("forwards current Desktop browser access (%s)", async (en
     BROWSER_USE_ACCESS_EXECUTOR_ID: "synthetic-executor",
     BROWSER_USE_ACCESS_PIPE_PATH: path.join(tmpdir(), "browser-access-synthetic.sock"),
     BROWSER_USE_ACCESS_VERIFYING_IDENTITY: "synthetic-verifying-identity",
-    CODEXHOST_DESKTOP_BROWSER_MCP_ARGUMENTS: "[]",
+    CODEXPLUS_DESKTOP_BROWSER_MCP_ARGUMENTS: "[]",
   };
   const f = await setup((streams, request) =>
     sharedHostDesktop(
       {
         environment: {
-          CODEXHOST_DATA_DIR: f.root,
+          CODEXPLUS_DATA_DIR: f.root,
           ...Object.fromEntries(
             Object.keys(browserAccess).map((key) => [key, "stale-service-value"]),
           ),
@@ -253,7 +253,7 @@ it.each([true, false])("forwards current Desktop browser access (%s)", async (en
   const official = await prepareLocalCodex({
     stockCodexPath: path.join(f.root, "codex.exe"),
     arguments: ["app-server"],
-    environment: { CODEX_HOME: path.join(f.root, "native-home"), CODEXHOST_DATA_DIR: f.root },
+    environment: { CODEX_HOME: path.join(f.root, "native-home"), CODEXPLUS_DATA_DIR: f.root },
     diagnosticOutput: new PassThrough(),
     deferStart: true,
   });
@@ -268,8 +268,8 @@ it.each([true, false])("forwards current Desktop browser access (%s)", async (en
   try {
     await runLocalDesktopBridge(
       {
-        CODEXHOST_LAUNCHER_EXECUTABLE: path.join(f.root, "unused-launcher"),
-        CODEXHOST_DATA_DIR: f.root,
+        CODEXPLUS_LAUNCHER_EXECUTABLE: path.join(f.root, "unused-launcher"),
+        CODEXPLUS_DATA_DIR: f.root,
         CODEX_APP_TOOLS_PIPE_PATH: pipe,
         ...(enabled ? browserAccess : {}),
         BROWSER_USE_ACCESS_UNRELATED: "must-not-cross",
@@ -325,7 +325,7 @@ it("SSH and local clients create and resume the same external sessions across se
     params: { request: { cwd: "/synthetic", model }, daybreakProgramPropagationEnrolled: false },
   });
   const created = await remote.collector.waitFor((m) => m.id === 2);
-  expect(created).toMatchObject({ result: { thread: { modelProvider: "codexhost" } } });
+  expect(created).toMatchObject({ result: { thread: { modelProvider: "codexplus" } } });
   const id = ((created.result as JsonObject).thread as JsonObject).id as string;
   expect(await web.request("thread/list", {})).toMatchObject({
     data: expect.arrayContaining([expect.objectContaining({ id })]),
@@ -380,7 +380,7 @@ it.each(["Web", "Desktop"])(
     await viewer.collector.waitFor((message) => message.method === "item/agentMessage/delta");
     expect(await viewer.mappingStore.listThreads()).toEqual(await store.listThreads());
     expect(viewer.mappingStore).toBe(store);
-    await expect(web.request("codexhost/private/store", {})).rejects.toThrow("not available");
+    await expect(web.request("codexplus/private/store", {})).rejects.toThrow("not available");
     // Closing Desktop does not close the canonical Session or terminate its Turn.
     viewer.host.close();
     await viewer.running;

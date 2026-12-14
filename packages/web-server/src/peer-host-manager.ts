@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import * as c from "@codexhost/shared-contracts";
+import * as c from "@codexplus/shared-contracts";
 import { PeerChHostClient } from "./peer-ch-host-client.ts";
 import { PeerHostClient } from "./peer-host-client.ts";
 import { parseConnectionLink, type PeerHostStore, type PeerRecord } from "./peer-host-store.ts";

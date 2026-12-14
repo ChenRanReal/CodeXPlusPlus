@@ -6,9 +6,9 @@ import {
   resolveHarnessExecutable,
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
-export { withNodeRuntimeOnPath } from "@codexhost/harness-discovery";
+export { withNodeRuntimeOnPath } from "@codexplus/harness-discovery";
 
 const PI_PACKAGE_NAME = "@earendil-works/pi-coding-agent";
 const PI_PACKAGE_PATH = path.join("node_modules", "@earendil-works", "pi-coding-agent");

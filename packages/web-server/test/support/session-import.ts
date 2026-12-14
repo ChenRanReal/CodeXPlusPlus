@@ -3,7 +3,7 @@ import {
   harnessSessionImportParamsSchema,
   harnessSessionListParamsSchema,
   type HarnessSessionImportCandidate,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { FakeChHost } from "./ch-host.ts";
 import { defined } from "./defined.ts";
 
@@ -34,12 +34,12 @@ export class SessionImportHost extends FakeChHost {
 
   override async request<T>(method: string, params: Record<string, unknown>): Promise<T> {
     if (
-      method === "codexhost/thread/catalog/read" &&
+      method === "codexplus/thread/catalog/read" &&
       this.failCatalogAfterImport &&
       this.mappings.size
     )
       throw new Error("Catalog temporarily unavailable");
-    if (!method.startsWith("codexhost/harness/session-import/"))
+    if (!method.startsWith("codexplus/harness/session-import/"))
       return super.request<T>(method, params);
     this.requests.push({ method, params: structuredClone(params) });
     if (method.endsWith("/sources")) return { harnesses: this.sources } as T;

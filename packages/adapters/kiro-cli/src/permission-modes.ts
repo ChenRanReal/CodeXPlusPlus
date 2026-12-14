@@ -2,8 +2,8 @@ import type {
   HarnessPermissionMode,
   HarnessPermissionModeCatalog,
   HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 
 export const KIRO_DEFAULT_PERMISSION_MODE_ID = harnessPermissionModeIdSchema.parse("autopilot");
 

@@ -75,7 +75,7 @@ export const WORKBUDDY_CREDENTIAL_PRELOAD = String.raw`
   let directory;
   let socketPath;
   if (process.platform === "win32") {
-    socketPath = "\\\\.\\pipe\\codexhost-wb-" + process.pid + "-" + token;
+    socketPath = "\\\\.\\pipe\\codexplus-wb-" + process.pid + "-" + token;
   } else {
     let root = require("node:os").tmpdir();
     if (Buffer.byteLength(root) > 65) root = "/tmp";

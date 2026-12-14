@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import type { CodexAccountListResult } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
+import type { CodexAccountListResult } from "@codexplus/shared-contracts";
 import { OfficialWorkGate } from "../src/codex-runtime/official-work-gate.js";
 import { NativeAccountObserver } from "../src/native-account-observer.js";
 
@@ -115,7 +115,7 @@ describe("native Account observation", () => {
       expect(f.refresh).not.toHaveBeenCalled();
       f.observer.observe({ method, params: { futureField: true } });
       await vi.waitFor(() =>
-        expect(f.notify).toHaveBeenCalledWith("codexhost/account/changed", f.snapshot),
+        expect(f.notify).toHaveBeenCalledWith("codexplus/account/changed", f.snapshot),
       );
       expect(f.refresh).toHaveBeenCalledOnce();
       expect(f.controlRequest).not.toHaveBeenCalled();

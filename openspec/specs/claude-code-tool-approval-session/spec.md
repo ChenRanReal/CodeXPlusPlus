@@ -5,7 +5,7 @@ Define how Claude Code ordinary Tool permission callbacks become bounded Host Ap
 ## Requirements
 ### Requirement: Claude Adapter exposes ordinary Tool permission callbacks as Approval
 
-The Claude Code Adapter SHALL map each validated native `canUseTool` callback other than `AskUserQuestion` into the bounded Host Approval capability. It SHALL preserve Claude Code's native Tool set, the current native Session Permission Mode, and native permission-rule evaluation, and SHALL NOT register a codexhost Tool or infer an Approval when no native callback occurs.
+The Claude Code Adapter SHALL map each validated native `canUseTool` callback other than `AskUserQuestion` into the bounded Host Approval capability. It SHALL preserve Claude Code's native Tool set, the current native Session Permission Mode, and native permission-rule evaluation, and SHALL NOT register a codexplus Tool or infer an Approval when no native callback occurs.
 
 #### Scenario: Claude Edit or Bash requires user permission
 
@@ -77,7 +77,7 @@ A Claude Approval SHALL appear after `turn.started`, close exactly once, and clo
 
 ### Requirement: Claude Approval preserves native suggestion scope without owning policy
 
-The Approval capability SHALL add only ordinary Tool permission Approval and exact response conversion. It SHALL remain independent from the separate Permission Mode control and SHALL NOT add automatic approval, codexhost-owned permission rules, Tool Item mapping, File Change mapping, Diff inference, Tool history, or custom Renderer Approval UI.
+The Approval capability SHALL add only ordinary Tool permission Approval and exact response conversion. It SHALL remain independent from the separate Permission Mode control and SHALL NOT add automatic approval, codexplus-owned permission rules, Tool Item mapping, File Change mapping, Diff inference, Tool history, or custom Renderer Approval UI.
 
 #### Scenario: SDK supplies Session permission update suggestions
 

@@ -10,7 +10,7 @@ import type {
   HostToolExecutionItem,
   HostToolOutput,
   HistoricalTurnOutcome,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostItemIdSchema,
@@ -21,7 +21,7 @@ import {
   type JsonObject,
   type JsonValue,
   type NativeCheckpointRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { piNestedCallFileChanges, piToolFileChanges } from "./pi-file-change.js";
 import {

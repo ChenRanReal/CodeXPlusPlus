@@ -86,7 +86,7 @@ describe("Hermes durable gateway history", () => {
 
 // Optional real installed SDK exercise; no downloaded code or user state is used
 // by default. Point the environment variable at an installed Hermes interpreter.
-const python = process.env.CODEXHOST_HERMES_NATIVE_TEST_PYTHON;
+const python = process.env.CODEXPLUS_HERMES_NATIVE_TEST_PYTHON;
 describe.skipIf(!python)("Hermes installed SessionDB integration", () => {
   it("reads finalized native titles but not derived placeholders", async () => {
     if (!python) throw new Error("Missing Hermes native test interpreter");

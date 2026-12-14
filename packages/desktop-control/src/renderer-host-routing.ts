@@ -84,10 +84,10 @@ export function installRendererHostRouting(
   readConnection?: (hostId: string) => RendererConnectionGeneration | null | undefined,
   publishRouting = true,
 ): RendererHostRouting {
-  const existing = target.__codexhostHostRoutingV1 as RendererHostRouting | undefined;
+  const existing = target.__codexplusHostRoutingV1 as RendererHostRouting | undefined;
   if (publishRouting && existing) return existing;
   if (publishRouting)
-    (target.__codexhostDraftPrewarmPolicyV1 as RendererDraftBridgePolicy | undefined)?.dispose?.();
+    (target.__codexplusDraftPrewarmPolicyV1 as RendererDraftBridgePolicy | undefined)?.dispose?.();
   let disposed = false;
   let lastDiscovery: RendererHostDiscovery | null = null;
   const routes = new Map<
@@ -190,13 +190,13 @@ export function installRendererHostRouting(
   const publish = (route: RendererHostRoute | null): void => {
     if (!publishRouting) return;
     const policy = route?.policy;
-    if (target.__codexhostDraftPrewarmPolicyV1 === policy) return;
-    Object.defineProperty(target, "__codexhostDraftPrewarmPolicyV1", {
+    if (target.__codexplusDraftPrewarmPolicyV1 === policy) return;
+    Object.defineProperty(target, "__codexplusDraftPrewarmPolicyV1", {
       configurable: true,
       value: policy,
     });
     if (typeof target.dispatchEvent === "function" && typeof CustomEvent === "function") {
-      target.dispatchEvent(new CustomEvent("codexhost:draft-prewarm-policy-changed"));
+      target.dispatchEvent(new CustomEvent("codexplus:draft-prewarm-policy-changed"));
     }
   };
   const composerHostId = (discovery: RendererHostDiscovery): string | null => {
@@ -268,14 +268,14 @@ export function installRendererHostRouting(
       disposed = true;
       for (const hostId of routes.keys()) retire(hostId);
       lastDiscovery = null;
-      if (target.__codexhostHostRoutingV1 === routing) {
-        delete target.__codexhostHostRoutingV1;
+      if (target.__codexplusHostRoutingV1 === routing) {
+        delete target.__codexplusHostRoutingV1;
         publish(null);
       }
     },
   };
   if (publishRouting)
-    Object.defineProperty(target, "__codexhostHostRoutingV1", {
+    Object.defineProperty(target, "__codexplusHostRoutingV1", {
       configurable: true,
       value: routing,
     });

@@ -1,12 +1,12 @@
 import { readFile, readdir, rm, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
 import {
   harnessIdSchema,
   threadUsageInspectionSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createFixture,
   closeFixture,
@@ -27,7 +27,7 @@ it("flushes external metrics at completion into metadata and restores them with 
     const id = request++;
     writeRequest(f.desktopInput, {
       id,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId },
     });
     const response = await f.collector.waitFor((message) => message.id === id);

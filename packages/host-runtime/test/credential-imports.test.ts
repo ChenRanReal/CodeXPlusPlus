@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import { handleCredentialImports } from "../src/credential-imports.js";
 import { readCodexCredential } from "../src/account/codex-credential-export.js";
 const homes: string[] = [];

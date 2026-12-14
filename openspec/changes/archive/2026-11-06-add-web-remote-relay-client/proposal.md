@@ -10,7 +10,7 @@ Web 主动连接 `add-remote-relay-server` 提供的 Relay，在进程内解开�
 - 每条经 Relay 到达的手机连接在 Web 进程内完成 TLS，再交给现有 HTTP 服务。不新开监听端口，现有页面、RPC、WebSocket 不变。
 - 经中转的请求一律按非本机、HTTPS 处理，登录失败限速按 Relay 告知的手机 IP 计数。
 - 断线后带随机抖动的退避重连，不重启 Host 或 Web，地址和 token 不变。被同一身份替换、协议版本不被支持时停止重连并提示原因。
-- 中转地址通过 `codexhost web --relay <控制地址>`（或 `npm start web -- --relay`）配置并保存。配置后，连接设备页显示中转开关、地址、连接状态和身份密钥说明；开关即时生效，不重启 Web。
+- 中转地址通过 `codexplus web --relay <控制地址>`（或 `npm start web -- --relay`）配置并保存。配置后，连接设备页显示中转开关、地址、连接状态和身份密钥说明；开关即时生效，不重启 Web。
 - HTTPS 访问时，登录 Cookie 改用 `__Host-` 前缀，防止同一中转域名下的其他子域覆盖它。所有入口的页面禁止被其他来源嵌入；经中转的响应带 HSTS，同源校验比较完整 Origin。
 - `--no-auth` 时不能开启中转。
 
@@ -35,7 +35,7 @@ Web 主动连接 `add-remote-relay-server` 提供的 Relay，在进程内解开�
 
 ## Impact
 
-- `packages/web-server`：新增中转客户端模块（建议目录 `src/remote-relay/`），`main.ts` 只做装配；`request-trust.ts` 识别经中转的连接；`auth.ts` 的 Cookie 名；`background-service.ts` 保存 `--relay`；新增中转相关 RPC。依赖 `@codexhost/remote-relay` 的协议导出。
+- `packages/web-server`：新增中转客户端模块（建议目录 `src/remote-relay/`），`main.ts` 只做装配；`request-trust.ts` 识别经中转的连接；`auth.ts` 的 Cookie 名；`background-service.ts` 保存 `--relay`；新增中转相关 RPC。依赖 `@codexplus/remote-relay` 的协议导出。
 - `packages/shared-contracts`：中转状态类型。
-- `apps/web-ui`（`ui-codexhost`）：连接设备页的中转开关、地址和状态。
+- `apps/web-ui`（`ui-codexplus`）：连接设备页的中转开关、地址和状态。
 - 已通过 HTTPS 登录的浏览器（Tailscale Serve、公开地址）在升级后需要重新登录一次，因为 Cookie 改了名字。

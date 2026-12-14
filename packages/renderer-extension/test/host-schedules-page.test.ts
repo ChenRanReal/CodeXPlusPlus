@@ -9,7 +9,7 @@ import {
   hostScheduleTaskSchema,
   type HarnessInspection,
   type HostScheduleDraft,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   createHostScheduleEditor,

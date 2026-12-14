@@ -1,6 +1,6 @@
 ## Context
 
-codexhost 当前只有产品与技术设计文档，尚无 Node.js、TypeScript 或 Rust 工程。工程初始化必须遵循既定的混合技术栈和模块边界，同时为后续 P0 Probe 与技术 Gate 提供可复现的构建和测试入口。
+codexplus 当前只有产品与技术设计文档，尚无 Node.js、TypeScript 或 Rust 工程。工程初始化必须遵循既定的混合技术栈和模块边界，同时为后续 P0 Probe 与技术 Gate 提供可复现的构建和测试入口。
 
 本变更受以下基线约束：
 

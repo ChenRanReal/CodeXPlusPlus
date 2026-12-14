@@ -1,6 +1,6 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
-import { createHarnessInstaller } from "@codexhost/harness-discovery";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
+import { createHarnessInstaller } from "@codexplus/harness-discovery";
 import { DevinAdapter } from "./adapter.js";
 import { resolveDevinUninstaller } from "./uninstall.js";
 

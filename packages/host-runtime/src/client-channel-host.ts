@@ -1,6 +1,6 @@
-import type { HostApprovalInteraction, HostQuestionInteraction } from "@codexhost/harness-adapter";
-import type { StoredSectionPlacementV1, StoredThreadRecordV1 } from "@codexhost/mapping-store";
-import { jsonRpcRequestSchema, type JsonObject, type JsonValue } from "@codexhost/protocol-core";
+import type { HostApprovalInteraction, HostQuestionInteraction } from "@codexplus/harness-adapter";
+import type { StoredSectionPlacementV1, StoredThreadRecordV1 } from "@codexplus/mapping-store";
+import { jsonRpcRequestSchema, type JsonObject, type JsonValue } from "@codexplus/protocol-core";
 import {
   CLIENT_CHANNEL_METHODS,
   THREAD_ARCHIVE_CONFIRM_METHOD,
@@ -15,7 +15,7 @@ import {
   type ClientChannelResponse,
   type ClientSnapshotOptions,
   type ClientThreadSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { NativeThreadTitles, type NativeTitleDiagnostic } from "./native-thread-title.js";
 
 import type { ConsoleHostReply } from "./app-server-host.js";
@@ -56,17 +56,17 @@ const OFFICIAL_METHODS: Readonly<Record<string, "native" | "host">> = {
   "thread/queue/delete": "native",
   "thread/queue/reorder": "native",
   "thread/queue/start": "native",
-  "codexhost/thread/queue/send-now": "native",
-  "codexhost/thread/model/select": "host",
-  "codexhost/thread/thinking/select": "host",
-  "codexhost/thread/context-window/select": "host",
-  "codexhost/thread/permission-mode/select": "host",
-  "codexhost/thread/commands/inspect": "host",
-  "codexhost/thread/command/execute": "host",
-  "codexhost/thread/pins/set": "host",
-  "codexhost/thread/sections/move": "host",
-  "codexhost/thread/usage/inspect": "host",
-  "codexhost/thread/inspect": "native",
+  "codexplus/thread/queue/send-now": "native",
+  "codexplus/thread/model/select": "host",
+  "codexplus/thread/thinking/select": "host",
+  "codexplus/thread/context-window/select": "host",
+  "codexplus/thread/permission-mode/select": "host",
+  "codexplus/thread/commands/inspect": "host",
+  "codexplus/thread/command/execute": "host",
+  "codexplus/thread/pins/set": "host",
+  "codexplus/thread/sections/move": "host",
+  "codexplus/thread/usage/inspect": "host",
+  "codexplus/thread/inspect": "native",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -148,7 +148,7 @@ export class ClientChannelHost {
       if (
         typeof id === "string" &&
         (this.#clientOwnedThreads.has(id) ||
-          thread?.modelProvider === "codexhost" ||
+          thread?.modelProvider === "codexplus" ||
           this.#host.loadedThread(id))
       ) {
         this.#clientOwnedThreads.add(id);
@@ -195,7 +195,7 @@ export class ClientChannelHost {
     if (!parsed.success || !isRecord(parsed.data.params))
       return { error: { code: -32602, message: "Invalid client parameters" } };
     const params = parsed.data.params as JsonObject;
-    if (method === "codexhost/harness/commands/inspect" && params.harnessId !== "codex")
+    if (method === "codexplus/harness/commands/inspect" && params.harnessId !== "codex")
       return {
         error: {
           code: -32602,
@@ -208,19 +208,19 @@ export class ClientChannelHost {
         return { error: { code: -32602, message: "Invalid archive confirmation params" } };
       return this.#host.submit(method, confirm.data, undefined);
     }
-    if (method === "codexhost/thread/title/generate") {
+    if (method === "codexplus/thread/title/generate") {
       const title = threadTitleInputSchema.safeParse(params);
       if (!title.success)
         return { error: { code: -32602, message: "Invalid title generation input" } };
       return { result: this.#titles ? await this.#titles.generate(title.data) : null };
     }
-    if (method === "codexhost/voice/status")
+    if (method === "codexplus/voice/status")
       return { result: jsonValueSchema.parse(await voiceStatus(this.#host.environment())) };
-    if (method === "codexhost/voice/transcribe")
+    if (method === "codexplus/voice/transcribe")
       return {
         result: jsonValueSchema.parse(await transcribeVoice(params, this.#host.environment())),
       };
-    if (method === "codexhost/workspace/read") {
+    if (method === "codexplus/workspace/read") {
       await this.#host.waitForPlugins();
       const nativeThreadIds = Array.isArray(params.threadIds)
         ? params.threadIds.filter((value): value is string => typeof value === "string")
@@ -355,7 +355,7 @@ export class ClientChannelHost {
             };
           return normalize(
             await this.#host.submit(
-              "codexhost/thread/command/execute",
+              "codexplus/thread/command/execute",
               {
                 threadId: params.threadId,
                 commandId: command[1],
@@ -391,7 +391,7 @@ export class ClientChannelHost {
       return normalize(await nativeChannel.request(method, nativeParams));
     };
     const operation = native ? nativeSubmit : submit;
-    if (native && method === "codexhost/thread/queue/send-now")
+    if (native && method === "codexplus/thread/queue/send-now")
       return this.#clientReceipts.run(
         JSON.stringify([method, params.threadId, params.itemId]),
         params,

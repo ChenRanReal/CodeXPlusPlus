@@ -25,18 +25,18 @@ function fakeStream() {
 describe("Host Runtime log", () => {
   let directory: string;
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-runtime-log-"));
+    directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-runtime-log-"));
   });
   afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
   });
 
   it("resolves the log below the data directory", () => {
-    expect(runtimeLogPath({ CODEXHOST_DATA_DIR: directory }, 4242)).toBe(
+    expect(runtimeLogPath({ CODEXPLUS_DATA_DIR: directory }, 4242)).toBe(
       path.join(directory, "logs", "host-runtime-4242.log"),
     );
     expect(runtimeLogPath({}, 4242)).toBe(
-      path.join(os.homedir(), ".codexhost", "logs", "host-runtime-4242.log"),
+      path.join(os.homedir(), ".codexplus", "logs", "host-runtime-4242.log"),
     );
   });
 
@@ -44,14 +44,14 @@ describe("Host Runtime log", () => {
     const filePath = path.join(directory, "logs", "host-runtime.log");
     const stream = fakeStream();
     const uninstall = installRuntimeLog({ filePath, stream, process: fakeProcess() });
-    stream.write("codexhost Host Runtime: first\n");
+    stream.write("codexplus Host Runtime: first\n");
     stream.write("partial ");
     stream.write(Buffer.from("line\n"));
     uninstall();
     stream.write("after uninstall\n");
 
     expect(stream.written).toEqual([
-      "codexhost Host Runtime: first\n",
+      "codexplus Host Runtime: first\n",
       "partial ",
       "line\n",
       "after uninstall\n",
@@ -59,7 +59,7 @@ describe("Host Runtime log", () => {
     const lines = (await readFile(filePath, "utf8")).trimEnd().split("\n");
     expect(lines).toHaveLength(3);
     expect(lines[0]).toMatch(/^\d{4}-\d\d-\d\dT[\d:.]+Z \[4242\] Host Runtime started$/u);
-    expect(lines[1]).toMatch(/ \[4242\] codexhost Host Runtime: first$/u);
+    expect(lines[1]).toMatch(/ \[4242\] codexplus Host Runtime: first$/u);
     expect(lines[2]).toMatch(/ \[4242\] partial line$/u);
   });
 
@@ -190,8 +190,8 @@ describe("Host Runtime log", () => {
   it("keeps concurrent Runtime logs and their rotations independent", async () => {
     const first = fakeStream();
     const second = fakeStream();
-    const firstPath = runtimeLogPath({ CODEXHOST_DATA_DIR: directory }, 4242);
-    const secondPath = runtimeLogPath({ CODEXHOST_DATA_DIR: directory }, 4243);
+    const firstPath = runtimeLogPath({ CODEXPLUS_DATA_DIR: directory }, 4242);
+    const secondPath = runtimeLogPath({ CODEXPLUS_DATA_DIR: directory }, 4243);
     const firstStop = installRuntimeLog({
       filePath: firstPath,
       stream: first,

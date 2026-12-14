@@ -3,14 +3,14 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import type { HarnessCommandInvocation } from "@codexhost/harness-adapter";
+import type { HarnessCommandInvocation } from "@codexplus/harness-adapter";
 import {
   formatDelegationMentionLink,
   harnessCommandDescriptorSchema,
   hostItemIdSchema,
   restoreHarnessCommandMentions,
-} from "@codexhost/shared-contracts";
-import { harnessCommandReference } from "../../apps/web-ui/packages/client/ui-codexhost/src/client/harness-command-reference.ts";
+} from "@codexplus/shared-contracts";
+import { harnessCommandReference } from "../../apps/web-ui/packages/client/ui-codexplus/src/client/harness-command-reference.ts";
 import { ChFileInputs } from "../../packages/web-server/src/ch-file-inputs.ts";
 import { WebFiles } from "../../packages/web-server/src/web-files.ts";
 import { WebImages } from "../../packages/web-server/src/web-images.ts";

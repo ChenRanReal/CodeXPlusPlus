@@ -35,7 +35,7 @@ jobs:
       - run: ./gradlew testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: codexhost-android-debug
+          name: codexplus-android-debug
           path: apps/android-shell/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Build signed release APK
@@ -51,7 +51,7 @@ jobs:
             echo "signed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          KEYSTORE_FILE="${RUNNER_TEMP}/codexhost-release.jks"
+          KEYSTORE_FILE="${RUNNER_TEMP}/codexplus-release.jks"
           trap 'rm -f "$KEYSTORE_FILE"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
           ANDROID_KEYSTORE_FILE="$KEYSTORE_FILE" ./gradlew assembleRelease
@@ -60,6 +60,6 @@ jobs:
         if: steps.build-release-apk.outputs.signed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: codexhost-android-release
+          name: codexplus-android-release
           path: apps/android-shell/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error

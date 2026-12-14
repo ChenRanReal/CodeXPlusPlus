@@ -1,19 +1,19 @@
 # Windows Browser Use and Computer Use compatibility
 
-Two distinct subprocess boundaries matter when Desktop runs through codexhost.
+Two distinct subprocess boundaries matter when Desktop runs through codexplus.
 
 ## Native Computer Use auxiliary app-server
 
 Desktop passes its CLI override and launcher environment to its native helpers.
 An auxiliary `app-server` invocation therefore used to enter the Host Runtime
 again. With the primary runtime already running, it exits with `STORE_LOCKED`
-(`Another codexhost process owns Mapping Store`). A helper can surface only
+(`Another codexplus process owns Mapping Store`). A helper can surface only
 `codex app-server exited before returning response 1`.
 
 On Windows the managed launch tree is `launcher -> Desktop -> shim`. The shim
 now recognizes positively observed deeper descendants of the same launcher as
 helpers. It sends those calls to the validated official CLI, without acquiring
-a local Host Runtime lease or forwarding internal `CODEXHOST_*` environment.
+a local Host Runtime lease or forwarding internal `CODEXPLUS_*` environment.
 The direct Desktop child still enters the Host Runtime. Missing, stale, reused,
 or unresolvable ancestry does not opt a process into helper routing. Remote
 Unix listener behavior is unchanged.
@@ -27,7 +27,7 @@ can work while trusted service HTTP requests or later page-state operations
 fail. `nodeRepl.fetch request failed` and debugger errors must be diagnosed
 separately from actual administrator-policy denials.
 
-The Windows package includes `libexec/codexhost-node-repl.exe`. The launcher uses
+The Windows package includes `libexec/codexplus-node-repl.exe`. The launcher uses
 Desktop's supported `CODEX_NODE_REPL_PATH` override when the wrapper is present,
 unless the user has selected a different custom runtime. Explicit custom values,
 including empty values, are forwarded unchanged in the AppX activation environment;

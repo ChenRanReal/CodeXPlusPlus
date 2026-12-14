@@ -1,6 +1,6 @@
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { HostTurnSnapshot } from "@codexhost/harness-adapter";
+import type { HostTurnSnapshot } from "@codexplus/harness-adapter";
 import { locateKimiSession } from "./history.js";
 
 type HistoryOptions = { homeDirectory?: string; kimiCodeHome?: string };
@@ -15,7 +15,7 @@ export async function readKimiCommandHistory(
   if (!located) return [];
   let content: string;
   try {
-    content = await readFile(path.join(located.sessionDir, "codexhost-commands.jsonl"), "utf8");
+    content = await readFile(path.join(located.sessionDir, "codexplus-commands.jsonl"), "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
@@ -50,7 +50,7 @@ export async function appendKimiCommandHistory(
   const located = await locateKimiSession(turn.nativeTurnRef.nativeSessionId, options);
   if (!located) throw new Error("Cannot persist Kimi command: native session is missing");
   await appendFile(
-    path.join(located.sessionDir, "codexhost-commands.jsonl"),
+    path.join(located.sessionDir, "codexplus-commands.jsonl"),
     `${JSON.stringify(turn)}\n`,
     "utf8",
   );
@@ -70,7 +70,7 @@ export async function copyKimiCommandHistory(
     ...(turn.checkpoint ? { checkpoint: { ...turn.checkpoint, nativeSessionId: sessionId } } : {}),
   }));
   await writeFile(
-    path.join(located.sessionDir, "codexhost-commands.jsonl"),
+    path.join(located.sessionDir, "codexplus-commands.jsonl"),
     copied.map((turn) => `${JSON.stringify(turn)}\n`).join(""),
     "utf8",
   );

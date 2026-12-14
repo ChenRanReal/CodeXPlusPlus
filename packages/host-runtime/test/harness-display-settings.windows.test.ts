@@ -24,7 +24,7 @@ async function fixture() {
     directory,
     file,
     previous,
-    store: new HarnessDisplaySettingsStore({ CODEXHOST_DATA_DIR: directory }),
+    store: new HarnessDisplaySettingsStore({ CODEXPLUS_DATA_DIR: directory }),
   };
 }
 it.runIf(process.platform === "win32")(

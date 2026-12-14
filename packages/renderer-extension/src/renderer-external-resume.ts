@@ -1,4 +1,4 @@
-import { committedReactAncestors } from "@codexhost/desktop-control/renderer-bindings";
+import { committedReactAncestors } from "@codexplus/desktop-control/renderer-bindings";
 
 import { CODEX_COMPOSER_SELECTOR } from "./renderer-composer-dom.js";
 import { rendererHarnessMessages } from "./renderer-harness-localization.js";

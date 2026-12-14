@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { sendNativeQueuedMessage } from "../src/native-queued-steering.js";
 import type { NativeClientReply } from "../src/native-client-channel.js";
 

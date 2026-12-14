@@ -4,11 +4,11 @@ import { harnessModelRefSchema, harnessThinkingOptionIdSchema } from "./harness-
 import { harnessIdSchema } from "./ids.js";
 import { harnessPermissionModeIdSchema } from "./harness-permission-modes.js";
 
-export const WORKFLOWS_LIST_METHOD = "codexhost/workflows/list";
-export const WORKFLOW_TEMPLATE_SAVE_METHOD = "codexhost/workflows/template/save";
-export const WORKFLOW_TEMPLATE_DELETE_METHOD = "codexhost/workflows/template/delete";
-export const WORKFLOW_RUN_START_METHOD = "codexhost/workflows/run/start";
-export const WORKFLOW_RUN_ACTION_METHOD = "codexhost/workflows/run/action";
+export const WORKFLOWS_LIST_METHOD = "codexplus/workflows/list";
+export const WORKFLOW_TEMPLATE_SAVE_METHOD = "codexplus/workflows/template/save";
+export const WORKFLOW_TEMPLATE_DELETE_METHOD = "codexplus/workflows/template/delete";
+export const WORKFLOW_RUN_START_METHOD = "codexplus/workflows/run/start";
+export const WORKFLOW_RUN_ACTION_METHOD = "codexplus/workflows/run/action";
 
 export const WORKFLOW_METHODS = Object.freeze([
   WORKFLOWS_LIST_METHOD,

@@ -13,7 +13,7 @@ export function usesIndependentNativeInference(value: unknown, modelProvider?: s
   if (!isRecord(config)) return false;
   const providerId = modelProvider ?? config.model_provider;
   if (typeof providerId !== "string") return false;
-  if (["openai", "cc-switch-official", "codexhost"].includes(providerId)) return false;
+  if (["openai", "cc-switch-official", "codexplus"].includes(providerId)) return false;
   const providers = config.model_providers;
   const provider = isRecord(providers) ? providers[providerId] : null;
   if (!isRecord(provider) || typeof provider.base_url !== "string") return false;
@@ -54,10 +54,10 @@ export async function readNativeCodexThread(
     thread.id !== threadId ||
     typeof thread.modelProvider !== "string" ||
     !thread.modelProvider ||
-    thread.modelProvider === "codexhost" ||
+    thread.modelProvider === "codexplus" ||
     typeof thread.cliVersion !== "string" ||
     !thread.cliVersion ||
-    thread.cliVersion === "codexhost"
+    thread.cliVersion === "codexplus"
   ) {
     throw new Error("Native Thread response cannot establish Codex ownership");
   }

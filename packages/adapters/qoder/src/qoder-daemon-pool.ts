@@ -49,7 +49,7 @@ export function qoderDaemonConfigKey(config: QoderDaemonConfig): string {
 
 /**
  * Daemons keyed by their full launch configuration, including per-Thread env such
- * as CODEXHOST_THREAD_ID. Leases are reference-counted so a daemon is never
+ * as CODEXPLUS_THREAD_ID. Leases are reference-counted so a daemon is never
  * stopped while an inspection probe or Session still uses it, and concurrent
  * acquisitions of the same configuration share one start.
  */

@@ -20,7 +20,7 @@ describe("production Renderer release chain", () => {
     ]);
 
     expect(productionEntry).toContain("installRendererBinding()");
-    expect(productionEntry).not.toContain("__codexhostProductionConfigV1");
+    expect(productionEntry).not.toContain("__codexplusProductionConfigV1");
     expect(productionEntry).toContain('window.addEventListener("DOMContentLoaded"');
     expect(productionEntry).toContain("document.documentElement && document.body");
     expect(productionEntry).not.toContain("RendererConfiguration");
@@ -61,7 +61,7 @@ describe("production Renderer release chain", () => {
 
     expect(rendererBuild).toContain("src/audit-entry.ts");
     expect(rendererBuild).toContain("dist/contract-audit.js");
-    expect(auditEntry).toContain("__codexhostContractAuditV1");
+    expect(auditEntry).toContain("__codexplusContractAuditV1");
     expect(releaseBuilder).not.toContain("contract-audit.js");
   });
 

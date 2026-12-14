@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { HOST_EXTENSIONS_RPC } from "@codexhost/shared-contracts";
+import { HOST_EXTENSIONS_RPC } from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -14,7 +14,7 @@ import {
 let dataDirectory: string;
 
 beforeEach(async () => {
-  dataDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-control-"));
+  dataDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-control-"));
 });
 
 afterEach(async () => {
@@ -27,8 +27,8 @@ describe("Host console channel", () => {
       handleConsoleRequest: vi.fn(async (method: string) => ({ result: { method } })),
     };
     const environment = {
-      CODEXHOST_DATA_DIR: dataDirectory,
-      CODEXHOST_HOST_RUNTIME_PATH: path.join(dataDirectory, "app", "host-runtime.mjs"),
+      CODEXPLUS_DATA_DIR: dataDirectory,
+      CODEXPLUS_HOST_RUNTIME_PATH: path.join(dataDirectory, "app", "host-runtime.mjs"),
     };
     const server = await startConsoleControlServer({ target, environment, pid: 4242 });
     try {
@@ -41,13 +41,13 @@ describe("Host console channel", () => {
       expect(descriptor).toMatchObject({
         schemaVersion: 1,
         pid: 4242,
-        runtimePath: environment.CODEXHOST_HOST_RUNTIME_PATH,
+        runtimePath: environment.CODEXPLUS_HOST_RUNTIME_PATH,
       });
       if (process.platform !== "win32") {
         expect((await stat(server.descriptorPath)).mode & 0o777).toBe(0o600);
       }
       const url = `http://127.0.0.1:${descriptor.port}/rpc`;
-      const body = JSON.stringify({ method: "codexhost/account/list", params: {} });
+      const body = JSON.stringify({ method: "codexplus/account/list", params: {} });
 
       expect((await fetch(url, { method: "POST", body })).status).toBe(401);
       expect(
@@ -64,8 +64,8 @@ describe("Host console channel", () => {
         headers: { authorization: `Bearer ${descriptor.token}` },
         body,
       });
-      expect(await response.json()).toEqual({ result: { method: "codexhost/account/list" } });
-      expect(target.handleConsoleRequest).toHaveBeenCalledWith("codexhost/account/list", {});
+      expect(await response.json()).toEqual({ result: { method: "codexplus/account/list" } });
+      expect(target.handleConsoleRequest).toHaveBeenCalledWith("codexplus/account/list", {});
 
       const upload = `http://127.0.0.1:${descriptor.port}/extensions/rpc`;
       const headers = { authorization: `Bearer ${descriptor.token}` };
@@ -93,7 +93,7 @@ it("streams authenticated display invalidations and cleans up on disconnect", as
   const { ClientChannelEvents } = await import("../src/client-channel-events.js");
   const events = new ClientChannelEvents();
   const server = await startConsoleControlServer({
-    environment: { CODEXHOST_DATA_DIR: dataDirectory },
+    environment: { CODEXPLUS_DATA_DIR: dataDirectory },
     target: { clientEvents: events, handleConsoleRequest: async () => ({ result: {} }) },
   });
   const controller = new AbortController();

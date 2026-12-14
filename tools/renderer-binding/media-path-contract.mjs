@@ -1,12 +1,12 @@
 import ts from "typescript";
 
 const SAMPLE_PATHS = [
-  "/codexhost-media-probe/literal%.png",
-  "/codexhost-media-probe/%41.png",
-  "/codexhost-media-probe/%25%2F%5C.png",
-  "/codexhost-media-probe/%E4%B8%AD%E6%96%87.png",
-  "/codexhost-media-probe/中文 with space#?.png",
-  "C:/codexhost-media-probe/C%3A%5Cdir/a.png",
+  "/codexplus-media-probe/literal%.png",
+  "/codexplus-media-probe/%41.png",
+  "/codexplus-media-probe/%25%2F%5C.png",
+  "/codexplus-media-probe/%E4%B8%AD%E6%96%87.png",
+  "/codexplus-media-probe/中文 with space#?.png",
+  "C:/codexplus-media-probe/C%3A%5Cdir/a.png",
 ];
 
 function nodesMatching(node, predicate) {

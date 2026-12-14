@@ -1,8 +1,8 @@
 import {
   DailyCheckinScheduler,
   formatDailyCheckinNotification,
-} from "@codexhost/harness-adapter/daily-checkin";
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+} from "@codexplus/harness-adapter/daily-checkin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
 import { readTraePersonalSession } from "./account-auth.js";
 import { checkinTraeAccount, traeAccountCheckedIn } from "./account-checkin.js";

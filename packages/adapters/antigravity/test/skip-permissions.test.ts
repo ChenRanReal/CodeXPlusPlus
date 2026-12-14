@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { harnessPermissionModeIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { harnessPermissionModeIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { AntigravityAdapter } from "../src/antigravity-adapter.js";
 import type {
@@ -56,10 +56,10 @@ describe("unattended native policy", () => {
         environment: {
           HOME: home,
           USERPROFILE: home,
-          CODEXHOST_CLI_PATH: "private-cli",
-          CODEXHOST_RUNTIME_ENDPOINT: "private-endpoint",
-          CODEXHOST_RUNTIME_TOKEN: "private-token",
-          CODEXHOST_THREAD_ID: "base",
+          CODEXPLUS_CLI_PATH: "private-cli",
+          CODEXPLUS_RUNTIME_ENDPOINT: "private-endpoint",
+          CODEXPLUS_RUNTIME_TOKEN: "private-token",
+          CODEXPLUS_THREAD_ID: "base",
         },
         createTransport: (options): AntigravityAcpTransportLike => {
           creations.push(options);
@@ -83,7 +83,7 @@ describe("unattended native policy", () => {
         },
       });
       adapters.push(adapter);
-      const common = { cwd: home, environment: { CODEXHOST_THREAD_ID: "derived" } };
+      const common = { cwd: home, environment: { CODEXPLUS_THREAD_ID: "derived" } };
       const result = await adapter.open(
         kind === "resume"
           ? { ...common, kind, nativeRef }
@@ -115,12 +115,12 @@ describe("unattended native policy", () => {
       const writableOpen = opens.at(-1);
       expect(writableCreation).toMatchObject({
         skipPermissions: true,
-        environment: { CODEXHOST_THREAD_ID: "derived" },
+        environment: { CODEXPLUS_THREAD_ID: "derived" },
       });
       expect(writableOpen).toMatchObject({
         kind: "resume",
         cwd: home,
-        systemPromptAppend: expect.stringContaining("CODEXHOST_RUNTIME_TOKEN"),
+        systemPromptAppend: expect.stringContaining("CODEXPLUS_RUNTIME_TOKEN"),
       });
       expect(JSON.stringify(opens)).not.toContain("private-token");
       expect(result.value.initialState.nativeRef?.locator).toMatchObject({
@@ -137,8 +137,8 @@ describe("unattended native policy", () => {
   it("does not advertise delegation with an incomplete environment", () => {
     expect(
       antigravityDelegationInstructions({
-        CODEXHOST_CLI_PATH: "private-cli",
-        CODEXHOST_RUNTIME_TOKEN: "secret",
+        CODEXPLUS_CLI_PATH: "private-cli",
+        CODEXPLUS_RUNTIME_TOKEN: "secret",
       }),
     ).toBeUndefined();
   });

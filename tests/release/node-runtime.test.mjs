@@ -18,7 +18,7 @@ function sha256(value) {
 }
 
 async function temporaryDirectory() {
-  return mkdtemp(path.join(os.tmpdir(), "codexhost-node-runtime-"));
+  return mkdtemp(path.join(os.tmpdir(), "codexplus-node-runtime-"));
 }
 
 function extractionDirectory(arguments_) {

@@ -1,10 +1,10 @@
-# codexhost 界面扩展插件方案
+# codexplus 界面扩展插件方案
 
 > 状态：分类、管理方式与第一期目标已确定；DSH Web 外置包安装、原生前后端加载、启停和恢复已实现，完整主题配置、面板与展示插件验收、原生格式和 GUI 接入仍待完成。当前行为和验证范围以 [Web 界面扩展](../product/web-ui-extensions.md)为准；下文保留完整目标，不代表第一期已全部交付。现有 Harness 插件行为以[插件运行时说明](../architecture/harness-plugin-runtime.md)为准。
 
-codexhost 的目标是提供统一的插件管理入口，按职责区分 Harness 插件与界面扩展。界面扩展首先兼容 DSH 原生 Web 插件，并为 codexhost 原生插件和 Codex GUI 扩展保留接入边界。第一期复用已有 Cordis、客户端模块加载器、主题和 UI 插槽，逐步完成 DSH Web 插件的安装、加载、配置与禁用恢复。
+codexplus 的目标是提供统一的插件管理入口，按职责区分 Harness 插件与界面扩展。界面扩展首先兼容 DSH 原生 Web 插件，并为 codexplus 原生插件和 Codex GUI 扩展保留接入边界。第一期复用已有 Cordis、客户端模块加载器、主题和 UI 插槽，逐步完成 DSH Web 插件的安装、加载、配置与禁用恢复。
 
-本文中的 GUI 指 codexhost 在 Codex Desktop 内提供的界面扩展，不指 OpenAI 官方插件包格式。Web 与 GUI 是运行目标，插件作者可以只支持其中一端，也可以分别提供两端入口，不要求一套界面代码适配两端。
+本文中的 GUI 指 codexplus 在 Codex Desktop 内提供的界面扩展，不指 OpenAI 官方插件包格式。Web 与 GUI 是运行目标，插件作者可以只支持其中一端，也可以分别提供两端入口，不要求一套界面代码适配两端。
 
 ## 插件分类
 
@@ -13,10 +13,10 @@ codexhost 的目标是提供统一的插件管理入口，按职责区分 Harnes
 | 职责分类 | 接入格式 | 用途与执行归属 | 实施范围 |
 | --- | --- | --- | --- |
 | Harness 插件 | 现有 Harness manifest 与 Adapter 工厂 | 接入 Agent Harness，由目标 CH Host 加载，原生执行语义属于对应 Adapter 和 Harness | 沿用现有实现 |
-| 界面扩展 | codexhost 原生格式 | 扩展主题、页面、侧栏和展示组件，由所声明的 Web 或 GUI 宿主加载 | 预留接入，具体格式由首个原生插件确定 |
+| 界面扩展 | codexplus 原生格式 | 扩展主题、页面、侧栏和展示组件，由所声明的 Web 或 GUI 宿主加载 | 预留接入，具体格式由首个原生插件确定 |
 | 界面扩展 | DSH 兼容格式 | 使用原生 DSH Web 发布包，由 Web 的嵌入运行时加载服务端入口与客户端贡献 | 第一期实现 |
 
-DSH 兼容插件保留原包和原生客户端格式，不要求作者增加 codexhost manifest。兼容模块将包信息映射为管理记录；它不把 DSH 插件转换成 Harness 插件，也不为其分配 Harness ID。
+DSH 兼容插件保留原包和原生客户端格式，不要求作者增加 codexplus manifest。兼容模块将包信息映射为管理记录；它不把 DSH 插件转换成 Harness 插件，也不为其分配 Harness ID。
 
 现有 Harness manifest 的 `surfaces` 表示呈现范围，不表示执行位置或启用许可。界面扩展的入口和启用目标属于新的界面契约，不直接改变该字段的语义。
 
@@ -67,15 +67,15 @@ DSH 兼容插件保留原包和原生客户端格式，不要求作者增加 cod
 
 | 所有者 | 职责 |
 | --- | --- |
-| codexhost 扩展管理 | 管理身份、安装结果、启用目标、配置入口与各端状态，将操作交给实际所有者 |
+| codexplus 扩展管理 | 管理身份、安装结果、启用目标、配置入口与各端状态，将操作交给实际所有者 |
 | DSH 兼容模块 | 读取原生包及 bundle 声明，检查依赖，通过 Cordis Loader/Include 和 ClientModules 加载前后端贡献 |
 | Web 扩展宿主 | 持有监听器、认证和核心路由；嵌入原生 webServer，管理服务端与页面的加载、清理及恢复 |
 | GUI 扩展宿主 | 由 `renderer-extension` 提供明确扩展位置；Codex 私有 DOM、React 绑定及版本检查由宿主维护，CDP 和进程交互由 `desktop-control` 等现有所有者维护 |
 | Harness 插件运行时 | 保持现有 Adapter 公共契约、目标 Host 所有权和 Thread 执行归属 |
 
-Cordis、依赖注入、生命周期、客户端模块格式、主题接口和 UI 插槽可以直接复用。插件安装记录、外置资源发现、管理页面和失败恢复由 codexhost 接通。现有 DSH 插件管理器依赖完整后台，按所需能力复用，不把恢复整套后台作为纯前端兼容的前提。
+Cordis、依赖注入、生命周期、客户端模块格式、主题接口和 UI 插槽可以直接复用。插件安装记录、外置资源发现、管理页面和失败恢复由 codexplus 接通。现有 DSH 插件管理器依赖完整后台，按所需能力复用，不把恢复整套后台作为纯前端兼容的前提。
 
-DSH 的 `ctx`、Session、bundle patch 等实现细节收在兼容模块中，不进入 codexhost 的公共 Host 或 Harness 契约。原生界面扩展需要的公共接口按真实用例增加。公共数据契约保持浏览器安全，Web 和 GUI 客户端不导入 Node、Electron 私有 API 或 Harness SDK。
+DSH 的 `ctx`、Session、bundle patch 等实现细节收在兼容模块中，不进入 codexplus 的公共 Host 或 Harness 契约。原生界面扩展需要的公共接口按真实用例增加。公共数据契约保持浏览器安全，Web 和 GUI 客户端不导入 Node、Electron 私有 API 或 Harness SDK。
 
 ## 第一期支持范围
 
@@ -98,7 +98,7 @@ DSH 的 `ctx`、Session、bundle patch 等实现细节收在兼容模块中，�
 
 ### 安装加载与配置
 
-- 沿用 DSH 的添加插件体验，支持直接输入 npm 包名、GitHub 仓库地址、本机目录或安装包，选择官方、镜像或自定义 npm 源，记录实际安装版本。目录安装保存独立副本。消费已构建的客户端产物，不要求在 codexhost 源码仓库重新编译。获取和安装包及其依赖时不执行生命周期或构建脚本；依赖脚本生成资源或启动新 Node 服务的包报告不支持。
+- 沿用 DSH 的添加插件体验，支持直接输入 npm 包名、GitHub 仓库地址、本机目录或安装包，选择官方、镜像或自定义 npm 源，记录实际安装版本。目录安装保存独立副本。消费已构建的客户端产物，不要求在 codexplus 源码仓库重新编译。获取和安装包及其依赖时不执行生命周期或构建脚本；依赖脚本生成资源或启动新 Node 服务的包报告不支持。
 - 安装到暂存位置，完成包结构、入口、资源路径、依赖和版本检查后再登记。安装失败保留此前可用组合，安装完成与启用分开记录。
 - 保持 DSH 原生客户端 manifest 和模块格式，将内置插件与已启用用户插件组成同一启动图，复用共享 React、Cordis 和插槽模块。依赖闭包和包身份冲突必须明确诊断。
 - 通过原生 ClientModules 提供 JS 分块，配套资源由原包 webServer 路由处理，保留其方法和缓存语义。用户装配不能覆盖内置模块、服务、认证、核心路由或恢复入口。
@@ -120,7 +120,7 @@ Web 插件可在现有后端 Context 中注册其 Web 服务和路由，不另�
 - 独立 DSH Agent 后台，以及面向其执行体系的通用 RPC 和动态执行兼容层。
 - DSH 工具、模型 Provider、Agent hooks、工作流、调度和会话持久化插件的统一接入。
 - 原生 DSH profile 的插件管理、混合插件的自定义 UI 桥接，以及对其他 Harness 的工具转换。
-- codexhost 原生界面插件加载器、公开跨端 SDK、GUI 第三方扩展运行时。
+- codexplus 原生界面插件加载器、公开跨端 SDK、GUI 第三方扩展运行时。
 - 全量插件市场、自动升级、运行中热替换和无刷新生效。
 
 ## 实施顺序与验收
@@ -156,6 +156,6 @@ DSH 插件保持 Web 兼容来源的定位，不自动成为 GUI 插件。若以
 | [Web 插件清单](../../packages/web-server/src/plugins.ts)、[资源装配](../../packages/web-server/src/web-assets.ts) | 由原生 ClientModules 提供内置与外置启动图、JavaScript 主包和分块；原包 Web 后端提供配套资源 |
 | [客户端模块系统](../../apps/web-ui/packages/client/modules/src/client/index.ts)、[客户端启动](../../apps/web-ui/packages/client/web/src/boot-client.ts)、[平台模块](../../apps/web-ui/packages/client/web/src/seed.ts) | 原生模块格式、Cordis 和共享实例；需要区分可选扩展的加载失败与内置启动失败 |
 | [主题实现](../../apps/web-ui/packages/client/ui-theme/src/client/index.ts)、[主题配置](../../apps/web-ui/packages/client/ui-theme/src/theme-settings.ts)、[浏览器偏好](../../apps/web-ui/packages/client/ui-settings/src/client/browser-preferences.ts) | 自定义主题注册和本地偏好；自定义主题 ID 的完整保存与恢复需要补齐 |
-| [codexhost 客户端扩展](../../apps/web-ui/packages/client/ui-codexhost/src/client/index.ts) | 通过原生插槽添加页面、侧栏入口、设置和展示内容的现有实例 |
+| [codexplus 客户端扩展](../../apps/web-ui/packages/client/ui-codexplus/src/client/index.ts) | 通过原生插槽添加页面、侧栏入口、设置和展示内容的现有实例 |
 | [Web 构建](../../apps/web-ui/scripts/build.ts)、[发行打包](../../packages/web-server/scripts/pack.ts) | 内置插件构建、外置客户端发布包接入与发行宿主版本快照；发行实测状态见功能文档 |
 | [DSH 导入清单](../../apps/web-ui/import-manifest.json)、[导入说明](../../apps/web-ui/README.md) | 主体与局部升级基线；不能仅凭包名判断当前契约与任意上游版本相同 |

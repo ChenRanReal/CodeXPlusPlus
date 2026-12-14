@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { JsonObject, JsonRpcRequest } from "@codexhost/protocol-core";
+import type { JsonObject, JsonRpcRequest } from "@codexplus/protocol-core";
 
 import {
   classifyThreadPurpose,

@@ -1,0 +1,4 @@
+interface:
+  display_name: "codexplus Update Impact Audit"
+  short_description: "Audit Codex Desktop updates for codexplus impact"
+  default_prompt: "Use $codexplus-update-impact-audit to audit this Codex Desktop update for codexplus compatibility risks."

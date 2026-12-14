@@ -1,4 +1,4 @@
-import { usageMeasurementsSchema } from "@codexhost/shared-contracts";
+import { usageMeasurementsSchema } from "@codexplus/shared-contracts";
 import {
   HARNESS_TRANSPORT_MODEL_ID_MAX_LENGTH,
   harnessIdSchema,
@@ -11,7 +11,7 @@ import {
   type HostThreadId,
   type HostTurnId,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 const nonBlankTextSchema = z.string().refine((value) => value.trim().length > 0, {

@@ -3,8 +3,8 @@ import {
   harnessCommandCatalogSchema,
   hostTurnIdSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+} from "@codexplus/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 
 import { QoderAdapter } from "../src/qoder-adapter.js";
 import {

@@ -5,7 +5,7 @@ import { createServer, get, type IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import { createDshWebBackend } from "@codexhost/dsh-web-backend";
+import { createDshWebBackend } from "@codexplus/dsh-web-backend";
 import { DataDir } from "../src/store.ts";
 import { WebUiExtensions } from "../src/ui-extensions.ts";
 
@@ -21,7 +21,7 @@ it(
   "applies serialized deltas, drains files, isolates failures and keeps official SSE alive at zero plugins",
   { timeout: 15_000 },
   async (t) => {
-    const root = mkdtempSync(join(tmpdir(), "codexhost-hot-"));
+    const root = mkdtempSync(join(tmpdir(), "codexplus-hot-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const backend = await createDshWebBackend({ workspaceRoot: root, threadWorkspace: () => root });
     t.after(() => backend.close());

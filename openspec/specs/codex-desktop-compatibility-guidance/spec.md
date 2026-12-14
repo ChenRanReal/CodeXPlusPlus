@@ -9,7 +9,7 @@ Launcher compatibility guidance SHALL NOT present Title Policy structure failure
 
 #### Scenario: Controller正在恢复Renderer能力
 - **WHEN** 当前Controller无法完成Title、Agent、Draft或inspection安装但保持运行重试
-- **THEN** Launcher SHALL继续受管codexhost启动且不显示兼容弹窗
+- **THEN** Launcher SHALL继续受管codexplus启动且不显示兼容弹窗
 - **AND** SHALL NOT因该状态调用兼容专用更新检查、写入兼容确认或自动切换原版Codex
 
 ### Requirement: Production readiness SHALL omit removed blocking outcomes
@@ -21,7 +21,7 @@ Launcher compatibility guidance SHALL NOT present Title Policy structure failure
 - **AND** 首个生产readiness行 SHALL不包含已删除capability或reason
 
 ### Requirement: 兼容诊断 SHALL 有界且脱敏
-技术诊断 SHALL只包含 Desktop/codexhost版本、能力、稳定reason code以及必要结构状态。Launcher MUST NOT为Renderer兼容状态生成用户提示或持久化确认。诊断 MUST NOT包含Prompt、Transcript、Model值、Thread/Request ID、函数源码、凭据或用户路径。
+技术诊断 SHALL只包含 Desktop/codexplus版本、能力、稳定reason code以及必要结构状态。Launcher MUST NOT为Renderer兼容状态生成用户提示或持久化确认。诊断 MUST NOT包含Prompt、Transcript、Model值、Thread/Request ID、函数源码、凭据或用户路径。
 
 #### Scenario: warning 被记录和展示
 - **WHEN** Controller记录Renderer集成恢复失败

@@ -9,7 +9,7 @@ import { harnessPermissionModeIdSchema } from "./harness-permission-modes.js";
 import { harnessPluginIdSchema } from "./harness-plugins.js";
 import { HARNESS_TRANSPORT_MODEL_ID_MAX_LENGTH } from "./harness-route-limit.js";
 
-export const HARNESS_PLUGIN_ROUTE_PREFIX = "codexhost/plugin-v1@";
+export const HARNESS_PLUGIN_ROUTE_PREFIX = "codexplus/plugin-v1@";
 
 export const harnessPluginRouteSchema = z
   .object({

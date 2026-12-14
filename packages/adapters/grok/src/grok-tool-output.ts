@@ -2,8 +2,8 @@ import type {
   HostCommandExecutionItem,
   HostToolExecutionItem,
   HostToolOutput,
-} from "@codexhost/harness-adapter";
-import { jsonValueSchema, type HostItemId, type JsonValue } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { jsonValueSchema, type HostItemId, type JsonValue } from "@codexplus/shared-contracts";
 
 export const DEFAULT_GROK_TOOL_OUTPUT_LIMIT = 64_000;
 

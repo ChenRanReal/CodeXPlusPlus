@@ -12,7 +12,7 @@ import {
   type ClientThreadSnapshot,
   type ClientChannelResponse,
   CLIENT_REQUEST_LIMIT_BYTES,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ClientChannelEvents } from "./client-channel-events.js";
 import { ClientChannelRequestError } from "./client-channel-error.js";
 import { WebSocketServer } from "ws";
@@ -174,7 +174,7 @@ export async function startClientChannelServer(options: {
   const directory =
     options.directory ??
     path.join(
-      options.environment.CODEXHOST_DATA_DIR ?? path.join(homedir(), ".codexhost"),
+      options.environment.CODEXPLUS_DATA_DIR ?? path.join(homedir(), ".codexplus"),
       "client-hosts",
     );
   const descriptorPath = path.join(

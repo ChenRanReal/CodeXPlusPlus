@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   RendererHostRoute,
   RendererHostRouting,
-} from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/desktop-control/renderer-bindings";
 import { createRendererHostClients } from "../src/renderer-host-clients.js";
 
 const image = { type: "image", url: "data:image/png;base64,aGVsbG8=" };
 
-function fixture(hostId = "ssh:remote", provider = "codexhost") {
+function fixture(hostId = "ssh:remote", provider = "codexplus") {
   const rpc = vi.fn(async (...args: unknown[]) => {
     void args;
     return { turn: { id: "turn" } };
@@ -116,7 +116,7 @@ describe("remote external attachments through the native Desktop file store", ()
     try {
       await f.manager.sendRequest("turn/start", params);
       expect(f.createFileAttachment).not.toHaveBeenCalled();
-      expect(f.rpc.mock.calls[0]?.[1]).toEqual({ ...params, codexhostSourceHostId: "ssh:remote" });
+      expect(f.rpc.mock.calls[0]?.[1]).toEqual({ ...params, codexplusSourceHostId: "ssh:remote" });
     } finally {
       f.dispose();
     }
@@ -139,7 +139,7 @@ describe("remote external attachments through the native Desktop file store", ()
       expect(f.createFileAttachment).not.toHaveBeenCalled();
       expect(f.rpc).toHaveBeenCalledExactlyOnceWith(
         "turn/start",
-        { ...params, codexhostSourceHostId: "ssh:remote" },
+        { ...params, codexplusSourceHostId: "ssh:remote" },
         undefined,
       );
     } finally {
@@ -177,8 +177,8 @@ describe("remote external attachments through the native Desktop file store", ()
     try {
       await f.manager.sendRequest("turn/start", params);
       await f.manager.sendRequest("thread/read", request());
-      expect(f.rpc.mock.calls[0]?.[1]).toEqual({ ...params, codexhostSourceHostId: "ssh:remote" });
-      expect(f.rpc.mock.calls[1]?.[1]).not.toHaveProperty("codexhostSourceHostId");
+      expect(f.rpc.mock.calls[0]?.[1]).toEqual({ ...params, codexplusSourceHostId: "ssh:remote" });
+      expect(f.rpc.mock.calls[1]?.[1]).not.toHaveProperty("codexplusSourceHostId");
       expect(f.createFileAttachment).not.toHaveBeenCalled();
     } finally {
       f.dispose();
@@ -365,7 +365,7 @@ describe("remote external attachments through the native Desktop file store", ()
         return Promise.resolve({});
       }
       getConversation(id: string) {
-        return { id, modelProvider: "codexhost" };
+        return { id, modelProvider: "codexplus" };
       }
       getTurnCoordinator() {
         return {};
@@ -428,7 +428,7 @@ describe("remote external attachments through the native Desktop file store", ()
   });
 
   it.each([
-    ["local", "codexhost"],
+    ["local", "codexplus"],
     ["ssh:remote", "openai"],
   ])("leaves %s / %s submissions byte-for-byte unchanged", async (hostId, provider) => {
     const f = fixture(hostId, provider);

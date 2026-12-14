@@ -32,7 +32,7 @@ export function createMacosShellInfoPlist(version) {
   <key>CFBundleIconFile</key>
   <string>AppIcon.icns</string>
   <key>CFBundleIdentifier</key>
-  <string>com.codexhost.shell</string>
+  <string>com.codexplus.shell</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>

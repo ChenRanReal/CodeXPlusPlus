@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostChoiceQuestion } from "@codexhost/harness-adapter";
+import type { HostChoiceQuestion } from "@codexplus/harness-adapter";
 import {
   THREAD_QUESTIONS_LIST_METHOD,
   THREAD_QUESTION_RESPOND_METHOD,
   threadQuestionsResultSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createFixture,
   method,

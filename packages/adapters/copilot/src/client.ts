@@ -1,5 +1,5 @@
 import { CopilotClient, RuntimeConnection } from "@github/copilot-sdk";
-import { withNodeRuntimeOnPath } from "@codexhost/harness-discovery";
+import { withNodeRuntimeOnPath } from "@codexplus/harness-discovery";
 import { resolveCopilotExecutable } from "./command.js";
 
 export interface CopilotClientInput {

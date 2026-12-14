@@ -21,7 +21,7 @@ it(
   { timeout: 60_000 },
   async (t) => {
     const f = await pebble(t, 0);
-    environment(t, { CODEXHOST_RELAY_ACME_DIRECTORY: f.directory });
+    environment(t, { CODEXPLUS_RELAY_ACME_DIRECTORY: f.directory });
     let now = Date.now();
     const manager = new Certificates(
       f.data,
@@ -58,7 +58,7 @@ it(
   { timeout: 60_000 },
   async (t) => {
     const f = await pebble(t, 0);
-    environment(t, { CODEXHOST_RELAY_ACME_DIRECTORY: f.directory });
+    environment(t, { CODEXPLUS_RELAY_ACME_DIRECTORY: f.directory });
     let offset = 0;
     const manager = new Certificates(
       f.data,
@@ -111,7 +111,7 @@ it(
   async (t) => {
     const f = await pebble(t, 0);
     f.disconnect();
-    environment(t, { CODEXHOST_RELAY_ACME_DIRECTORY: f.directory });
+    environment(t, { CODEXPLUS_RELAY_ACME_DIRECTORY: f.directory });
     let release!: () => void;
     const waiting = new Promise<void>((resolve) => {
       release = resolve;

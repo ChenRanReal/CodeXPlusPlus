@@ -20,7 +20,7 @@ it("serves authenticated GET/HEAD local images through the existing Markdown URL
       t,
       resolve(import.meta.dirname, ".."),
       ["--import", "tsx", "src/main.ts"],
-      ["--session-source", "codexhost", "--ch-cdp", debug.endpoint],
+      ["--session-source", "codexplus", "--ch-cdp", debug.endpoint],
       { authenticated: true },
     ),
   );

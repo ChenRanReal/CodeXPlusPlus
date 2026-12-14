@@ -32,4 +32,4 @@
 
 ## Impact
 
-主要在 `packages/host-runtime` 的 watch 服务与 Runtime 启动流程；持久文件放在 Host Runtime 的私有状态目录，权限仅限当前用户。CLI、控制接口与输出格式不变。`docs/architecture/thread-watch.md` 与 `codexhost delegate --help` 中关于重启丢失的说明同步更新。
+主要在 `packages/host-runtime` 的 watch 服务与 Runtime 启动流程；持久文件放在 Host Runtime 的私有状态目录，权限仅限当前用户。CLI、控制接口与输出格式不变。`docs/architecture/thread-watch.md` 与 `codexplus delegate --help` 中关于重启丢失的说明同步更新。

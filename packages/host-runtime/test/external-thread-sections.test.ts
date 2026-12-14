@@ -1,5 +1,5 @@
-import type { StoredSectionPlacementV1 } from "@codexhost/mapping-store";
-import { decodeThreadListRequest, type JsonObject } from "@codexhost/protocol-core";
+import type { StoredSectionPlacementV1 } from "@codexplus/mapping-store";
+import { decodeThreadListRequest, type JsonObject } from "@codexplus/protocol-core";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -273,8 +273,8 @@ describe("External Thread sections", () => {
     });
     if (!query) throw new Error("query");
     const externalRows = new Map<string, JsonObject>([
-      ["ext-a", { id: "ext-a", modelProvider: "codexhost" }],
-      ["ext-b", { id: "ext-b", modelProvider: "codexhost" }],
+      ["ext-a", { id: "ext-a", modelProvider: "codexplus" }],
+      ["ext-b", { id: "ext-b", modelProvider: "codexplus" }],
     ]);
     const first = await listSectionThreads({
       query,
@@ -283,7 +283,7 @@ describe("External Thread sections", () => {
       requestOfficial: harness.official.request,
     });
     expect(first?.data.map((row) => row.id)).toEqual(["ext-a", "off-1", "off-2"]);
-    expect(first?.nextCursor).toEqual(expect.stringContaining("codexhost:thread-section-list"));
+    expect(first?.nextCursor).toEqual(expect.stringContaining("codexplus:thread-section-list"));
 
     const next = decodeThreadListRequest({
       id: 2,
@@ -303,7 +303,7 @@ describe("External Thread sections", () => {
       requestOfficial: harness.official.request,
     });
     expect(second).toEqual({
-      data: [{ id: "ext-b", modelProvider: "codexhost" }],
+      data: [{ id: "ext-b", modelProvider: "codexplus" }],
       nextCursor: null,
       backwardsCursor: null,
     });

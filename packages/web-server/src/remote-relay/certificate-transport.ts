@@ -3,7 +3,7 @@ import { request, type ClientRequest, type RequestOptions } from "node:http";
 import { Agent, type RequestOptions as HttpsRequestOptions } from "node:https";
 import { addAbortSignal, type Duplex } from "node:stream";
 import { connect, type ConnectionOptions } from "node:tls";
-import { paths } from "@codexhost/remote-relay/protocol";
+import { paths } from "@codexplus/remote-relay/protocol";
 
 export interface CertificateRelay {
   host: string;

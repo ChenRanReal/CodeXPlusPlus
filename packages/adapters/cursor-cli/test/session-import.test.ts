@@ -5,8 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { harnessSessionImportCandidateSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import { harnessSessionImportCandidateSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import { CursorAdapter } from "../src/adapter.js";
 import { CursorTransport } from "../src/transport.js";
 import * as history from "../src/native-history.js";
@@ -28,7 +28,7 @@ afterEach(async () => {
 });
 async function fixture(extra: NodeJS.ProcessEnv = {}) {
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "codexhost-cursor-import-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "codexplus-cursor-import-")),
   );
   directories.push(root);
   const cwd = path.join(root, "project");

@@ -2,15 +2,15 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { HarnessSession, HarnessSessionState } from "@codexhost/harness-adapter";
-import type { RebindThreadHarnessInput, StoredThreadRecordV1 } from "@codexhost/mapping-store";
-import { transportModelIdForHarness, type ExternalHarnessId } from "@codexhost/protocol-core";
+import type { HarnessSession, HarnessSessionState } from "@codexplus/harness-adapter";
+import type { RebindThreadHarnessInput, StoredThreadRecordV1 } from "@codexplus/mapping-store";
+import { transportModelIdForHarness, type ExternalHarnessId } from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   hostTurnIdSchema,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   DelegationControlError,

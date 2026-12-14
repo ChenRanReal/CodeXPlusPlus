@@ -17,5 +17,5 @@
 
 - [x] 4.1 Run repository searches proving no active compatibility-dialog or dedicated update symbols remain outside historical archived artifacts.
 - [x] 4.2 Run focused TypeScript tests/type checks and Rust Launcher/Platform tests or checks.
-- [x] 4.3 Build and launch codexhost with `npm start` when the local Desktop environment permits, verify managed startup/attachment and Settings update availability, and report any blocked live checks.
+- [x] 4.3 Build and launch codexplus with `npm start` when the local Desktop environment permits, verify managed startup/attachment and Settings update availability, and report any blocked live checks.
 - [x] 4.4 Validate the OpenSpec change and run `git diff --check`.

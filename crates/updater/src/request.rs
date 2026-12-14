@@ -87,7 +87,7 @@ impl Installation {
     }
 
     pub(crate) fn launcher_path(&self) -> PathBuf {
-        let name = format!("codexhost{}", std::env::consts::EXE_SUFFIX);
+        let name = format!("codexplus{}", std::env::consts::EXE_SUFFIX);
         match self {
             Self::MacosDmg(macos) => macos.app_path.join("Contents/MacOS").join(name),
             _ => self.resources_root().join("bin").join(name),
@@ -288,7 +288,7 @@ impl UpdateRequest {
             Installation::Npm(npm) => {
                 require_absolute_file(&npm.node_path, "npm Node.js executable")?;
                 require_absolute_file(&npm.npm_cli_path, "npm CLI")?;
-                require_absolute_file(&npm.npm_launcher_path, "npm codexhost launcher")?;
+                require_absolute_file(&npm.npm_launcher_path, "npm codexplus launcher")?;
                 require_absolute_path(&npm.npm_package_root, "npm platform package root")?;
             }
             Installation::WindowsInstaller(windows) => {
@@ -362,7 +362,7 @@ mod tests {
 
     #[test]
     fn request_rejects_unknown_installation_fields() {
-        let request = br#"{"schema_version":1,"version":"1.2.3","wait_pid":2,"wait_executable":"/tmp/launcher","runtime_descriptor_path":"/tmp/desktop-runtime-v1.json","status_path":"/tmp/status","installation":{"kind":"npm","node_path":"/tmp/node","npm_cli_path":"/tmp/npm","npm_launcher_path":"/tmp/codexhost.js","extra":true}}"#;
+        let request = br#"{"schema_version":1,"version":"1.2.3","wait_pid":2,"wait_executable":"/tmp/launcher","runtime_descriptor_path":"/tmp/desktop-runtime-v1.json","status_path":"/tmp/status","installation":{"kind":"npm","node_path":"/tmp/node","npm_cli_path":"/tmp/npm","npm_launcher_path":"/tmp/codexplus.js","extra":true}}"#;
         assert!(serde_json::from_slice::<UpdateRequest>(request).is_err());
     }
 
@@ -449,14 +449,14 @@ mod tests {
     #[test]
     fn linux_archive_rejects_paths_inside_install_root_and_allows_siblings() {
         let root =
-            std::env::temp_dir().join(format!("codexhost-linux-path-check-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-linux-path-check-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
-        let install_root = root.join("codexhost");
+        let install_root = root.join("codexplus");
         fs::create_dir_all(&install_root).unwrap();
         let archive = root.join("update.tar.gz");
         fs::write(&archive, "fixture").unwrap();
         let status = root.join("updates/status.json");
-        let sibling_data = root.join("codexhost-data");
+        let sibling_data = root.join("codexplus-data");
 
         let (valid_request, valid_linux) =
             linux_archive_request(&install_root, &archive, &status, Some(sibling_data));
@@ -515,11 +515,11 @@ mod tests {
         use std::os::unix::fs::symlink;
 
         let root = std::env::temp_dir().join(format!(
-            "codexhost-linux-symlink-check-{}",
+            "codexplus-linux-symlink-check-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&root);
-        let install_root = root.join("codexhost");
+        let install_root = root.join("codexplus");
         let inside_dir = install_root.join("nested");
         fs::create_dir_all(&inside_dir).unwrap();
         let archive = root.join("update.tar.gz");

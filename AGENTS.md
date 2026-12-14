@@ -2,7 +2,7 @@
 
 ## Product Intent
 
-`codexhost` runs external Agent Harnesses as independent Threads inside Codex Desktop, preserving the official shell and native Codex path. Integrate each Harness through its native interface; preserve its actual capabilities and semantics rather than inventing equivalent-looking Host behavior.
+`codexplus` runs external Agent Harnesses as independent Threads inside Codex Desktop, preserving the official shell and native Codex path. Integrate each Harness through its native interface; preserve its actual capabilities and semantics rather than inventing equivalent-looking Host behavior.
 
 ## Code Layout
 
@@ -27,7 +27,7 @@
   - `desktop-control/`: CDP / Electron Inspector-driven Desktop interaction
   - `host-runtime/`: Host composition and installed plugin loading
   - `update-manager/`: background update preparation
-  - `console-server/`: local codexhost console that works without Codex Desktop (diagnostics, updates, Harness launch settings)
+  - `console-server/`: local codexplus console that works without Codex Desktop (diagnostics, updates, Harness launch settings)
   - `shared-contracts/`: browser-safe types and runtime schemas
   - `renderer-extension/`: injected browser UI and Desktop extension host
 
@@ -56,13 +56,13 @@ Load a skill only when its task occurs; read its `SKILL.md` before following it.
 
 | Task | Skill |
 | --- | --- |
-| Version releases, Release Notes, preview channels, and release recovery | [codexhost-release](.agents/skills/codexhost-release/SKILL.md) |
-| Triage a batch of PRs: overview table with 1–5 score, real-test plan, merge/close/label after approval | [codexhost-pr-overview](.agents/skills/codexhost-pr-overview/SKILL.md) |
-| Reviewing a PR or local diff for correctness and boundaries | [codexhost-code-review](.agents/skills/codexhost-code-review/SKILL.md) |
-| Quickly trying a feature in a Web or Desktop run with its own data directory | [codexhost-isolated-testing](.agents/skills/codexhost-isolated-testing/SKILL.md) |
-| Finding evidence-backed simplification candidates (read-only audit) | [codexhost-find-simplifications](.agents/skills/codexhost-find-simplifications/SKILL.md) |
-| Auditing comments and docs for reasoning-transcript leakage | [codexhost-trim-cot-leakage](.agents/skills/codexhost-trim-cot-leakage/SKILL.md) |
-| Developing, packaging, or troubleshooting a Desktop UI extension | [codexhost-add-desktop-extension](.agents/skills/codexhost-add-desktop-extension/SKILL.md) |
+| Version releases, Release Notes, preview channels, and release recovery | [codexplus-release](.agents/skills/codexplus-release/SKILL.md) |
+| Triage a batch of PRs: overview table with 1–5 score, real-test plan, merge/close/label after approval | [codexplus-pr-overview](.agents/skills/codexplus-pr-overview/SKILL.md) |
+| Reviewing a PR or local diff for correctness and boundaries | [codexplus-code-review](.agents/skills/codexplus-code-review/SKILL.md) |
+| Quickly trying a feature in a Web or Desktop run with its own data directory | [codexplus-isolated-testing](.agents/skills/codexplus-isolated-testing/SKILL.md) |
+| Finding evidence-backed simplification candidates (read-only audit) | [codexplus-find-simplifications](.agents/skills/codexplus-find-simplifications/SKILL.md) |
+| Auditing comments and docs for reasoning-transcript leakage | [codexplus-trim-cot-leakage](.agents/skills/codexplus-trim-cot-leakage/SKILL.md) |
+| Developing, packaging, or troubleshooting a Desktop UI extension | [codexplus-add-desktop-extension](.agents/skills/codexplus-add-desktop-extension/SKILL.md) |
 
 ## Implementation Principles
 
@@ -97,8 +97,8 @@ Load a skill only when its task occurs; read its `SKILL.md` before following it.
   - Mock only external boundaries (network, clock, real CLIs, the OS), never the code under test. Avoid large snapshots and long literal expectations that can only be updated mechanically.
   - A bug-fix test must fail before the fix. Never weaken assertions or delete tests just to make a change pass; report the conflict instead.
   - When a change makes existing tests redundant or ties them to removed internals, delete them in the same change.
-- Do not write browser, e2e, or component tests for Web pages (`apps/web-ui`); the user checks page changes directly. Codex Desktop compatibility after an update is checked with `npm run audit:codex-desktop` and `npm run probe:renderer-binding` (`codexhost-update-impact-audit`).
-- `npm start` / `npm start web` rebuild and relaunch the user's Desktop / Web and may restart the shared Host; `npm stop` stops all local codexhost services across worktrees. Both interrupt running tasks: run them only when the user asks, never as validation. Details: `docs/product/standalone-web.md`.
+- Do not write browser, e2e, or component tests for Web pages (`apps/web-ui`); the user checks page changes directly. Codex Desktop compatibility after an update is checked with `npm run audit:codex-desktop` and `npm run probe:renderer-binding` (`codexplus-update-impact-audit`).
+- `npm start` / `npm start web` rebuild and relaunch the user's Desktop / Web and may restart the shared Host; `npm stop` stops all local codexplus services across worktrees. Both interrupt running tasks: run them only when the user asks, never as validation. Details: `docs/product/standalone-web.md`.
 - When pushing rewritten history, use `--force-with-lease`, never a bare `--force`.
 - Do not claim a check passed unless it was executed. Report skipped or blocked checks and the reason.
 - A change is complete only when implementation, contracts, tests, and affected documentation agree.

@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import process from "node:process";
 
-const scenario = process.env.CODEXHOST_FAKE_PI_SCENARIO ?? "normal";
+const scenario = process.env.CODEXPLUS_FAKE_PI_SCENARIO ?? "normal";
 let buffer = Buffer.alloc(0);
 let child;
 

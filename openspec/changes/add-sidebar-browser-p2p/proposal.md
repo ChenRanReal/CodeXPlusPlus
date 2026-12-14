@@ -2,7 +2,7 @@
 
 ## Why
 
-手机浏览器（不装 App）经 codexhost Relay、Cloudflare Tunnel 或 Tailscale Funnel 等入口远程使用 Web 时，侧栏浏览器画面要绕行中转并与其他流量共用一条连接，用户反馈滑动和动画“非常非常慢，卡顿”。手机与电脑之间常能打通 UDP 直连；把画面等少数大流量改走直连，可以绕开中转的往返与排队。
+手机浏览器（不装 App）经 codexplus Relay、Cloudflare Tunnel 或 Tailscale Funnel 等入口远程使用 Web 时，侧栏浏览器画面要绕行中转并与其他流量共用一条连接，用户反馈滑动和动画“非常非常慢，卡顿”。手机与电脑之间常能打通 UDP 直连；把画面等少数大流量改走直连，可以绕开中转的往返与排队。
 
 ## What Changes
 

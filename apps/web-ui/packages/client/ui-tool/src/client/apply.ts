@@ -1,6 +1,6 @@
 /** Register the Tool call tree, details renderer, and built-in atomic views. */
 import { SessionId } from "@deepseek-ai/dsh-session/types";
-import type { WebToolOutputReference } from "@codexhost/shared-contracts";
+import type { WebToolOutputReference } from "@codexplus/shared-contracts";
 import type { Context as ClientContext } from "@deepseek-ai/cordis";
 import type { RemoteHostFacts } from "@deepseek-ai/dsh-api-remotes/client";
 import type { HostObservable } from "@deepseek-ai/dsh-client-ui-slots";

@@ -53,7 +53,7 @@ const githubReleaseNotesUrlSchema = z
   .max(300)
   .regex(
     /^https:\/\/github\.com\/BytePioneer-AI\/codex-host\/releases\/tag\/v[0-9A-Za-z.+-]+$/u,
-    "release notes URL must identify a codexhost GitHub Release",
+    "release notes URL must identify a codexplus GitHub Release",
   );
 
 export const updateCheckResultSchema = z.strictObject({

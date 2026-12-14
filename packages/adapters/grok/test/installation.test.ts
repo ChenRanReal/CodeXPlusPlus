@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ run: vi.fn(), resolve: vi.fn() }));
-vi.mock("@codexhost/harness-discovery", async (original) => ({
+vi.mock("@codexplus/harness-discovery", async (original) => ({
   ...(await original<object>()),
   runInstallationCommand: mocks.run,
 }));

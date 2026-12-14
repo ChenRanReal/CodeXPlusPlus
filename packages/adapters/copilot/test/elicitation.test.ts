@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { elicitationForm } from "../src/elicitation.js";
 import { CopilotInteractions } from "../src/interactions.js";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 const context = {
   sessionId: "native-session",
   message: "Form",

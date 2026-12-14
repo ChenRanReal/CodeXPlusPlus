@@ -1,10 +1,10 @@
 ## Context
 
-Gate A 已证明 Codex Desktop 可以通过 Shim 透明使用当前安装对应的官方 app-server，Gate C 已证明本地 Pi RPC 能执行 Agent Loop。当前尚缺的事实是：Codex Renderer 中的 Harness 选择能否在用户首次发送时到达 codexhost，使 Host 有机会在 Codex 和 Pi 之间路由。
+Gate A 已证明 Codex Desktop 可以通过 Shim 透明使用当前安装对应的官方 app-server，Gate C 已证明本地 Pi RPC 能执行 Agent Loop。当前尚缺的事实是：Codex Renderer 中的 Harness 选择能否在用户首次发送时到达 codexplus，使 Host 有机会在 Codex 和 Pi 之间路由。
 
-Paseo 拥有自己的 Composer 源码，因此可以在 submit callback 中直接读取当前 Provider、Model 和 cwd。codexhost 不拥有 Codex Renderer 源码，但可以借鉴这一语义：发送动作发生时读取当前选择，不提前创建 Session，也不在发送后猜测归属。
+Paseo 拥有自己的 Composer 源码，因此可以在 submit callback 中直接读取当前 Provider、Model 和 cwd。codexplus 不拥有 Codex Renderer 源码，但可以借鉴这一语义：发送动作发生时读取当前选择，不提前创建 Session，也不在发送后猜测归属。
 
-CodexPlusPlus 证明了当前 Codex Desktop 可以通过 direct CDP 注入脚本、动态加载 Renderer chunk，并包装 dispatcher、app-server client `sendRequest`或 `electronBridge.sendMessageFromView`。codexhost 只参考这些行为事实并独立实现，不复制 AGPL 代码。
+CodexPlusPlus 证明了当前 Codex Desktop 可以通过 direct CDP 注入脚本、动态加载 Renderer chunk，并包装 dispatcher、app-server client `sendRequest`或 `electronBridge.sendMessageFromView`。codexplus 只参考这些行为事实并独立实现，不复制 AGPL 代码。
 
 本 change 只关闭下面这条链路：
 
@@ -69,7 +69,7 @@ selectedHarness = codex | pi
   "method": "thread/start",
   "params": {
     "cwd": "/project",
-    "codexhost": {
+    "codexplus": {
       "harnessId": "pi"
     }
   }

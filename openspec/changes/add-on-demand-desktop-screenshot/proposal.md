@@ -33,6 +33,6 @@
 
 - `crates/platform`、`crates/launcher`：一次性系统截图能力及原生命令入口。
 - `packages/web-server`：已认证、同源的取图入口和受限原生命令调用；复用打包 Launcher 的资源解析。
-- `apps/web-ui/packages/client/ui-codexhost`：截图按钮和临时预览，复用已有输入框扩展点及图片查看组件。
+- `apps/web-ui/packages/client/ui-codexplus`：截图按钮和临时预览，复用已有输入框扩展点及图片查看组件。
 - 采集库及其平台依赖、对应原生发行与 CI 构建条件；既有 Harness、Host 客户端通道和官方流量路径不变。
 - `docs/product/standalone-web.md`：说明操作、三平台前提及不支持的环境。

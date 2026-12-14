@@ -1,6 +1,6 @@
-import { normalizeLegacyBase64ModelRef } from "@codexhost/harness-adapter";
-import type { HarnessModelCatalog, HarnessModelRef } from "@codexhost/shared-contracts";
-import { harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { normalizeLegacyBase64ModelRef } from "@codexplus/harness-adapter";
+import type { HarnessModelCatalog, HarnessModelRef } from "@codexplus/shared-contracts";
+import { harnessModelRefSchema } from "@codexplus/shared-contracts";
 
 export function isHermesModeId(value: string): value is "default" | "dont_ask" {
   return value === "default" || value === "dont_ask";

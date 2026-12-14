@@ -2,7 +2,7 @@
 
 The public Harness contract currently represents Assistant, Reasoning, Command, Tool, and File Change Items only. Claude Code forwards nested Agent messages on the same SDK iterator, marking them with `parent_tool_use_id`, while the current accumulator has one active Assistant-stream identity and one Tool map for the whole Turn. Nested Assistant wrappers can therefore close or conflict with Root output, and nested Tools are flattened into the Root transcript.
 
-Codex app-server exposes a native `collabAgentToolCall` Item whose receiver identifiers are expected to resolve as Child Threads. Claude Code exposes stable `agentId` values plus `getSubagentMessages()`, so codexhost can provide browsable read-only Child Host Threads without persisting a second transcript.
+Codex app-server exposes a native `collabAgentToolCall` Item whose receiver identifiers are expected to resolve as Child Threads. Claude Code exposes stable `agentId` values plus `getSubagentMessages()`, so codexplus can provide browsable read-only Child Host Threads without persisting a second transcript.
 
 ## Goals / Non-Goals
 

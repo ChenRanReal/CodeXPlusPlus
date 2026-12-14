@@ -3,11 +3,11 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { OmpAdapter } from "../src/omp-adapter.js";
 import { encodeOmpModelRef } from "../src/omp-model-catalog.js";
 
-const native = process.env.CODEXHOST_OMP_NATIVE_TEST_COMMAND;
+const native = process.env.CODEXPLUS_OMP_NATIVE_TEST_COMMAND;
 type Request = {
   tools?: { function: { name: string } }[];
   messages?: { role: string; content?: unknown }[];
@@ -75,7 +75,7 @@ describe.skipIf(!native || process.platform === "win32")("OMP native ask", () =>
     await writeFile(
       extension,
       `export default function(pi) {
-      pi.registerProvider("codexhost-ask-test", {
+      pi.registerProvider("codexplus-ask-test", {
         baseUrl: "http://127.0.0.1:${address.port}/v1", apiKey: "local-test", api: "openai-completions",
         models: [{ id: "test", name: "Test", reasoning: false, input: ["text"],
           cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 128000, maxTokens: 4096 }],
@@ -85,7 +85,7 @@ describe.skipIf(!native || process.platform === "win32")("OMP native ask", () =>
     const command = path.join(directory, "omp-test");
     await writeFile(
       command,
-      '#!/bin/sh\nexec "$CODEXHOST_OMP_NATIVE_TEST_COMMAND" "$@" --no-extensions --extension "$CODEXHOST_OMP_TEST_EXTENSION"\n',
+      '#!/bin/sh\nexec "$CODEXPLUS_OMP_NATIVE_TEST_COMMAND" "$@" --no-extensions --extension "$CODEXPLUS_OMP_TEST_EXTENSION"\n',
       { mode: 0o700 },
     );
     const agentDirectory = path.join(directory, "agent");
@@ -95,15 +95,15 @@ describe.skipIf(!native || process.platform === "win32")("OMP native ask", () =>
       environment: {
         ...process.env,
         PI_CODING_AGENT_DIR: agentDirectory,
-        CODEXHOST_OMP_NATIVE_TEST_COMMAND: native,
-        CODEXHOST_OMP_TEST_EXTENSION: extension,
+        CODEXPLUS_OMP_NATIVE_TEST_COMMAND: native,
+        CODEXPLUS_OMP_TEST_EXTENSION: extension,
       },
     });
     try {
       const opened = await adapter.open({
         kind: "create",
         cwd: directory,
-        model: encodeOmpModelRef({ provider: "codexhost-ask-test", id: "test" }),
+        model: encodeOmpModelRef({ provider: "codexplus-ask-test", id: "test" }),
       });
       if (!opened.ok) throw new Error(opened.error.message);
       const session = opened.value;

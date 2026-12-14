@@ -59,4 +59,4 @@ Host 创建聊天分支前会刷新源会话历史。OMP 会话故障后仍允�
 
 聚焦测试覆盖选项说明、非法元数据、有效/非法/重复答案、原生取消与超时回包，以及既有审批行为。另在隔离临时目录运行 OMP 18.0.6 原生 RPC 扩展命令，实际收到带 optionDetails 的 select，返回 JSON 选项后获得原生成功通知；该探针不发起模型请求。合成进程测试与原生 RPC 探针不等同于真实模型或 Desktop 全链路验收。
 
-原生回归测试通过 `CODEXHOST_OMP_NATIVE_TEST_COMMAND` 指向已安装的 OMP（当前测试包装器用于 macOS/Linux）。测试使用隔离 Agent 目录和 localhost 模型夹具，经公共 Adapter 创建 Session，检查真实模型请求中包含 `ask`，由原生工具触发 Host Question、保留选项说明，再把 Host 答案送回原生工具及下一次模型请求。此测试在普通 `rpc` 下因缺少 `ask` 失败，切换 `rpc-ui` 后通过；不调用外部模型。
+原生回归测试通过 `CODEXPLUS_OMP_NATIVE_TEST_COMMAND` 指向已安装的 OMP（当前测试包装器用于 macOS/Linux）。测试使用隔离 Agent 目录和 localhost 模型夹具，经公共 Adapter 创建 Session，检查真实模型请求中包含 `ask`，由原生工具触发 Host Question、保留选项说明，再把 Host 答案送回原生工具及下一次模型请求。此测试在普通 `rpc` 下因缺少 `ask` 失败，切换 `rpc-ui` 后通过；不调用外部模型。

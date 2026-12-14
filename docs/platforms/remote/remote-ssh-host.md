@@ -1,35 +1,35 @@
 # Use AI coding tools on a remote computer over SSH
 
-The Web console’s **Remote connections** page (`#remote-connections`) provides the same connection management, installation, update, repair, and uninstall actions as the embedded settings. Codex Desktop must be running through codexhost on the local computer.
+The Web console’s **Remote connections** page (`#remote-connections`) provides the same connection management, installation, update, repair, and uninstall actions as the embedded settings. Codex Desktop must be running through codexplus on the local computer.
 
 Use Claude Code, Pi, and other Harnesses (AI coding tools) installed and signed in on another computer from your local Codex Desktop. Your project and tools run remotely while you read replies, send messages, and manage the conversation locally.
 
 ## Before you start
 
-- **Local computer**: install Codex Desktop and codexhost, and make sure you can open **Settings → Connections → SSH** in Codex.
+- **Local computer**: install Codex Desktop and codexplus, and make sure you can open **Settings → Connections → SSH** in Codex.
 - **Remote computer**: use a Mac or Linux computer with SSH enabled and Node.js, npm, and Codex CLI installed. Windows remote computers are not currently supported.
 - **Your coding tool**: install it and sign in on the remote computer—for example, Claude Code.
 - **Connection details**: have the SSH address ready, such as `username@computer-address`. If your connection needs a specific port or identity file, have those details ready too.
 
-Update local codexhost to the latest version before installing the remote end below.
+Update local codexplus to the latest version before installing the remote end below.
 
 ### Using Harnesses installed in WSL
 
-Windows-native codexhost does not discover Harnesses installed inside WSL. If the local connection reports that codexhost Harnesses are unavailable and **Agent environment** is set to **WSL**, switch it to **Windows** in Codex Settings → General and restart Desktop through codexhost.
+Windows-native codexplus does not discover Harnesses installed inside WSL. If the local connection reports that codexplus Harnesses are unavailable and **Agent environment** is set to **WSL**, switch it to **Windows** in Codex Settings → General and restart Desktop through codexplus.
 
-To run Harnesses installed in WSL, keep the Desktop setting on **Windows** and connect to the distro over Remote SSH. The [issue reporter verified this workaround](https://github.com/BytePioneer-AI/codex-host/issues/512#issuecomment-6067959243) with WSL2 Ubuntu 24.04 and Pi. Install the same codexhost version and the Harness inside the distro, use a POSIX-compatible SSH login shell, and follow the SSH setup below. If a stock Codex daemon already owns the distro's app-server socket, first verify its ownership and stop it from WSL with `codex app-server daemon stop` when it is safe to interrupt its work. This is an SSH connection, not native WSL Agent environment support.
+To run Harnesses installed in WSL, keep the Desktop setting on **Windows** and connect to the distro over Remote SSH. The [issue reporter verified this workaround](https://github.com/BytePioneer-AI/codex-host/issues/512#issuecomment-6067959243) with WSL2 Ubuntu 24.04 and Pi. Install the same codexplus version and the Harness inside the distro, use a POSIX-compatible SSH login shell, and follow the SSH setup below. If a stock Codex daemon already owns the distro's app-server socket, first verify its ownership and stop it from WSL with `codex app-server daemon stop` when it is safe to interrupt its work. This is an SSH connection, not native WSL Agent environment support.
 
 ## Step 1: Check SSH login
 
 Log in to the remote computer once through SSH from your local terminal and confirm its identity. The page uses your existing SSH key or alias and does not show a password prompt.
 
-The remote computer needs Node.js, npm and Codex CLI, with permission for your user to install npm packages. Use Node.js 22.19 or later, except 23.x. Installation loads your interactive login shell, including configured version managers such as nvm. Existing installations prefer the executable Node.js path recorded by codexhost; an unsupported recorded version must be updated before maintenance. On a remote Mac, keep the desktop user logged in when using Claude Code.
+The remote computer needs Node.js, npm and Codex CLI, with permission for your user to install npm packages. Use Node.js 22.19 or later, except 23.x. Installation loads your interactive login shell, including configured version managers such as nvm. Existing installations prefer the executable Node.js path recorded by codexplus; an unsupported recorded version must be updated before maintenance. On a remote Mac, keep the desktop user logged in when using Claude Code.
 
 ## Step 2: Add an SSH connection
 
 
-1. Launch Codex Desktop through codexhost on your local computer.
-2. Open **codexhost settings → Remote connections** and click **Add connection**.
+1. Launch Codex Desktop through codexplus on your local computer.
+2. Open **codexplus settings → Remote connections** and click **Add connection**.
 3. Enter the connection details:
    - **Name**: choose a recognizable name, such as “Office computer.”
    - **SSH address**: enter `username@computer-address` or an existing SSH alias.
@@ -51,15 +51,15 @@ You can work in local and remote projects at the same time. Each shows the tools
 
 New external Harness conversations on the remote computer share the same independent Host as that computer’s local Desktop and Web clients. They keep the same Thread ID and native session when opened or continued over SSH. Existing conversations in the older SSH-only store remain readable through SSH; they are not copied or silently reassigned. Update and restart both the shared Host and SSH listener together. An unavailable shared owner produces an error instead of creating a native Codex conversation.
 
-If you only use Codex's built-in remote coding features, you do not need codexhost on the remote computer.
+If you only use Codex's built-in remote coding features, you do not need codexplus on the remote computer.
 
-If Desktop or Web uses a custom Host data directory, run `codexhost remote install --shared-data /absolute/path/to/host-data` on that computer, then restart the SSH listener. Installation captures `CODEXHOST_SHARED_DATA_DIR` (or a non-SSH `CODEXHOST_DATA_DIR`) when no option is supplied and preserves the saved selection on reinstall. This shared directory is stored in the remote manifest and SSH profile; it never replaces the separate SSH-only data directory. Native agents use the shared owner for delegation reads, sends, cancellation and waits too; historical SSH-owned parents keep their local delegation owner.
+If Desktop or Web uses a custom Host data directory, run `codexplus remote install --shared-data /absolute/path/to/host-data` on that computer, then restart the SSH listener. Installation captures `CODEXPLUS_SHARED_DATA_DIR` (or a non-SSH `CODEXPLUS_DATA_DIR`) when no option is supplied and preserves the saved selection on reinstall. This shared directory is stored in the remote manifest and SSH profile; it never replaces the separate SSH-only data directory. Native agents use the shared owner for delegation reads, sends, cancellation and waits too; historical SSH-owned parents keep their local delegation owner.
 
 ### Image and file attachments
 
 External Harnesses continue to receive text and file paths, not Harness-specific image inputs. Ordinary files use Desktop's native upload and remote path references. Reading files, interpreting images, and parsing their formats depend on the Harness's tools and the selected model.
 
-For ordinary submissions to remote external Threads (including automatic submission from Desktop's local queue), if Desktop supplies inline images without a complete set of image paths in the message, codexhost uses **that same remote connection's native attachment store**, waits for successful storage, then adds remote paths to the text. Complete native image references are reused without another upload. For external starts, queued inputs and steering that reach the Host with missing image paths, the Host stores supported inline images in its own `$CODEX_HOME/attachments/codexhost-inline/` directory before forwarding their paths to the Harness. This also supports Desktop browser annotations on local external Threads. Native Codex Threads are unaffected. Harness commands and images must be sent separately, even when the command follows `## My request:` in native attachment context.
+For ordinary submissions to remote external Threads (including automatic submission from Desktop's local queue), if Desktop supplies inline images without a complete set of image paths in the message, codexplus uses **that same remote connection's native attachment store**, waits for successful storage, then adds remote paths to the text. Complete native image references are reused without another upload. For external starts, queued inputs and steering that reach the Host with missing image paths, the Host stores supported inline images in its own `$CODEX_HOME/attachments/codexplus-inline/` directory before forwarding their paths to the Harness. This also supports Desktop browser annotations on local external Threads. Native Codex Threads are unaffected. Harness commands and images must be sent separately, even when the command follows `## My request:` in native attachment context.
 
 The remote Desktop fallback uses its native `$CODEX_HOME/attachments/` management, not a separate SSH transfer channel. When native paths are only partially available, their correspondence to individual inline images is ambiguous, so all inline images are stored rather than guessing which is missing. The partial native context is retained; the Host permits surplus path references from this fallback instead of requiring an exact image count, while still rejecting insufficient references. Both fallbacks allow up to 20 images, 20 MiB per image and 32 MiB total (decoded image data). Invalid data or a storage failure prevents submission. Files are retained after submission so the Harness can read them and retries can reuse them.
 
@@ -70,9 +70,9 @@ This binding follows the attachment storage and request interfaces in Desktop 26
 Native Codex shell tools such as `gh` can fail to read a valid login-keychain credential from the default SSH security session. To use the remote Mac's logged-in desktop session, run on that Mac:
 
 ```sh
-codexhost remote stop
-codexhost remote install --session desktop
-codexhost remote start
+codexplus remote stop
+codexplus remote install --session desktop
+codexplus remote start
 ```
 
 Stopping interrupts active remote tasks. Reconnect the remote project after starting. The choice is preserved by later installs, updates and repairs. `remote status` reports `executionSession: "desktop"` when selected; an absent field means the default SSH session. Use the same commands with `--session ssh` to restore the default background execution. Existing installations stay in SSH mode unless explicitly changed. The option is macOS-only.
@@ -101,12 +101,12 @@ Each computer shows its own available actions. Operations run only when you clic
 - **Update remote service** appears when the remote end is too old to report its version. Click to install the local version over SSH, then reconfigure and start the remote service.
 - **Restart and connect** appears when a newer build is installed but an older build is running. Click to restart immediately.
 - **Reconnect** appears when a connection fails. It disconnects and connects again right away.
-- **Repair remote service** appears only when remote status is unavailable, the connection failed, or an update failed. It stops the service, removes its connection setup, configures it again and starts it. It does not uninstall or update the codexhost package.
+- **Repair remote service** appears only when remote status is unavailable, the connection failed, or an update failed. It stops the service, removes its connection setup, configures it again and starts it. It does not uninstall or update the codexplus package.
 - **Check again** retries an unavailable remote status. A failed check does not mean the service is missing.
 
 Updates, restarts and repairs run immediately and may interrupt active conversations. There is no task-completion wait.
 
-The page does not install or update in the background. These actions update codexhost software, not project files or conversation history.
+The page does not install or update in the background. These actions update codexplus software, not project files or conversation history.
 
 If the remote version is newer, update the local computer first. Reconnect if the connection does not recover after an update.
 
@@ -114,14 +114,14 @@ If the remote version is newer, update the local computer first. Reconnect if th
 
 Older remote installations cannot report their version; the page shows **Update remote service**, which is usually all you need. If the button is unavailable (the local build is not a published release) or the update fails:
 
-1. Update local codexhost to the latest version.
+1. Update local codexplus to the latest version.
 2. Run these commands in order in a terminal on the remote computer:
 
 ```bash
-codexhost remote stop
-npm install -g @codexhost/cli@latest
-codexhost remote install
-codexhost remote start
+codexplus remote stop
+npm install -g @codexplus/cli@latest
+codexplus remote install
+codexplus remote start
 ```
 
 Then reconnect to that computer from your local machine.
@@ -140,7 +140,7 @@ To test unpublished remote Host or Broker changes too, build and install the cor
 
 ## View the same conversation on both computers
 
-If the remote computer also has Codex Desktop, launch it through codexhost there. Use the same codexhost version on both computers, and use the same user account for the remote desktop login and SSH connection.
+If the remote computer also has Codex Desktop, launch it through codexplus there. Use the same codexplus version on both computers, and use the same user account for the remote desktop login and SSH connection.
 
 External Harness conversations created in an SSH project appear on the other computer automatically. This may take a few seconds initially. Both computers can show messages, replies as they arrive, and tool activity. You can also send messages, interrupt tasks, or answer approvals from either computer.
 
@@ -158,23 +158,23 @@ This applies to external Harness conversations created in SSH projects. Other lo
 | --- | --- |
 | A specific tool (Node.js, npm or Codex CLI) is not detected over SSH | Install the named tool on the remote computer, or add its existing installation to the login shell PATH, then retry. This message does not prove the tool is uninstalled. Codex CLI is the command-line tool; remote Codex Desktop is not required. |
 | The connection fails or disconnects shortly afterward | Check that SSH login works, then choose **Check again**. If the service is missing, choose **Install and connect**. If needed, follow the manual update steps and reconnect. |
-| A Harness is missing | Confirm the tool is installed and signed in on the remote computer, then click **Run connection diagnostics** on codexhost's **Connections** page. |
+| A Harness is missing | Confirm the tool is installed and signed in on the remote computer, then click **Run connection diagnostics** on codexplus's **Connections** page. |
 | Remote version information is missing or the service is outdated | Choose **Update remote service**. If it is unavailable or fails, follow **When you need to update manually** above. |
 | An update fails | Check the remote computer's internet connection and retry. If it still fails, follow the manual update steps. |
-| The other computer does not show the same conversation | Check that both computers launched Desktop through codexhost, use the same version, and use the same remote user account. If you use a custom data directory, use the same directory for both launch methods. |
-| Installation fails on a Mac | Make sure the remote Mac's desktop user is logged in, then run `codexhost remote install` again. |
+| The other computer does not show the same conversation | Check that both computers launched Desktop through codexplus, use the same version, and use the same remote user account. If you use a custom data directory, use the same directory for both launch methods. |
+| Installation fails on a Mac | Make sure the remote Mac's desktop user is logged in, then run `codexplus remote install` again. |
 
 ## Stop or uninstall
 
 Choose **Uninstall remote service** on the connection card. After confirmation, auto-connect is disabled for this connection, the remote service stops and its connection setup is removed. On Mac, the associated Harness background service is also uninstalled. The SSH connection entry, project files and chat data are kept, so the service can be installed again later. Active remote sessions are interrupted.
 
-The codexhost package is kept by default. Select **Also uninstall the codexhost package** to remove the remote computer's global npm `@codexhost/cli` after service removal succeeds. Codex CLI, Node.js and other Harnesses are kept. Only select this if the remote Desktop no longer needs that package to launch. A mismatch between the active CLI and npm's global installation rejects package removal before stopping the service; choose service-only removal or uninstall the package manually on the remote computer. If package removal fails after service removal, the page explains the partial result and allows retrying.
+The codexplus package is kept by default. Select **Also uninstall the codexplus package** to remove the remote computer's global npm `@codexplus/cli` after service removal succeeds. Codex CLI, Node.js and other Harnesses are kept. Only select this if the remote Desktop no longer needs that package to launch. A mismatch between the active CLI and npm's global installation rejects package removal before stopping the service; choose service-only removal or uninstall the package manually on the remote computer. If package removal fails after service removal, the page explains the partial result and allows retrying.
 
 When you no longer need the remote installation, run these commands on the remote computer:
 
 ```bash
-codexhost remote stop
-codexhost remote uninstall
+codexplus remote stop
+codexplus remote uninstall
 ```
 
 Stopping the service interrupts active conversations. To disconnect temporarily, use **Disconnect** on the page; you do not need to uninstall.

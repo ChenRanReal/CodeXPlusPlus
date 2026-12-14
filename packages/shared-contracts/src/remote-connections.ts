@@ -4,7 +4,7 @@ import { jsonValueSchema } from "./json-value.js";
 import { remoteUpdateParamsSchema } from "./remote-runtime.js";
 import { remoteSessionOperationSchema } from "./remote-sessions.js";
 
-export const CONSOLE_REMOTE_CONNECTIONS_METHOD = "codexhost/console/remote-connections";
+export const CONSOLE_REMOTE_CONNECTIONS_METHOD = "codexplus/console/remote-connections";
 const hostId = z.string().min(1).max(1024);
 export const codexSshConnectionSchema = z.object({
   hostId,

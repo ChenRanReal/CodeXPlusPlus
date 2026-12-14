@@ -31,10 +31,10 @@ export async function startServer(
     onSpawn?: (child: ChildProcess) => void;
   } = {},
 ): Promise<string> {
-  const data = mkdtempSync(join(tmpdir(), "codexhost-web-test-"));
+  const data = mkdtempSync(join(tmpdir(), "codexplus-web-test-"));
   // UI-only checks may target an already packaged server, without compiling
   // unrelated runtime work in progress. Distribution tests keep their own entry.
-  const bundle = process.env.CODEXHOST_TEST_WEB_BUNDLE;
+  const bundle = process.env.CODEXPLUS_TEST_WEB_BUNDLE;
   const packedEntry = bundle && entry.includes("src/main.ts") ? resolve(bundle) : undefined;
   const serverEntry = packedEntry ? [packedEntry] : entry;
   const hostArgs: string[] = [];
@@ -43,7 +43,7 @@ export async function startServer(
     t.after(() => debuggerServer.close());
     hostArgs.push("--ch-cdp", debuggerServer.endpoint);
   }
-  const extension = process.env.CODEXHOST_TEST_WEB_EXTENSION_DIRECTORY;
+  const extension = process.env.CODEXPLUS_TEST_WEB_EXTENSION_DIRECTORY;
   const fixtureData = args.includes("--data")
     ? defined(args[args.lastIndexOf("--data") + 1])
     : data;
@@ -51,7 +51,7 @@ export async function startServer(
   const tailscale = options.environment?.PATH === undefined ? fakeTailscale(t) : undefined;
   const environment = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([key]) => !key.startsWith("CODEXHOST_") && key !== "NODE_OPTIONS" && key !== "NODE_PATH",
+      ([key]) => !key.startsWith("CODEXPLUS_") && key !== "NODE_OPTIONS" && key !== "NODE_PATH",
     ),
   );
   const child = spawn(
@@ -78,9 +78,9 @@ export async function startServer(
         USERPROFILE: data,
         LOCALAPPDATA: data,
         XDG_RUNTIME_DIR: data,
-        CODEXHOST_DATA_DIR: join(data, "host"),
+        CODEXPLUS_DATA_DIR: join(data, "host"),
         CODEX_HOME: join(data, "codex"),
-        CODEXHOST_CONSOLE_PORT: "4499",
+        CODEXPLUS_CONSOLE_PORT: "4499",
         SSH_CONNECTION: "smoke",
         PATH: tailscale?.environment.PATH ?? "/usr/bin:/bin",
         ...options.environment,
@@ -120,7 +120,7 @@ export async function startServer(
       child.stdout.resume();
     };
     lines.on("line", (line) => {
-      const match = /^codexhost web: (http:\/\/\S+)/u.exec(line);
+      const match = /^codexplus web: (http:\/\/\S+)/u.exec(line);
       if (match !== null) {
         finish();
         resolve(match[1] as string);
@@ -137,7 +137,7 @@ export async function startServer(
   });
   if (extensionId) {
     const token = new URL(url).searchParams.get("token");
-    const method = "codexhost/uiExtensions/list";
+    const method = "codexplus/uiExtensions/list";
     const response = await fetch(new URL(`/api/${method}`, url), {
       method: "POST",
       headers: {

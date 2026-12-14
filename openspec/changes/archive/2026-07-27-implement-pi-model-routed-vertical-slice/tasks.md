@@ -7,14 +7,14 @@
 ## 2. 正式 Host Runtime入口与透明代理
 
 - [x] 2.1 让 Shim解析 Codex全局参数后的 `app-server`子命令，只在显式正式 Host配置下启动 Host Runtime，非 app-server和普通官方 CLI保持透明
-- [x] 2.2 在 `packages/host-runtime`组合官方 app-server、Protocol Core和 Pi Adapter，使用正式环境变量与配置，不依赖 `tools/gate-b`或 `CODEXHOST_GATE_B_*`
+- [x] 2.2 在 `packages/host-runtime`组合官方 app-server、Protocol Core和 Pi Adapter，使用正式环境变量与配置，不依赖 `tools/gate-b`或 `CODEXPLUS_GATE_B_*`
 - [x] 2.3 在 `packages/protocol-core`实现严格 LF JSONL、背压和默认原始 frame转发；日志不得污染 stdout或包含正文
 - [x] 2.4 实现官方 app-server退出、Host关闭和部分启动失败的有界清理
 
 ## 3. 技术 PoC Agent选择与 Thread路由
 
 - [x] 3.1 Launcher提供显式 `--agent codex|pi`，只通过本次受控 Desktop进程环境传递，不修改用户或全局配置
-- [x] 3.2 将内部 `codexhost/pi-native`只解码为 `{ harnessId: "pi", routeMode: "native" }`，不把 Pi实际 Model、Provider、Account或 Billing Source写成该 ID
+- [x] 3.2 将内部 `codexplus/pi-native`只解码为 `{ harnessId: "pi", routeMode: "native" }`，不把 Pi实际 Model、Provider、Account或 Billing Source写成该 ID
 - [x] 3.3 `--agent pi`时在接收真实 `thread/start`的同一处理步骤中建立 Pi绑定，不使用一次性 `nextHarness`、发送后 join或 private Renderer seam
 - [x] 3.4 对 Pi创建分配 Host Thread ID、建立进程内 Thread归属并启动 Pi Native Session，不转发官方创建或创建影子 Thread
 - [x] 3.5 `--agent codex`和非接管消息保持官方 app-server行为；后续路由只按 Thread归属

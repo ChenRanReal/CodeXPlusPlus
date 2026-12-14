@@ -5,7 +5,7 @@ import {
   resolveHarnessExecutable,
   runInstallationCommand,
   versionFromOutput,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { codeBuddyDiscoverySpec } from "./command.js";
 
 export function createCodeBuddyInstallation(environment: NodeJS.ProcessEnv) {

@@ -38,7 +38,7 @@ Host SHALL apply supported `thread/list` filters to External records using only 
 
 #### Scenario: Cwd, Provider, source, and title filters are requested
 - **WHEN** the request supplies `cwd`, `modelProviders`, `sourceKinds`, or `searchTerm`
-- **THEN** Host SHALL match External rows against persisted cwd, Provider `codexhost`, interactive source `vscode`, and persisted title respectively
+- **THEN** Host SHALL match External rows against persisted cwd, Provider `codexplus`, interactive source `vscode`, and persisted title respectively
 - **AND** it SHALL NOT read Transcript content to satisfy a filter
 
 #### Scenario: Parent or ancestor filter is requested

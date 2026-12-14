@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import { desktopSkillMentionPath, formatSkillReference } from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { desktopSkillMentionPath, formatSkillReference } from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   createFixture,
   requestId,

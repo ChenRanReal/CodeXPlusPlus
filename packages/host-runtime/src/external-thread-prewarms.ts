@@ -1,4 +1,4 @@
-import type { JsonRpcRequest } from "@codexhost/shared-contracts";
+import type { JsonRpcRequest } from "@codexplus/shared-contracts";
 import type { ExternalThread } from "./external-thread-runtime.js";
 
 const ADOPTING_METHODS = new Set([
@@ -9,12 +9,12 @@ const ADOPTING_METHODS = new Set([
   "thread/revert",
   "thread/rollback",
   "thread/delete",
-  "codexhost/thread/fork",
-  "codexhost/thread/command/execute",
-  "codexhost/thread/model/select",
-  "codexhost/thread/thinking/select",
-  "codexhost/thread/context-window/select",
-  "codexhost/thread/permission-mode/select",
+  "codexplus/thread/fork",
+  "codexplus/thread/command/execute",
+  "codexplus/thread/model/select",
+  "codexplus/thread/thinking/select",
+  "codexplus/thread/context-window/select",
+  "codexplus/thread/permission-mode/select",
 ]);
 
 /** Host-owned draft leases. Adoption and discard run on the same per-Thread request queue. */

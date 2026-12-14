@@ -154,7 +154,7 @@ it("groups consecutive native imageView items into one assistant image gallery",
   assert.deepEqual((messages[0]?.data as { message: { content: unknown[] } }).message.content, [
     {
       type: "image",
-      codexhostImageView: true,
+      codexplusImageView: true,
       attachment: {
         attachmentId: "image:/w/photo with spaces.png",
         name: "photo with spaces.png",
@@ -166,7 +166,7 @@ it("groups consecutive native imageView items into one assistant image gallery",
     },
     {
       type: "image",
-      codexhostImageView: true,
+      codexplusImageView: true,
       attachment: {
         attachmentId: "image:/w/second.png",
         name: "second.png",

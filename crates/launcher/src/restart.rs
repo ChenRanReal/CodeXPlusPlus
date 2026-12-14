@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::Duration;
 
-use codexhost_platform::{atomic_replace_file, configure_detached_service_command};
+use codexplus_platform::{atomic_replace_file, configure_detached_service_command};
 use fs2::FileExt;
 use serde::{Deserialize, Serialize};
 
@@ -106,13 +106,13 @@ pub(crate) fn record_desktop_launch(
         renderer_extension: options.renderer_extension.clone(),
         pi: options.pi.clone(),
         custom_install_root: custom_install_root.map(Path::to_path_buf),
-        web_service: env::var("CODEXHOST_WEB_SERVICE")
+        web_service: env::var("CODEXPLUS_WEB_SERVICE")
             .ok()
             .filter(|value| matches!(value.as_str(), "0" | "1")),
-        console: env::var("CODEXHOST_CONSOLE")
+        console: env::var("CODEXPLUS_CONSOLE")
             .ok()
             .filter(|value| matches!(value.as_str(), "0" | "1")),
-        dev_version: env::var("CODEXHOST_DEV_VERSION")
+        dev_version: env::var("CODEXPLUS_DEV_VERSION")
             .ok()
             .filter(|value| !value.is_empty()),
     };
@@ -237,13 +237,13 @@ fn build_relaunch_command(
             command.arg("--custom-install").arg(custom_install);
         }
         if let Some(web_service) = &record.web_service {
-            command.env("CODEXHOST_WEB_SERVICE", web_service);
+            command.env("CODEXPLUS_WEB_SERVICE", web_service);
         }
         if let Some(console) = &record.console {
-            command.env("CODEXHOST_CONSOLE", console);
+            command.env("CODEXPLUS_CONSOLE", console);
         }
         if let Some(dev_version) = &record.dev_version {
-            command.env("CODEXHOST_DEV_VERSION", dev_version);
+            command.env("CODEXPLUS_DEV_VERSION", dev_version);
         }
     } else {
         command
@@ -253,7 +253,7 @@ fn build_relaunch_command(
             .arg(host_runtime);
     }
     command
-        .env("CODEXHOST_DATA_DIR", data)
+        .env("CODEXPLUS_DATA_DIR", data)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
@@ -279,7 +279,7 @@ fn spawn_detached_worker(
         command.arg("--host-runtime").arg(host_runtime);
     }
     command
-        .env("CODEXHOST_DATA_DIR", data)
+        .env("CODEXPLUS_DATA_DIR", data)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
@@ -338,7 +338,7 @@ fn perform_restart(options: &RestartOptions, data: &Path) -> Result<(), Box<dyn 
             .as_ref()
             .is_some_and(|record| record.windows_direct)
         {
-            codexhost_platform::discover_registered_codex_desktop().map_err(Into::into)
+            codexplus_platform::discover_registered_codex_desktop().map_err(Into::into)
         } else {
             crate::discover_desktop(
                 recorded
@@ -442,7 +442,7 @@ mod tests {
 
     #[test]
     fn launch_record_round_trips_and_builds_matching_relaunch_command() {
-        let root = env::temp_dir().join(format!("codexhost-restart-test-{}", std::process::id()));
+        let root = env::temp_dir().join(format!("codexplus-restart-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         let fixture = |name: &str| {
@@ -451,9 +451,9 @@ mod tests {
             path
         };
         let record = RecordedDesktopLaunch {
-            launcher: fixture("codexhost"),
+            launcher: fixture("codexplus"),
             windows_direct: cfg!(target_os = "windows"),
-            shim: fixture("codexhost-shim"),
+            shim: fixture("codexplus-shim"),
             node: fixture("node"),
             host_runtime: fixture("host-runtime.js"),
             desktop_controller: fixture("controller.js"),
@@ -488,7 +488,7 @@ mod tests {
         assert!(
             command
                 .get_envs()
-                .any(|(key, value)| key == "CODEXHOST_WEB_SERVICE"
+                .any(|(key, value)| key == "CODEXPLUS_WEB_SERVICE"
                     && value == Some(std::ffi::OsStr::new("0")))
         );
 

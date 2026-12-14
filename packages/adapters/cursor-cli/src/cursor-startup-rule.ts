@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexhost/harness-adapter";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV } from "@codexplus/harness-adapter";
 
 /** Cursor loads this always-apply rule from the session workspace on each process start. */
 export const CURSOR_SESSION_TODO_RULE = path.join(
   ".cursor",
   "rules",
-  "codexhost-session-todos.mdc",
+  "codexplus-session-todos.mdc",
 );
 
 function ruleFile(cwd: string): string {

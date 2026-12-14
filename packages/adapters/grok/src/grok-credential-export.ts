@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { HarnessCredentialTransfer } from "@codexhost/harness-adapter";
+import type { HarnessCredentialTransfer } from "@codexplus/harness-adapter";
 
 export async function readGrokCredentials(
   environment: NodeJS.ProcessEnv,

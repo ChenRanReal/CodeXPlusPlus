@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InitializeResponse, PromptResponse } from "@agentclientprotocol/sdk";
-import type { HarnessOutput, HostInteraction, HostTurnSnapshot } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput, HostInteraction, HostTurnSnapshot } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { KimiAdapter, type KimiAcpTransportLike } from "../src/kimi-adapter.js";
 import { KimiSession } from "../src/kimi-session.js";
 import { readKimiCommandHistory } from "../src/command-history.js";
@@ -540,7 +540,7 @@ describe("Kimi PR review regressions", () => {
     }
     expect(await readFile(wirePath, "utf8")).toBe(wire);
     await resumed.close();
-    const journalPath = path.join(sessionDir, "codexhost-commands.jsonl");
+    const journalPath = path.join(sessionDir, "codexplus-commands.jsonl");
     const journal = await readFile(journalPath, "utf8");
     const options = { kimiCodeHome: home };
     await writeFile(journalPath, journal + '{"nativeTurnRef":');

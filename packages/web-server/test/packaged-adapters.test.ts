@@ -9,7 +9,7 @@ import { readPackagedAdapters } from "../src/packaged-adapters.ts";
 
 let root: string;
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "codexhost-pack-"));
+  root = mkdtempSync(join(tmpdir(), "codexplus-pack-"));
 });
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });

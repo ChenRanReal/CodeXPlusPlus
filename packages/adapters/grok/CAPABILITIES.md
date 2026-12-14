@@ -41,7 +41,7 @@
 | C2 | 手动安装指引 | 必做 | P1 | 支持 | manifest.json | test/installation.test.ts |  |
 | C3 | 版本检查与更新 | 必做 | P1 | 支持 | src/installation.ts | test/installation.test.ts | 原生更新检查无法确认最新版本时，仍显示已确认的安装版本。 |
 | C4 | 首次安装 | 可选 | P2 | 支持 | src/plugin.ts | packages/host-runtime/test/installed-harness-plugins.test.ts |  |
-| C5 | 自定义启动路径 | 条件必做 | P1 | 支持 | src/command.ts、src/plugin.ts | test/grok-command.test.ts | 支持 CODEXHOST_GROK_COMMAND；Windows 自动发现优先使用有 Cursor 迁移标记的同目录启动器 |
+| C5 | 自定义启动路径 | 条件必做 | P1 | 支持 | src/command.ts、src/plugin.ts | test/grok-command.test.ts | 支持 CODEXPLUS_GROK_COMMAND；Windows 自动发现优先使用有 Cursor 迁移标记的同目录启动器 |
 | C6 | 会话导入 | 可选 | P2 | 支持 | src/session-import.ts | test/session-import.test.ts |  |
 | C7 | 全局用量统计 | 可选 | P2 | 支持 | src/usage-statistics.ts | test/usage-statistics.test.ts |  |
 | C8 | 账号额度 | 可选 | P2 | 支持 | src/grok-credits.ts、src/grok-adapter.ts | test/grok-credits.test.ts |  |
@@ -81,7 +81,7 @@ CLI 宣告支持 `_x.ai/session/turns/list` 时，插件用 `session/load` 取�
 - `docs/harnesses/grok/permission-modes.md`、`docs/index.md`：权限接线、生效确认与验证范围。
 - `docs/architecture/harness-plugin-architecture.md`：更新 Grok 当前权限语义。
 - `openspec/specs/harness-permission-mode-control/spec.md`、`openspec/specs/grok-cli-acp-session/spec.md`：会话内切换与原生确认要求。
-- `.agents/skills/codexhost-add-harness/references/implementations.md`、`spec-session-core.md`：移除过期的 Grok 创建时固定权限示例。
+- `.agents/skills/codexplus-add-harness/references/implementations.md`、`spec-session-core.md`：移除过期的 Grok 创建时固定权限示例。
 - `packages/host-runtime/test/external-thread-runtime.test.ts`：Grok 恢复夹具使用 live 能力，验证保存的权限仍经 open 传入。
 - 权限接线无需修改公共契约或 Host / Renderer；提问 Adapter 亦只使用已有 `HostQuestionInteraction`，没有 Grok 专用公共分支。同 PR 的通用多选卡片与公共 RPC 见 `docs/architecture/harness-questions.md`。
 - `docs/harnesses/grok/questions.md`、`docs/index.md`：提问接线、答案格式与验证边界。
@@ -93,7 +93,7 @@ CLI 宣告支持 `_x.ai/session/turns/list` 时，插件用 `session/load` 取�
 | 原生边界 | 1.0.67 隔离协议探针 | 带 `_` 前缀的通知实际改变权限管理器；无前缀被拒绝；modelCalls=0 |
 | Adapter 与 Transport | Grok 包测试；关闭与并发改动后增量复验 | 通过：首次全包 251 项；随后含 Host / Renderer 的 118 项及 ACP 增量 10 项均通过 |
 | 类型 / 格式 | npm run typecheck；改动 TS 文件 ESLint 与 Prettier 检查；git diff --check | 通过 |
-| 真实原生验收 | CODEXHOST_GROK_PERMISSION_LIVE=1 的原生测试；macOS，1.0.67，本机登录，grok-4.7，local | 切换、重复选择、同 ID Resume 均通过；modelCalls=0 |
+| 真实原生验收 | CODEXPLUS_GROK_PERMISSION_LIVE=1 的原生测试；macOS，1.0.67，本机登录，grok-4.7，local | 切换、重复选择、同 ID Resume 均通过；modelCalls=0 |
 | 插件加载 / Host | buildHarnessPlugin + 临时根 loadHarnessPlugins；external-thread-runtime.test.ts | 通过；未修改 Host / Renderer 生产代码 |
 | Desktop / 委派 | 权限接线无 UI 或委派改动 | 未做真实 Desktop、SSH、Windows CLI 或完整委派验收 |
 | 提问增量 | grok-questions.test.ts、grok-acp-questions.test.ts、grok-adapter.test.ts | 107 项通过（含既有 Adapter 回归）；使用隔离 ACP 子进程和 Session 夹具，不调用真实模型 |

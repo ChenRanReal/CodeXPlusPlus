@@ -5,7 +5,7 @@ import {
   runInstallationCommand,
   runWindowsInstaller,
   userInstallationPaths,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolveKiroExecutable } from "./command.js";
 
 const listKiroMsi = [

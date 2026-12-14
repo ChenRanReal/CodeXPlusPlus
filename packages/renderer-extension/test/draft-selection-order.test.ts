@@ -1,4 +1,4 @@
-import { harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { installCurrentRendererAdapter } from "../src/versioned-renderer-adapter.js";
@@ -89,7 +89,7 @@ function setup(hostId: string) {
     dispatchEvent: events.dispatchEvent.bind(events),
     setTimeout,
     clearTimeout,
-    __codexhostHostRoutingV1: {
+    __codexplusHostRoutingV1: {
       forComposer: () => route,
       forHost: (id: string) => (id === hostId ? route : null),
       hostIdForComposer: () => hostId,
@@ -129,7 +129,7 @@ it.each(["local", "remote-ssh-discovered:linux"])(
     try {
       expect(f.adapter.applyAgent("pi", undefined, undefined, undefined, f.editor)).toBe(true);
       const first = f.readDraft().modelSettings.model;
-      expect(first).toMatch(/^codexhost\//u);
+      expect(first).toMatch(/^codexplus\//u);
       expect(f.commits.at(-1)).toEqual({ model: first, selected: first });
 
       const replacement = harnessModelRefSchema.parse({ id: "replacement-model" });
@@ -202,11 +202,11 @@ it("keeps the committed carrier when the setter evaluates the updater and then r
 it("clears the new selection if the native draft setter rejects the write", () => {
   const f = setup("local");
   try {
-    f.selections.set("client-new-thread:other", "codexhost/other");
+    f.selections.set("client-new-thread:other", "codexplus/other");
     f.rejectNextWrite();
     expect(f.adapter.applyAgent("pi", undefined, undefined, undefined, f.editor)).toBe(false);
     expect(f.readDraft()).toBe(f.original);
-    expect([...f.selections]).toEqual([["client-new-thread:other", "codexhost/other"]]);
+    expect([...f.selections]).toEqual([["client-new-thread:other", "codexplus/other"]]);
   } finally {
     f.adapter.dispose();
   }

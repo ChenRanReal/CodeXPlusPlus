@@ -1,4 +1,4 @@
-import { committedReactAncestors } from "@codexhost/desktop-control/renderer-bindings";
+import { committedReactAncestors } from "@codexplus/desktop-control/renderer-bindings";
 
 type RecordValue = Record<string, unknown>;
 type Atom = { read(get: (atom: Atom) => unknown): unknown };
@@ -123,7 +123,7 @@ export function repairSidebarThreadState(owner: unknown): SidebarThreadStateRepa
       if (
         record(value) &&
         record(value.summary) &&
-        value.summary.modelProvider === "codexhost" &&
+        value.summary.modelProvider === "codexplus" &&
         value.summary.conversationId === key.threadId &&
         value.summary.hostId === key.hostId &&
         Array.isArray(value.requests) &&

@@ -7,7 +7,7 @@ import {
   hostThreadIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { MappingStore } from "../src/index.js";
@@ -32,7 +32,7 @@ async function open(directory: string): Promise<MappingStore> {
 }
 
 async function setup(): Promise<{ directory: string; store: MappingStore }> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-injected-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-injected-"));
   directories.push(directory);
   const store = await open(directory);
   await store.createProvisional({
@@ -40,7 +40,7 @@ async function setup(): Promise<{ directory: string; store: MappingStore }> {
     createRequestId: "create-side-chat",
     harnessId,
     cwd: "/synthetic",
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "paginated",
   });

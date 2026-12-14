@@ -5,8 +5,8 @@ import {
   type HostInteraction,
   type HostQuestion,
   type InteractionRespondCommand,
-} from "@codexhost/harness-adapter";
-import { hostInteractionIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostInteractionIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 
 export type V2Interaction = {
   interaction: HostInteraction;

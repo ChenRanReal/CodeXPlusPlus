@@ -9,7 +9,7 @@ import {
   npmInstallation,
   runInstallationCommand,
   versionFromOutput,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolveKimiExecutable } from "./command.js";
 
 export function createKimiInstallation(environment: NodeJS.ProcessEnv) {

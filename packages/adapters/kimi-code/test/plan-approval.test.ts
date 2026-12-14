@@ -1,5 +1,5 @@
 import type { RequestPermissionRequest } from "@agentclientprotocol/sdk";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { projectKimiPlanApprovalRequest } from "../src/plan-approval.js";

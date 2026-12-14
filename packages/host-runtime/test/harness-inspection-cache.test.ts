@@ -1,4 +1,4 @@
-import { harnessModelCatalogSchema, harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelCatalogSchema, harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { HarnessInspectionCache } from "../src/harness-inspection-cache.js";

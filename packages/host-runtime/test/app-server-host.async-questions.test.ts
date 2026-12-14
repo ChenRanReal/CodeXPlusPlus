@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import type { DelegationControlApi, DelegationPendingQuestion } from "../src/delegation-types.js";
 import { externalClientMcp } from "../src/external-client-mcp.js";
 import { externalClientRouter } from "../src/external-client-routes.js";

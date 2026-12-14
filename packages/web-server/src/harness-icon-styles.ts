@@ -1,7 +1,7 @@
 import {
   harnessPluginDescriptorSchema,
   type HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** The same bounded presentation contract used by Desktop; no SVG markup or
  * executable plugin code crosses into the browser. Original image bytes stay

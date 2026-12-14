@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { CodexTurnProjector } from "@codexhost/protocol-core";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { CodexTurnProjector } from "@codexplus/protocol-core";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { CodeBuddySession } from "../src/session.js";
 import { fixture } from "./fixtures.js";
 

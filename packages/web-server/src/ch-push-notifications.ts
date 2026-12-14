@@ -1,4 +1,4 @@
-import type { HostClientUpdate } from "@codexhost/desktop-control";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { PushMessage, PushNotifier } from "./push.ts";
 import { threadListTitle } from "./ch-thread-title.ts";
@@ -8,7 +8,7 @@ const INTERACTION_METHODS = new Set([
   "item/fileChange/requestApproval",
   "item/tool/requestUserInput",
   "mcpServer/elicitation/request",
-  "codexhost/thread/questions/updated",
+  "codexplus/thread/questions/updated",
 ]);
 
 /** Push follows the shared Host, not browser history subscriptions. Only terminal

@@ -24,7 +24,7 @@ function successfulFetch(body: unknown): typeof fetch {
 }
 
 async function answersFixture() {
-  const directory = await mkdtemp(path.join(tmpdir(), "codexhost-cli-answers-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "codexplus-cli-answers-"));
   return {
     directory,
     async write(content: string) {
@@ -85,7 +85,7 @@ describe("delegation CLI", () => {
       0,
     );
     const text = outputText(output);
-    expect(text).toContain(`codexhost ${group} ${command}`);
+    expect(text).toContain(`codexplus ${group} ${command}`);
     if (`${group} ${command}` === "delegate start") {
       expect(text).toContain("--model <id>");
       expect(text).toContain("gpt-6.2-sol~fast");
@@ -166,7 +166,7 @@ describe("delegation CLI", () => {
       const output = new PassThrough();
       const fetchImpl = successfulFetch({});
       expect(await runDelegationCli({ arguments: ["host", help], output, fetchImpl })).toBe(0);
-      expect(outputText(output)).toContain("codexhost host info");
+      expect(outputText(output)).toContain("codexplus host info");
       expect(fetchImpl).not.toHaveBeenCalled();
     },
   );
@@ -816,7 +816,7 @@ describe("delegation CLI", () => {
     await expect(
       runDelegationCli({
         arguments: ["thread", "read", "thread-1"],
-        environment: { PATH: "/synthetic", CODEXHOST_DATA_DIR: "/synthetic" },
+        environment: { PATH: "/synthetic", CODEXPLUS_DATA_DIR: "/synthetic" },
         diagnosticOutput,
       }),
     ).resolves.toBe(1);
@@ -842,8 +842,8 @@ describe("delegation CLI", () => {
             },
           },
           externalClient: {
-            environmentVariables: ["CODEXHOST_CLIENT_TOKEN", "CODEXHOST_CLIENT_TOKEN_FILE"],
-            register: "codexhost client add <name>",
+            environmentVariables: ["CODEXPLUS_CLIENT_TOKEN", "CODEXPLUS_CLIENT_TOKEN_FILE"],
+            register: "codexplus client add <name>",
           },
         },
       },
@@ -893,7 +893,7 @@ describe("delegation CLI", () => {
   it("documents the safe native Codex environment-policy recovery", () => {
     expect(DELEGATION_HELP).toContain("shell_environment_policy");
     expect(DELEGATION_HELP).toContain("ignore_default_excludes = true");
-    expect(DELEGATION_HELP).toContain('include_only containing "CODEXHOST_RUNTIME_ENDPOINT"');
+    expect(DELEGATION_HELP).toContain('include_only containing "CODEXPLUS_RUNTIME_ENDPOINT"');
     expect(DELEGATION_HELP).toContain('Avoid unconstrained inherit = "all"');
   });
 

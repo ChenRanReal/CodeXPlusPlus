@@ -14,7 +14,7 @@ describe("WorkBuddy app discovery", () => {
         isExecutable: (candidate: string) => candidate === executable || candidate === cli,
       };
       const invocation = workBuddyInvocation(
-        { CODEXHOST_WORKBUDDY_COMMAND: directory },
+        { CODEXPLUS_WORKBUDDY_COMMAND: directory },
         false,
         dependencies,
       );
@@ -22,7 +22,7 @@ describe("WorkBuddy app discovery", () => {
       expect(invocation.arguments).toEqual(["--eval", expect.any(String), cli, "--acp"]);
       expect(invocation.environment.ELECTRON_RUN_AS_NODE).toBe("1");
       expect(() =>
-        workBuddyInvocation({ CODEXHOST_WORKBUDDY_COMMAND: directory }, false, {
+        workBuddyInvocation({ CODEXPLUS_WORKBUDDY_COMMAND: directory }, false, {
           ...dependencies,
           isExecutable: (candidate) => candidate !== cli,
         }),
@@ -48,7 +48,7 @@ describe("WorkBuddy app discovery", () => {
   ] as const)(
     "pairs an explicit %s Desktop path with only its own CLI",
     (platform, executable, cli) => {
-      const invocation = workBuddyInvocation({ CODEXHOST_WORKBUDDY_COMMAND: executable }, false, {
+      const invocation = workBuddyInvocation({ CODEXPLUS_WORKBUDDY_COMMAND: executable }, false, {
         platform,
         isExecutable: (file) => file === executable || file === cli,
       });
@@ -56,7 +56,7 @@ describe("WorkBuddy app discovery", () => {
       expect(invocation.arguments).toEqual(["--eval", expect.any(String), cli, "--acp"]);
       expect(invocation.environment.ELECTRON_RUN_AS_NODE).toBe("1");
       expect(() =>
-        workBuddyInvocation({ CODEXHOST_WORKBUDDY_COMMAND: executable }, false, {
+        workBuddyInvocation({ CODEXPLUS_WORKBUDDY_COMMAND: executable }, false, {
           platform,
           isExecutable: (file) => file !== cli,
         }),
@@ -133,7 +133,7 @@ describe("WorkBuddy app discovery", () => {
   it("does not replace a missing explicit command with an installed app", () => {
     expect(() =>
       workBuddyInvocation(
-        { USERPROFILE: "C:\\Users\\Test", CODEXHOST_WORKBUDDY_COMMAND: "C:\\missing.exe" },
+        { USERPROFILE: "C:\\Users\\Test", CODEXPLUS_WORKBUDDY_COMMAND: "C:\\missing.exe" },
         false,
         {
           platform: "win32",
@@ -249,7 +249,7 @@ describe("WorkBuddy app discovery", () => {
       const exe = `${root}\\versions\\5.12.3\\WorkBuddy-app.exe`;
       const cli = `${root}\\versions\\5.12.3\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy`;
       const files = new Set([launcher, exe, cli]);
-      const invocation = workBuddyInvocation({ CODEXHOST_WORKBUDDY_COMMAND: configured }, false, {
+      const invocation = workBuddyInvocation({ CODEXPLUS_WORKBUDDY_COMMAND: configured }, false, {
         platform: "win32",
         isDirectory: (candidate) => configuredIsDirectory && candidate === configured,
         isExecutable: (candidate) => files.has(candidate),

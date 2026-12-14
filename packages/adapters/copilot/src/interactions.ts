@@ -10,8 +10,8 @@ import {
   type HostInteraction,
   type HarnessOutput,
   type InteractionRespondCommand,
-} from "@codexhost/harness-adapter";
-import { hostInteractionIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostInteractionIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import { failure } from "./errors.js";
 import { elicitationForm, type ElicitationContext, type ElicitationResult } from "./elicitation.js";
 

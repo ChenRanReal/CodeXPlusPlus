@@ -8,7 +8,7 @@
 
 ## 1. 问题背景
 
-Issue #218 报告：DSH 在同一 Turn 中反复编辑相同文件，Codex Desktop 回合末尾的文件变更卡片出现多条相同路径，并显示“已编辑 18 个文件”，实际涉及两个文件。报告环境为 codexhost 0.6.0、Codex Desktop 26.901.6511.0、DSH 0.1.1-rc.2、Windows。
+Issue #218 报告：DSH 在同一 Turn 中反复编辑相同文件，Codex Desktop 回合末尾的文件变更卡片出现多条相同路径，并显示“已编辑 18 个文件”，实际涉及两个文件。报告环境为 codexplus 0.6.0、Codex Desktop 26.901.6511.0、DSH 0.1.1-rc.2、Windows。
 
 这不是简单的标题文案问题。当前投影混用了三种不同语义：
 

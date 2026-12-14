@@ -24,7 +24,7 @@ async function fixture(hostname = "relay.example.test") {
   let port = 0;
   const ca = await acmeServer(data, hostname, () => port);
   cleanups.push(() => ca.close());
-  vi.stubEnv("CODEXHOST_RELAY_ACME_DIRECTORY", ca.directory);
+  vi.stubEnv("CODEXPLUS_RELAY_ACME_DIRECTORY", ca.directory);
   const start = async (controlHost?: string) => {
     const relay = createRelay({
       domain: "example.test",

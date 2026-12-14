@@ -45,7 +45,7 @@ function ConvertTo-ShellPath([string]$Path) {
 
 $pwsh = ConvertTo-ShellPath (Get-Process -Id $PID).Path
 $scriptFile = ConvertTo-ShellPath $MyInvocation.MyCommand.Path
-$starter = ConvertTo-ShellPath (Join-Path (Join-Path $PSScriptRoot '../..') 'target/debug/codexhost-start.exe')
+$starter = ConvertTo-ShellPath (Join-Path (Join-Path $PSScriptRoot '../..') 'target/debug/codexplus-start.exe')
 $RuntimeDirectory = ConvertTo-ShellPath $RuntimeDirectory
 $iconPath = ConvertTo-ShellPath (Join-Path $PSScriptRoot 'CodeXPlusPlus.ico')
 $openCommand = if (Test-Path -LiteralPath $starter -PathType Leaf) {

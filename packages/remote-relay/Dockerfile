@@ -21,7 +21,7 @@ RUN node --input-type=commonjs -e '\
 COPY tsconfig.base.json ./
 COPY packages/remote-relay/tsconfig.json packages/remote-relay/tsconfig.json
 COPY packages/remote-relay/src packages/remote-relay/src
-RUN npm run build --workspace=@codexhost/remote-relay \
+RUN npm run build --workspace=@codexplus/remote-relay \
   && npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 
 FROM node:24-alpine AS runtime
@@ -30,9 +30,9 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages/remote-relay/package.json ./packages/remote-relay/package.json
 COPY --from=build /app/packages/remote-relay/dist ./packages/remote-relay/dist
 RUN chmod +x packages/remote-relay/dist/cli.js \
-  && ln -s /app/packages/remote-relay/dist/cli.js /usr/local/bin/codexhost-relay \
+  && ln -s /app/packages/remote-relay/dist/cli.js /usr/local/bin/codexplus-relay \
   && mkdir /data && chown node:node /data
-ENV CODEXHOST_RELAY_DATA_DIR=/data
+ENV CODEXPLUS_RELAY_DATA_DIR=/data
 USER node
 EXPOSE 443
-ENTRYPOINT ["codexhost-relay"]
+ENTRYPOINT ["codexplus-relay"]

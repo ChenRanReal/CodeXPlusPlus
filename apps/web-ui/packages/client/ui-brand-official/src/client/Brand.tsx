@@ -20,12 +20,12 @@ export function CodexHostMark({
       className={className}
       role="img"
       aria-label="CodeX++"
-      data-codexhost-mark="otter"
+      data-codexplus-mark="otter"
     >
       <circle className={css.darkPlate} cx="192" cy="192" r="190" fill="#f4f5f7" />
       <g className={css.otterArt} fillRule="evenodd">
         <path fill="#082e59" d={OTTER_BODY_PATH} />
-        <path fill="var(--dsh-codexhost-mark-accent, #19a785)" d={OTTER_ACCENT_PATH} />
+        <path fill="var(--dsh-codexplus-mark-accent, #19a785)" d={OTTER_ACCENT_PATH} />
       </g>
     </svg>
   );

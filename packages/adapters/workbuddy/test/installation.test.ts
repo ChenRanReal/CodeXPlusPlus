@@ -5,7 +5,7 @@ vi.mock("../src/command.js", async (original) => ({
   ...(await original<object>()),
   resolveWorkBuddyLaunch: mocks.resolve,
 }));
-vi.mock("@codexhost/harness-discovery", async (original) => ({
+vi.mock("@codexplus/harness-discovery", async (original) => ({
   ...(await original<object>()),
   runInstallationCommand: mocks.run,
   resolveNsisUninstaller: mocks.nsisUninstaller,
@@ -40,7 +40,7 @@ describe("WorkBuddy desktop application updates", () => {
     async (platform, arch, target, extension) => {
       const readProduct = vi.fn(async () => product);
       const fetchText = vi.fn(async () => feed(target));
-      const environment = { CODEXHOST_WORKBUDDY_COMMAND: "/selected/install" };
+      const environment = { CODEXPLUS_WORKBUDDY_COMMAND: "/selected/install" };
       const installation = createWorkBuddyInstallation(environment, {
         platform,
         arch,
@@ -224,7 +224,7 @@ describe("WorkBuddy desktop application updates", () => {
 
   it("wires version management through the plugin factory with the saved path taking precedence", async () => {
     const adapter = createHarnessAdapter({
-      environment: { CODEXHOST_WORKBUDDY_COMMAND: "/environment/install" },
+      environment: { CODEXPLUS_WORKBUDDY_COMMAND: "/environment/install" },
       launchCommand: "/saved/install",
       platform: process.platform,
       managedRemoteHost: false,
@@ -237,7 +237,7 @@ describe("WorkBuddy desktop application updates", () => {
       if (!("installation" in adapter)) throw new Error("Missing installation capability");
       await expect(adapter.installation("check")).rejects.toThrow("selected installation");
       expect(mocks.resolve).toHaveBeenCalledWith(
-        { CODEXHOST_WORKBUDDY_COMMAND: "/saved/install" },
+        { CODEXPLUS_WORKBUDDY_COMMAND: "/saved/install" },
         { platform: process.platform },
       );
     } finally {

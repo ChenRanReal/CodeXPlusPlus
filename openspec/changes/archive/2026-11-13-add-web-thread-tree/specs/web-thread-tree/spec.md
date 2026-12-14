@@ -18,7 +18,7 @@
 #### Scenario: 手动放置覆盖委派关系
 - **WHEN** B 是 A 的委派子 Thread，用户把 B 移到 C 下，或移到顶层
 - **THEN** B SHALL 显示在 C 下，或显示为顶层 Thread
-- **AND** B 与 A 的委派关系、委派完成通知和 `codexhost thread list --parent` 的结果 MUST NOT 改变
+- **AND** B 与 A 的委派关系、委派完成通知和 `codexplus thread list --parent` 的结果 MUST NOT 改变
 
 #### Scenario: Subagent 不受影响
 - **WHEN** 某个 Thread 有 Harness 原生 Subagent

@@ -1,5 +1,5 @@
 /**
- * codexhost Web server entry point.
+ * codexplus Web server entry point.
  *
  *   node --import tsx src/main.ts [--port 4400] [--host 127.0.0.1] [--data <dir>]
  *        [--adapters <dir>[,<dir>...]] [--harness <id>[,<id>...]]
@@ -11,7 +11,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { requestRemoteSession } from "@codexhost/desktop-control";
+import { requestRemoteSession } from "@codexplus/desktop-control";
 import { PeerHostManager, createCompositeRemoteCall } from "./peer-host-manager.ts";
 import { PeerHostStore } from "./peer-host-store.ts";
 import { PeerEndpointError, peerEndpoint, resolveServerVersion } from "./peer-manifest.ts";
@@ -59,13 +59,13 @@ import {
   reachableNetworkUrls,
 } from "./network-urls.ts";
 import { tailscaleServeState, tailscaleState } from "./tailscale-serve.ts";
-import { REMOTE_PEER_FILE_PROXY_PATH, type WebNetworkAccessUrl } from "@codexhost/shared-contracts";
+import { REMOTE_PEER_FILE_PROXY_PATH, type WebNetworkAccessUrl } from "@codexplus/shared-contracts";
 import { RequestTrust } from "./request-trust.ts";
 import { RemoteRelay } from "./remote-relay/state.ts";
 import { registerRelayRpc } from "./remote-relay/rpc.ts";
-import { DESKTOP_SCREENSHOT_PATH } from "@codexhost/shared-contracts/desktop-screenshot";
+import { DESKTOP_SCREENSHOT_PATH } from "@codexplus/shared-contracts/desktop-screenshot";
 import { DesktopScreenshots } from "./desktop-screenshot.ts";
-import { SIDEBAR_BROWSER_PATH } from "@codexhost/shared-contracts/sidebar-browser";
+import { SIDEBAR_BROWSER_PATH } from "@codexplus/shared-contracts/sidebar-browser";
 import { SidebarBrowserDirect, sidebarDirectStunUrls } from "./sidebar-browser-direct.ts";
 import { SidebarBrowser } from "./sidebar-browser.ts";
 import { registerMisc } from "./misc.ts";
@@ -102,9 +102,9 @@ import {
   SETTINGS_CHANGED_EXIT_CODE,
 } from "./background-service.ts";
 
-declare const CODEXHOST_RELEASE_WEB: boolean;
-declare const CODEXHOST_SERVER_VERSION: string;
-const RELEASE_WEB = typeof CODEXHOST_RELEASE_WEB !== "undefined" && CODEXHOST_RELEASE_WEB;
+declare const CODEXPLUS_RELEASE_WEB: boolean;
+declare const CODEXPLUS_SERVER_VERSION: string;
+const RELEASE_WEB = typeof CODEXPLUS_RELEASE_WEB !== "undefined" && CODEXPLUS_RELEASE_WEB;
 
 /** The release entry is in app/web-modules; the standalone packed entry is in app/. */
 const DISTRIBUTION_ROOT = resolve(import.meta.dirname, "..");
@@ -112,14 +112,14 @@ const PACKED_WEB = join(DISTRIBUTION_ROOT, "web");
 const PACKED = existsSync(join(PACKED_WEB, "plugins.json"));
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const SERVER_VERSION = resolveServerVersion(
-  typeof CODEXHOST_SERVER_VERSION === "string" ? CODEXHOST_SERVER_VERSION : undefined,
+  typeof CODEXPLUS_SERVER_VERSION === "string" ? CODEXPLUS_SERVER_VERSION : undefined,
   [join(DISTRIBUTION_ROOT, "package.json"), join(REPO_ROOT, "package.json")],
 );
 // A packed Web distribution ships the subprocess runner as JavaScript beside
 // the server bundle; the source package's TypeScript entry is not runnable.
 if (PACKED) {
   const runner = join(import.meta.dirname, "subprocess-runner.mjs");
-  if (existsSync(runner)) process.env.CODEXHOST_SUBPROCESS_RUNNER ??= runner;
+  if (existsSync(runner)) process.env.CODEXPLUS_SUBPROCESS_RUNNER ??= runner;
 }
 function defaultAdapterRoots(): string {
   return PACKED
@@ -135,7 +135,7 @@ const developmentOptions = {
 } as const;
 const { values } = parseArgs({
   options: {
-    "session-source": { type: "string", default: "codexhost" },
+    "session-source": { type: "string", default: "codexplus" },
     ...((RELEASE_WEB ? {} : developmentOptions) as typeof developmentOptions),
     "ch-launcher": { type: "string" },
     "ch-host-runtime": { type: "string" },
@@ -150,25 +150,25 @@ const { values } = parseArgs({
     host: { type: "string" },
     data: {
       type: "string",
-      default: process.env.CODEXHOST_WEB_DATA,
+      default: process.env.CODEXPLUS_WEB_DATA,
     },
-    adapters: { type: "string", default: process.env.CODEXHOST_ADAPTERS },
-    harness: { type: "string", default: process.env.CODEXHOST_HARNESSES },
+    adapters: { type: "string", default: process.env.CODEXPLUS_ADAPTERS },
+    harness: { type: "string", default: process.env.CODEXPLUS_HARNESSES },
     workspace: {
       type: "string",
-      default: process.env.CODEXHOST_DEFAULT_WORKSPACE ?? join(homedir(), "codexhost-workspace"),
+      default: process.env.CODEXPLUS_DEFAULT_WORKSPACE ?? join(homedir(), "codexplus-workspace"),
     },
-    token: { type: "string", default: process.env.CODEXHOST_WEB_TOKEN },
+    token: { type: "string", default: process.env.CODEXPLUS_WEB_TOKEN },
     "trusted-proxy": { type: "string" },
     "public-url": { type: "string" },
     relay: { type: "string" },
-    "import-recent": { type: "string", default: process.env.CODEXHOST_IMPORT_RECENT },
+    "import-recent": { type: "string", default: process.env.CODEXPLUS_IMPORT_RECENT },
     "safe-mode": { type: "boolean", default: false },
   },
   allowPositionals: false,
 });
 
-if (values["session-source"] !== "codexhost") throw new Error("Unknown --session-source");
+if (values["session-source"] !== "codexplus") throw new Error("Unknown --session-source");
 
 const dataRoot = resolve(
   values.data ??
@@ -180,7 +180,7 @@ const dataRoot = resolve(
     ),
 );
 const data = new DataDir(dataRoot);
-const directIceServers = sidebarDirectStunUrls(process.env.CODEXHOST_WEB_STUN_URLS);
+const directIceServers = sidebarDirectStunUrls(process.env.CODEXPLUS_WEB_STUN_URLS);
 if (values["save-service-options"]) {
   try {
     process.exit(saveServiceOptions(data, values) ? SETTINGS_CHANGED_EXIT_CODE : 0);
@@ -197,15 +197,15 @@ if (background) {
   values.host = background.host;
   values.port = String(background.port);
 } else {
-  values.host ??= process.env.CODEXHOST_WEB_HOST ?? "127.0.0.1";
-  values.port ??= process.env.CODEXHOST_WEB_PORT ?? "4400";
+  values.host ??= process.env.CODEXPLUS_WEB_HOST ?? "127.0.0.1";
+  values.port ??= process.env.CODEXPLUS_WEB_PORT ?? "4400";
 }
 const publicUrl = background
   ? background.publicUrl
-  : (values["public-url"] ?? process.env.CODEXHOST_WEB_PUBLIC_URL);
+  : (values["public-url"] ?? process.env.CODEXPLUS_WEB_PUBLIC_URL);
 const trustedProxies = background
   ? background.trustedProxies
-  : (values["trusted-proxy"] ?? process.env.CODEXHOST_WEB_TRUSTED_PROXIES);
+  : (values["trusted-proxy"] ?? process.env.CODEXPLUS_WEB_TRUSTED_PROXIES);
 const publicUrls: WebNetworkAccessUrl[] =
   publicUrl === undefined ? [] : [{ kind: "public", url: publicAccessUrl(publicUrl) }];
 const trust = new RequestTrust(trustedProxies);
@@ -222,7 +222,7 @@ const displayDirectory = resolve(
   values["ch-data"] ??
     (values["ch-control-directory"]
       ? dirname(resolve(values["ch-control-directory"]))
-      : join(homedir(), ".codexhost")),
+      : join(homedir(), ".codexplus")),
 );
 const displayEntries = () => displaySettings.entries();
 const enabledHarnesses =
@@ -238,11 +238,11 @@ const pluginSource = resolve(values["ch-plugins"] ?? values.adapters ?? defaultA
 const launcher = resolve(
   values["ch-launcher"] ??
     (PACKED
-      ? join(packagedHost, "native", process.platform === "win32" ? "codexhost.exe" : "codexhost")
+      ? join(packagedHost, "native", process.platform === "win32" ? "codexplus.exe" : "codexplus")
       : join(
           REPO_ROOT,
           "target/debug",
-          process.platform === "win32" ? "codexhost.exe" : "codexhost",
+          process.platform === "win32" ? "codexplus.exe" : "codexplus",
         )),
 );
 const npmEntrypoint = takeNpmEntrypoint();
@@ -261,7 +261,7 @@ const chHost = await createChHostClient({
       values["ch-data"] ??
         (values["ch-control-directory"]
           ? dirname(resolve(values["ch-control-directory"]))
-          : join(homedir(), ".codexhost")),
+          : join(homedir(), ".codexplus")),
     ),
     bundledPlugins:
       PACKED && pluginSource === resolve(DISTRIBUTION_ROOT, "adapters")
@@ -342,7 +342,7 @@ const assetOptions: WebAssetOptions =
     : {
         repoRoot: devWebUi ?? resolve(REPO_ROOT, "apps/web-ui"),
         plugins: CLIENT_PLUGINS,
-        globals: { ...CLIENT_GLOBALS, __CODEXHOST_DEV_WEB_UI__: devWebUi !== undefined },
+        globals: { ...CLIENT_GLOBALS, __CODEXPLUS_DEV_WEB_UI__: devWebUi !== undefined },
         title: "CodeX++",
       };
 const builtInAssets = new WebAssets(assetOptions);
@@ -388,7 +388,7 @@ if (!values["safe-mode"]) {
           "/icon-192.png",
           "/icon-512.png",
           "/sw.js",
-          "/codexhost-settings.js",
+          "/codexplus-settings.js",
           SIDEBAR_BROWSER_PATH,
         ].map((path) => ({ kind: "exact" as const, path })),
       ],
@@ -448,7 +448,7 @@ const peerManager = new PeerHostManager(
   ],
   events,
   {
-    allowLoopback: process.env.CODEXHOST_ALLOW_LOOPBACK_PEERS === "1",
+    allowLoopback: process.env.CODEXPLUS_ALLOW_LOOPBACK_PEERS === "1",
     projector: (threadId) => peerAttachments.projector(threadId),
   },
 );
@@ -944,7 +944,7 @@ const server = createWebServer((request, response) => {
       response,
       assets.dist(pathname),
       pathname.startsWith("/assets/") ? IMMUTABLE_CACHE : undefined,
-      pathname === "/codexhost-settings.js",
+      pathname === "/codexplus-settings.js",
     );
   })().catch((error: unknown) => {
     console.error("[http] request failed", error);
@@ -1024,7 +1024,7 @@ server.listen(Number(values.port), values.host, async () => {
       );
     }
   }
-  console.log(`codexhost web: ${localUrl}`);
+  console.log(`codexplus web: ${localUrl}`);
   const urls = reachableNetworkUrls(
     accessTokens !== undefined && local
       ? (await readNetworkAccess()).networkUrls

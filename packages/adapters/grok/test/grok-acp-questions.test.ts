@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { GrokAcpTransport, type GrokTransportEvent } from "../src/acp-transport.js";
 import type { GrokQuestionResponse } from "../src/grok-questions.js";

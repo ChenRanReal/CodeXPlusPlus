@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import {
   harnessInspectionSchema,
   harnessPermissionModeIdSchema,
@@ -10,7 +10,7 @@ import {
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { QoderAdapter } from "../src/qoder-adapter.js";
 import {

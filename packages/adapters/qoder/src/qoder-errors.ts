@@ -1,4 +1,4 @@
-import type { HarnessError } from "@codexhost/harness-adapter";
+import type { HarnessError } from "@codexplus/harness-adapter";
 import type { SDKResultMessage } from "./qoder-sdk-types.js";
 
 export function mapQoderResultError(result: SDKResultMessage): HarnessError {

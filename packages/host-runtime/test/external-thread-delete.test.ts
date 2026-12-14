@@ -1,9 +1,9 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { MappingStore } from "@codexhost/mapping-store";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { harnessIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { MappingStore } from "@codexplus/mapping-store";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { harnessIdSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   closeFixture,
@@ -64,7 +64,7 @@ describe("external Thread local deletion", () => {
   });
 
   it("deletes an unloaded archived mapping without opening or deleting its native Session", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-delete-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-delete-"));
     const nativeFile = path.join(directory, "native-session.jsonl");
     const history = '{"type":"message","text":"native history"}\n';
     writeFileSync(nativeFile, history);
@@ -78,7 +78,7 @@ describe("external Thread local deletion", () => {
       createRequestId: "create-unloaded",
       harnessId,
       cwd: directory,
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "legacy",
     });
@@ -263,7 +263,7 @@ describe("external Thread local deletion", () => {
       const fixture = createFixture();
       try {
         const firstId = await startPiThread(fixture);
-        const secondId = await startExternalThread(fixture, "codexhost/pi-native", 3);
+        const secondId = await startExternalThread(fixture, "codexplus/pi-native", 3);
         const first = loadedSession(fixture);
         const second = fixture.adapter.sessions[1];
         if (!second) throw new Error("Expected another Harness Session");

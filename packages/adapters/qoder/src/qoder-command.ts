@@ -5,7 +5,7 @@ import {
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoveryDependencies,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 import type { QoderVariant } from "./qoder-runtime.js";
 
@@ -13,8 +13,8 @@ export class QoderExecutableError extends Error {
   readonly code = "QODER_NOT_FOUND";
 }
 
-export const CODEXHOST_QODER_COMMAND = "CODEXHOST_QODER_COMMAND";
-export const CODEXHOST_QODERCN_COMMAND = "CODEXHOST_QODERCN_COMMAND";
+export const CODEXPLUS_QODER_COMMAND = "CODEXPLUS_QODER_COMMAND";
+export const CODEXPLUS_QODERCN_COMMAND = "CODEXPLUS_QODERCN_COMMAND";
 export const QODER_SDK_CUSTOM_BASE_URL_BYOK = "QODER_SDK_CUSTOM_BASE_URL_BYOK";
 
 export function qoderEnvironment(
@@ -35,7 +35,7 @@ function discoverySpec(variant: QoderVariant): HarnessDiscoverySpec {
   return {
     id: cn ? "qoder-cn" : "qoder",
     command,
-    commandEnvironmentVariable: cn ? CODEXHOST_QODERCN_COMMAND : CODEXHOST_QODER_COMMAND,
+    commandEnvironmentVariable: cn ? CODEXPLUS_QODERCN_COMMAND : CODEXPLUS_QODER_COMMAND,
     installRoots: {
       posix: [
         "~/.local/bin",

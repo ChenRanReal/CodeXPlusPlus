@@ -1,10 +1,10 @@
-import type { HarnessAdapter, InspectHarnessInput } from "@codexhost/harness-adapter";
+import type { HarnessAdapter, InspectHarnessInput } from "@codexplus/harness-adapter";
 import {
   catalogModelForRef,
   normalizeOfficialCodexModelRef,
   type HarnessModelCatalog,
   type HarnessModelRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export async function normalizeStoredModelRef(
   ref: HarnessModelRef,

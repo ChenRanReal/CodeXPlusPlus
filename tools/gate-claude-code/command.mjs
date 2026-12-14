@@ -32,7 +32,7 @@ function isExecutable(candidate, platform) {
 }
 
 export function resolveClaudeCommand({ env = process.env, platform = process.platform } = {}) {
-  const configured = env.CODEXHOST_CLAUDE_COMMAND;
+  const configured = env.CODEXPLUS_CLAUDE_COMMAND;
   const source = configured ? "environment" : "path";
   const command = configured || "claude";
   const resolved = executableCandidates(command, platform, env).find((candidate) =>

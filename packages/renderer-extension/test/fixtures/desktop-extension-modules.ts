@@ -1,4 +1,4 @@
-import type { HostExtensionRuntimeEntry } from "@codexhost/shared-contracts";
+import type { HostExtensionRuntimeEntry } from "@codexplus/shared-contracts";
 import type { DesktopExtensionModuleEntry } from "../../src/desktop-extension-modules.js";
 
 export function moduleEntry(

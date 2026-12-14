@@ -5,8 +5,8 @@ import type {
   HostSubagentDelegationItem,
   HostSubagentState,
   HostSubagentStatus,
-} from "@codexhost/harness-adapter";
-import type { HostItemId, HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HostItemId, HostTurnId } from "@codexplus/shared-contracts";
 
 import type { ClaudeTurnEvent, ClaudeWorkflowAgent } from "./transport.js";
 

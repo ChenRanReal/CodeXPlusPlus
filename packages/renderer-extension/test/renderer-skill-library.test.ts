@@ -5,7 +5,7 @@ import {
   formatSkillReference,
   harnessCommandDescriptorSchema,
   type SkillsChangedParams,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { installRendererDelegationMention } from "../src/renderer-delegation-mention.js";
 import { createRendererSkillLibrary } from "../src/renderer-skill-library.js";
 import { createRendererModelClient } from "../src/renderer-model-client.js";
@@ -82,7 +82,7 @@ it("groups Skills separately from commands and inserts their carrier using the n
   });
   disposers.push(() => menu.dispose());
   element.dispatchEvent(new Event("input", { bubbles: true }));
-  const root = document.querySelector("[data-codexhost-delegation-mention-menu]");
+  const root = document.querySelector("[data-codexplus-delegation-mention-menu]");
   if (!root) throw new Error("Missing menu");
   expect(root.textContent).toContain("Commands");
   expect(root.textContent).toContain("Skills");
@@ -138,13 +138,13 @@ it("uses one snapshot while searching, refreshes notifications and releases list
   library.read(element);
   expect(request).toHaveBeenCalledTimes(1);
   const change = (params: SkillsChangedParams) =>
-    notify?.({ method: "codexhost/skills/changed", params });
+    notify?.({ method: "codexplus/skills/changed", params });
   change({ cwd: "/other" });
   expect(request).toHaveBeenCalledTimes(1);
   change({});
   await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
   expect(request.mock.calls[0]?.slice(0, 2)).toEqual([
-    "codexhost/skills/list",
+    "codexplus/skills/list",
     { cwd: "/workspace" },
   ]);
   library.close();

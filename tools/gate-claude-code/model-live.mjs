@@ -23,13 +23,13 @@ function blocked(resolution) {
 }
 
 export async function runModelSwitchScenario({ repositoryRoot }) {
-  if (process.env.CODEXHOST_CLAUDE_LIVE !== "1") {
-    return blocked("Set CODEXHOST_CLAUDE_LIVE=1 after reviewing model quota effects");
+  if (process.env.CODEXPLUS_CLAUDE_LIVE !== "1") {
+    return blocked("Set CODEXPLUS_CLAUDE_LIVE=1 after reviewing model quota effects");
   }
-  const firstSelection = process.env.CODEXHOST_CLAUDE_MODEL_A;
-  const secondSelection = process.env.CODEXHOST_CLAUDE_MODEL_B;
+  const firstSelection = process.env.CODEXPLUS_CLAUDE_MODEL_A;
+  const secondSelection = process.env.CODEXPLUS_CLAUDE_MODEL_B;
   if (!firstSelection || !secondSelection || firstSelection === secondSelection) {
-    return blocked("Set two distinct callable selectable values in CODEXHOST_CLAUDE_MODEL_A/B");
+    return blocked("Set two distinct callable selectable values in CODEXPLUS_CLAUDE_MODEL_A/B");
   }
 
   const workspace = createProbeWorkspace(repositoryRoot, "live", "runtime-model-switch");

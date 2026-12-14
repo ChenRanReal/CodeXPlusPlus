@@ -7,7 +7,7 @@ import {
   parseHostUsage,
   sanitizeDiagnosticTail,
   type HostUsage,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessThinkingOptionIdSchema,
   hostItemIdSchema,
@@ -15,7 +15,7 @@ import {
   type HarnessThinkingOptionId,
   type JsonObject,
   type JsonValue,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   piHistoryMessageIdentities,
@@ -813,7 +813,7 @@ export class PiRpcSession {
       ? await ensurePiStartupPrompt(startupInstructions, environment)
       : undefined;
     const legacyContextFilter =
-      this.#options.environment?.CODEXHOST_THREAD_ID &&
+      this.#options.environment?.CODEXPLUS_THREAD_ID &&
       (this.#options.sessionFile || this.#options.forkSessionFile)
         ? await ensurePiLegacyContextFilter(environment)
         : undefined;
@@ -2326,7 +2326,7 @@ export class PiRpcSession {
     if (!child?.stdin.writable || this.#closed || this.#failed) {
       return Promise.reject(new Error("Pi RPC stdin is unavailable"));
     }
-    const id = `codexhost-${randomUUID()}`;
+    const id = `codexplus-${randomUUID()}`;
     return new Promise((resolve, reject) => {
       const pending: PendingCommand = {
         command: type,

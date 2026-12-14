@@ -69,7 +69,7 @@
   }
 
   function getNativeBridge() {
-    var candidate = window.__codexhostShell;
+    var candidate = window.__codexplusShell;
     if (candidate && typeof candidate === "object") {
       return candidate;
     }
@@ -104,8 +104,8 @@
     var version = info.version ? "v" + String(info.version).replace(/^v/, "") : "unknown";
     var diagPath =
       String(platform).toLowerCase().indexOf("win") !== -1
-        ? "%USERPROFILE%\\.codexhost\\diagnostics\\launcher-startup-v1.json"
-        : "~/.codexhost/diagnostics/launcher-startup-v1.json";
+        ? "%USERPROFILE%\\.codexplus\\diagnostics\\launcher-startup-v1.json"
+        : "~/.codexplus/diagnostics/launcher-startup-v1.json";
 
     var lines = [
       "### 问题描述 / Description",

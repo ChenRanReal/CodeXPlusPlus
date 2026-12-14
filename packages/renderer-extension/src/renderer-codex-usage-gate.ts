@@ -15,7 +15,7 @@
  * lets an active reserve exempt it, so gates are collected along the Composer's
  * committed ancestors up to the owner.
  */
-import { committedReactAncestors } from "@codexhost/desktop-control/renderer-bindings";
+import { committedReactAncestors } from "@codexplus/desktop-control/renderer-bindings";
 
 import { createRendererCodexUsageBanner } from "./renderer-codex-usage-banner.js";
 

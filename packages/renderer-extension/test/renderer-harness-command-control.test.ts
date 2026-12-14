@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { harnessCommandDescriptorSchema } from "@codexhost/shared-contracts";
+import { harnessCommandDescriptorSchema } from "@codexplus/shared-contracts";
 
 import {
   rendererHarnessCommandPresentation,

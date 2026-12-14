@@ -1,8 +1,8 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { harnessIdSchema, type HarnessInstallationState } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { harnessIdSchema, type HarnessInstallationState } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HarnessAutoUpdate } from "../src/harness-auto-update.js";
 import { HarnessInstallationTasks } from "../src/harness-installation-tasks.js";

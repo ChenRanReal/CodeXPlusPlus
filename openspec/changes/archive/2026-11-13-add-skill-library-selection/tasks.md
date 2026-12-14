@@ -3,7 +3,7 @@
 ## 1. Skill 库
 
 - [x] 1.1 新建 Skill 库包：目录清单、有界异步扫描、frontmatter 解析、真实路径去重、全局与工作区索引、新鲜期校验、并发合并与过期结果保护、错误保留。验证：单元测试覆盖嵌套与深度、符号链接循环、无效 frontmatter、已有目录新增 `SKILL.md`、权限错误保留旧结果、同名保留、过期任务不覆盖新索引；`tools/check-boundaries.mjs` 登记依赖方向，`npm run lint` 通过。
-- [x] 1.2 `shared-contracts` 新增 Skill 查询与变化通知契约；Host Runtime 启动后后台建全局索引，会话或草稿得到工作区时建工作区索引，提供 `codexhost/skills/list` 与 `codexhost/skills/changed`。验证：Host 测试覆盖查询不做文件读取、首次扫描短期限与 `complete: false`、变化后版本递增并通知、查询不启动 Harness。
+- [x] 1.2 `shared-contracts` 新增 Skill 查询与变化通知契约；Host Runtime 启动后后台建全局索引，会话或草稿得到工作区时建工作区索引，提供 `codexplus/skills/list` 与 `codexplus/skills/changed`。验证：Host 测试覆盖查询不做文件读取、首次扫描短期限与 `complete: false`、变化后版本递增并通知、查询不启动 Harness。
 
 ## 2. 删除外部 Harness 的 Skill 命令链路
 
@@ -15,7 +15,7 @@
 
 ## 4. Desktop
 
-- [x] 4.1 Desktop `#` 菜单外部 Thread 与草稿的 Skills 分组改由 Skill 库提供；选中后外部 Harness 收到规范文本；输入框与用户消息显示 Skill chip。验证：renderer-extension 与 Host 测试覆盖插入、还原与提交文本；按 codexhost-isolated-testing 在隔离 Desktop 环境实测，不能实测时如实报告。
+- [x] 4.1 Desktop `#` 菜单外部 Thread 与草稿的 Skills 分组改由 Skill 库提供；选中后外部 Harness 收到规范文本；输入框与用户消息显示 Skill chip。验证：renderer-extension 与 Host 测试覆盖插入、还原与提交文本；按 codexplus-isolated-testing 在隔离 Desktop 环境实测，不能实测时如实报告。
 
 ## 5. 文档
 

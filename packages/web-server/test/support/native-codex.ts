@@ -7,7 +7,7 @@ export function nativeCodex<T extends FakeChHost>(host: T): T {
   host.threadOwnership = (threadId) =>
     threadId.startsWith("native-") ? { threadId, owner: "codex" } : ownership(threadId);
   host.request = async <R>(method: string, params: Record<string, unknown>): Promise<R> => {
-    if (method === "codexhost/harness/inspect" && params.harnessId === "codex") {
+    if (method === "codexplus/harness/inspect" && params.harnessId === "codex") {
       host.requests.push({ method, params });
       return {
         status: "ready",
@@ -68,7 +68,7 @@ export function nativeCodex<T extends FakeChHost>(host: T): T {
       if (project) host.projectSnapshot.assignments[child.id] = project;
       return { thread: { ...structuredClone(child), turns: [] } } as R;
     }
-    if (method === "codexhost/thread/ownership/list") {
+    if (method === "codexplus/thread/ownership/list") {
       host.requests.push({ method, params });
       return {
         threads: (params.threadIds as string[]).map((threadId) =>
@@ -78,7 +78,7 @@ export function nativeCodex<T extends FakeChHost>(host: T): T {
         ),
       } as R;
     }
-    if (method === "codexhost/thread/inspect" && String(params.threadId).startsWith("native-")) {
+    if (method === "codexplus/thread/inspect" && String(params.threadId).startsWith("native-")) {
       host.requests.push({ method, params });
       return {
         owner: "codex",

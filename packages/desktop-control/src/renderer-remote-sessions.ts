@@ -1,4 +1,4 @@
-import type { RemoteSessionOperation } from "@codexhost/shared-contracts";
+import type { RemoteSessionOperation } from "@codexplus/shared-contracts";
 import { rendererRemoteDelivery } from "./renderer-remote-delivery.js";
 
 interface Request {
@@ -21,12 +21,12 @@ interface Manager {
   ): unknown;
 }
 export interface RemoteSessionTarget {
-  __codexhostRendererBindingProbeV1?: { remoteConnections(input: unknown): Promise<unknown> };
-  __codexhostHostRoutingV1?: {
+  __codexplusRendererBindingProbeV1?: { remoteConnections(input: unknown): Promise<unknown> };
+  __codexplusHostRoutingV1?: {
     knownHostIds?(): readonly string[];
     forHost(id: string): { manager: Manager } | null;
   };
-  __codexhostRemoteSessionsV1?: {
+  __codexplusRemoteSessionsV1?: {
     managers: WeakMap<
       object,
       {
@@ -50,7 +50,7 @@ export async function rendererRemoteSession(
   operation: RemoteSessionOperation,
   delivery = rendererRemoteDelivery,
 ): Promise<unknown> {
-  const routing = target.__codexhostHostRoutingV1;
+  const routing = target.__codexplusHostRoutingV1;
   if (!routing)
     throw Object.assign(new Error("Desktop remote session routing is unavailable"), {
       code: -32090,
@@ -58,7 +58,7 @@ export async function rendererRemoteSession(
   const ids = [...new Set(routing.knownHostIds?.() ?? [])].filter((id) =>
     /^remote-(?:ssh(?:-|:)|control:)/u.test(id),
   );
-  const state = (target.__codexhostRemoteSessionsV1 ??= { managers: new WeakMap() });
+  const state = (target.__codexplusRemoteSessionsV1 ??= { managers: new WeakMap() });
   const connectionGeneration = (route: object) => {
     let generation = state.managers.get(route);
     if (!generation) {
@@ -68,7 +68,7 @@ export async function rendererRemoteSession(
     return generation;
   };
   if (operation.kind === "hosts") {
-    const api = target.__codexhostRendererBindingProbeV1;
+    const api = target.__codexplusRendererBindingProbeV1;
     if (!api?.remoteConnections)
       return ids.map((hostId) => {
         const route = routing.forHost(hostId);
@@ -205,7 +205,7 @@ export async function rendererRemoteSession(
     throw connectionError("Remote connection changed; refresh before operating", true);
   if (operation.kind === "projectHarnesses") {
     const result = (await read(() =>
-      manager.sendRequest("codexhost/harness/plugins/list", {}),
+      manager.sendRequest("codexplus/harness/plugins/list", {}),
     )) as {
       plugins: Array<{ id: string; name: string; kind?: string }>;
     };
@@ -215,7 +215,7 @@ export async function rendererRemoteSession(
   }
   if (operation.kind === "inspectHarness")
     return read(() =>
-      manager.sendRequest("codexhost/harness/inspect", {
+      manager.sendRequest("codexplus/harness/inspect", {
         harnessId: operation.harnessId,
         cwd: operation.cwd,
       }),
@@ -233,7 +233,7 @@ export async function rendererRemoteSession(
       }),
     )) as { thread: { id: string } };
     const owner = (await read(() =>
-      manager.sendRequest("codexhost/thread/inspect", {
+      manager.sendRequest("codexplus/thread/inspect", {
         threadId: result.thread.id,
       }),
     )) as { owner: string; harnessId?: string };
@@ -282,7 +282,7 @@ export async function rendererRemoteSession(
       },
     );
   if (operation.kind === "usage")
-    return read(() => manager.sendRequest("codexhost/thread/usage/inspect", { threadId }));
+    return read(() => manager.sendRequest("codexplus/thread/usage/inspect", { threadId }));
   if (operation.kind === "status") {
     const result = (await read(() =>
       manager.sendRequest("thread/read", {
@@ -442,7 +442,7 @@ export async function rendererRemoteSession(
     if (header.thread) {
       const cwd = header.thread.cwd;
       try {
-        const configuration = (await manager.sendRequest("codexhost/thread/inspect", {
+        const configuration = (await manager.sendRequest("codexplus/thread/inspect", {
           threadId,
         })) as { owner?: string; harnessId?: string };
         if (routing.forHost(operation.hostId) !== route)
@@ -499,7 +499,7 @@ export async function rendererRemoteSession(
               Promise.resolve().then(() => {
                 if (routing.forHost(operation.hostId) !== route)
                   throw connectionError("Remote connection changed during read", true);
-                return manager.sendRequest("codexhost/harness/inspect", {
+                return manager.sendRequest("codexplus/harness/inspect", {
                   harnessId,
                   ...(cwd ? { cwd: cwd } : {}),
                 });
@@ -508,7 +508,7 @@ export async function rendererRemoteSession(
                 .then(() => {
                   if (routing.forHost(operation.hostId) !== route)
                     throw connectionError("Remote connection changed during read", true);
-                  return manager.sendRequest("codexhost/harness/plugins/list", {});
+                  return manager.sendRequest("codexplus/harness/plugins/list", {});
                 })
                 .catch(() => null),
             ]).then(([inspection, catalog]) => {
@@ -596,7 +596,7 @@ export async function rendererRemoteSession(
   }
   switch (operation.kind) {
     case "configure": {
-      const configuration = (await manager.sendRequest("codexhost/thread/inspect", {
+      const configuration = (await manager.sendRequest("codexplus/thread/inspect", {
         threadId,
       })) as { owner?: string };
       if (routing.forHost(operation.hostId) !== route)
@@ -605,7 +605,7 @@ export async function rendererRemoteSession(
         throw new Error("Remote Thread configuration is unavailable");
       let method: string, params: Record<string, unknown>;
       if (operation.modelId !== undefined) {
-        method = "codexhost/thread/model/select";
+        method = "codexplus/thread/model/select";
         params = {
           threadId,
           model: {
@@ -614,10 +614,10 @@ export async function rendererRemoteSession(
           },
         };
       } else if (operation.thinkingOptionId !== undefined) {
-        method = "codexhost/thread/thinking/select";
+        method = "codexplus/thread/thinking/select";
         params = { threadId, thinkingOptionId: operation.thinkingOptionId };
       } else {
-        method = "codexhost/thread/permission-mode/select";
+        method = "codexplus/thread/permission-mode/select";
         params = { threadId, permissionModeId: operation.permissionModeId };
       }
       // An unconfirmed mutation is never replayed. Rediscover controls after any outcome.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { harnessCommandCatalogSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { harnessCommandCatalogSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 
 import {
   deepSeekHarnessCommandCatalog,

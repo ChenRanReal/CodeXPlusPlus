@@ -6,7 +6,7 @@ import {
   remoteConnectionsRequestSchema,
   type RemoteConnectionsRequest,
   type RemoteConnectionsReply,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { isLocalPageUrl, serveLocalPage, type LocalPageHandle } from "./local-page-control.js";
 
 import type { ControllerLifecycle } from "./controller-lifecycle.js";
@@ -119,7 +119,7 @@ export async function startControllerAttachmentServer(
                       code: -32094,
                       message:
                         input.action === "session"
-                          ? "Remote history reply exceeds the 16 MiB limit; update codexhost on this computer to use paged history, or open this chat in Codex Desktop."
+                          ? "Remote history reply exceeds the 16 MiB limit; update codexplus on this computer to use paged history, or open this chat in Codex Desktop."
                           : "Thread snapshot exceeds the 16 MiB response limit; reduce the message page size. Oversized individual results are not supported.",
                     },
                   }) + "\n",
@@ -132,7 +132,7 @@ export async function startControllerAttachmentServer(
                   error: {
                     code: -32090,
                     message:
-                      "Remote connection management is unavailable. Restart Codex through codexhost",
+                      "Remote connection management is unavailable. Restart Codex through codexplus",
                   },
                 }) + "\n",
               ),

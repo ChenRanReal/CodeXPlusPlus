@@ -1,6 +1,6 @@
 # Harness Command Integration Guide
 
-This guide is the short checklist for adding a Harness-specific command to codexhost.
+This guide is the short checklist for adding a Harness-specific command to codexplus.
 
 ## 1. Define the command
 
@@ -47,14 +47,14 @@ If a native prompt completes without invoking the Agent or creating a history Tu
 
 Catalog reads never open or resume a Session:
 
-- `codexhost/harness/commands/inspect { harnessId, cwd? }` serves a draft before its Thread exists. Without `cwd` it returns the static Adapter metadata. With `cwd` it returns, in order: the live catalog of a loaded Session of the same Harness and workspace (for example the draft's own prewarmed Session), the workspace's cached live catalog, then the static metadata.
-- `codexhost/thread/commands/inspect { threadId }` returns the loaded Session's `session.commands.list()` when that Session is already loaded and reports live entries, and otherwise falls back like the draft read for the Thread's workspace. A listing failure or a read past the Host's one-second inspection deadline also falls back. The Renderer uses it for existing Threads and refreshes it whenever the Composer `#` menu opens.
+- `codexplus/harness/commands/inspect { harnessId, cwd? }` serves a draft before its Thread exists. Without `cwd` it returns the static Adapter metadata. With `cwd` it returns, in order: the live catalog of a loaded Session of the same Harness and workspace (for example the draft's own prewarmed Session), the workspace's cached live catalog, then the static metadata.
+- `codexplus/thread/commands/inspect { threadId }` returns the loaded Session's `session.commands.list()` when that Session is already loaded and reports live entries, and otherwise falls back like the draft read for the Thread's workspace. A listing failure or a read past the Host's one-second inspection deadline also falls back. The Renderer uses it for existing Threads and refreshes it whenever the Composer `#` menu opens.
 
 For Harnesses whose Adapter sets `liveCommandCatalog: true`, inspection results carry `source`: `live` when they include what a native Session reported for the workspace, `static` when they are the Adapter built-ins only. Other Harnesses leave `source` unset.
 
 Every live result is remembered in memory per Harness and workspace (at most 64 workspaces, least recently used first out), so a new draft in a workspace that already had a running Session shows its project commands. The cache never crosses workspaces and never survives a Host restart; the Host never starts a native process to fill it.
 
-A draft's workspace reaches the Host only through Desktop's `thread/start` prewarm. The desktop-control draft bridge publishes that `cwd` per Host (`window.__codexhostDraftWorkspacesV1` and the `codexhost:draft-workspace` event, once when the prewarm starts and again when it settles); the Renderer passes it to the draft read and refreshes the draft's catalog when it changes. A draft with no workspace uses the static catalog.
+A draft's workspace reaches the Host only through Desktop's `thread/start` prewarm. The desktop-control draft bridge publishes that `cwd` per Host (`window.__codexplusDraftWorkspacesV1` and the `codexplus:draft-workspace` event, once when the prewarm starts and again when it settles); the Renderer passes it to the draft read and refreshes the draft's catalog when it changes. A draft with no workspace uses the static catalog.
 
 When the result is `static`, the `#` menu adds a hint under the commands that the project's commands load after a message is sent. The hint shows on a bare `#` even when no command is listed, and is dropped once the query matches nothing.
 
@@ -62,10 +62,10 @@ The Composer `#` menu is the single command surface; it has no Harness-specific 
 
 `#` opens at the start of the text, after whitespace, or directly after CJK ideographs, kana, the prolonged sound mark `ー` and CJK or fullwidth punctuation, because Chinese and Japanese put no spaces between words; the fullwidth `＃` works the same way (`renderer-reference-trigger.ts`). Latin letters, digits, Hangul and ASCII punctuation before it keep `#` as text (`C#`, `issue#12`, `/#anchor`, `&#39;`), as does a leading digit (`#123`). Inside rich-text code, or after an unclosed fence or inline code span in the same text node, `#` stays text.
 
-- Selecting `/compact` or an `argumentMode: "none"` command executes it directly through `codexhost/thread/command/execute` with no text arguments, leaving the current draft and attachments untouched, even when the Harness supports optional compaction instructions. Direct commands execute only when a Thread exists; otherwise they are disabled with an explanation.
-- Selecting another text command inserts a native Composer mention chip in place of `#query` (`subagent://codexhost-command.<name>`), because literal `/command` text opens Desktop's own `/` menu. When Desktop's Composer controller is unavailable, the invocation is prefixed in the editor instead. On External Thread `turn/start` and `turn/steer` the Host restores the first chip to a leading `/command arguments` before the same catalog matching and command execution; other command chips are dropped. Only separators adjacent to removed chips are normalized; internal argument spaces, tabs and indentation are preserved. Steering retains the existing stop-then-start sequence, duplicate-message receipts and response-before-event ordering. Cancellation during command discovery prevents the replacement command from starting.
+- Selecting `/compact` or an `argumentMode: "none"` command executes it directly through `codexplus/thread/command/execute` with no text arguments, leaving the current draft and attachments untouched, even when the Harness supports optional compaction instructions. Direct commands execute only when a Thread exists; otherwise they are disabled with an explanation.
+- Selecting another text command inserts a native Composer mention chip in place of `#query` (`subagent://codexplus-command.<name>`), because literal `/command` text opens Desktop's own `/` menu. When Desktop's Composer controller is unavailable, the invocation is prefixed in the editor instead. On External Thread `turn/start` and `turn/steer` the Host restores the first chip to a leading `/command arguments` before the same catalog matching and command execution; other command chips are dropped. Only separators adjacent to removed chips are normalized; internal argument spaces, tabs and indentation are preserved. Steering retains the existing stop-then-start sequence, duplicate-message receipts and response-before-event ordering. Cancellation during command discovery prevents the replacement command from starting.
 - When every listed command is disabled and nothing else matches, the menu stays open to show why; Enter is then left to the Composer.
-- The `#` menu groups entries into Commands, Skills (from the [Skill library](skill-library.md#desktop), inserted as a separate `subagent://codexhost-skill.*` carrier that the Host restores in place to the canonical Skill link, not to a command) and delegation Agents.
+- The `#` menu groups entries into Commands, Skills (from the [Skill library](skill-library.md#desktop), inserted as a separate `subagent://codexplus-skill.*` carrier that the Host restores in place to the canonical Skill link, not to a command) and delegation Agents.
 
 The command button belongs to the active external Harness controls, near the Composer's left-side actions. It stays visible and enabled before a Thread exists and whatever the catalog or execution state, because the `#` menu also lists delegation targets. Switching to Codex hides it. The `#` menu MUST remain outside the Codex React-managed Slash command list; it owns its own focus, keyboard navigation, positioning, and scrolling.
 
@@ -75,7 +75,7 @@ Only add Renderer-specific code when the command needs a new presentation or int
 
 ## Live native catalogs
 
-When a running native Session reports its own commands, the Adapter appends them to its built-ins with `LiveHarnessCommandCatalog` / `mergeLiveHarnessCommands` from `@codexhost/harness-adapter`:
+When a running native Session reports its own commands, the Adapter appends them to its built-ins with `LiveHarnessCommandCatalog` / `mergeLiveHarnessCommands` from `@codexplus/harness-adapter`:
 
 - built-ins keep their dedicated handling and win on name clashes;
 - live entries get a namespaced id (`<harness>.slash.<name>`), `argumentMode: "text"` so the Composer claims them for the user to complete;
@@ -83,7 +83,7 @@ When a running native Session reports its own commands, the Adapter appends them
 - execution sends the native slash text (`/name arguments`) as an ordinary prompt Turn;
 - the listing never starts a native process; before the Session's process starts only built-ins are reported.
 
-Live commands are filtered by a blocklist, never an allowlist. `COMMON_EXCLUDED_LIVE_COMMANDS` in `@codexhost/harness-adapter` lists native commands that replace or reset the Session behind the Host's history, change Desktop-owned configuration (Model, effort, permissions), change trust or approval policy, need a native login or terminal UI, manage plugins or MCP, or start work that outlives the Turn (loops, schedules, background jobs, goals); names starting with `__` or `hooks-` are excluded too. Each Adapter adds its own names. Curated Adapter built-ins are not filtered. Because the Host only runs catalog commands, an excluded command is also rejected when typed.
+Live commands are filtered by a blocklist, never an allowlist. `COMMON_EXCLUDED_LIVE_COMMANDS` in `@codexplus/harness-adapter` lists native commands that replace or reset the Session behind the Host's history, change Desktop-owned configuration (Model, effort, permissions), change trust or approval policy, need a native login or terminal UI, manage plugins or MCP, or start work that outlives the Turn (loops, schedules, background jobs, goals); names starting with `__` or `hooks-` are excluded too. Each Adapter adds its own names. Curated Adapter built-ins are not filtered. Because the Host only runs catalog commands, an excluded command is also rejected when typed.
 
 | Harness | Native source | Skill signal (entries dropped) | Adapter exclusions beyond the common list |
 | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Adapter static commandCatalog (no native request or Session)
 
 Pi manual `/compact` and automatic compaction have no Host wall-clock deadline: native `compaction_end` determines their outcome. Pending Prompt and Compact response timeouts pause while compaction is active and resume afterward. Startup, other RPC responses, cancellation, and process cleanup retain their existing bounds. Live start and terminal events project one `contextCompaction` Item; Pi's persisted successful `compaction` Entry restores the same stable Item after reconnect or reload, without inferring compaction from text or Token changes. Web presents this Item as an always-visible context boundary: running while the native operation is pending, then completed, failed, or stopped from its confirmed Item outcome.
 
-For an explicit `/compact` command (identified by its catalog invocation), right before it projects a `contextCompaction` `item/started`, the Host sends `codexhost/thread/manual-compaction/started`. Automatic compaction inside other commands or ordinary Turns does not send this notification. Desktop's Renderer drops `codexhost/*` notifications before its Manager sees them, so the Renderer reads this one from the window `mcp-notification` message and registers it through Desktop's manual compaction binding, which lets Desktop's follow-up queue continue after the compaction as it does for native manual compaction. See [external Thread steering](external-thread-steering.md#手动压缩后的自动执行).
+For an explicit `/compact` command (identified by its catalog invocation), right before it projects a `contextCompaction` `item/started`, the Host sends `codexplus/thread/manual-compaction/started`. Automatic compaction inside other commands or ordinary Turns does not send this notification. Desktop's Renderer drops `codexplus/*` notifications before its Manager sees them, so the Renderer reads this one from the window `mcp-notification` message and registers it through Desktop's manual compaction binding, which lets Desktop's follow-up queue continue after the compaction as it does for native manual compaction. See [external Thread steering](external-thread-steering.md#手动压缩后的自动执行).
 
 Grok maps optional trailing text to native `userContext`. Claude `/compact`
 maps it to custom summarization instructions. `/init` and `/recap` take no
@@ -194,13 +194,13 @@ DSH bounded path index provides recursive fuzzy matching and directory navigatio
 selection inserts canonical `@path` text without reading contents or starting a Thread.
 
 `ChHarnessCommands` forwards the public catalog unchanged
-through `codexhost/thread/commands/inspect`; execution addresses the stable command ID
-through `codexhost/thread/command/execute`. It first confirms an existing local external
+through `codexplus/thread/commands/inspect`; execution addresses the stable command ID
+through `codexplus/thread/command/execute`. It first confirms an existing local external
 Thread and direct input eligibility. Unbound drafts, child/read-only Threads and official
 Codex/remote sources do not gain discovery. Reads never create or resume a Session.
 
 One exception: an official Codex draft has no Thread, so Web asks
-`codexhost/harness/commands/inspect { harnessId: "codex", cwd }` (the only draft-level
+`codexplus/harness/commands/inspect { harnessId: "codex", cwd }` (the only draft-level
 catalog on the client allowlist) for its workspace's native Skills. The Host calls the
 official `skills/list` for that `cwd` without starting a Thread, and returns Skills
 only, because `/compact` and `/review` need a Thread. A draft without a workspace gets
@@ -217,7 +217,7 @@ attachment submission, stopping or queueing. Busy/offline/in-flight requests dis
 execution. `accepted` means admission only; native progress and outcomes use the existing
 Thread projection. An uncertain write is never retried automatically. Other text selections
 insert an editable reference showing the native invocation, using the public
-`subagent://codexhost-command.<name>` carrier and the existing reference codec. Text, other
+`subagent://codexplus-command.<name>` carrier and the existing reference codec. Text, other
 reference chips and attachments remain intact. Explicit send uses the ordinary
 prompt/queue/Steer path; after Web attachment context is prepared, the existing Host
 `restoreHarnessCommandMentions` restores the invocation to the beginning before catalog

@@ -2,8 +2,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HarnessUsageEntry } from "@codexhost/harness-adapter";
-import { usageStatisticsResultSchema } from "@codexhost/shared-contracts";
+import type { HarnessUsageEntry } from "@codexplus/harness-adapter";
+import { usageStatisticsResultSchema } from "@codexplus/shared-contracts";
 
 import { ModelPriceCatalog } from "../src/model-prices.js";
 import { UsageStatistics } from "../src/usage-statistics.js";

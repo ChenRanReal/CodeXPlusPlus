@@ -14,7 +14,7 @@ connection.call("session/list", { _request: {} });
 
 2026-09-04 重新核对 exact rc.1 证据：tag `dsh-v0.1.2-rc.1` 仍指向 `a66e4702047846cdaa10c66c9d3df3951f5ea70d`；源码 `pnpm-lock.yaml` SHA256 为 `E12083149A77F790D39B64D018B6B8745C6A7AA95777ECB73E0A2F5ED5FDD0D9`。隔离 npm compiled artifact 的 lock SHA256 为 `37AF94F193173F1E51BCA1A18A5F437649775953BE4A549466F913A869060ED1`，214/214 个 `@deepseek-ai/dsh*` package 都是 `0.1.2-rc.1`，没有 nested DSH release。compiled `dsh-api-session-controller` 的 Typert metadata 固定 endpoint `session/list`、唯一参数 `_request` 和 `SessionListValue`；实现同时读取 live/cold、按 `updatedAt` 降序且不恢复 cold Agent。
 
-Mapping Store 已经是运行中 Host 的唯一 External Thread metadata 索引。手写 `~/.codexhost/mapping-store/threads/<hostThreadId>.json` 虽然形状可能正确，却会绕过内存索引、Runtime Schema、Store lock、原子替换和 `(harnessId, nativeSessionId)` 唯一检查，因此导入必须通过现有 Repository/Store API 生成同一个文件。
+Mapping Store 已经是运行中 Host 的唯一 External Thread metadata 索引。手写 `~/.codexplus/mapping-store/threads/<hostThreadId>.json` 虽然形状可能正确，却会绕过内存索引、Runtime Schema、Store lock、原子替换和 `(harnessId, nativeSessionId)` 唯一检查，因此导入必须通过现有 Repository/Store API 生成同一个文件。
 
 ## Goals / Non-Goals
 
@@ -91,7 +91,7 @@ record 使用：
 - `historyMode = paginated`
 - `turnMappings = []`
 
-`formatVersion: 1` 是 codexhost Native Ref 版本，不是 DSH journal header `version: 0`。Mapping Store 的 created/updated timestamps 表示 Host mapping 生命周期；不为保留 DSH `updatedAt` 扩展 V1 Schema。
+`formatVersion: 1` 是 codexplus Native Ref 版本，不是 DSH journal header `version: 0`。Mapping Store 的 created/updated timestamps 表示 Host mapping 生命周期；不为保留 DSH `updatedAt` 扩展 V1 Schema。
 
 provisional 后、ready commit 前的任何失败都删除 provisional。进程若在两步之间退出，Mapping Store 初始化继续按既有规则删除没有 Native Ref 的 creating record。ready commit 后，侧栏导航失败或稍后的 native resume 暂时失败都不得删除用户已确认的 mapping；原生 Session 暂时不可达与 Host metadata 持久化是两个不同边界。
 
@@ -153,6 +153,6 @@ exact `0.1.1-rc.2` compiled artifact 负向 Gate 同时通过：Legacy inspect�
 
 ## Migration Plan
 
-无持久化格式或 DSH 数据迁移。已有 DeepSeek mappings 和其他 Harness records保持不变；新导入产生普通 V1 ready record，旧版本 codexhost 仍可按已有 Native Ref 恢复它。
+无持久化格式或 DSH 数据迁移。已有 DeepSeek mappings 和其他 Harness records保持不变；新导入产生普通 V1 ready record，旧版本 codexplus 仍可按已有 Native Ref 恢复它。
 
 本 stacked branch 在父 PR 合并后 rebase 到 upstream main，再重复 exact rc.1 与 Legacy negative Gate。回滚删除两个固定方法、Adapter list seam 和设置页即可；已经导入的 ready mappings仍是合法 External Thread metadata，不应随功能回滚删除。

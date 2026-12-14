@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, type Mock } from "vitest";
 
-import type { RendererHostRouting } from "@codexhost/desktop-control/renderer-bindings";
+import type { RendererHostRouting } from "@codexplus/desktop-control/renderer-bindings";
 
 import { createRendererUsageStatisticsSource } from "../src/renderer-usage-statistics-source.js";
 
@@ -47,12 +47,12 @@ describe("desktop usage statistics transport", () => {
 
     await expect(
       source.request(
-        "codexhost/usage/statistics/get",
+        "codexplus/usage/statistics/get",
         { range: "30d" },
         "remote-ssh-codex-managed:fixture",
       ),
     ).resolves.toEqual({ remote: true });
-    expect(remote).toHaveBeenCalledWith("codexhost/usage/statistics/get", { range: "30d" });
+    expect(remote).toHaveBeenCalledWith("codexplus/usage/statistics/get", { range: "30d" });
     expect(local).not.toHaveBeenCalled();
   });
 
@@ -65,7 +65,7 @@ describe("desktop usage statistics transport", () => {
     });
 
     await expect(
-      source.request("codexhost/usage/statistics/get", {}, "remote-ssh-discovered:mac"),
+      source.request("codexplus/usage/statistics/get", {}, "remote-ssh-discovered:mac"),
     ).rejects.toThrow("Host connection is unavailable (remote-ssh-discovered:mac)");
     expect(local).not.toHaveBeenCalled();
   });

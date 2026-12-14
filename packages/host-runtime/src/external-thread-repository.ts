@@ -1,9 +1,9 @@
-import type { UsageMeasurementsSnapshot } from "@codexhost/shared-contracts";
+import type { UsageMeasurementsSnapshot } from "@codexplus/shared-contracts";
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 
-import type { HostSubagentState, HostThreadSnapshot } from "@codexhost/harness-adapter";
+import type { HostSubagentState, HostThreadSnapshot } from "@codexplus/harness-adapter";
 import {
   MappingStore,
   hasDisplacedAntigravityTurn,
@@ -23,8 +23,8 @@ import {
   type StoredThreadSummaryV1,
   type StoredTurnMappingV1,
   type ThreadMetadataPatch,
-} from "@codexhost/mapping-store";
-import type { JsonObject, TodoPlan } from "@codexhost/protocol-core";
+} from "@codexplus/mapping-store";
+import type { JsonObject, TodoPlan } from "@codexplus/protocol-core";
 import {
   THREAD_STEER_STRICT_TARGET_FIELD,
   hostThreadIdSchema,
@@ -35,7 +35,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { firstUserMessagePreview } from "./external-thread-preview.js";
 import {
   materializeExternalSubagent,
@@ -132,9 +132,9 @@ function sameMapping(left: StoredTurnMappingV1, right: StoredTurnMappingV1): boo
 }
 
 export function defaultMappingStoreDirectory(environment: NodeJS.ProcessEnv): string {
-  const dataDirectory = environment.CODEXHOST_DATA_DIR;
+  const dataDirectory = environment.CODEXPLUS_DATA_DIR;
   return path.join(
-    dataDirectory ? path.resolve(dataDirectory) : path.join(os.homedir(), ".codexhost"),
+    dataDirectory ? path.resolve(dataDirectory) : path.join(os.homedir(), ".codexplus"),
     "mapping-store",
   );
 }
@@ -682,8 +682,8 @@ export function externalThreadValue(input: {
         }
       : "vscode",
     threadSource: record.subagent ? "subAgentThreadSpawn" : null,
-    modelProvider: "codexhost",
-    cliVersion: "codexhost",
+    modelProvider: "codexplus",
+    cliVersion: "codexplus",
     [THREAD_STEER_STRICT_TARGET_FIELD]: true,
     createdAt,
     updatedAt,
@@ -711,7 +711,7 @@ export function externalThreadValue(input: {
     record.nativeSessionRef &&
     record.importSourceRef.nativeSessionId !== record.nativeSessionRef.nativeSessionId
       ? {
-          codexhostImportSource: {
+          codexplusImportSource: {
             harnessId: record.importSourceRef.harnessId,
             nativeSessionId: record.importSourceRef.nativeSessionId,
           },

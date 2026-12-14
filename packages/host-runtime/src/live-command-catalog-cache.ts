@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import type { HarnessCommandCatalog } from "@codexhost/shared-contracts";
+import type { HarnessCommandCatalog } from "@codexplus/shared-contracts";
 
 const MAX_ENTRIES = 64;
 

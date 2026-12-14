@@ -16,7 +16,7 @@
  * tokens (`/plan。`) stay plain even for a loaded name.
  */
 import type { ReactNode } from "react";
-import { skillReferences } from "@codexhost/shared-contracts";
+import { skillReferences } from "@codexplus/shared-contracts";
 import clsx from "clsx";
 import { ReferenceIconRegular } from "./ReferenceIcon.tsx";
 import css from "./user-text.module.css";
@@ -30,7 +30,7 @@ const THREAD_WIRE_RE =
   /\[@((?:\\.|[^\\\]\r\n])+)\]\((thread:\/\/[^/?#()\s<>]+\?hostId=[^&#()\s<>]+)\)/gu;
 
 /** Explicit Harness identity; ordinary subagent links are not delegation mentions. */
-const HARNESS_WIRE_RE = /\[@([^\]\n]+)\]\(<?subagent:\/\/codexhost\.([a-z0-9][a-z0-9-]*)>?\)/gu;
+const HARNESS_WIRE_RE = /\[@([^\]\n]+)\]\(<?subagent:\/\/codexplus\.([a-z0-9][a-z0-9-]*)>?\)/gu;
 
 /** Sentence punctuation a bare `@name` token may carry without being part of the reference. */
 const TRAILING_PUNCTUATION_RE = /[.,;:!?，。；：！？]+$/u;

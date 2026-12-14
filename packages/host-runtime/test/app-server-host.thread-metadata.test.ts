@@ -6,15 +6,15 @@ import type {
   HarnessResult,
   TurnStartAccepted,
   TurnStartCommand,
-} from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { JsonObject } from "@codexhost/protocol-core";
+} from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostItemIdSchema,
   hostThreadIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { DelegationControlApi } from "../src/delegation-types.js";
 import { withFailedTurns } from "../src/external-turn-projection.js";
 

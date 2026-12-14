@@ -4,7 +4,7 @@ import {
   npmInstallation,
   runInstallationCommand,
   versionFromOutput,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolveCopilotExecutable } from "./command.js";
 
 export function createCopilotInstallation(environment: NodeJS.ProcessEnv) {

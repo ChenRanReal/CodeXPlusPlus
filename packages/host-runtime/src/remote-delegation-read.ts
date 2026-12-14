@@ -1,5 +1,5 @@
-import { requestDesktopRemoteConnections } from "@codexhost/desktop-control";
-import { delegationReadParamsSchema, harnessIdSchema } from "@codexhost/shared-contracts";
+import { requestDesktopRemoteConnections } from "@codexplus/desktop-control";
+import { delegationReadParamsSchema, harnessIdSchema } from "@codexplus/shared-contracts";
 import { z } from "zod";
 import {
   DelegationControlError,

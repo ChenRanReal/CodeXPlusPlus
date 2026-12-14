@@ -8,7 +8,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 // Cargo's enclosing Windows Job does not allow service breakaway. Run the
 // fixture in our own cleanup Job, as a real supervised Desktop caller does.
 pub fn run_in_service_job() -> bool {
-    const ADMISSION: &str = "CODEXHOST_WEB_TEST_JOB_ADMISSION";
+    const ADMISSION: &str = "CODEXPLUS_WEB_TEST_JOB_ADMISSION";
     if let Some(path) = env::var_os(ADMISSION) {
         let deadline = Instant::now() + Duration::from_secs(10);
         while !std::path::Path::new(&path).exists() {
@@ -38,7 +38,7 @@ pub fn run_in_service_job() -> bool {
         .args(["--exact", name, "--nocapture"])
         .env(ADMISSION, &admission)
         .stdin(Stdio::null());
-    let mut child = codexhost_platform::spawn_supervised(&mut command).unwrap();
+    let mut child = codexplus_platform::spawn_supervised(&mut command).unwrap();
     fs::write(&admission, "admitted").unwrap();
     let status = child.wait().unwrap();
     fs::remove_dir_all(&root).unwrap();

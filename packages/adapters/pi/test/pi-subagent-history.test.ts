@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { hostItemIdSchema } from "@codexhost/shared-contracts";
+import { hostItemIdSchema } from "@codexplus/shared-contracts";
 import { PiSubagents, piSubagentId } from "../src/pi-subagents.js";
 import { piSubagentArtifact, restorePiSubagents } from "../src/pi-subagent-history.js";
 import type { PiSessionHistory } from "../src/pi-history.js";

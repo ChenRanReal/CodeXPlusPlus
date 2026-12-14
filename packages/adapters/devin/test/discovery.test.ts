@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { harnessInspectionSchema } from "@codexhost/shared-contracts";
+import { harnessInspectionSchema } from "@codexplus/shared-contracts";
 import { DevinAdapter } from "../src/adapter.js";
 import { DevinTransport } from "../src/transport.js";
 import { listDevinSessions } from "../src/sessions.js";

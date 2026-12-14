@@ -1,4 +1,4 @@
-import { WORKSPACE_CONTRACT_VERSION } from "@codexhost/shared-contracts";
+import { WORKSPACE_CONTRACT_VERSION } from "@codexplus/shared-contracts";
 
 export { hasDisplacedAntigravityTurn } from "./antigravity-turn-repair.js";
 export { MappingStore, MappingStoreError } from "./mapping-store.js";
@@ -35,6 +35,6 @@ export type { StoredSupersededSessionV1 } from "./superseded-sessions.js";
 export type { StoredSectionPlacementV1, StoredThreadSection } from "./section-placements.js";
 
 export const packageMetadata = {
-  name: "@codexhost/mapping-store",
+  name: "@codexplus/mapping-store",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
 } as const;

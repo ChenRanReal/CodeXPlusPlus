@@ -1,4 +1,4 @@
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import {
   HARNESS_SESSION_IMPORT_LIST_MAX_LENGTH,
   deepSeekModernSessionListResultSchema,
@@ -15,7 +15,7 @@ import {
   type HarnessPluginDescriptor,
   type JsonObject,
   type JsonRpcRequest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { ExternalThreadRepository } from "./external-thread-repository.js";
 import {
@@ -23,11 +23,11 @@ import {
   type PreparedSessionImportOptions,
 } from "./harness-session-import.js";
 
-const SOURCES = "codexhost/harness/session-import/sources";
-const LIST = "codexhost/harness/session-import/list";
-const IMPORT = "codexhost/harness/session-import/import";
-const LEGACY_LIST = "codexhost/deepseek/modern-session/list";
-const LEGACY_IMPORT = "codexhost/deepseek/modern-session/import";
+const SOURCES = "codexplus/harness/session-import/sources";
+const LIST = "codexplus/harness/session-import/list";
+const IMPORT = "codexplus/harness/session-import/import";
+const LEGACY_LIST = "codexplus/deepseek/modern-session/list";
+const LEGACY_IMPORT = "codexplus/deepseek/modern-session/import";
 
 export function isSessionImportRequest(method: string): boolean {
   return [SOURCES, LIST, IMPORT, LEGACY_LIST, LEGACY_IMPORT].includes(method);

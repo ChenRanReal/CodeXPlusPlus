@@ -22,6 +22,7 @@ import { RuntimeMaintenance } from "./runtime-maintenance.js";
 import { consoleEntrypoint, createHostConsoleOpener } from "./console-opener.js";
 import { createHostRestarter } from "./host-restarter.js";
 import { createHostWebOpener } from "./web-opener.js";
+import { createHostAppLogin } from "./app-login.js";
 import type { HostUpdateCoordinator } from "./update-coordinator.js";
 import type { HostReleaseAnnouncement } from "./release-announcement.js";
 import {
@@ -35,7 +36,7 @@ function desktopContext(
   base: NodeJS.ProcessEnv,
   request?: IncomingMessage,
 ): { environment: NodeJS.ProcessEnv; arguments: string[] | undefined } {
-  const raw = request?.headers["x-codexhost-desktop-context"];
+  const raw = request?.headers["x-codexplus-desktop-context"];
   if (raw === undefined) return { environment: base, arguments: undefined };
   if (typeof raw !== "string" || raw.length > 16_000)
     throw new Error("Invalid Desktop runtime context");
@@ -63,7 +64,7 @@ function desktopContext(
     environment: {
       ...withoutDesktopToolContext(base),
       ...context,
-      CODEXHOST_DATA_DIR: base.CODEXHOST_DATA_DIR,
+      CODEXPLUS_DATA_DIR: base.CODEXPLUS_DATA_DIR,
       CODEX_HOME: base.CODEX_HOME,
       [DELEGATION_RUNTIME_ENDPOINT_ENV]: base[DELEGATION_RUNTIME_ENDPOINT_ENV],
       [DELEGATION_RUNTIME_TOKEN_ENV]: base[DELEGATION_RUNTIME_TOKEN_ENV],
@@ -95,15 +96,16 @@ export function sharedHostDesktop(
   request?: IncomingMessage,
 ): RemoteAppServerSession {
   const { environment, arguments: nativeArguments } = desktopContext(options.environment, request);
-  const stockCodexPath = environment.CODEXHOST_STOCK_CODEX_PATH ?? options.stockCodex;
+  const stockCodexPath = environment.CODEXPLUS_STOCK_CODEX_PATH ?? options.stockCodex;
   if (nativeArguments && !path.isAbsolute(stockCodexPath))
     throw new Error("Desktop requires an absolute native Codex executable");
-  const runtime = environment.CODEXHOST_HOST_RUNTIME_PATH;
+  const runtime = environment.CODEXPLUS_HOST_RUNTIME_PATH;
   const runtimePath = runtime && path.isAbsolute(runtime) ? runtime : undefined;
   const entry = runtimePath ? consoleEntrypoint(runtimePath) : null;
   const delegation = options.delegation();
   const webOpener = createHostWebOpener(options.environment);
   const hostRestarter = createHostRestarter(environment);
+  const appLogin = createHostAppLogin(environment);
   const createHost = () =>
     new AppServerHost({
       stockCodexPath: options.stockCodex,
@@ -144,6 +146,7 @@ export function sharedHostDesktop(
         : {}),
       ...(webOpener ? { webOpener } : {}),
       ...(hostRestarter ? { hostRestarter } : {}),
+      ...(appLogin ? { appLogin } : {}),
       onDelegationApi: options.register,
     });
   let host: AppServerHost | undefined;

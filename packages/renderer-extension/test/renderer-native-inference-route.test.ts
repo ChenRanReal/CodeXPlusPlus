@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { createRendererModelClient } from "../src/renderer-model-client.js";
 import { usesIndependentNativeInference } from "../src/renderer-native-thread.js";
 

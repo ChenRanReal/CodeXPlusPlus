@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
 
-const root = mkdtempSync(join(tmpdir(), "codexhost-test-cli-"));
+const root = mkdtempSync(join(tmpdir(), "codexplus-test-cli-"));
 const windows = process.platform === "win32";
 after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
 if (windows) {

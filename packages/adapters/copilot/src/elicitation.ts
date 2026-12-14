@@ -1,5 +1,5 @@
 import type { SessionConfig } from "@github/copilot-sdk";
-import type { HostQuestion, HostQuestionResponse } from "@codexhost/harness-adapter";
+import type { HostQuestion, HostQuestionResponse } from "@codexplus/harness-adapter";
 import { CopilotOperationError } from "./errors.js";
 
 type Handler = NonNullable<SessionConfig["onElicitationRequest"]>;

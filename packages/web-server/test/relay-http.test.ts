@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { connect, type ConnectionOptions } from "node:tls";
 import { it, type TestContext } from "node:test";
 import { WebSocket } from "ws";
-import type { WebAccessState } from "@codexhost/shared-contracts";
+import type { WebAccessState } from "@codexplus/shared-contracts";
 import { relayIdentity } from "../src/remote-relay/identity.ts";
 import { certPath, delay, keyPath, relayData, startRelay } from "./support/relay.ts";
 import { defined } from "./support/defined.ts";
@@ -44,7 +44,7 @@ async function fixture(t: TestContext, certificate = true) {
           NODE_EXTRA_CA_CERTS: certPath,
           HTTPS_PROXY: "",
           https_proxy: "",
-          CODEXHOST_RELAY_ACME_DIRECTORY: ca.directory,
+          CODEXPLUS_RELAY_ACME_DIRECTORY: ca.directory,
         },
       },
     ),
@@ -53,10 +53,10 @@ async function fixture(t: TestContext, certificate = true) {
   const body = (method: string, args = {}) =>
     JSON.stringify({ type: "client-request", rpcId: "test", method, payload: { args } });
   const access = async (): Promise<WebAccessState> => {
-    const response = await fetch(new URL("/api/codexhost/accessTokenGet", local), {
+    const response = await fetch(new URL("/api/codexplus/accessTokenGet", local), {
       method: "POST",
       headers: { authorization: `Bearer ${localToken}` },
-      body: body("codexhost/accessTokenGet"),
+      body: body("codexplus/accessTokenGet"),
     });
     return (await response.json()).result.value;
   };
@@ -125,17 +125,17 @@ it("terminates real phone TLS for login, RPC and WebSocket, with relay trust and
   });
   assert.equal(login.status, 200);
   const cookie = defined(login.headers["set-cookie"]?.[0]);
-  assert.match(cookie, /^__Host-codexhost_token=/);
+  assert.match(cookie, /^__Host-codexplus_token=/);
   assert.match(cookie, /; Path=\/; HttpOnly; SameSite=Lax; Max-Age=31536000; Secure$/);
   assert.doesNotMatch(cookie, /Domain=/i);
   const auth = { cookie: defined(cookie.split(";")[0]) };
   assert.equal((await f.send("/", undefined, auth)).status, 200);
   assert.equal(
-    (await f.send("/api/auth/status", undefined, { cookie: `codexhost_token=${f.state.secret}` }))
+    (await f.send("/api/auth/status", undefined, { cookie: `codexplus_token=${f.state.secret}` }))
       .status,
     401,
   );
-  const config = await f.send("/api/codexhost/pushConfig", f.body("codexhost/pushConfig"), auth);
+  const config = await f.send("/api/codexplus/pushConfig", f.body("codexplus/pushConfig"), auth);
   assert.equal(JSON.parse(config.body.toString()).result.ok, true);
   const status = await f.send("/api/auth/status", undefined, auth);
   assert.deepEqual(JSON.parse(status.body.toString()), { authenticated: true, local: false });
@@ -152,7 +152,7 @@ it("terminates real phone TLS for login, RPC and WebSocket, with relay trust and
     (await f.send("/api/auth/status", undefined, { authorization: `Bearer ${localToken}` })).status,
     401,
   );
-  for (const method of ["codexhost/accessTokenGet", "codexhost/uiExtensions/list"]) {
+  for (const method of ["codexplus/accessTokenGet", "codexplus/uiExtensions/list"]) {
     const reply = await f.send(`/api/${method}`, f.body(method), forged);
     assert.equal(JSON.parse(reply.body.toString()).result.ok, true, method);
   }
@@ -180,7 +180,7 @@ it("terminates real phone TLS for login, RPC and WebSocket, with relay trust and
   const logout = await f.send("/api/auth/logout", "{}", auth);
   assert.match(
     defined(logout.headers["set-cookie"]?.[0]),
-    /^__Host-codexhost_token=; .*Max-Age=0; Secure$/,
+    /^__Host-codexplus_token=; .*Max-Age=0; Secure$/,
   );
 });
 

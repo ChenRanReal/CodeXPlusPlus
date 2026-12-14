@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use codexhost_platform::{
+use codexplus_platform::{
     PlatformError, configure_background_command, configure_detached_service_command,
     node_entrypoint_path, process_identity, spawn_supervised, terminate_process_identity,
 };
@@ -25,11 +25,11 @@ struct ReadyOwner {
     #[serde(default)]
     version: Option<String>,
 }
-fn owner_snapshot(data: &Path) -> Option<codexhost_platform::ProcessIdentity> {
+fn owner_snapshot(data: &Path) -> Option<codexplus_platform::ProcessIdentity> {
     let record = fs::read(data.join("shared-host-ready.json"))
         .ok()
         .and_then(|bytes| serde_json::from_slice::<ReadyOwner>(&bytes).ok())?;
-    codexhost_platform::process_instance(record.pid, record.started_at_micros)
+    codexplus_platform::process_instance(record.pid, record.started_at_micros)
 }
 fn owner_ready(data: &Path) -> bool {
     owner_snapshot(data).is_some()
@@ -42,7 +42,7 @@ pub(super) fn current_runtime(data: &Path) -> Option<(PathBuf, Option<String>)> 
     Some((record.runtime, record.version))
 }
 fn publish_ready(data: &Path, pid: u32, runtime: &Path) -> Result<(), Box<dyn Error>> {
-    let live = codexhost_platform::process_snapshot(pid)?;
+    let live = codexplus_platform::process_snapshot(pid)?;
     let bytes = serde_json::to_vec(&ReadyOwner {
         pid,
         started_at_micros: live.started_at_micros,
@@ -62,7 +62,7 @@ fn publish_ready(data: &Path, pid: u32, runtime: &Path) -> Result<(), Box<dyn Er
     file.write_all(&bytes)?;
     file.sync_all()?;
     drop(file);
-    codexhost_platform::atomic_replace_file(&temporary, &data.join("shared-host-ready.json"))?;
+    codexplus_platform::atomic_replace_file(&temporary, &data.join("shared-host-ready.json"))?;
     Ok(())
 }
 
@@ -129,13 +129,13 @@ pub(super) fn clean(command: &mut Command) {
         {
             continue;
         }
-        if upper == "CODEXHOST_WEB_SERVICE"
-            || upper == "CODEXHOST_TRACE_SESSION_LIST"
-            || upper == "CODEXHOST_EXTERNAL_CLIENT_PORT"
+        if upper == "CODEXPLUS_WEB_SERVICE"
+            || upper == "CODEXPLUS_TRACE_SESSION_LIST"
+            || upper == "CODEXPLUS_EXTERNAL_CLIENT_PORT"
         {
             continue;
         }
-        if upper.starts_with("CODEXHOST_") || upper == "NODE_OPTIONS" || upper == "NODE_PATH" {
+        if upper.starts_with("CODEXPLUS_") || upper == "NODE_OPTIONS" || upper == "NODE_PATH" {
             command.env_remove(key);
         }
     }
@@ -160,7 +160,7 @@ pub(super) fn publish_status(file: &Path, message: &str) -> Result<(), Box<dyn E
         handle.write_all(message.as_bytes())?;
         handle.sync_all()?;
         drop(handle);
-        codexhost_platform::atomic_replace_file(&temporary, file)?;
+        codexplus_platform::atomic_replace_file(&temporary, file)?;
         Ok(())
     })();
     let _ = fs::remove_file(temporary);
@@ -201,7 +201,7 @@ fn ensure(arguments: &[String], options: Options) -> Result<(), Box<dyn Error>> 
         .arg(&ready);
     clean(&mut command);
     // The supervisor starts the Updater, which must rediscover the portable Desktop.
-    let desktop_root_env = codexhost_platform::CUSTOM_INSTALL_ROOT_ENV;
+    let desktop_root_env = codexplus_platform::CUSTOM_INSTALL_ROOT_ENV;
     if let Some(root) = env::var_os(desktop_root_env).filter(|root| Path::new(root).is_absolute()) {
         command.env(desktop_root_env, root);
     }
@@ -237,7 +237,7 @@ fn serve(mut options: Options) -> Result<(), Box<dyn Error>> {
         return publish_status(ready, "ready\n");
     }
     if !options.extras.iter().any(|value| value == "--stock-codex")
-        && let Ok(installation) = codexhost_platform::discover_codex_desktop()
+        && let Ok(installation) = codexplus_platform::discover_codex_desktop()
     {
         options.extras.push("--stock-codex".into());
         options.extras.push(
@@ -247,7 +247,7 @@ fn serve(mut options: Options) -> Result<(), Box<dyn Error>> {
                 .into_owned(),
         );
     }
-    let _independent = codexhost_platform::register_independent_service()?;
+    let _independent = codexplus_platform::register_independent_service()?;
     let node_ready = ready.with_extension("node");
     let mut command = Command::new(&options.node);
     clean(&mut command);
@@ -255,25 +255,25 @@ fn serve(mut options: Options) -> Result<(), Box<dyn Error>> {
         .current_dir(&options.data)
         .arg("--disable-warning=UNDICI-EHPA")
         .arg(node_entrypoint_path(&options.runtime))
-        .arg("--codexhost-shared-host")
+        .arg("--codexplus-shared-host")
         .arg("--data")
         .arg(&options.data)
         .arg("--ready-file")
         .arg(&node_ready)
         .args(options.extras)
-        .env("CODEXHOST_DATA_DIR", &options.data)
-        .env("CODEXHOST_HOST_RUNTIME_PATH", &options.runtime)
-        .env("CODEXHOST_CLI_NODE_PATH", &options.node)
-        .env("CODEXHOST_HOST_NODE_PATH", &options.node)
-        .env("CODEXHOST_LAUNCHER_EXECUTABLE", env::current_exe()?)
-        .env("CODEXHOST_LAUNCHER_PID", std::process::id().to_string())
+        .env("CODEXPLUS_DATA_DIR", &options.data)
+        .env("CODEXPLUS_HOST_RUNTIME_PATH", &options.runtime)
+        .env("CODEXPLUS_CLI_NODE_PATH", &options.node)
+        .env("CODEXPLUS_HOST_NODE_PATH", &options.node)
+        .env("CODEXPLUS_LAUNCHER_EXECUTABLE", env::current_exe()?)
+        .env("CODEXPLUS_LAUNCHER_PID", std::process::id().to_string())
         .env(
-            "CODEXHOST_RUNTIME_DESCRIPTOR_PATH",
+            "CODEXPLUS_RUNTIME_DESCRIPTOR_PATH",
             crate::runtime_instance::default_descriptor_path()?,
         )
-        .env("CODEXHOST_UPDATE_SERVICE", "1")
+        .env("CODEXPLUS_UPDATE_SERVICE", "1")
         // Host-side fetch (for example voice transcription) follows the system proxy.
-        .envs(codexhost_platform::proxy_environment());
+        .envs(codexplus_platform::proxy_environment());
     configure_background_command(&mut command);
     let mut child = spawn_supervised(&mut command)?;
     let result = (|| -> Result<(), Box<dyn Error>> {
@@ -301,7 +301,7 @@ fn serve(mut options: Options) -> Result<(), Box<dyn Error>> {
                     &options.data,
                 )
             {
-                eprintln!("codexhost update handoff: {error}");
+                eprintln!("codexplus update handoff: {error}");
             }
             thread::sleep(Duration::from_millis(100));
         }
@@ -324,8 +324,8 @@ fn serve(mut options: Options) -> Result<(), Box<dyn Error>> {
 // The supervisor exits after cleaning its managed children. This wait is only
 // for normal shutdown; it is not a startup lock or a crash-recovery proof.
 pub(super) fn wait_for_shutdown(
-    owner: Option<&codexhost_platform::ProcessIdentity>,
-    supervisor: Option<&codexhost_platform::ProcessIdentity>,
+    owner: Option<&codexplus_platform::ProcessIdentity>,
+    supervisor: Option<&codexplus_platform::ProcessIdentity>,
     timeout: Duration,
 ) -> Result<(), Box<dyn Error>> {
     let Some(target) = supervisor.or(owner) else {
@@ -373,12 +373,12 @@ fn stop(options: &Options) -> Result<(), Box<dyn Error>> {
     let supervisor = owner
         .as_ref()
         .filter(|owner| owner.parent_id > 1)
-        .and_then(|owner| codexhost_platform::process_identity(owner.parent_id).ok());
+        .and_then(|owner| codexplus_platform::process_identity(owner.parent_id).ok());
     let mut command = Command::new(&options.node);
     clean(&mut command);
     let status = command
         .arg(node_entrypoint_path(&options.runtime))
-        .arg("--codexhost-shared-host")
+        .arg("--codexplus-shared-host")
         .arg("--data")
         .arg(&options.data)
         .arg("--stop")
@@ -426,7 +426,7 @@ pub fn run(arguments: &[String]) -> Result<(), Box<dyn Error>> {
     let action = arguments.first().map(String::as_str).unwrap_or("");
     if arguments.is_empty() {
         return Err(
-            "usage: codexhost host <ensure|restart|stop> --node <file> --host-runtime <file> --data <directory>"
+            "usage: codexplus host <ensure|restart|stop> --node <file> --host-runtime <file> --data <directory>"
                 .into(),
         );
     }
@@ -456,7 +456,7 @@ pub fn run(arguments: &[String]) -> Result<(), Box<dyn Error>> {
             Ok(())
         }
         _ => Err(
-            "usage: codexhost host <ensure|restart|stop> --node <file> --host-runtime <file> --data <directory>"
+            "usage: codexplus host <ensure|restart|stop> --node <file> --host-runtime <file> --data <directory>"
                 .into(),
         ),
     }

@@ -1,7 +1,7 @@
 import {
   THREAD_REFERENCE_SOURCE_HOST_PARAM,
   THREAD_STEER_DELIVERY_PARAM,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { inspectRendererSteeringDelivery } from "./renderer-steering-delivery.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -372,7 +372,7 @@ export function installRendererExternalSteering(
           resumeQueue();
         } catch {
           // Never turn an accepted input into a failed delivery (and invite a retry).
-          console.error("codexhost could not restore follow-up queue state after steering");
+          console.error("codexplus could not restore follow-up queue state after steering");
         }
         return { turnId: response.turn.id };
       })

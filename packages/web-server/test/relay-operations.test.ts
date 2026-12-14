@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { rmSync } from "node:fs";
 import { it, type TestContext } from "node:test";
-import type { RelayOptions, RegistrationRequest } from "@codexhost/remote-relay";
+import type { RelayOptions, RegistrationRequest } from "@codexplus/remote-relay";
 import { readServiceOptions, saveServiceOptions } from "../src/background-service.ts";
 import { RemoteRelay } from "../src/remote-relay/state.ts";
 import { RequestTrust } from "../src/request-trust.ts";
@@ -17,16 +17,16 @@ async function fixture(t: TestContext, check: NonNullable<RelayOptions["check"]>
     return true;
   });
   const previous = {
-    directory: process.env.CODEXHOST_RELAY_ACME_DIRECTORY,
+    directory: process.env.CODEXPLUS_RELAY_ACME_DIRECTORY,
     upper: process.env.HTTPS_PROXY,
     lower: process.env.https_proxy,
   };
-  process.env.CODEXHOST_RELAY_ACME_DIRECTORY = ca.directory;
+  process.env.CODEXPLUS_RELAY_ACME_DIRECTORY = ca.directory;
   process.env.HTTPS_PROXY = "";
   process.env.https_proxy = "";
   t.after(() => {
     for (const [key, value] of [
-      ["CODEXHOST_RELAY_ACME_DIRECTORY", previous.directory],
+      ["CODEXPLUS_RELAY_ACME_DIRECTORY", previous.directory],
       ["HTTPS_PROXY", previous.upper],
       ["https_proxy", previous.lower],
     ] as const) {

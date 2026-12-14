@@ -13,7 +13,7 @@ import { readdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
-import type { NativeCheckpointRef, NativeSessionRef } from "@codexhost/shared-contracts";
+import type { NativeCheckpointRef, NativeSessionRef } from "@codexplus/shared-contracts";
 import type { CursorTransportOptions } from "./transport.js";
 import {
   cursorConfigDirectory,
@@ -140,7 +140,7 @@ export async function forkCursorSession(
     throw new Error("Cursor rollback requires an idle source");
   signal.throwIfAborted();
   const sourceDirectory = cursorSessionDirectory(source.nativeSessionId, options.environment);
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "codexhost-cursor-fork-"));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "codexplus-cursor-fork-"));
   let target: string | undefined;
   let committed = false;
   const discard = async () => {

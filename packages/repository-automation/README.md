@@ -1,4 +1,4 @@
-# @codexhost/repository-automation
+# @codexplus/repository-automation
 
 私有、无第三方运行时依赖的源码 ESM 包。通过公共 `index.mjs` 供可信 GitHub 工作流使用，不打包进 Host 产品。
 

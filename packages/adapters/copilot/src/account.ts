@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 import type { CopilotClient, CopilotSession, GetAuthStatusResponse } from "@github/copilot-sdk";
-import type { AccountCreditsSnapshot, HarnessAccountSnapshot } from "@codexhost/shared-contracts";
+import type { AccountCreditsSnapshot, HarnessAccountSnapshot } from "@codexplus/shared-contracts";
 import { createCopilotClient } from "./client.js";
 import { bounded, nativeError } from "./errors.js";
 import { projectCopilotAccount } from "./account-usage.js";

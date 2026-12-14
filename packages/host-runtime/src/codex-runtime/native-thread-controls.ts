@@ -1,9 +1,9 @@
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
 import {
   harnessCommandCatalogSchema,
   harnessCommandDescriptorSchema,
   harnessConfigurationStateSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { officialCodexModelRef } from "../official-codex-model-ref.js";
 
 const isRecord = (value: unknown): value is JsonObject =>

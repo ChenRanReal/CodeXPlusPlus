@@ -4,7 +4,7 @@ import {
   harnessAutoUpdateDue,
   harnessAutoUpdateEligible,
   type HarnessAutoUpdateSettings,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const daily: HarnessAutoUpdateSettings = { ...DEFAULT_HARNESS_AUTO_UPDATE_SETTINGS };
 

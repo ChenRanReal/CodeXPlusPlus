@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
 import { ClientChannelEvents } from "../src/client-channel-events.js";
 import { NativeClientChannel } from "../src/native-client-channel.js";
 import { officialCodexModelRef } from "../src/official-codex-model-ref.js";
@@ -9,7 +9,7 @@ import type { DelegationControlApi } from "../src/delegation-types.js";
 import {
   HARNESS_MODEL_LABEL_MAX_LENGTH,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const cleanup: Array<() => void | Promise<void>> = [];
 afterEach(async () => {
@@ -57,7 +57,7 @@ it("advertises Fast and Ultrafast only from the official service tiers", async (
       fixture.official.stdout.write(`${JSON.stringify({ id: request.id, result })}\n`);
     }
   });
-  const reply = await fixture.host.handleClientRequest("codexhost/harness/inspect", {
+  const reply = await fixture.host.handleClientRequest("codexplus/harness/inspect", {
     harnessId: "codex",
   });
   expect(reply).toMatchObject({
@@ -120,7 +120,7 @@ it("changes the native speed tier only after matching confirmation, preserving T
   for (const tier of ["priority", "ultrafast", null, "ultrafast"]) {
     let resolved = false;
     const selecting = fixture.host
-      .handleClientRequest("codexhost/thread/model/select", {
+      .handleClientRequest("codexplus/thread/model/select", {
         threadId: "official",
         model: officialCodexModelRef("native", tier),
       })
@@ -143,7 +143,7 @@ it("changes the native speed tier only after matching confirmation, preserving T
       },
     });
   }
-  const thinking = fixture.host.handleClientRequest("codexhost/thread/thinking/select", {
+  const thinking = fixture.host.handleClientRequest("codexplus/thread/thinking/select", {
     threadId: "official",
     thinkingOptionId: "low",
   });
@@ -246,12 +246,12 @@ it("projects confirmed Fast on creation, resume and Desktop settings changes wit
   });
   const fast = { id: "native", serviceTier: "priority" };
   await channel.request("thread/start", {});
-  expect(await channel.request("codexhost/thread/inspect", { threadId: "official" })).toMatchObject(
+  expect(await channel.request("codexplus/thread/inspect", { threadId: "official" })).toMatchObject(
     { result: { effectiveModel: fast } },
   );
   expect(request).toHaveBeenCalledTimes(1);
   await channel.request("thread/resume", { threadId: "official" });
-  expect(await channel.request("codexhost/thread/inspect", { threadId: "official" })).toMatchObject(
+  expect(await channel.request("codexplus/thread/inspect", { threadId: "official" })).toMatchObject(
     { result: { effectiveModel: fast } },
   );
   channel.observeMessage({
@@ -261,7 +261,7 @@ it("projects confirmed Fast on creation, resume and Desktop settings changes wit
       threadSettings: { model: "native", serviceTier: null, effort: "low" },
     },
   });
-  expect(await channel.request("codexhost/thread/inspect", { threadId: "official" })).toMatchObject(
+  expect(await channel.request("codexplus/thread/inspect", { threadId: "official" })).toMatchObject(
     {
       result: {
         effectiveModel: { id: "native" },

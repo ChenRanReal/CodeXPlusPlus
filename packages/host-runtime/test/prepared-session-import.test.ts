@@ -5,10 +5,10 @@ import path from "node:path";
 import type {
   HarnessSessionImportCapability,
   HarnessSessionImportSource,
-} from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DELEGATION_THREAD_ID_ENV } from "../src/delegation-types.js";
@@ -32,7 +32,7 @@ async function openRepository(directory: string) {
 }
 
 async function fixture(destinationId = "source-session") {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-prepared-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-prepared-import-")));
   cleanup.push(() => rm(root, { recursive: true, force: true }));
   const directory = path.join(root, "mappings");
   const repository = await openRepository(directory);
@@ -315,7 +315,7 @@ describe("Prepared native Session import", () => {
       const storeClose = vi.spyOn(host.mappingStore, "close");
       try {
         await host.ready;
-        const importing = host.host.handleClientRequest("codexhost/harness/session-import/import", {
+        const importing = host.host.handleClientRequest("codexplus/harness/session-import/import", {
           harnessId: f.adapter.harnessId,
           nativeSessionId: f.source.nativeRef.nativeSessionId,
         });

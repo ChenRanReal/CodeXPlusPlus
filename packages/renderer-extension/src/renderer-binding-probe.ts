@@ -33,8 +33,8 @@ import {
   type ThreadInspection,
   type ThreadUsageInspection,
   type ThreadUsageSnapshot,
-  type CodexhostError,
-} from "@codexhost/shared-contracts";
+  type CodexplusError,
+} from "@codexplus/shared-contracts";
 
 import {
   DEFAULT_RENDERER_AGENTS,
@@ -150,7 +150,7 @@ import { compatibleRendererPluginPresentation, rendererAgentLabel } from "./rend
 import {
   createNativeScheduleWorkspaceThread,
   isNativeProjectThreadCreator,
-} from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/desktop-control/renderer-bindings";
 import { loadCodexNativeServices } from "./codex-native-services.js";
 import {
   loadSidebarCatalog,
@@ -187,12 +187,12 @@ import { HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT } from "./settings/external-age
 const EMPTY_PLUGINS: readonly HarnessPluginDescriptor[] = [];
 const EMPTY_HARNESS_DISCOVERY = createHarnessDiscovery(EMPTY_PLUGINS);
 type HarnessAvailability = Partial<Record<ExternalRendererAgent, RendererAgentAvailability>>;
-type HarnessAvailabilityErrors = Partial<Record<ExternalRendererAgent, CodexhostError | undefined>>;
+type HarnessAvailabilityErrors = Partial<Record<ExternalRendererAgent, CodexplusError | undefined>>;
 type HarnessWebUiAvailability = Record<ExternalRendererAgent, boolean>;
 
 function isRetryableHarnessAvailability(
   availability: RendererAgentAvailability | undefined,
-  error: CodexhostError | undefined,
+  error: CodexplusError | undefined,
 ): boolean {
   return (
     availability !== undefined &&
@@ -388,7 +388,7 @@ export interface RendererBindingProbeApi {
 
 declare global {
   interface Window {
-    __codexhostRendererBindingProbeV1?: RendererBindingProbeApi;
+    __codexplusRendererBindingProbeV1?: RendererBindingProbeApi;
   }
 }
 
@@ -954,7 +954,7 @@ async function inspectThreadModelCatalog(
 export function installRendererBindingProbe(
   options: RendererBindingProbeOptions = {},
 ): RendererBindingProbeApi {
-  const existing = window.__codexhostRendererBindingProbeV1;
+  const existing = window.__codexplusRendererBindingProbeV1;
   if (existing) return existing;
 
   const enabledAgents = [...new Set(options.enabledAgents ?? DEFAULT_RENDERER_AGENTS)];
@@ -1027,7 +1027,7 @@ export function installRendererBindingProbe(
   const sidebarAgentIcons = installRendererSidebarAgentIcons({
     dom: sidebarDom,
     checkRemotePlaceholder(hostId, threadId, cwd) {
-      const current = () => window.__codexhostHostRoutingV1?.forHost(hostId)?.manager;
+      const current = () => window.__codexplusHostRoutingV1?.forHost(hostId)?.manager;
       const manager = current();
       if (!manager || !("kind" in manager) || manager.kind !== "main-process-rpc") return;
       return reconcileRemoteSidebarThread(
@@ -1095,6 +1095,7 @@ export function installRendererBindingProbe(
       },
     },
     getRestartClient: () => modelClientForHost("local"),
+    getAppLoginClient: () => modelClientForHost("local"),
     async openHostScheduleThread(threadId, signal) {
       signal.throwIfAborted();
       const client = modelClientForHost("local");
@@ -1243,7 +1244,7 @@ export function installRendererBindingProbe(
       }
     }
     window.dispatchEvent(
-      new CustomEvent("codexhost:renderer-submission", {
+      new CustomEvent("codexplus:renderer-submission", {
         detail: {
           composerId: state.composerId,
           agent: state.agent,
@@ -1293,11 +1294,11 @@ export function installRendererBindingProbe(
   };
   const composerAdapterState = (mounted: MountedComposer): RendererAdapterStatus["state"] => {
     const manager = mounted.hostId
-      ? window.__codexhostHostRoutingV1?.forHost(mounted.hostId)?.manager
+      ? window.__codexplusHostRoutingV1?.forHost(mounted.hostId)?.manager
       : null;
     const needsRpcSteering =
       manager != null && "kind" in manager && manager.kind === "main-process-rpc";
-    return composerClient(mounted) && (!needsRpcSteering || window.__codexhostRpcSteeringV1)
+    return composerClient(mounted) && (!needsRpcSteering || window.__codexplusRpcSteeringV1)
       ? "ready"
       : "installing";
   };
@@ -1324,7 +1325,7 @@ export function installRendererBindingProbe(
       draftId: draftIdFromComposerModelTarget(mounted.modelTarget),
     }));
   {
-    const published: unknown = Reflect.get(window, "__codexhostDraftWorkspacesV1");
+    const published: unknown = Reflect.get(window, "__codexplusDraftWorkspacesV1");
     if (typeof published === "object" && published !== null) {
       for (const [hostId, cwd] of Object.entries(published)) {
         if (typeof cwd === "string" && cwd.length > 0) draftWorkspaces.set(hostId, cwd);
@@ -1530,7 +1531,7 @@ export function installRendererBindingProbe(
       await client.executeThreadCommand({ threadId, commandId: command.id });
     } catch (error) {
       console.error(
-        "codexhost Harness command failed",
+        "codexplus Harness command failed",
         error instanceof Error ? error.message : String(error),
       );
     } finally {
@@ -1550,7 +1551,7 @@ export function installRendererBindingProbe(
     ) {
       return;
     }
-    console.error("codexhost Harness command could not claim the current Composer editor");
+    console.error("codexplus Harness command could not claim the current Composer editor");
   };
 
   const autoSwitchInFlight = new WeakSet<Element>();
@@ -2657,7 +2658,7 @@ export function installRendererBindingProbe(
       .then(async () => {
         if (disposed || modelClientForHost(hostId) !== client) return false;
         let status: RendererAgentAvailability = "error";
-        let nextError: CodexhostError | undefined;
+        let nextError: CodexplusError | undefined;
         let webUiAvailable = false;
         try {
           const inspection = await client.inspectHarness({
@@ -3941,7 +3942,7 @@ export function installRendererBindingProbe(
             return;
           }
           let status: RendererAgentAvailability = "error";
-          let nextError: CodexhostError | undefined;
+          let nextError: CodexplusError | undefined;
           let webUiAvailable = false;
           try {
             // Bulk discovery must not occupy the native interactive slots needed
@@ -4385,9 +4386,9 @@ export function installRendererBindingProbe(
       return () => connectionListeners.delete(listener);
     },
     canRouteExternal: () =>
-      window.__codexhostHostRoutingV1?.forHost("local")?.policy.scopedCreation === true,
+      window.__codexplusHostRoutingV1?.forHost("local")?.policy.scopedCreation === true,
     async createWorkspaceThread(input, signal) {
-      const routing = window.__codexhostHostRoutingV1;
+      const routing = window.__codexplusHostRoutingV1;
       const manager = routing?.forHost("local")?.manager;
       const create = await loadCodexNativeServices(window, isNativeProjectThreadCreator);
       signal.throwIfAborted();
@@ -5006,9 +5007,9 @@ export function installRendererBindingProbe(
   };
   window.addEventListener(HARNESS_PREFERENCES_UPDATED_EVENT, onPreferencesChanged);
   window.addEventListener(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT, onHarnessDirectoryChanged);
-  window.addEventListener("codexhost:draft-prewarm-policy-changed", onHostRouteChange);
-  window.addEventListener("codexhost:draft-workspace", onDraftWorkspace);
-  window.addEventListener("codexhost:renderer-adapter-status", onAdapterStatus);
+  window.addEventListener("codexplus:draft-prewarm-policy-changed", onHostRouteChange);
+  window.addEventListener("codexplus:draft-workspace", onDraftWorkspace);
+  window.addEventListener("codexplus:renderer-adapter-status", onAdapterStatus);
   window.addEventListener("focus", onWindowFocus);
   let cachedWorkflowTargets: Array<{
     id: string;
@@ -5151,11 +5152,11 @@ export function installRendererBindingProbe(
     manageDelegationDefaults: () => {
       const shell = (
         window as unknown as {
-          __codexhostSettingsShellV1?: {
+          __codexplusSettingsShellV1?: {
             openSettings(opener?: HTMLElement, pageId?: string): boolean;
           };
         }
-      ).__codexhostSettingsShellV1;
+      ).__codexplusSettingsShellV1;
       shell?.openSettings(undefined, "delegation");
     },
     isComposerEditor: (editor) => {
@@ -5222,7 +5223,7 @@ export function installRendererBindingProbe(
       ? threadIdFromComposerModelTarget(findComposerModelTarget(mounted.composer))
       : null;
     const hostId = mounted?.hostId;
-    const route = hostId ? window.__codexhostHostRoutingV1?.forHost(hostId) : null;
+    const route = hostId ? window.__codexplusHostRoutingV1?.forHost(hostId) : null;
     return mounted && threadId && hostId && route
       ? { hostId, threadId, composer: mounted.composer, route: route.manager }
       : null;
@@ -5233,7 +5234,7 @@ export function installRendererBindingProbe(
   );
   const unbindDesktopExtensions = installDesktopExtensionHost().bind({
     ready: () =>
-      !disposed && window.__codexhostRendererBindingProbeV1?.status().adapter.state === "ready",
+      !disposed && window.__codexplusRendererBindingProbeV1?.status().adapter.state === "ready",
     sidebar: sidebarDom,
     watchTree: treeRelay.subscribe,
     describe: (id) => {
@@ -5444,9 +5445,9 @@ export function installRendererBindingProbe(
       document.removeEventListener("submit", onSubmit, true);
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener("codexhost:draft-prewarm-policy-changed", onHostRouteChange);
-      window.removeEventListener("codexhost:draft-workspace", onDraftWorkspace);
-      window.removeEventListener("codexhost:renderer-adapter-status", onAdapterStatus);
+      window.removeEventListener("codexplus:draft-prewarm-policy-changed", onHostRouteChange);
+      window.removeEventListener("codexplus:draft-workspace", onDraftWorkspace);
+      window.removeEventListener("codexplus:renderer-adapter-status", onAdapterStatus);
       window.removeEventListener("focus", onWindowFocus);
       for (const state of harnessAvailabilityByHost.values()) {
         state.requestGeneration += 1;
@@ -5470,10 +5471,10 @@ export function installRendererBindingProbe(
       pendingReplacements.clear();
       connectionListeners.clear();
       connectionDiagnostics = null;
-      delete window.__codexhostRendererBindingProbeV1;
+      delete window.__codexplusRendererBindingProbeV1;
     },
   };
-  window.__codexhostRendererBindingProbeV1 = api;
+  window.__codexplusRendererBindingProbeV1 = api;
   scan();
   return api;
 }

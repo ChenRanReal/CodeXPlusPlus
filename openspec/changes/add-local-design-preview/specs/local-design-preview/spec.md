@@ -7,10 +7,10 @@
 ## ADDED Requirements
 
 ### Requirement: Thread 可以在内置浏览器中打开本地预览
-系统 SHALL 提供 `codexhost preview open <path>`，供 Host 拉起的任一 Harness 进程使用。Host SHALL 在 loopback 随机端口上只读服务目标文件所在目录，并在 Codex 内置浏览器的后台标签中打开该文件，挂在当前可见的本地任务下并切到前台。命令 SHALL 返回预览标识、URL 与打开方式。同一文件重复打开时 SHALL 复用已有预览并切到前台。
+系统 SHALL 提供 `codexplus preview open <path>`，供 Host 拉起的任一 Harness 进程使用。Host SHALL 在 loopback 随机端口上只读服务目标文件所在目录，并在 Codex 内置浏览器的后台标签中打开该文件，挂在当前可见的本地任务下并切到前台。命令 SHALL 返回预览标识、URL 与打开方式。同一文件重复打开时 SHALL 复用已有预览并切到前台。
 
 #### Scenario: 打开设计稿
-- **WHEN** Thread 在工作目录内执行 `codexhost preview open .spec/mockups/index.html`
+- **WHEN** Thread 在工作目录内执行 `codexplus preview open .spec/mockups/index.html`
 - **THEN** 内置浏览器 SHALL 显示该页面，页面中的相对路径资源 SHALL 可以加载
 - **AND** 结果 SHALL 包含 `previewId`、`url` 与 `opened: "builtInBrowser"`
 

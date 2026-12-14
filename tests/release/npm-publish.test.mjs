@@ -33,29 +33,29 @@ describe("npm registry publishing", () => {
   });
 
   it("publishes all platform packages before the meta package", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-npm-publish-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-npm-publish-"));
     const version = "0.1.0-test.1";
     const names = [
-      `codexhost-cli-${version}-macos-arm64.tgz`,
-      `codexhost-cli-${version}-macos-x64.tgz`,
-      `codexhost-cli-${version}-windows-x64.tgz`,
-      `codexhost-cli-${version}-windows-arm64.tgz`,
-      `codexhost-cli-${version}-linux-x64.tgz`,
-      `codexhost-cli-${version}-linux-arm64.tgz`,
-      `codexhost-cli-${version}.tgz`,
+      `codexplus-cli-${version}-macos-arm64.tgz`,
+      `codexplus-cli-${version}-macos-x64.tgz`,
+      `codexplus-cli-${version}-windows-x64.tgz`,
+      `codexplus-cli-${version}-windows-arm64.tgz`,
+      `codexplus-cli-${version}-linux-x64.tgz`,
+      `codexplus-cli-${version}-linux-arm64.tgz`,
+      `codexplus-cli-${version}.tgz`,
     ];
     try {
       await mkdir(path.join(root, "nested"));
       for (const name of names) await writeFile(path.join(root, "nested", name), name);
       const plan = await createNpmPublishPlan({ artifactsRoot: root, version });
       expect(plan.map((entry) => entry.packageName)).toEqual([
-        "@codexhost/cli-darwin-arm64",
-        "@codexhost/cli-darwin-x64",
-        "@codexhost/cli-win32-x64",
-        "@codexhost/cli-win32-arm64",
-        "@codexhost/cli-linux-x64",
-        "@codexhost/cli-linux-arm64",
-        "@codexhost/cli",
+        "@codexplus/cli-darwin-arm64",
+        "@codexplus/cli-darwin-x64",
+        "@codexplus/cli-win32-x64",
+        "@codexplus/cli-win32-arm64",
+        "@codexplus/cli-linux-x64",
+        "@codexplus/cli-linux-arm64",
+        "@codexplus/cli",
       ]);
       expect(plan.at(-1).kind).toBe("meta");
     } finally {
@@ -64,7 +64,7 @@ describe("npm registry publishing", () => {
   });
 
   it("rejects incomplete release artifacts before publishing", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-npm-publish-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-npm-publish-"));
     try {
       await expect(createNpmPublishPlan({ artifactsRoot: root, version: "0.1.0" })).rejects.toThrow(
         "missing npm release tarball",

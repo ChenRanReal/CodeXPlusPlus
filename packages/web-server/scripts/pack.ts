@@ -1,11 +1,11 @@
 /**
  * Pack a self-contained CodexHost Web distribution:
  *
- *   dist/codexhost-web/
+ *   dist/codexplus-web/
  *     app/server.mjs          bundled server (ws, web-push, qrcode-terminal inlined)
  *     preview.mjs             environment-isolated launcher
  *     app/host-runtime.mjs    the same independent Host implementation
- *     native/codexhost[.exe]   current-platform service lifecycle Launcher
+ *     native/codexplus[.exe]   current-platform service lifecycle Launcher
  *     web/                    Vite shell + composed client plugins + plugins.json
  *     adapters/<id>/          prebuilt Harness plugins, including Codex CLI
  *     node_modules/           shared Web framework and asset-bearing dependencies
@@ -47,7 +47,7 @@ const { values, positionals } = parseArgs({
       default: join(
         repoRoot,
         "target/debug",
-        process.platform === "win32" ? "codexhost.exe" : "codexhost",
+        process.platform === "win32" ? "codexplus.exe" : "codexplus",
       ),
     },
   },
@@ -71,7 +71,7 @@ const servicePlugins = [
     includeUsage: true,
   }).filter((plugin) => plugin.kind === "usage"),
 ];
-const out = resolve(positionals[0] ?? join(serverRoot, "dist/codexhost-web"));
+const out = resolve(positionals[0] ?? join(serverRoot, "dist/codexplus-web"));
 const version = (
   JSON.parse(readFileSync(join(serverRoot, "package.json"), "utf8")) as { version: string }
 ).version;
@@ -111,7 +111,7 @@ const plugins = assets.exportPlugins(join(out, "web"));
 
 // 2. Server bundle. CommonJS dependencies (ws, web-push) need a real `require`.
 const banner =
-  "import { createRequire as __codexhostCreateRequire } from 'node:module'; const require = __codexhostCreateRequire(import.meta.url);";
+  "import { createRequire as __codexplusCreateRequire } from 'node:module'; const require = __codexplusCreateRequire(import.meta.url);";
 await build({
   entryPoints: [join(serverRoot, "src/main.ts")],
   outfile: join(out, "app/server.mjs"),
@@ -186,7 +186,7 @@ await build({
 
 // The same Host implementation and native lifecycle entry support Web-first startup.
 mkdirSync(join(out, "native"), { recursive: true });
-cpSync(launcher, join(out, "native", process.platform === "win32" ? "codexhost.exe" : "codexhost"));
+cpSync(launcher, join(out, "native", process.platform === "win32" ? "codexplus.exe" : "codexplus"));
 execFileSync(
   process.execPath,
   [
@@ -257,12 +257,12 @@ writeFileSync(
   join(out, "package.json"),
   `${JSON.stringify(
     {
-      name: "codexhost-web",
+      name: "codexplus-web",
       version,
       description:
         "Run Claude Code, Codex CLI, Pi and other coding agents from any browser or phone.",
       type: "module",
-      bin: { "codexhost-web": "./app/server.mjs" },
+      bin: { "codexplus-web": "./app/server.mjs" },
       engines: (
         JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as {
           engines: { node: string };
@@ -292,16 +292,16 @@ Explicit --ch-cdp selects the legacy Desktop path. Pin writes still require Desk
 Recovery reconnects and reloads history; it does not resend uncertain commands.
 
 For an authenticated preview, use \`node preview.mjs\`.
-This launcher removes inherited CODEXHOST_* variables, CODEX_CLI_PATH, NODE_OPTIONS and NODE_PATH from the server environment.
+This launcher removes inherited CODEXPLUS_* variables, CODEX_CLI_PATH, NODE_OPTIONS and NODE_PATH from the server environment.
 It defaults to every bundled session Harness (including Codex and Pi), listens on 0.0.0.0 (restrict it with --host 127.0.0.1), keeps authentication enabled,
-and uses ~/.codexhost/web and ~/codexhost-web-preview-workspace.
+and uses ~/.codexplus/web and ~/codexplus-web-preview-workspace.
 Without --data, a custom --ch-data <root> also selects <root>/web.
 Old profiles, lock files and migration markers are not inspected or moved. There is no standalone migration or rollback entry.
 No Harness selection is needed; \`--harness <id,...>\` remains an optional advanced subset override.
 Missing CLIs and connection failures are normal unavailable states, not Web startup failures.
 Using a Harness requires an installed/authenticated native CLI; default enablement does not imply full Web capability verification.
 Optional preview flags: --port, --data, --workspace, --harness, --ch-data, --ch-codex-home, --public-url, --trusted-proxy.
---public-url (or CODEXHOST_WEB_PUBLIC_URL) selects the preferred link and QR address. preview.mjs
+--public-url (or CODEXPLUS_WEB_PUBLIC_URL) selects the preferred link and QR address. preview.mjs
 passes this value as an argument before removing inherited environment variables. Only an HTTP(S)
 site root without user information, path, query or fragment is accepted; it does not trust a proxy.
 Native ensure, stop and restart serialize lifecycle operations per Host data directory.
@@ -310,7 +310,7 @@ No profile/home ownership lock or exit proof is used. The existing Mapping Store
 Packed Web retains its Host, native Launcher and complete plugins in <ch-data>/host-builds/<content-hash>/;
 repackaging does not replace these files. Host cwd is the Host data directory. External path overrides
 remain caller-managed. Snapshots are not automatically deleted; stop their clients and Host before cleanup.
-Ctrl+C stops Web only. Explicit backend maintenance: native/codexhost host stop --node <absolute-node> --host-runtime <absolute-host-runtime.mjs> --data <absolute-ch-data>.
+Ctrl+C stops Web only. Explicit backend maintenance: native/codexplus host stop --node <absolute-node> --host-runtime <absolute-host-runtime.mjs> --data <absolute-ch-data>.
 Use host restart with the same arguments for replacement while updated clients stay open.
 Close older clients without lifecycle locking first. Stopping or restarting the backend stops its tasks.
 Do not launch app/server.mjs directly from a CodexHost-managed session with inherited Desktop settings.
@@ -327,8 +327,8 @@ The packed server uses only its bundled plugins unless --adapters is supplied.
 Install and authenticate each Harness CLI separately on the server machine.
 \`--adapters\` overrides the plugin directories (comma-separated); it does not install Harness CLIs.
 
-Web data lives in \`~/.codexhost/web\` (settings, the access token, push keys and uploaded attachments).
-Shared canonical metadata remains in the Host's \`~/.codexhost\` and history remains native to each Harness.
+Web data lives in \`~/.codexplus/web\` (settings, the access token, push keys and uploaded attachments).
+Shared canonical metadata remains in the Host's \`~/.codexplus\` and history remains native to each Harness.
 The default listener of app/server.mjs is localhost, and the first output line is a sign-in link for this computer.
 Other devices sign in with the access token shown on this computer in Settings → Connect devices; it
 cannot be viewed from elsewhere. The connection page reads Tailscale status and shows a command

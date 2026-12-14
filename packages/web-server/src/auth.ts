@@ -14,7 +14,7 @@ import { signInDocument, type SignInNotice } from "./auth-page.ts";
 import { isLocalConnection, type RequestTrust } from "./request-trust.ts";
 
 const cookieName = (secure: boolean): string =>
-  secure ? "__Host-codexhost_token" : "codexhost_token";
+  secure ? "__Host-codexplus_token" : "codexplus_token";
 const COOKIE_MAX_AGE_SECONDS = 31_536_000;
 const LOGIN_BODY_LIMIT_BYTES = 4096;
 const FAILURE_LIMIT = 10;

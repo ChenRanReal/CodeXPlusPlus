@@ -1,8 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
 import { mergeThreadListPages, listSortSeconds } from "./delegation-thread-list-merge.js";
-import { jsonValueSchema } from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { jsonValueSchema } from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import type { SharedThreadBridge } from "./shared-thread-bridge.js";
 import {
   DelegationControlError,
@@ -10,7 +10,7 @@ import {
   type DelegationControlRegistration,
 } from "./delegation-types.js";
 
-export const SHARED_DELEGATION_METHOD = "codexhost/shared-threads/delegation";
+export const SHARED_DELEGATION_METHOD = "codexplus/shared-threads/delegation";
 const operations = [
   "listHarnesses",
   "inspect",

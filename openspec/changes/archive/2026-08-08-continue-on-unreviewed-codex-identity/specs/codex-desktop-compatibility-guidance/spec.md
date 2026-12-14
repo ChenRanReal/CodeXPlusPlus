@@ -5,7 +5,7 @@
 
 #### Scenario: 新压缩类名仍满足必要结构
 - **WHEN** 标题服务路径、prototype方法、函数结构、Renderer ownership、Draft Prewarm Policy和Renderer Adapter均 ready，且只有服务压缩类名不在已评审集合
-- **THEN** codexhost SHALL 保持受管 Desktop运行并显示可继续的兼容提示
+- **THEN** codexplus SHALL 保持受管 Desktop运行并显示可继续的兼容提示
 - **AND** 提示 SHALL 标识受影响能力为自动标题隔离
 
 #### Scenario: 没有兼容 warning
@@ -13,10 +13,10 @@
 - **THEN** Launcher SHALL 正常发布运行状态且 MUST NOT 显示兼容提示
 
 ### Requirement: 兼容提示 SHALL 提供三个固定操作
-兼容提示 SHALL 提供继续使用 codexhost、获取最新版和使用原版 Codex三个固定操作，不得接受动态命令、URL、路径或版本。
+兼容提示 SHALL 提供继续使用 codexplus、获取最新版和使用原版 Codex三个固定操作，不得接受动态命令、URL、路径或版本。
 
-#### Scenario: 用户继续使用 codexhost
-- **WHEN** 用户选择继续使用 codexhost
+#### Scenario: 用户继续使用 codexplus
+- **WHEN** 用户选择继续使用 codexplus
 - **THEN** Launcher SHALL 保持当前 Controller、Shim、Host和受管 Desktop
 - **AND** SHALL 完成 Runtime Descriptor发布和正常后台监督
 
@@ -28,18 +28,18 @@
 #### Scenario: 用户使用原版 Codex
 - **WHEN** 用户选择使用原版 Codex
 - **THEN** Launcher SHALL 不发布当前受管 Runtime Descriptor，关闭本次 Controller和受管 Desktop并等待Shim/Host清理
-- **AND** SHALL 通过已验证的官方安装身份启动不带codexhost Shim/Host环境的原版Codex
+- **AND** SHALL 通过已验证的官方安装身份启动不带codexplus Shim/Host环境的原版Codex
 
 ### Requirement: 相同 warning 确认 SHALL 按本地指纹记忆
-Launcher SHALL 只为相同 Desktop identity/version/build/ASAR integrity、codexhost version、warning capability/reason和observed identity抑制重复提示。确认记录 MUST为严格、原子、本地且脱敏的数据，并 MUST NOT跳过每次启动的必要结构检查。
+Launcher SHALL 只为相同 Desktop identity/version/build/ASAR integrity、codexplus version、warning capability/reason和observed identity抑制重复提示。确认记录 MUST为严格、原子、本地且脱敏的数据，并 MUST NOT跳过每次启动的必要结构检查。
 
 #### Scenario: 用户再次启动相同组合
 - **WHEN** 用户已选择继续或获取最新版，且后续启动的完整确认指纹完全相同
 - **THEN** Launcher SHALL 不重复显示该 warning提示
 - **AND** Controller SHALL 仍重新执行必要结构和生产readiness检查
 
-#### Scenario: Desktop或codexhost发生变化
-- **WHEN** Desktop identity/version/build/ASAR integrity、codexhost version或warning identity任一变化
+#### Scenario: Desktop或codexplus发生变化
+- **WHEN** Desktop identity/version/build/ASAR integrity、codexplus version或warning identity任一变化
 - **THEN** 旧确认 SHALL NOT 抑制新 warning提示
 
 #### Scenario: 确认记录不可信
@@ -48,7 +48,7 @@ Launcher SHALL 只为相同 Desktop identity/version/build/ASAR integrity、code
 - **AND** MUST NOT据此改变结构检查结果
 
 ### Requirement: 兼容诊断 SHALL 有界且脱敏
-用户提示和技术诊断 SHALL 只包含 Desktop/codexhost版本、能力、稳定reason code、已评审与实际内部标识以及必要结构状态。它们 MUST NOT包含Prompt、Transcript、Model值、Thread/Request ID、函数源码、凭据或用户路径。
+用户提示和技术诊断 SHALL 只包含 Desktop/codexplus版本、能力、稳定reason code、已评审与实际内部标识以及必要结构状态。它们 MUST NOT包含Prompt、Transcript、Model值、Thread/Request ID、函数源码、凭据或用户路径。
 
 #### Scenario: warning 被记录和展示
 - **WHEN** Launcher接收未评审标题服务标识warning

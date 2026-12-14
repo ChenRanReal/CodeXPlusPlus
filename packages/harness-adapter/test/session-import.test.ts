@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   HARNESS_SESSION_IMPORT_TITLE_MAX_LENGTH,
   harnessSessionImportCandidateSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -91,7 +91,7 @@ describe("Session import candidate", () => {
 
 describe("Session import file fingerprint", () => {
   it("detects content changes and treats absence as its own state", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-session-import-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-session-import-"));
     try {
       const file = path.join(directory, "session.jsonl");
       await writeFile(file, "one");
@@ -115,7 +115,7 @@ describe("Session import file fingerprint", () => {
 
 describe("Session import stable read", () => {
   it("returns the value for unchanged files and rejects a read that raced a writer", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-session-import-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-session-import-"));
     try {
       const file = path.join(directory, "session.json");
       const absent = path.join(directory, "absent.wal");

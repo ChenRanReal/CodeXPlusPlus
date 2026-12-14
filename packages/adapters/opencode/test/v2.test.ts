@@ -12,9 +12,9 @@ import {
   HarnessOutputChannel,
   type HarnessOutput,
   type HostEvent,
-} from "@codexhost/harness-adapter";
-import { CodexTurnProjector } from "@codexhost/protocol-core";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { CodexTurnProjector } from "@codexplus/protocol-core";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { encodeOpenCodeVariant } from "../src/model-catalog.js";
 import { openCodeMajor } from "../src/version.js";
 import { assistantItems, projectHistory, readMessages } from "../src/v2/history.js";
@@ -36,7 +36,7 @@ const user = (id = "user"): SessionMessageInfo => ({
   id,
   type: "user",
   text: id,
-  metadata: { "codexhost.turnId": "host-turn" },
+  metadata: { "codexplus.turnId": "host-turn" },
   time: { created: 1 },
 });
 const assistant = (text: string): SessionMessageAssistant => ({

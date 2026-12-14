@@ -3,7 +3,7 @@ import { Context, Service } from "@deepseek-ai/cordis";
 import Loader, { EntryTree, Group, type Entry } from "@deepseek-ai/cordis-plugin-loader";
 import * as ClientHmr from "@deepseek-ai/dsh-client-hmr";
 import type { WebRoute } from "@deepseek-ai/dsh-host-webserver";
-import Include from "@codexhost/dsh-web-include";
+import Include from "@codexplus/dsh-web-include";
 import ClientModules from "@deepseek-ai/dsh-client-modules";
 import WebServer from "@deepseek-ai/dsh-host-webserver";
 import type { WebPluginRuntime, WebPluginRuntimeOptions, WebPluginResult } from "./plugin-types.ts";

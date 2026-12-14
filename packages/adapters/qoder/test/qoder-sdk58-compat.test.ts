@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 
 import { QoderAdapter } from "../src/qoder-adapter.js";
 import type { QoderDaemonConfig, QoderSdkDaemon } from "../src/qoder-daemon-pool.js";
@@ -71,7 +71,7 @@ describe("Qoder SDK 1.0.58 compatibility", () => {
       kind: "create",
       cwd: "/tmp",
       permissionModeId: harnessPermissionModeIdSchema.parse("plan"),
-      environment: { CODEXHOST_THREAD_ID: "thread-a" },
+      environment: { CODEXPLUS_THREAD_ID: "thread-a" },
     });
     expect(opened.ok).toBe(true);
     if (!opened.ok) return;
@@ -121,17 +121,17 @@ describe("Qoder SDK 1.0.58 compatibility", () => {
     const a = await adapter.open({
       kind: "create",
       cwd: "/tmp",
-      environment: { CODEXHOST_THREAD_ID: "thread-a" },
+      environment: { CODEXPLUS_THREAD_ID: "thread-a" },
     });
     const b = await adapter.open({
       kind: "create",
       cwd: "/tmp",
-      environment: { CODEXHOST_THREAD_ID: "thread-b" },
+      environment: { CODEXPLUS_THREAD_ID: "thread-b" },
     });
     expect(a.ok && b.ok).toBe(true);
     if (!a.ok || !b.ok) return;
 
-    expect(started.map((entry) => entry.config.env.CODEXHOST_THREAD_ID)).toEqual([
+    expect(started.map((entry) => entry.config.env.CODEXPLUS_THREAD_ID)).toEqual([
       undefined,
       "thread-a",
       "thread-b",
@@ -163,7 +163,7 @@ describe("Qoder SDK 1.0.58 compatibility", () => {
     const input = {
       kind: "create" as const,
       cwd: "/tmp",
-      environment: { CODEXHOST_THREAD_ID: "thread-a" },
+      environment: { CODEXPLUS_THREAD_ID: "thread-a" },
     };
     const [first, second] = await Promise.all([adapter.open(input), adapter.open(input)]);
     if (!first.ok || !second.ok) throw new Error("open failed");

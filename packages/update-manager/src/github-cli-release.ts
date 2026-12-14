@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
 
-import { parseLatestGitHubRelease, type CodexhostLatestRelease } from "./github-release.js";
+import { parseLatestGitHubRelease, type CodexplusLatestRelease } from "./github-release.js";
 
 const GITHUB_LATEST_RELEASE_ENDPOINT = "repos/BytePioneer-AI/codex-host/releases/latest";
 const MAX_RELEASE_RESPONSE_BYTES = 1024 * 1024;
@@ -30,7 +30,7 @@ function defaultExecutableCandidates(
   environment: NodeJS.ProcessEnv,
   platform: NodeJS.Platform,
 ): string[] {
-  if (environment.CODEXHOST_GH_COMMAND) return [environment.CODEXHOST_GH_COMMAND];
+  if (environment.CODEXPLUS_GH_COMMAND) return [environment.CODEXPLUS_GH_COMMAND];
   const candidates = ["gh"];
   if (platform === "darwin") {
     candidates.push("/opt/homebrew/bin/gh", "/usr/local/bin/gh");
@@ -80,7 +80,7 @@ function runGitHubCli(
  */
 export async function fetchLatestGitHubReleaseWithGitHubCli(
   options: GitHubCliReleaseFetchOptions = {},
-): Promise<CodexhostLatestRelease | null> {
+): Promise<CodexplusLatestRelease | null> {
   const environment = options.environment ?? process.env;
   const platform = options.platform ?? process.platform;
   const candidates =

@@ -3,7 +3,7 @@
 一条命令汇总当前需要你处理的事项：未答提问、待审核的智能体记忆、因议题关闭/改派而停下的来源审查、以及排队中的预约发送。
 
 ```powershell
-codexhost waiting list
+codexplus waiting list
 ```
 
 返回：

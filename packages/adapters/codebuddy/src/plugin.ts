@@ -2,10 +2,10 @@ import {
   createHarnessInstaller,
   npmInstallation,
   resolveHarnessExecutable,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { codeBuddyDiscoverySpec } from "./command.js";
 import { CODEBUDDY_COMMAND_CATALOG } from "./slash-commands.js";
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 import {
   adoptedCodeBuddyHome,
   CodeBuddyAccountStore,
@@ -14,7 +14,7 @@ import {
 } from "./accounts.js";
 import { CodeBuddyAdapter } from "./codebuddy-adapter.js";
 import { createCodeBuddyInstallation } from "./installation.js";
-import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
+import { BrokeredHarnessAdapter } from "@codexplus/harness-broker";
 
 export function createHarnessAdapter(context: HarnessPluginContext) {
   const environment = { ...context.environment };

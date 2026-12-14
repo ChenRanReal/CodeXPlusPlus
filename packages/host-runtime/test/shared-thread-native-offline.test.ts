@@ -8,7 +8,7 @@ import {
   JsonLineCollector,
   startPiThread,
 } from "./app-server-host-fixture.js";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 
 it.each(["offline", "missing-runtime"])(
   "keeps proven native and legacy SSH requests local when the shared owner is %s",
@@ -68,7 +68,7 @@ it.each(["offline", "missing-runtime"])(
         params: { threadId: legacy, includeTurns: true },
       });
       expect(await fixture.collector.waitFor((m) => m.id === 41)).toMatchObject({
-        result: { thread: { id: legacy, modelProvider: "codexhost" } },
+        result: { thread: { id: legacy, modelProvider: "codexplus" } },
       });
       writeRequest(fixture.desktopInput, {
         id: 42,
@@ -102,7 +102,7 @@ it.each(["offline", "missing-runtime"])(
       writeRequest(fixture.desktopInput, {
         id: 46,
         method: "thread/start",
-        params: { cwd: "/external", model: "codexhost/pi-native" },
+        params: { cwd: "/external", model: "codexplus/pi-native" },
       });
       expect(await fixture.collector.waitFor((m) => m.id === 46)).toHaveProperty("error");
       expect(nativeRequests.filter((r) => r.method === "thread/start")).toEqual([]);

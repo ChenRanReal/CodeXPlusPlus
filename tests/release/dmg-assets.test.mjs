@@ -20,7 +20,7 @@ describe("native application artwork", () => {
   it("provides transparent PNG artwork at native and ICO frame resolutions", () => {
     const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
     const png = readFileSync(
-      new URL("../../crates/launcher/assets/codexhost.png", import.meta.url),
+      new URL("../../crates/launcher/assets/codexplus.png", import.meta.url),
     );
     const icon = readIcon();
     const frames = iconDimensions(icon).map(({ width, height }, index) => {

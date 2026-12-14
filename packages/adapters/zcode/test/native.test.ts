@@ -9,14 +9,14 @@ import {
   hostTurnIdSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
+} from "@codexplus/shared-contracts";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
 import { ZcodeAdapter } from "../src/adapter.js";
 import { writePersonalProviderFixture } from "../../../../tests/fixtures/zcode-provider.js";
 
 // Path to an installed ZCode.app. Every run uses an isolated HOME/ZCODE_DATA_BASE_DIR and a
 // local Provider; it never reads the real ~/.zcode.
-const app = process.env.CODEXHOST_TEST_ZCODE_APP;
+const app = process.env.CODEXPLUS_TEST_ZCODE_APP;
 describe.skipIf(!app)("ZCode installed CLI with isolated local Provider", () => {
   let root: string, adapter: ZcodeAdapter;
   const received: unknown[] = [];
@@ -92,7 +92,7 @@ describe.skipIf(!app)("ZCode installed CLI with isolated local Provider", () => 
                     id: "fixture_bash",
                     name: "Bash",
                     input: {
-                      command: "printf '%s' \"$CODEXHOST_THREAD_ID\"",
+                      command: "printf '%s' \"$CODEXPLUS_THREAD_ID\"",
                       description: "Read isolated fixture marker",
                     },
                   },
@@ -165,7 +165,7 @@ describe.skipIf(!app)("ZCode installed CLI with isolated local Provider", () => 
     response.end();
   });
   beforeAll(async () => {
-    root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-zcode-native-")));
+    root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-zcode-native-")));
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("No local Provider port");
@@ -323,7 +323,7 @@ describe.skipIf(!app)("ZCode installed CLI with isolated local Provider", () => 
           kind: "create",
           cwd,
           executionPolicy: "unattended-full-access",
-          environment: { CODEXHOST_THREAD_ID: `fixture-thread-${i}` },
+          environment: { CODEXPLUS_THREAD_ID: `fixture-thread-${i}` },
         }),
       ),
     );
@@ -611,7 +611,7 @@ describe.skipIf(!app)("ZCode Start Plan with synthetic credentials and a local P
     response.end();
   });
   beforeAll(async () => {
-    root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-zcode-start-plan-")));
+    root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-zcode-start-plan-")));
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("No local Provider port");
@@ -739,7 +739,7 @@ describe.skipIf(!app)("ZCode Start Plan with synthetic credentials and a local P
   it("routes session created without model to custom provider when Start Plan is unentitled", async () => {
     const address = server.address() as { port: number };
     const noPlanRoot = await realpath(
-      await mkdtemp(path.join(os.tmpdir(), "codexhost-zcode-no-plan-")),
+      await mkdtemp(path.join(os.tmpdir(), "codexplus-zcode-no-plan-")),
     );
     try {
       const encrypt = (value: string) => {
@@ -851,7 +851,7 @@ describe.skipIf(!app)("ZCode Start Plan with synthetic credentials and a local P
   it("creates a session with a non-first model and uses it", async () => {
     const address = server.address() as { port: number };
     const customRoot = await realpath(
-      await mkdtemp(path.join(os.tmpdir(), "codexhost-zcode-non-first-")),
+      await mkdtemp(path.join(os.tmpdir(), "codexplus-zcode-non-first-")),
     );
     try {
       const encrypt = (value: string) => {

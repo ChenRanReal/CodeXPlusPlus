@@ -17,7 +17,7 @@ afterEach(() => {
 
 describe("CodeBuddy stored history", () => {
   it("projects the native transcript without starting ACP", async () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "codexhost-codebuddy-stored-"));
+    const root = mkdtempSync(path.join(os.tmpdir(), "codexplus-codebuddy-stored-"));
     temporary.push(root);
     const cwd = root;
     const environment = { CODEBUDDY_CONFIG_DIR: path.join(root, "config") };

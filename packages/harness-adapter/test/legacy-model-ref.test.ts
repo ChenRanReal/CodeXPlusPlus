@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 
-import { harnessModelCatalogSchema, harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelCatalogSchema, harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { normalizeLegacyBase64ModelRef } from "../src/index.js";

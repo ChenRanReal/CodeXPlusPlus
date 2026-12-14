@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 
 async function failedTurn(errorMessage?: unknown) {

@@ -18,7 +18,7 @@
     - 导航返回 502 时显示离线页；返回 302、401、404 时显示原响应。
     - `context.setOffline(true)` 时，离线页说明网络已断开。
     - 离线页期间，接口请求不经过离线页。
-    - 离线页收到 `codexhost/open-session` 消息后，转到对应的 `?session=` 地址。
+    - 离线页收到 `codexplus/open-session` 消息后，转到对应的 `?session=` 地址。
     - 已有旧版 Worker 的浏览器升级后，新版 Worker 接管。
     - 新开标签页也会显示离线页。
     - 手机宽度下排版正常。

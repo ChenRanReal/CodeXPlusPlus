@@ -2,7 +2,7 @@ import type {
   HarnessResult,
   HarnessSession,
   RollbackLastTurnSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   nativeConversationDbPath,
   openDerivedAntigravitySession,

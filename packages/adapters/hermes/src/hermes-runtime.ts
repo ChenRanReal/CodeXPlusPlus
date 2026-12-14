@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { statSync } from "node:fs";
 import { promisify } from "node:util";
-import { commandInvocation } from "@codexhost/harness-discovery";
+import { commandInvocation } from "@codexplus/harness-discovery";
 
 /** A legacy interpreter, or the installation-bound launcher that owns its bootstrap. */
 export type HermesPythonRuntime = string | { launcher: string };

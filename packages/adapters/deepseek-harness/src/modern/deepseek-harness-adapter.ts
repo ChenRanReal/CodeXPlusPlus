@@ -16,7 +16,7 @@ import {
   type HarnessWebUiAction,
   type InspectHarnessInput,
   type OpenSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessPermissionModeIdSchema,
   harnessIdSchema,
@@ -26,7 +26,7 @@ import {
   type HarnessId,
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { normalizeStoredDeepSeekModelRef, type DeepSeekModelSelection } from "../model-catalog.js";
 
@@ -84,7 +84,7 @@ import {
 const DEEPSEEK_HARNESS_ID = harnessIdSchema.parse("deepseek-harness");
 const DELEGATION_PERMISSION_PRESET = "danger-full-access";
 const FORK_ORPHAN_MESSAGE =
-  "DeepSeek Harness created the Fork child, but codexhost did not adopt it because post-Fork verification failed";
+  "DeepSeek Harness created the Fork child, but codexplus did not adopt it because post-Fork verification failed";
 
 interface ParsedModernForkInput {
   readonly sourceSessionId: string;
@@ -1158,7 +1158,7 @@ function parseModernForkInput(
 }
 
 /**
- * A Native Session may be reopened after the CLI changed: codexhost only ever wrote no locator
+ * A Native Session may be reopened after the CLI changed: codexplus only ever wrote no locator
  * (V0 era) or the probed `dshVersion` (V3/V4 eras). DSH migrates the Session to V4 itself and its
  * history must still pass V4 validation; checkpoints stay bound to the exact version.
  */
@@ -1225,7 +1225,7 @@ function forkRemoteFailure(failure: ModernRemoteFailure): HarnessError {
     return {
       code: "nativeFailure",
       message:
-        "DeepSeek Harness created the Fork child, but codexhost did not adopt it after workspace attachment failed",
+        "DeepSeek Harness created the Fork child, but codexplus did not adopt it after workspace attachment failed",
       retryable: false,
       diagnostic: "session/workspace-attach-failed",
     };

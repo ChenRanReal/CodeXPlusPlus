@@ -1,14 +1,14 @@
 import { PassThrough } from "node:stream";
 import { expect, it, vi } from "vitest";
-import type { HarnessCommandInvocation } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { HarnessCommandInvocation } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   encodeHarnessPluginRoute,
   harnessCommandDescriptorSchema,
   harnessIdSchema,
   hostItemIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { DelegationControlRegistry } from "../src/delegation-control-registry.js";
 import { startDelegationControlServer } from "../src/delegation-control-server.js";
 import { runDelegationCli } from "../src/delegation-cli.js";
@@ -65,7 +65,7 @@ async function fixture(method: "turn/start" | "turn/steer") {
       method: "turn/start",
       params: {
         threadId,
-        codexhostSourceHostId: previousHost,
+        codexplusSourceHostId: previousHost,
         input: [{ type: "text", text: "previous turn" }],
       },
     });
@@ -84,9 +84,9 @@ async function fixture(method: "turn/start" | "turn/steer") {
       const code = await runDelegationCli({
         arguments: ["thread", "read", reference, "--format", "compact"],
         environment: {
-          CODEXHOST_RUNTIME_ENDPOINT: server.endpoint,
-          CODEXHOST_RUNTIME_TOKEN: "synthetic",
-          CODEXHOST_THREAD_ID: threadId,
+          CODEXPLUS_RUNTIME_ENDPOINT: server.endpoint,
+          CODEXPLUS_RUNTIME_TOKEN: "synthetic",
+          CODEXPLUS_THREAD_ID: threadId,
         },
         output,
         diagnosticOutput,
@@ -106,7 +106,7 @@ async function fixture(method: "turn/start" | "turn/steer") {
           threadId,
           input: [{ type: "text", text: "/init" }],
           ...(method === "turn/steer" ? { expectedTurnId: previousTurn } : {}),
-          ...(hostId === undefined ? {} : { codexhostSourceHostId: hostId }),
+          ...(hostId === undefined ? {} : { codexplusSourceHostId: hostId }),
         },
       });
       return f.collector.waitFor((m) => requestId(m, 100));

@@ -76,7 +76,7 @@ function directRendererInstaller(): string {
     // Mixed layouts can expose native managers for only some Hosts. Keep one
     // router that selects a native owner or the current ready RPC peer per Host.
     const routing = (() => {
-      if (window.__codexhostHostRoutingV1) return window.__codexhostHostRoutingV1;
+      if (window.__codexplusHostRoutingV1) return window.__codexplusHostRoutingV1;
       const rpc = installRpc();
       if (rpc) return rpc;
       const native = discover(document);

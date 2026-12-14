@@ -1,4 +1,4 @@
-import type { HarnessDisplaySet, HarnessDisplaySettings } from "@codexhost/shared-contracts";
+import type { HarnessDisplaySet, HarnessDisplaySettings } from "@codexplus/shared-contracts";
 import type { AgentGroupPreferenceStore } from "./agent-group-preference.js";
 
 export interface AgentGroupClient {

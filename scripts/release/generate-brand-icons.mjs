@@ -168,8 +168,8 @@ try {
   );
   const favicon = faviconSvg(rendered.get(192));
   await Promise.all([
-    writeFile(path.join(launcherAssets, "codexhost.png"), rendered.get(view)),
-    writeFile(path.join(launcherAssets, "codexhost.ico"), ico),
+    writeFile(path.join(launcherAssets, "codexplus.png"), rendered.get(view)),
+    writeFile(path.join(launcherAssets, "codexplus.ico"), ico),
     writeFile(path.join(desktopIcons, "icon.ico"), ico),
     writeFile(path.join(desktopIcons, "AppIcon.icns"), icns),
     writeFile(path.join(desktopIcons, "dock.png"), rendered.get(256)),
@@ -181,7 +181,7 @@ try {
     writeFile(path.join(webPublic, "favicon.svg"), favicon),
     writeFile(path.join(webPublic, "favicon-dark.svg"), favicon),
   ]);
-  console.log(`icon=${path.join(launcherAssets, "codexhost.png")}`);
+  console.log(`icon=${path.join(launcherAssets, "codexplus.png")}`);
   console.log(`favicon-bytes=${Buffer.byteLength(favicon)}`);
 } finally {
   await browser.close();

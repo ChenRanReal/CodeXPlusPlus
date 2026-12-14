@@ -44,7 +44,7 @@ function message(type: "user" | "assistant", uuid: string, content: unknown) {
 }
 
 async function transcriptFixture(contents: string) {
-  const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-"));
+  const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-"));
   directories.push(configDirectory);
   const cwd = "/work/project";
   const transcriptDirectory = path.join(configDirectory, "projects", projectDirectoryName(cwd));
@@ -142,7 +142,7 @@ describe("Claude transcript reader", () => {
   });
 
   it("preserves native API failures when restoring a Turn from the transcript", async () => {
-    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-"));
+    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-"));
     directories.push(configDirectory);
     const cwd = "/work/project";
     const transcriptDirectory = path.join(configDirectory, "projects", projectDirectoryName(cwd));
@@ -189,7 +189,7 @@ describe("Claude transcript reader", () => {
   it.each([false, true])(
     "normalizes repeated UUIDs before projection, retaining their order and latest record (updated=%s)",
     async (updated) => {
-      const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-"));
+      const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-"));
       directories.push(configDirectory);
       const cwd = "/work/project";
       const transcriptDirectory = path.join(configDirectory, "projects", projectDirectoryName(cwd));
@@ -252,7 +252,7 @@ describe("Claude transcript reader", () => {
   );
 
   it("reads all main-session messages in append order instead of following one parent branch", async () => {
-    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-"));
+    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-"));
     directories.push(configDirectory);
     const cwd = "/work/project";
     const transcriptDirectory = path.join(configDirectory, "projects", projectDirectoryName(cwd));

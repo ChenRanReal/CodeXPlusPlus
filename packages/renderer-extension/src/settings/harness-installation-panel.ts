@@ -1,4 +1,4 @@
-import type { HarnessPluginDescriptor } from "@codexhost/shared-contracts";
+import type { HarnessPluginDescriptor } from "@codexplus/shared-contracts";
 import { harnessInstallationGuide } from "./harness-installation-guides.js";
 import { createRendererSettingsIcon } from "./icons.js";
 import type { RendererSettingsMessages } from "./localization.js";

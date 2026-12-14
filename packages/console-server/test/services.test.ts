@@ -31,18 +31,18 @@ it("uses this installation's native stop/Web entrypoint and packaged resources",
     const fixture = path.join(root, "fake-launcher.cjs");
     await writeFile(
       fixture,
-      `require("node:fs").writeFileSync(process.env.CODEXHOST_DATA_DIR + "/called", process.argv[2]);`,
+      `require("node:fs").writeFileSync(process.env.CODEXPLUS_DATA_DIR + "/called", process.argv[2]);`,
     );
     await runServiceCommand(process.execPath, [fixture, "stop"], {
       ...process.env,
-      CODEXHOST_DATA_DIR: root,
+      CODEXPLUS_DATA_DIR: root,
     });
     expect(await readFile(path.join(root, "called"), "utf8")).toBe("stop");
     await writeFile(fixture, 'console.error("fixture stop failed"); process.exitCode = 1;');
     await expect(
       runServiceCommand(process.execPath, [fixture, "stop"], {
         ...process.env,
-        CODEXHOST_DATA_DIR: root,
+        CODEXPLUS_DATA_DIR: root,
       }),
     ).rejects.toThrow("fixture stop failed");
   } finally {

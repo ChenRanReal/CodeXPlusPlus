@@ -10,14 +10,14 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
-use codexhost_platform::descendant_executable_pair_exists;
+use codexplus_platform::descendant_executable_pair_exists;
 #[cfg(not(unix))]
-use codexhost_platform::desktop_root_process_ids_for_installation;
-use codexhost_platform::{
+use codexplus_platform::desktop_root_process_ids_for_installation;
+use codexplus_platform::{
     DesktopInstallation, HostChainObservation, PlatformError, ProcessSnapshot, observe_host_chain,
 };
 #[cfg(target_os = "windows")]
-use codexhost_platform::{process_executable_path, process_exists, terminate_process_by_id};
+use codexplus_platform::{process_executable_path, process_exists, terminate_process_by_id};
 
 use crate::ResolvedLaunchOptions;
 #[cfg(not(unix))]
@@ -122,7 +122,7 @@ pub(super) fn acquire_launcher_ownership(
         thread::sleep(delay.min(remaining));
         delay = (delay * 2).min(ATTACHMENT_RETRY_MAX_DELAY);
     }
-    Err("another codexhost Launcher did not become attachable before timeout".into())
+    Err("another codexplus Launcher did not become attachable before timeout".into())
 }
 
 #[cfg(not(unix))]
@@ -172,7 +172,7 @@ pub(super) fn wait_for_host_chain_outcome(
 /// The Shim runs the Host Runtime on the Node selected at launch
 /// (`options.node`, the Desktop cua_node in installer layouts) — but on
 /// npm-managed installs it overrides the Host Runtime to
-/// `CODEXHOST_NPM_NODE_PATH` (the npm wrapper's `process.execPath`). Readiness
+/// `CODEXPLUS_NPM_NODE_PATH` (the npm wrapper's `process.execPath`). Readiness
 /// must accept that Node too, or the wait blocks on a late, unrelated Desktop
 /// `cua_node` helper instead of the actual Host Runtime process.
 pub(super) fn host_runtime_node_candidates(
@@ -374,7 +374,7 @@ fn host_chain_failure_diagnostic(
         }
     } else {
         #[cfg(any(target_os = "macos", target_os = "linux"))]
-        match codexhost_platform::process_snapshots() {
+        match codexplus_platform::process_snapshots() {
             Ok(snapshots) => match snapshots_in_desktop_tree(desktop, &snapshots) {
                 Some(tree) => {
                     let shim_running = tree.iter().any(|process| process.executable == shim);
@@ -533,7 +533,7 @@ pub(super) fn stop_stale_launcher(descriptor: &RuntimeDescriptor) -> Result<(), 
     }
     if process_exists(descriptor.launcher_pid) {
         return Err(format!(
-            "stale codexhost launcher PID {} did not exit before timeout",
+            "stale codexplus launcher PID {} did not exit before timeout",
             descriptor.launcher_pid
         )
         .into());
@@ -558,8 +558,8 @@ pub(super) fn managed_processes(
     data: &Path,
 ) -> Result<
     Option<(
-        codexhost_platform::ProcessSnapshot,
-        codexhost_platform::ProcessSnapshot,
+        codexplus_platform::ProcessSnapshot,
+        codexplus_platform::ProcessSnapshot,
     )>,
     Box<dyn Error>,
 > {
@@ -572,8 +572,8 @@ pub(super) fn managed_processes_at(
     data: &Path,
 ) -> Result<
     Option<(
-        codexhost_platform::ProcessSnapshot,
-        codexhost_platform::ProcessSnapshot,
+        codexplus_platform::ProcessSnapshot,
+        codexplus_platform::ProcessSnapshot,
     )>,
     Box<dyn Error>,
 > {
@@ -586,7 +586,7 @@ pub(super) fn managed_processes_at(
     let Some(controller) = recorded_controller(data)? else {
         return Ok(None);
     };
-    let launcher = codexhost_platform::process_snapshot(descriptor.launcher_pid)?;
+    let launcher = codexplus_platform::process_snapshot(descriptor.launcher_pid)?;
     if controller.parent_id != launcher.id
         || controller.started_at_micros < launcher.started_at_micros
     {
@@ -607,7 +607,7 @@ pub(super) fn recorded_controller(data: &Path) -> Result<Option<ProcessSnapshot>
         .and_then(|pid| u32::try_from(pid).ok())
         .filter(|pid| *pid > 1)
         .ok_or("Invalid Desktop Controller pid")?;
-    match codexhost_platform::process_snapshot(pid) {
+    match codexplus_platform::process_snapshot(pid) {
         Ok(controller) => Ok(Some(controller)),
         Err(PlatformError::NotFound(_)) => Ok(None),
         Err(error) => Err(error.into()),
@@ -646,10 +646,10 @@ pub(super) fn stop_controller(
     controller: &ProcessSnapshot,
     timeout: Duration,
 ) -> Result<(), Box<dyn Error>> {
-    codexhost_platform::terminate_process_instance(controller, false)?;
+    codexplus_platform::terminate_process_instance(controller, false)?;
     // Windows termination is already forceful, and escalating against an exited Controller
     // whose handle the Launcher still holds fails with access denied.
-    let owner: Option<codexhost_platform::ProcessIdentity> =
+    let owner: Option<codexplus_platform::ProcessIdentity> =
         (!cfg!(target_os = "windows")).then(|| controller.into());
     crate::host_service::wait_for_shutdown(owner.as_ref(), Some(&launcher.into()), timeout)
 }
@@ -667,7 +667,7 @@ mod tests {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     #[test]
     fn host_chain_does_not_accept_unrelated_sibling_processes() {
-        use codexhost_platform::{process_snapshot, spawn_supervised};
+        use codexplus_platform::{process_snapshot, spawn_supervised};
         use std::process::{Command, Stdio};
 
         let sleep = Path::new("/bin/sleep").canonicalize().unwrap();
@@ -681,7 +681,7 @@ mod tests {
         let mut root = spawn_supervised(&mut command).unwrap();
         let snapshot = process_snapshot(root.id()).unwrap();
         let started = Instant::now();
-        while codexhost_platform::process_snapshots()
+        while codexplus_platform::process_snapshots()
             .unwrap()
             .iter()
             .filter(|process| process.parent_id == snapshot.id && process.executable == sleep)
@@ -718,7 +718,7 @@ mod tests {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     #[test]
     fn host_chain_accepts_the_selected_child_of_a_descendant() {
-        use codexhost_platform::{process_snapshot, spawn_supervised};
+        use codexplus_platform::{process_snapshot, spawn_supervised};
         use std::process::{Command, Stdio};
 
         let shell = Path::new("/bin/bash").canonicalize().unwrap();
@@ -766,7 +766,7 @@ mod tests {
         assert_eq!(
             host_runtime_node_candidates(
                 default_node.clone(),
-                Some(OsString::from("/nonexistent/codexhost-npm-node"))
+                Some(OsString::from("/nonexistent/codexplus-npm-node"))
             ),
             vec![default_node.clone()]
         );
@@ -792,7 +792,7 @@ mod tests {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     #[test]
     fn host_chain_accepts_the_npm_runtime_node_instead_of_the_default_node() {
-        use codexhost_platform::{process_snapshot, spawn_supervised};
+        use codexplus_platform::{process_snapshot, spawn_supervised};
         use std::process::{Command, Stdio};
 
         let shell = Path::new("/bin/bash").canonicalize().unwrap();
@@ -840,7 +840,7 @@ mod tests {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     #[test]
     fn host_chain_becomes_ready_once_the_npm_node_pair_exists() {
-        use codexhost_platform::{process_snapshot, spawn_supervised};
+        use codexplus_platform::{process_snapshot, spawn_supervised};
         use std::process::{Command, Stdio};
 
         let shell = Path::new("/bin/bash").canonicalize().unwrap();
@@ -1065,7 +1065,7 @@ mod tests {
             Err(io::Error::from(io::ErrorKind::PermissionDenied));
         assert!(!recorded_launcher_is_current(access_denied, &expected));
 
-        let missing = expected.with_file_name("codexhost-missing-launcher-executable");
+        let missing = expected.with_file_name("codexplus-missing-launcher-executable");
         assert!(!recorded_launcher_is_current(
             Ok::<_, io::Error>(missing),
             &expected

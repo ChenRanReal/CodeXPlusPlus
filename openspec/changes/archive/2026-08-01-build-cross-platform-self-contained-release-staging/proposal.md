@@ -1,6 +1,6 @@
 ## Why
 
-codexhost已经能够生成自包含发布Payload，但用户仍然拿不到Finder可双击的macOS应用或Windows安装器。现有`packages/release-staging`还把构建期基础设施表达成应用Runtime Package，并维护内部Manifest、逐文件SHA和目录事务，增加了不必要的发布框架成本。
+codexplus已经能够生成自包含发布Payload，但用户仍然拿不到Finder可双击的macOS应用或Windows安装器。现有`packages/release-staging`还把构建期基础设施表达成应用Runtime Package，并维护内部Manifest、逐文件SHA和目录事务，增加了不必要的发布框架成本。
 
 现在需要把已验证的Node、Host Bundle和目标矩阵收敛成窄幅构建脚本，并直接生成平台原生安装产物。
 

@@ -3,7 +3,7 @@
  * into a Web settings section and backed by the Web client channel instead of
  * the console server.
  */
-import type { ReleaseAnnouncement } from "@codexhost/shared-contracts";
+import type { ReleaseAnnouncement } from "@codexplus/shared-contracts";
 import { createConsoleConnectionDiagnostics } from "./console/connection-diagnostics.js";
 import consoleComponentsCss from "./console/components.css";
 import usageCss from "./console/usage/usage.css";
@@ -33,7 +33,7 @@ import tailwindCss from "./settings/tailwind.css";
 import { webRequestManager } from "./web-request-manager.js";
 
 /** The Web settings modal supplies padding and width; compact layout follows the page width. */
-const WEB_LAYOUT_CSS = `.settings-page { background: transparent; overflow: visible; container: codexhost-settings-page / inline-size; }
+const WEB_LAYOUT_CSS = `.settings-page { background: transparent; overflow: visible; container: codexplus-settings-page / inline-size; }
 .settings-page__content { width: 100%; padding: 0; }`;
 
 interface WebSettingsMountOptions {
@@ -190,9 +190,9 @@ function openReleaseAnnouncement(
 
 (
   window as unknown as {
-    __codexhostWebSettingsV1?: {
+    __codexplusWebSettingsV1?: {
       mount: typeof mount;
       openReleaseAnnouncement: typeof openReleaseAnnouncement;
     };
   }
-).__codexhostWebSettingsV1 = { mount, openReleaseAnnouncement };
+).__codexplusWebSettingsV1 = { mount, openReleaseAnnouncement };

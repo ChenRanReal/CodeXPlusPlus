@@ -10,11 +10,11 @@ import {
   type NavigationHostLayout,
 } from "./navigation-host.js";
 
-export const SETTINGS_TRIGGER_ATTRIBUTE = "data-codexhost-settings-trigger";
+export const SETTINGS_TRIGGER_ATTRIBUTE = "data-codexplus-settings-trigger";
 const SETTINGS_RAIL_SELECTOR = "nav[data-app-navigation-rail]";
 const SETTINGS_RAIL_DESTINATION_SELECTOR = "[data-sidebar-destination]";
-const NAV_ROW_LABEL_ATTRIBUTE = "data-codexhost-nav-label";
-const RAIL_QUOTA_ATTRIBUTE = "data-codexhost-rail-quota";
+const NAV_ROW_LABEL_ATTRIBUTE = "data-codexplus-nav-label";
+const RAIL_QUOTA_ATTRIBUTE = "data-codexplus-rail-quota";
 const UPDATE_ACCENT = "#3b82f6";
 const RAIL_ICON_COLOR = "var(--color-text-secondary-ghost, rgba(26, 28, 31, 0.5))";
 const RAIL_ICON_HOVER_COLOR = "var(--color-text-secondary-ghost-hover, #1a1c1f)";
@@ -130,7 +130,7 @@ function applyNavigationControlLayout(
     button.style.padding = "0";
     button.style.gap = "0";
     button.style.marginInline = "auto";
-    button.dataset.codexhostNavLayout = "rail";
+    button.dataset.codexplusNavLayout = "rail";
     existing?.remove();
     return;
   }
@@ -143,7 +143,7 @@ function applyNavigationControlLayout(
   button.style.borderRadius = "10px";
   button.style.fontSize = "13px";
   button.style.fontWeight = "430";
-  button.dataset.codexhostNavLayout = "sidebar";
+  button.dataset.codexplusNavLayout = "sidebar";
   const sample = button.ownerDocument.querySelector<HTMLElement>(
     SETTINGS_RAIL_DESTINATION_SELECTOR,
   );
@@ -241,7 +241,7 @@ export function mountRendererSettingsTrigger(
     const emphasized = selected || (hovered && !button.disabled);
     button.style.background = emphasized ? RAIL_ICON_HOVER_BACKGROUND : "transparent";
     button.style.color =
-      button.dataset.codexhostNavLayout === "sidebar"
+      button.dataset.codexplusNavLayout === "sidebar"
         ? emphasized
           ? RAIL_ICON_HOVER_COLOR
           : (button.ownerDocument.defaultView?.getComputedStyle(

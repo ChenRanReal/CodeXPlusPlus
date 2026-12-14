@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { RequestTrust } from "../request-trust.ts";
 import { RelayTls } from "./tls.ts";
-import type { WebAccessState, WebRelayKind, WebRelayState } from "@codexhost/shared-contracts";
+import type { WebAccessState, WebRelayKind, WebRelayState } from "@codexplus/shared-contracts";
 import { readServiceOptions } from "../background-service.ts";
 import type { DataDir } from "../store.ts";
 import { relayIdentity } from "./identity.ts";

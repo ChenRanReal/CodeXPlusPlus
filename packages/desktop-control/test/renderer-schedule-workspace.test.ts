@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexhost/shared-contracts";
+import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexplus/shared-contracts";
 import {
   createNativeScheduleWorkspaceThread,
   readNativeScheduleWorkspaces,

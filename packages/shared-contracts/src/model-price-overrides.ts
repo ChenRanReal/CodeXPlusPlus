@@ -4,10 +4,10 @@ import { z } from "zod";
  * Custom model prices in the Host's `pricing.json`. They only change the Host's API-equivalent
  * usage estimate; they never register a Model or Provider, or change accounts or billing.
  */
-export const MODEL_PRICE_OVERRIDES_GET_METHOD = "codexhost/usage/model-prices/get";
-export const MODEL_PRICE_OVERRIDES_SET_METHOD = "codexhost/usage/model-prices/set";
+export const MODEL_PRICE_OVERRIDES_GET_METHOD = "codexplus/usage/model-prices/get";
+export const MODEL_PRICE_OVERRIDES_SET_METHOD = "codexplus/usage/model-prices/set";
 /** The price the Host would use without custom prices, as a starting point for an override. */
-export const MODEL_PRICE_DEFAULT_METHOD = "codexhost/usage/model-prices/default";
+export const MODEL_PRICE_DEFAULT_METHOD = "codexplus/usage/model-prices/default";
 
 const usdPerMillionTokens = z.number().finite().nonnegative();
 

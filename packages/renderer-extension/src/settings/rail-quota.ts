@@ -7,7 +7,7 @@ import {
   type HarnessAccountDirectoryListResult,
   type HarnessAccountInspectResult,
   type HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { createRendererAgentIcon } from "../renderer-agent-icon.js";
 import {
@@ -53,7 +53,7 @@ import {
   type RailQuotaAccountRow,
 } from "./rail-quota-store.js";
 
-export const RAIL_QUOTA_ATTRIBUTE = "data-codexhost-rail-quota";
+export const RAIL_QUOTA_ATTRIBUTE = "data-codexplus-rail-quota";
 const RAIL_DESTINATION_SELECTOR = "[data-sidebar-destination]";
 const RAIL_ICON_COLOR = "var(--color-text-secondary-ghost, rgba(26, 28, 31, 0.55))";
 const RAIL_ICON_HOVER_COLOR = "var(--color-text-secondary-ghost-hover, #1a1c1f)";
@@ -782,7 +782,7 @@ export function installRendererRailQuota(
     if (disposed || !ownerDocument.body) return null;
     if (!popover) {
       popover = ownerDocument.createElement("div");
-      popover.setAttribute("data-codexhost-rail-quota-popover", "1");
+      popover.setAttribute("data-codexplus-rail-quota-popover", "1");
       popover.setAttribute("role", "dialog");
       applyRendererPopoverChrome(popover);
       popover.style.position = "fixed";

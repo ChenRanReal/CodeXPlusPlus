@@ -5,7 +5,7 @@ import {
   RELEASE_ANNOUNCEMENT_ACKNOWLEDGE_METHOD as ACKNOWLEDGE,
   RELEASE_ANNOUNCEMENT_GET_METHOD as GET,
   releaseAnnouncementGetResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { HostReleaseAnnouncement } from "../src/release-announcement.js";
@@ -29,7 +29,7 @@ let fixture: ReturnType<typeof createFixture> | undefined;
 const github = vi.fn(async () => release());
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), "codexhost-release-announcement-"));
+  directory = await mkdtemp(join(tmpdir(), "codexplus-release-announcement-"));
   github.mockReset().mockImplementation(async () => release());
   vi.stubGlobal("fetch", github);
 });
@@ -45,7 +45,7 @@ afterEach(async () => {
 });
 
 function startHost(externalOnly = true) {
-  const environment = { CODEXHOST_DATA_DIR: directory, CODEXHOST_DEV_VERSION: version };
+  const environment = { CODEXPLUS_DATA_DIR: directory, CODEXPLUS_DEV_VERSION: version };
   fixture = createFixture({
     externalOnly,
     mappingStoreDirectory: directory,

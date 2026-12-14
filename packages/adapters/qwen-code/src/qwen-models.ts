@@ -3,13 +3,13 @@ import type {
   HarnessModelRef,
   HarnessPermissionModeId,
   HarnessSessionState,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   catalogModelForRef,
   harnessModelRefSchema,
   harnessThinkingOptionIdSchema,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { EffortTier } from "@qwen-code/sdk";
 
 const EFFORT_LABELS = {

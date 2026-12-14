@@ -9,7 +9,7 @@ vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
 import { spawn } from "node:child_process";
 import { createHostWebOpener } from "../src/web-opener.js";
 
-const launcher = path.resolve("installation/bin/codexhost");
+const launcher = path.resolve("installation/bin/codexplus");
 let root: string;
 let runtime: string;
 
@@ -24,11 +24,11 @@ function child(code: number, stderr = "") {
 
 beforeEach(async () => {
   vi.mocked(spawn).mockReset();
-  root = await mkdtemp(path.join(tmpdir(), "codexhost-web-opener-"));
+  root = await mkdtemp(path.join(tmpdir(), "codexplus-web-opener-"));
   runtime = path.join(root, "app/host-runtime.mjs");
   await mkdir(path.dirname(runtime));
   await writeFile(
-    path.join(root, "app/codexhost-distribution.json"),
+    path.join(root, "app/codexplus-distribution.json"),
     JSON.stringify({
       schemaVersion: 1,
       version: "0.17.3",
@@ -43,10 +43,10 @@ describe("Host Web opener", () => {
   it("delegates startup and browser opening to the installed Launcher with the Host environment", async () => {
     vi.mocked(spawn).mockImplementation(() => child(0) as never);
     const environment = {
-      CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-      CODEXHOST_HOST_RUNTIME_PATH: runtime,
-      CODEXHOST_DATA_DIR: path.resolve("data"),
-      CODEXHOST_NPM_NODE_PATH: path.resolve("runtime/node"),
+      CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+      CODEXPLUS_HOST_RUNTIME_PATH: runtime,
+      CODEXPLUS_DATA_DIR: path.resolve("data"),
+      CODEXPLUS_NPM_NODE_PATH: path.resolve("runtime/node"),
       HOME: path.resolve("home"),
     };
     await expect(createHostWebOpener(environment)?.open()).resolves.toEqual({});
@@ -60,17 +60,17 @@ describe("Host Web opener", () => {
   it.each(["checkout", "snapshot"])(
     "rejects a development %s without starting the Launcher",
     async (layout) => {
-      await rm(path.join(root, "app/codexhost-distribution.json"));
+      await rm(path.join(root, "app/codexplus-distribution.json"));
       if (layout === "checkout") {
         runtime = path.join(root, "packages/host-runtime/dist/main.js");
         await writeFile(
           path.join(root, "package.json"),
-          JSON.stringify({ name: "codexhost", version: "0.17.3" }),
+          JSON.stringify({ name: "codexplus", version: "0.17.3" }),
         );
       }
       const opener = createHostWebOpener({
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        CODEXHOST_HOST_RUNTIME_PATH: runtime,
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        CODEXPLUS_HOST_RUNTIME_PATH: runtime,
       });
       expect(opener).toBeDefined();
       await expect(opener?.open()).rejects.toThrow(
@@ -82,11 +82,11 @@ describe("Host Web opener", () => {
 
   it("does not use PATH or open a browser on a remote Host", () => {
     expect(createHostWebOpener({})).toBeUndefined();
-    expect(createHostWebOpener({ CODEXHOST_LAUNCHER_EXECUTABLE: "codexhost" })).toBeUndefined();
+    expect(createHostWebOpener({ CODEXPLUS_LAUNCHER_EXECUTABLE: "codexplus" })).toBeUndefined();
     expect(
       createHostWebOpener({
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        CODEXHOST_REMOTE_SSH_MANAGED: "1",
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        CODEXPLUS_REMOTE_SSH_MANAGED: "1",
       }),
     ).toBeUndefined();
     expect(spawn).not.toHaveBeenCalled();
@@ -98,8 +98,8 @@ describe("Host Web opener", () => {
     );
     await expect(
       createHostWebOpener({
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        CODEXHOST_HOST_RUNTIME_PATH: runtime,
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        CODEXPLUS_HOST_RUNTIME_PATH: runtime,
       })?.open(),
     ).rejects.toThrow("Web startup failed: port 4478 is in use");
   });

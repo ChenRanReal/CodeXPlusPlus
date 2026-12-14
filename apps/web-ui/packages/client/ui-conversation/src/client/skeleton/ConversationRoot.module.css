@@ -7,7 +7,7 @@
   background: var(--dsw-alias-bg-base);
 }
 
-:global(body[data-codexhost-wallpaper]) .root {
+:global(body[data-codexplus-wallpaper]) .root {
   background: transparent;
 }
 
@@ -305,7 +305,7 @@ button.crumb:hover {
   }
 }
 
-:global(body[data-codexhost-wallpaper] [data-phone]) .root[data-phase="active"] .header::before {
+:global(body[data-codexplus-wallpaper] [data-phone]) .root[data-phase="active"] .header::before {
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--dsw-alias-bg-base) 64%, transparent) 0%,
@@ -372,7 +372,7 @@ button.crumb:hover {
   pointer-events: none;
 }
 
-:global(body[data-codexhost-wallpaper] [data-phone])
+:global(body[data-codexplus-wallpaper] [data-phone])
   .root[data-phase="active"]
   .titleCenter::before {
   background: radial-gradient(
@@ -383,7 +383,7 @@ button.crumb:hover {
   );
 }
 
-:global(body[data-codexhost-wallpaper][data-ds-dark-theme] [data-phone]) .titleCenter {
+:global(body[data-codexplus-wallpaper][data-ds-dark-theme] [data-phone]) .titleCenter {
   text-shadow: 0 1px 10px rgb(0 0 0 / 0.42);
 }
 
@@ -883,8 +883,8 @@ button.crumb:hover {
   }
 }
 
-:global(body[data-codexhost-wallpaper]) .root[data-phase="active"] .composerSeat,
-:global(body[data-codexhost-wallpaper]) .embeddedBody[data-content-phase="active"] .composerSeat {
+:global(body[data-codexplus-wallpaper]) .root[data-phase="active"] .composerSeat,
+:global(body[data-codexplus-wallpaper]) .embeddedBody[data-content-phase="active"] .composerSeat {
   background: transparent;
 }
 

@@ -1,4 +1,4 @@
-import type { LoadedSession } from "@codexhost/shared-contracts";
+import type { LoadedSession } from "@codexplus/shared-contracts";
 import { RendererMethodUnavailableError } from "../renderer-request-sender.js";
 import type { RendererSettingsPageMountContext } from "./core.js";
 import type { RendererSettingsMessages } from "./localization.js";

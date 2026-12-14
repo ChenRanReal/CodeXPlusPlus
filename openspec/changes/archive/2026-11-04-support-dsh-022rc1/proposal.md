@@ -15,7 +15,7 @@ DSH `0.2.2-rc.1`（npm `next`）仍写 Session Format V4，但重构了 Session 
 
 - 不按版本分支：新旧形状都按精确形状接受。follow 的 `activate` 对旧版本同样发送，旧版本的参数解析丢弃未声明字段，`0.1.7-rc.1` 与 `0.2.0-rc.2` 实测接受。
 - 保留 `activate`：真实 CLI 的崩溃恢复与冷恢复探测中没有观察到差别，但它让 `0.2.2` 打开会话的行为与已验证的旧版本一致，也是 DSH 升级指南的要求。
-- badge 只是显示数据，codexhost 的模型目录没有对应位置；保留原模型标签，不拼接 badge 文本。
+- badge 只是显示数据，codexplus 的模型目录没有对应位置；保留原模型标签，不拼接 badge 文本。
 - 升级命令继续跟随 npm `latest`，不因验证了 `next` 上的版本而改变。
 
 ## Capabilities

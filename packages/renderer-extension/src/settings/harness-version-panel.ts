@@ -1,4 +1,4 @@
-import type { HarnessInstallationState } from "@codexhost/shared-contracts";
+import type { HarnessInstallationState } from "@codexplus/shared-contracts";
 
 import type { ExternalRendererAgent } from "../agent-selection-state.js";
 import { harnessVersionLabel, harnessVersionNote } from "./harness-version-messages.js";

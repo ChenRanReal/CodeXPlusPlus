@@ -1,10 +1,10 @@
-import { isExcludedLiveCommand, type HarnessSession } from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { isExcludedLiveCommand, type HarnessSession } from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
   type HarnessCommandDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export class ExternalCommandError extends Error {
   constructor(

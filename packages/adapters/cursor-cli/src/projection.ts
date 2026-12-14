@@ -8,14 +8,14 @@ import type {
   HostItemSnapshot,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
   jsonValueSchema,
   nativeTurnRefSchema,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { CursorNativeTurn } from "./native-history.js";
 import { CursorSubagents, cursorTaskAddress } from "./subagents.js";
 import { cursorForkAvailable, cursorCheckpoint } from "./fork-support.js";

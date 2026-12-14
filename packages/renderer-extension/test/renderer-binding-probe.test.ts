@@ -7,7 +7,7 @@ import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   decodeHarnessPluginRoute,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { modelSelectionForAgent } from "../src/versioned-renderer-adapter.js";
 
@@ -539,14 +539,14 @@ describe("Renderer Composer DOM behavior", () => {
     };
     const carrierLoading = loadingWithLabel(carrier);
     carrierLoading.setAttribute("aria-hidden", "false");
-    const malformedLoading = loadingWithLabel("codexhost/plugin-v1@7069");
+    const malformedLoading = loadingWithLabel("codexplus/plugin-v1@7069");
     const embeddedCarrierLoading = loadingWithLabel(`Model: ${carrier}`);
     const nested = new FakeElement();
     nested.setAttribute(navigation, "reasoning");
     nested.closest = () => ({}) as Element;
     const injected = new FakeElement();
     injected.setAttribute(navigation, "reasoning");
-    injected.setAttribute("data-codexhost-model-control", "");
+    injected.setAttribute("data-codexplus-model-control", "");
     const attachRetryFiber = (button: FakeElement) => {
       const onClick = () => {
         throw new Error("Replacing the retry button must not click it");
@@ -757,7 +757,7 @@ describe("Renderer Composer DOM behavior", () => {
         type: "button",
         disabled: false,
         isConnected: true,
-        hasAttribute: (name: string) => name === "data-codexhost-agent-control",
+        hasAttribute: (name: string) => name === "data-codexplus-agent-control",
         parentElement: null,
       } as unknown as HTMLButtonElement;
       const action = {
@@ -864,13 +864,13 @@ describe("Renderer Composer DOM behavior", () => {
     expect(rendererUsageTriggerMaxWidth()).toBe("min(240px, 30vw)");
   });
 
-  it("does not treat codexhost Usage controls as native anchors", () => {
+  it("does not treat codexplus Usage controls as native anchors", () => {
     const usage = {
-      hasAttribute: (name: string) => name === "data-codexhost-usage-control",
+      hasAttribute: (name: string) => name === "data-codexplus-usage-control",
       getAttribute: () => "Context window usage",
     } as unknown as HTMLElement;
     const credits = {
-      hasAttribute: (name: string) => name === "data-codexhost-credits-control",
+      hasAttribute: (name: string) => name === "data-codexplus-credits-control",
       getAttribute: () => "Weekly limit",
     } as unknown as HTMLElement;
     expect(isNativeContextUsageControlCandidate(usage)).toBe(false);
@@ -1239,7 +1239,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "pi",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         history: { fork: true, forkAcrossCwd: true, rollbackLastTurn: false },
         effectiveModel: model,
         effectiveThinkingOptionId: thinkingOptionId,
@@ -1254,7 +1254,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "pi",
-        transportModelId: `codexhost/pi-native@${model.id}@${thinkingOptionId}`,
+        transportModelId: `codexplus/pi-native@${model.id}@${thinkingOptionId}`,
         history: { fork: true, forkAcrossCwd: true, rollbackLastTurn: false },
         locked: true,
       }),
@@ -1266,7 +1266,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "claude-code",
-        transportModelId: "codexhost/claude-code-native@claude-model-v1.c29ubmV0@acceptEdits@high",
+        transportModelId: "codexplus/claude-code-native@claude-model-v1.c29ubmV0@acceptEdits@high",
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: false },
         effectiveModel: harnessModelRefSchema.parse({ id: "claude-model-v1.c29ubmV0" }),
         effectiveThinkingOptionId: thinkingOptionId,
@@ -1286,7 +1286,7 @@ describe("Renderer Composer DOM behavior", () => {
         owner: "external",
         harnessId: "opencode",
         transportModelId:
-          "codexhost/opencode-native@opencode-model-v1.WyJwcm92aWRlci0xIiwibW9kZWwtMSJd@ask@ocv.aGlnaA",
+          "codexplus/opencode-native@opencode-model-v1.WyJwcm92aWRlci0xIiwibW9kZWwtMSJd@ask@ocv.aGlnaA",
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
         effectiveModel: harnessModelRefSchema.parse({
           id: "opencode-model-v1.WyJwcm92aWRlci0xIiwibW9kZWwtMSJd",
@@ -1308,7 +1308,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "omp",
-        transportModelId: "codexhost/omp-native@omp-model-v1.synthetic@write@high",
+        transportModelId: "codexplus/omp-native@omp-model-v1.synthetic@write@high",
         history: { fork: true, forkAcrossCwd: true, rollbackLastTurn: true },
         effectiveModel: harnessModelRefSchema.parse({ id: "omp-model-v1.synthetic" }),
         effectiveThinkingOptionId: thinkingOptionId,
@@ -1326,7 +1326,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "grok",
-        transportModelId: "codexhost/grok-native@grok-4.6@auto@high",
+        transportModelId: "codexplus/grok-native@grok-4.6@auto@high",
         history: { fork: true, forkAcrossCwd: true, rollbackLastTurn: true },
         effectiveModel: harnessModelRefSchema.parse({ id: "grok-4.6" }),
         effectiveThinkingOptionId: thinkingOptionId,
@@ -1344,7 +1344,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "grok",
-        transportModelId: "codexhost/grok-native@grok-4.6@always-approve",
+        transportModelId: "codexplus/grok-native@grok-4.6@always-approve",
         history: { fork: true, forkAcrossCwd: true, rollbackLastTurn: true },
         locked: true,
       }),
@@ -1357,7 +1357,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "claude-code",
-        transportModelId: "codexhost/claude-code-native@claude-model-v1.c29ubmV0@acceptEdits",
+        transportModelId: "codexplus/claude-code-native@claude-model-v1.c29ubmV0@acceptEdits",
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: false },
         locked: true,
       }),
@@ -1371,7 +1371,7 @@ describe("Renderer Composer DOM behavior", () => {
         owner: "external",
         harnessId: "deepseek-harness",
         transportModelId:
-          "codexhost/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g@team-safe",
+          "codexplus/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g@team-safe",
         history: { fork: false, forkAcrossCwd: false, rollbackLastTurn: false },
         effectiveModel: harnessModelRefSchema.parse({
           id: "deepseek-harness-model-v1.Zmxhc2g",
@@ -1388,7 +1388,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "antigravity",
-        transportModelId: "codexhost/antigravity-native@gpt-5.6-sol@configured@high",
+        transportModelId: "codexplus/antigravity-native@gpt-5.6-sol@configured@high",
         history: { fork: false, forkAcrossCwd: false, rollbackLastTurn: false },
         locked: true,
       }),
@@ -1565,7 +1565,7 @@ describe("Renderer Composer DOM behavior", () => {
       restoredThreadOwnership({
         owner: "external",
         harnessId: "pi",
-        transportModelId: `codexhost/pi-native@${model.id}`,
+        transportModelId: `codexplus/pi-native@${model.id}`,
         history: { fork: true, forkAcrossCwd: true, rollbackLastTurn: false },
         effectiveModel: model,
         effectiveThinkingOptionId: harnessThinkingOptionIdSchema.parse("high"),

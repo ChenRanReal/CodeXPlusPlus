@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { configureSubagentEvent, configureSubagentSnapshot } from "@codexhost/harness-adapter";
-import type { HostSubagentDelegationItem } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, nativeTurnRefSchema } from "@codexhost/shared-contracts";
+import { configureSubagentEvent, configureSubagentSnapshot } from "@codexplus/harness-adapter";
+import type { HostSubagentDelegationItem } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, nativeTurnRefSchema } from "@codexplus/shared-contracts";
 const parent = { model: "parent-model", reasoningEffort: "high" };
-import { snapshotFromHistory } from "@codexhost/adapter-codebuddy";
+import { snapshotFromHistory } from "@codexplus/adapter-codebuddy";
 import { WORKBUDDY_RUNTIME_PROFILE } from "../src/common.js";
-import { nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema } from "@codexplus/shared-contracts";
 function delegation(config: Record<string, unknown>): HostSubagentDelegationItem {
   const rows = [
     { id: "user", type: "message", role: "user", content: "delegate" },

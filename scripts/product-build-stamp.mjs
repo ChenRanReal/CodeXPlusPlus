@@ -12,12 +12,12 @@ import { dirname, resolve } from "node:path";
 const REUSE_MS = 2 * 60 * 60 * 1000;
 
 /**
- * @param {string} root repository root that contains the codexhost package.json
+ * @param {string} root repository root that contains the codexplus package.json
  */
 export function readRepositoryVersion(root) {
   const path = resolve(root, "package.json");
   const manifest = JSON.parse(readFileSync(path, "utf8"));
-  if (manifest?.name !== "codexhost" || typeof manifest.version !== "string") {
+  if (manifest?.name !== "codexplus" || typeof manifest.version !== "string") {
     throw new Error(`cannot read CodeX++ version from ${path}`);
   }
   const version = manifest.version.trim().replace(/^v(?=\d)/u, "");

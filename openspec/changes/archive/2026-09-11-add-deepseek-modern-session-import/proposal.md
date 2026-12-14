@@ -1,6 +1,6 @@
 ## Why
 
-codexhost 当前只会把自身已经写入 Mapping Store 的 DeepSeek Harness Native Session 恢复为 Codex Thread。用户通过同一 DSH Web profile 创建的既有会话仍由 DSH 正确持久化，但没有显式入口可以将它们加入 codexhost，因此无法在 Codex Desktop 中查看并继续这些历史。
+codexplus 当前只会把自身已经写入 Mapping Store 的 DeepSeek Harness Native Session 恢复为 Codex Thread。用户通过同一 DSH Web profile 创建的既有会话仍由 DSH 正确持久化，但没有显式入口可以将它们加入 codexplus，因此无法在 Codex Desktop 中查看并继续这些历史。
 
 父变更已经为 exact `dsh-v0.1.2-rc.1` 建立完整 Modern `session/follow`、`session/page` 和 `session/control` 恢复链路。rc.1 还提供 cold-safe 的 `session/list`，所以导入不需要复制 Transcript 或在提交 mapping 前再次实现一套历史恢复：只需验证一个现有 Native Session，并创建一条标准 ready mapping。
 
@@ -22,7 +22,7 @@ codexhost 当前只会把自身已经写入 Mapping Store 的 DeepSeek Harness N
 
 ### Modified Capabilities
 
-- `local-deepseek-harness-session`: 将“未映射 Session 永不进入 codexhost”收窄为“只有 exact rc.1 Modern Session 可经用户显式导入后进入”。
+- `local-deepseek-harness-session`: 将“未映射 Session 永不进入 codexplus”收窄为“只有 exact rc.1 Modern Session 可经用户显式导入后进入”。
 - `external-thread-mapping-store`: 定义既有 Native Session 导入如何复用现有 V1 ready mapping、唯一性和崩溃恢复，不改变记录格式。
 - `shared-runtime-contracts`: 增加通用、严格、浏览器安全的 Session Import 候选契约，并让两个 method-specific 的 DSH Modern 导入契约复用它。
 - `extensible-settings-shell`: 增加只连接本地 Host 的 DSH Modern 会话导入页面及其异步、可访问交互。

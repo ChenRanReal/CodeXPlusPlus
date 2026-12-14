@@ -9,7 +9,7 @@ Web 用户需要像 Codex Desktop 一样，通过粘贴会话 ID／链接或拖�
 - 支持将侧栏中的本地共享 CH 外部 Thread 拖入聊天主区域（含输入框）；悬停时整区浅蓝高亮，显示“松开以引用聊天”与会话图标、标题预览，松开后在当前 Composer 插入蓝色行内引用，底层保留真实 Thread ID 与来源。
 - 在受支持会话的「···」菜单增加“复制会话链接”，复制成功或失败均明确提示。
 - 保持粘贴裸 ID、`codex://threads/<id>` 和 `thread://<id>?hostId=...` 的普通文本语义，验证它们在发送与排队编辑后不丢失。
-- 复用现有 Skill 与 `codexhost thread read`，验证本地共享外部会话的端到端读取，不增加自动历史读取。
+- 复用现有 Skill 与 `codexplus thread read`，验证本地共享外部会话的端到端读取，不增加自动历史读取。
 
 ## Decisions
 

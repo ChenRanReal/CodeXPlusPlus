@@ -7,12 +7,12 @@ import {
   encodeJsonFrame,
   type JsonObject,
   type JsonRpcId,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   THREAD_TREE_WATCH_METHOD,
   THREAD_TREE_UNWATCH_METHOD,
   THREAD_TREE_SNAPSHOT_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RemoteAppServerSession, RemoteAppServerSessionStreams } from "./remote-app-server.js";
 import { object, rpcId, StreamThreadPeer, type SharedThreadPeer } from "./shared-thread-peer.js";
 

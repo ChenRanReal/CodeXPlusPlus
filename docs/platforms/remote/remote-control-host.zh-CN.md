@@ -5,7 +5,7 @@
 ## 前置条件
 
 - 被控机器为 Windows；目前已验证的控制端为 macOS。
-- 两台电脑安装相同版本的 codexhost，并都通过 codexhost 启动 Codex Desktop。
+- 两台电脑安装相同版本的 codexplus，并都通过 codexplus 启动 Codex Desktop。
 - 两端已登录 Remote Control 要求的 ChatGPT 账号，并完成官方配对。
 - 目标 Harness 已在 Windows 上安装并登录。
 
@@ -17,7 +17,7 @@
 
 ## Desktop 兼容与重连
 
-支持 Renderer 管理会话和主进程 RPC 管理会话两种 Desktop 布局。对于 RPC 布局，codexhost 复用 Desktop 已加载的原生 Manager、RPC 和界面控制器契约，保留历史、通知、跟进队列和审批回调。契约缺失或有歧义时保留原生 Codex 路由，不启用未经验证的 Harness 路由。
+支持 Renderer 管理会话和主进程 RPC 管理会话两种 Desktop 布局。对于 RPC 布局，codexplus 复用 Desktop 已加载的原生 Manager、RPC 和界面控制器契约，保留历史、通知、跟进队列和审批回调。契约缺失或有歧义时保留原生 Codex 路由，不启用未经验证的 Harness 路由。
 
 只有被控机器返回 Windows 格式的 Codex home 后才启用外部 Harness 桥接。连接 Linux、macOS 的原生 Remote Control 继续使用官方 Manager；这不代表支持被控 POSIX 机器的外部 Harness。
 
@@ -25,10 +25,10 @@
 
 ## 常见问题
 
-先确认原生 Codex 任务能通过 Remote Control 正常运行。配对失败、环境缺失、账号授权错误都属于官方 Remote Control，与 codexhost 无关。
+先确认原生 Codex 任务能通过 Remote Control 正常运行。配对失败、环境缺失、账号授权错误都属于官方 Remote Control，与 codexplus 无关。
 
-- **`unknown variant codexhost/harness/inspect`**：升级并重启两端 codexhost，再重新连接 Remote Control 环境。
-- **桥接启动失败或 `no active process for process handle`**：确认 Windows 上的 Codex Desktop 是通过 codexhost 启动的，重启被控端后重新连接环境。
+- **`unknown variant codexplus/harness/inspect`**：升级并重启两端 codexplus，再重新连接 Remote Control 环境。
+- **桥接启动失败或 `no active process for process handle`**：确认 Windows 上的 Codex Desktop 是通过 codexplus 启动的，重启被控端后重新连接环境。
 - **Windows 重启后初始化超时**：直接重试刚才的操作。
 - **原生 Codex 可用但看不到 Harness**：在控制端运行连接诊断，再检查 Windows 上 Harness 的安装和登录状态。
-- **`Claude inbound is disabled`**：Windows 上的 codexhost 关闭了 Claude Code 集成，启用后重试。
+- **`Claude inbound is disabled`**：Windows 上的 codexplus 关闭了 Claude Code 集成，启用后重试。

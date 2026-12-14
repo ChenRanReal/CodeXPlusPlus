@@ -17,7 +17,7 @@ describe("Cursor official installer uninstall", () => {
     "only removes Cursor-owned Windows files in the official layout (%s)",
     async (layout) => {
       vi.stubGlobal("process", { ...process, platform: "win32" });
-      const base = await mkdtemp(path.join(tmpdir(), "codexhost-cursor-uninstall-"));
+      const base = await mkdtemp(path.join(tmpdir(), "codexplus-cursor-uninstall-"));
       try {
         const install = path.join(base, "cursor-agent");
         const versions = path.join(install, "versions");
@@ -69,7 +69,7 @@ describe("Cursor official installer uninstall", () => {
   it.skipIf(process.platform === "win32")(
     "preserves a POSIX alias owned by another tool",
     async () => {
-      const home = await mkdtemp(path.join(tmpdir(), "codexhost-cursor-uninstall-"));
+      const home = await mkdtemp(path.join(tmpdir(), "codexplus-cursor-uninstall-"));
       try {
         const bin = path.join(home, ".local", "bin");
         const release = path.join(

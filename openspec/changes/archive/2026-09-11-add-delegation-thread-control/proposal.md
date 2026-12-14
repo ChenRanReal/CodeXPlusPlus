@@ -4,8 +4,8 @@
 
 ## What Changes
 
-- 新增 `codexhost thread send <thread> --message <text>`，在已有普通可写 Thread 中启动新的 Turn 并立即返回。
-- 新增 `codexhost thread cancel <thread>`，取消已有 Thread 当前正在运行的 Turn，但保留 Thread 及历史。
+- 新增 `codexplus thread send <thread> --message <text>`，在已有普通可写 Thread 中启动新的 Turn 并立即返回。
+- 新增 `codexplus thread cancel <thread>`，取消已有 Thread 当前正在运行的 Turn，但保留 Thread 及历史。
 - 裸 Thread ID 与 `codex://threads/<id>` 对 send/cancel 保持等价。
 - send 在 Thread 忙碌时明确失败，不并发启动第二个 Turn。
 - 原生 Codex 与外部 Harness 使用一致的 send/cancel 结果和错误语义。

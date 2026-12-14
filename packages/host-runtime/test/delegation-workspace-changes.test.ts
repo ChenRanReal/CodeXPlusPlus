@@ -29,7 +29,7 @@ function git(cwd: string, args: string[]): void {
 }
 
 async function createTempRepo(): Promise<string> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "codexhost-changes-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "codexplus-changes-"));
   tempDirs.push(dir);
   git(dir, ["init", "-b", "main"]);
   git(dir, ["config", "user.email", "test@example.com"]);
@@ -71,7 +71,7 @@ describe("readWorkspaceChanges", () => {
   });
 
   it("reports available=false for missing or non-Git directories without throwing", async () => {
-    const nonGit = await mkdtemp(path.join(os.tmpdir(), "codexhost-nongit-"));
+    const nonGit = await mkdtemp(path.join(os.tmpdir(), "codexplus-nongit-"));
     tempDirs.push(nonGit);
     expect(await readWorkspaceChanges(undefined)).toMatchObject({ available: false });
     expect(await readWorkspaceChanges(nonGit)).toMatchObject({

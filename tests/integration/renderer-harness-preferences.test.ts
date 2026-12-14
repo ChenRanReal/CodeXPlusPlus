@@ -2,12 +2,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HarnessPreferencesStore } from "@codexhost/harness-plugin-files";
+import { HarnessPreferencesStore } from "@codexplus/harness-plugin-files";
 import {
   harnessPreferencePatchSchema,
   harnessModelRefSchema,
   type HarnessPreferenceSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RendererModelClient } from "../../packages/renderer-extension/src/renderer-model-client.js";
 import {
   HARNESS_PREFERENCES_UPDATED_EVENT,
@@ -111,9 +111,9 @@ describe.skipIf(process.platform === "win32")("confirmed shared Renderer prefere
       harnessPreferencePatchSchema.parse({ operations: [{ kind: "idleRelease", value: policy }] }),
     );
     f.values.set(IDLE_RELEASE_STORAGE_KEY, JSON.stringify({ enabled: false, timeoutMinutes: 30 }));
-    f.values.set("codexhost.model-favorites.v1:pi", JSON.stringify(["model-a"]));
+    f.values.set("codexplus.model-favorites.v1:pi", JSON.stringify(["model-a"]));
     f.values.set(
-      "codexhost.new-thread-preference.v1",
+      "codexplus.new-thread-preference.v1",
       JSON.stringify({
         version: 1,
         lastAgent: "pi",

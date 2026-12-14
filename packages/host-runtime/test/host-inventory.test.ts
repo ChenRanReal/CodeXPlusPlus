@@ -58,13 +58,13 @@ describe("Host inventory", () => {
     vi.mocked(open).mockImplementation(actualFs.open);
     vi.mocked(readdir).mockImplementation(actualFs.readdir);
     vi.mocked(readFile).mockImplementation(actualFs.readFile);
-    directory = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-inventory-")));
+    directory = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-inventory-")));
     repos = path.join(directory, "Developer", "Repos");
     await mkdir(repos, { recursive: true });
     environment = {
       ...process.env,
       HOME: directory,
-      CODEXHOST_DATA_DIR: directory,
+      CODEXPLUS_DATA_DIR: directory,
       GIT_CONFIG_GLOBAL: path.join(directory, "no-global-config"),
       GIT_CONFIG_NOSYSTEM: "1",
     };

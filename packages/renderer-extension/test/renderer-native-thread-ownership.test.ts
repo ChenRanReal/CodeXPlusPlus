@@ -1,4 +1,4 @@
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import { createRendererModelClient, THREAD_INSPECT_METHOD } from "../src/renderer-model-client.js";
@@ -8,7 +8,7 @@ const nativeThread = { id: threadId, modelProvider: "custom", cliVersion: "0.151
 const unsupported = {
   code: -32600,
   message:
-    "Invalid request: unknown variant `codexhost/thread/inspect`, expected one of `thread/read`",
+    "Invalid request: unknown variant `codexplus/thread/inspect`, expected one of `thread/read`",
 };
 
 function setup(error: unknown = unsupported, response: unknown = { thread: nativeThread }) {
@@ -21,7 +21,7 @@ function setup(error: unknown = unsupported, response: unknown = { thread: nativ
   return { client, sendRequest };
 }
 
-describe("native Thread ownership without the codexhost inspection API", () => {
+describe("native Thread ownership without the codexplus inspection API", () => {
   it.each([
     unsupported,
     { code: -32601, message: "Method not found" },
@@ -47,11 +47,11 @@ describe("native Thread ownership without the codexhost inspection API", () => {
     new Error("Method not found"),
     { code: -32000, message: "request timed out" },
     { code: -32600, message: "Invalid request: invalid params" },
-    { code: -32600, message: "Invalid request: unknown variant `codexhost/thread/usage/inspect`" },
+    { code: -32600, message: "Invalid request: unknown variant `codexplus/thread/usage/inspect`" },
     Object.assign(new Error("unauthorized"), { jsonRpcCode: -32001 }),
     Object.assign(new Error("connection closed"), { jsonRpcCode: -32000 }),
     Object.assign(new Error("Invalid request: invalid params"), { jsonRpcCode: -32600 }),
-    Object.assign(new Error("Invalid request: unknown variant `codexhost/thread/usage/inspect`"), {
+    Object.assign(new Error("Invalid request: unknown variant `codexplus/thread/usage/inspect`"), {
       jsonRpcCode: -32600,
     }),
   ])("does not bypass an ordinary inspection failure: %j", async (error) => {
@@ -62,8 +62,8 @@ describe("native Thread ownership without the codexhost inspection API", () => {
 
   it.each([
     { thread: { ...nativeThread, id: "another-thread" } },
-    { thread: { ...nativeThread, modelProvider: "codexhost" } },
-    { thread: { ...nativeThread, cliVersion: "codexhost" } },
+    { thread: { ...nativeThread, modelProvider: "codexplus" } },
+    { thread: { ...nativeThread, cliVersion: "codexplus" } },
     { thread: { id: threadId } },
     { thread: { ...nativeThread, modelProvider: "" } },
     { thread: { ...nativeThread, cliVersion: "" } },

@@ -1,4 +1,4 @@
-import type { HostExtensionRuntimeEntry } from "@codexhost/shared-contracts";
+import type { HostExtensionRuntimeEntry } from "@codexplus/shared-contracts";
 import { installDesktopExtensionHost } from "./desktop-extension-host.js";
 import { createDesktopExtensionSurface } from "./desktop-extension-surface.js";
 import type { RendererModelClient } from "./renderer-model-client.js";

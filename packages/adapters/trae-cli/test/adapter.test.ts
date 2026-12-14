@@ -9,7 +9,7 @@ import {
   harnessPermissionModeIdSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { TraeAdapter } from "../src/adapter.js";
 import { applyConfiguredSelection, traeState, type TraeSessionInfo } from "../src/models.js";
@@ -115,7 +115,7 @@ function adapter(transports: FakeTransport[] = []) {
 
 describe("TRAE adapter", () => {
   it("restores scheduled turn results from the native rollout when ACP omits them", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "codexhost-trae-history-"));
+    const home = await mkdtemp(path.join(tmpdir(), "codexplus-trae-history-"));
     const directory = path.join(home, "cli", "sessions", "2026", "12", "04");
     const sessionId = "01a23ca2-c94b-7642-aeec-7383e5eb86ba";
     const transport = new FakeTransport(
@@ -471,7 +471,7 @@ describe("TRAE adapter", () => {
       return transport as unknown as TraeTransport;
     };
     const subject = new TraeAdapter(
-      { environment: { TRAE_HOME: path.join(tmpdir(), "codexhost-trae-nonexistent") } },
+      { environment: { TRAE_HOME: path.join(tmpdir(), "codexplus-trae-nonexistent") } },
       { createTransport },
     );
     const nativeRef = nativeSessionRefSchema.parse({
@@ -540,7 +540,7 @@ describe("TRAE adapter", () => {
   });
 
   it("persists the rollout UserMessage ID for live turns when ACP omits rawInput.turnId", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "codexhost-trae-live-"));
+    const home = await mkdtemp(path.join(tmpdir(), "codexplus-trae-live-"));
     const directory = path.join(home, "cli", "sessions", "2026", "12", "05");
     const sessionId = "01a241c8-cd22-7603-a812-2b945f1ca51b";
     class LiveTransport extends FakeTransport {

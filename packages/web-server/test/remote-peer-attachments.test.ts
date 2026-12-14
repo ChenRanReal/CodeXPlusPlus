@@ -6,7 +6,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import type * as c from "@codexhost/shared-contracts";
+import type * as c from "@codexplus/shared-contracts";
 import { ChThreadView } from "../src/ch-thread-view.ts";
 import {
   RemotePeerAttachments,
@@ -74,7 +74,7 @@ function makeView(
     {
       id: "web-remote:display-id",
       cwd: "",
-      modelProvider: "codexhost",
+      modelProvider: "codexplus",
       createdAt: 1000,
       updatedAt: 1000,
       status: { type: "idle" },
@@ -91,7 +91,7 @@ function makeView(
   view.update({
     id: "web-remote:display-id",
     cwd: "",
-    modelProvider: "codexhost",
+    modelProvider: "codexplus",
     createdAt: 1000,
     updatedAt: 1001,
     status: { type: "idle" },

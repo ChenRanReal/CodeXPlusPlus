@@ -1,4 +1,4 @@
-import { THREAD_REFERENCE_SOURCE_HOST_PARAM } from "@codexhost/shared-contracts";
+import { THREAD_REFERENCE_SOURCE_HOST_PARAM } from "@codexplus/shared-contracts";
 
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -23,7 +23,7 @@ export function createThreadReferenceContext(
     if (
       !record(conversation) ||
       conversation.id !== params.threadId ||
-      conversation.modelProvider !== "codexhost"
+      conversation.modelProvider !== "codexplus"
     )
       return params;
     if (!isCurrent()) throw new Error("Thread reference connection is no longer available");

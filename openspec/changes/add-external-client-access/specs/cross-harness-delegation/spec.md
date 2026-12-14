@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Thread 可以携带引用并沿委派继承
-`codexhost delegate start` SHALL 接受可重复的 `--ref <uri>`，为新 Thread 记录引用，例如 issue 或需求链接。引用 SHALL 是绝对 URI，每个 Thread 最多 16 个，单个不超过 2048 字符。从携带引用的 Thread 发起的委派，子 Thread SHALL 继承父 Thread 的全部引用并追加自身引用，去重后保持顺序。引用 SHALL 随来源记录持久保存，MUST NOT 包含凭据。
+`codexplus delegate start` SHALL 接受可重复的 `--ref <uri>`，为新 Thread 记录引用，例如 issue 或需求链接。引用 SHALL 是绝对 URI，每个 Thread 最多 16 个，单个不超过 2048 字符。从携带引用的 Thread 发起的委派，子 Thread SHALL 继承父 Thread 的全部引用并追加自身引用，去重后保持顺序。引用 SHALL 随来源记录持久保存，MUST NOT 包含凭据。
 
 #### Scenario: 发起时附带引用
 - **WHEN** 调用方执行 `delegate start ... --ref https://github.com/o/r/issues/12`
@@ -47,12 +47,12 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 #### Scenario: 官方进程环境被检查
 - **WHEN** 传递给官方 App Server 的环境被构造
 - **THEN** 它 SHALL 仅包含白名单内的 Runtime 连接参数
-- **AND** 其余 codexhost 内部环境变量 SHALL 保持被剥离
+- **AND** 其余 codexplus 内部环境变量 SHALL 保持被剥离
 
 #### Scenario: 连接参数缺失或不可用
 - **WHEN** Host 连接参数与客户端令牌都缺失，或端点无法连接
 - **THEN** CLI SHALL 以可辨识的错误失败
-- **AND** MUST NOT 回退到 PATH 上的其他 codexhost CLI
+- **AND** MUST NOT 回退到 PATH 上的其他 codexplus CLI
 
 #### Scenario: 外部客户端调用
 - **WHEN** CLI 不在 Host 拉起的进程中，并提供了客户端令牌
@@ -60,8 +60,8 @@ Host SHALL 向它拉起的 Harness 进程提供配套 CLI 的绝对路径、Runt
 - **AND** Host 连接参数同时存在时 SHALL 优先使用 Host 连接参数，保持既有行为
 
 #### Scenario: 帮助文档被请求
-- **WHEN** 调用方执行 `codexhost delegate --help`
-- **THEN** CLI SHALL 输出随二进制提供的权威文档，列出 `codexhost delegate start` 与 `codexhost thread read|wait|list|send|cancel|watch|watches` 的完整语法
+- **WHEN** 调用方执行 `codexplus delegate --help`
+- **THEN** CLI SHALL 输出随二进制提供的权威文档，列出 `codexplus delegate start` 与 `codexplus thread read|wait|list|send|cancel|watch|watches` 的完整语法
 - **AND** SHALL 说明各参数、Thread 标识形式、读取视图、等待、分页、排序、幂等语义、输出字段、错误代码及其处置
 - **AND** 该文档 SHALL 与当前 Runtime 版本一致
 
@@ -103,7 +103,7 @@ Host SHALL 独立于 Thread 记录持久化委派来源：记录 Delegation 关�
 - **AND** 记录 MUST NOT 包含会话内容
 
 #### Scenario: 回滚到不认识客户端来源的版本
-- **WHEN** 用户把 codexhost 回滚到本变更之前的版本
+- **WHEN** 用户把 codexplus 回滚到本变更之前的版本
 - **THEN** 既有 Delegation 关系 SHALL 仍可被旧版本读取
 - **AND** 以 `client:<name>` 为父来源的关系与引用记录 MUST NOT 导致旧版本丢弃或改写 Delegation 关系
 
@@ -134,7 +134,7 @@ Thread 观察命令 SHALL 接受裸 Thread 标识与 Codex 深度链接，并可
 - **AND** 经外部监听调用且未指定 `--cwd` 时，列举 SHALL 不限定工作目录
 
 #### Scenario: 列举委派血缘
-- **WHEN** 调用方执行 `codexhost thread list --parent <thread>`
+- **WHEN** 调用方执行 `codexplus thread list --parent <thread>`
 - **THEN** 结果 SHALL 由 Delegation 关系记录解析
 - **AND** MAY 与 `--limit`、`--cursor` 及 `--sort` 组合
 - **AND** MUST NOT 依赖会话列表的父子过滤，也 MUST NOT 将委派血缘表述为 Codex Subagent 关系
@@ -150,7 +150,7 @@ Thread 观察命令 SHALL 接受裸 Thread 标识与 Codex 深度链接，并可
 - **AND** 相同请求在 Thread 未变化时 SHALL 返回语义相同的结果
 
 ### Requirement: 调用方可显式注册一次性 Thread 停下通知
-系统 SHALL 提供 `codexhost thread watch <thread> [--notify <thread>] [--timeout-ms <n>]` 与 `codexhost thread watches`。watch 在被观察 Thread 停下或到期时，SHALL 通过与 `thread send` 相同的路径在被通知 Thread 中启动一个新 Turn，作为一次性通知。被观察 Thread 与被通知方可以是任意两个不同的 Thread，不要求委派血缘；被通知方也可以是外部客户端，此时通知写入其事件日志而不启动 Turn。通知 SHALL 只报告执行状态与 Thread 链接，MUST NOT 携带或摘要会话内容，也 MUST NOT 被表述为工作已验收。watch SHALL 持久保存并在 Host Runtime 重启后恢复，不提供取消操作。
+系统 SHALL 提供 `codexplus thread watch <thread> [--notify <thread>] [--timeout-ms <n>]` 与 `codexplus thread watches`。watch 在被观察 Thread 停下或到期时，SHALL 通过与 `thread send` 相同的路径在被通知 Thread 中启动一个新 Turn，作为一次性通知。被观察 Thread 与被通知方可以是任意两个不同的 Thread，不要求委派血缘；被通知方也可以是外部客户端，此时通知写入其事件日志而不启动 Turn。通知 SHALL 只报告执行状态与 Thread 链接，MUST NOT 携带或摘要会话内容，也 MUST NOT 被表述为工作已验收。watch SHALL 持久保存并在 Host Runtime 重启后恢复，不提供取消操作。
 
 #### Scenario: 注册后立即返回
 - **WHEN** 调用方对一个运行中的 Thread 执行 `thread watch`
@@ -164,7 +164,7 @@ Thread 观察命令 SHALL 接受裸 Thread 标识与 Codex 深度链接，并可
 
 #### Scenario: 被通知 Thread 的确定
 - **WHEN** 调用方执行 `thread watch`
-- **THEN** 被通知方 SHALL 依次取显式 `--notify`、Host 提供的 `CODEXHOST_THREAD_ID`；经外部监听调用时，缺省为调用客户端
+- **THEN** 被通知方 SHALL 依次取显式 `--notify`、Host 提供的 `CODEXPLUS_THREAD_ID`；经外部监听调用时，缺省为调用客户端
 - **AND** 都没有时 SHALL 以 `INVALID_ARGUMENT` 失败并要求 `--notify`
 - **AND** `--notify client:<name>` SHALL 只允许指向调用客户端自身
 - **AND** MUST NOT 根据活跃 Turn 推断被通知方

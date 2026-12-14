@@ -6,7 +6,7 @@ Define the Renderer-owned Usage surface for External Thread usage snapshots besi
 ## Requirements
 ### Requirement: Renderer SHALL place Usage immediately before the native context control when present
 
-Renderer SHALL mount a codexhost-owned Usage control immediately before a uniquely verified native context usage control in the same Composer. If that circle is absent, Renderer SHALL place the Usage control immediately before the Composer model control: the codexhost model picker when it is already in the DOM, otherwise the verified native model trigger. The Usage control MUST be a preceding sibling and MUST NOT modify native context or model control DOM attributes, text, styles, event handlers, or state. If neither a context control nor a model control is available, Renderer MUST leave the Usage control unmounted.
+Renderer SHALL mount a codexplus-owned Usage control immediately before a uniquely verified native context usage control in the same Composer. If that circle is absent, Renderer SHALL place the Usage control immediately before the Composer model control: the codexplus model picker when it is already in the DOM, otherwise the verified native model trigger. The Usage control MUST be a preceding sibling and MUST NOT modify native context or model control DOM attributes, text, styles, event handlers, or state. If neither a context control nor a model control is available, Renderer MUST leave the Usage control unmounted.
 
 #### Scenario: Usage mounts to the left of the native context circle
 
@@ -17,7 +17,7 @@ Renderer SHALL mount a codexhost-owned Usage control immediately before a unique
 #### Scenario: Context circle is absent
 
 - **WHEN** a Composer has no uniquely verified native context usage control
-- **AND** a supported Composer contains a mounted codexhost model picker
+- **AND** a supported Composer contains a mounted codexplus model picker
 - **THEN** Renderer MUST insert the Usage control immediately before that model picker
 
 #### Scenario: Placement anchors are missing

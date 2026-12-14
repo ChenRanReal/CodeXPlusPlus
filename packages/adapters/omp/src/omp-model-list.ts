@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { commandInvocation } from "@codexhost/harness-discovery";
+import { commandInvocation } from "@codexplus/harness-discovery";
 import { resolveOmpExecutable, withNodeRuntimeOnPath } from "./command.js";
 import type { OmpNativeModel } from "./omp-model-catalog.js";
 import { signalProcessTree } from "./omp-rpc-session.js";

@@ -45,7 +45,7 @@ Probe SHALL 记录判断 `CODEX_CLI_PATH` 接入所需的 argv、cwd、环境键
 
 ### Requirement: 明确定位官方 Codex CLI 并阻止递归
 
-Launcher MUST 在设置 Shim 路径前解析当前 Desktop 对应的官方 Codex CLI 绝对路径，Shim MUST 使用该明确路径启动官方 CLI。若 Desktop 的子工具仅保留了指向当前 Shim 的 `CODEX_CLI_PATH` 而未传播 codexhost 私有的官方 CLI 路径，Shim MAY通过 Desktop 管理的官方 CLI 缓存或显式 portable 安装恢复对应目标。Shim MUST NOT 依赖当前 `PATH` 猜测目标，并 MUST 在创建子进程前清除或重写 `CODEX_CLI_PATH`。
+Launcher MUST 在设置 Shim 路径前解析当前 Desktop 对应的官方 Codex CLI 绝对路径，Shim MUST 使用该明确路径启动官方 CLI。若 Desktop 的子工具仅保留了指向当前 Shim 的 `CODEX_CLI_PATH` 而未传播 codexplus 私有的官方 CLI 路径，Shim MAY通过 Desktop 管理的官方 CLI 缓存或显式 portable 安装恢复对应目标。Shim MUST NOT 依赖当前 `PATH` 猜测目标，并 MUST 在创建子进程前清除或重写 `CODEX_CLI_PATH`。
 
 #### Scenario: 转发已观察到的调用
 
@@ -55,7 +55,7 @@ Launcher MUST 在设置 Shim 路径前解析当前 Desktop 对应的官方 Codex
 
 #### Scenario: Desktop 子工具仅保留标准 CLI 覆盖
 
-- **WHEN** Desktop 启动的 Browser Use 等子工具通过 `CODEX_CLI_PATH` 再次调用当前 Shim，但没有传播 `CODEXHOST_STOCK_CODEX_PATH`
+- **WHEN** Desktop 启动的 Browser Use 等子工具通过 `CODEX_CLI_PATH` 再次调用当前 Shim，但没有传播 `CODEXPLUS_STOCK_CODEX_PATH`
 - **THEN** Shim MUST通过 Desktop 管理的官方 CLI 缓存或显式 portable 安装解析目标并透明转发原始调用
 - **AND** Shim MUST仅在 `CODEX_CLI_PATH` 规范化后确实指向自身时采用该恢复路径
 - **AND** 官方 CLI 子进程 MUST不继承 `CODEX_CLI_PATH`

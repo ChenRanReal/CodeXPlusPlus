@@ -69,7 +69,7 @@ macOS Shim MUST 复用与 Windows 相同的 argv 转发、官方 CLI 目标校�
 
 #### Scenario: 在 macOS 构建 Shim
 
-- **WHEN** 工程为 macOS 构建 `codexhost-shim`
+- **WHEN** 工程为 macOS 构建 `codexplus-shim`
 - **THEN** 产物 MUST 使用共享代理核心和 macOS 进程监督实现
 - **AND** MUST NOT 解析或重写 app-server JSONL
 

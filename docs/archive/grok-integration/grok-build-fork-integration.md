@@ -1,6 +1,6 @@
 # Grok Build Fork 接入背景
 
-本文只记录 Grok Build 原生 Session Fork 的接入事实，供 codexhost 后续实现 `thread/fork` 到 Grok Adapter 的映射使用。
+本文只记录 Grok Build 原生 Session Fork 的接入事实，供 codexplus 后续实现 `thread/fork` 到 Grok Adapter 的映射使用。
 
 ## 结论
 
@@ -15,14 +15,14 @@ ACP JSON-RPC method: _x.ai/session/fork
 因此后续接入方式应是：
 
 ```text
-codexhost thread/fork
+codexplus thread/fork
     -> GrokAdapter
     -> ACP request("_x.ai/session/fork", GrokForkParams)
     -> session/load
     -> 新的 Grok Native Session
 ```
 
-Fork 能力的拥有者仍然是 Grok Harness。codexhost 只负责把 Host Thread/Turn 边界转换成 Grok 的 Native Session 参数，并保存 Host Fork 映射。
+Fork 能力的拥有者仍然是 Grok Harness。codexplus 只负责把 Host Thread/Turn 边界转换成 Grok 的 Native Session 参数，并保存 Host Fork 映射。
 
 ## 代码依据
 
@@ -45,7 +45,7 @@ Grok Build 是从 xAI 内部 monorepo 定期同步的公开源码，版本更新
 grok agent --no-leader stdio
 ```
 
-stdio 是 codexhost 当前最适合的集成方式。Grok Agent 通过 stdin/stdout 传输 ACP JSON-RPC，外部客户端不需要访问本地端口。
+stdio 是 codexplus 当前最适合的集成方式。Grok Agent 通过 stdin/stdout 传输 ACP JSON-RPC，外部客户端不需要访问本地端口。
 
 ### WebSocket ACP Server
 
@@ -53,7 +53,7 @@ stdio 是 codexhost 当前最适合的集成方式。Grok Agent 通过 stdin/std
 grok agent serve --bind 127.0.0.1:2419 --secret <token>
 ```
 
-以上命令中的可执行文件是安装后的 `grok`。WebSocket 模式要求 Secret 鉴权，适合独立 Agent Server，不是 codexhost 本地适配器的首选方式。
+以上命令中的可执行文件是安装后的 `grok`。WebSocket 模式要求 Secret 鉴权，适合独立 Agent Server，不是 codexplus 本地适配器的首选方式。
 
 ## ACP Fork 请求
 
@@ -175,7 +175,7 @@ Fork 的本地实现通过 `JsonlStorageAdapter::copy_session_data_sync` 创建�
 - `session_kind`，默认 `fork`
 - 新 Model 或继承来源 Model
 
-这是 Harness-owned 的原生复制语义。codexhost 不应自己复制或修改 `~/.grok/sessions` 中的文件来实现 Fork。
+这是 Harness-owned 的原生复制语义。codexplus 不应自己复制或修改 `~/.grok/sessions` 中的文件来实现 Fork。
 
 ## 历史位置 Fork
 
@@ -191,7 +191,7 @@ Grok 的底层 ACP Fork 请求支持 `targetPromptIndex`：
 
 > Grok Build 的底层 `x.ai/session/fork` 支持按 Native Prompt Index 进行完整或部分历史 Fork；当前官方 TUI 的 `/fork --at <turn>` 命令仍明确拒绝 `--at`，CLI UI 尚未把该参数暴露出来。
 
-对 codexhost 而言，关键工作是把 Host 的 Fork 边界转换成 Grok 的 `targetPromptIndex`：
+对 codexplus 而言，关键工作是把 Host 的 Fork 边界转换成 Grok 的 `targetPromptIndex`：
 
 ```text
 Host Turn ID
@@ -206,7 +206,7 @@ Host Turn ID
 
 Grok 请求明确区分 `sourceCwd` 和 `newCwd`，因此底层 Fork 数据结构支持将 child 写入另一个 cwd。普通 Fork 会重写复制历史中的 cwd 路径；Worktree Fork 可通过 `sourceWorkspaceDir` 保留原始 workspace 语义。
 
-codexhost 首版应分别验证：
+codexplus 首版应分别验证：
 
 1. 同 cwd、无 Worktree 的 Fork。
 2. 不同 cwd 的 Fork。
@@ -268,7 +268,7 @@ xai_grok_shell::session::fork_session(
 ) -> io::Result<ForkSessionResponse>
 ```
 
-`ForkSessionRequest` 和 `ForkSessionResponse` 也从 `xai-grok-shell::session` re-export，但这属于 Grok Build 内部 crate API，不是稳定的跨语言公共 SDK。codexhost 的 TypeScript Adapter 不能依赖它。
+`ForkSessionRequest` 和 `ForkSessionResponse` 也从 `xai-grok-shell::session` re-export，但这属于 Grok Build 内部 crate API，不是稳定的跨语言公共 SDK。codexplus 的 TypeScript Adapter 不能依赖它。
 
 ### 内部 Sandbox REST Client
 
@@ -278,13 +278,13 @@ xai_grok_shell::session::fork_session(
 POST {base_url}/sandbox/sessions/fork
 ```
 
-它位于 `SandboxClient::fork_session`，使用 xAI 内部认证 Header 和 `SandboxForkRequest` / `SandboxForkResponse`。仓库没有把它作为公开、稳定的 Grok Build Agent API 文档发布，因此 codexhost 不应直接依赖该 endpoint。
+它位于 `SandboxClient::fork_session`，使用 xAI 内部认证 Header 和 `SandboxForkRequest` / `SandboxForkResponse`。仓库没有把它作为公开、稳定的 Grok Build Agent API 文档发布，因此 codexplus 不应直接依赖该 endpoint。
 
 ### Workspace RPC
 
 `xai-grok-workspace-types` 的 `SessionLifecycleRequest::Fork` 是本地 Workspace/Subagent 生命周期 RPC，主要复制工具配置、环境、能力和 Worktree 运行上下文。它不是上面 `x.ai/session/fork` 的持久对话 Session Fork API，不能用来替代 Grok Native Session Fork。
 
-## codexhost Adapter 接入要求
+## codexplus Adapter 接入要求
 
 ### Transport 层
 
@@ -384,6 +384,6 @@ Fork 支持不等于 Rollback 支持。Grok 的「修订上一条」使用 `_x.a
 - 直接修改 `~/.grok/sessions` 实现 Fork。
 - `xai-grok-workspace` 的 Workspace/Subagent Fork 代替对话 Session Fork。
 
-对 codexhost 来说，正确的实现判断是：
+对 codexplus 来说，正确的实现判断是：
 
 > Grok Build 的 Fork 能力可以通过 ACP 外部接入；外部接入点是同一条 ACP JSON-RPC 上的 `_x.ai/session/fork`，不是公共 Grok SDK，也不是标准 ACP 原生方法。该扩展支持完整或按 Native Prompt Index 的部分历史 Fork，Fork 成功后必须再通过 `session/load` 建立 child Session。

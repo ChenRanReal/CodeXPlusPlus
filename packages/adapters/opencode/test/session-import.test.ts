@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 import type { OpenCodeClient } from "@opencode/client";
-import { harnessSessionImportCandidateSchema } from "@codexhost/shared-contracts";
+import { harnessSessionImportCandidateSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OpenCodeAdapter as V1Adapter } from "../src/opencode-adapter.js";
@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 async function project(): Promise<string> {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-opencode-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-opencode-import-")));
   roots.push(root);
   const cwd = path.join(root, "project");
   await mkdir(cwd);

@@ -39,7 +39,7 @@
 ```
 
 ```bash
-codexhost thread answer <thread> --interaction <id> --answers-file <file>
+codexplus thread answer <thread> --interaction <id> --answers-file <file>
 ```
 
 同步题（`kind: requestUserInput`）的文件内容使用现有回复 result 结构，例如 `{"answers":{"decision":{"answers":["Continue"]}}}`。使用请求中的选项文本或原协议允许的文本答案；选项文本到 Harness 原始值的转换由已有解析器负责。CLI 只读取 JSON 并传递，不额外解释题目。

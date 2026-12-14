@@ -1133,7 +1133,7 @@ function parseQuestionIntent(value: unknown): ModernQuestionIntent {
   };
 }
 
-/** Subject and localized display are presentation data; codexhost shows the native question. */
+/** Subject and localized display are presentation data; codexplus shows the native question. */
 function parseApprovalIntent(value: Record<string, unknown>): ModernQuestionIntent {
   if (
     !hasOnlyKeys(value, ["kind", "approve", "reject"], ["always", "subject", "display"]) ||

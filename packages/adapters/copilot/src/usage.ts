@@ -1,5 +1,5 @@
 import type { CopilotSession } from "@github/copilot-sdk";
-import { parseHostUsage, type HostUsage } from "@codexhost/harness-adapter";
+import { parseHostUsage, type HostUsage } from "@codexplus/harness-adapter";
 import type { LiveUsage } from "./usage-telemetry.js";
 
 type Metrics = Awaited<ReturnType<CopilotSession["rpc"]["usage"]["getMetrics"]>>;

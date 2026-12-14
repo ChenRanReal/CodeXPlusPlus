@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { NativeClientChannel, type NativeClientReply } from "../src/native-client-channel.js";
 import { ClientChannelEvents } from "../src/client-channel-events.js";
 import { submitNativeQueuedInput } from "../src/native-queued-input.js";

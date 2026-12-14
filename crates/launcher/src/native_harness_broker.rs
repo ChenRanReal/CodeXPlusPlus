@@ -2,7 +2,7 @@ use std::error::Error;
 use std::path::PathBuf;
 
 #[cfg(target_os = "macos")]
-use codexhost_platform::{
+use codexplus_platform::{
     NativeHarnessBrokerInstallOutcome, NativeHarnessBrokerObservedState, NativeHarnessBrokerPaths,
     inspect_native_harness_broker, install_native_harness_broker, stop_native_harness_broker,
     uninstall_native_harness_broker,
@@ -36,7 +36,7 @@ fn macos_absolute_path(value: &str, option: &str) -> Result<PathBuf, String> {
     Ok(PathBuf::from(value))
 }
 
-pub const NATIVE_HARNESS_BROKER_USAGE: &str = "usage: codexhost broker install|status|stop|uninstall [--harness <id>] [--node <absolute-file> --host-runtime <absolute-file>]
+pub const NATIVE_HARNESS_BROKER_USAGE: &str = "usage: codexplus broker install|status|stop|uninstall [--harness <id>] [--node <absolute-file> --host-runtime <absolute-file>]
 The native Harness broker is available only on macOS.";
 
 /// The npm wrapper appends exactly `--node <file> --host-runtime <file>` after the user's
@@ -98,7 +98,7 @@ pub fn parse_native_harness_broker_cli(
                 host_runtime = Some(macos_absolute_path(value, "--host-runtime")?)
             }
             "--harness" if harness_id.is_none() => {
-                codexhost_platform::native_harness_broker_label(value)
+                codexplus_platform::native_harness_broker_label(value)
                     .map_err(|e| e.to_string())?;
                 harness_id = Some(value.clone());
             }
@@ -219,16 +219,16 @@ pub fn stop_installed_brokers(
         let Some(label) = name.to_str().and_then(|name| name.strip_suffix(".plist")) else {
             continue;
         };
-        let harness = if label == codexhost_platform::NATIVE_HARNESS_BROKER_LABEL {
+        let harness = if label == codexplus_platform::NATIVE_HARNESS_BROKER_LABEL {
             "claude-code"
         } else {
             let Some(id) = label
-                .strip_prefix("ai.bytepioneer.codexhost.")
+                .strip_prefix("ai.bytepioneer.codexplus.")
                 .and_then(|label| label.strip_suffix("-broker"))
             else {
                 continue;
             };
-            if !codexhost_platform::native_harness_broker_label(id)
+            if !codexplus_platform::native_harness_broker_label(id)
                 .is_ok_and(|expected| expected == label)
             {
                 continue;
@@ -398,18 +398,18 @@ mod tests {
         let parsed = parse_native_harness_broker_cli(&[
             "install".into(),
             "--node".into(),
-            "/opt/codexhost/runtime/node".into(),
+            "/opt/codexplus/runtime/node".into(),
             "--host-runtime".into(),
-            "/opt/codexhost/app/host-runtime.mjs".into(),
+            "/opt/codexplus/app/host-runtime.mjs".into(),
         ])
         .expect("absolute pair");
         assert_eq!(
             parsed.node.expect("node"),
-            Path::new("/opt/codexhost/runtime/node")
+            Path::new("/opt/codexplus/runtime/node")
         );
         assert_eq!(
             parsed.host_runtime.expect("runtime"),
-            Path::new("/opt/codexhost/app/host-runtime.mjs")
+            Path::new("/opt/codexplus/app/host-runtime.mjs")
         );
 
         assert!(

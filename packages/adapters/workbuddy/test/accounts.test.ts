@@ -11,7 +11,7 @@ import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 const tempRoots: string[] = [];
 
 function makeTempRoot(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "codexhost-workbuddy-accounts-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "codexplus-workbuddy-accounts-"));
   tempRoots.push(dir);
   return dir;
 }

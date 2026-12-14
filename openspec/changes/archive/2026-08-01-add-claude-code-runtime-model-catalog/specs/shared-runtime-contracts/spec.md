@@ -5,7 +5,7 @@ Shared Contracts SHALL export browser-safe types and Runtime Schemas for opaque 
 
 #### Scenario: Renderer validates a ready inspection
 - **WHEN** Renderer receives a ready inspection containing valid opaque Refs, labels, a default Ref, optional resolved Model labels, and Model-selection capability
-- **THEN** the public Runtime Schema accepts the complete value without importing Node.js, Electron, a Harness SDK, or another codexhost package
+- **THEN** the public Runtime Schema accepts the complete value without importing Node.js, Electron, a Harness SDK, or another codexplus package
 
 #### Scenario: Renderer validates actual Session Model state
 - **WHEN** an owning Adapter publishes one selectable effective Model Ref plus a non-empty bounded runtime-resolved Model label

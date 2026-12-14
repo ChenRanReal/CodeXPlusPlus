@@ -6,7 +6,7 @@ import {
   MODEL_PRICE_DEFAULT_METHOD,
   MODEL_PRICE_OVERRIDES_GET_METHOD,
   MODEL_PRICE_OVERRIDES_SET_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   readModelPriceOverridesFile,

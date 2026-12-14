@@ -42,7 +42,7 @@ describe("Desktop Controller release Bundle", () => {
   });
 
   it("builds the real Controller without development inputs", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-desktop-controller-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-desktop-controller-"));
     const outputPath = path.join(directory, "desktop-controller.mjs");
     try {
       const audit = await buildDesktopControllerBundle({
@@ -51,7 +51,7 @@ describe("Desktop Controller release Bundle", () => {
       });
       expect(audit.inputs).toContain("packages/desktop-control/src/release-main.ts");
       const source = await readFile(outputPath, "utf8");
-      expect(source).toContain("codexhost Desktop Controller");
+      expect(source).toContain("codexplus Desktop Controller");
       expect(source).toContain("installRendererCdpControlSession");
       expect(source).toContain("schemaVersion: 2");
       expect(source).not.toContain("detection-failed");

@@ -3,12 +3,12 @@
 ## 记录范围与版本
 
 - 记录日期：2026-11-16。
-- codexhost：以本地工作树为准，HEAD 为 `26c3460ed28e331bea7761901ddccab3882a6522`；工作树包含未提交的 Antigravity 历史读取和只读进程池改动。本文不表示这些改动已发布或已进入正在运行的 Host。
+- codexplus：以本地工作树为准，HEAD 为 `26c3460ed28e331bea7761901ddccab3882a6522`；工作树包含未提交的 Antigravity 历史读取和只读进程池改动。本文不表示这些改动已发布或已进入正在运行的 Host。
 - 外部项目：仅核对了 [T3 Code（pingdotgg/t3code）](https://github.com/pingdotgg/t3code)，固定提交为 `1f698f01d9fbbc5858963c1fe81d4b3e00783a5d`。
 - T3 结论来自源码和仓库文档，没有启动 T3，也没有对其各 Harness 做运行实测。
 - 本文记录实现、已有观察及证据边界，不包含公共层设计、迁移步骤或开发任务。[ACP 层后续开发说明](acp-layer-follow-up.md)是另一份方案材料，不是本文的实施状态。
 
-## 1. codexhost 的 ACP 接入结构
+## 1. codexplus 的 ACP 接入结构
 
 ### 1.1 公共契约与协议实现
 
@@ -46,7 +46,7 @@ Host Runtime
 
 WorkBuddy 继承 `CodeBuddyAdapter`，通过 Runtime Profile、启动命令及产品模型目录处理差异。因此，“每个 ACP Harness 都有完全独立的一套实现”并不准确。
 
-Qwen Code 当前使用官方 `@qwen-code/sdk`，不属于上表。OpenCode、Copilot、DeepSeek Harness 等在 codexhost 中也不是通过上述 ACP Transport 接入。
+Qwen Code 当前使用官方 `@qwen-code/sdk`，不属于上表。OpenCode、Copilot、DeepSeek Harness 等在 codexplus 中也不是通过上述 ACP Transport 接入。
 
 ### 1.3 多处出现的职责
 
@@ -77,7 +77,7 @@ Cursor 与 Devin 的 Transport 都包含请求限时、启动失败处理、流�
 本地工作树的 [`AntigravitySnapshotReaderPool`](../../packages/adapters/antigravity/src/snapshot-reader-pool.ts)复用已初始化的只读 `agy acp` 进程：
 
 - 池按命令、权限设置及环境分组。
-- 只读环境移除 `CODEXHOST_THREAD_ID`；其余环境参与分组。
+- 只读环境移除 `CODEXPLUS_THREAD_ID`；其余环境参与分组。
 - 同组读取通过队列串行执行 `session/load`。
 - 一次读取完成后关闭 Native Session，保留可复用的进程。
 - 只读池与可写会话的 Transport 分离。
@@ -104,7 +104,7 @@ Cursor 与 Devin 的 Transport 都包含请求限时、启动失败处理、流�
 
 ### 3.1 分层与调用方
 
-T3 源码使用的 `Provider`／`Driver` 名称包含 Agent Harness 接入含义；这里保留其原生标识，不将其等同于 codexhost 术语中的模型 Provider。
+T3 源码使用的 `Provider`／`Driver` 名称包含 Agent Harness 接入含义；这里保留其原生标识，不将其等同于 codexplus 术语中的模型 Provider。
 
 ```text
 T3 ProviderAdapter
@@ -189,10 +189,10 @@ T3 的 `supportsMultipleProviderThreadsPerSession` 在 Codex、OpenCode 2 中为
 
 ## 5. 调研边界
 
-- 已核对的是 codexhost 本地实现和上述 T3 固定提交，不代表两个项目未来版本的行为。
+- 已核对的是 codexplus 本地实现和上述 T3 固定提交，不代表两个项目未来版本的行为。
 - T3 的共享／独占声明描述其集成选择，不能据此断言底层 Harness 不支持另一种进程拓扑。
 - 没有通过本次源码阅读验证所有 Harness 的原生并发能力。
-- 没有将 T3 的通用 ACP 能力与 codexhost 的历史身份、Fork、Rollback、Usage、Subagent 等契约逐项做等价性验证。
+- 没有将 T3 的通用 ACP 能力与 codexplus 的历史身份、Fork、Rollback、Usage、Subagent 等契约逐项做等价性验证。
 - 没有进行公共 ACP 层或共享写进程的代码改造。
 
 [t3-drivers]: https://github.com/pingdotgg/t3code/blob/1f698f01d9fbbc5858963c1fe81d4b3e00783a5d/apps/server/src/provider/builtInDrivers.ts

@@ -1,6 +1,6 @@
 # Codex Desktop contract audit
 
-This local maintainer tool checks the semantic Codex Desktop GUI contracts consumed by codexhost. It is not part of Launcher startup, Controller readiness, the Host runtime, the Renderer production entry, or Settings updates.
+This local maintainer tool checks the semantic Codex Desktop GUI contracts consumed by codexplus. It is not part of Launcher startup, Controller readiness, the Host runtime, the Renderer production entry, or Settings updates.
 
 ## Build and run
 
@@ -12,12 +12,12 @@ npm run audit:codex-desktop -- \
   --inspector-endpoint http://127.0.0.1:9223
 ```
 
-The default `read-only` mode evaluates a standalone audit bundle in the selected Renderer. It does not reload the page, install codexhost production policies, switch Agent state, submit a Composer, create or delete a Thread, open Settings, Fork, or alter the installed application.
+The default `read-only` mode evaluates a standalone audit bundle in the selected Renderer. It does not reload the page, install codexplus production policies, switch Agent state, submit a Composer, create or delete a Thread, open Settings, Fork, or alter the installed application.
 
 To compare against a report that has already been reviewed:
 
 ```bash
-npm run audit:codex-desktop -- --baseline .codexhost/update-impact/26.1/audit-report.json
+npm run audit:codex-desktop -- --baseline .codexplus/update-impact/26.1/audit-report.json
 ```
 
 The tool never chooses a baseline automatically. A first run without a baseline still records current evidence, while baseline-dependent conclusions remain explicit. A reviewed baseline recorded before a surface existed is still accepted; that surface is compared as having no baseline (`static: not-run`).
@@ -51,7 +51,7 @@ The probe replays selectors read-only and never lifts gates, writes Account or q
 ## Transcript surface
 
 The `transcript` surface covers the contract that external Harness Reasoning depends on.
-Codex retains transcript text for the Command Execution lane only, so codexhost projects
+Codex retains transcript text for the Command Execution lane only, so codexplus projects
 Reasoning through that lane; if a Desktop update drops it, projected Reasoning disappears
 without any error.
 
@@ -77,7 +77,7 @@ they stay outside this read-only tool.
 
 ## Evidence
 
-Reports are written under ignored `.codexhost/update-impact/<desktop-version>/` as:
+Reports are written under ignored `.codexplus/update-impact/<desktop-version>/` as:
 
 ```text
 audit-report.json
@@ -95,7 +95,7 @@ The tool does not retain prompts, transcripts, input or rendered text, Model val
 
 ## Supplying Desktop identity
 
-By default the command uses a built `target/debug/codexhost inspect`. A different Launcher may be provided with `--launcher`. For fixture or remote endpoint audits, all three bounded values may be supplied directly:
+By default the command uses a built `target/debug/codexplus inspect`. A different Launcher may be provided with `--launcher`. For fixture or remote endpoint audits, all three bounded values may be supplied directly:
 
 ```bash
 npm run audit:codex-desktop -- \

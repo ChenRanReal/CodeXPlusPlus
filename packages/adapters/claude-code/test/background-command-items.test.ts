@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 
 import { ClaudeBackgroundCommandItems } from "../src/background-command-items.js";
 

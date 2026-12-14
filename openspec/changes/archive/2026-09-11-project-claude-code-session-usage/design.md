@@ -1,6 +1,6 @@
 ## Context
 
-Claude Code Adapter 已经通过官方 `@anthropic-ai/claude-agent-sdk` `Query.getContextUsage()` 在 Assistant 完成和 Turn 终态后发布 `contextUsedTokens` / `contextWindowTokens`。Protocol Core 用这对字段驱动 Codex 原生上下文圆圈；Renderer Usage 控件通过 `codexhost/thread/usage/inspect` 读同一份 `HostUsage`。
+Claude Code Adapter 已经通过官方 `@anthropic-ai/claude-agent-sdk` `Query.getContextUsage()` 在 Assistant 完成和 Turn 终态后发布 `contextUsedTokens` / `contextWindowTokens`。Protocol Core 用这对字段驱动 Codex 原生上下文圆圈；Renderer Usage 控件通过 `codexplus/thread/usage/inspect` 读同一份 `HostUsage`。
 
 当前 Claude 快照只有 context pair。Renderer 折叠摘要只在有 `cacheHitRatePercent`、`outputTokensPerSecond` 或 `totalCostUsd` 时才显示控件，因此 Claude Thread 通常看不到 Usage 摘要，详情里也不会出现 CH、I/O、成本。
 

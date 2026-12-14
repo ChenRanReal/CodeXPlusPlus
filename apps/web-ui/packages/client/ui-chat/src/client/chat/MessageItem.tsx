@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { parseAnnotatedMessage, parseThreadWatchNotice } from "@codexhost/shared-contracts";
-import type { ResponseAnnotation } from "@codexhost/shared-contracts";
+import { parseAnnotatedMessage, parseThreadWatchNotice } from "@codexplus/shared-contracts";
+import type { ResponseAnnotation } from "@codexplus/shared-contracts";
 import { ResponseAnnotationChip } from "@deepseek-ai/dsh-client-ui-primitives";
 import type { ResponseAnnotationLabels } from "@deepseek-ai/dsh-client-ui-primitives";
 import type {

@@ -25,14 +25,14 @@ import {
   DEFAULT_HARNESS_AUTO_UPDATE_SETTINGS,
   HARNESS_AUTO_UPDATE_COMPLETED_METHOD,
   createHarnessDiscovery,
-} from "@codexhost/shared-contracts";
-import { requestDesktopRemoteConnections } from "@codexhost/desktop-control";
+} from "@codexplus/shared-contracts";
+import { requestDesktopRemoteConnections } from "@codexplus/desktop-control";
 import type { RuntimeMaintenance } from "./runtime-maintenance.js";
 import { readThreadCatalog } from "./thread-catalog.js";
 import { confirmNativeThreadArchived } from "./native-thread-archive-confirm.js";
 import { ExternalThreadPrewarms } from "./external-thread-prewarms.js";
-import { SkillLibrary } from "@codexhost/skill-library";
-import { SKILLS_LIST_METHOD, SKILLS_CHANGED_METHOD } from "@codexhost/shared-contracts";
+import { SkillLibrary } from "@codexplus/skill-library";
+import { SKILLS_LIST_METHOD, SKILLS_CHANGED_METHOD } from "@codexplus/shared-contracts";
 import { handleSkillsList } from "./skill-library-host.js";
 import {
   EXTERNAL_RESUME_INTERRUPTED_UNSUPPORTED,
@@ -43,12 +43,12 @@ import { materializeExternalImages } from "./external-inline-attachments.js";
 import {
   HarnessLaunchSettingsStore,
   HarnessPreferencesStore,
-} from "@codexhost/harness-plugin-files";
+} from "@codexplus/harness-plugin-files";
 import {
   HARNESS_PREFERENCES_CHANGED_METHOD,
   DEFAULT_IDLE_RELEASE_SETTINGS,
   type HarnessPreferenceSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { SharedThreadBridge } from "./shared-thread-bridge.js";
 import {
   isConsoleHostMethod,
@@ -59,7 +59,7 @@ import {
   hostRestartResultSchema,
   webOpenParamsSchema,
   webOpenResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   DELEGATION_MENTION_PATH_PREFIX,
   WORKFLOW_MENTION_PATH_PREFIX,
@@ -69,17 +69,17 @@ import {
   LOADED_SESSIONS_METHOD,
   RELEASE_ANNOUNCEMENT_ACKNOWLEDGE_METHOD,
   RELEASE_ANNOUNCEMENT_GET_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { HarnessDisplaySettingsStore } from "./harness-display-settings.js";
 import { isModelPriceOverridesMethod } from "./model-price-overrides-file.js";
-import { HARNESS_DISPLAY_CHANGED_METHOD } from "@codexhost/shared-contracts";
+import { HARNESS_DISPLAY_CHANGED_METHOD } from "@codexplus/shared-contracts";
 import {
   rewriteDelegationMentionInput,
   rewriteDelegationMentionText,
 } from "./delegation-mention-rewrite.js";
 import { managedDelegationSkillReference, SESSION_TODO_INSTRUCTIONS } from "./delegation-skill.js";
 import type { SessionTodos } from "./session-todos.js";
-import { SESSION_TODOS_CHANGED, SESSION_TODOS_METHOD } from "@codexhost/shared-contracts";
+import { SESSION_TODOS_CHANGED, SESSION_TODOS_METHOD } from "@codexplus/shared-contracts";
 import { AccountRateLimits } from "./codex-runtime/account-rate-limits.js";
 import { NativeAccountObserver } from "./native-account-observer.js";
 import { nativeThreadSupportsReferences } from "./native-thread-reference-capability.js";
@@ -88,7 +88,7 @@ import { normalizeDesktopTitleMcp } from "./native-title-mcp.js";
 import { HostSchedules, observeHostScheduleRun, runHostScheduleTurn } from "./host-schedules.js";
 import { UsageLimitResumeService } from "./usage-limit-resume.js";
 import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
-import { THREAD_REFERENCE_SOURCE_HOST_PARAM } from "@codexhost/shared-contracts";
+import { THREAD_REFERENCE_SOURCE_HOST_PARAM } from "@codexplus/shared-contracts";
 import { HarnessAccountInspectionCache } from "./harness-accounts.js";
 import type { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -104,22 +104,22 @@ import type {
   HostSubagentState,
   HostApprovalResponse,
   HostQuestionInteraction,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   parseHarnessAccountBalance,
   parseHarnessAccountCredits,
   type HostEvent,
   type HostUsage,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import type {
   HarnessPluginContext,
   HarnessUsageStatisticsAdapter,
-} from "@codexhost/harness-adapter/plugin";
+} from "@codexplus/harness-adapter/plugin";
 import type {
   StoredSectionPlacementV1,
   StoredThreadRecordV1,
   StoredThreadSummaryV1,
-} from "@codexhost/mapping-store";
+} from "@codexplus/mapping-store";
 import {
   type HarnessAccountInspectResult,
   codexAccountUsageParamsSchema,
@@ -183,7 +183,7 @@ import {
   type HostInteractionId,
   type HostItemId,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { executeExternalThreadFork } from "./external-thread-fork.js";
 import {
   holdInjectedItems,
@@ -300,6 +300,7 @@ import { OfficialAdmissionError } from "./codex-runtime/official-work-gate.js";
 import type { HostUpdateCoordinator } from "./update-coordinator.js";
 import type { HostReleaseAnnouncement } from "./release-announcement.js";
 import type { HostConsoleOpener } from "./console-opener.js";
+import type { HostAppLogin } from "./app-login.js";
 import type { HostRestarter } from "./host-restarter.js";
 import type { HostWebOpener } from "./web-opener.js";
 
@@ -316,7 +317,7 @@ import {
 } from "./external-turn-projection.js";
 import { HostExtensionManager } from "./host-extension-manager.js";
 import { handleHostExtensionRequest } from "./host-extension-requests.js";
-import { codexhostDataDirectory } from "./external-clients.js";
+import { codexplusDataDirectory } from "./external-clients.js";
 import { DesktopControlRequests } from "./desktop-control-requests.js";
 import { HarnessAutoUpdate } from "./harness-auto-update.js";
 import {
@@ -338,12 +339,12 @@ import {
   type ClientSnapshotOptions,
   type ClientThreadSnapshot,
   type ClientChannelResponse,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export type ConsoleHostReply = { result: JsonValue } | { error: { code: number; message: string } };
 
 const SUBAGENT_TERMINAL_REFRESH_DELAYS_MS = [0, 50, 100, 150] as const;
-const THREAD_USAGE_UPDATED_METHOD = "codexhost/thread/usage/updated";
+const THREAD_USAGE_UPDATED_METHOD = "codexplus/thread/usage/updated";
 const OFFICIAL_THINKING_LABELS = new Map([
   ["none", "None"],
   ["minimal", "Minimal"],
@@ -396,7 +397,7 @@ import { ModelPriceCatalog } from "./model-prices.js";
 import { UsageMeasurementsStore } from "./usage-measurements-store.js";
 import { ObservedSessionUsage } from "./observed-session-usage.js";
 import type { UsageStatistics, UsageStatisticsSource } from "./usage-statistics.js";
-import { USAGE_STATISTICS_METHOD } from "@codexhost/shared-contracts";
+import { USAGE_STATISTICS_METHOD } from "@codexplus/shared-contracts";
 import {
   CodexTurnProjector,
   decodeCreateRoute,
@@ -433,7 +434,7 @@ import {
   type JsonRpcId,
   type JsonRpcRequest,
   type JsonValue,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 export interface AppServerHostOptions {
   hostExtensions?: HostExtensionManager | undefined;
@@ -481,6 +482,7 @@ export interface AppServerHostOptions {
   consoleOpener?: HostConsoleOpener;
   webOpener?: HostWebOpener;
   hostRestarter?: HostRestarter;
+  appLogin?: HostAppLogin;
   onDelegationApi?: (api: DelegationControlRegistration) => (() => void) | undefined;
   /** Shared by all Hosts of one runtime; defaults to the bundled snapshot only. */
   modelPrices?: ModelPriceCatalog;
@@ -653,8 +655,8 @@ function officialSendResult(threadId: string, turnId: string): ThreadSendResult 
     harnessId: "codex",
     status: "running",
     next: {
-      read: `codexhost thread read ${threadId}`,
-      wait: `codexhost thread wait ${threadId} --timeout-ms 30000`,
+      read: `codexplus thread read ${threadId}`,
+      wait: `codexplus thread wait ${threadId} --timeout-ms 30000`,
     },
   };
 }
@@ -700,26 +702,26 @@ export function officialEnvironment(source: NodeJS.ProcessEnv): NodeJS.ProcessEn
   ]);
   const internal = new Set([
     "CODEX_CLI_PATH",
-    "CODEXHOST_HOST_NODE_PATH",
-    "CODEXHOST_DATA_DIR",
+    "CODEXPLUS_HOST_NODE_PATH",
+    "CODEXPLUS_DATA_DIR",
     // Retired setting still exported by older remote SSH profile blocks.
-    "CODEXHOST_DEFAULT_AGENT",
-    "CODEXHOST_HOST_RUNTIME_PATH",
-    "CODEXHOST_PI_COMMAND",
-    "CODEXHOST_ENABLE_CLAUDE_CODE",
-    "CODEXHOST_CLAUDE_COMMAND",
-    "CODEXHOST_OPENCODE_COMMAND",
-    "CODEXHOST_STOCK_CODEX_PATH",
-    "CODEXHOST_LAUNCHER_PID",
-    "CODEXHOST_LAUNCHER_EXECUTABLE",
-    "CODEXHOST_RUNTIME_DESCRIPTOR_PATH",
-    "CODEXHOST_UPDATE_SERVICE",
-    "CODEXHOST_CONTROL_PORT",
-    "CODEXHOST_CONTROL_NONCE",
-    "CODEXHOST_NPM_NODE_PATH",
-    "CODEXHOST_NPM_CLI_PATH",
-    "CODEXHOST_NPM_LAUNCHER_PATH",
-    "CODEXHOST_NPM_PACKAGE_ROOT",
+    "CODEXPLUS_DEFAULT_AGENT",
+    "CODEXPLUS_HOST_RUNTIME_PATH",
+    "CODEXPLUS_PI_COMMAND",
+    "CODEXPLUS_ENABLE_CLAUDE_CODE",
+    "CODEXPLUS_CLAUDE_COMMAND",
+    "CODEXPLUS_OPENCODE_COMMAND",
+    "CODEXPLUS_STOCK_CODEX_PATH",
+    "CODEXPLUS_LAUNCHER_PID",
+    "CODEXPLUS_LAUNCHER_EXECUTABLE",
+    "CODEXPLUS_RUNTIME_DESCRIPTOR_PATH",
+    "CODEXPLUS_UPDATE_SERVICE",
+    "CODEXPLUS_CONTROL_PORT",
+    "CODEXPLUS_CONTROL_NONCE",
+    "CODEXPLUS_NPM_NODE_PATH",
+    "CODEXPLUS_NPM_CLI_PATH",
+    "CODEXPLUS_NPM_LAUNCHER_PATH",
+    "CODEXPLUS_NPM_PACKAGE_ROOT",
   ]);
   return Object.fromEntries(
     Object.entries(source).filter(([key]) => !internal.has(key) || allowed.has(key)),
@@ -971,7 +973,7 @@ export class AppServerHost {
   #sectionOperations: Promise<unknown> = Promise.resolve();
   readonly #turnProjection: ExternalTurnProjection;
   /** Console requests share Desktop handling; their replies return to the console. */
-  readonly #consoleRequestPrefix = `codexhost-console:${randomUUID()}:`;
+  readonly #consoleRequestPrefix = `codexplus-console:${randomUUID()}:`;
   readonly #clientRequestPrefix = `${this.#consoleRequestPrefix}client:`;
   readonly #consoleReplies = new Map<string, (message: JsonValue) => void>();
   #nextConsoleRequest = 0;
@@ -1019,8 +1021,8 @@ export class AppServerHost {
       (error) => this.#diagnose(error),
       new UsageMeasurementsStore(
         path.resolve(
-          (options.environment ?? process.env).CODEXHOST_DATA_DIR ??
-            path.join((options.environment ?? process.env).HOME ?? os.homedir(), ".codexhost"),
+          (options.environment ?? process.env).CODEXPLUS_DATA_DIR ??
+            path.join((options.environment ?? process.env).HOME ?? os.homedir(), ".codexplus"),
         ),
         (error) => this.#diagnose(error),
       ),
@@ -1125,7 +1127,7 @@ export class AppServerHost {
     this.#displaySettings = new HarnessDisplaySettingsStore(options.environment ?? process.env);
     this.#preferences = new HarnessPreferencesStore(
       path.resolve(
-        environment.CODEXHOST_DATA_DIR ?? path.join(environment.HOME ?? os.homedir(), ".codexhost"),
+        environment.CODEXPLUS_DATA_DIR ?? path.join(environment.HOME ?? os.homedir(), ".codexplus"),
       ),
     );
     this.#launchSettings = new HarnessLaunchSettingsStore(
@@ -1196,7 +1198,7 @@ export class AppServerHost {
       }
       const snapshot = this.#accountControl.snapshot();
       void this.#writer
-        .json({ method: "codexhost/account/changed", params: jsonValueSchema.parse(snapshot) })
+        .json({ method: "codexplus/account/changed", params: jsonValueSchema.parse(snapshot) })
         .catch(() => undefined);
     });
     this.#repository = new ExternalThreadRepository(
@@ -1206,7 +1208,7 @@ export class AppServerHost {
     this.#threadPins = new ThreadPins(
       this.#repository,
       (method, params) => this.#requestOfficial(method, params),
-      (threadId) => this.clientEvents.changed(threadId, "codexhost/thread/tree/changed"),
+      (threadId) => this.clientEvents.changed(threadId, "codexplus/thread/tree/changed"),
     );
     this.#threadTree = new ThreadTree(this.#repository, () =>
       this.#runSectionOperation(() => this.#threadPins.list()),
@@ -1276,7 +1278,7 @@ export class AppServerHost {
       steerExternalTurn: (thread, text) => this.#steerDelegatedExternalTurn(thread, text),
       notifyThreadStarted: (thread) => this.#notifyExternalThreadStarted(thread),
       notifyTreeChanged: (threadId) =>
-        this.clientEvents.changed(threadId, "codexhost/thread/tree/changed"),
+        this.clientEvents.changed(threadId, "codexplus/thread/tree/changed"),
       readDelegationDefault: async (harnessId) =>
         (await this.#preferences.get("external")).values.delegation?.byHarness[harnessId],
       inspectOfficial: (input) => this.#inspectOfficialDelegationTarget(input),
@@ -1400,22 +1402,22 @@ export class AppServerHost {
     });
     const desktopEnvironment = options.environment ?? process.env;
     this.hostExtensions =
-      desktopEnvironment.CODEXHOST_REMOTE_SSH_MANAGED === "1"
+      desktopEnvironment.CODEXPLUS_REMOTE_SSH_MANAGED === "1"
         ? undefined
         : (options.hostExtensions ??
           new HostExtensionManager(
-            codexhostDataDirectory(desktopEnvironment),
+            codexplusDataDirectory(desktopEnvironment),
             (revision) => this.clientEvents.extensionsChanged(revision),
             (message) => this.#diagnose(message),
           ));
     const notifyLocal =
       options.pluginContext?.notifyLocal ?? createLauncherNotifier(desktopEnvironment);
     this.#autoUpdate =
-      desktopEnvironment.CODEXHOST_REMOTE_SSH_MANAGED === "1" ||
+      desktopEnvironment.CODEXPLUS_REMOTE_SSH_MANAGED === "1" ||
       (!options.externalOnly && options.sharedThreads?.options.delegateCreates === true)
         ? undefined
         : new HarnessAutoUpdate({
-            directory: codexhostDataDirectory(desktopEnvironment),
+            directory: codexplusDataDirectory(desktopEnvironment),
             adapters: () => this.#discoverableAdapters(),
             waitForPlugins: () => this.#waitForPlugins(),
             tasks: this.#installationTasks,
@@ -1434,7 +1436,7 @@ export class AppServerHost {
     this.#usageLimitResume =
       options.usageLimitResume ??
       new UsageLimitResumeService({
-        file: path.join(codexhostDataDirectory(desktopEnvironment), "usage-limit-resumes.json"),
+        file: path.join(codexplusDataDirectory(desktopEnvironment), "usage-limit-resumes.json"),
         read: async (threadId) => {
           try {
             const snapshot = await this.#delegationApi.read({ threadId, view: "result" });
@@ -1458,7 +1460,7 @@ export class AppServerHost {
     this.hostSchedules =
       options.hostSchedules ??
       new HostSchedules({
-        file: path.join(codexhostDataDirectory(desktopEnvironment), "host-schedules.json"),
+        file: path.join(codexplusDataDirectory(desktopEnvironment), "host-schedules.json"),
         diagnose: (error) => this.#diagnose(error),
         startRun: (task) => this.#startHostSchedule(task),
         observeRun: async (attempt) => {
@@ -1524,6 +1526,7 @@ export class AppServerHost {
         handleConsoleOpen: (request) => this.#handleConsoleOpen(request),
         handleWebOpen: (request) => this.#handleWebOpen(request),
         handleHostRestart: (request) => this.#handleHostRestart(request),
+        appLogin: this.#options.appLogin,
         handleCodexAccountRequest: (request) => this.#handleCodexAccountRequest(request),
         inspectHarness: (request) => this.#inspectHarness(request),
         openHarnessWebUi: (request) => this.#openHarnessWebUi(request),
@@ -1956,7 +1959,7 @@ export class AppServerHost {
         await this.#repository.removeDelegation(delegation.delegationId);
     }
     this.#treeWatch.forget(threadId);
-    this.clientEvents.changed(threadId, "codexhost/thread/tree/changed");
+    this.clientEvents.changed(threadId, "codexplus/thread/tree/changed");
   }
 
   #takeConsoleReply(value: JsonValue): boolean {
@@ -2029,10 +2032,10 @@ export class AppServerHost {
       );
     });
     const configurationThreadId =
-      (method === "codexhost/thread/model/select" ||
-        method === "codexhost/thread/thinking/select" ||
-        method === "codexhost/thread/context-window/select" ||
-        method === "codexhost/thread/permission-mode/select") &&
+      (method === "codexplus/thread/model/select" ||
+        method === "codexplus/thread/thinking/select" ||
+        method === "codexplus/thread/context-window/select" ||
+        method === "codexplus/thread/permission-mode/select") &&
       isRecord(request.params) &&
       typeof request.params.threadId === "string"
         ? request.params.threadId
@@ -2150,7 +2153,7 @@ export class AppServerHost {
         isRecord(request.params) &&
         request.params.includeTurns !== true;
       const queueThreadId =
-        request.method === "codexhost/thread/usage/inspect" || readsMetadataOnly
+        request.method === "codexplus/thread/usage/inspect" || readsMetadataOnly
           ? undefined
           : threadId;
       this.#dispatchDesktopRequest(() =>
@@ -2190,7 +2193,7 @@ export class AppServerHost {
       this.#diagnose(error);
       if (!guard.answered) {
         await this.#writer
-          .json(rpcError(request, -32603, "codexhost could not handle the request"))
+          .json(rpcError(request, -32603, "codexplus could not handle the request"))
           .catch((writeError: unknown) => this.#diagnose(writeError));
       }
     } finally {
@@ -2311,7 +2314,7 @@ export class AppServerHost {
       this.#dispatchDesktopReply(request, () => this.#readThreadCatalog(request));
       return;
     }
-    if (this.#options.externalOnly && request.method === "codexhost/shared-threads/placements") {
+    if (this.#options.externalOnly && request.method === "codexplus/shared-threads/placements") {
       await this.#writer.json(
         rpcEnvelope(request, {
           result: jsonValueSchema.parse(await this.#repository.listSectionPlacements()),
@@ -2321,11 +2324,11 @@ export class AppServerHost {
     }
     if (
       this.#options.sharedThreads?.options.delegateCreates === true &&
-      (request.method === "codexhost/harness/accounts/sources" ||
-        request.method === "codexhost/harness/accounts/inspect" ||
-        request.method === "codexhost/harness/accounts/list" ||
-        request.method === "codexhost/harness/accounts/directory/list" ||
-        request.method === "codexhost/harness/inspect")
+      (request.method === "codexplus/harness/accounts/sources" ||
+        request.method === "codexplus/harness/accounts/inspect" ||
+        request.method === "codexplus/harness/accounts/list" ||
+        request.method === "codexplus/harness/accounts/directory/list" ||
+        request.method === "codexplus/harness/inspect")
     ) {
       const bridge = this.#options.sharedThreads;
       this.#dispatchDesktopReply(request, async () => {
@@ -2346,8 +2349,8 @@ export class AppServerHost {
       this.#options.sharedThreads &&
       (request.method.startsWith("thread/") ||
         request.method.startsWith("turn/") ||
-        request.method.startsWith("codexhost/thread/") ||
-        request.method.startsWith("codexhost/harness/") ||
+        request.method.startsWith("codexplus/thread/") ||
+        request.method.startsWith("codexplus/harness/") ||
         this.#options.sharedThreads.handlesControl(request.method))
     ) {
       try {
@@ -2373,14 +2376,14 @@ export class AppServerHost {
       !(
         request.method.startsWith("thread/") ||
         request.method.startsWith("turn/") ||
-        request.method.startsWith("codexhost/thread/") ||
-        request.method.startsWith("codexhost/harness/") ||
+        request.method.startsWith("codexplus/thread/") ||
+        request.method.startsWith("codexplus/harness/") ||
         request.method === LOADED_SESSIONS_METHOD ||
         request.method === IDLE_RELEASE_SETTINGS_METHOD ||
         request.method === USAGE_STATISTICS_METHOD ||
         // Settings requests from Web clients; the shared service owns these handlers too.
-        request.method.startsWith("codexhost/account/") ||
-        request.method.startsWith("codexhost/update/") ||
+        request.method.startsWith("codexplus/account/") ||
+        request.method.startsWith("codexplus/update/") ||
         request.method === RELEASE_ANNOUNCEMENT_GET_METHOD ||
         request.method === RELEASE_ANNOUNCEMENT_ACKNOWLEDGE_METHOD ||
         isModelPriceOverridesMethod(request.method) ||
@@ -2438,7 +2441,7 @@ export class AppServerHost {
       return;
     }
     if (await this.#desktopControl.handle(request)) return;
-    if (request.method === "codexhost/thread/tree/read") {
+    if (request.method === "codexplus/thread/tree/read") {
       this.#dispatchDesktopReply(request, async () => {
         await this.#waitForPlugins();
         await this.#writer.json(await this.#threadTree.handle(request));
@@ -2447,13 +2450,13 @@ export class AppServerHost {
     }
 
     if (
-      request.method === "codexhost/thread/pins/list" ||
-      request.method === "codexhost/thread/pins/set"
+      request.method === "codexplus/thread/pins/list" ||
+      request.method === "codexplus/thread/pins/set"
     ) {
       this.#dispatchDesktopReply(request, () => this.#handleThreadPins(request));
       return;
     }
-    if (request.method === "codexhost/thread/sections/move") {
+    if (request.method === "codexplus/thread/sections/move") {
       const move = clientThreadSectionMoveSchema.safeParse(request.params);
       if (!move.success || move.data.sectionId === PINNED_THREAD_SECTION_ID) {
         await this.#writer.json(rpcError(request, -32602, "Invalid custom Thread section move"));
@@ -2509,7 +2512,7 @@ export class AppServerHost {
       );
       return;
     }
-    if (request.method === "codexhost/thread/sections/list") {
+    if (request.method === "codexplus/thread/sections/list") {
       this.#dispatchDesktopReply(request, async () => {
         try {
           const requestOfficial = (method: string, params: JsonObject) =>
@@ -2864,7 +2867,7 @@ export class AppServerHost {
     if (isRecord(parsed) && typeof parsed.method === "string" && "id" in parsed) {
       const originalId = parsed.id;
       if (typeof originalId === "string" || typeof originalId === "number") {
-        const forwardedId = `codexhost:official:${++this.#nextOfficialServerRequestId}`;
+        const forwardedId = `codexplus:official:${++this.#nextOfficialServerRequestId}`;
         this.#officialServerRequests.set(forwardedId, originalId);
         forwarded = { ...parsed, id: forwardedId };
       }
@@ -2945,7 +2948,7 @@ export class AppServerHost {
     void this.#waitForPlugins();
     await this.#usagePluginsReady;
     const params = {
-      clientInfo: { name: "codexhost-shared-threads", version: "1" },
+      clientInfo: { name: "codexplus-shared-threads", version: "1" },
       capabilities: { experimentalApi: true },
     };
     const nativeParams = {
@@ -3081,7 +3084,7 @@ export class AppServerHost {
 
   async #handleCodexAccountRequest(request: JsonRpcRequest): Promise<void> {
     try {
-      if (request.method === "codexhost/account/usage/inspect") {
+      if (request.method === "codexplus/account/usage/inspect") {
         const { accountId, refresh } = codexAccountUsageParamsSchema.parse(requestObject(request));
         if (accountId !== (await this.#currentCodexAccountId()))
           throw new Error("Unknown Codex Account");
@@ -3101,7 +3104,7 @@ export class AppServerHost {
       await this.#writer.json(
         rpcEnvelope(request, {
           result: jsonValueSchema.parse(
-            await this.#codexAccountSnapshot(request.method === "codexhost/account/refresh"),
+            await this.#codexAccountSnapshot(request.method === "codexplus/account/refresh"),
           ),
         }),
       );
@@ -3395,8 +3398,8 @@ export class AppServerHost {
         deepLink: `codex://threads/${existing.childHostThreadId}`,
         status: existing.status,
         next: {
-          read: `codexhost thread read ${existing.childHostThreadId}`,
-          wait: `codexhost thread wait ${existing.childHostThreadId} --timeout-ms 30000`,
+          read: `codexplus thread read ${existing.childHostThreadId}`,
+          wait: `codexplus thread wait ${existing.childHostThreadId} --timeout-ms 30000`,
         },
       };
     }
@@ -3462,7 +3465,7 @@ export class AppServerHost {
         taskDigest: digest,
       });
       if (input.projectId) await this.#assignOfficialDelegationProject(threadId, input.projectId);
-      this.clientEvents.changed(threadId, "codexhost/thread/tree/changed");
+      this.clientEvents.changed(threadId, "codexplus/thread/tree/changed");
       return {
         delegationId,
         threadId,
@@ -3491,8 +3494,8 @@ export class AppServerHost {
             }
           : {}),
         next: {
-          read: `codexhost thread read ${threadId}`,
-          wait: `codexhost thread wait ${threadId} --timeout-ms 30000`,
+          read: `codexplus thread read ${threadId}`,
+          wait: `codexplus thread wait ${threadId} --timeout-ms 30000`,
         },
       };
     } catch (error) {
@@ -3751,8 +3754,8 @@ export class AppServerHost {
         harnessId: "codex",
         status: "running",
         next: {
-          read: `codexhost thread read ${input.threadId}`,
-          wait: `codexhost thread wait ${input.threadId} --timeout-ms 30000`,
+          read: `codexplus thread read ${input.threadId}`,
+          wait: `codexplus thread wait ${input.threadId} --timeout-ms 30000`,
         },
       };
     }
@@ -3798,7 +3801,7 @@ export class AppServerHost {
         },
       );
     } finally {
-      this.clientEvents.changed(input.threadId, "codexhost/thread/questions/updated");
+      this.clientEvents.changed(input.threadId, "codexplus/thread/questions/updated");
     }
     if (!accepted)
       throw new DelegationControlError("QUESTION_NOT_PENDING", "Question is no longer pending");
@@ -3809,8 +3812,8 @@ export class AppServerHost {
       harnessId: "codex",
       status: "running",
       next: {
-        read: `codexhost thread read ${input.threadId}`,
-        wait: `codexhost thread wait ${input.threadId} --timeout-ms 30000`,
+        read: `codexplus thread read ${input.threadId}`,
+        wait: `codexplus thread wait ${input.threadId} --timeout-ms 30000`,
       },
     };
   }
@@ -3818,7 +3821,7 @@ export class AppServerHost {
   async #listDelegationThreads(input: ThreadListInput): Promise<DelegationThreadListResult> {
     const [sortKey, sortDirection] = input.sort.split("-") as [string, "asc" | "desc"];
     const request: JsonRpcRequest = {
-      id: `codexhost:delegation-list:${randomUUID()}`,
+      id: `codexplus:delegation-list:${randomUUID()}`,
       method: "thread/list",
       params: {
         cwd: input.cwd ? [input.cwd] : null,
@@ -4137,7 +4140,7 @@ export class AppServerHost {
 
   async #handleThreadPins(request: JsonRpcRequest): Promise<void> {
     const change =
-      request.method === "codexhost/thread/pins/set"
+      request.method === "codexplus/thread/pins/set"
         ? clientThreadPinParamsSchema.safeParse(request.params)
         : undefined;
     if (change && !change.success) {
@@ -4153,7 +4156,7 @@ export class AppServerHost {
       );
       await this.#writer.json(rpcEnvelope(request, { result: { threadIds } }));
       if (change?.success)
-        this.clientEvents.changed(change.data.threadId, "codexhost/thread/pins/changed");
+        this.clientEvents.changed(change.data.threadId, "codexplus/thread/pins/changed");
     } catch (error) {
       this.#diagnose(error);
       await this.#writer.json(rpcError(request, -32081, errorMessage(error)));
@@ -4191,7 +4194,7 @@ export class AppServerHost {
         await this.#writer.json(rpcEnvelope(request, { error: outcome.error }));
         return;
       } else await this.#writer.json(rpcEnvelope(request, { result: {} }));
-      this.clientEvents.changed(move.threadId, "codexhost/thread/tree/changed");
+      this.clientEvents.changed(move.threadId, "codexplus/thread/tree/changed");
     } catch (error) {
       await this.#writer.json(rpcError(request, -32081, "Thread section could not be moved"));
       this.#diagnose(error);
@@ -4368,7 +4371,7 @@ export class AppServerHost {
     const opener = this.#options.consoleOpener;
     if (!opener) {
       await this.#writer.json(
-        rpcError(request, -32090, "The codexhost console is available on the local Host only"),
+        rpcError(request, -32090, "The codexplus console is available on the local Host only"),
       );
       return;
     }
@@ -4431,19 +4434,19 @@ export class AppServerHost {
     const coordinator = this.#options.updateCoordinator;
     if (!coordinator) {
       await this.#writer.json(
-        request.method === "codexhost/update/check"
+        request.method === "codexplus/update/check"
           ? rpcEnvelope(request, { result: null })
           : rpcError(request, -32090, "Application updates are unavailable"),
       );
       return;
     }
     try {
-      if (request.method === "codexhost/update/check") {
+      if (request.method === "codexplus/update/check") {
         const result = updateCheckResultSchema.parse(await coordinator.check());
         await this.#writer.json(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
         return;
       }
-      if (request.method === "codexhost/update/status") {
+      if (request.method === "codexplus/update/status") {
         const result = updateStatusResultSchema.parse(await coordinator.status());
         await this.#writer.json(rpcEnvelope(request, { result: jsonValueSchema.parse(result) }));
         return;
@@ -5860,7 +5863,7 @@ export class AppServerHost {
             result: {
               thread,
               model: transportModelId,
-              modelProvider: "codexhost",
+              modelProvider: "codexplus",
               cwd,
               approvalPolicy:
                 typeof params.approvalPolicy === "string" ? params.approvalPolicy : "never",
@@ -6710,7 +6713,7 @@ export class AppServerHost {
   }
 
   async #publishExternalQueue(threadId: string): Promise<void> {
-    this.clientEvents.changed(threadId, "codexhost/thread/queue/updated");
+    this.clientEvents.changed(threadId, "codexplus/thread/queue/updated");
     await this.#writer.json({ method: "thread/queue/changed", params: { threadId } });
   }
 
@@ -7659,7 +7662,7 @@ export class AppServerHost {
           }
         }
         thread.stateObserver.update(event.state);
-        this.clientEvents.changed(thread.id, "codexhost/thread/configuration/updated");
+        this.clientEvents.changed(thread.id, "codexplus/thread/configuration/updated");
       } catch (error) {
         thread.persistenceError = error instanceof Error ? error : new Error(errorMessage(error));
         thread.stateObserver.fault(thread.persistenceError);
@@ -8265,7 +8268,7 @@ export class AppServerHost {
       }
       this.#pendingDesktopQuestions.set(requestId, pending);
       // Multi-select groups have one owner/surface; never also publish a native single-choice card.
-      this.clientEvents.changed(thread.id, "codexhost/thread/questions/updated");
+      this.clientEvents.changed(thread.id, "codexplus/thread/questions/updated");
       return;
     }
     this.#questions.register({
@@ -8412,7 +8415,7 @@ export class AppServerHost {
       if (pending.timeout) clearTimeout(pending.timeout);
       this.#pendingDesktopQuestions.delete(requestId);
       if (pending.shared)
-        this.clientEvents.changed(thread.id, "codexhost/thread/questions/updated");
+        this.clientEvents.changed(thread.id, "codexplus/thread/questions/updated");
     }
   }
 
@@ -8426,7 +8429,7 @@ export class AppServerHost {
       if (pending.timeout) clearTimeout(pending.timeout);
       this.#pendingDesktopQuestions.delete(requestId);
       if (pending.shared) {
-        this.clientEvents.changed(thread.id, "codexhost/thread/questions/updated");
+        this.clientEvents.changed(thread.id, "codexplus/thread/questions/updated");
         continue;
       }
       await this.#writer.json({
@@ -8539,6 +8542,6 @@ export class AppServerHost {
   }
 
   #diagnose(error: unknown): void {
-    this.#options.diagnosticOutput.write(`codexhost Host Runtime: ${errorMessage(error)}\n`);
+    this.#options.diagnosticOutput.write(`codexplus Host Runtime: ${errorMessage(error)}\n`);
   }
 }

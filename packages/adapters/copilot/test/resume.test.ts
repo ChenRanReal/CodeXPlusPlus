@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CopilotClient, ResumeSessionConfig, SessionEvent } from "@github/copilot-sdk";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import { CopilotHarnessSession } from "../src/session.js";
 import { createCopilotClient } from "../src/client.js";
 import { sessionRef } from "../src/refs.js";
@@ -73,7 +73,7 @@ const open = () =>
 
 describe("Copilot strict resume (synthetic SDK responses)", () => {
   it("retains the public cwd validation before opening a native connection", async () => {
-    const adapter = new CopilotAdapter({ CODEXHOST_COPILOT_COMMAND: process.execPath });
+    const adapter = new CopilotAdapter({ CODEXPLUS_COPILOT_COMMAND: process.execPath });
     try {
       for (const cwd of ["relative/path", process.execPath])
         expect(await adapter.open({ kind: "resume", nativeRef: ref, cwd })).toMatchObject({

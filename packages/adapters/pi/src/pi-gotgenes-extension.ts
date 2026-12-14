@@ -3,8 +3,8 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
-export const GOTGENES_WIDGET = "codexhost-gotgenes-subagents";
-export const GOTGENES_PREFIX = "CODEXHOST_GOTGENES_SUBAGENTS_V1:";
+export const GOTGENES_WIDGET = "codexplus-gotgenes-subagents";
+export const GOTGENES_PREFIX = "CODEXPLUS_GOTGENES_SUBAGENTS_V1:";
 
 /** Read-only bridge to the plugin's published SubagentsService. No tools or model calls. */
 export const GOTGENES_EXTENSION = `export default function(pi) {
@@ -48,8 +48,8 @@ export const GOTGENES_EXTENSION = `export default function(pi) {
 export async function ensureGotgenesExtension(environment: NodeJS.ProcessEnv): Promise<string> {
   const digest = createHash("sha256").update(GOTGENES_EXTENSION).digest("hex").slice(0, 16);
   const root =
-    environment.CODEXHOST_DATA_DIR ??
-    path.join(environment.HOME ?? environment.USERPROFILE ?? homedir(), ".codexhost");
+    environment.CODEXPLUS_DATA_DIR ??
+    path.join(environment.HOME ?? environment.USERPROFILE ?? homedir(), ".codexplus");
   const directory = path.resolve(root, "extensions", "pi-subagent-observer");
   const file = path.join(directory, `${digest}.mjs`);
   if ((await readFile(file, "utf8").catch(() => "")) === GOTGENES_EXTENSION) return file;

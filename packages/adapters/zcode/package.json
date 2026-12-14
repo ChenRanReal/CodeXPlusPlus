@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/adapter-zcode",
+  "name": "@codexplus/adapter-zcode",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -22,8 +22,8 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@codexhost/harness-adapter": "0.0.0",
-    "@codexhost/shared-contracts": "0.0.0",
+    "@codexplus/harness-adapter": "0.0.0",
+    "@codexplus/shared-contracts": "0.0.0",
     "diff": "8.0.2",
     "zod": "4.6.7"
   }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import type { DesktopExtensionApiV1, ThreadTreeSnapshot } from "@codexhost/shared-contracts";
+import type { DesktopExtensionApiV1, ThreadTreeSnapshot } from "@codexplus/shared-contracts";
 import {
   createDesktopExtensionHost,
   type DesktopExtensionEntry,

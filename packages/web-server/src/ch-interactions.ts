@@ -1,4 +1,4 @@
-import type { ClientInteraction, ClientThreadSnapshot } from "@codexhost/shared-contracts";
+import type { ClientInteraction, ClientThreadSnapshot } from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { EventHub } from "./transport.ts";
 

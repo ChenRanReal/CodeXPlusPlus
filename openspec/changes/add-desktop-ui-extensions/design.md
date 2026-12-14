@@ -4,7 +4,7 @@
 
 动机与范围见 proposal。下列现状约束决定了方案：
 
-- **三类进程角色**（Launcher 正式路径）：Desktop Controller 由 Rust Launcher 以 `--desktop-controller` 启动，负责 CDP 注入，生命周期跟随 Desktop；Shim 拉起的 host-runtime 只运行 `runLocalDesktopBridge`（`packages/host-runtime/src/local-shared-host.ts`），是到 `/v1/desktop` 的字节管道；Shared Host service（`shared-host-service.ts`）在同一进程中持有 owner `AppServerHost{externalOnly}`，并为每个 Desktop 连接各建一个前端 `AppServerHost`（`shared-host-desktop.ts`），两者通过 `SharedThreadBridge` 的 JSON-RPC peer 通信。dev 路径（`run-host-runtime.ts`）中前端 Host 是独立进程，经 `codexhost-threads.sock` 连接 owner；Windows dev 路径没有 sharedThreads。
+- **三类进程角色**（Launcher 正式路径）：Desktop Controller 由 Rust Launcher 以 `--desktop-controller` 启动，负责 CDP 注入，生命周期跟随 Desktop；Shim 拉起的 host-runtime 只运行 `runLocalDesktopBridge`（`packages/host-runtime/src/local-shared-host.ts`），是到 `/v1/desktop` 的字节管道；Shared Host service（`shared-host-service.ts`）在同一进程中持有 owner `AppServerHost{externalOnly}`，并为每个 Desktop 连接各建一个前端 `AppServerHost`（`shared-host-desktop.ts`），两者通过 `SharedThreadBridge` 的 JSON-RPC peer 通信。dev 路径（`run-host-runtime.ts`）中前端 Host 是独立进程，经 `codexplus-threads.sock` 连接 owner；Windows dev 路径没有 sharedThreads。
 - **owner 状态分裂**：运行中集合与待处理交互只存在于执行 Thread 的 owner 中。#926 因此把 owner 上运行中的子 Thread 显示为空闲；#947 在前端手写 `sharedThreads.request(...)` 再合并本地结果。另外，`SharedThreadBridge` 会把 owner 发来的通知原样转发给 Desktop。
 - **注入现状**：Controller 只控制第一个 `app://-/index.html` 主页面（`selectPrimaryRendererTarget`）。核心 bundle 先用 `Page.addScriptToEvaluateOnNewDocument` 注册（从不移除），再对当前文档 `Runtime.evaluate`（`renderer-cdp-control-session.ts`）。页面 CSP 禁止 `unsafe-eval`（`production-controller.ts` 中的 `RENDERER_CSP_BOOTSTRAP`）。Controller 已有写 `diagnostics/desktop-controller-v1.json` 状态文件的模式（`controller-status.ts`）。
 - **可复用的 renderer 原语**：`SidebarAgentIconRow`/`SidebarAgentIconDom.observe`（`renderer-sidebar-agent-icons.ts`）已经提供稳定的行句柄 `{hostId, threadId, draftId, isConnected}`；`modelClientForHost` 可按 hostId 选择 Host 客户端；`hostHarnessAvailabilityState(hostId).plugins` 缓存了 Harness 名称与已处理的图标。
@@ -15,7 +15,7 @@
 ### D1 目录与 manifest
 
 ```
-$CODEXHOST_DATA_DIR/desktop-extensions/  （默认 ~/.codexhost/desktop-extensions/，权限 0700）
+$CODEXPLUS_DATA_DIR/desktop-extensions/  （默认 ~/.codexplus/desktop-extensions/，权限 0700）
   enabled.json
   <id>/manifest.json
   <id>/desktop.js
@@ -30,7 +30,7 @@ $CODEXHOST_DATA_DIR/desktop-extensions/  （默认 ~/.codexhost/desktop-extensio
   "name": { "en": "Sidebar Thread Tree", "zh-CN": "侧栏委派树" },
   "version": "0.1.0",
   "description": { "en": "…", "zh-CN": "…" },
-  "author": "codexhost",
+  "author": "codexplus",
   "repository": "https://github.com/BytePioneer-AI/codex-host",
   "details": { "en": "…", "zh-CN": "…" },
   "screenshots": ["images/sidebar.png"],
@@ -74,8 +74,8 @@ $CODEXHOST_DATA_DIR/desktop-extensions/  （默认 ~/.codexhost/desktop-extensio
    - 放弃的做法一：按版本调用 addScript。旧标识永不移除，重载后新旧版本会同时运行。
    - 放弃的做法二：只在 `executionContextCreated` 后重新注入。在线重载时每次都会先闪出原生侧栏。
    - **离线重载不恢复扩展**：这类脚本绑定在 CDP 会话的生命周期上，Controller 断开后就不再生效；即使能保留，它也无从得知离线期间启用配置是否已经变化。因此约定：Controller 断开期间重载窗口，扩展不运行。这与核心 bundle 在同样情况下也不注入的行为一致。Controller 重新连接后，立即按最新的 `enabled.json` 走第 4、5 步做幂等对账。放弃了"离线重载也能恢复"的方案，因为它需要一个独立于 Controller、可信的 Desktop 启动注入入口，复杂度与 v1 不相称。
-4. **当前文档**：`Runtime.evaluate` 调用 `__codexhostDesktopExtensionsV1.reconcile(entries)`。每个脚本被包装成
-   `(function (define) { "use strict";\n<desktop.js>\n})\n//# sourceURL=codexhost-extension://<id>/desktop.js`，
+4. **当前文档**：`Runtime.evaluate` 调用 `__codexplusDesktopExtensionsV1.reconcile(entries)`。每个脚本被包装成
+   `(function (define) { "use strict";\n<desktop.js>\n})\n//# sourceURL=codexplus-extension://<id>/desktop.js`，
    样式以字符串传入。顺序固定为**先更新快照脚本，再做实时对账**，这样中途重载拿到的也是新集合。
 5. **幂等**：注册表按 `id + hash` 判断，hash 相同则不做任何事。Controller 重启后先读取 `status()` 再对账，不会盲目重复注入。
 6. **状态文件**：`diagnostics/desktop-extensions-v1.json`，内容为 `{controllerPid, targetId, updatedAt, handledReloadToken, extensions: {id: {state, hash, error?, conflictWith?}}}`。只要有已启用的扩展，就每 5 s 读取一次注册表的 `status()`，并在每次对账后读取。
@@ -84,9 +84,9 @@ $CODEXHOST_DATA_DIR/desktop-extensions/  （默认 ~/.codexhost/desktop-extensio
 
 新增 `renderer-extension/src/desktop-extension-host.ts`（注册表、对账队列、资源回收）和 `desktop-extension-api.ts`（按扩展生成 API）。
 
-- 内部入口 `window.__codexhostDesktopExtensionsV1 ??= { version: 1, reconcile, status, disposeAll }`，**只供 Controller 使用**，不是扩展 API。它独立于 binding probe；probe 被 dispose 时调用 `disposeAll`，被重新安装时复用同一个注册表。
+- 内部入口 `window.__codexplusDesktopExtensionsV1 ??= { version: 1, reconcile, status, disposeAll }`，**只供 Controller 使用**，不是扩展 API。它独立于 binding probe；probe 被 dispose 时调用 `disposeAll`，被重新安装时复用同一个注册表。
 - 扩展的脚本约定：同步调用且只调用一次 `define({ activate(api) { …; return dispose? } })`。`activate` 可以返回 `void`、清理函数，或解析为二者之一的 Promise，激活超时 5 s。
-- 对账串行执行：先卸载被移除或 hash 变化的扩展，再按顺序激活新增的扩展。激活前等待 `__codexhostRendererBindingProbeV1.status()` 就绪。
+- 对账串行执行：先卸载被移除或 hash 变化的扩展，再按顺序激活新增的扩展。激活前等待 `__codexplusRendererBindingProbeV1.status()` 就绪。
 
 ### D5 `activate(api)` 原语（Desktop API v1）
 
@@ -123,7 +123,7 @@ interface DesktopSidebarRow {
 ```
 
 - `sidebar.observeRows` 封装 `SidebarAgentIconDom`。`navigate.openThread` 使用 Desktop 导航总线的 `navigate-to-route /local/<id>`，并把 #947 的 `openCodexThread` 并入 `codex-schedule-navigation.ts`。`harnesses.describe` 读取本机 Host 的 Harness 目录缓存。`threads.watchTree` 通过 `clientForHost("local")` 订阅 D8 中的接口，同一个页面的多个扩展共享一份 Host 订阅。
-- **不开放**：通用 Host RPC、写操作、Composer 挂载与写入、model control、`loadCodexNativeServices`、React fiber、原生 RPC 函数、binding probe 本身。这些私有绑定只由宿主桥使用，方便 `codexhost-update-impact-audit` 审计。
+- **不开放**：通用 Host RPC、写操作、Composer 挂载与写入、model control、`loadCodexNativeServices`、React fiber、原生 RPC 函数、binding probe 本身。这些私有绑定只由宿主桥使用，方便 `codexplus-update-impact-audit` 审计。
 - `mark` 的名称限定为 `[a-z][a-z0-9-]{0,31}`。扩展应在自己的 CSS 中通过标记属性改变原生元素，例如隐藏原生子行；不要直接改原生元素的 style 或 class。只有这样，卸载时才能还原。
 - 所有从桥调用到扩展的回调都包在 try/catch 中。30 s 内出错 5 次，扩展就进入 `failed` 并被回收。
 
@@ -142,14 +142,14 @@ interface DesktopSidebarRow {
   - `POST /api/extensions/disable-all-and-reload`：原子写入 `enabled: []` 和新的 `reloadToken`。
 - Controller 发现 `reloadToken` 与状态文件中的 `handledReloadToken` 不同时，依次执行：移除快照脚本标识 → 实时对账为空集合（有超时，尽力而为）→ `Page.reload` → 记录 `handledReloadToken`，避免 Controller 重启后再次触发。若读取到令牌时已有更新的非空启用集合，则只记录令牌，按新集合对账，不重载。
 - 整个兜底流程只依赖文件和 Controller，**不依赖 Host 或 Desktop 界面可用**，Console 自身也不需要 Desktop。
-- 独立 Console 页面放在 `renderer-extension/src/console/pages/extensions.ts`。Desktop 与认证同源 Web 设置通过 `codexhost/desktop/extensions/*` 的四个固定方法访问本机 Host；接口分别报告保存成功、槽位冲突或修订号冲突。该接口不是扩展宿主 API。
+- 独立 Console 页面放在 `renderer-extension/src/console/pages/extensions.ts`。Desktop 与认证同源 Web 设置通过 `codexplus/desktop/extensions/*` 的四个固定方法访问本机 Host；接口分别报告保存成功、槽位冲突或修订号冲突。该接口不是扩展宿主 API。
 
 ### D8 主干 `thread/tree/watch`（host-runtime）
 
 - 协议：
-  - `codexhost/thread/tree/watch {}` 返回 `{subscriptionId, snapshot}`。
-  - `codexhost/thread/tree/unwatch {subscriptionId}`。
-  - 通知 `codexhost/thread/tree/snapshot {subscriptionId, snapshot}`。
+  - `codexplus/thread/tree/watch {}` 返回 `{subscriptionId, snapshot}`。
+  - `codexplus/thread/tree/unwatch {subscriptionId}`。
+  - 通知 `codexplus/thread/tree/snapshot {subscriptionId, snapshot}`。
   - `snapshot = {revision, parents: Record<childId, parentId>, nodes: Record<threadId, {harnessId, title?, status: "running" | "waiting" | "idle" | "unknown", archived}>, truncated}`，最多 5000 个节点。
 - `parents` 直接复用 `ThreadTree.read()` 的语义（`thread-tree.ts`），与 Web 一致。
 - 实现放在新模块 `host-runtime/src/thread-tree-watch.ts`。`app-server-host.ts` 已有 7000 多行，只在其中加路由。连接关闭时释放该连接的全部订阅。
@@ -176,12 +176,12 @@ interface DesktopSidebarRow {
 | `tools/build-desktop-extension.mjs`                                           | 用仓库已有的 esbuild 打成单文件经典脚本，写出 manifest；参照 `tools/build-cursor-plugin.mjs`                                                                                   |
 
 - #926 和 #947 的适配源码保存在 `handoff/desktop-extensions-926-947`，不随主干分发。
-- Rust 和 Launcher 不改：Controller 已能拿到 `CODEXHOST_DATA_DIR`。
+- Rust 和 Launcher 不改：Controller 已能拿到 `CODEXPLUS_DATA_DIR`。
 
 ### D10 v2 后端预留（本变更不实现）
 
 - manifest 中的 `backend` 字段保留，v1 报告为不兼容。`desktopApi: 2` 会增加 `api.backend.request(method, params)` 和 `api.backend.onEvent(cb)`。
-- 方法命名空间 `codexhost/extension/<id>/*` 预留，v1 的 Host 不注册任何该前缀的方法。
+- 方法命名空间 `codexplus/extension/<id>/*` 预留，v1 的 Host 不注册任何该前缀的方法。
 - 后端运行时**每个 Shared Host service 进程一份**，挂在 `shared-host-service.ts` 的组合根，与 owner 平级，**绝不**挂在 `AppServerHost` 实例上。前端 Host 通过同进程引用直接调用，**不经** `SharedThreadBridge`。
 - 隔离方式：`worker_threads` 加 `resourceLimits`，只传可序列化的 RPC；`spawnManaged` 按扩展跟踪子进程树，禁用时回收；整体退出仍由 Rust 监管进程（Job Object 或进程组）兜底。只支持 Launcher 拓扑。
 - v2 新建 `extension-runtime` 包，由 host-runtime 通过公共契约装配。验收样板为 #728。
@@ -201,7 +201,7 @@ interface DesktopSidebarRow {
 ## Migration
 
 - 不迁移已有数据：扩展根目录不存在时，功能完全处于未启用状态。旧 manifest 的字符串 `name` 和未声明 `categories` 的格式仍可发现。
-- 回滚：移除功能后 `~/.codexhost/desktop-extensions/` 和 `diagnostics/desktop-extensions-v1.json` 不再被读取，可以直接删除。之后打开的 Desktop 不会再注册扩展快照脚本；已打开的 Desktop 窗口重载一次即可清除。
+- 回滚：移除功能后 `~/.codexplus/desktop-extensions/` 和 `diagnostics/desktop-extensions-v1.json` 不再被读取，可以直接删除。之后打开的 Desktop 不会再注册扩展快照脚本；已打开的 Desktop 窗口重载一次即可清除。
 - #926、#947 关闭或改为扩展 PR，它们新增的 Host 方法不进入主干，不存在兼容负担。
 
 ## Open Questions

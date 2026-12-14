@@ -18,15 +18,15 @@ function childThatExits(code?: number): ChildProcess {
 
 describe("Launcher URL opener", () => {
   it("hands one validated loopback URL to the native Launcher without a shell", async () => {
-    const launcher = path.resolve("fixture-codexhost");
+    const launcher = path.resolve("fixture-codexplus");
     const child = childThatExits(0);
     let input = "";
     child.stdin?.on("data", (chunk) => (input += chunk.toString()));
     const spawnLauncher = vi.fn<SpawnLauncher>(() => child);
     const open = createLauncherUrlOpener(
       {
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        codexhost_control_nonce: "secret",
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        codexplus_control_nonce: "secret",
         CODEX_CLI_PATH: "secret",
         SystemRoot: String.raw`C:\Windows`,
       },
@@ -45,10 +45,10 @@ describe("Launcher URL opener", () => {
   });
 
   it("rejects non-loopback and failed handoffs without returning the URL", async () => {
-    const launcher = path.resolve("fixture-codexhost");
+    const launcher = path.resolve("fixture-codexplus");
     const spawnLauncher = vi.fn<SpawnLauncher>(() => childThatExits(1));
     const open = createLauncherUrlOpener(
-      { CODEXHOST_LAUNCHER_EXECUTABLE: launcher },
+      { CODEXPLUS_LAUNCHER_EXECUTABLE: launcher },
       spawnLauncher,
     );
     const token = "SECRET_CANARY";
@@ -60,7 +60,7 @@ describe("Launcher URL opener", () => {
       token,
     );
     expect(spawnLauncher).toHaveBeenCalledOnce();
-    expect(createLauncherUrlOpener({ CODEXHOST_LAUNCHER_EXECUTABLE: "relative" })).toBeUndefined();
+    expect(createLauncherUrlOpener({ CODEXPLUS_LAUNCHER_EXECUTABLE: "relative" })).toBeUndefined();
   });
 
   it("bounds a native opener that never exits", async () => {
@@ -68,7 +68,7 @@ describe("Launcher URL opener", () => {
     try {
       const child = childThatExits();
       const open = createLauncherUrlOpener(
-        { CODEXHOST_LAUNCHER_EXECUTABLE: path.resolve("fixture-codexhost") },
+        { CODEXPLUS_LAUNCHER_EXECUTABLE: path.resolve("fixture-codexplus") },
         vi.fn(() => child),
       );
       const rejection = expect(
@@ -86,7 +86,7 @@ describe("Launcher URL opener", () => {
   it("absorbs a stdin error that arrives after the child exits", async () => {
     const child = childThatExits(0);
     const open = createLauncherUrlOpener(
-      { CODEXHOST_LAUNCHER_EXECUTABLE: path.resolve("fixture-codexhost") },
+      { CODEXPLUS_LAUNCHER_EXECUTABLE: path.resolve("fixture-codexplus") },
       vi.fn(() => child),
     );
 

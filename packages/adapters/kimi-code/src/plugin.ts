@@ -1,11 +1,11 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
 import {
   createHarnessInstaller,
   resolveBinaryUninstaller,
   resolveNpmUninstaller,
   userInstallationPaths,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { KimiAdapter } from "./kimi-adapter.js";
 import { createKimiInstallation } from "./installation.js";
 import { KIMI_COMMAND_ENV, resolveKimiExecutable } from "./command.js";

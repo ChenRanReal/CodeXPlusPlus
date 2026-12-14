@@ -2,8 +2,8 @@ import type {
   HostItemOutcome,
   HostToolExecutionItem,
   HostToolOutput,
-} from "@codexhost/harness-adapter";
-import { jsonValueSchema, type HostItemId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { jsonValueSchema, type HostItemId } from "@codexplus/shared-contracts";
 
 import { contentText } from "../projection.js";
 import { redactModernCredential } from "./wire.js";

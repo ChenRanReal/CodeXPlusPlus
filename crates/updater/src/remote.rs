@@ -148,7 +148,7 @@ fn apply_locked(request: &Request) -> Result<(), Box<dyn Error>> {
             .as_u64()
             .and_then(|pid| u32::try_from(pid).ok())
         && pid > 0
-        && !codexhost_platform::process_exists(pid)
+        && !codexplus_platform::process_exists(pid)
     {
         let _ = fs::remove_file(&lock);
     }
@@ -156,7 +156,7 @@ fn apply_locked(request: &Request) -> Result<(), Box<dyn Error>> {
         .write(true)
         .create_new(true)
         .open(&lock)
-        .map_err(|_| "Another codexhost update is active; finish it before retrying")?;
+        .map_err(|_| "Another codexplus update is active; finish it before retrying")?;
     drop(file);
     let result = (|| -> Result<(), Box<dyn Error>> {
         fs::write(
@@ -169,7 +169,7 @@ fn apply_locked(request: &Request) -> Result<(), Box<dyn Error>> {
             return Err("Remote update was cancelled before the helper started".into());
         }
         let before: serde_json::Value = serde_json::from_slice(&fs::read(
-            request.package_root.join("app/codexhost-distribution.json"),
+            request.package_root.join("app/codexplus-distribution.json"),
         )?)?;
         if before["version"].as_str() != Some(&request.installed_version) {
             return Err("The remote installation changed before the update acquired its lock; refresh and retry".into());
@@ -206,7 +206,7 @@ fn apply_locked(request: &Request) -> Result<(), Box<dyn Error>> {
             run(&mut command).map_err(|error| format!("npm installation failed; check remote network access and write permissions: {error}"))?;
         }
         let metadata: serde_json::Value = serde_json::from_slice(&fs::read(
-            request.package_root.join("app/codexhost-distribution.json"),
+            request.package_root.join("app/codexplus-distribution.json"),
         )?)?;
         if metadata["version"].as_str() != Some(&request.version) {
             return Err("Installed remote version does not match the requested version".into());
@@ -241,14 +241,14 @@ mod tests {
     }
     fn fixture(view_failure: bool) -> Fixture {
         let root = std::env::temp_dir().join(format!(
-            "codexhost-remote-updater-{}-{}",
+            "codexplus-remote-updater-{}-{}",
             std::process::id(),
             COUNTER.fetch_add(1, Ordering::Relaxed)
         ));
-        let package_root = root.join("node_modules/@codexhost/cli-darwin-arm64");
+        let package_root = root.join("node_modules/@codexplus/cli-darwin-arm64");
         fs::create_dir_all(package_root.join("app")).unwrap();
         fs::write(
-            package_root.join("app/codexhost-distribution.json"),
+            package_root.join("app/codexplus-distribution.json"),
             br#"{"version":"0.11.0"}"#,
         )
         .unwrap();

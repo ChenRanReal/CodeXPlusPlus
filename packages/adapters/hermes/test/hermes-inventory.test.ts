@@ -9,7 +9,7 @@ import {
   inventoryPythonCandidates,
   venvPythonFromShim,
 } from "../src/hermes-inventory.js";
-import { harnessModelRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema } from "@codexplus/shared-contracts";
 import { normalizeStoredHermesModelRef, projectHermesModelState } from "../src/hermes-models.js";
 
 describe("Hermes model catalog", () => {

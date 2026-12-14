@@ -19,18 +19,18 @@ import type {
   ItemUpdatedEvent,
   TurnCompletedEvent,
   TurnStartedEvent,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import type {
   HostInteractionId,
   HostItemId,
   HostTurnId,
   JsonObject,
   JsonValue,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   desktopImageAttachmentPaths,
   REASONING_TRANSCRIPT_COMMAND,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createTwoFilesPatch } from "diff";
 import path from "node:path";
 import { summarizeFileChanges } from "./file-change-summary.js";
@@ -812,7 +812,7 @@ export function projectHistoricalTurn(
             ...(item.type === "agentMessage" &&
             mediaItem.type === "agentMessage" &&
             mediaItem.text !== item.text
-              ? { codexhostNativeText: item.text }
+              ? { codexplusNativeText: item.text }
               : {}),
           },
         ];
@@ -837,7 +837,7 @@ export function projectHistoricalTurn(
   const turn = {
     id: turnId,
     status: historicalStatus(snapshot.outcome),
-    ...(snapshot.outcome.status === "unknown" ? { codexhostTurnOutcome: snapshot.outcome } : {}),
+    ...(snapshot.outcome.status === "unknown" ? { codexplusTurnOutcome: snapshot.outcome } : {}),
     items: [
       ...(snapshot.input.length === 0
         ? []
@@ -865,7 +865,7 @@ export function projectHistoricalTurn(
   };
   return {
     ...turn,
-    codexhostFileOperations: projectFileOperations(
+    codexplusFileOperations: projectFileOperations(
       snapshot.items,
       turn.items,
       ({ item, outcome }) => projectItem(item, outcome, cwd, true, input.threadId ?? ""),
@@ -1133,7 +1133,7 @@ export class CodexTurnProjector {
     };
     return {
       ...turn,
-      codexhostFileOperations: projectFileOperations(
+      codexplusFileOperations: projectFileOperations(
         [...this.#items.values()],
         turn.items,
         ({ item, outcome }) => projectItem(item, outcome, this.#cwd, true, this.#threadId),
@@ -1284,7 +1284,7 @@ export class CodexTurnProjector {
       const item: HostItem = {
         type: "toolExecution",
         itemId,
-        namespace: "codexhost",
+        namespace: "codexplus",
         toolName: "question",
         arguments: {},
       };
@@ -1793,7 +1793,7 @@ export class CodexTurnProjector {
       ...(item.type === "agentMessage" &&
       mediaItem.type === "agentMessage" &&
       mediaItem.text !== item.text
-        ? { codexhostNativeText: item.text }
+        ? { codexplusNativeText: item.text }
         : {}),
     };
   }

@@ -36,7 +36,7 @@ This keeps the Renderer downstream of the existing UI-independent Host Item cont
 
 ### 2. Gate every Thread through fixed ownership inspection
 
-The request manager receives notifications for native and external Threads. On the first reasoning event for a Thread, the display performs one fixed `codexhost/thread/inspect` request and queues that Thread's events until ownership is known. External ownership releases the queue in order; Codex ownership or inspection failure discards it and is cached as non-displayable for the current in-memory generation.
+The request manager receives notifications for native and external Threads. On the first reasoning event for a Thread, the display performs one fixed `codexplus/thread/inspect` request and queues that Thread's events until ownership is known. External ownership releases the queue in order; Codex ownership or inspection failure discards it and is cached as non-displayable for the current in-memory generation.
 
 This avoids duplicate native Codex presentation and avoids a request per delta.
 

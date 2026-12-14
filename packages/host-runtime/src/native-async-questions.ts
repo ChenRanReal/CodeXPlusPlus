@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
-import type { ClientInteraction } from "@codexhost/shared-contracts";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
+import type { ClientInteraction } from "@codexplus/shared-contracts";
 import { ClientChannelRequestError } from "./client-channel-error.js";
 import type { NativeClientReply } from "./native-client-channel.js";
 

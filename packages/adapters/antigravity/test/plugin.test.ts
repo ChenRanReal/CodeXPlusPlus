@@ -27,9 +27,9 @@ async function recordingAgy(): Promise<{
   recorded(): Promise<string>;
   cleanup(): Promise<void>;
 }> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-agy-plugin-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-agy-plugin-"));
   // Kept outside the shim directory: Windows holds a handle on a directory it executed from.
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "codexhost-agy-plugin-cwd-"));
+  const cwd = await mkdtemp(path.join(os.tmpdir(), "codexplus-agy-plugin-cwd-"));
   const record = path.join(directory, "switch.txt");
   const script = `
 const fs = require("node:fs");

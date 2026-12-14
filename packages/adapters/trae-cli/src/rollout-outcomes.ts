@@ -3,7 +3,7 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline";
 
-import type { HistoricalTurnOutcome } from "@codexhost/harness-adapter";
+import type { HistoricalTurnOutcome } from "@codexplus/harness-adapter";
 
 /** Terminal evidence shared by a native turn ID and its ACP replay item IDs. */
 export interface TraeRolloutTurn {

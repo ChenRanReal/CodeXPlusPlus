@@ -8,13 +8,13 @@ import {
   targetPath,
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export class GrokExecutableError extends Error {
   readonly code = "GROK_NOT_FOUND";
 }
 
-const grokCommandEnvironmentVariable = "CODEXHOST_GROK_COMMAND";
+const grokCommandEnvironmentVariable = "CODEXPLUS_GROK_COMMAND";
 
 export const grokDiscoverySpec: HarnessDiscoverySpec = {
   id: "grok",

@@ -1,7 +1,7 @@
 type Fiber = Record<string, unknown>;
 
 /** Dispatched on the Renderer global when the bounded fiber walk gives up. */
-export const REACT_FIBER_WALK_LIMIT_EVENT = "codexhost:react-fiber-walk-limit";
+export const REACT_FIBER_WALK_LIMIT_EVENT = "codexplus:react-fiber-walk-limit";
 
 /** DOM Fiber pointers can retain the alternate tree after a React commit.
  * Read ownership from the published tree, including its actual parent path:
@@ -21,7 +21,7 @@ export function committedReactAncestors(value: unknown): readonly Fiber[] {
     const target = globalThis as { dispatchEvent?: (event: Event) => boolean };
     if (typeof target.dispatchEvent === "function" && typeof CustomEvent === "function")
       target.dispatchEvent(
-        new CustomEvent("codexhost:react-fiber-walk-limit", {
+        new CustomEvent("codexplus:react-fiber-walk-limit", {
           detail: { limit: MAX_VISITED_FIBERS },
         }),
       );

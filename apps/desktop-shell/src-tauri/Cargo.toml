@@ -1,5 +1,5 @@
 [package]
-name = "codexhost-shell"
+name = "codexplus-shell"
 version = "0.26.1"
 edition = "2024"
 rust-version = "1.97.1"
@@ -15,7 +15,7 @@ custom-protocol = ["tauri/custom-protocol"]
 tauri-build = "2"
 
 [dependencies]
-codexhost-platform = { path = "../../../crates/platform" }
+codexplus-platform = { path = "../../../crates/platform" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = "0.3"

@@ -6,13 +6,13 @@
 
 ## 1. 结论与目标
 
-目标是把 codexhost 变成不认识具体外部 Harness 的宿主：公共层从指定位置发现插件，每个插件提供自己的名字、图标、安装信息、能力、原生实现和兼容逻辑。新增 Harness 只交付插件和安装配置，不修改核心或重新构建 Renderer。
+目标是把 codexplus 变成不认识具体外部 Harness 的宿主：公共层从指定位置发现插件，每个插件提供自己的名字、图标、安装信息、能力、原生实现和兼容逻辑。新增 Harness 只交付插件和安装配置，不修改核心或重新构建 Renderer。
 
 这一架构可行。当前已经具备 `HarnessAdapter / HarnessSession`、相对独立的原生 Transport 和通用 Renderer 控件，没有发现必须削减现有 Harness 能力才能插件化的结构性障碍。
 
 但可行不等于迁移必然零回归。方案将“不降低任何现有 Harness 已支持能力、不改变其既有语义”作为发布约束，通过行为基线、分阶段迁移、历史兼容和回归验证保障；不能在实施与验证之前承诺不存在未知问题。
 
-对持续接入和独立更新 Harness 的 codexhost，该架构长期优于静态接线。推荐实现“轻量宿主 + 强类型插件”，而不是万能 RPC、任意插件 UI 或复杂扩展平台。
+对持续接入和独立更新 Harness 的 codexplus，该架构长期优于静态接线。推荐实现“轻量宿主 + 强类型插件”，而不是万能 RPC、任意插件 UI 或复杂扩展平台。
 
 ### 1.1 可检验的目标
 
@@ -30,7 +30,7 @@
 
 允许具体 Harness 名称出现在所属插件、插件测试、发行版预装清单、兼容夹具和用户文档中。验收关注生产依赖与运行策略，而不是全仓库字符串清零。预装清单属于发行组合，不能重新变成核心运行代码中的静态 Adapter import。
 
-Codex Desktop 协议、官方 app-server、Renderer 兼容绑定仍是 codexhost 的产品集成，不要求在本次迁移中改成另一套通用前端插件。术语遵循[领域术语表](../project/领域术语表.md)，Harness、Model、Provider、Account 不得混用。
+Codex Desktop 协议、官方 app-server、Renderer 兼容绑定仍是 codexplus 的产品集成，不要求在本次迁移中改成另一套通用前端插件。术语遵循[领域术语表](../project/领域术语表.md)，Harness、Model、Provider、Account 不得混用。
 
 ### 1.3 非目标
 
@@ -128,7 +128,7 @@ Codex Desktop 协议、官方 app-server、Renderer 兼容绑定仍是 codexhost
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
-│ codexhost 公共层                                         │
+│ codexplus 公共层                                         │
 │                                                          │
 │ Desktop 集成 / 通用 Renderer                             │
 │ Thread / Turn / 委派 / 映射 / 公共事件投影                │
@@ -293,7 +293,7 @@ Host 接收已确认状态并维护公共配置视图，不能生成虚假的 ef
 
 结构解码成功不代表插件已安装或请求合法。Host 仍须校验 Registry、Thread ownership、当前能力和原生有效选项。
 
-明确属于外部 Harness 的未知、失效或非法载体必须报错，不能因为解码失败就交给官方 Codex。非 codexhost 路由的官方请求保持原行为。
+明确属于外部 Harness 的未知、失效或非法载体必须报错，不能因为解码失败就交给官方 Codex。非 codexplus 路由的官方请求保持原行为。
 
 ### 7.2 旧格式跟随插件
 
@@ -449,7 +449,7 @@ Rust 继续拥有原生启动、进程管理、安装与平台集成。若平台
 - DeepSeek `0.1.7-rc.1` / `0.1.7-rc.2` / `0.2.0-rc.1` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.3` / `0.2.1-rc.4` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.2` 已分别通过真实 CLI 生命周期 Gate。聚焦测试覆盖 SemVer 探测与最低版本门槛、状态确认、事件关联、导入竞争、忙碌检查及 V4 checkpoint locator。
 - Antigravity 历史补充记录、重启恢复与受支持文件变化展示。
 - 各 Harness 支持的精确 Fork、跨目录限制、Rollback 与稳定 Turn/Checkpoint 身份。
-- Usage/Credits 未知、刷新、失败与 Thread/Host 切换不串用数据。Codex 额度缓存、刷新及失效按 Account 隔离：已有 Thread 使用持久化绑定账号，草稿通过 `codexhost/account/usage/inspect` 按所选 `accountId` 读取；切换账号立即清除旧额度，过期异步响应不得覆盖新选择。未知或不可用账号不回退查询全局默认账号。
+- Usage/Credits 未知、刷新、失败与 Thread/Host 切换不串用数据。Codex 额度缓存、刷新及失效按 Account 隔离：已有 Thread 使用持久化绑定账号，草稿通过 `codexplus/account/usage/inspect` 按所选 `accountId` 读取；切换账号立即清除旧额度，过期异步响应不得覆盖新选择。未知或不可用账号不回退查询全局默认账号。
 - 命令目录、文本参数、执行、取消、临时 Turn 和历史持久化差异。
 - 委派创建、后续消息、取消、观察和递归环境传播。
 - 所有旧 Thread、路由与偏好仍可读取，插件缺失时明确不可用。

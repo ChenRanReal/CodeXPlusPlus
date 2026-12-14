@@ -18,18 +18,18 @@ fn cli_contract_and_status_are_read_only_in_isolated_home() {
     ));
     fs::create_dir(&root).unwrap();
     let command = |args: &[&str]| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_codexhost"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_codexplus"));
         command
             .env_clear()
             .env("HOME", &root)
-            .env("CODEXHOST_DATA_DIR", root.join("data"))
+            .env("CODEXPLUS_DATA_DIR", root.join("data"))
             .env("CODEX_HOME", root.join("codex"))
-            .env("CODEXHOST_CONSOLE_PORT", "4473")
+            .env("CODEXPLUS_CONSOLE_PORT", "4473")
             .env("SSH_CONNECTION", "smoke")
             .args(args);
         command
     };
-    let path = root.join("Library/LaunchAgents/ai.bytepioneer.codexhost.autostart.plist");
+    let path = root.join("Library/LaunchAgents/ai.bytepioneer.codexplus.autostart.plist");
     let off = command(&["autostart", "status"]).output().unwrap();
     assert!(off.status.success());
     assert_eq!(off.stdout, b"off\n");
@@ -59,8 +59,8 @@ fn cli_contract_and_status_are_read_only_in_isolated_home() {
     fs::write(&node, "fixture").unwrap();
     fs::write(&wrapper, "fixture").unwrap();
     let on = command(&["autostart", "on"])
-        .env("CODEXHOST_NPM_NODE_PATH", &node)
-        .env("CODEXHOST_NPM_LAUNCHER_PATH", &wrapper)
+        .env("CODEXPLUS_NPM_NODE_PATH", &node)
+        .env("CODEXPLUS_NPM_LAUNCHER_PATH", &wrapper)
         .output()
         .unwrap();
     assert!(on.status.success());
@@ -73,13 +73,13 @@ fn cli_contract_and_status_are_read_only_in_isolated_home() {
     assert!(status.status.success());
     assert!(text.starts_with("invalid "));
     assert_eq!(text.lines().count(), 1);
-    assert!(text.contains("run `codexhost` again to repair"));
+    assert!(text.contains("run `codexplus` again to repair"));
     let status = command(&["status"]).output().unwrap();
     assert!(String::from_utf8_lossy(&status.stdout).contains("Autostart: invalid "));
     assert_eq!(fs::read_to_string(&path).unwrap(), content);
     let failed = command(&["autostart", "on"])
-        .env("CODEXHOST_NPM_NODE_PATH", &node)
-        .env("CODEXHOST_NPM_LAUNCHER_PATH", &wrapper)
+        .env("CODEXPLUS_NPM_NODE_PATH", &node)
+        .env("CODEXPLUS_NPM_LAUNCHER_PATH", &wrapper)
         .output()
         .unwrap();
     assert!(!failed.status.success());
@@ -96,6 +96,42 @@ fn cli_contract_and_status_are_read_only_in_isolated_home() {
             .status
             .success()
     );
+    let agents = root.join("Library/LaunchAgents");
+    fs::create_dir_all(&agents).unwrap();
+    fs::write(
+        agents.join("com.openai.codex.plist"),
+        "<plist><dict><key>RunAtLoad</key><true/><string>/Applications/ChatGPT.app/Contents/MacOS/ChatGPT</string><string>com.openai.codex</string></dict></plist>",
+    )
+    .unwrap();
+    let blocked = command(&["autostart", "app-on"]).output().unwrap();
+    assert!(!blocked.status.success());
+    assert!(
+        String::from_utf8_lossy(&blocked.stderr).contains("Codex Desktop is set to start at login")
+    );
+    assert!(!agents.join("ai.bytepioneer.codexplus.app.plist").exists());
+    fs::remove_file(agents.join("com.openai.codex.plist")).unwrap();
+    let opened = command(&["autostart", "app-on"]).output().unwrap();
+    assert!(
+        opened.status.success(),
+        "{}",
+        String::from_utf8_lossy(&opened.stderr)
+    );
+    assert_eq!(
+        command(&["autostart", "app-status"])
+            .output()
+            .unwrap()
+            .stdout,
+        b"on\n"
+    );
+    assert!(
+        command(&["autostart", "app-off"])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    assert!(!agents.join("ai.bytepioneer.codexplus.app.plist").exists());
+
     for args in [
         vec!["autostart"],
         vec!["autostart", "on", "extra"],

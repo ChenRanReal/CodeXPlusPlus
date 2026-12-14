@@ -1,4 +1,4 @@
-import type { HarnessInspection } from "@codexhost/shared-contracts";
+import type { HarnessInspection } from "@codexplus/shared-contracts";
 
 /**
  * Last successful full Model catalog for one Host process. Availability checks

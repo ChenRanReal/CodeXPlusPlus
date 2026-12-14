@@ -1,6 +1,6 @@
 import { parse as parseToml } from "smol-toml";
 
-import { normalizeLegacyBase64ModelRef } from "@codexhost/harness-adapter";
+import { normalizeLegacyBase64ModelRef } from "@codexplus/harness-adapter";
 import {
   harnessModelCatalogSchema,
   harnessModelRefSchema,
@@ -15,7 +15,7 @@ import {
   type HarnessPermissionModeCatalog,
   type HarnessThinkingOption,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export function kimiModelRef(id: string): HarnessModelRef {
   return harnessModelRefSchema.parse({ id });

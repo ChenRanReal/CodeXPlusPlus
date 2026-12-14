@@ -8,7 +8,7 @@ import { isolateNativeEnvironment } from "./native-config.mjs";
 
 describe("Gate C Native Live config isolation", () => {
   it("copies only mutable Pi config inputs and never writes the source directory", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "codexhost-gate-c-config-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "codexplus-gate-c-config-"));
     const source = path.join(root, "user-agent");
     const cwd = path.join(root, "gate-project");
     fs.mkdirSync(source, { recursive: true });

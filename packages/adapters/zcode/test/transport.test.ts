@@ -186,7 +186,7 @@ const log=v=>fs.appendFileSync(process.env.FAKE_LOG,JSON.stringify(v)+'\\n');
 process.stdin.on('data',c=>{buf=Buffer.concat([buf,c]);let i;while((i=buf.indexOf(10))>=0){const m=JSON.parse(buf.subarray(0,i).toString());buf=buf.subarray(i+1);
 if(m.method===undefined){log({reply:m});replies.get(m.id)?.(m);replies.delete(m.id);continue}handle(m)}});
 async function handle({id,method,params}){const reply=result=>send({id,result});
-if(method==='provider/updateAccountConfig'){log({argv:process.argv.slice(2),cwd:process.cwd(),builtin:process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,personal:process.env.ZCODE_PERSONAL_PROVIDER_CONFIG_FILE,thread:process.env.CODEXHOST_THREAD_ID,params});return reply({receivedRevision:process.env.FAKE_REVISION||params.revision,providerCount:0,status:'received'})}
+if(method==='provider/updateAccountConfig'){log({argv:process.argv.slice(2),cwd:process.cwd(),builtin:process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,personal:process.env.ZCODE_PERSONAL_PROVIDER_CONFIG_FILE,thread:process.env.CODEXPLUS_THREAD_ID,params});return reply({receivedRevision:process.env.FAKE_REVISION||params.revision,providerCount:0,status:'received'})}
 ${handler}}`,
   );
   const options = (extra: Partial<TransportOptions> = {}): TransportOptions => ({
@@ -231,7 +231,7 @@ describe("ZCode installed CLI transport", () => {
       zcodejwttoken: JWT,
     });
     const transport = await started(
-      options({ environment: { ...options().environment, CODEXHOST_THREAD_ID: "thread-1" } }),
+      options({ environment: { ...options().environment, CODEXPLUS_THREAD_ID: "thread-1" } }),
     );
     await transport.close();
     const builtinFile = path.join(resources, "config/provider/zcode-builtin.json");
@@ -243,7 +243,7 @@ describe("ZCode installed CLI transport", () => {
       personal: path.join(root, ".zcode/v2/provider_config.json"),
       thread: "thread-1",
       params: {
-        revision: expect.stringMatching(/^codexhost:zai:30:[a-f0-9]{16}$/u),
+        revision: expect.stringMatching(/^codexplus:zai:30:[a-f0-9]{16}$/u),
         basedOnZCodeBuiltinRevision: `zcode-builtin:30:${createHash("sha256").update(path.resolve(builtinFile)).digest("hex")}`,
         providers: {
           "account:zai-start-plan": {
@@ -273,7 +273,7 @@ describe("ZCode installed CLI transport", () => {
     await (await started(options())).close();
     expect((await log())[0]).toMatchObject({
       params: {
-        revision: expect.stringMatching(/^codexhost:signed-out:30:[a-f0-9]{16}$/u),
+        revision: expect.stringMatching(/^codexplus:signed-out:30:[a-f0-9]{16}$/u),
         providers: {},
         states: {},
       },
@@ -397,7 +397,7 @@ const snapshot=${JSON.stringify({
         messages: [],
         runtime: {},
       })};
-if (${late} && !JSON.parse(fs.readFileSync(process.env.FAKE_LOG,'utf8').trim().split('\\n').at(-1)).params.revision.startsWith('codexhost:zai:')) snapshot.settings.model.available=[];
+if (${late} && !JSON.parse(fs.readFileSync(process.env.FAKE_LOG,'utf8').trim().split('\\n').at(-1)).params.revision.startsWith('codexplus:zai:')) snapshot.settings.model.available=[];
 return reply(snapshot);}reply(null);`);
       const gate = path.join(root, "hold-draft");
       const environment = {
@@ -483,7 +483,7 @@ return reply(snapshot);}reply(null);`);
         const launches = (await log()).slice(before);
         expect(launches).toHaveLength(late ? 2 : 1);
         expect(launches.at(-1)).toMatchObject({
-          params: { revision: expect.stringMatching(/^codexhost:zai:/) },
+          params: { revision: expect.stringMatching(/^codexplus:zai:/) },
         });
         expect(await adapter.inspect({ cwd: root })).toMatchObject({ status: "ready" });
         expect(execute).toHaveBeenCalledTimes(4);
@@ -833,7 +833,7 @@ return reply(snapshot);}reply(null);`);
         method: "v4/conversation/subscribe",
         params: {
           topic: "conversation/s",
-          connectionId: expect.stringMatching(/^codexhost-/u),
+          connectionId: expect.stringMatching(/^codexplus-/u),
           clientMode: "desktop-continuous",
           workspace,
         },

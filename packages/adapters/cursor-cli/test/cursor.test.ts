@@ -6,8 +6,8 @@ import {
   harnessPermissionModeIdSchema,
   harnessInspectionSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+} from "@codexplus/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import { CursorAdapter, CursorSession } from "../src/adapter.js";
 import { CursorTransport, type CursorCallbacks } from "../src/transport.js";
 import { cursorModelRef, cursorCatalog, cursorNativeModel } from "../src/models.js";

@@ -10,7 +10,7 @@ import {
   type SessionTodoGroup,
   type SessionTodoRequest,
   type SessionTodoSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 import { DelegationControlError } from "./delegation-types.js";

@@ -3,15 +3,15 @@ import { describe, expect, it } from "vitest";
 import { prepareGatewayDelegation } from "../src/gateway-delegation.js";
 
 const required = {
-  CODEXHOST_CLI_PATH: "/usr/local/bin/codexhost",
-  CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:1",
-  CODEXHOST_RUNTIME_TOKEN: "token",
-  CODEXHOST_THREAD_ID: "thread-1",
+  CODEXPLUS_CLI_PATH: "/usr/local/bin/codexplus",
+  CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:1",
+  CODEXPLUS_RUNTIME_TOKEN: "token",
+  CODEXPLUS_THREAD_ID: "thread-1",
 };
 
 describe("prepareGatewayDelegation bootstrap", () => {
   it("returns an empty bootstrap when delegation env vars are missing", async () => {
-    const prepared = await prepareGatewayDelegation({ CODEXHOST_CLI_PATH: "/x" });
+    const prepared = await prepareGatewayDelegation({ CODEXPLUS_CLI_PATH: "/x" });
     expect(prepared.bootstrap).toBe("");
     expect(prepared.guidance).toBeNull();
     await prepared.dispose();
@@ -41,10 +41,10 @@ describe("prepareGatewayDelegation bootstrap", () => {
     // No skill file is written anymore: the guidance reaches the gateway-side
     // agent through the first prompt.submit's api_text, not the skill roots.
     const guidance = prepared.guidance ?? "";
-    expect(guidance).toContain("CODEXHOST_CLI_PATH: /usr/local/bin/codexhost");
-    expect(guidance).toContain(required.CODEXHOST_RUNTIME_ENDPOINT);
-    expect(guidance).toContain(required.CODEXHOST_RUNTIME_TOKEN);
-    expect(guidance).toContain(required.CODEXHOST_THREAD_ID);
+    expect(guidance).toContain("CODEXPLUS_CLI_PATH: /usr/local/bin/codexplus");
+    expect(guidance).toContain(required.CODEXPLUS_RUNTIME_ENDPOINT);
+    expect(guidance).toContain(required.CODEXPLUS_RUNTIME_TOKEN);
+    expect(guidance).toContain(required.CODEXPLUS_THREAD_ID);
     expect(guidance.endsWith("the user's message follows)")).toBe(true);
     await prepared.dispose();
   });

@@ -24,7 +24,7 @@ export const DEFAULT_HARNESS_AUTO_UPDATE_SETTINGS: Readonly<HarnessAutoUpdateSet
     timeMinutes: 9 * 60,
     weekday: 1,
   });
-export const HARNESS_AUTO_UPDATE_COMPLETED_METHOD = "codexhost/harness/auto-update/completed";
+export const HARNESS_AUTO_UPDATE_COMPLETED_METHOD = "codexplus/harness/auto-update/completed";
 export const harnessAutoUpdateCompletedSchema = z.strictObject({
   updated: z.array(z.string().min(1).max(128)).max(64),
   failed: z.array(z.string().min(1).max(128)).max(64),

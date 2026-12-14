@@ -8,7 +8,7 @@
 - 明确区分 Adapter-owned selectable Model Ref、Claude Code 动态别名和 SDK 回读的 runtime-resolved Model；`default` 保持“跟随 Claude Code 默认策略”语义，不固化为某个模型。
 - 支持 Claude create-time Model 请求和 Idle Session Model 控制，所有成功状态以稳定结构化 readback 为准；无法证明实际状态时不得声称切换成功。
 - 将有限外部 transport configuration carrier 从 Pi 专用扩展到 Claude Code，使每个 Composer 的 Claude Model 请求与精确 `thread/start` 绑定，不引入进程级 pending selection。
-- 将现有 codexhost Model 控件从 Pi 专用行为泛化为 capability-driven external Harness 行为，同时保持 Codex 官方 Model picker、用户默认配置和 title/usage 路径不变；SDK effort 元数据可以规范化进入 Catalog，但本 Change 不开放 Claude Thinking 选择。
+- 将现有 codexplus Model 控件从 Pi 专用行为泛化为 capability-driven external Harness 行为，同时保持 Codex 官方 Model picker、用户默认配置和 title/usage 路径不变；SDK effort 元数据可以规范化进入 Catalog，但本 Change 不开放 Claude Thinking 选择。
 - 增加普通 Hermetic 覆盖和显式无 Prompt/真实 Desktop Gate；普通检查不得启动 Claude、读取用户配置或访问模型网络。
 
 ## Capabilities

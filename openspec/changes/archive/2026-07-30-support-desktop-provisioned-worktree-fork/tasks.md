@@ -17,7 +17,7 @@
 
 ## 4. Baseline documentation
 
-- [x] 4.1 Update PRD, architecture, HarnessAdapter design, and development checklist to distinguish Desktop-provisioned Worktree consumption from codexhost-owned Worktree lifecycle
+- [x] 4.1 Update PRD, architecture, HarnessAdapter design, and development checklist to distinguish Desktop-provisioned Worktree consumption from codexplus-owned Worktree lifecycle
 
 ## 5. Verification
 

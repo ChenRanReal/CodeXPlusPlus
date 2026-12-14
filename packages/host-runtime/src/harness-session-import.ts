@@ -5,14 +5,14 @@ import type {
   HarnessSession,
   HarnessSessionImportCapability,
   HarnessSessionImportSource,
-} from "@codexhost/harness-adapter";
-import { MappingStoreError, type StoredThreadRecordV1 } from "@codexhost/mapping-store";
+} from "@codexplus/harness-adapter";
+import { MappingStoreError, type StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   mapExternalThreadHarnessError,
   transportModelIdForHarness,
   type ExternalThreadRpcError,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   HARNESS_SESSION_IMPORT_DEFAULT_PAGE_SIZE,
   harnessSessionImportCandidateSchema,
@@ -21,7 +21,7 @@ import {
   type HarnessSessionImportCandidate,
   type HarnessSessionListParams,
   type HostThreadId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   createExternalThreadRecordInput,

@@ -1,7 +1,7 @@
 import { createPrivateKey, createPublicKey, generateKeyPairSync } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { deriveId } from "@codexhost/remote-relay/protocol";
+import { deriveId } from "@codexplus/remote-relay/protocol";
 import type { DataDir } from "../store.ts";
 
 export function relayIdentity(data: DataDir) {

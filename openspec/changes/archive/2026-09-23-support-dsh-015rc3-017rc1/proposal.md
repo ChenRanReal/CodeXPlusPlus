@@ -1,6 +1,6 @@
 ## Why
 
-变更开始时 codexhost 已验证的 DSH 版本止于 `0.1.5-rc.2`，而当时 Adapter 将所有非 `0.1.2` 的 SemVer CLI 都交给 V3 profile。`0.1.5-rc.3` 仍写入 V3；`0.1.7-rc.1` 已改用 V4 并调整原生事件与 Session Remote，原有尝试连接策略不足以证明两版可用。主 OpenSpec 仍记载早期“双版本白名单”，也与当前实现不符。
+变更开始时 codexplus 已验证的 DSH 版本止于 `0.1.5-rc.2`，而当时 Adapter 将所有非 `0.1.2` 的 SemVer CLI 都交给 V3 profile。`0.1.5-rc.3` 仍写入 V3；`0.1.7-rc.1` 已改用 V4 并调整原生事件与 Session Remote，原有尝试连接策略不足以证明两版可用。主 OpenSpec 仍记载早期“双版本白名单”，也与当前实现不符。
 
 ## What Changes
 

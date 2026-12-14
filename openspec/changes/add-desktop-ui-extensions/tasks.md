@@ -18,7 +18,7 @@
 ## 3. 扩展文件与 Console（harness-plugin-files、console-server、renderer-extension/console）
 
 - [x] 3.1 在 `harness-plugin-files` 中新增 `extension-discovery.ts` 和 `extension-configuration.ts`，复用 `pluginResourcePath` 与 `readPluginFile`。功能包括：目录名必须等于 id、大小上限、POSIX 属主与权限检查、`contentHash`、启用配置的原子写入与 `expectedRevision`、配置缺失时使用空集合且无诊断，配置损坏时使用空集合并给出诊断、`reloadToken`。验证：使用临时目录的聚焦测试，覆盖有效、无效、符号链接逃逸、超限、可被他人写入、不兼容、版本号冲突、损坏的配置；扩展发现使用独立的 `desktop-extensions/` 根目录；Console 不列出 Pi Adapter 在 `extensions/` 下的目录，也不把缺失的 `enabled.json` 显示为诊断。
-- [x] 3.2 在 console-server 中新增 `extensions.ts` 和 `/api/extensions` 系列路由（list、enable、disable、disable-all-and-reload），沿用 `request-guard`；在 `renderer-extension/src/console/pages/extensions.ts` 新增管理页面（列表、状态、冲突与不兼容原因、兜底按钮）。验证：console-server 聚焦测试覆盖以下情况——状态文件过期时显示"等待 Desktop"、启用冲突扩展返回 409 并给出占用者、拒绝启用不兼容扩展、禁用全部时写入空集合和新令牌、未通过 request guard 的请求被拒绝；页面由维护者手动检查，不写页面测试。同步更新 `docs/operations/codexhost-console.md`。
+- [x] 3.2 在 console-server 中新增 `extensions.ts` 和 `/api/extensions` 系列路由（list、enable、disable、disable-all-and-reload），沿用 `request-guard`；在 `renderer-extension/src/console/pages/extensions.ts` 新增管理页面（列表、状态、冲突与不兼容原因、兜底按钮）。验证：console-server 聚焦测试覆盖以下情况——状态文件过期时显示"等待 Desktop"、启用冲突扩展返回 409 并给出占用者、拒绝启用不兼容扩展、禁用全部时写入空集合和新令牌、未通过 request guard 的请求被拒绝；页面由维护者手动检查，不写页面测试。同步更新 `docs/operations/codexplus-console.md`。
 
 ## 4. Desktop 注入与宿主 API（renderer-extension、desktop-control）
 
@@ -29,7 +29,7 @@
 
 - [x] 5.1 新增 `tools/build-desktop-extension.mjs`（esbuild 打包单文件并写出 manifest），用 #926 和 #947 的适配样板验证构建、导入约束和 v1 manifest。样板源码及其专用测试存于 `handoff/desktop-extensions-926-947`。
 - [x] 5.2 新增 `docs/architecture/desktop-ui-extensions.md`，写现状行为、目录与 manifest、API v1、槽位、回收承诺与边界、作者指南、兜底流程和 v2 预留；更新 `docs/index.md`，并更新 CLAUDE.md 中 `harness-plugin-files` 的描述。验证：文档中的链接可达，描述与已实现的行为一致。
-- [ ] 5.3 按 `codexhost-isolated-testing` 在独立数据目录的 Desktop 中验收以下流程：启用委派树样板后无需刷新即可生效 → 启用角标样板时被拒绝并提示冲突 → 禁用委派树后原生侧栏恢复 → 启用角标样板，Web 发起的子 Thread 显示为运行中 → 修改样板文件后完成热更新且只有一个实例 → 重载窗口后仍只有一个实例 → Controller 重启保留原实例，离线重载不运行扩展、重连后按最新选择恢复（方案 A）→ 让样板抛出异常，确认显示为失败且其他功能正常 → 执行"禁用全部并重载"。记录实际验证范围和跳过项；未实际运行的步骤不得标记为完成，也不用 `npm start` 代替验证。
+- [ ] 5.3 按 `codexplus-isolated-testing` 在独立数据目录的 Desktop 中验收以下流程：启用委派树样板后无需刷新即可生效 → 启用角标样板时被拒绝并提示冲突 → 禁用委派树后原生侧栏恢复 → 启用角标样板，Web 发起的子 Thread 显示为运行中 → 修改样板文件后完成热更新且只有一个实例 → 重载窗口后仍只有一个实例 → Controller 重启保留原实例，离线重载不运行扩展、重连后按最新选择恢复（方案 A）→ 让样板抛出异常，确认显示为失败且其他功能正常 → 执行"禁用全部并重载"。记录实际验证范围和跳过项；未实际运行的步骤不得标记为完成，也不用 `npm start` 代替验证。
 
 ### 5.3 验收记录
 
@@ -49,4 +49,4 @@
 | 扩展异常                  | 激活抛错在 Console 显示 `failed` 和错误信息；出错前挂载的节点及标记被回收，角标和无槽位扩展仍运行。                                                                                                                                                        |
 | 禁用全部并重载            | 从 Console 确认操作后，启用列表为空，文档重载，无扩展节点或样式表，原生测试行可见。                                                                                                                                                                        |
 
-隔离运行继承 `HOME`，使用独立 `CODEXHOST_DATA_DIR` 和临时 loopback 端口（最终一轮：Console `51653`、测试页面 `51652`、CDP `51657`）。退出并确认测试进程及监听均已结束，删除了隔离 `/tmp` 数据。未运行 `npm start` / `npm stop`，未触碰 `~/.codexhost` 或干扰 `:4400` / `:4398`。
+隔离运行继承 `HOME`，使用独立 `CODEXPLUS_DATA_DIR` 和临时 loopback 端口（最终一轮：Console `51653`、测试页面 `51652`、CDP `51657`）。退出并确认测试进程及监听均已结束，删除了隔离 `/tmp` 数据。未运行 `npm start` / `npm stop`，未触碰 `~/.codexplus` 或干扰 `:4400` / `:4398`。

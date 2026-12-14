@@ -7,7 +7,7 @@
 
 ### Requirement: Local DSH Web profile is the runtime source of truth
 
-The DeepSeek Harness Adapter SHALL use a managed authenticated loopback Web Remote started from the user's local DSH Web profile, and SHALL start it only for executables at or above `0.1.7-rc.1`. The verified list SHALL contain only versions whose native lifecycle Gates pass, currently `0.1.7-rc.1`, `0.1.7-rc.2`, `0.2.0-rc.1`, and `0.2.0-rc.2`; other normative SemVer versions at or above the minimum MUST pass the V4 native protocol checks before being reported ready. codexhost MUST NOT substitute a private Cordis composition, credentials provider, Skill catalog, or Native Session store, and MUST NOT attach through the retired Legacy Host protocol.
+The DeepSeek Harness Adapter SHALL use a managed authenticated loopback Web Remote started from the user's local DSH Web profile, and SHALL start it only for executables at or above `0.1.7-rc.1`. The verified list SHALL contain only versions whose native lifecycle Gates pass, currently `0.1.7-rc.1`, `0.1.7-rc.2`, `0.2.0-rc.1`, and `0.2.0-rc.2`; other normative SemVer versions at or above the minimum MUST pass the V4 native protocol checks before being reported ready. codexplus MUST NOT substitute a private Cordis composition, credentials provider, Skill catalog, or Native Session store, and MUST NOT attach through the retired Legacy Host protocol.
 
 #### Scenario: Supported DSH Web is already running externally
 - **WHEN** the configured loopback endpoint exposes the recognized unauthenticated DSH Web fingerprint
@@ -16,12 +16,12 @@ The DeepSeek Harness Adapter SHALL use a managed authenticated loopback Web Remo
 
 #### Scenario: DSH Web is not running
 - **WHEN** a local command reporting a normative SemVer version at or above `0.1.7-rc.1` is available
-- **THEN** codexhost SHALL start `web --no-open --host 127.0.0.1 --port 0`, authenticate its managed Web and wait a bounded time
+- **THEN** codexplus SHALL start `web --no-open --host 127.0.0.1 --port 0`, authenticate its managed Web and wait a bounded time
 - **AND** it SHALL validate the V4 native protocol before reporting ready
 
 #### Scenario: Installed DSH is older than the V4 line
 - **WHEN** the local command reports a normative SemVer version below `0.1.7-rc.1`
-- **THEN** codexhost SHALL NOT start DSH Web and SHALL report `unsupported` with the minimum version and an upgrade command
+- **THEN** codexplus SHALL NOT start DSH Web and SHALL report `unsupported` with the minimum version and an upgrade command
 - **AND** it MUST NOT upgrade the CLI or modify native Sessions
 
 #### Scenario: Endpoint belongs to another service
@@ -29,31 +29,31 @@ The DeepSeek Harness Adapter SHALL use a managed authenticated loopback Web Remo
 - **THEN** the Adapter MUST NOT terminate, replace, attach to, or send Session content to that service
 - **AND** any supported managed Web SHALL use its own ephemeral loopback port
 
-### Requirement: codexhost creates official DSH Native Sessions
+### Requirement: codexplus creates official DSH Native Sessions
 
-Every new DeepSeek Thread SHALL be backed by a Session created through the managed DSH Remote and persisted by the official DSH Session store. codexhost MUST NOT read or duplicate the native transcript files; it SHALL parse only the public history API.
+Every new DeepSeek Thread SHALL be backed by a Session created through the managed DSH Remote and persisted by the official DSH Session store. codexplus MUST NOT read or duplicate the native transcript files; it SHALL parse only the public history API.
 
-#### Scenario: New codexhost DeepSeek Thread is created
+#### Scenario: New codexplus DeepSeek Thread is created
 - **WHEN** Host Runtime opens the Adapter with `kind=create`
 - **THEN** the Adapter SHALL call the native Session create API with the Thread cwd
 - **AND** SHALL publish the native Session ID as the stable Native Session reference
 
 #### Scenario: Official DSH lists Sessions
-- **WHEN** DSH Web lists its persisted Sessions after codexhost creates and uses a DeepSeek Thread
-- **THEN** the codexhost-created Native Session SHALL be present with the same Session ID and transcript
+- **WHEN** DSH Web lists its persisted Sessions after codexplus creates and uses a DeepSeek Thread
+- **THEN** the codexplus-created Native Session SHALL be present with the same Session ID and transcript
 
 ### Requirement: Session visibility is one-way
 
-codexhost SHALL list and restore only DeepSeek Native Sessions referenced by its own persisted external Thread records. An existing Session SHALL enter this set only through explicit supported-version import, with fresh native candidate validation and a mapping-only transaction.
+codexplus SHALL list and restore only DeepSeek Native Sessions referenced by its own persisted external Thread records. An existing Session SHALL enter this set only through explicit supported-version import, with fresh native candidate validation and a mapping-only transaction.
 
 #### Scenario: DSH contains older official Sessions
-- **WHEN** the local DSH store contains Sessions created outside codexhost
+- **WHEN** the local DSH store contains Sessions created outside codexplus
 - **THEN** those Sessions SHALL remain visible in official DSH Web
-- **AND** they SHALL NOT appear as codexhost Threads until explicitly imported
+- **AND** they SHALL NOT appear as codexplus Threads until explicitly imported
 
-#### Scenario: codexhost restarts
+#### Scenario: codexplus restarts
 - **WHEN** Mapping Store contains one DeepSeek Native Session reference and DSH contains additional Sessions
-- **THEN** codexhost SHALL restore only the mapped Session through its exact Native ID and selected version profile
+- **THEN** codexplus SHALL restore only the mapped Session through its exact Native ID and selected version profile
 
 ### Requirement: Public history and live events are authoritative
 
@@ -100,14 +100,14 @@ The Adapter SHALL discover the selectable Permission Mode catalog from the proce
 #### Scenario: Native permission state cannot be confirmed
 - **WHEN** the catalog, command capability, projection, or post-selection readback is missing, malformed, or inconsistent
 - **THEN** the affected inspection, open, read, or selection SHALL fail closed
-- **AND** codexhost SHALL NOT report the requested mode optimistically
+- **AND** codexplus SHALL NOT report the requested mode optimistically
 
 ### Requirement: Native turn operations remain truthful
 The Adapter SHALL map native prompt, cancellation, text, Reasoning, Tool, structured Diff, Usage, and terminal events to existing Harness contracts. It SHALL fail explicitly when the local Host rejects an operation or emits an unsupported interactive request.
 
 #### Scenario: Full-profile tool executes
 - **WHEN** the active local DSH profile invokes any registered tool and emits its standard Tool events
-- **THEN** codexhost SHALL project the Tool lifecycle generically
+- **THEN** codexplus SHALL project the Tool lifecycle generically
 - **AND** the tool's availability and behavior SHALL remain owned by DSH
 
 #### Scenario: Active turn requests an unsupported interaction
@@ -139,7 +139,7 @@ The Adapter SHALL map native prompt, cancellation, text, Reasoning, Tool, struct
 - **AND** it SHALL NOT accept a late answer across Turns or recreate the question when the Session resumes
 
 #### Scenario: Native cancellation is accepted
-- **WHEN** codexhost cancels an active DeepSeek Turn and the Host accepts `session.cancel`
+- **WHEN** codexplus cancels an active DeepSeek Turn and the Host accepts `session.cancel`
 - **THEN** the Adapter SHALL accept cancellation and complete the Turn exactly once from authoritative native state
 
 ### Requirement: DSH Host lifecycle ownership is bounded
@@ -147,10 +147,10 @@ The Adapter SHALL map native prompt, cancellation, text, Reasoning, Tool, struct
 The Adapter SHALL own only the managed Web process it started. It MUST NOT stop an externally owned Web, and SHALL preserve bounded cleanup and native execution-stop confirmation during shutdown.
 
 #### Scenario: External Web is detected
-- **WHEN** codexhost reports the external instance's missing authentication
+- **WHEN** codexplus reports the external instance's missing authentication
 - **THEN** closing the Adapter SHALL NOT terminate the external DSH process
 
 #### Scenario: Adapter closes a managed Host
-- **WHEN** codexhost started DSH Web and later shuts down
+- **WHEN** codexplus started DSH Web and later shuts down
 - **THEN** it SHALL stop native work and request bounded process termination after closing Sessions and connections
 - **AND** official persistence SHALL remain available on the next DSH start

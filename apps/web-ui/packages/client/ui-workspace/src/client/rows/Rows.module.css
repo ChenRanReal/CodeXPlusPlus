@@ -934,40 +934,40 @@
   background: transparent;
 }
 
-:global(body[data-codexhost-wallpaper]) :is(.projectRow, .sessionRow) {
+:global(body[data-codexplus-wallpaper]) :is(.projectRow, .sessionRow) {
   --dsh-row-surface: transparent;
 }
 
-:global(body[data-codexhost-wallpaper])
+:global(body[data-codexplus-wallpaper])
   :is(.projectRow, .sessionRow):is(:focus-visible, :has(:focus-visible), .menuOpen) {
   --dsh-row-surface: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
 }
 
-:global(body[data-codexhost-wallpaper]) .sessionRow.selected {
+:global(body[data-codexplus-wallpaper]) .sessionRow.selected {
   --dsh-row-surface: color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent);
 }
 
-:global(body[data-codexhost-wallpaper])
+:global(body[data-codexplus-wallpaper])
   .sessionRow.selected:is(:focus-visible, :has(:focus-visible), .menuOpen) {
   --dsh-row-surface: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
 }
 
 @media (hover: hover) {
-  :global(body[data-codexhost-wallpaper]) :is(.projectRow, .sessionRow):hover {
+  :global(body[data-codexplus-wallpaper]) :is(.projectRow, .sessionRow):hover {
     --dsh-row-surface: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
   }
 
-  :global(body[data-codexhost-wallpaper]) .sessionRow.selected:hover {
+  :global(body[data-codexplus-wallpaper]) .sessionRow.selected:hover {
     --dsh-row-surface: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :global(body[data-codexhost-wallpaper]) :is(.projectRow > .rowActions, .sessionRow .rowActions) {
+  :global(body[data-codexplus-wallpaper]) :is(.projectRow > .rowActions, .sessionRow .rowActions) {
     background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 82%, transparent);
   }
 
-  :global(body[data-codexhost-wallpaper])
+  :global(body[data-codexplus-wallpaper])
     :is(
       .projectRow:is(:hover, :focus-visible, :has(:focus-visible), .menuOpen) > .rowActions,
       .sessionRow:is(:hover, :focus-visible, :has(:focus-visible), .menuOpen) .rowActions
@@ -976,7 +976,7 @@
     backdrop-filter: blur(10px);
   }
 
-  :global(body[data-codexhost-wallpaper])
+  :global(body[data-codexplus-wallpaper])
     :is(.projectRow > .rowActions::before, .sessionRow .rowActions::before) {
     display: none;
   }

@@ -1,6 +1,6 @@
-import { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { harnessCommandDescriptorSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { harnessCommandDescriptorSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -31,7 +31,7 @@ describe("Native steering", () => {
       const turnId = await startPiTurn(fixture, threadId);
       const session = fixture.adapter.sessions[0];
       if (!session) throw new Error("Fake Session was not opened");
-      const typed = "ask [@Grok](subagent://codexhost.grok) to review";
+      const typed = "ask [@Grok](subagent://codexplus.grok) to review";
 
       writeRequest(fixture.desktopInput, {
         id: 30,
@@ -48,7 +48,7 @@ describe("Native steering", () => {
       ).resolves.toMatchObject({ result: { turnId, delivery: "activeTurn" } });
       const sent = session.steers[0]?.input[0]?.text ?? "";
       expect(sent).toContain("@Grok to review");
-      expect(sent).toContain("[codexhost delegation]");
+      expect(sent).toContain("[codexplus delegation]");
       const item = await fixture.collector.waitFor(
         (message) => steeredUserMessage(message, turnId) !== null,
       );
@@ -72,7 +72,7 @@ describe("Native steering", () => {
 
       writeRequest(fixture.desktopInput, {
         id: 10,
-        method: "codexhost/thread/steering/inspect",
+        method: "codexplus/thread/steering/inspect",
         params: { threadId },
       });
       await expect(
@@ -368,7 +368,7 @@ describe("Native steering", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 22,
-        method: "codexhost/settings/idle-release/set",
+        method: "codexplus/settings/idle-release/set",
         params: { enabled: true, timeoutMinutes: 10 },
       });
       await fixture.collector.waitFor((message) => requestId(message, 22));
@@ -414,7 +414,7 @@ describe("Native steering", () => {
       await startPiTurn(fixture, threadId);
       writeRequest(fixture.desktopInput, {
         id: 10,
-        method: "codexhost/thread/steering/inspect",
+        method: "codexplus/thread/steering/inspect",
         params: { threadId },
       });
       await expect(
@@ -526,10 +526,10 @@ describe("Native steering fallbacks", () => {
         if (!session) throw new Error("Fake Session was not opened");
         const context = (id: number): JsonObject =>
           format === "top-level"
-            ? { codexhostSteerDelivery: "activeTurn" }
+            ? { codexplusSteerDelivery: "activeTurn" }
             : {
                 additionalContext: {
-                  codexhost_external_steering: {
+                  codexplus_external_steering: {
                     kind: "application",
                     value: JSON.stringify({
                       expectedTurnId: turnId,
@@ -563,7 +563,7 @@ describe("Native steering fallbacks", () => {
       if (!session) throw new Error("Fake Session was not opened");
       session.completeCancellationOnRequest();
       const response = await steer(fixture, 43, threadId, turnId, "restart with this", {
-        codexhostSteerDelivery: "newTurn",
+        codexplusSteerDelivery: "newTurn",
       });
       expect(response).toMatchObject({ result: { delivery: "newTurn" } });
       expect(session.steers).toHaveLength(0);
@@ -610,7 +610,7 @@ describe("Native steering fallbacks", () => {
           input: [{ type: "text", text: "/review", text_elements: [] }],
           clientUserMessageId: "message-47",
           additionalContext: {
-            codexhost_external_steering: {
+            codexplus_external_steering: {
               kind: "application",
               value: JSON.stringify({
                 expectedTurnId: turnId,
@@ -646,7 +646,7 @@ describe("Native steering fallbacks", () => {
       };
       writeRequest(fixture.desktopInput, {
         id: 44,
-        method: "codexhost/thread/steering/inspect",
+        method: "codexplus/thread/steering/inspect",
         params: { threadId, text: "/compact" },
       });
       await expect(
@@ -654,7 +654,7 @@ describe("Native steering fallbacks", () => {
       ).resolves.toMatchObject({ result: { delivery: "newTurn" } });
       writeRequest(fixture.desktopInput, {
         id: 45,
-        method: "codexhost/thread/steering/inspect",
+        method: "codexplus/thread/steering/inspect",
         params: { threadId, text: "plain direction" },
       });
       await expect(

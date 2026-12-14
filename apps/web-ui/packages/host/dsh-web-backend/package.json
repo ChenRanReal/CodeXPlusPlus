@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/dsh-web-backend",
+  "name": "@codexplus/dsh-web-backend",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -28,7 +28,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@codexhost/dsh-web-include": "*",
+    "@codexplus/dsh-web-include": "*",
     "@deepseek-ai/cordis": "*",
     "@deepseek-ai/cordis-plugin-loader": "*",
     "@deepseek-ai/dsh-api-gateway": "*",

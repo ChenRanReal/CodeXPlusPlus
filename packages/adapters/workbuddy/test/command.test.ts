@@ -59,7 +59,7 @@ describe("WorkBuddy command invocation", () => {
         {
           HOME: "/Users/test",
           USERPROFILE: "C:\\Users\\test",
-          CODEXHOST_WORKBUDDY_COMMAND: executable,
+          CODEXPLUS_WORKBUDDY_COMMAND: executable,
           CODEBUDDY_GATEWAY_PASSWORD: "inherited-password",
           CODEBUDDY_GATEWAY_AUTH: "none",
         },
@@ -290,7 +290,7 @@ describe("WorkBuddy command invocation", () => {
     const invocation = workBuddyInvocation(
       {
         HOME: "/Users/test",
-        CODEXHOST_WORKBUDDY_COMMAND: "/custom/workbuddy-cli",
+        CODEXPLUS_WORKBUDDY_COMMAND: "/custom/workbuddy-cli",
         CODEBUDDY_CONFIG_DIR: "/custom/codebuddy-root",
         WORKBUDDY_CONFIG_DIR: "/custom/workbuddy-root",
       },
@@ -313,7 +313,7 @@ describe("WorkBuddy command invocation", () => {
     const invocation = workBuddyInvocation(
       {
         HOME: "/Users/test",
-        CODEXHOST_WORKBUDDY_COMMAND: "/custom/workbuddy-cli",
+        CODEXPLUS_WORKBUDDY_COMMAND: "/custom/workbuddy-cli",
       },
       false,
       {
@@ -362,7 +362,7 @@ describe("WorkBuddy command invocation", () => {
         platform: "linux",
         isExecutable: () => true,
       }),
-    ).toThrow("CODEXHOST_WORKBUDDY_COMMAND");
+    ).toThrow("CODEXPLUS_WORKBUDDY_COMMAND");
   });
 
   it("uses WorkBuddy's root when only WORKBUDDY_CONFIG_DIR is configured", () => {
@@ -485,7 +485,7 @@ describe("WorkBuddy model-free history copy startup", () => {
 
   it("does not assume that a custom runtime supports the bundled telemetry switch", () => {
     const copy = workBuddyInvocation(
-      { HOME: "/Users/test", CODEXHOST_WORKBUDDY_COMMAND: "/custom/workbuddy" },
+      { HOME: "/Users/test", CODEXPLUS_WORKBUDDY_COMMAND: "/custom/workbuddy" },
       false,
       { platform: "darwin", isExecutable: (candidate) => candidate === "/custom/workbuddy" },
       copyArguments,

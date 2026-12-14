@@ -1,11 +1,11 @@
 import {
   desktopExtensionHttpUrlSchema,
   isGitHubDesktopExtensionZipballUrl,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const githubHeaders = {
   accept: "application/vnd.github+json",
-  "user-agent": "codexhost-desktop-extensions",
+  "user-agent": "codexplus-desktop-extensions",
 };
 
 class ExtensionDownloadError extends Error {}

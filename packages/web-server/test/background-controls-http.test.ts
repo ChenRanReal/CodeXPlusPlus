@@ -9,7 +9,7 @@ it("saves LAN options then exits 42, and calls the Launcher's autostart contract
   const cli = fakeServe(t);
   const server = await connectServer(
     t,
-    { ...cli.environment, CODEXHOST_NPM_NODE_PATH: "/n", CODEXHOST_NPM_LAUNCHER_PATH: "/w" },
+    { ...cli.environment, CODEXPLUS_NPM_NODE_PATH: "/n", CODEXPLUS_NPM_LAUNCHER_PATH: "/w" },
     true,
   );
   assert.deepEqual((await server.access()).background, {
@@ -20,7 +20,7 @@ it("saves LAN options then exits 42, and calls the Launcher's autostart contract
   assert.deepEqual(initial.networkUrls, []);
   assert.deepEqual(initial.directCandidates, networkAccessUrls("0.0.0.0", 4474));
   const secret = (await server.access()).secret;
-  for (const method of ["codexhost/lanSet", "codexhost/autostartSet"] as const) {
+  for (const method of ["codexplus/lanSet", "codexplus/autostartSet"] as const) {
     assert.equal((await server.call(method, { enabled: "true" })).ok, false);
   }
   assert.equal(server.autostart(), "off");
@@ -28,7 +28,7 @@ it("saves LAN options then exits 42, and calls the Launcher's autostart contract
   assert.deepEqual(
     (
       await server.call(
-        "codexhost/autostartSet",
+        "codexplus/autostartSet",
         { enabled: true },
         { authorization: `Bearer ${secret}`, host: "phone.example" },
       )
@@ -42,7 +42,7 @@ it("saves LAN options then exits 42, and calls the Launcher's autostart contract
   assert.deepEqual(
     (
       await server.call(
-        "codexhost/autostartSet",
+        "codexplus/autostartSet",
         { enabled: false },
         { authorization: `Bearer ${secret}`, "x-forwarded-for": "198.51.100.1" },
       )
@@ -55,14 +55,14 @@ it("saves LAN options then exits 42, and calls the Launcher's autostart contract
     reason: "executable missing",
   });
   server.failAutostart("systemd user service unavailable");
-  const failed = await server.call("codexhost/autostartSet", { enabled: true });
+  const failed = await server.call("codexplus/autostartSet", { enabled: true });
   assert.equal(failed.ok, false);
   assert.equal(failed.error.message, "systemd user service unavailable");
   server.setAutostart("off");
   assert.deepEqual(
     (
       await server.call(
-        "codexhost/lanSet",
+        "codexplus/lanSet",
         { enabled: false },
         { authorization: `Bearer ${secret}`, host: "phone.example" },
       )
@@ -73,7 +73,7 @@ it("saves LAN options then exits 42, and calls the Launcher's autostart contract
   assert.deepEqual(
     (
       await server.call(
-        "codexhost/lanSet",
+        "codexplus/lanSet",
         { enabled: true },
         { authorization: `Bearer ${secret}`, "x-forwarded-for": "198.51.100.1" },
       )
@@ -97,7 +97,7 @@ it("does not expose background controls in foreground mode", async (t) => {
   const server = await connectServer(t, cli.environment);
   assert.equal((await server.access()).background, undefined);
   assert.equal((await server.access()).directCandidates, undefined);
-  for (const method of ["codexhost/lanSet", "codexhost/autostartSet"] as const)
+  for (const method of ["codexplus/lanSet", "codexplus/autostartSet"] as const)
     assert.equal(
       (await server.call(method, { enabled: true })).error.code,
       "web/background-required",

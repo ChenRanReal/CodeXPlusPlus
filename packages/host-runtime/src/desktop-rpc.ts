@@ -1,4 +1,4 @@
-import type { JsonObject, JsonRpcRequest } from "@codexhost/protocol-core";
+import type { JsonObject, JsonRpcRequest } from "@codexplus/protocol-core";
 
 /** Transport entry point for a Host request. */
 export type HostRequestOrigin = "desktop" | "console" | "client";

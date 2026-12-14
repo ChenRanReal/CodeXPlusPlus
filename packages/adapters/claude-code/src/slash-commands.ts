@@ -1,5 +1,5 @@
-import { liveHarnessCommandPrompt, mergeLiveHarnessCommands } from "@codexhost/harness-adapter";
-import type { HarnessCommandCatalog } from "@codexhost/shared-contracts";
+import { liveHarnessCommandPrompt, mergeLiveHarnessCommands } from "@codexplus/harness-adapter";
+import type { HarnessCommandCatalog } from "@codexplus/shared-contracts";
 
 /** Slash command as reported by the Claude Agent SDK (`supportedCommands`). */
 export interface ClaudeSlashCommand {

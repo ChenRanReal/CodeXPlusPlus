@@ -1,4 +1,4 @@
-import { runInstallationCommand, versionFromOutput } from "@codexhost/harness-discovery";
+import { runInstallationCommand, versionFromOutput } from "@codexplus/harness-discovery";
 import { resolveKiroExecutable } from "./command.js";
 
 /** Kiro's update policy and release selection belong to its native installer. */

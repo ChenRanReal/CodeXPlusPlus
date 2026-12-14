@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { createInterface } from "node:readline";
 
-import { commandInvocation } from "@codexhost/harness-discovery";
-import type { HarnessAccountSnapshot } from "@codexhost/shared-contracts";
+import { commandInvocation } from "@codexplus/harness-discovery";
+import type { HarnessAccountSnapshot } from "@codexplus/shared-contracts";
 
 import { TRAE_CREDIT_DETAILS_URL } from "./account-entitlements.js";
 
@@ -96,7 +96,7 @@ export function readTraeCreditBalance(
     send({
       id: requestId,
       method: "initialize",
-      params: { clientInfo: { name: "codexhost", version: "0.1.0" } },
+      params: { clientInfo: { name: "codexplus", version: "0.1.0" } },
     });
   });
 }

@@ -10,7 +10,7 @@ import {
   SESSION_TODOS_METHOD,
   hostThreadIdSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { runDelegationCli } from "../src/delegation-cli.js";
 import { startDelegationControlServer } from "../src/delegation-control-server.js";
@@ -339,7 +339,7 @@ it("scopes CLI capture to main Threads, rechecks the switch, and removes todos o
     mappingStoreDirectory: dir,
     onDelegationApi: (api) => registry.register(api),
     sessionTodos: todos,
-    environment: { CODEXHOST_CLI_PATH: "codexhost" },
+    environment: { CODEXPLUS_CLI_PATH: "codexplus" },
   });
   const nativeRequests = new JsonLineCollector(fixture.official.stdin);
   const nativeThread = { id: randomUUID(), name: "Native main Thread", cwd: dir };
@@ -389,9 +389,9 @@ it("scopes CLI capture to main Threads, rechecks the switch, and removes todos o
     const code = await runDelegationCli({
       arguments: [name, ...(input ? ["--input-file", "-"] : [])],
       environment: {
-        CODEXHOST_THREAD_ID: threadId,
-        CODEXHOST_RUNTIME_ENDPOINT: server.endpoint,
-        CODEXHOST_RUNTIME_TOKEN: "fixture-token",
+        CODEXPLUS_THREAD_ID: threadId,
+        CODEXPLUS_RUNTIME_ENDPOINT: server.endpoint,
+        CODEXPLUS_RUNTIME_TOKEN: "fixture-token",
       },
       output,
       diagnosticOutput,
@@ -419,7 +419,7 @@ it("scopes CLI capture to main Threads, rechecks the switch, and removes todos o
     await vi.waitFor(async () =>
       expect(await readFile(file, "utf8")).not.toContain("Verify delivery"),
     );
-    const parent = await startExternalThread(fixture, "codexhost/pi-native", 1, { cwd: dir });
+    const parent = await startExternalThread(fixture, "codexplus/pi-native", 1, { cwd: dir });
     await completePiTurn(fixture, parent, nextId++);
     expect(JSON.stringify(await fixture.adapter.sessions[0]!.readSnapshot())).toContain(
       "user_todo_list",
@@ -484,7 +484,7 @@ it("scopes CLI capture to main Threads, rechecks the switch, and removes todos o
     });
     expect(await rpc("thread/start", { cwd: dir })).not.toHaveProperty("error");
     expect(nativeStarts[2]).not.toHaveProperty("developerInstructions");
-    const offThread = await startExternalThread(fixture, "codexhost/pi-native", nextId++, {
+    const offThread = await startExternalThread(fixture, "codexplus/pi-native", nextId++, {
       cwd: dir,
     });
     await completePiTurn(fixture, offThread, nextId++, 2);

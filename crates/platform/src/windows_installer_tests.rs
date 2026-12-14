@@ -9,12 +9,12 @@ use super::{executable_key, shutdown_processes_for_executables};
 #[test]
 fn normalizes_windows_executable_paths_without_matching_sibling_directories() {
     assert_eq!(
-        executable_key(Path::new(r"\\?\C:\Programs\codexhost\runtime\node.exe")),
-        executable_key(Path::new(r"c:/programs/codexhost/runtime/node.exe"))
+        executable_key(Path::new(r"\\?\C:\Programs\codexplus\runtime\node.exe")),
+        executable_key(Path::new(r"c:/programs/codexplus/runtime/node.exe"))
     );
     assert_ne!(
-        executable_key(Path::new(r"C:\Programs\codexhost\runtime\node.exe")),
-        executable_key(Path::new(r"C:\Programs\codexhost-other\runtime\node.exe"))
+        executable_key(Path::new(r"C:\Programs\codexplus\runtime\node.exe")),
+        executable_key(Path::new(r"C:\Programs\codexplus-other\runtime\node.exe"))
     );
 }
 
@@ -33,7 +33,7 @@ fn accepts_no_targets_and_rejects_relative_paths() {
 
 #[test]
 fn installer_wait_fixture() {
-    let Some(ready) = std::env::var_os("CODEXHOST_INSTALLER_TEST_READY") else {
+    let Some(ready) = std::env::var_os("CODEXPLUS_INSTALLER_TEST_READY") else {
         return;
     };
     fs::write(ready, "ready").unwrap();
@@ -51,7 +51,7 @@ impl Process {
                 "windows_installer::tests::installer_wait_fixture",
                 "--nocapture",
             ])
-            .env("CODEXHOST_INSTALLER_TEST_READY", ready)
+            .env("CODEXPLUS_INSTALLER_TEST_READY", ready)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -91,10 +91,10 @@ impl Drop for Directory {
 #[test]
 fn closes_only_the_selected_installation_and_releases_its_executable() {
     let root = Directory(
-        std::env::temp_dir().join(format!("codexhost installer 测试-{}", std::process::id())),
+        std::env::temp_dir().join(format!("codexplus installer 测试-{}", std::process::id())),
     );
-    let selected = root.0.join("codexhost/runtime/node.exe");
-    let other = root.0.join("codexhost-other/runtime/node.exe");
+    let selected = root.0.join("codexplus/runtime/node.exe");
+    let other = root.0.join("codexplus-other/runtime/node.exe");
     for executable in [&selected, &other] {
         fs::create_dir_all(executable.parent().unwrap()).unwrap();
         fs::copy(std::env::current_exe().unwrap(), executable).unwrap();

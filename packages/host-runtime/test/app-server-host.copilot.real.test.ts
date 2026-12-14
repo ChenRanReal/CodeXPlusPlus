@@ -10,10 +10,10 @@ import {
   stopFixture,
   writeRequest,
 } from "./app-server-host-fixture.js";
-import type { JsonObject } from "@codexhost/shared-contracts";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 
-const enabled = process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1";
+const enabled = process.env.CODEXPLUS_COPILOT_NATIVE_TEST === "1";
 
 describe.runIf(enabled)("Copilot native reception through the public Host Coordinator", () => {
   it("publishes native speed and cache metrics through the public usage protocol", async () => {
@@ -60,7 +60,7 @@ describe.runIf(enabled)("Copilot native reception through the public Host Coordi
           const id = ++requestId;
           writeRequest(fixture.desktopInput, {
             id,
-            method: "codexhost/thread/usage/inspect",
+            method: "codexplus/thread/usage/inspect",
             params: { threadId: started.threadId, refresh: "exact" },
           });
           const response = await fixture.collector.waitFor((message) => message.id === id);
@@ -97,7 +97,7 @@ describe.runIf(enabled)("Copilot native reception through the public Host Coordi
       await fixture.ready;
       writeRequest(fixture.desktopInput, {
         id: 9001,
-        method: "codexhost/harness/accounts/sources",
+        method: "codexplus/harness/accounts/sources",
         params: {},
       });
       await vi.waitFor(
@@ -109,7 +109,7 @@ describe.runIf(enabled)("Copilot native reception through the public Host Coordi
       );
       writeRequest(fixture.desktopInput, {
         id: 9002,
-        method: "codexhost/harness/accounts/inspect",
+        method: "codexplus/harness/accounts/inspect",
         params: { harnessId: "copilot", refresh: true },
       });
       await vi.waitFor(
@@ -134,7 +134,7 @@ describe.runIf(enabled)("Copilot native reception through the public Host Coordi
     }
   }, 90_000);
   it("loads the plugin and receives, observes, cancels, and continues native Turns", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-copilot-host-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-copilot-host-"));
     const plugins = path.join(directory, "plugins");
     const cwd = path.join(directory, "workspace");
     await mkdir(cwd, { recursive: true });
@@ -256,7 +256,7 @@ describe.runIf(enabled)("Copilot native reception through the public Host Coordi
       ] as const) {
         writeRequest(fixture.desktopInput, {
           id,
-          method: "codexhost/thread/permission-mode/select",
+          method: "codexplus/thread/permission-mode/select",
           params: { threadId: first.threadId, permissionModeId },
         });
         const selected = await fixture.collector.waitFor((message) => message.id === id);
@@ -284,7 +284,7 @@ describe.runIf(enabled)("Copilot native reception through the public Host Coordi
       if (!restarted) throw new Error("Missing restarted public delegation API");
       await restarted.send({
         threadId: first.threadId,
-        message: `Use bash to run test "$CODEXHOST_THREAD_ID" = "${first.threadId}" && printf COORDINATOR_RESTART_ENV_OK. Then reply exactly COORDINATOR_RESTARTED. Do not use other tools.`,
+        message: `Use bash to run test "$CODEXPLUS_THREAD_ID" = "${first.threadId}" && printf COORDINATOR_RESTART_ENV_OK. Then reply exactly COORDINATOR_RESTARTED. Do not use other tools.`,
       });
       const restored = await restarted.wait({ ...read, timeoutMs: 60_000 });
       expect(restored.status).toBe("completed");

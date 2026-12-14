@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { stripVTControlCharacters } from "node:util";
-import { commandInvocation } from "@codexhost/harness-discovery";
+import { commandInvocation } from "@codexplus/harness-discovery";
 import { withTimeout } from "./acp-transport.js";
 import { isKimiModeId, type KimiModeId } from "./models.js";
 

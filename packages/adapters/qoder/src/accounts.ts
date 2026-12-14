@@ -12,8 +12,8 @@ import {
 import { homedir } from "node:os";
 import path from "node:path";
 
-import type { HarnessDirectoryAccount } from "@codexhost/harness-adapter";
-import { commandInvocation } from "@codexhost/harness-discovery";
+import type { HarnessDirectoryAccount } from "@codexplus/harness-adapter";
+import { commandInvocation } from "@codexplus/harness-discovery";
 import type { QoderVariant } from "./qoder-runtime.js";
 
 interface StoredQoderAccount {
@@ -267,9 +267,9 @@ export class QoderAccountStore {
 }
 
 export function qoderDataDirectory(environment: NodeJS.ProcessEnv): string {
-  return environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexhost");
+  return environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexplus");
 }
 
 export function adoptedQoderHome(variant: QoderVariant, environment: NodeJS.ProcessEnv): string {

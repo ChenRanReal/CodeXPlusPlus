@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/harness-adapter",
+  "name": "@codexplus/harness-adapter",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -40,6 +40,6 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@codexhost/shared-contracts": "0.0.0"
+    "@codexplus/shared-contracts": "0.0.0"
   }
 }

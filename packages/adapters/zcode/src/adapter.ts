@@ -1,7 +1,7 @@
 import { createZcodeUsageStatistics } from "./usage-statistics.js";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { HarnessLocalPage } from "@codexhost/harness-adapter/plugin";
+import type { HarnessLocalPage } from "@codexplus/harness-adapter/plugin";
 import { stat } from "node:fs/promises";
 import type {
   HarnessAdapter,
@@ -10,8 +10,8 @@ import type {
   HarnessSession,
   InspectHarnessInput,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
-import { nativeSessionRefSchema, type HarnessModelRef } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { nativeSessionRefSchema, type HarnessModelRef } from "@codexplus/shared-contracts";
 import { CliTransport, type TransportOptions } from "./transport.js";
 import type { ReadSystemKeyOptions } from "./credential-keyring.js";
 import {
@@ -36,7 +36,7 @@ import { COMMAND_CATALOG } from "./commands.js";
 
 export interface ZcodeAdapterOptions {
   environment?: NodeJS.ProcessEnv;
-  /** ZCode application location; defaults to CODEXHOST_ZCODE_APP or the platform default. */
+  /** ZCode application location; defaults to CODEXPLUS_ZCODE_APP or the platform default. */
   app?: string;
   timeoutMs?: number;
   openLocalPage?: (url: string) => Promise<HarnessLocalPage>;

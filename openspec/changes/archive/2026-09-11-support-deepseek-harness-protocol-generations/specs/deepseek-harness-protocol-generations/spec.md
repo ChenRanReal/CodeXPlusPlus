@@ -45,7 +45,7 @@ The integration SHALL support only Legacy `0.1.1-rc.2` and Modern `0.1.2-rc.1`. 
 
 #### Scenario: Owned rc.2 Web listens before its routes are mounted
 
-- **WHEN** codexhost has verified and started the exact rc.2 executable, and its owned Web temporarily returns HTTP 404 while mounting the required Legacy routes
+- **WHEN** codexplus has verified and started the exact rc.2 executable, and its owned Web temporarily returns HTTP 404 while mounting the required Legacy routes
 - **THEN** the managed readiness probe MAY retry that response only within the startup deadline
 - **AND** the same response from a pre-existing endpoint SHALL fail closed without starting or replacing a process
 
@@ -59,10 +59,10 @@ The integration SHALL support only Legacy `0.1.1-rc.2` and Modern `0.1.2-rc.1`. 
 
 The Modern implementation SHALL start exact `0.1.2-rc.1` Web itself, exchange only that ChildProcess's validated loopback launch token for a matching session cookie, and communicate through authenticated HTTP Remote and Remote mux. The first release MUST NOT attach an already-running Modern Web or accept an externally supplied bootstrap URL.
 
-#### Scenario: codexhost starts a supported Modern Web
+#### Scenario: codexplus starts a supported Modern Web
 
 - **WHEN** no compatible Legacy Host is attached and an exact `0.1.2-rc.1` executable is available
-- **THEN** codexhost SHALL start Web on `127.0.0.1` with an OS-selected port, wait for its bounded readiness URL, exchange its token for a validated cookie, and verify required Remote methods before inspection becomes ready
+- **THEN** codexplus SHALL start Web on `127.0.0.1` with an OS-selected port, wait for its bounded readiness URL, exchange its token for a validated cookie, and verify required Remote methods before inspection becomes ready
 
 #### Scenario: Target endpoint is an unauthenticated Modern Web
 
@@ -118,7 +118,7 @@ The Modern implementation SHALL open `session/follow` before reading old history
 
 - **WHEN** a page or live record skips, partially overlaps, repeats without an allowed overlap, reorders, makes no pagination progress, exceeds the work budget, or cannot decode a required event
 - **THEN** the Session SHALL fault explicitly
-- **AND** codexhost SHALL NOT fabricate history, silently reset the cursor or read DSH JSONL
+- **AND** codexplus SHALL NOT fabricate history, silently reset the cursor or read DSH JSONL
 
 #### Scenario: Follow transport reconnects
 

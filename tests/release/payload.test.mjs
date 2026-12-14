@@ -24,7 +24,7 @@ import {
 } from "../../scripts/release/harness-plugins.mjs";
 
 async function temporaryDirectory() {
-  return mkdtemp(path.join(os.tmpdir(), "codexhost-payload-"));
+  return mkdtemp(path.join(os.tmpdir(), "codexplus-payload-"));
 }
 
 async function createPayload(root, target) {
@@ -68,9 +68,9 @@ describe("release Payload", () => {
     ]);
     expect(commands[0].args).toEqual(["C:\\node\\npm-cli.js", "run", "build:typescript"]);
     expect(commands[2].args).toContain("aarch64-pc-windows-msvc");
-    expect(commands[2].args).toContain("codexhost-launcher");
-    expect(commands[2].args).toContain("codexhost-shim");
-    expect(commands[2].args).toContain("codexhost-updater");
+    expect(commands[2].args).toContain("codexplus-launcher");
+    expect(commands[2].args).toContain("codexplus-shim");
+    expect(commands[2].args).toContain("codexplus-updater");
     expect(commands[3].args).toContain("apps/desktop-shell/src-tauri/Cargo.toml");
     expect(commands[3].args).toContain("--release");
     expect(commands[3].args).toContain("--locked");
@@ -138,18 +138,18 @@ describe("release Payload", () => {
         expect(paths).toContain(`app/plugins/${manifest.id}/plugin.mjs`);
       }
       expect(expectedPayloadPaths(releaseTarget("windows-x64"))).toContain(
-        "libexec/codexhost-node-repl.exe",
+        "libexec/codexplus-node-repl.exe",
       );
-      expect(paths).not.toContain("libexec/codexhost-node-repl");
+      expect(paths).not.toContain("libexec/codexplus-node-repl");
       expect(expectedPayloadPaths(releaseTarget("windows-x64"))).toContain(
-        "bin/codexhost-start.exe",
+        "bin/codexplus-start.exe",
       );
       expect(paths).toContain("libexec/CodexHost.app/Contents/Info.plist");
       expect(paths).toContain("libexec/CodexHost.app/Contents/MacOS/CodexHost");
       expect(paths).toContain("libexec/CodexHost.app/Contents/Resources/AppIcon.icns");
-      expect(paths).not.toContain("libexec/codexhost-shell");
+      expect(paths).not.toContain("libexec/codexplus-shell");
       expect(expectedPayloadPaths(releaseTarget("windows-x64"))).toContain(
-        "libexec/codexhost-shell.exe",
+        "libexec/codexplus-shell.exe",
       );
       const linuxPaths = expectedPayloadPaths(releaseTarget("linux-arm64"));
       expect(linuxPaths).toHaveLength(
@@ -161,9 +161,9 @@ describe("release Payload", () => {
       expect(linuxPaths).toContain(
         "app/web-modules/node_modules/node-pty/prebuilds/linux-arm64/pty.node",
       );
-      expect(linuxPaths.filter((relative) => relative.includes("codexhost-shell"))).toEqual([]);
-      expect(paths).toContain("libexec/codexhost-updater");
-      expect(paths).toContain("app/codexhost-distribution.json");
+      expect(linuxPaths.filter((relative) => relative.includes("codexplus-shell"))).toEqual([]);
+      expect(paths).toContain("libexec/codexplus-updater");
+      expect(paths).toContain("app/codexplus-distribution.json");
       expect(paths).not.toContain("release-manifest.json");
       expect(paths).not.toContain("SHA256SUMS.txt");
       expect(paths).toContain("app/web-server.mjs");

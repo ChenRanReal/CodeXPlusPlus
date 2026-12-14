@@ -7,7 +7,7 @@ import {
   hostThreadIdSchema,
   nativeSessionRefSchema,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { MappingStore, type StoredSectionPlacementV1 } from "../src/index.js";
@@ -28,7 +28,7 @@ async function createThread(store: MappingStore, value: string) {
     createRequestId: `create-${value}`,
     harnessId,
     cwd: "/synthetic",
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
   });
@@ -64,7 +64,7 @@ afterEach(async () => {
 
 describe("Mapping Store section placements", () => {
   it("persists placements beside Thread records without changing them", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-sections-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-sections-"));
     temporaryDirectories.push(directory);
     const first = await openStore(directory, "first");
     const a = await createThread(first, "thread-a");
@@ -90,7 +90,7 @@ describe("Mapping Store section placements", () => {
   });
 
   it("keeps order when an anchoring Thread is removed", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-sections-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-sections-"));
     temporaryDirectories.push(directory);
     const store = await openStore(directory, "only");
     const a = await createThread(store, "thread-a");
@@ -115,7 +115,7 @@ describe("Mapping Store section placements", () => {
   });
 
   it("stops at a cycle of removed anchors", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-sections-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-sections-"));
     temporaryDirectories.push(directory);
     const store = await openStore(directory, "only");
     const a = await createThread(store, "thread-a");
@@ -129,7 +129,7 @@ describe("Mapping Store section placements", () => {
   });
 
   it("drops placements of unknown Threads and rejects duplicates", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-sections-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-sections-"));
     temporaryDirectories.push(directory);
     const store = await openStore(directory, "only");
     const a = await createThread(store, "thread-a");
@@ -144,7 +144,7 @@ describe("Mapping Store section placements", () => {
   });
 
   it("quarantines an invalid placement file without blocking Thread access", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-sections-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-sections-"));
     temporaryDirectories.push(directory);
     const first = await openStore(directory, "first");
     const a = await createThread(first, "thread-a");

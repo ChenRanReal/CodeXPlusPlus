@@ -5,9 +5,9 @@
  */
 import type { WorkspaceView } from "@deepseek-ai/dsh-api-workspace-controller/client";
 
-export const HOST_SCOPE_FILTER_STORAGE_KEY = "codexhost.sidebar.hostScopeFilter.v1";
+export const HOST_SCOPE_FILTER_STORAGE_KEY = "codexplus.sidebar.hostScopeFilter.v1";
 export const APPLY_HOST_SCOPE_WORKSPACE_SELECTION_EVENT =
-  "codexhost:apply-host-scope-workspace-selection";
+  "codexplus:apply-host-scope-workspace-selection";
 
 export interface ApplyHostScopeWorkspaceSelectionDetail {
   hostId: string;

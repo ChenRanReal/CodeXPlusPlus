@@ -28,4 +28,4 @@ None.
 - TypeScript: `packages/desktop-control` attachment/session interfaces and `packages/renderer-extension` compatibility-only update bridge.
 - Tests: focused Rust and package tests for readiness, attachment, Renderer Session, and update behavior.
 - Specifications: compatibility guidance, running Desktop attachment, and non-blocking readiness.
-- Normal codexhost update controls in Settings, runtime CDP/Renderer probes, background recovery, and unrelated platform dialogs remain unchanged.
+- Normal codexplus update controls in Settings, runtime CDP/Renderer probes, background recovery, and unrelated platform dialogs remain unchanged.

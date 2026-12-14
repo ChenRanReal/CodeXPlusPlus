@@ -65,9 +65,9 @@ Install the CLI to launch Codex Desktop or the standalone Web UI (`127.0.0.1:440
 ::: code-group
 
 ```bash [npm]
-npm install -g @codexhost/cli
-codexhost          # Launch Desktop (or Web UI if absent)
-codexhost web      # Start Web UI at 127.0.0.1:4400
+npm install -g @codexplus/cli
+codexplus          # Launch Desktop (or Web UI if absent)
+codexplus web      # Start Web UI at 127.0.0.1:4400
 ```
 
 ```powershell [WinGet]
@@ -75,9 +75,9 @@ codexhost web      # Start Web UI at 127.0.0.1:4400
 ```
 
 ```bash [Common Commands]
-codexhost status   # Inspect background daemon and version status
-codexhost console  # Open local diagnostics & settings console (:4399)
-codexhost stop     # Stop all background services
+codexplus status   # Inspect background daemon and version status
+codexplus console  # Open local diagnostics & settings console (:4399)
+codexplus stop     # Stop all background services
 ```
 
 :::

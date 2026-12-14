@@ -7,7 +7,7 @@
 
 ### Requirement: 仅中转连接启用预览
 
-服务器 MUST 仅对实际经官方或自建 codexhost 中转进入的浏览器连接提供工具结果预览。localhost、局域网、Tailscale、反向代理连接 SHALL 保持现有完整加载行为。连接判定 MUST 来自服务端可信来源，不接受浏览器自报或转发头触发。
+服务器 MUST 仅对实际经官方或自建 codexplus 中转进入的浏览器连接提供工具结果预览。localhost、局域网、Tailscale、反向代理连接 SHALL 保持现有完整加载行为。连接判定 MUST 来自服务端可信来源，不接受浏览器自报或转发头触发。
 
 #### Scenario: 官方或自建中转
 - **WHEN** 同一会话通过真实中转连接读取历史

@@ -12,7 +12,7 @@ import {
   isHostClientChannelOnline,
   type HostServiceLaunch,
   type HostClientUpdate,
-} from "@codexhost/desktop-control";
+} from "@codexplus/desktop-control";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -23,7 +23,7 @@ import {
   type ClientChannelResponse,
   type ClientChannelCursor,
   type ClientSnapshotOptions,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { RpcError } from "./transport.ts";
 
 export interface ChHostClient {
@@ -56,16 +56,16 @@ export interface ChProjectSnapshot {
 const exec = promisify(execFile);
 const METHODS = new Set([
   THREAD_ARCHIVE_CONFIRM_METHOD,
-  "codexhost/thread/tree/read",
-  "codexhost/thread/pins/list",
-  "codexhost/thread/sections/list",
-  "codexhost/thread/sections/move",
-  "codexhost/thread/pins/set",
-  "codexhost/harness/display-settings/get",
-  "codexhost/harness/display-settings/set",
-  "codexhost/harness/display-settings/capabilities",
-  "codexhost/harness/preferences/get",
-  "codexhost/harness/preferences/patch",
+  "codexplus/thread/tree/read",
+  "codexplus/thread/pins/list",
+  "codexplus/thread/sections/list",
+  "codexplus/thread/sections/move",
+  "codexplus/thread/pins/set",
+  "codexplus/harness/display-settings/get",
+  "codexplus/harness/display-settings/set",
+  "codexplus/harness/display-settings/capabilities",
+  "codexplus/harness/preferences/get",
+  "codexplus/harness/preferences/patch",
   "thread/list",
   "thread/read",
   "thread/turns/list",
@@ -74,7 +74,7 @@ const METHODS = new Set([
   "thread/resume",
   "thread/fork",
   "thread/name/set",
-  "codexhost/thread/title/generate",
+  "codexplus/thread/title/generate",
   "thread/archive",
   "thread/unarchive",
   "turn/start",
@@ -86,24 +86,24 @@ const METHODS = new Set([
   "thread/queue/delete",
   "thread/queue/reorder",
   "thread/queue/start",
-  "codexhost/thread/queue/send-now",
-  "codexhost/harness/plugins/list",
-  "codexhost/harness/inspect",
-  "codexhost/thread/inspect",
-  "codexhost/thread/usage/inspect",
-  "codexhost/thread/ownership/list",
-  "codexhost/thread/catalog/read",
-  "codexhost/thread/model/select",
-  "codexhost/thread/thinking/select",
-  "codexhost/thread/permission-mode/select",
-  "codexhost/thread/commands/inspect",
-  "codexhost/harness/commands/inspect",
-  "codexhost/skills/list",
-  "codexhost/thread/command/execute",
-  "codexhost/thread/fork",
-  "codexhost/harness/session-import/sources",
-  "codexhost/harness/session-import/list",
-  "codexhost/harness/session-import/import",
+  "codexplus/thread/queue/send-now",
+  "codexplus/harness/plugins/list",
+  "codexplus/harness/inspect",
+  "codexplus/thread/inspect",
+  "codexplus/thread/usage/inspect",
+  "codexplus/thread/ownership/list",
+  "codexplus/thread/catalog/read",
+  "codexplus/thread/model/select",
+  "codexplus/thread/thinking/select",
+  "codexplus/thread/permission-mode/select",
+  "codexplus/thread/commands/inspect",
+  "codexplus/harness/commands/inspect",
+  "codexplus/skills/list",
+  "codexplus/thread/command/execute",
+  "codexplus/thread/fork",
+  "codexplus/harness/session-import/sources",
+  "codexplus/harness/session-import/list",
+  "codexplus/harness/session-import/import",
 ]);
 
 async function requestPins(
@@ -111,7 +111,7 @@ async function requestPins(
   change?: ChPinChange,
 ): Promise<string[]> {
   const value = await request(
-    change ? "codexhost/thread/pins/set" : "codexhost/thread/pins/list",
+    change ? "codexplus/thread/pins/set" : "codexplus/thread/pins/list",
     change ? { ...change } : {},
   );
   const parsed = clientThreadPinsSchema.safeParse(value);
@@ -167,7 +167,7 @@ export class DesktopChHostClient implements ChHostClient {
         if (!client) continue;
         try {
           const ready = await client.evaluate<boolean>(
-            "!!window.__codexhostRendererBindingProbeV1 && (window.__codexhostHostRoutingV1?.knownHostIds?.() ?? []).includes('local')",
+            "!!window.__codexplusRendererBindingProbeV1 && (window.__codexplusHostRoutingV1?.knownHostIds?.() ?? []).includes('local')",
           );
           if (ready && !this.closed) {
             this.client = client;
@@ -190,7 +190,7 @@ export class DesktopChHostClient implements ChHostClient {
       throw new RpcError("host/method-unavailable", `Unsupported CH method: ${method}`);
     const client = await this.connect();
     // JSON literals only, never interpolate a path, model ID or user message as executable code.
-    const expression = `(async () => { const route = window.__codexhostHostRoutingV1?.forHost('local'); if (!route) return {ok:false,error:'Local Host unavailable'}; try { return {ok:true,value:await route.manager.sendRequest(${JSON.stringify(method)},${JSON.stringify(params)})}; } catch(error) { return {ok:false,error:String(error?.message ?? error),code:error?.code}; } })()`;
+    const expression = `(async () => { const route = window.__codexplusHostRoutingV1?.forHost('local'); if (!route) return {ok:false,error:'Local Host unavailable'}; try { return {ok:true,value:await route.manager.sendRequest(${JSON.stringify(method)},${JSON.stringify(params)})}; } catch(error) { return {ok:false,error:String(error?.message ?? error),code:error?.code}; } })()`;
     try {
       const reply = await client.evaluate<{
         ok: boolean;
@@ -223,7 +223,7 @@ export class DesktopChHostClient implements ChHostClient {
   async projects(threadIds: string[]): Promise<ChProjectSnapshot> {
     const client = await this.connect();
     const expression = `(async () => {
-      const manager = window.__codexhostHostRoutingV1?.forHost('local')?.manager;
+      const manager = window.__codexplusHostRoutingV1?.forHost('local')?.manager;
       const storage = manager?.threadWorkspaceStorage?.storage;
       if (!storage?.readGlobalState) throw new Error('Native project metadata unavailable');
       const [local, order, assigned, projectlessIds] = await Promise.all(['local-projects','project-order','thread-project-assignments','projectless-thread-ids'].map(key => storage.readGlobalState(key)));
@@ -268,7 +268,7 @@ export async function createChHostClient(
   const desktop = new DesktopChHostClient(options.cdp);
   const directory =
     options.directory ??
-    join(options.launch?.dataDirectory ?? join(homedir(), ".codexhost"), "client-hosts");
+    join(options.launch?.dataDirectory ?? join(homedir(), ".codexplus"), "client-hosts");
   const legacy = options.cdp && !options.directory;
   let endpoint = legacy ? null : await discoverHostClientChannel(directory);
   if (!legacy && options.launch && (!endpoint || !(await isHostClientChannelOnline(endpoint)))) {
@@ -322,7 +322,7 @@ export async function createChHostClient(
     request,
     projects: (ids) =>
       endpoint?.owner === "service"
-        ? channel.request<ClientWorkspaceSnapshot>("codexhost/workspace/read", { threadIds: ids })
+        ? channel.request<ClientWorkspaceSnapshot>("codexplus/workspace/read", { threadIds: ids })
         : desktop.projects(ids),
     pins: (change) => requestPins((method, params) => channel.request(method, params), change),
     close() {

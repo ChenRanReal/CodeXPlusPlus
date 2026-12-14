@@ -1,4 +1,4 @@
-import { localizeHarnessText, type ThreadUsageSnapshot } from "@codexhost/shared-contracts";
+import { localizeHarnessText, type ThreadUsageSnapshot } from "@codexplus/shared-contracts";
 import type { RendererSettingsLocale } from "./settings/localization.js";
 import {
   applyRendererTriggerChipSqueezeRoot,
@@ -22,7 +22,7 @@ export function mountRendererComposerIndicators(composer: Element): RendererComp
   const doc = composer.ownerDocument;
   ensureRendererTriggerChipStyle(doc);
   const root = doc.createElement("div");
-  root.setAttribute("data-codexhost-composer-indicators", "true");
+  root.setAttribute("data-codexplus-composer-indicators", "true");
   applyRendererTriggerChipSqueezeRoot(root, "128px", "0");
   Object.assign(root.style, { alignItems: "center", gap: "2px", flexShrink: "100000" });
   let indicators: Indicators = [];

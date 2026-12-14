@@ -1,4 +1,4 @@
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import type { ExternalThread } from "./external-thread-runtime.js";
 
 /** A broken output consumer must neither leave the Turn running nor reuse its Session. */

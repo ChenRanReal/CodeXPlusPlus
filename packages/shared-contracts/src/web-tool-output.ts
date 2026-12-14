@@ -20,7 +20,7 @@ export type WebToolOutputPreview = z.infer<typeof webToolOutputPreviewSchema>;
 
 /** Presentation metadata lives outside model content and keeps existing tool metadata intact. */
 export function webToolOutputPreviews(meta: unknown): WebToolOutputPreview[] {
-  if (typeof meta !== "object" || meta === null || !("codexhostOutput" in meta)) return [];
-  const result = z.array(webToolOutputPreviewSchema).safeParse(meta.codexhostOutput);
+  if (typeof meta !== "object" || meta === null || !("codexplusOutput" in meta)) return [];
+  const result = z.array(webToolOutputPreviewSchema).safeParse(meta.codexplusOutput);
   return result.success ? result.data : [];
 }

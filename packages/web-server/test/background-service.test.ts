@@ -81,7 +81,7 @@ test("one-shot save reports changed, unchanged and invalid options without start
           HOME: data.root,
           USERPROFILE: data.root,
           CODEX_HOME: data.path("codex"),
-          CODEXHOST_DATA_DIR: data.root,
+          CODEXPLUS_DATA_DIR: data.root,
         },
       },
     );
@@ -113,9 +113,9 @@ test("background HTTP publishes only private Web access data after listening", a
     {
       authenticated: true,
       environment: {
-        CODEXHOST_DATA_DIR: data.path("host"),
+        CODEXPLUS_DATA_DIR: data.path("host"),
         CODEX_HOME: data.path("codex"),
-        CODEXHOST_WEB_HOST: "0.0.0.0",
+        CODEXPLUS_WEB_HOST: "0.0.0.0",
       },
     },
   );
@@ -141,7 +141,7 @@ test("an occupied port fails without publishing readiness or closing the listene
       resolve(import.meta.dirname, ".."),
       ["--import", "tsx", "src/main.ts"],
       ["--background", "--data", data.root, "--ready-file", ready],
-      { environment: { CODEXHOST_DATA_DIR: data.path("host"), CODEX_HOME: data.path("codex") } },
+      { environment: { CODEXPLUS_DATA_DIR: data.path("host"), CODEX_HOME: data.path("codex") } },
     ),
     /is in use; use --port/,
   );

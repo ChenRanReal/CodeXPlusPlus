@@ -26,7 +26,7 @@
 ### 3. 双端共享「委派」设置页（`renderer-extension` + `apps/web-ui`）
 
 - 在 `packages/renderer-extension/src/settings/` 新增 `delegation-page.ts`，按 8792 设计稿实现三段内容：
-  1. 顶部多 Agent 委派与回流动画示意图（`@container codexhost-settings-page (max-width: 760px)` 切换横/竖排；尊重 `prefers-reduced-motion`；支持明/暗色与设置页主题变量）；
+  1. 顶部多 Agent 委派与回流动画示意图（`@container codexplus-settings-page (max-width: 760px)` 切换横/竖排；尊重 `prefers-reduced-motion`；支持明/暗色与设置页主题变量）；
   2. 一行 `#` 唤起委派示例（点击复制并轮换示例）；
   3. 「被委派时的默认模型」扁平列表与优先级提示。
 - **Agent 列表来源**：固定包含内置 `codex`，再叠加 `RendererConnectionDiagnostics` 中 `availability === "ready"` 的本地 Harness（按既有连接/展示顺序排列，不显示未安装或未就绪项）。Web 侧 `createConsoleConnectionDiagnostics` 保留现有能力，同时允许设置页在不强制全量刷新的情况下订阅已有状态。
@@ -36,4 +36,4 @@
   - 更改或点击「重置」时通过 `patchHarnessPreferences` 写入 `kind: "delegation"`，并订阅 `subscribeHarnessPreferences` 与外部变更同步。
 - **双端接入**：
   - Desktop：在 `pages.ts` 注册 `delegation` 页面，经 `renderer-settings-lifecycle.ts` 与 `renderer-binding-probe.ts` 传入本地 `RendererModelClient`（偏好读写 + `inspectHarness`）和 `RendererConnectionDiagnostics`。
-  - Web：在 `web-settings-entry.ts` 自动随 `createDefaultRendererSettingsPages` 挂载，在 `apps/web-ui/packages/client/ui-codexhost/src/client/index.ts` 的 `HOST_SETTINGS_PAGES` 与 `locales.ts` 注册 `delegation` 导航项。
+  - Web：在 `web-settings-entry.ts` 自动随 `createDefaultRendererSettingsPages` 挂载，在 `apps/web-ui/packages/client/ui-codexplus/src/client/index.ts` 的 `HOST_SETTINGS_PAGES` 与 `locales.ts` 注册 `delegation` 导航项。

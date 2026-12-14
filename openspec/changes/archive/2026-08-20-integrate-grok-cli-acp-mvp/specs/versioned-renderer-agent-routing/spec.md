@@ -6,7 +6,7 @@ The supported Renderer Agent control SHALL include Grok when production configur
 
 #### Scenario: User selects Grok for a new Thread
 - **WHEN** Grok inspection is ready and the user selects Grok before submission
-- **THEN** the Composer SHALL carry `codexhost/grok-native` or its bounded selected configuration for that exact create
+- **THEN** the Composer SHALL carry `codexplus/grok-native` or its bounded selected configuration for that exact create
 - **AND** the Agent SHALL freeze as Grok when submitted
 
 #### Scenario: Grok is not installed or unavailable

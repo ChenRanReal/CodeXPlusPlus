@@ -8,8 +8,8 @@ import {
   type HostScheduleDraft,
   type HostScheduleList,
   type HostScheduleTask,
-} from "@codexhost/shared-contracts";
-import { readNativeScheduleWorkspaces } from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/shared-contracts";
+import { readNativeScheduleWorkspaces } from "@codexplus/desktop-control/renderer-bindings";
 
 import { createRendererAgentIcon, rendererAgentLabel } from "../renderer-agent-icon.js";
 import { contextWindowOptionsForModel, thinkingOptionsForModel } from "../renderer-model-picker.js";

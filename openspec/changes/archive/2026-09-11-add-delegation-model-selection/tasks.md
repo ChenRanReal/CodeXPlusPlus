@@ -17,7 +17,7 @@
 ## 4. Runtime 与 CLI
 
 - [x] 4.1 扩展 Delegation Registry 和 loopback server，加入 Harness inspection 路由。
-- [x] 4.2 实现 `codexhost harness inspect <harness> [--cwd <path>] [--refresh true|false]`。
+- [x] 4.2 实现 `codexplus harness inspect <harness> [--cwd <path>] [--refresh true|false]`。
 - [x] 4.3 为 `delegate start` 增加 `--model` 与 `--thinking`，更新帮助、Launcher/npm 转发和 Delegation Skill。
 
 ## 5. 测试与验证

@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Script } from "node:vm";
-import { installHostExtension } from "@codexhost/harness-plugin-files";
+import { installHostExtension } from "@codexplus/harness-plugin-files";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { makeZip } from "../../../tests/fixtures/desktop-extension-zip.js";
 import { linkRendererExtensionModule } from "../src/renderer-extension-module.js";
@@ -115,7 +115,7 @@ it("links a prompt-vault-style async mount while leaving its backend exclusively
   });
   expect(root.textContent).toBe("notes, drafts");
   expect(root.moduleUrl).toBe(
-    `codexhost-extension://prompt-vault/${installed.activationId}/${installed.digest}/shared/view.mjs`,
+    `codexplus-extension://prompt-vault/${installed.activationId}/${installed.digest}/shared/view.mjs`,
   );
 });
 

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import type { ClientThreadSnapshot } from "@codexhost/shared-contracts";
+import type { ClientThreadSnapshot } from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { DataDir } from "../src/store.ts";
 import { Workspaces } from "../src/workspaces.ts";
@@ -69,7 +69,7 @@ for (const removal of [false, true])
     const reading = read();
     await requested.promise;
     queue = { items: removal ? [] : [item], pausedReason: null };
-    host.changed(row.id, "codexhost/thread/queue/updated");
+    host.changed(row.id, "codexplus/thread/queue/updated");
 
     const frames: Array<{
       type?: string;

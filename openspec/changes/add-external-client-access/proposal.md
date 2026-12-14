@@ -6,7 +6,7 @@
 
 ## What Changes
 
-- 新增**外部客户端**：`codexhost client add|list|remove` 登记有名字的客户端并签发令牌，删除即吊销。
+- 新增**外部客户端**：`codexplus client add|list|remove` 登记有名字的客户端并签发令牌，删除即吊销。
 - Runtime 增加一个面向外部客户端的本机监听，固定端口（可配置），并写出仅当前用户可读、不含令牌的端点描述文件。CLI 在没有 Host 提供的连接参数、但给了客户端令牌时，通过它连接；Host 拉起的进程行为不变。
 - 外部客户端可调用现有全部委派与 Thread 操作。不指定父 Thread 发起的委派以该客户端为来源，`thread list --client <name>` 可列出。这些 Thread 和其他 Thread 一样出现在 Desktop 侧栏；按客户端分组另行提案。
 - 新增 Thread **引用**：`delegate start --ref <uri>` 可重复，子委派继承父 Thread 的引用；`thread read`/`list` 返回引用，`thread list --ref <uri>` 按引用过滤。

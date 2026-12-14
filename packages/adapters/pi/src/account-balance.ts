@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   harnessAccountSnapshotSchema,
   type HarnessAccountSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /**
  * Pi authenticates each provider separately. DeepSeek publishes a prepaid

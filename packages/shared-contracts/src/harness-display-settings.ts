@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-export const HARNESS_DISPLAY_GET_METHOD = "codexhost/harness/display-settings/get";
-export const HARNESS_DISPLAY_CHANGED_METHOD = "codexhost/harness/display-settings/changed";
+export const HARNESS_DISPLAY_GET_METHOD = "codexplus/harness/display-settings/get";
+export const HARNESS_DISPLAY_CHANGED_METHOD = "codexplus/harness/display-settings/changed";
 export const HARNESS_DISPLAY_CAPABILITIES_METHOD =
-  "codexhost/harness/display-settings/capabilities";
+  "codexplus/harness/display-settings/capabilities";
 export const harnessDisplayCapabilitiesSchema = z.object({ events: z.boolean() });
 
-export const HARNESS_DISPLAY_SET_METHOD = "codexhost/harness/display-settings/set";
+export const HARNESS_DISPLAY_SET_METHOD = "codexplus/harness/display-settings/set";
 
 /** Machine-local presentation only; never changes Harness availability or enablement. */
 export const harnessDisplayEntriesSchema = z

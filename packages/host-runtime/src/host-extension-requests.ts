@@ -1,15 +1,15 @@
-import { backendIpcErrorMessage } from "@codexhost/extension-backend";
+import { backendIpcErrorMessage } from "@codexplus/extension-backend";
 import {
   hostExtensionInstallationMetadata,
   HostExtensionInstallConflict,
   HostExtensionSettingsRevisionConflict,
-} from "@codexhost/harness-plugin-files";
+} from "@codexplus/harness-plugin-files";
 import {
   HOST_EXTENSIONS_RPC as RPC,
   hostExtensionsRpcSchemas as schemas,
   jsonValueSchema,
   type HostExtensionManagementMethod,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ConsoleHostReply } from "./app-server-host.js";
 import type { HostExtensionManager } from "./host-extension-manager.js";
 

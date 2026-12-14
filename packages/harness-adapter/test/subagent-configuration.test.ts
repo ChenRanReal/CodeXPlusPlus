@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import {
   configureSubagentEvent,
   inheritSubagentConfiguration,

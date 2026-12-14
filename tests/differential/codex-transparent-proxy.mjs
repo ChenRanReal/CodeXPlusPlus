@@ -13,7 +13,7 @@ const MAX_PROTOCOL_ERROR_PREVIEW = 160;
 const INITIALIZE_PARAMS = {
   clientInfo: {
     name: "codex_app_server_daemon",
-    title: "codexhost Gate A differential",
+    title: "codexplus Gate A differential",
     version: "0.0.0",
   },
   capabilities: {
@@ -26,10 +26,10 @@ function cleanEnvironment(codexHome) {
   const environment = { ...process.env, CODEX_HOME: codexHome };
   for (const key of [
     "CODEX_CLI_PATH",
-    "CODEXHOST_STOCK_CODEX_PATH",
-    "CODEXHOST_PROBE_OUTPUT",
-    "CODEXHOST_DESKTOP_VERSION",
-    "CODEXHOST_INSTALL_ROOT",
+    "CODEXPLUS_STOCK_CODEX_PATH",
+    "CODEXPLUS_PROBE_OUTPUT",
+    "CODEXPLUS_DESKTOP_VERSION",
+    "CODEXPLUS_INSTALL_ROOT",
   ]) {
     delete environment[key];
   }
@@ -74,7 +74,7 @@ function commandSpec(executable, shim, codexHome, prefixArguments = []) {
     prefixArguments,
     environment: {
       ...cleanEnvironment(codexHome),
-      CODEXHOST_STOCK_CODEX_PATH: executable,
+      CODEXPLUS_STOCK_CODEX_PATH: executable,
     },
   };
 }
@@ -255,7 +255,7 @@ async function appServerSession(spec, { live = false } = {}) {
     if (typeof threadId !== "string") throw new Error("thread/start did not return a thread id");
     const threadRead = await request("thread/read", { threadId, includeTurns: true });
     const threadResume = await request("thread/resume", { threadId });
-    const unknownMethod = await request("codexhost/unknown-method", {});
+    const unknownMethod = await request("codexplus/unknown-method", {});
     const responses = {
       initialize,
       modelList,
@@ -377,7 +377,7 @@ export async function runDifferential({
   live = false,
 }) {
   fs.mkdirSync(temporaryParent, { recursive: true });
-  const temporaryRoot = fs.mkdtempSync(path.join(temporaryParent, "codexhost-gate-a-"));
+  const temporaryRoot = fs.mkdtempSync(path.join(temporaryParent, "codexplus-gate-a-"));
   const directCodexHome = path.join(temporaryRoot, "direct-codex-home");
   const shimCodexHome = path.join(temporaryRoot, "shim-codex-home");
   fs.mkdirSync(directCodexHome, { recursive: true });
@@ -465,7 +465,7 @@ if (executedFile === fileURLToPath(import.meta.url)) {
     stockCodexPath: path.resolve(stockCodexPath),
     shimPath: path.resolve(shimPath),
     outputPath: outputPath ? path.resolve(outputPath) : undefined,
-    live: process.env.CODEXHOST_GATE_A_LIVE === "1",
+    live: process.env.CODEXPLUS_GATE_A_LIVE === "1",
   });
   console.log(JSON.stringify(result, null, 2));
   if (!result.byteLayerEqual || result.unknownDifferences.length > 0) process.exitCode = 1;

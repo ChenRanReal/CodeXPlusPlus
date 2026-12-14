@@ -10,7 +10,7 @@ import {
   type HarnessInspection,
   type HarnessPreferencePatch,
   type HarnessPreferenceSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../src/settings/icons.js", () => ({

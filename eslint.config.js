@@ -15,7 +15,7 @@ const javaScriptFiles = [
 export default [
   {
     ignores: [
-      ".codexhost/**",
+      ".codexplus/**",
       ".pi/**",
       ".work/**",
       // Independently installed Next.js site has its own ESLint configuration.

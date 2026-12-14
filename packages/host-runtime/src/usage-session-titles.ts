@@ -1,6 +1,6 @@
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
-import { usageSessionTitle } from "@codexhost/harness-adapter/usage-statistics";
-import type { UsageStatisticsResult, UsageStatisticsSession } from "@codexhost/shared-contracts";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
+import { usageSessionTitle } from "@codexplus/harness-adapter/usage-statistics";
+import type { UsageStatisticsResult, UsageStatisticsSession } from "@codexplus/shared-contracts";
 
 export type UsageSessionTitleRecord = Pick<
   StoredThreadRecordV1,

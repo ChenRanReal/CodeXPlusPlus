@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile, rename, unlink, writeFile } from "node:fs/promises";
-import type { HarnessAccountSnapshot, HarnessLocalizations } from "@codexhost/shared-contracts";
+import type { HarnessAccountSnapshot, HarnessLocalizations } from "@codexplus/shared-contracts";
 import os from "node:os";
 import path from "node:path";
 

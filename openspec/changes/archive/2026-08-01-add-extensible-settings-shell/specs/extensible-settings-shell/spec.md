@@ -1,10 +1,10 @@
 ## ADDED Requirements
 
-### Requirement: Codex Renderer exposes one codexhost settings shell
-The Renderer Extension SHALL install one window-scoped codexhost settings shell and one owned icon-only settings trigger immediately before the verified Codex application-header action group. The shell and trigger SHALL remain independent of Composer, Thread, Harness, Model, Thinking, and submission state.
+### Requirement: Codex Renderer exposes one codexplus settings shell
+The Renderer Extension SHALL install one window-scoped codexplus settings shell and one owned icon-only settings trigger immediately before the verified Codex application-header action group. The shell and trigger SHALL remain independent of Composer, Thread, Harness, Model, Thinking, and submission state.
 
 #### Scenario: User opens settings from the application header
-- **WHEN** the user activates the owned codexhost icon in the Codex application header
+- **WHEN** the user activates the owned codexplus icon in the Codex application header
 - **THEN** the window-scoped settings dialog SHALL open on its default Overview page
 - **AND** Agent, Model, Composer phase, and native create state SHALL remain unchanged
 
@@ -49,7 +49,7 @@ The settings shell SHALL render inside an owned Shadow Root with owned CSS and b
 
 #### Scenario: Codex visual implementation changes
 - **WHEN** a later Codex release renames or removes the private settings classes, tokens, routes, or components observed during design review
-- **THEN** the codexhost settings shell SHALL continue to render from its owned DOM and CSS
+- **THEN** the codexplus settings shell SHALL continue to render from its owned DOM and CSS
 - **AND** no production selector or import SHALL depend on those private implementation details
 
 #### Scenario: Codex private theme CSS changes

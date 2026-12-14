@@ -14,20 +14,20 @@ use std::time::Duration;
 use std::time::Instant;
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-use codexhost_platform::CUSTOM_INSTALL_ROOT_ENV;
+use codexplus_platform::CUSTOM_INSTALL_ROOT_ENV;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-use codexhost_platform::parent_process_id;
-use codexhost_platform::{CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV};
+use codexplus_platform::parent_process_id;
+use codexplus_platform::{CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV};
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-use codexhost_platform::{process_exists, process_snapshot};
-use codexhost_shim::{HOST_NODE_PATH_ENV, HOST_RUNTIME_PATH_ENV, REMOTE_SSH_MANAGED_ENV};
+use codexplus_platform::{process_exists, process_snapshot};
+use codexplus_shim::{HOST_NODE_PATH_ENV, HOST_RUNTIME_PATH_ENV, REMOTE_SSH_MANAGED_ENV};
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
 use fs2::FileExt;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 use std::os::unix::fs::MetadataExt;
 
 fn shim_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_codexhost-shim"))
+    PathBuf::from(env!("CARGO_BIN_EXE_codexplus-shim"))
 }
 
 fn fake_codex_path() -> PathBuf {
@@ -41,7 +41,7 @@ fn node_repl_proxy_preserves_stdio_and_explicit_proxy_configuration() {
     let node = directory.join("node.exe");
     fs::copy(fake_codex_path(), &node).unwrap();
     fs::copy(fake_codex_path(), directory.join("node_repl.exe")).unwrap();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_codexhost-node-repl"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_codexplus-node-repl"))
         .args(["--fixture-option", "two words"])
         .env("NODE_REPL_NODE_PATH", &node)
         .env("HTTP_PROXY", "http://explicit.invalid:3128")
@@ -77,7 +77,7 @@ fn node_repl_proxy_preserves_stdio_and_explicit_proxy_configuration() {
 #[cfg(target_os = "windows")]
 #[test]
 fn node_repl_proxy_does_not_search_path_for_missing_runtime() {
-    let output = Command::new(env!("CARGO_BIN_EXE_codexhost-node-repl"))
+    let output = Command::new(env!("CARGO_BIN_EXE_codexplus-node-repl"))
         .env_remove("NODE_REPL_NODE_PATH")
         .stdin(Stdio::null())
         .output()
@@ -119,10 +119,10 @@ fn desktop_helpers_do_not_reenter_host_runtime() {
             .env("FAKE_CODEX_PRINT_INVOCATION", "1")
             .env("FAKE_CODEX_ROUTE_RESPONSE", "1")
             .env("CODEX_INTERNAL_ORIGINATOR_OVERRIDE", "Codex Desktop")
-            .env("CODEXHOST_LAUNCHER_PID", process::id().to_string())
-            .env("CODEXHOST_DATA_DIR", &directory)
-            .env_remove("CODEXHOST_NPM_NODE_PATH")
-            .env_remove("CODEXHOST_NPM_PACKAGE_ROOT")
+            .env("CODEXPLUS_LAUNCHER_PID", process::id().to_string())
+            .env("CODEXPLUS_DATA_DIR", &directory)
+            .env_remove("CODEXPLUS_NPM_NODE_PATH")
+            .env_remove("CODEXPLUS_NPM_PACKAGE_ROOT")
             .env(STOCK_CODEX_PATH_ENV, fake_codex_path())
             .env(CODEX_CLI_PATH_ENV, shim_path())
             .env(HOST_NODE_PATH_ENV, fake_codex_path())
@@ -170,7 +170,7 @@ fn temporary_directory() -> PathBuf {
     loop {
         let directory_id = NEXT_DIRECTORY_ID.fetch_add(1, Ordering::Relaxed);
         let path = std::env::temp_dir().join(format!(
-            "codexhost-shim-test-{}-{directory_id}",
+            "codexplus-shim-test-{}-{directory_id}",
             process::id(),
         ));
         match fs::create_dir(&path) {
@@ -205,12 +205,12 @@ fn run_shim(
     let mut command = Command::new(shim_path());
     command
         .args(arguments)
-        .env_remove("CODEXHOST_LAUNCHER_PID")
-        .env_remove("CODEXHOST_LAUNCHER_EXECUTABLE")
+        .env_remove("CODEXPLUS_LAUNCHER_PID")
+        .env_remove("CODEXPLUS_LAUNCHER_EXECUTABLE")
         .env_remove(HOST_NODE_PATH_ENV)
         .env_remove(HOST_RUNTIME_PATH_ENV)
         .env_remove(REMOTE_SSH_MANAGED_ENV)
-        .env_remove("CODEXHOST_REMOTE_LISTENER_CHILD")
+        .env_remove("CODEXPLUS_REMOTE_LISTENER_CHILD")
         .env(STOCK_CODEX_PATH_ENV, fake_codex_path())
         .env(CODEX_CLI_PATH_ENV, shim_path())
         .stdin(Stdio::piped())
@@ -469,7 +469,7 @@ fn production_shim_ignores_gate_capture_environment() {
         b"request",
         &[],
         &[(
-            "CODEXHOST_PROBE_OUTPUT",
+            "CODEXPLUS_PROBE_OUTPUT",
             output_directory.to_str().expect("UTF-8 test path"),
         )],
     );
@@ -551,7 +551,7 @@ fn macos_browser_helpers_replace_the_shim_process_with_the_official_cli() {
         let ready = directory.join("helper-ready");
         let mut command = Command::new(shim_path());
         for (key, _) in std::env::vars_os() {
-            if key.to_string_lossy().starts_with("CODEXHOST_") {
+            if key.to_string_lossy().starts_with("CODEXPLUS_") {
                 command.env_remove(key);
             }
         }
@@ -605,12 +605,12 @@ fn macos_desktop_exec_server_replaces_the_shim_process_with_the_official_cli() {
         .env("FAKE_CODEX_HELPER_DEPTH", "0")
         .env("FAKE_CODEX_HOST_RUNTIME_READY", &ready)
         .env("FAKE_CODEX_HOST_RUNTIME_EOF_DELAY_MS", "0")
-        .env("CODEXHOST_LAUNCHER_PID", process::id().to_string())
+        .env("CODEXPLUS_LAUNCHER_PID", process::id().to_string())
         .env(
-            "CODEXHOST_LAUNCHER_EXECUTABLE",
+            "CODEXPLUS_LAUNCHER_EXECUTABLE",
             std::env::current_exe().unwrap(),
         )
-        .env("CODEXHOST_DATA_DIR", &directory)
+        .env("CODEXPLUS_DATA_DIR", &directory)
         .env_remove(REMOTE_SSH_MANAGED_ENV)
         .env(STOCK_CODEX_PATH_ENV, &cli)
         .env(CODEX_CLI_PATH_ENV, shim_path())
@@ -649,7 +649,7 @@ fn macos_browser_helper_preserving_only_cli_override_reaches_official_cli() {
     let bundle = macos_fixture_bundle(&directory);
     let mut command = Command::new(shim_path());
     for (key, _) in std::env::vars_os() {
-        if key.to_string_lossy().starts_with("CODEXHOST_") {
+        if key.to_string_lossy().starts_with("CODEXPLUS_") {
             command.env_remove(key);
         }
     }
@@ -678,7 +678,7 @@ fn macos_browser_sandbox_without_cli_environment_reaches_official_cli() {
     let bundle = macos_fixture_bundle(&directory);
     let mut command = Command::new(shim_path());
     for (key, _) in std::env::vars_os() {
-        if key.to_string_lossy().starts_with("CODEXHOST_") {
+        if key.to_string_lossy().starts_with("CODEXPLUS_") {
             command.env_remove(key);
         }
     }
@@ -777,7 +777,7 @@ fn macos_browser_sandbox_fallback_rejects_unrelated_commands() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(!output.status.success(), "{stderr}");
         assert!(output.stdout.is_empty());
-        assert!(stderr.contains("CODEXHOST_STOCK_CODEX_PATH is required"));
+        assert!(stderr.contains("CODEXPLUS_STOCK_CODEX_PATH is required"));
     }
     fs::remove_dir_all(directory).unwrap();
 }
@@ -874,14 +874,14 @@ fn assert_macos_native_helper_routing(nested_cli: bool, launcher: LauncherState)
             .env("FAKE_CODEX_HELPER_EXECUTABLE", fake_codex_path())
             .env("FAKE_CODEX_PRINT_INVOCATION", "1")
             .env("FAKE_CODEX_ROUTE_RESPONSE", "1")
-            .env("CODEXHOST_LAUNCHER_PID", launcher_id.to_string())
+            .env("CODEXPLUS_LAUNCHER_PID", launcher_id.to_string())
             .env(
-                "CODEXHOST_LAUNCHER_EXECUTABLE",
+                "CODEXPLUS_LAUNCHER_EXECUTABLE",
                 std::env::current_exe().unwrap(),
             )
-            .env("CODEXHOST_DATA_DIR", &directory)
-            .env_remove("CODEXHOST_NPM_NODE_PATH")
-            .env_remove("CODEXHOST_NPM_PACKAGE_ROOT")
+            .env("CODEXPLUS_DATA_DIR", &directory)
+            .env_remove("CODEXPLUS_NPM_NODE_PATH")
+            .env_remove("CODEXPLUS_NPM_PACKAGE_ROOT")
             .env_remove(REMOTE_SSH_MANAGED_ENV)
             .env(STOCK_CODEX_PATH_ENV, &cli)
             .env(CODEX_CLI_PATH_ENV, shim_path())
@@ -942,12 +942,12 @@ fn run_unmanaged_bundle_app_server(
         .env("FAKE_CODEX_HELPER_EXECUTABLE", fake_codex_path())
         .env("FAKE_CODEX_PRINT_INVOCATION", "1")
         .env("FAKE_CODEX_ROUTE_RESPONSE", "1")
-        .env_remove("CODEXHOST_LAUNCHER_PID")
-        .env_remove("CODEXHOST_LAUNCHER_EXECUTABLE")
-        .env_remove("CODEXHOST_NPM_NODE_PATH")
-        .env_remove("CODEXHOST_NPM_PACKAGE_ROOT")
+        .env_remove("CODEXPLUS_LAUNCHER_PID")
+        .env_remove("CODEXPLUS_LAUNCHER_EXECUTABLE")
+        .env_remove("CODEXPLUS_NPM_NODE_PATH")
+        .env_remove("CODEXPLUS_NPM_PACKAGE_ROOT")
         .env_remove(REMOTE_SSH_MANAGED_ENV)
-        .env("CODEXHOST_DATA_DIR", data_directory)
+        .env("CODEXPLUS_DATA_DIR", data_directory)
         .env(
             STOCK_CODEX_PATH_ENV,
             bundle.join("Contents/Resources/codex"),
@@ -1100,7 +1100,7 @@ fn managed_remote_listener_refuses_a_local_launcher_session_or_missing_data_dire
     static NEXT_GUARD_DIRECTORY_ID: AtomicU64 = AtomicU64::new(0);
 
     let directory = PathBuf::from("/tmp").join(format!(
-        "codexhost-remote-guard-{}-{}",
+        "codexplus-remote-guard-{}-{}",
         process::id(),
         NEXT_GUARD_DIRECTORY_ID.fetch_add(1, Ordering::Relaxed),
     ));
@@ -1110,20 +1110,20 @@ fn managed_remote_listener_refuses_a_local_launcher_session_or_missing_data_dire
         (
             true,
             true,
-            "refusing to start the managed remote listener inside a local codexhost Desktop session",
+            "refusing to start the managed remote listener inside a local codexplus Desktop session",
         ),
         (
             false,
             false,
-            "refusing to start the managed remote listener without CODEXHOST_DATA_DIR",
+            "refusing to start the managed remote listener without CODEXPLUS_DATA_DIR",
         ),
     ] {
         let mut command = Command::new(shim_path());
         command
             .args(["app-server", "--listen", "unix://"])
-            .env_remove("CODEXHOST_LAUNCHER_EXECUTABLE")
-            .env_remove("CODEXHOST_REMOTE_LISTENER_CHILD")
-            .env_remove("CODEXHOST_DATA_DIR")
+            .env_remove("CODEXPLUS_LAUNCHER_EXECUTABLE")
+            .env_remove("CODEXPLUS_REMOTE_LISTENER_CHILD")
+            .env_remove("CODEXPLUS_DATA_DIR")
             .env(STOCK_CODEX_PATH_ENV, fake_codex_path())
             .env(HOST_NODE_PATH_ENV, fake_codex_path())
             .env(HOST_RUNTIME_PATH_ENV, fake_codex_path())
@@ -1134,12 +1134,12 @@ fn managed_remote_listener_refuses_a_local_launcher_session_or_missing_data_dire
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         if launcher {
-            command.env("CODEXHOST_LAUNCHER_PID", process::id().to_string());
+            command.env("CODEXPLUS_LAUNCHER_PID", process::id().to_string());
         } else {
-            command.env_remove("CODEXHOST_LAUNCHER_PID");
+            command.env_remove("CODEXPLUS_LAUNCHER_PID");
         }
         if data_directory {
-            command.env("CODEXHOST_DATA_DIR", directory.join("data"));
+            command.env("CODEXPLUS_DATA_DIR", directory.join("data"));
         }
         let output = command.output().expect("run guarded remote listener");
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -1185,7 +1185,7 @@ fn windows_browser_sandbox_without_cli_environment_reaches_official_cli() {
     let installation_root = windows_fixture_installation(&directory);
     let mut command = Command::new(shim_path());
     for (key, _) in std::env::vars_os() {
-        if key.to_string_lossy().starts_with("CODEXHOST_") {
+        if key.to_string_lossy().starts_with("CODEXPLUS_") {
             command.env_remove(key);
         }
     }
@@ -1283,7 +1283,7 @@ fn windows_browser_sandbox_fallback_rejects_unrelated_commands() {
         assert!(!output.status.success(), "{stderr}");
         assert!(output.stdout.is_empty());
         assert!(
-            stderr.contains("CODEXHOST_STOCK_CODEX_PATH is required"),
+            stderr.contains("CODEXPLUS_STOCK_CODEX_PATH is required"),
             "{stderr}"
         );
     }
@@ -1387,7 +1387,7 @@ fn managed_desktop_listener_detaches_and_reuses_a_matching_socket_owner() {
 fn assert_managed_remote_listener_session(session: &str) {
     static NEXT_REMOTE_DIRECTORY_ID: AtomicU64 = AtomicU64::new(0);
 
-    let directory = std::env::var_os("CODEXHOST_TEST_SHORT_TMPDIR")
+    let directory = std::env::var_os("CODEXPLUS_TEST_SHORT_TMPDIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/tmp"))
         .join(format!(
@@ -1403,8 +1403,8 @@ fn assert_managed_remote_listener_session(session: &str) {
     let ready = directory.join("ready");
     let started = Instant::now();
     let child = Command::new(shim_path())
-        .env_remove("CODEXHOST_LAUNCHER_PID")
-        .env_remove("CODEXHOST_LAUNCHER_EXECUTABLE")
+        .env_remove("CODEXPLUS_LAUNCHER_PID")
+        .env_remove("CODEXPLUS_LAUNCHER_EXECUTABLE")
         .args([
             "-c",
             "features.code_mode_host=true",
@@ -1414,12 +1414,12 @@ fn assert_managed_remote_listener_session(session: &str) {
         ])
         .env_remove(HOST_NODE_PATH_ENV)
         .env_remove(HOST_RUNTIME_PATH_ENV)
-        .env_remove("CODEXHOST_REMOTE_LISTENER_CHILD")
+        .env_remove("CODEXPLUS_REMOTE_LISTENER_CHILD")
         .env(STOCK_CODEX_PATH_ENV, fake_codex_path())
         .env(CODEX_CLI_PATH_ENV, shim_path())
         .env(REMOTE_SSH_MANAGED_ENV, "1")
-        .env("CODEXHOST_DATA_DIR", directory.join("data"))
-        .env("CODEXHOST_REMOTE_EXECUTION_SESSION", session)
+        .env("CODEXPLUS_DATA_DIR", directory.join("data"))
+        .env("CODEXPLUS_REMOTE_EXECUTION_SESSION", session)
         .env("CODEX_HOME", &codex_home)
         .env("FAKE_CODEX_UNIX_LISTENER_PATH", &socket)
         .env("FAKE_CODEX_READY_PATH", &ready)
@@ -1485,8 +1485,8 @@ fn assert_managed_remote_listener_session(session: &str) {
     let repeated_started = Instant::now();
     let reconnect = || {
         Command::new(shim_path())
-            .env_remove("CODEXHOST_LAUNCHER_PID")
-            .env_remove("CODEXHOST_LAUNCHER_EXECUTABLE")
+            .env_remove("CODEXPLUS_LAUNCHER_PID")
+            .env_remove("CODEXPLUS_LAUNCHER_EXECUTABLE")
             .args([
                 "-c",
                 "features.code_mode_host=true",
@@ -1496,12 +1496,12 @@ fn assert_managed_remote_listener_session(session: &str) {
             ])
             .env_remove(HOST_NODE_PATH_ENV)
             .env_remove(HOST_RUNTIME_PATH_ENV)
-            .env_remove("CODEXHOST_REMOTE_LISTENER_CHILD")
+            .env_remove("CODEXPLUS_REMOTE_LISTENER_CHILD")
             .env(STOCK_CODEX_PATH_ENV, fake_codex_path())
             .env(CODEX_CLI_PATH_ENV, shim_path())
             .env(REMOTE_SSH_MANAGED_ENV, "1")
-            .env("CODEXHOST_DATA_DIR", directory.join("data"))
-            .env("CODEXHOST_REMOTE_EXECUTION_SESSION", session)
+            .env("CODEXPLUS_DATA_DIR", directory.join("data"))
+            .env("CODEXPLUS_REMOTE_EXECUTION_SESSION", session)
             .env("CODEX_HOME", &codex_home)
             .env("FAKE_CODEX_UNIX_LISTENER_PATH", &socket)
             .env("FAKE_CODEX_READY_PATH", &ready)
@@ -1538,8 +1538,8 @@ fn assert_managed_remote_listener_session(session: &str) {
     let alternate_stock = directory.join("alternate-fake-codex");
     fs::copy(fake_codex_path(), &alternate_stock).expect("copy alternate stock Codex fixture");
     let mismatched = Command::new(shim_path())
-        .env_remove("CODEXHOST_LAUNCHER_PID")
-        .env_remove("CODEXHOST_LAUNCHER_EXECUTABLE")
+        .env_remove("CODEXPLUS_LAUNCHER_PID")
+        .env_remove("CODEXPLUS_LAUNCHER_EXECUTABLE")
         .args([
             "-c",
             "features.code_mode_host=true",
@@ -1549,12 +1549,12 @@ fn assert_managed_remote_listener_session(session: &str) {
         ])
         .env_remove(HOST_NODE_PATH_ENV)
         .env_remove(HOST_RUNTIME_PATH_ENV)
-        .env_remove("CODEXHOST_REMOTE_LISTENER_CHILD")
+        .env_remove("CODEXPLUS_REMOTE_LISTENER_CHILD")
         .env(STOCK_CODEX_PATH_ENV, &alternate_stock)
         .env(CODEX_CLI_PATH_ENV, shim_path())
         .env(REMOTE_SSH_MANAGED_ENV, "1")
-        .env("CODEXHOST_DATA_DIR", directory.join("data"))
-        .env("CODEXHOST_REMOTE_EXECUTION_SESSION", session)
+        .env("CODEXPLUS_DATA_DIR", directory.join("data"))
+        .env("CODEXPLUS_REMOTE_EXECUTION_SESSION", session)
         .env("CODEX_HOME", &codex_home)
         .env("FAKE_CODEX_UNIX_LISTENER_PATH", &socket)
         .env("FAKE_CODEX_READY_PATH", &ready)
@@ -1691,7 +1691,7 @@ fn remote_lifecycle_terminates_only_the_matching_socket_listener() {
         .expect("listener root PID");
 
     let output = Command::new(shim_path())
-        .args(["--codexhost-remote-terminate", "stock", "--socket"])
+        .args(["--codexplus-remote-terminate", "stock", "--socket"])
         .arg(&socket)
         .arg("--stock-codex")
         .arg(fake_codex_path())
@@ -1739,7 +1739,7 @@ fn remote_lifecycle_refuses_a_mismatched_installed_command() {
     let _ = wait_for_file(&ready, Duration::from_secs(2));
 
     let output = Command::new(shim_path())
-        .args(["--codexhost-remote-terminate", "stock", "--socket"])
+        .args(["--codexplus-remote-terminate", "stock", "--socket"])
         .arg(&socket)
         .arg("--stock-codex")
         .arg(directory.join("different-codex"))
@@ -1887,7 +1887,7 @@ fn host_runtime_shim(directory: &std::path::Path, ready: &std::path::Path) -> pr
         .env(STOCK_CODEX_PATH_ENV, fake_codex_path())
         .env(HOST_NODE_PATH_ENV, fake_codex_path())
         .env(HOST_RUNTIME_PATH_ENV, fake_codex_path())
-        .env("CODEXHOST_DATA_DIR", directory)
+        .env("CODEXPLUS_DATA_DIR", directory)
         .env("FAKE_CODEX_HOST_RUNTIME_READY", ready)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -1907,7 +1907,7 @@ fn legacy_host_runtime_shim(
         .env_remove(HOST_NODE_PATH_ENV)
         .env_remove(HOST_RUNTIME_PATH_ENV)
         .env(STOCK_CODEX_PATH_ENV, runtime)
-        .env("CODEXHOST_DATA_DIR", directory)
+        .env("CODEXPLUS_DATA_DIR", directory)
         .env("FAKE_CODEX_HOST_RUNTIME_READY", ready)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -2768,7 +2768,7 @@ fn replacement_does_not_signal_an_exact_owner_with_a_mismatched_executable() {
 
     assert!(
         mismatched_process_was_not_signalled,
-        "replacement signalled a live exact owner whose executable was not codexhost"
+        "replacement signalled a live exact owner whose executable was not codexplus"
     );
     assert!(
         claimed_child_was_not_signalled,
@@ -3213,7 +3213,7 @@ fn cleans_an_escaped_descendant_after_the_cli_root_exits() {
         .env("FAKE_CODEX_SPAWN_CHILD", "1")
         .env("FAKE_CODEX_ROOT_EXIT", "1")
         .env("FAKE_CODEX_ROOT_EXIT_ON_INPUT", "1")
-        .env("CODEXHOST_TEST_PROCESS_OBSERVATIONS", &observations)
+        .env("CODEXPLUS_TEST_PROCESS_OBSERVATIONS", &observations)
         .env("FAKE_CODEX_CHILD_NEW_GROUP", "1")
         .env("FAKE_CODEX_CHILD_READY_PATH", &child_ready)
         .env("FAKE_CODEX_READY_PATH", &ready)

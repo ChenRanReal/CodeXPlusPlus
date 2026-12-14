@@ -60,7 +60,7 @@ describe("shared development Host decision", () => {
         }),
       ).toBe(expected);
       expect(ask).toHaveBeenCalledExactlyOnceWith(
-        "codexhost dev: Host updated; Web is using the old Host.\nRestart Host? Running tasks will stop. [y/N]: ",
+        "codexplus dev: Host updated; Web is using the old Host.\nRestart Host? Running tasks will stop. [y/N]: ",
       );
       expect(log).toHaveBeenCalledTimes(expected ? 0 : 1);
       if (!expected) expect(log.mock.calls[0][0]).toContain("old Host");
@@ -98,7 +98,7 @@ describe("shared development Host decision", () => {
   });
 
   it("requires a live pid, tolerates stale/invalid records, and treats EPERM as alive", async () => {
-    const data = await mkdtemp(path.join(tmpdir(), "codexhost-owner-"));
+    const data = await mkdtemp(path.join(tmpdir(), "codexplus-owner-"));
     const file = path.join(data, "shared-host-ready.json");
     try {
       expect(await readRunningHost(data)).toBeNull();

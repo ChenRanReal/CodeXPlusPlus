@@ -7,7 +7,7 @@ import {
   type HostExtensionPageModule,
   type HostExtensionRuntimeEntry,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { installDesktopExtensionHost } from "./desktop-extension-host.js";
 import type { RendererModelClient } from "./renderer-model-client.js";
 

@@ -5,8 +5,8 @@ import path from "node:path";
 import { homedir } from "node:os";
 import { z } from "zod";
 import { Transform, type TransformCallback } from "node:stream";
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
-import { parseJsonFrame } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
+import { parseJsonFrame } from "@codexplus/protocol-core";
 
 type RegisterServer = (server: JsonObject, cwd?: string) => JsonObject | undefined;
 
@@ -304,7 +304,7 @@ export async function desktopNativeMcpOverrides(
       }
     }
   } catch {
-    process.stderr.write("codexhost: Desktop browser MCP configuration could not be read\n");
+    process.stderr.write("codexplus: Desktop browser MCP configuration could not be read\n");
   }
   return overrides;
 }

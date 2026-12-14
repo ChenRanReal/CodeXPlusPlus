@@ -5,7 +5,7 @@ Shared Contracts SHALL 导出浏览器安全的类型和 Runtime Schema，用于
 
 #### Scenario: Renderer 校验 ready 检查结果
 - **WHEN** Renderer 收到包含有效 Model Ref、Model 标签、Thinking 请求选项、默认值和结构化能力的 ready 检查结果
-- **THEN** 公共 Runtime Schema 接受完整值，且不引入 Node.js、Electron、Harness SDK 或其他 codexhost 包
+- **THEN** 公共 Runtime Schema 接受完整值，且不引入 Node.js、Electron、Harness SDK 或其他 codexplus 包
 
 #### Scenario: 检查结果泄露原生配置
 - **WHEN** Catalog 条目、Thinking 选项或检查结果包含 Provider 对象、base URL、价格、路径、凭证、budget、`thinkingLevelMap`、上游参数或任意原生 payload

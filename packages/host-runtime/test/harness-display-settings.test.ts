@@ -8,8 +8,8 @@ describe("shared Harness display settings", () => {
   it("shares writes across Hosts, migrates once, and persists an explicit reset", async () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "harness-display-"));
     try {
-      const desktop = new HarnessDisplaySettingsStore({ CODEXHOST_DATA_DIR: directory });
-      const web = new HarnessDisplaySettingsStore({ CODEXHOST_DATA_DIR: directory });
+      const desktop = new HarnessDisplaySettingsStore({ CODEXPLUS_DATA_DIR: directory });
+      const web = new HarnessDisplaySettingsStore({ CODEXPLUS_DATA_DIR: directory });
       expect(await desktop.get()).toEqual({ entries: null });
       const legacy = [{ agent: "pi", section: "more" as const }];
       await desktop.set({ entries: legacy, initializeOnly: true });
@@ -22,7 +22,7 @@ describe("shared Harness display settings", () => {
       await web.set({ entries: [] });
       expect(await desktop.set({ entries: legacy, initializeOnly: true })).toEqual({ entries: [] });
       expect(
-        await new HarnessDisplaySettingsStore({ CODEXHOST_DATA_DIR: directory }).get(),
+        await new HarnessDisplaySettingsStore({ CODEXPLUS_DATA_DIR: directory }).get(),
       ).toEqual({ entries: [] });
     } finally {
       await rm(directory, { recursive: true, force: true });
@@ -31,7 +31,7 @@ describe("shared Harness display settings", () => {
   it("does not overwrite a concurrent initial migration", async () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "harness-display-"));
     try {
-      const store = new HarnessDisplaySettingsStore({ CODEXHOST_DATA_DIR: directory });
+      const store = new HarnessDisplaySettingsStore({ CODEXPLUS_DATA_DIR: directory });
       const first = [{ agent: "pi", section: "more" as const }];
       const second = [{ agent: "grok", section: "main" as const }];
       await Promise.all([
@@ -48,7 +48,7 @@ describe("shared Harness display settings", () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "harness-display-"));
     try {
       await writeFile(path.join(directory, "harness-display-settings-v1.json"), "invalid");
-      const store = new HarnessDisplaySettingsStore({ CODEXHOST_DATA_DIR: directory });
+      const store = new HarnessDisplaySettingsStore({ CODEXPLUS_DATA_DIR: directory });
       await expect(store.get()).rejects.toThrow("Could not read");
       await expect(store.set({ entries: [], initializeOnly: true })).rejects.toThrow(
         "Could not read",

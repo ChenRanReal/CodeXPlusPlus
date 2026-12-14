@@ -1,5 +1,5 @@
-import { packageMetadata as harnessAdapter } from "@codexhost/harness-adapter";
-import { WORKSPACE_CONTRACT_VERSION } from "@codexhost/shared-contracts";
+import { packageMetadata as harnessAdapter } from "@codexplus/harness-adapter";
+import { WORKSPACE_CONTRACT_VERSION } from "@codexplus/shared-contracts";
 
 export {
   AntigravityAdapter,
@@ -36,7 +36,7 @@ export {
   parseAndFormatAntigravityCommand,
 } from "./slash-commands.js";
 export const packageMetadata = {
-  name: "@codexhost/adapter-antigravity",
+  name: "@codexplus/adapter-antigravity",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
   adapterContract: harnessAdapter.name,
 } as const;

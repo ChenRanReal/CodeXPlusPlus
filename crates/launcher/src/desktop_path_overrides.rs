@@ -18,7 +18,7 @@ pub(crate) fn forwarded(
     let variables = variables.into_iter().collect::<Vec<_>>();
     if variables
         .iter()
-        .any(|(name, value)| name == "CODEXHOST_REMOTE_SSH_MANAGED" && value == "1")
+        .any(|(name, value)| name == "CODEXPLUS_REMOTE_SSH_MANAGED" && value == "1")
     {
         return Vec::new();
     }
@@ -65,7 +65,7 @@ fn append_linux_wayland_arguments(
         return;
     }
     if environment.iter().any(|(name, value)| {
-        name == "CODEXHOST_DISABLE_WAYLAND" && (value == "1" || value == "true")
+        name == "CODEXPLUS_DISABLE_WAYLAND" && (value == "1" || value == "true")
     }) {
         return;
     }
@@ -146,7 +146,7 @@ mod tests {
                 (OsString::from("CODEX_HOME"), path.clone()),
                 (OsString::from("HOME"), path),
                 (
-                    OsString::from("CODEXHOST_REMOTE_SSH_MANAGED"),
+                    OsString::from("CODEXPLUS_REMOTE_SSH_MANAGED"),
                     OsString::from("1")
                 ),
             ])
@@ -197,7 +197,7 @@ mod tests {
                 OsString::from("wayland-0"),
             ),
             (
-                OsString::from("CODEXHOST_DISABLE_WAYLAND"),
+                OsString::from("CODEXPLUS_DISABLE_WAYLAND"),
                 OsString::from("1"),
             ),
         ];

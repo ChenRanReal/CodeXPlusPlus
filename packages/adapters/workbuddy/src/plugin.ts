@@ -1,5 +1,5 @@
-import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import { BrokeredHarnessAdapter } from "@codexplus/harness-broker";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 import {
   adoptedWorkBuddyHome,
   defaultSiblingCodeBuddyAuthInfoPath,
@@ -10,7 +10,7 @@ import {
 import { WorkBuddyAdapter } from "./workbuddy-adapter.js";
 import { WORKBUDDY_COMMAND_CATALOG } from "./common.js";
 import { resolveWorkBuddyLaunch, workBuddyInvocation } from "./command.js";
-import { CodeBuddyError } from "@codexhost/adapter-codebuddy";
+import { CodeBuddyError } from "@codexplus/adapter-codebuddy";
 import {
   createWorkBuddyInstallation,
   createWorkBuddyInstaller,
@@ -20,9 +20,9 @@ import {
 export function createHarnessAdapter(context: HarnessPluginContext) {
   const environment = {
     ...context.environment,
-    ...(context.launchCommand ? { CODEXHOST_WORKBUDDY_COMMAND: context.launchCommand } : {}),
+    ...(context.launchCommand ? { CODEXPLUS_WORKBUDDY_COMMAND: context.launchCommand } : {}),
   };
-  const install = environment.CODEXHOST_WORKBUDDY_COMMAND
+  const install = environment.CODEXPLUS_WORKBUDDY_COMMAND
     ? undefined
     : createWorkBuddyInstaller(environment);
   const maintenance = {

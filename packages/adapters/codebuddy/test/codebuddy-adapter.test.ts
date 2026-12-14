@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   harnessInspectionSchema,
@@ -7,7 +7,7 @@ import {
   harnessThinkingOptionIdSchema,
   hostTurnIdSchema,
   nativeCheckpointRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import * as derivation from "../src/derivation.js";
 import { CodeBuddyAdapter } from "../src/codebuddy-adapter.js";
 import { CodeBuddyError } from "../src/common.js";

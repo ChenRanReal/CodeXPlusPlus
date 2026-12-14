@@ -1,6 +1,6 @@
 ## Why
 
-The next HarnessAdapter slices need a second real Harness to reveal Pi-shaped assumptions before Tool, Cancel, Interaction, Native Session identity, and Fork semantics become expensive to change. Claude Code is the planned second Harness, but codexhost currently has no evidence-based integration baseline for the current Claude Agent SDK and the user's installed Claude Code binary.
+The next HarnessAdapter slices need a second real Harness to reveal Pi-shaped assumptions before Tool, Cancel, Interaction, Native Session identity, and Fork semantics become expensive to change. Claude Code is the planned second Harness, but codexplus currently has no evidence-based integration baseline for the current Claude Agent SDK and the user's installed Claude Code binary.
 
 ## What Changes
 
@@ -15,7 +15,7 @@ The next HarnessAdapter slices need a second real Harness to reveal Pi-shaped as
 
 ### New Capabilities
 
-- `claude-code-adapter-semantics-probe`: Reproducible, capability-driven evidence for mapping the current Claude Agent SDK and Claude Code process into codexhost Host semantics without implementing the production Adapter.
+- `claude-code-adapter-semantics-probe`: Reproducible, capability-driven evidence for mapping the current Claude Agent SDK and Claude Code process into codexplus Host semantics without implementing the production Adapter.
 
 ### Modified Capabilities
 

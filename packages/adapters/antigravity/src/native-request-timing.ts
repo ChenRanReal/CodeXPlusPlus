@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { DatabaseSync as NativeDatabase } from "node:sqlite";
-import type { HostUsageRequest } from "@codexhost/harness-adapter";
+import type { HostUsageRequest } from "@codexplus/harness-adapter";
 import { decodeVarint, readProtoFields, type ProtoField } from "./native-protobuf.js";
 
 export interface AntigravityRequestMetadata {

@@ -5,7 +5,7 @@ Launcher compatibility guidance SHALL NOT present Title Policy structure failure
 
 #### Scenario: Controller is recovering a critical Renderer capability
 - **WHEN** the current Controller cannot complete Title, Agent, Draft, or inspection installation and remains alive for retry
-- **THEN** Launcher SHALL continue managed codexhost startup without a compatibility dialog
+- **THEN** Launcher SHALL continue managed codexplus startup without a compatibility dialog
 - **AND** SHALL NOT invoke a compatibility-triggered update check for that condition
 
 #### Scenario: Initial Renderer installation succeeds with an unreviewed title identity

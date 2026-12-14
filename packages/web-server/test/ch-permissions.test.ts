@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { it, type TestContext } from "node:test";
-import { HarnessPreferencesStore } from "@codexhost/harness-plugin-files";
+import { HarnessPreferencesStore } from "@codexplus/harness-plugin-files";
 import {
   decodeHarnessPluginRoute,
   harnessPreferencePatchSchema,
   HARNESS_PREFERENCES_GET_METHOD,
   HARNESS_PREFERENCES_PATCH_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { draftPermissionMode } from "../src/draft-configuration.ts";
 import { WebHarnessPreferences } from "../src/harness-preferences.ts";
@@ -67,7 +67,7 @@ function setup(t: TestContext, preferencesAvailable = true) {
       return (await store.get("external")) as T;
     if (preferencesAvailable && method === HARNESS_PREFERENCES_PATCH_METHOD)
       return (await store.patch(harnessPreferencePatchSchema.parse(params))) as T;
-    if (method === "codexhost/harness/plugins/list")
+    if (method === "codexplus/harness/plugins/list")
       return {
         plugins: [
           { id: "fake", name: "Target Harness", version: "1" },
@@ -80,7 +80,7 @@ function setup(t: TestContext, preferencesAvailable = true) {
       const mode = decodeHarnessPluginRoute(params.model)?.permissionModeId;
       if (mode) host.modes.set(thread.id, mode);
     }
-    if (method === "codexhost/thread/inspect" && !host.modes.has(String(params.threadId)))
+    if (method === "codexplus/thread/inspect" && !host.modes.has(String(params.threadId)))
       delete (result as { effectivePermissionModeId?: string }).effectivePermissionModeId;
     return result;
   };

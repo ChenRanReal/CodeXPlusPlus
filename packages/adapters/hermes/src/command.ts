@@ -5,7 +5,7 @@ import {
   targetPath,
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export class HermesExecutableError extends Error {
   readonly code = "HERMES_NOT_FOUND";
@@ -14,7 +14,7 @@ export class HermesExecutableError extends Error {
 export const hermesDiscoverySpec: HarnessDiscoverySpec = {
   id: "hermes",
   command: "hermes",
-  commandEnvironmentVariable: "CODEXHOST_HERMES_COMMAND",
+  commandEnvironmentVariable: "CODEXPLUS_HERMES_COMMAND",
   installRoots: {
     posix: ["~/.local/bin", VERSION_MANAGER_ROOTS, "/opt/homebrew/bin", "/usr/local/bin"],
     windows: ["${APPDATA}/npm", "~/.local/bin", VERSION_MANAGER_ROOTS],

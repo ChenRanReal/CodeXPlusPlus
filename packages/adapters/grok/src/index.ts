@@ -1,4 +1,4 @@
-import { WORKSPACE_CONTRACT_VERSION } from "@codexhost/shared-contracts";
+import { WORKSPACE_CONTRACT_VERSION } from "@codexplus/shared-contracts";
 
 export { GrokAdapter } from "./grok-adapter.js";
 export type {
@@ -49,6 +49,6 @@ export type { GrokRewindParams, GrokRewindResponse } from "./grok-rewind.js";
 export { GrokExecutableError, resolveGrokExecutable } from "./command.js";
 
 export const packageMetadata = {
-  name: "@codexhost/adapter-grok",
+  name: "@codexplus/adapter-grok",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
 } as const;

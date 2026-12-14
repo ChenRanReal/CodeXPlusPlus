@@ -3,7 +3,7 @@ import {
   type HarnessError,
   type HarnessErrorCode,
   type HarnessResult,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { CopilotLaunchError } from "./command.js";
 import { CopilotReferenceError } from "./refs.js";
 

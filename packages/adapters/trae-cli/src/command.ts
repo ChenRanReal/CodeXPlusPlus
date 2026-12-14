@@ -9,13 +9,13 @@ import {
   type CommandInvocation,
   type HarnessDiscoveryDependencies,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export class TraeExecutableError extends Error {
   readonly code = "notInstalled";
 }
 
-export const TRAE_COMMAND_ENV = "CODEXHOST_TRAE_COMMAND";
+export const TRAE_COMMAND_ENV = "CODEXPLUS_TRAE_COMMAND";
 
 /** Personal sign-in is hidden until this feature switch is enabled for the process. */
 export const TRAE_PERSONAL_LOGIN_ARGUMENTS = [

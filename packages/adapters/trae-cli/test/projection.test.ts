@@ -1,7 +1,7 @@
 import type { SessionNotification } from "@agentclientprotocol/sdk";
 import { describe, expect, it } from "vitest";
 
-import type { HostEvent } from "@codexhost/harness-adapter";
+import type { HostEvent } from "@codexplus/harness-adapter";
 
 import { TraeTurnOutput } from "../src/projection.js";
 

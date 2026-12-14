@@ -1,5 +1,5 @@
-const STORAGE_KEY = "codexhost.model-favorites.v1";
-import { installedHarnessPluginIdSchema } from "@codexhost/shared-contracts";
+const STORAGE_KEY = "codexplus.model-favorites.v1";
+import { installedHarnessPluginIdSchema } from "@codexplus/shared-contracts";
 import {
   rendererHarnessPreferences,
   rendererHarnessPreferenceGeneration,

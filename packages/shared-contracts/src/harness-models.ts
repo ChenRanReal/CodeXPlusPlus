@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { codexhostErrorSchema } from "./errors.js";
+import { codexplusErrorSchema } from "./errors.js";
 import {
   harnessPermissionModeCatalogSchema,
   harnessPermissionModeIdSchema,
@@ -394,7 +394,7 @@ const readyHarnessInspectionSchema = z
 const failedHarnessInspectionSchema = z
   .object({
     status: z.enum(["notInstalled", "unavailable", "error"]),
-    error: codexhostErrorSchema,
+    error: codexplusErrorSchema,
   })
   .strict();
 
@@ -582,13 +582,13 @@ export const threadSteeringInspectParamsSchema = z
  * `turn/steer` parameter naming the delivery the Renderer already presented, so the Host follows
  * it instead of deciding again: `activeTurn` inserts natively, `newTurn` stops and restarts.
  */
-export const THREAD_STEER_DELIVERY_PARAM = "codexhostSteerDelivery";
+export const THREAD_STEER_DELIVERY_PARAM = "codexplusSteerDelivery";
 /** A Web steer may only be accepted while its selected Turn can still take the steer. */
-export const THREAD_STEER_STRICT_TARGET_PARAM = "codexhostSteerStrictTarget";
+export const THREAD_STEER_STRICT_TARGET_PARAM = "codexplusSteerStrictTarget";
 /** External Thread header field advertising Host enforcement of the strict target. */
-export const THREAD_STEER_STRICT_TARGET_FIELD = "codexhostSupportsStrictSteer";
+export const THREAD_STEER_STRICT_TARGET_FIELD = "codexplusSupportsStrictSteer";
 /** Native RPC preparation retains additionalContext across its start/steer choice. */
-export const THREAD_STEERING_CONTEXT_PARAM = "codexhost_external_steering";
+export const THREAD_STEERING_CONTEXT_PARAM = "codexplus_external_steering";
 export const threadSteeringContextSchema = z
   .object({
     kind: z.literal("application"),

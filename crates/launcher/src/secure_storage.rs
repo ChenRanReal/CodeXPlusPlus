@@ -16,7 +16,7 @@ const DIRECTORY_FLAGS: OFlags = OFlags::RDONLY
 fn denied() -> io::Error {
     io::Error::new(
         io::ErrorKind::PermissionDenied,
-        "codexhost storage is not private and owned",
+        "codexplus storage is not private and owned",
     )
 }
 
@@ -87,7 +87,7 @@ pub(super) fn read_bounded(file: &File, limit: usize) -> io::Result<Vec<u8>> {
     if bytes.len() > limit {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "oversized codexhost storage file",
+            "oversized codexplus storage file",
         ));
     }
     Ok(bytes)
@@ -140,7 +140,7 @@ fn parent_and_name(path: &Path) -> io::Result<(&Path, &std::ffi::OsStr)> {
     path.parent().zip(path.file_name()).ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::InvalidInput,
-            "invalid codexhost storage path",
+            "invalid codexplus storage path",
         )
     })
 }
@@ -175,7 +175,7 @@ pub(crate) fn runtime_path(create: bool) -> io::Result<PathBuf> {
         .or_else(|| env::var_os("XDG_STATE_HOME").map(PathBuf::from))
         .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "HOME is unavailable"))?;
-    let path = base.join("codexhost");
+    let path = base.join("codexplus");
     if create {
         if runtime.is_some() {
             tighten_directory(&open_directory(&base)?)?;
@@ -242,7 +242,7 @@ mod tests {
         let base = env::temp_dir().join(crate::runtime_instance::random_nonce().unwrap());
         fs::create_dir(&base).unwrap();
         fs::set_permissions(&base, Permissions::from_mode(0o755)).unwrap();
-        let directory = base.join("codexhost");
+        let directory = base.join("codexplus");
         secure_user_directory(&directory).unwrap();
         let file = directory.join("file");
         publish_private(&file, b"private").unwrap();

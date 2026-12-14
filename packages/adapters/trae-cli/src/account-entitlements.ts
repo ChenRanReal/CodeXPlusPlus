@@ -1,4 +1,4 @@
-import type { HarnessAccountSnapshot } from "@codexhost/shared-contracts";
+import type { HarnessAccountSnapshot } from "@codexplus/shared-contracts";
 
 import { readTraePersonalSession } from "./account-auth.js";
 

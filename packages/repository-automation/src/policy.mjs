@@ -12,8 +12,8 @@ export const LABELS = {
   enhancement: ["a2eeef", "功能建议 / Feature request"],
   documentation: ["0075ca", "文档 / Documentation"],
 };
-export const COMMENT_MARKER = "<!-- codexhost-maintenance:v1 -->";
-export const STATE_PREFIX = "<!-- codexhost-maintenance-state:";
+export const COMMENT_MARKER = "<!-- codexplus-maintenance:v1 -->";
+export const STATE_PREFIX = "<!-- codexplus-maintenance-state:";
 export const BOT_LOGIN = "github-actions[bot]";
 export const SHA = /^[a-f0-9]{40}$/u;
 

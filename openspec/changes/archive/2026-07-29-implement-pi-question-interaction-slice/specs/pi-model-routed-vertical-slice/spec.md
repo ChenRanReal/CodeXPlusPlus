@@ -28,10 +28,10 @@
 - **THEN**Host MUST已经建立Turn与Interaction路由并允许Desktop回答
 - **AND**系统 MUST NOT因互相等待Prompt Response和Question Response而死锁
 
-#### Scenario: codexhost不向Pi注入Question Tool
+#### Scenario: codexplus不向Pi注入Question Tool
 
 - **WHEN**Host启动Pi Native Session
-- **THEN**启动参数 MUST NOT包含codexhost拥有的`--extension`
+- **THEN**启动参数 MUST NOT包含codexplus拥有的`--extension`
 - **AND**Pi可用Tool集合 MUST只来自Pi默认能力和用户原有配置
 - **AND**Question映射 MUST只在Pi实际发出Extension UI Request时发生
 

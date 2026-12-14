@@ -19,4 +19,4 @@ export {
 export { startHarnessBrokerServer } from "./server.js";
 export type { HarnessBrokerServer } from "./server.js";
 
-export const packageMetadata = { name: "@codexhost/harness-broker", protocolVersion: 1 } as const;
+export const packageMetadata = { name: "@codexplus/harness-broker", protocolVersion: 1 } as const;

@@ -2,7 +2,7 @@ import { appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "n
 import os from "node:os";
 import path from "node:path";
 
-import { harnessSessionImportCandidateSchema } from "@codexhost/shared-contracts";
+import { harnessSessionImportCandidateSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { KimiAdapter } from "../src/kimi-adapter.js";
@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-kimi-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-kimi-import-")));
   roots.push(root);
   const home = path.join(root, "kimi-home");
   const cwd = path.join(root, "project");

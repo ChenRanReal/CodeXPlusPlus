@@ -1,12 +1,12 @@
-import { ClaudeCodeAdapter } from "@codexhost/adapter-claude-code";
-import { ZcodeAdapter, type ZcodeAdapterOptions } from "@codexhost/adapter-zcode";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
+import { ClaudeCodeAdapter } from "@codexplus/adapter-claude-code";
+import { ZcodeAdapter, type ZcodeAdapterOptions } from "@codexplus/adapter-zcode";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { expect, it, vi } from "vitest";
 import type { ExternalThreadRepository } from "../src/external-thread-repository.js";
 import { ExternalThreadRuntime } from "../src/external-thread-runtime.js";
@@ -131,7 +131,7 @@ it("retries the real Claude Session's failed close before starting a same-native
   vi.spyOn(adapter, "close").mockImplementation(() => real.close());
   const f = createFixture({ externalAdapters: new Map([["claude-code", adapter]]) });
   try {
-    const id = await startExternalThread(f, "codexhost/claude-code-native");
+    const id = await startExternalThread(f, "codexplus/claude-code-native");
     const turn = await startPiTurn(f, id, 510);
     const input = inputs[0];
     const old = transports[0];
@@ -239,7 +239,7 @@ it("waits for the real ZCode Adapter to release exclusive native ownership befor
     cwd,
     title: "Recovery",
     archived: false,
-    transportModelId: "codexhost/zcode-native",
+    transportModelId: "codexplus/zcode-native",
     ephemeral: false,
     historyMode: "legacy",
     turnMappings: [],

@@ -199,7 +199,7 @@ pub fn shutdown_processes_for_executables(executables: &[PathBuf]) -> Result<(),
         Ok(())
     } else {
         Err(PlatformError::Invalid(
-            "codexhost processes kept restarting during installation".into(),
+            "codexplus processes kept restarting during installation".into(),
         ))
     }
 }

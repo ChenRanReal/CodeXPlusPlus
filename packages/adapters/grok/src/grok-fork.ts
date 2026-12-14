@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
 
-import type { HarnessError, HarnessResult, HostThreadSnapshot } from "@codexhost/harness-adapter";
+import type { HarnessError, HarnessResult, HostThreadSnapshot } from "@codexplus/harness-adapter";
 import {
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
   type HarnessId,
   type NativeCheckpointRef,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import path from "node:path";
 

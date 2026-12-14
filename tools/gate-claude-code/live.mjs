@@ -82,9 +82,9 @@ async function runSelected(id, context) {
 }
 
 export async function runLiveProfile({ repositoryRoot, scenario = "all" }) {
-  if (process.env.CODEXHOST_CLAUDE_LIVE !== "1") {
+  if (process.env.CODEXPLUS_CLAUDE_LIVE !== "1") {
     throw new Error(
-      "Claude Live is disabled; set CODEXHOST_CLAUDE_LIVE=1 after reviewing quota and native Session effects",
+      "Claude Live is disabled; set CODEXPLUS_CLAUDE_LIVE=1 after reviewing quota and native Session effects",
     );
   }
   if (scenario !== "all" && !SCENARIOS.has(scenario)) {
@@ -93,7 +93,7 @@ export async function runLiveProfile({ repositoryRoot, scenario = "all" }) {
 
   console.error("[gate:claude] Live may use network/model quota and persist native Sessions.");
   console.error(
-    "[gate:claude] Prompts, model text, complete IDs, and native paths stay in .codexhost/.",
+    "[gate:claude] Prompts, model text, complete IDs, and native paths stay in .codexplus/.",
   );
   const inspected = runInspectScenario();
   if (inspected.result.status !== "PASS") {
@@ -136,7 +136,7 @@ export async function runLiveProfile({ repositoryRoot, scenario = "all" }) {
     repositoryRoot,
     path.join(
       repositoryRoot,
-      ".codexhost",
+      ".codexplus",
       "claude-code-probe",
       `${process.platform}-${os.arch()}`,
       "reports",

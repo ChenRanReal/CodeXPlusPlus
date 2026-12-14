@@ -18,7 +18,7 @@ use crate::secure_storage::{
 };
 
 #[cfg(not(target_os = "linux"))]
-use codexhost_platform::atomic_replace_file;
+use codexplus_platform::atomic_replace_file;
 use fs2::FileExt;
 use serde::{Deserialize, Serialize};
 
@@ -135,7 +135,7 @@ pub fn default_descriptor_path() -> io::Result<PathBuf> {
     let root = env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "LOCALAPPDATA is unavailable"))?;
-    Ok(root.join("codexhost").join(RUNTIME_DESCRIPTOR_FILE))
+    Ok(root.join("codexplus").join(RUNTIME_DESCRIPTOR_FILE))
 }
 
 #[cfg(target_os = "macos")]
@@ -144,7 +144,7 @@ pub fn default_descriptor_path() -> io::Result<PathBuf> {
         .map(PathBuf::from)
         .map(|home| home.join("Library").join("Application Support"))
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "HOME is unavailable"))?;
-    Ok(root.join("codexhost").join(RUNTIME_DESCRIPTOR_FILE))
+    Ok(root.join("codexplus").join(RUNTIME_DESCRIPTOR_FILE))
 }
 
 #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
@@ -336,7 +336,7 @@ mod tests {
             .expect("system time")
             .as_nanos();
         env::temp_dir().join(format!(
-            "codexhost-{label}-{}-{unique}/runtime.json",
+            "codexplus-{label}-{}-{unique}/runtime.json",
             std::process::id()
         ))
     }

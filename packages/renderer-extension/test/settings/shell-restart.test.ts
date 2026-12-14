@@ -21,7 +21,7 @@ function installDialogPolyfill(): void {
 }
 
 afterEach(() => {
-  window.__codexhostSettingsShellV1?.dispose();
+  window.__codexplusSettingsShellV1?.dispose();
   document.body.innerHTML = "";
 });
 
@@ -38,16 +38,16 @@ describe("CodeX++ settings shell one-click restart", () => {
     shell.openSettings();
 
     const shadow = shell.root.shadowRoot!;
-    const trigger = shadow.querySelector<HTMLButtonElement>("[data-codexhost-restart-button]");
+    const trigger = shadow.querySelector<HTMLButtonElement>("[data-codexplus-restart-button]");
     expect(trigger).not.toBeNull();
     expect(trigger?.textContent).toContain("重启 CodeX++");
 
     trigger?.click();
-    const dialog = shadow.querySelector<HTMLDialogElement>("[data-codexhost-restart-dialog]");
+    const dialog = shadow.querySelector<HTMLDialogElement>("[data-codexplus-restart-dialog]");
     expect(dialog?.open).toBe(true);
     expect(dialog?.textContent).toContain("Host");
 
-    const confirm = dialog?.querySelector<HTMLButtonElement>("[data-codexhost-restart-confirm]");
+    const confirm = dialog?.querySelector<HTMLButtonElement>("[data-codexplus-restart-confirm]");
     confirm?.click();
     await Promise.resolve();
 
@@ -71,17 +71,17 @@ describe("CodeX++ settings shell one-click restart", () => {
     shell.openSettings();
 
     const shadow = shell.root.shadowRoot!;
-    const trigger = shadow.querySelector<HTMLButtonElement>("[data-codexhost-restart-button]")!;
+    const trigger = shadow.querySelector<HTMLButtonElement>("[data-codexplus-restart-button]")!;
     trigger.click();
-    const dialog = shadow.querySelector<HTMLDialogElement>("[data-codexhost-restart-dialog]")!;
-    dialog.querySelector<HTMLButtonElement>("[data-codexhost-restart-confirm]")?.click();
+    const dialog = shadow.querySelector<HTMLDialogElement>("[data-codexplus-restart-dialog]")!;
+    dialog.querySelector<HTMLButtonElement>("[data-codexplus-restart-confirm]")?.click();
 
     await vi.waitFor(() => {
       expect(dialog.querySelector('[role="alert"]')?.textContent).toBe("Launcher unavailable");
     });
     expect(trigger.disabled).toBe(false);
     expect(
-      dialog.querySelector<HTMLButtonElement>("[data-codexhost-restart-confirm]")?.disabled,
+      dialog.querySelector<HTMLButtonElement>("[data-codexplus-restart-confirm]")?.disabled,
     ).toBe(false);
   });
 });

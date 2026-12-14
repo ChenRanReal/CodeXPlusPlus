@@ -28,7 +28,7 @@ function write(path: string, content: string): void {
 }
 
 function fixture(t: TestContext): { root: string; directory: string; options: WebAssetOptions } {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-web-assets-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-web-assets-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const builtin = join(root, "packages/client/builtin");
   write(

@@ -4,7 +4,7 @@ import type {
   HarnessAccountListParams,
   HarnessAccountListResult,
   HarnessAccountSourceListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface RendererHarnessAccountClient {
   listHarnessAccountSources?(): Promise<HarnessAccountSourceListResult>;

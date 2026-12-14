@@ -28,7 +28,7 @@ function runDevelopmentDesktop(options = {}) {
   return runDesktop({
     ...options,
     environment: {
-      CODEXHOST_DATA_DIR: path.join(options.root, "host-data"),
+      CODEXPLUS_DATA_DIR: path.join(options.root, "host-data"),
       ...options.environment,
     },
   });
@@ -37,7 +37,7 @@ function runDevelopmentDesktop(options = {}) {
 const temporaryDirectories = [];
 
 function temporaryDirectory() {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "codexhost-dev-desktop-"));
+  const directory = mkdtempSync(path.join(os.tmpdir(), "codexplus-dev-desktop-"));
   temporaryDirectories.push(directory);
   return directory;
 }
@@ -476,12 +476,12 @@ describe("development Desktop start", () => {
         root,
         platform: "linux",
         nodePath,
-        environment: { PATH: path.join(root, "missing"), CODEXHOST_DEV_VERSION: "0.99.0" },
+        environment: { PATH: path.join(root, "missing"), CODEXPLUS_DEV_VERSION: "0.99.0" },
         spawnImplementation,
       });
       expect(spawnImplementation).toHaveBeenCalledTimes(2);
       expect(spawnImplementation.mock.calls[1][0]).toBe(artifacts.launcher);
-      expect(spawnImplementation.mock.calls[1][2].env.CODEXHOST_DEV_VERSION).toBe(version);
+      expect(spawnImplementation.mock.calls[1][2].env.CODEXPLUS_DEV_VERSION).toBe(version);
     },
   );
 
@@ -496,11 +496,11 @@ describe("development Desktop start", () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const environment = {
       PATH: path.join(root, "missing"),
-      CODEXHOST_NPM_NODE_PATH: "/installed/node",
-      CODEXHOST_NPM_CLI_PATH: "/installed/npm-cli.js",
-      CODEXHOST_NPM_LAUNCHER_PATH: "/installed/codexhost.js",
-      CODEXHOST_NPM_PACKAGE_ROOT: "/installed/package",
-      CODEXHOST_DATA_DIR: path.join(root, "explicit-data"),
+      CODEXPLUS_NPM_NODE_PATH: "/installed/node",
+      CODEXPLUS_NPM_CLI_PATH: "/installed/npm-cli.js",
+      CODEXPLUS_NPM_LAUNCHER_PATH: "/installed/codexplus.js",
+      CODEXPLUS_NPM_PACKAGE_ROOT: "/installed/package",
+      CODEXPLUS_DATA_DIR: path.join(root, "explicit-data"),
       HTTPS_PROXY: "http://127.0.0.1:1234",
     };
     const original = { ...environment };
@@ -515,10 +515,10 @@ describe("development Desktop start", () => {
     const [command, arguments_, options] = spawnImplementation.mock.calls.at(-1);
     expect(command).toBe(artifacts.launcher);
     expect(arguments_).toEqual(expect.arrayContaining(["--host-runtime", artifacts.hostRuntime]));
-    for (const key of Object.keys(environment).filter((key) => key.startsWith("CODEXHOST_NPM_"))) {
+    for (const key of Object.keys(environment).filter((key) => key.startsWith("CODEXPLUS_NPM_"))) {
       expect(options.env).not.toHaveProperty(key);
     }
-    expect(options.env.CODEXHOST_DATA_DIR).toBe(environment.CODEXHOST_DATA_DIR);
+    expect(options.env.CODEXPLUS_DATA_DIR).toBe(environment.CODEXPLUS_DATA_DIR);
     expect(options.env.HTTPS_PROXY).toBe(environment.HTTPS_PROXY);
     expect(environment).toEqual(original);
   });
@@ -528,7 +528,7 @@ describe("development Desktop start", () => {
     const nodePath = path.join(root, "runtime", "node.exe");
     const artifacts = materializeArtifacts(root, "win32", nodePath);
 
-    expect(artifacts.launcher).toBe(path.join(root, "target", "debug", "codexhost.exe"));
+    expect(artifacts.launcher).toBe(path.join(root, "target", "debug", "codexplus.exe"));
     expect(artifacts.hostRuntime).toBe(
       path.join(root, "packages", "host-runtime", "dist", "main.js"),
     );
@@ -593,8 +593,8 @@ describe("development Desktop start", () => {
     expect(macOsScript).toContain("packages/desktop-control/dist/release-main.js");
     expect(macOsScript).toContain("kill -TERM");
     expect(macOsScript).toContain("pkill -KILL");
-    expect(macOsScript).not.toContain("pgrep -x codexhost");
-    expect(macOsScript).not.toContain("pkill -KILL -x codexhost");
+    expect(macOsScript).not.toContain("pgrep -x codexplus");
+    expect(macOsScript).not.toContain("pkill -KILL -x codexplus");
     expect(runningDesktopCleanupInvocation("linux")).toBeNull();
   });
 
@@ -691,7 +691,7 @@ describe("development Desktop start", () => {
       arguments: [path.join(root, "npm-cli.js"), "run", "build"],
     });
     expect(invocations[2].arguments.slice(0, 2)).toEqual(["host", "restart"]);
-    expect(invocations[3].command).toBe(path.join(root, "target", "debug", "codexhost.exe"));
+    expect(invocations[3].command).toBe(path.join(root, "target", "debug", "codexplus.exe"));
     expect(invocations[3].arguments).toContain(piPath);
     expect(invocations[3].options).toMatchObject({
       cwd: root,
@@ -838,7 +838,7 @@ describe("development Desktop start", () => {
           HTTPS_PROXY: environment.HTTPS_PROXY,
         });
       }
-      expect(spawnImplementation.mock.calls.at(-1)[2].env.CODEXHOST_WEB_SERVICE).toBe("0");
+      expect(spawnImplementation.mock.calls.at(-1)[2].env.CODEXPLUS_WEB_SERVICE).toBe("0");
       expect(environment).toEqual(originalEnvironment);
     },
   );
@@ -917,7 +917,7 @@ describe("development Desktop start", () => {
     const nodePath = path.join(root, "node.exe");
     materializeArtifacts(root, "win32", nodePath);
     const spawnImplementation = vi.fn((command, args) => {
-      if (command === path.join(root, "target", "debug", "codexhost.exe") && args[0] === "launch") {
+      if (command === path.join(root, "target", "debug", "codexplus.exe") && args[0] === "launch") {
         return exitingChild(9);
       }
       return exitingChild();

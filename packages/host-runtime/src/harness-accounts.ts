@@ -1,4 +1,4 @@
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import {
   harnessAccountInspectResultSchema,
   harnessAccountSnapshotSchema,
@@ -9,7 +9,7 @@ import {
   type HarnessAccountSourceListResult,
   type HarnessId,
   type HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const DEFAULT_ACCOUNT_INSPECTION_TIMEOUT_MS = 12_000;
 const DEFAULT_MULTI_ACCOUNT_INSPECTION_TIMEOUT_MS = 45_000;

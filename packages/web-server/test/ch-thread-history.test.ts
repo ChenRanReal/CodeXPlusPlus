@@ -83,7 +83,7 @@ it("opens only the latest five full Turns, then pages backwards without renumber
 
 it("keeps unknown historical outcomes distinct from success without hiding the answer", async () => {
   const { row, view } = fixture(1);
-  defined(row.turns[0]).codexhostTurnOutcome = {
+  defined(row.turns[0]).codexplusTurnOutcome = {
     status: "unknown",
     reason: "No native terminal record",
   };
@@ -108,7 +108,7 @@ it("preserves native message times across paging, refreshes and reopening", asyn
   const expected = (key: "startedAt" | "completedAt", count: number) =>
     row.turns.slice(-count).map((turn) => Number(turn[key]) * 1000);
   const labels = (history: ChThreadHistory) =>
-    Object.values(history.log.projections.codexhostTurnTimes ?? {});
+    Object.values(history.log.projections.codexplusTurnTimes ?? {});
   const expectedLabels = (count: number) =>
     row.turns.slice(-count).map((turn) => ({
       start: Number(turn.startedAt) * 1000,
@@ -161,7 +161,7 @@ it("uses stable historical fallbacks when native timing is missing or invalid", 
     view.log.events.filter((event) => event.type === "turn/end").map((event) => event.time),
     [10_000, 10_000, 10_000, 10_000, 20_000],
   );
-  assert.deepEqual(Object.values(view.log.projections.codexhostTurnTimes ?? {}), [
+  assert.deepEqual(Object.values(view.log.projections.codexplusTurnTimes ?? {}), [
     { start: 0, end: 10_000 },
     { start: null, end: null },
     { start: null, end: null },
@@ -173,7 +173,7 @@ it("uses stable historical fallbacks when native timing is missing or invalid", 
   Object.assign(defined(untimed.row.turns[0]), { startedAt: null, completedAt: null });
   await untimed.view.refresh();
   assert.ok(untimed.view.log.events.every((event) => event.time === untimed.row.createdAt * 1000));
-  assert.deepEqual(Object.values(untimed.view.log.projections.codexhostTurnTimes ?? {}), [
+  assert.deepEqual(Object.values(untimed.view.log.projections.codexplusTurnTimes ?? {}), [
     { start: null, end: null },
   ]);
 });
@@ -183,13 +183,13 @@ it("publishes only available native boundaries even when the journal needs a fal
   Object.assign(defined(row.turns[0]), { startedAt: 100, completedAt: null });
   Object.assign(defined(row.turns[1]), { startedAt: null, completedAt: 200 });
   await view.refresh();
-  assert.deepEqual(Object.values(view.log.projections.codexhostTurnTimes ?? {}), [
+  assert.deepEqual(Object.values(view.log.projections.codexplusTurnTimes ?? {}), [
     { start: 100_000, end: null },
     { start: null, end: 200_000 },
   ]);
   Object.assign(defined(row.turns[0]), { completedAt: 150 });
   await view.refresh(true);
-  assert.deepEqual(Object.values(view.log.projections.codexhostTurnTimes ?? {}), [
+  assert.deepEqual(Object.values(view.log.projections.codexplusTurnTimes ?? {}), [
     { start: 100_000, end: 150_000 },
     { start: null, end: 200_000 },
   ]);
@@ -241,20 +241,20 @@ it("refreshes title fallbacks on both full reads and unchanged idle history", as
 it("keeps imported branch provenance current on full and unchanged idle reads", async () => {
   const { host, row, view } = fixture(0);
   const source = { harnessId: "pi", nativeSessionId: "native-source" };
-  row.codexhostImportSource = source;
+  row.codexplusImportSource = source;
   await view.refresh();
-  assert.deepEqual(view.log.projections.codexhostImportSource, source);
+  assert.deepEqual(view.log.projections.codexplusImportSource, source);
   const reads = () => host.requests.filter((r) => r.method === "thread/turns/list").length;
   assert.equal(reads(), 1);
 
-  delete row.codexhostImportSource;
+  delete row.codexplusImportSource;
   await view.refresh();
-  assert.equal(view.log.projections.codexhostImportSource, null);
+  assert.equal(view.log.projections.codexplusImportSource, null);
   assert.equal(reads(), 1, "metadata refresh does not reread unchanged history");
 
-  row.codexhostImportSource = source;
+  row.codexplusImportSource = source;
   await view.refresh(true);
-  assert.deepEqual(view.log.projections.codexhostImportSource, source);
+  assert.deepEqual(view.log.projections.codexplusImportSource, source);
   assert.equal(reads(), 2);
 });
 

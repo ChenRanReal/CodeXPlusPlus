@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRendererCdpControlSession } from "@codexhost/desktop-control";
+import { createRendererCdpControlSession } from "@codexplus/desktop-control";
 import {
   runDesktopController,
   type DesktopControllerDependencies,
-} from "@codexhost/desktop-control/production-controller";
+} from "@codexplus/desktop-control/production-controller";
 
 describe("production Controller / Renderer Agent contract", () => {
   afterEach(() => vi.useRealTimers());

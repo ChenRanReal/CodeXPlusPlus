@@ -1,5 +1,5 @@
-import type { HostCommand } from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { HostCommand } from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 
@@ -53,7 +53,7 @@ async function fixture(nativeSteer = false) {
   });
   const manager = {
     sendRequest: rpc,
-    getConversation: (id: string) => ({ id, modelProvider: "codexhost" }),
+    getConversation: (id: string) => ({ id, modelProvider: "codexplus" }),
     createFileAttachment,
     getTurnCoordinator: () => ({
       options: {

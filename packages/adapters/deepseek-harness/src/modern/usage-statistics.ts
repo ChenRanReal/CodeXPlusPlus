@@ -7,12 +7,12 @@ import type {
   HarnessUsageEntry,
   HarnessUsageSource,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   usageEntryFromRequest,
   usageSessionTitle,
   withUsageSession,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 
 import type { ModernJournalEvent } from "./journal.js";
 import { deepSeekUsageRecord } from "./usage-metering.js";

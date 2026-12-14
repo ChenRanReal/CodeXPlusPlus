@@ -1,4 +1,4 @@
-import { committedReactAncestors } from "@codexhost/desktop-control/renderer-bindings";
+import { committedReactAncestors } from "@codexplus/desktop-control/renderer-bindings";
 
 /**
  * Dot's cloud-room composer shares the Codex DOM marker and conversationId,

@@ -6,12 +6,12 @@ import { describe, expect, it } from "vitest";
 
 import { OpenCodeAdapter } from "../src/index.js";
 
-const command = process.env.CODEXHOST_OPENCODE_REAL_COMMAND;
+const command = process.env.CODEXPLUS_OPENCODE_REAL_COMMAND;
 
 describe.runIf(Boolean(command))("OpenCode Adapter real Server", () => {
   it("inspects and opens an isolated latest-CLI Session without invoking a Model", async () => {
-    if (!command) throw new Error("CODEXHOST_OPENCODE_REAL_COMMAND is required");
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "codexhost-opencode-real-"));
+    if (!command) throw new Error("CODEXPLUS_OPENCODE_REAL_COMMAND is required");
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "codexplus-opencode-real-"));
     const workspace = path.join(root, "workspace");
     await fs.mkdir(workspace, { recursive: true });
     const adapter = new OpenCodeAdapter({
@@ -21,10 +21,10 @@ describe.runIf(Boolean(command))("OpenCode Adapter real Server", () => {
       environment: {
         ...process.env,
         OPENCODE_CONFIG_CONTENT: JSON.stringify({
-          enabled_providers: ["codexhost-smoke"],
-          model: "codexhost-smoke/model",
+          enabled_providers: ["codexplus-smoke"],
+          model: "codexplus-smoke/model",
           provider: {
-            "codexhost-smoke": {
+            "codexplus-smoke": {
               npm: "@ai-sdk/openai-compatible",
               options: { apiKey: "test-only", baseURL: "http://127.0.0.1:1/v1" },
               models: {

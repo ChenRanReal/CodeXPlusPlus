@@ -23,7 +23,7 @@ import type {
   HostThreadSnapshot,
   HostToolExecutionItem,
   HostToolOutput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostItemIdSchema,
@@ -36,7 +36,7 @@ import {
   type JsonValue,
   type NativeCheckpointRef,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { encodeOpenCodeModelRef, type OpenCodeModelIndex } from "./model-catalog.js";
 

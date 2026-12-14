@@ -8,7 +8,7 @@ import { ClaudeAccountStore } from "../src/accounts.js";
 const tempRoots: string[] = [];
 
 function makeTempRoot(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "codexhost-claude-accounts-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "codexplus-claude-accounts-"));
   tempRoots.push(dir);
   return dir;
 }

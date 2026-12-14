@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 export function claudeProbeLocalRoot(repositoryRoot) {
-  return path.resolve(repositoryRoot, ".codexhost", "claude-code-probe");
+  return path.resolve(repositoryRoot, ".codexplus", "claude-code-probe");
 }
 
 export function assertLocalEvidencePath(repositoryRoot, candidate) {
@@ -13,7 +13,7 @@ export function assertLocalEvidencePath(repositoryRoot, candidate) {
   if (relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))) {
     return resolved;
   }
-  throw new Error(`Claude Probe evidence must remain under .codexhost/claude-code-probe`);
+  throw new Error(`Claude Probe evidence must remain under .codexplus/claude-code-probe`);
 }
 
 export function createProbeWorkspace(repositoryRoot, profile, scenario) {

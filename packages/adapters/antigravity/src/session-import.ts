@@ -8,7 +8,7 @@ import type {
   HarnessResult,
   HarnessSessionImportCapability,
   HarnessSessionImportSource,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   SessionImportChangedError,
   SessionImportScope,
@@ -17,11 +17,11 @@ import {
   readStableFiles,
   sessionImportCandidate,
   sessionImportTitle,
-} from "@codexhost/harness-adapter/session-import";
+} from "@codexplus/harness-adapter/session-import";
 import {
   nativeSessionRefSchema,
   type HarnessSessionImportCandidate,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   nativeBrainDirPath,
@@ -54,7 +54,7 @@ function workspacePaths(raw: unknown): string[] {
       if (!path.isAbsolute(cwd)) continue;
       cwd = path.resolve(cwd);
       const normalized = `${cwd.replaceAll("\\", "/")}/`;
-      if (normalized.includes("/.codexhost/antigravity-history/hooks/")) continue;
+      if (normalized.includes("/.codexplus/antigravity-history/hooks/")) continue;
       paths.push(cwd);
     } catch {
       // Malformed or nonlocal URIs are not resumable workspaces.

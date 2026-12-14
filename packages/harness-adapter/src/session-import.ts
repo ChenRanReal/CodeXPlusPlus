@@ -5,7 +5,7 @@ import {
   HARNESS_SESSION_IMPORT_TITLE_MAX_LENGTH,
   harnessSessionImportCandidateSchema,
   type HarnessSessionImportCandidate,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { HarnessResult, HarnessSessionImportSource } from "./text-session.js";
 

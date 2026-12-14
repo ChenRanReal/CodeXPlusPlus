@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/renderer-extension",
+  "name": "@codexplus/renderer-extension",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,8 +16,8 @@
     "build": "node scripts/build.mjs"
   },
   "dependencies": {
-    "@codexhost/desktop-control": "0.0.0",
-    "@codexhost/shared-contracts": "0.0.0",
+    "@codexplus/desktop-control": "0.0.0",
+    "@codexplus/shared-contracts": "0.0.0",
     "lucide": "1.28.0",
     "uqr": "0.1.3"
   }

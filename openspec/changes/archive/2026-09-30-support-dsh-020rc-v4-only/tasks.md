@@ -11,7 +11,7 @@
 - [x] 1.3 `user-questions/request` 解析允许可选 `wait`（design 决策 5）；测试覆盖无 `wait`、合法 `wait`、非法 `wait`，以及回放时 `wait` 不一致的拒绝。 完成于 `88ad6228`。
 - [x] 1.4 实现同一回合内的迟到回答：timed 提问在回合进行中被 DSH 取消时保持打开；按原生 `tool/result`/`tool/ptc-dispatch` 转为 continued 或关闭；continued 回答调用 `userQuestions/answer`（`true` → responded，`false`/业务失败 → superseded，传输失败保持打开，跳过只在本地关闭）；竞态中提交的回答等原生结果出来再回复，pending 时经 `userQuestions/answer` 送达并按回执关闭（最初在后台补发，按 PR #456 的 CodeRabbit 意见改为等待结果）；回合结束前以 `expired` 关闭。非 timed 提问的现有行为不变。 完成于 `88ad6228`；`0.2.0-rc.2` 真实 CLI 探测覆盖迟到回答（`responded`，模型收到回复）、到期不答（`expired`）和及时回答。
 - [x] 1.5 补 `user-question-reply` 消息来源在 `user/message` 与 `agent/inbox/spliced` 中的 V4 回归测试，确认它不被投影为用户输入，也不影响提示词关联。 实时路径由 `session.test.ts` 的迟到回答用例覆盖（`agent/inbox/spliced` 与 `user/message`）；冷历史补 `history.test.ts` 用例。
-- [x] 1.6 在仓库外隔离安装 `0.2.0-rc.1`、`0.2.0-rc.2` 与 `0.1.7-rc.2`，设置 `CODEXHOST_DSH_REAL_COMMAND` 运行 `tools/gate-dsh/lifecycle.real.test.mjs`。记录平台、Node、npm、Vitest 与耗时；CLI 问题与测试桩问题分别归因。 Linux x86_64、Node.js `v22.23.2`、npm `10.9.8`、Vitest `4.1.10`：`0.2.0-rc.2` 5.89 秒、`0.2.0-rc.1` 6.04 秒、`0.1.7-rc.2` 6.43 秒均 1/1 通过；另复验 `0.1.7-rc.1`，首次因模型桩把并发标题请求误判为主请求而失败，3 次复跑均通过。
+- [x] 1.6 在仓库外隔离安装 `0.2.0-rc.1`、`0.2.0-rc.2` 与 `0.1.7-rc.2`，设置 `CODEXPLUS_DSH_REAL_COMMAND` 运行 `tools/gate-dsh/lifecycle.real.test.mjs`。记录平台、Node、npm、Vitest 与耗时；CLI 问题与测试桩问题分别归因。 Linux x86_64、Node.js `v22.23.2`、npm `10.9.8`、Vitest `4.1.10`：`0.2.0-rc.2` 5.89 秒、`0.2.0-rc.1` 6.04 秒、`0.1.7-rc.2` 6.43 秒均 1/1 通过；另复验 `0.1.7-rc.1`，首次因模型桩把并发标题请求误判为主请求而失败，3 次复跑均通过。
 - [x] 1.7 评估能否在 Gate 模型桩中稳定触发 step 失败与 timed 提问；不能则在验证记录中注明该路径仅有定向测试。 Gate 模型桩不能稳定触发这两条路径，改用单独的真实 CLI 探测验证崩溃恢复与限时提问；失败的 step 与 Fork 种子的补写结果只有定向测试，已在验证记录中注明。
 
 ## 2. 删除 V0/V3
@@ -26,7 +26,7 @@
 ## 3. 界面与文档
 
 - [x] 3.1 `renderer-extension`：更新连接页中英文已验证版本文案、DSH 安装指引固定版本（design 决策 7）和 `pages.test.ts`。 Renderer 设置测试 10 个文件、137 项通过。之后连接页说明改为提示高于 `0.2.0-rc.2` 的版本可以尝试连接但适配度可能有限，低于 `0.1.7-rc.1` 的版本需要先升级。
-- [x] 3.2 `git mv docs/harnesses/deepseek/dsh-015rc1-validation.md docs/harnesses/deepseek/dsh-version-validation.md` 并重写：0.2.0 审计与 Gate 证据、最低版本、移除 V0/V3 的说明、#412 的显示规则、迟到回答边界。更新 `dsh-edit-recovery.md`（仅 V4 checkpoint）、`docs/architecture/` 中 5 篇提及版本的文档，以及 `docs/index.md` 的路径与描述。 另同步 `harness-plugin-runtime.md`、OpenCode 调研与外部 Harness 提案中的历史注记，以及 `codexhost-add-harness` skill 参考中已删除的 `legacy/` 入口。
+- [x] 3.2 `git mv docs/harnesses/deepseek/dsh-015rc1-validation.md docs/harnesses/deepseek/dsh-version-validation.md` 并重写：0.2.0 审计与 Gate 证据、最低版本、移除 V0/V3 的说明、#412 的显示规则、迟到回答边界。更新 `dsh-edit-recovery.md`（仅 V4 checkpoint）、`docs/architecture/` 中 5 篇提及版本的文档，以及 `docs/index.md` 的路径与描述。 另同步 `harness-plugin-runtime.md`、OpenCode 调研与外部 Harness 提案中的历史注记，以及 `codexplus-add-harness` skill 参考中已删除的 `legacy/` 入口。
 - [x] 3.3 归档本 change，把 delta 合入 `openspec/specs/` 四份主规格，并同步其 Purpose 中的版本描述。
 
 ## 4. 验证与提交

@@ -1,4 +1,4 @@
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { expect, it, vi } from "vitest";
 import type { RendererModelClient } from "../src/renderer-model-client.js";
 import { restoreThreadReferenceCapability } from "../src/renderer-thread-reference-capability.js";

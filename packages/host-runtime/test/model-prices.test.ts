@@ -64,7 +64,7 @@ afterEach(async () => {
   await Promise.all(directories.splice(0).map((d) => rm(d, { recursive: true, force: true })));
 });
 async function tempDirectory() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-prices-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-prices-"));
   directories.push(directory);
   return directory;
 }

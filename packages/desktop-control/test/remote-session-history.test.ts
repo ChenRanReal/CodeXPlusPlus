@@ -3,7 +3,7 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import type { RemoteConnectionsRequest, RemoteConnectionsReply } from "@codexhost/shared-contracts";
+import type { RemoteConnectionsRequest, RemoteConnectionsReply } from "@codexplus/shared-contracts";
 import { startControllerAttachmentServer } from "../src/controller-attachment-server.js";
 import { remoteConnectionsExpression } from "../src/remote-connections-control.js";
 import { requestRemoteSession, RemoteSessionError } from "../src/remote-session-client.js";
@@ -74,7 +74,7 @@ function rendererFixture(turns: Array<{ id: string; items: unknown[] }>) {
   });
   const route = { manager: { sendRequest: send } };
   const target: RemoteSessionTarget = {
-    __codexhostHostRoutingV1: { knownHostIds: () => [hostId], forHost: () => route },
+    __codexplusHostRoutingV1: { knownHostIds: () => [hostId], forHost: () => route },
   };
   const requests: RemoteConnectionsRequest[] = [];
   return {
@@ -117,7 +117,7 @@ it("requests a bounded newest-first page for a live refresh", async () => {
 
 it("keeps a missing remote route classified as a connection failure", async () => {
   const fixture = rendererFixture([]);
-  const routing = fixture.target.__codexhostHostRoutingV1;
+  const routing = fixture.target.__codexplusHostRoutingV1;
   if (!routing) throw new Error("Missing fixture routing");
   routing.forHost = () => null;
   await withController(fixture.handler, async (descriptor) => {

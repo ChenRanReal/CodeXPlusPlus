@@ -5,14 +5,14 @@ export interface TaskBoardWindowBounds {
   readonly height: number;
 }
 
-export const TASK_BOARD_WINDOW_BOUNDS_KEY = "codexhost.task-board-window";
+export const TASK_BOARD_WINDOW_BOUNDS_KEY = "codexplus.task-board-window";
 
 /**
  * Desktop denies `window.open` unless the target name is an auxiliary renderer
  * window. The task board reuses the presentation-audience name with a fixed session.
  */
 export const TASK_BOARD_WINDOW_NAME =
-  "codex-renderer-window:presentationAudience:" + encodeURIComponent("codexhost-task-board");
+  "codex-renderer-window:presentationAudience:" + encodeURIComponent("codexplus-task-board");
 
 function inRange(value: unknown, min: number, max: number): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;

@@ -16,8 +16,8 @@ import {
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
-import type { HarnessError, HarnessOutput, HarnessSessionState } from "@codexhost/harness-adapter";
+} from "@codexplus/shared-contracts";
+import type { HarnessError, HarnessOutput, HarnessSessionState } from "@codexplus/harness-adapter";
 import { HARNESS_BROKER_SESSION_IMPORT_PAGE_SIZE } from "./protocol.js";
 
 const cwdSchema = z.string().min(1).max(16_384);
@@ -25,11 +25,11 @@ const cwdSchema = z.string().min(1).max(16_384);
 // never change the Aqua process's HOME, PATH, loader or native credentials.
 export const brokerEnvironmentSchema = z
   .object({
-    CODEXHOST_CLI_PATH: z.string().max(16_384).optional(),
-    CODEXHOST_CLI_NODE_PATH: z.string().max(16_384).optional(),
-    CODEXHOST_RUNTIME_ENDPOINT: z.string().max(16_384).optional(),
-    CODEXHOST_RUNTIME_TOKEN: z.string().max(16_384).optional(),
-    CODEXHOST_THREAD_ID: z.string().max(256).optional(),
+    CODEXPLUS_CLI_PATH: z.string().max(16_384).optional(),
+    CODEXPLUS_CLI_NODE_PATH: z.string().max(16_384).optional(),
+    CODEXPLUS_RUNTIME_ENDPOINT: z.string().max(16_384).optional(),
+    CODEXPLUS_RUNTIME_TOKEN: z.string().max(16_384).optional(),
+    CODEXPLUS_THREAD_ID: z.string().max(256).optional(),
   })
   .strict();
 

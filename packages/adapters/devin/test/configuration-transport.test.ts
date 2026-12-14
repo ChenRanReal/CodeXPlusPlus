@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { DevinAdapter } from "../src/adapter.js";
 import { devinThinkingOptionId } from "../src/models.js";
 

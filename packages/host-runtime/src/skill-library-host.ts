@@ -1,10 +1,10 @@
-import type { SkillLibrary } from "@codexhost/skill-library";
-import type { JsonRpcRequest, JsonValue } from "@codexhost/protocol-core";
+import type { SkillLibrary } from "@codexplus/skill-library";
+import type { JsonRpcRequest, JsonValue } from "@codexplus/protocol-core";
 import {
   jsonValueSchema,
   skillsListParamsSchema,
   skillsListResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { rpcEnvelope, rpcError } from "./desktop-rpc.js";
 import type { ExternalThreadLocation } from "./external-thread-runtime.js";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import type { DelegationControlApi } from "../src/delegation-types.js";
 import {
   createFixture,
@@ -139,9 +139,9 @@ describe("Delegation uses the existing Question request and reply", () => {
       const { fixture, ready } = questionFixture();
       try {
         const api = await ready();
-        const firstThread = await startExternalThread(fixture, "codexhost/pi-native", 1);
+        const firstThread = await startExternalThread(fixture, "codexplus/pi-native", 1);
         await startPiTurn(fixture, firstThread, 2);
-        const secondThread = await startExternalThread(fixture, "codexhost/pi-native", 3);
+        const secondThread = await startExternalThread(fixture, "codexplus/pi-native", 3);
         await startPiTurn(fixture, secondThread, 4);
         const [first, second] = fixture.adapter.sessions;
         if (!first || !second) throw new Error("Missing Sessions");

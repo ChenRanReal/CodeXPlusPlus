@@ -3,7 +3,7 @@ import {
   decodeHarnessPluginRoute,
   encodeHarnessPluginRoute,
   harnessPluginRouteSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { expect, it, vi } from "vitest";
 import { installRendererDraftPrewarmPolicyDirect } from "../src/renderer-draft-prewarm-policy.js";
 import { findRendererAppScopeStore } from "../src/renderer-host-rpc-discovery.js";
@@ -163,7 +163,7 @@ function policyOf(route: ReturnType<Routing["forHost"]>) {
 
 async function install(fixture: ReturnType<typeof setup>): Promise<Routing> {
   await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-  return fixture.target.__codexhostHostRoutingV1 as Routing;
+  return fixture.target.__codexplusHostRoutingV1 as Routing;
 }
 
 it("forwards remote approvals through native owner coordination and rejects retired RPC managers", async () => {
@@ -601,9 +601,9 @@ it("routes Host requests through the main-process RPC client without native inte
     expect(route?.manager).toMatchObject({ kind: "main-process-rpc" });
     expect(route?.manager).not.toHaveProperty("requestClient");
     expect(routing.knownHostIds?.()).toEqual(["local"]);
-    await route?.manager.sendRequest("codexhost/harness/display-settings/get", {});
+    await route?.manager.sendRequest("codexplus/harness/display-settings/get", {});
     expect(fixture.rpc.sendRequest).toHaveBeenCalledWith(
-      "codexhost/harness/display-settings/get",
+      "codexplus/harness/display-settings/get",
       {},
     );
   } finally {
@@ -817,7 +817,7 @@ it("publishes the local draft workspace named by its prewarm", async () => {
   const routing = await install(fixture);
   try {
     fixture.post(creation("prewarmConversation", "gpt-6.1-sol", {}));
-    expect(fixture.target.__codexhostDraftWorkspacesV1).toEqual({ local: "/work" });
+    expect(fixture.target.__codexplusDraftWorkspacesV1).toEqual({ local: "/work" });
   } finally {
     routing.dispose();
   }
@@ -853,7 +853,7 @@ it("stays unavailable when Host connection values are ambiguous", async () => {
     const failure = expect(pending).rejects.toThrow("Renderer Host request manager is unavailable");
     await vi.advanceTimersByTimeAsync(61_000);
     await failure;
-    expect(fixture.target.__codexhostHostRoutingV1).toBeUndefined();
+    expect(fixture.target.__codexplusHostRoutingV1).toBeUndefined();
   } finally {
     vi.useRealTimers();
   }
@@ -885,7 +885,7 @@ it("uses the main-process RPC when a visible legacy registry has no ready manage
     );
     await vi.advanceTimersByTimeAsync(61_000);
     expect(await result).toEqual({ value: { state: "ready", reason: "owned-request-bridge" } });
-    const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+    const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
     expect(routing.forComposer()?.manager).toMatchObject({ kind: "main-process-rpc" });
     routing.dispose();
   } finally {
@@ -898,7 +898,7 @@ it("preserves an explicit different external model on a known draft", async () =
   const routing = await install(fixture);
   try {
     policyOf(routing.forComposer()).select(carrier, "client-new-thread:external");
-    const explicit = creation("startConversation", "codexhost/pi-native", {
+    const explicit = creation("startConversation", "codexplus/pi-native", {
       clientThreadId: "client-new-thread:external",
     });
     const original = structuredClone(explicit);
@@ -906,9 +906,9 @@ it("preserves an explicit different external model on a known draft", async () =
     expect(fixture.sent.at(-1)).toEqual(
       creation(
         "startConversation",
-        "codexhost/pi-native",
+        "codexplus/pi-native",
         { clientThreadId: "client-new-thread:external" },
-        { model: "codexhost/pi-native" },
+        { model: "codexplus/pi-native" },
       ),
     );
     expect(explicit).toEqual(original);

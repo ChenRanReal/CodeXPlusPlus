@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use codexhost_platform::{
+use codexplus_platform::{
     ProcessIdentity, ProcessSnapshot, observe_process_identity, process_snapshot,
 };
 use hmac::{Hmac, Mac};
@@ -85,7 +85,7 @@ impl Owner {
     fn check_scope(&self, data: &Path) -> Result<()> {
         if data.canonicalize().ok().as_ref() != Some(&self.data) {
             return Err(
-                "Desktop belongs to a different CODEXHOST_DATA_DIR; no GUI action taken".into(),
+                "Desktop belongs to a different CODEXPLUS_DATA_DIR; no GUI action taken".into(),
             );
         }
         check_installation(&self.launcher.executable)
@@ -105,7 +105,7 @@ impl Owner {
         }
         self.controller.verify_image()?;
         if self.desktop.live()?.is_some()
-            || codexhost_platform::process_snapshots()?
+            || codexplus_platform::process_snapshots()?
                 .iter()
                 .any(|p| p.executable == self.desktop.executable)
         {
@@ -372,7 +372,7 @@ impl Lifecycle {
 }
 
 fn legacy_recovery_hint(port: u16) -> Box<dyn std::error::Error> {
-    format!("Desktop control endpoint has no verified lifecycle record (port {port}); quit Codex Desktop, then run `lsof -nP -iTCP:{port} -sTCP:LISTEN` and `ps -ww -p <PID> -o command=`. Only if it is the old codexhost Node Controller (desktop-controller.mjs with --attachment-port {port}), quit that PID manually and retry. Do not stop an unrelated listener.").into()
+    format!("Desktop control endpoint has no verified lifecycle record (port {port}); quit Codex Desktop, then run `lsof -nP -iTCP:{port} -sTCP:LISTEN` and `ps -ww -p <PID> -o command=`. Only if it is the old codexplus Node Controller (desktop-controller.mjs with --attachment-port {port}), quit that PID manually and retry. Do not stop an unrelated listener.").into()
 }
 
 fn legacy_processes(
@@ -381,7 +381,7 @@ fn legacy_processes(
 ) -> Result<Option<(ProcessSnapshot, ProcessSnapshot)>> {
     let launcher = match process_snapshot(descriptor.launcher_pid) {
         Ok(launcher) => launcher,
-        Err(codexhost_platform::PlatformError::NotFound(_)) => return Ok(None),
+        Err(codexplus_platform::PlatformError::NotFound(_)) => return Ok(None),
         Err(error) => return Err(error.into()),
     };
     check_installation(&launcher.executable)?;

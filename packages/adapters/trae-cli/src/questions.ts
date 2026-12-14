@@ -8,7 +8,7 @@ import type {
   HostApprovalEffect,
   HostQuestion,
   HostQuestionResponse,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

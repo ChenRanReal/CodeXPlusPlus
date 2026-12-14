@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import path from "node:path";
-import type { HostExtensionBackendContext } from "@codexhost/shared-contracts";
+import type { HostExtensionBackendContext } from "@codexplus/shared-contracts";
 
 export type ExtensionBackendEntry = Pick<
   HostExtensionBackendContext,

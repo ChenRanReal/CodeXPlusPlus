@@ -1,5 +1,5 @@
-import type { HostAgentMessageItem } from "@codexhost/harness-adapter";
-import { LocalMediaMarkdownStream } from "@codexhost/harness-adapter/local-media-markdown";
+import type { HostAgentMessageItem } from "@codexplus/harness-adapter";
+import { LocalMediaMarkdownStream } from "@codexplus/harness-adapter/local-media-markdown";
 
 /** Display-only state; the projector keeps native text separately for completion validation. */
 export function createAgentMedia(text: string, cwd: string): LocalMediaMarkdownStream {

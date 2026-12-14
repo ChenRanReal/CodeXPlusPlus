@@ -6,7 +6,7 @@ import {
   webRelayHostSchema,
   webRelayKindSchema,
   webRelayNameSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RemoteRelay } from "./state.ts";
 
 export function registerRelayRpc(
@@ -14,7 +14,7 @@ export function registerRelayRpc(
   tokens: AccessTokenStore | undefined,
   relay: RemoteRelay,
 ): void {
-  rpc.register("codexhost/relaySet", (args) => {
+  rpc.register("codexplus/relaySet", (args) => {
     managedAccessTokens(tokens);
     const { enabled, name, invite, kind, host } = z
       .object({

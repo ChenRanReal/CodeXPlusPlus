@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { desktopExtensionManifestSchema } from "@codexhost/shared-contracts";
+import { desktopExtensionManifestSchema } from "@codexplus/shared-contracts";
 import { expect, it } from "vitest";
 
 const png = Buffer.from(

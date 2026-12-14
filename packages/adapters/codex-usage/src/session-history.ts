@@ -1,4 +1,4 @@
-import { parseHostUsage, type HostUsage, type HarnessUsageEntry } from "@codexhost/harness-adapter";
+import { parseHostUsage, type HostUsage, type HarnessUsageEntry } from "@codexplus/harness-adapter";
 import { createCodexUsageStatistics } from "./usage-statistics.js";
 import { object } from "./counters.js";
 import { rolloutTokenSnapshot } from "./session-observation.js";

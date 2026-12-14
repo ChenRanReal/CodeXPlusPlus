@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { createTwoFilesPatch } from "diff";
 
-import type { HostFileChange } from "@codexhost/harness-adapter";
+import type { HostFileChange } from "@codexplus/harness-adapter";
 
 export const DEFAULT_GROK_FILE_CHANGE_TEXT_LIMIT = 4 * 1024 * 1024;
 const MAX_GROK_FILE_CHANGES_PER_TOOL = 32;

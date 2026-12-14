@@ -6,7 +6,7 @@ import { remoteConnectionsExpression } from "./remote-connections-control.js";
 import {
   REMOTE_THREAD_CONTROL_TIMEOUT_MS,
   remoteConnectionsReplySchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   startControllerAttachmentServer,
@@ -52,7 +52,7 @@ export interface DesktopControllerDependencies {
     options: StartControllerAttachmentServerOptions,
   ): Promise<ControllerAttachmentServer>;
   ready(readiness: DesktopControllerReadiness): void;
-  /** Publishes Renderer integration state for the codexhost console. */
+  /** Publishes Renderer integration state for the codexplus console. */
   publishStatus?(document: DesktopControllerStatusDocument): void;
   sleep(milliseconds: number): Promise<void>;
   now?(): number;
@@ -87,11 +87,11 @@ async function settleWithin(promise: Promise<unknown>, milliseconds: number): Pr
 const startupTraceStartedAt = Date.now();
 
 function startupTrace(stage: string, detail?: unknown): void {
-  if (process.env.CODEXHOST_STARTUP_TRACE !== "1") return;
+  if (process.env.CODEXPLUS_STARTUP_TRACE !== "1") return;
   const suffix =
     detail === undefined ? "" : `: ${detail instanceof Error ? detail.message : String(detail)}`;
   console.error(
-    `[codexhost startup +${Date.now() - startupTraceStartedAt}ms] controller: ${stage}${suffix}`,
+    `[codexplus startup +${Date.now() - startupTraceStartedAt}ms] controller: ${stage}${suffix}`,
   );
 }
 
@@ -251,7 +251,7 @@ export async function runDesktopController(
       ? new RendererDesktopExtensions(
           path.dirname(path.dirname(defaultControllerStatusPath())),
           (error) => {
-            process.stderr.write(`codexhost Desktop extensions: ${String(error)}\n`);
+            process.stderr.write(`codexplus Desktop extensions: ${String(error)}\n`);
           },
         )
       : undefined;

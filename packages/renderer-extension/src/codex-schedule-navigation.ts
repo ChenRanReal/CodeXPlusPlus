@@ -1,4 +1,4 @@
-import { committedReactAncestors } from "@codexhost/desktop-control/renderer-bindings";
+import { committedReactAncestors } from "@codexplus/desktop-control/renderer-bindings";
 import { loadCodexNativeServices } from "./codex-native-services.js";
 
 interface NativeNavigationBus {
@@ -23,21 +23,19 @@ function isNavigationBus(value: unknown): value is NativeNavigationBus {
   return typeof bus.dispatchHostMessage === "function" && hasRouteListener(bus.handlers);
 }
 
-/** Opens a local Thread through the same native route as the Desktop sidebar. */
+/** Opens a local Thread through the same route message as the Desktop sidebar. */
 export async function openCodexThread(
   threadId: string,
   signal: AbortSignal,
   ownerWindow: Window = window,
-  importModule?: (url: string) => Promise<Record<string, unknown>>,
 ): Promise<void> {
   signal.throwIfAborted();
-  const bus = await loadCodexNativeServices(ownerWindow, isNavigationBus, importModule);
-  signal.throwIfAborted();
-  if (!bus) throw new Error("Codex navigation is unavailable");
-  bus.dispatchHostMessage({
-    type: "navigate-to-route",
-    path: `/local/${encodeURIComponent(threadId)}`,
-  });
+  // Desktop's router handles this window message for local pages. A module scan can
+  // match a duplicate route bus that has listeners but does not own the active page.
+  ownerWindow.postMessage(
+    { type: "navigate-to-route", path: `/local/${encodeURIComponent(threadId)}` },
+    "*",
+  );
 }
 
 function hasArrived(ownerWindow: Window): boolean {

@@ -20,8 +20,8 @@ it("hides successful build stdout and stderr, showing only progress and elapsed 
   const result = await run("console.log('dependency output'); console.error('build warning')");
   expect(result.code).toBe(0);
   expect(log).toHaveBeenCalledTimes(2);
-  expect(log).toHaveBeenNthCalledWith(1, "codexhost web: building…");
-  expect(log.mock.calls[1][0]).toMatch(/^codexhost web: build complete \(\d+\.\d{2}s\)\n$/u);
+  expect(log).toHaveBeenNthCalledWith(1, "codexplus web: building…");
+  expect(log.mock.calls[1][0]).toMatch(/^codexplus web: build complete \(\d+\.\d{2}s\)\n$/u);
   expect(error).not.toHaveBeenCalled();
 });
 
@@ -41,17 +41,17 @@ it("updates one terminal line with real plugin counts, build stages and elapsed 
       outputStream: { isTTY: true, write },
     },
   );
-  child.stdout.emit("data", "> codexhost@0.13.2 build:typescript\n");
+  child.stdout.emit("data", "> codexplus@0.13.2 build:typescript\n");
   expect(write.mock.lastCall[0]).toContain("building… TypeScript");
-  child.stdout.emit("data", "codexhost web: client plu");
+  child.stdout.emit("data", "codexplus web: client plu");
   child.stdout.emit("data", "gins 12/36\n");
   expect(write.mock.lastCall[0]).toContain("Web UI plugins 12/36");
   const previousWrites = write.mock.calls.length;
   await vi.advanceTimersByTimeAsync(400);
   expect(write.mock.calls.length).toBeGreaterThan(previousWrites);
-  child.stdout.emit("data", "codexhost web: building browser shell\n");
+  child.stdout.emit("data", "codexplus web: building browser shell\n");
   expect(write.mock.lastCall[0]).toContain("Browser shell");
-  child.stdout.emit("data", "> @codexhost/web-server@0.0.0 pack\n");
+  child.stdout.emit("data", "> @codexplus/web-server@0.0.0 pack\n");
   expect(write.mock.lastCall[0]).toContain("Packaging");
   child.emit("close", 0, null);
   expect((await result).code).toBe(0);

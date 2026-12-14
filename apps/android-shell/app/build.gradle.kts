@@ -11,11 +11,11 @@ val (major, minor, patch) = releaseVersion.substringBefore('-').split('.').map(S
 require(major in 0..2099 && minor in 0..999 && patch in 0..999)
 
 android {
-    namespace = "ai.bytepioneer.codexhost.android"
+    namespace = "ai.bytepioneer.codexplus.android"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ai.bytepioneer.codexhost.android"
+        applicationId = "ai.bytepioneer.codexplus.android"
         minSdk = 26
         targetSdk = 35
         versionCode = (major * 1_000_000 + minor * 1_000 + patch).coerceAtLeast(1)

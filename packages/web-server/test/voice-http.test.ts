@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { ChHostClient } from "../src/ch-host-client.ts";
 import { serveVoiceTranscription, registerVoiceStatus } from "../src/voice-http.ts";
 import { RpcError, RpcRegistry } from "../src/transport.ts";
-import { voiceFailure } from "@codexhost/shared-contracts";
+import { voiceFailure } from "@codexplus/shared-contracts";
 import { startServer } from "./support/server.ts";
 
 async function waitFor(check: () => Promise<boolean>) {
@@ -31,7 +31,7 @@ it("voice upload bounds bytes and deletes temp audio on success, Host failure an
   const host = {
     request: async (method: string, params: Record<string, unknown>) => {
       calls++;
-      assert.equal(method, "codexhost/voice/transcribe");
+      assert.equal(method, "codexplus/voice/transcribe");
       assert.deepEqual(Object.keys(params).sort(), ["mimeType", "path"]);
       assert.equal(await readFile(String(params.path), "utf8"), "audio");
       if (mode === "failure") throw new Error("must not leak raw host errors");
@@ -207,7 +207,7 @@ it("status exposes only parsed availability and handles an old/offline Host", as
   registerVoiceStatus(rpc, {
     request: async () => ({ available: true }),
   } as unknown as ChHostClient);
-  assert.deepEqual(await rpc.dispatch("codexhost/voice/status", {}), {
+  assert.deepEqual(await rpc.dispatch("codexplus/voice/status", {}), {
     ok: true,
     value: { available: true },
   });
@@ -220,7 +220,7 @@ it("status exposes only parsed availability and handles an old/offline Host", as
         throw error;
       },
     });
-    assert.deepEqual(await rpc.dispatch("codexhost/voice/status", {}), {
+    assert.deepEqual(await rpc.dispatch("codexplus/voice/status", {}), {
       ok: true,
       value: { available: false },
     });
@@ -237,7 +237,7 @@ it("real voice routes retain Web authentication and same-origin gates", async (t
       { authenticated: true },
     ),
   );
-  for (const path of ["/api/voice/transcribe", "/api/codexhost/voice/status"]) {
+  for (const path of ["/api/voice/transcribe", "/api/codexplus/voice/status"]) {
     const url = new URL(path, base);
     assert.equal((await fetch(url, { method: "POST", body: "audio" })).status, 401);
     assert.equal(

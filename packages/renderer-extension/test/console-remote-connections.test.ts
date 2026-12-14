@@ -3,7 +3,7 @@ import {
   CONSOLE_REMOTE_CONNECTIONS_METHOD,
   REMOTE_SSH_SETUP_METHOD,
   RUNTIME_STATUS_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createConsoleRemoteConnections } from "../src/console/remote-connections.js";
 import { handleRemoteConnectionsRequest } from "../src/remote-connections-request.js";
 import type { RemoteConnectionsControl } from "../src/remote-connections-control.js";

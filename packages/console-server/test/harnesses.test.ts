@@ -27,7 +27,7 @@ async function plugin(pluginsRoot: string, id: string, launchCommand: boolean): 
 }
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-harnesses-"));
+  root = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-harnesses-"));
 });
 
 afterEach(async () => {
@@ -36,15 +36,15 @@ afterEach(async () => {
 
 describe("console Harnesses", () => {
   it("uses the Host Runtime's plugin roots", () => {
-    const appDirectory = path.resolve("/opt/codexhost/app");
+    const appDirectory = path.resolve("/opt/codexplus/app");
     const dataDirectory = path.resolve("/data");
-    expect(harnessPluginRoots(appDirectory, false, { CODEXHOST_DATA_DIR: dataDirectory })).toEqual([
+    expect(harnessPluginRoots(appDirectory, false, { CODEXPLUS_DATA_DIR: dataDirectory })).toEqual([
       path.join(appDirectory, "plugins"),
       path.join(dataDirectory, "plugins"),
     ]);
     expect(
       harnessPluginRoots("/repo/packages/console-server/dist", true, {
-        CODEXHOST_PLUGIN_DIRECTORY: "/custom",
+        CODEXPLUS_PLUGIN_DIRECTORY: "/custom",
       }),
     ).toEqual([path.resolve("/repo/packages/host-runtime/dist/plugins"), "/custom"]);
   });
@@ -57,7 +57,7 @@ describe("console Harnesses", () => {
       path.join(pluginsRoot, "enabled.json"),
       JSON.stringify({ version: 1, enabled: ["pi"] }),
     );
-    const environment = { CODEXHOST_DATA_DIR: path.join(root, "data") };
+    const environment = { CODEXPLUS_DATA_DIR: path.join(root, "data") };
     const harnesses = createConsoleHarnesses([pluginsRoot], environment);
 
     const listed = await harnesses.list();
@@ -96,7 +96,7 @@ describe("console Harnesses", () => {
     await mkdir(path.dirname(settings), { recursive: true });
     await writeFile(settings, "{not json\n");
     const harnesses = createConsoleHarnesses([pluginsRoot], {
-      CODEXHOST_DATA_DIR: path.join(root, "data"),
+      CODEXPLUS_DATA_DIR: path.join(root, "data"),
     });
 
     const [listed] = await harnesses.list();

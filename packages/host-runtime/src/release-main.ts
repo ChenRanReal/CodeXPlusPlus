@@ -16,7 +16,7 @@ function runLoggedHostRuntime(): Promise<number> {
     stream: process.stderr,
     process,
   });
-  if (arguments_[0] === "--codexhost-shared-host")
+  if (arguments_[0] === "--codexplus-shared-host")
     return runSharedHostService(arguments_.slice(1), process.env, import.meta.url);
   return runHostRuntime({
     arguments: arguments_,
@@ -26,16 +26,16 @@ function runLoggedHostRuntime(): Promise<number> {
 }
 
 process.exitCode =
-  arguments_[0] === "--codexhost-desktop-mcp-server"
+  arguments_[0] === "--codexplus-desktop-mcp-server"
     ? await runDesktopMcpServer(arguments_.slice(1))
-    : arguments_[0] === "--codexhost-desktop-mcp-client"
+    : arguments_[0] === "--codexplus-desktop-mcp-client"
       ? await runDesktopMcpClient(arguments_.slice(1))
-      : arguments_[0] === "--codexhost-delegation-cli"
+      : arguments_[0] === "--codexplus-delegation-cli"
         ? await runDelegationCli({ arguments: arguments_.slice(1), environment: process.env })
-        : arguments_[0] === "--codexhost-harness-broker"
+        : arguments_[0] === "--codexplus-harness-broker"
           ? await runClaudeAquaHarnessBroker(process.env, arguments_[1] ?? "claude-code")
-          : arguments_[0] === "--codexhost-remote"
+          : arguments_[0] === "--codexplus-remote"
             ? await runRemoteHostCli({ arguments: arguments_.slice(1), environment: process.env })
-            : arguments_[0] === "--codexhost-remote-control-bridge"
+            : arguments_[0] === "--codexplus-remote-control-bridge"
               ? await runRemoteControlAppServerBridge()
               : await runLoggedHostRuntime();

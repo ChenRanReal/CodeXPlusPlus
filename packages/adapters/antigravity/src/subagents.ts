@@ -3,7 +3,7 @@ import type {
   HostItemSnapshot,
   HostSubagentState,
   HostSubagentStatus,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { nativeConversationSummariesDbPath } from "./fork.js";
 import { nativeSubagentIdSchema, readSubagentTranscript } from "./subagent-transcript.js";
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ClientChannelCursor, ClientChannelEvent } from "@codexhost/shared-contracts";
+import type { ClientChannelCursor, ClientChannelEvent } from "@codexplus/shared-contracts";
 
 /** Bounded, process-local invalidation journal. No transcript or independent
  * Session ownership is stored here. Slow listeners detach instead of blocking GUI. */

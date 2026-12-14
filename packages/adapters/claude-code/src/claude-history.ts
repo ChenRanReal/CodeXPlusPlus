@@ -3,7 +3,7 @@ import type {
   HostItemSnapshot,
   HostItemOutcome,
   HostThreadSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostItemIdSchema,
@@ -13,7 +13,7 @@ import {
   type HarnessId,
   type JsonValue,
   type HostItemId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   CLAUDE_SUBAGENT_TOOLS,

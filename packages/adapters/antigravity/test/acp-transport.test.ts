@@ -8,8 +8,8 @@ import { TransformStream } from "node:stream/web";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { ClientSideConnection } from "@agentclientprotocol/sdk";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AntigravityAcpTransport } from "../src/acp-transport.js";
 import { AntigravityAdapter } from "../src/antigravity-adapter.js";

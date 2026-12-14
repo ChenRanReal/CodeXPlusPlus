@@ -37,7 +37,7 @@ it("orders addresses by how likely another device can reach them", () => {
 
 it("rejects invalid public URLs before initializing Web or Host state", async (t) => {
   const cli = fakeTailscale(t);
-  const home = mkdtempSync(join(tmpdir(), "codexhost-public-url-"));
+  const home = mkdtempSync(join(tmpdir(), "codexplus-public-url-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   for (const value of [
     "not a URL",

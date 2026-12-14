@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { DelegationControlRegistry } from "../src/delegation-control-registry.js";
 import type { DelegationControlApi, DelegationThreadSnapshot } from "../src/delegation-types.js";
 import { DelegationWatchService } from "../src/delegation-watch.js";
@@ -51,7 +51,7 @@ describe("watch delivery on Host idle events", () => {
         );
         watchedId = (messageParams(started).thread as JsonObject).id as string;
       }
-      const notifyId = await startExternalThread(fixture, "codexhost/pi-native", 3);
+      const notifyId = await startExternalThread(fixture, "codexplus/pi-native", 3);
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       await expect(
         registry.watch({ threadId: watchedId, notifyThreadId: notifyId, timeoutMs: 60_000 }),

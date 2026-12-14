@@ -18,12 +18,12 @@ async function waitFor(predicate, label) {
 }
 
 for (const [id, variable, Adapter] of [
-  ["deepseek-harness", "CODEXHOST_DSH_REAL_COMMAND", DeepSeekHarnessAdapter],
+  ["deepseek-harness", "CODEXPLUS_DSH_REAL_COMMAND", DeepSeekHarnessAdapter],
 ]) {
   const command = process.env[variable];
   describe.runIf(Boolean(command))(`${id} native lifecycle`, () => {
     it("streams, cancels without overlap, edits and resumes empty and retained history", async () => {
-      const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-lifecycle-")));
+      const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-lifecycle-")));
       const responses = new Set();
       let overlapping = false;
       let heldClosed = false;

@@ -4,11 +4,11 @@ import {
   HarnessLaunchSettingsStore,
   discoverHarnessPlugins,
   readPluginIcon,
-} from "@codexhost/harness-plugin-files";
+} from "@codexplus/harness-plugin-files";
 
 import { dataDirectory } from "./paths.js";
 
-export const HARNESS_PLUGIN_DIRECTORY_ENV = "CODEXHOST_PLUGIN_DIRECTORY";
+export const HARNESS_PLUGIN_DIRECTORY_ENV = "CODEXPLUS_PLUGIN_DIRECTORY";
 
 export interface ConsoleHarness {
   id: string;

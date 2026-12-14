@@ -1,4 +1,4 @@
-import type { ModelPriceOverride, ModelPriceOverridesSet } from "@codexhost/shared-contracts";
+import type { ModelPriceOverride, ModelPriceOverridesSet } from "@codexplus/shared-contracts";
 
 export const MODEL_PRICE_FIELDS = [
   "input",

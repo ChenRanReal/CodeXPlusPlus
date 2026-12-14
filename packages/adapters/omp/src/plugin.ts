@@ -1,16 +1,16 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
 import {
   createHarnessInstaller,
   resolveBinaryUninstaller,
   resolveNpmUninstaller,
   userInstallationPaths,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { OmpAdapter } from "./omp-adapter.js";
 import { createOmpInstallation } from "./installation.js";
 import { resolveOmpExecutable } from "./command.js";
 
-export const OMP_COMMAND_ENV = "CODEXHOST_OMP_COMMAND";
+export const OMP_COMMAND_ENV = "CODEXPLUS_OMP_COMMAND";
 
 export function createHarnessAdapter(context: HarnessPluginContext): OmpAdapter {
   const environment = { ...context.environment };

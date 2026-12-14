@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义不由 Host 拉起的本机进程如何以外部客户端身份接入 codexhost：登记与吊销、发现与认证、以客户端为来源的委派、停下事件的持久日志与推送，以及通过 MCP 使用同一组委派与 Thread 操作。
+定义不由 Host 拉起的本机进程如何以外部客户端身份接入 codexplus：登记与吊销、发现与认证、以客户端为来源的委派、停下事件的持久日志与推送，以及通过 MCP 使用同一组委派与 Thread 操作。
 
 ## ADDED Requirements
 
@@ -21,14 +21,14 @@
 - **AND** MUST NOT 执行项目脚本或 Git 过滤器，MUST NOT 返回 origin 中的用户名、密码、查询参数或 fragment
 
 #### Scenario: 原设备结果读取
-- **WHEN** 客户端向所选 Host 派发任务，并将其设备标识作为 `codexhost://device/<设备标识>` 保存到任务引用
+- **WHEN** 客户端向所选 Host 派发任务，并将其设备标识作为 `codexplus://device/<设备标识>` 保存到任务引用
 - **THEN** 原有 Thread 引用与事件机制 SHALL 保留该引用，使客户端可以回到原执行设备读取和交付结果
 
 ### Requirement: 外部客户端由用户显式登记并可随时吊销
-系统 SHALL 提供 `codexhost client add <name>`、`client list` 与 `client remove <name>`。登记 SHALL 生成随机令牌并只在登记时输出一次；系统 MUST NOT 以可还原的形式保存令牌。名称在本机唯一，只允许小写字母、数字和连字符。删除 SHALL 立即吊销：之后携带该令牌的请求 SHALL 被拒绝，已建立的事件推送连接 SHALL 被关闭。
+系统 SHALL 提供 `codexplus client add <name>`、`client list` 与 `client remove <name>`。登记 SHALL 生成随机令牌并只在登记时输出一次；系统 MUST NOT 以可还原的形式保存令牌。名称在本机唯一，只允许小写字母、数字和连字符。删除 SHALL 立即吊销：之后携带该令牌的请求 SHALL 被拒绝，已建立的事件推送连接 SHALL 被关闭。
 
 #### Scenario: 登记客户端
-- **WHEN** 用户执行 `codexhost client add grok-bot`
+- **WHEN** 用户执行 `codexplus client add grok-bot`
 - **THEN** CLI SHALL 输出客户端名称与令牌，并提示令牌不会再次显示
 - **AND** `client list` SHALL 列出名称与登记时间，MUST NOT 输出令牌
 
@@ -53,7 +53,7 @@ Host Runtime SHALL 在 `127.0.0.1` 的固定端口上提供外部客户端监听
 #### Scenario: Runtime 未运行
 - **WHEN** 外部客户端连接时 Runtime 未运行或端口未监听
 - **THEN** CLI SHALL 以 `RUNTIME_UNREACHABLE` 失败
-- **AND** MUST NOT 回退到 PATH 上的其他 codexhost CLI 或随机端口
+- **AND** MUST NOT 回退到 PATH 上的其他 codexplus CLI 或随机端口
 
 #### Scenario: 端口被占用
 - **WHEN** Runtime 启动时配置的外部端口已被其他进程占用
@@ -106,7 +106,7 @@ Host Runtime SHALL 在 `127.0.0.1` 的固定端口上提供外部客户端监听
 - **AND** 客户端 SHALL 可以用 `thread list --client <name>` 对账
 
 ### Requirement: 事件以 SSE 推送并以 long-poll 补拉
-外部监听 SHALL 提供 SSE 事件流和 long-poll 两种读取方式，二者读取同一份日志。SSE SHALL 从 `Last-Event-ID` 或游标之后补发历史事件再推送新事件，并定期发送心跳。long-poll SHALL 在有新事件时立即返回，否则最多等待调用方指定的时间（上限 60 秒）后返回空结果。CLI SHALL 提供 `codexhost events [--after <id>] [--follow]`。
+外部监听 SHALL 提供 SSE 事件流和 long-poll 两种读取方式，二者读取同一份日志。SSE SHALL 从 `Last-Event-ID` 或游标之后补发历史事件再推送新事件，并定期发送心跳。long-poll SHALL 在有新事件时立即返回，否则最多等待调用方指定的时间（上限 60 秒）后返回空结果。CLI SHALL 提供 `codexplus events [--after <id>] [--follow]`。
 
 #### Scenario: SSE 断线重连
 - **WHEN** 客户端以 `Last-Event-ID: 41` 重新连接 SSE
@@ -126,7 +126,7 @@ Host Runtime SHALL 在 `127.0.0.1` 的固定端口上提供外部客户端监听
 
 #### Scenario: MCP 客户端派发
 - **WHEN** 已配置客户端令牌的 MCP 客户端调用委派创建工具
-- **THEN** 结果 SHALL 与该客户端执行 `codexhost delegate start` 的输出一致
+- **THEN** 结果 SHALL 与该客户端执行 `codexplus delegate start` 的输出一致
 
 #### Scenario: MCP 等待受上限约束
 - **WHEN** MCP 客户端调用有界等待并请求超过 60 秒

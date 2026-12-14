@@ -2,7 +2,7 @@
 
 ### Requirement: 错误契约必须结构化且向后兼容
 
-`HarnessError`（`packages/harness-adapter/src/text-session.ts`）与共享的 `CodexhostError`（`packages/shared-contracts/src/errors.ts`）MUST 只增加可选字段：`stage`、`durationMs`、`stderrTail`。原有必填字段（`code`、`message`、`retryable`）及其语义 MUST NOT 改变，旧错误实例 MUST 继续可解析。Adapter 或 Renderer MUST NOT 把阶段、耗时、stderr、DSH token、cookie 或完整 launch URL 拼接进单个 `message` 字符串。
+`HarnessError`（`packages/harness-adapter/src/text-session.ts`）与共享的 `CodexplusError`（`packages/shared-contracts/src/errors.ts`）MUST 只增加可选字段：`stage`、`durationMs`、`stderrTail`。原有必填字段（`code`、`message`、`retryable`）及其语义 MUST NOT 改变，旧错误实例 MUST 继续可解析。Adapter 或 Renderer MUST NOT 把阶段、耗时、stderr、DSH token、cookie 或完整 launch URL 拼接进单个 `message` 字符串。
 
 #### Scenario: 旧 Harness 返回无诊断字段的错误
 
@@ -27,8 +27,8 @@
 
 - **WHEN** the configured or default loopback root exactly matches the bounded, unauthenticated Modern Web 401 fingerprint
 - **THEN** it SHALL return `authenticationRequired`, `retryable: false`, `stage: wire-handshake` and `diagnostic: externalModernWeb`
-- **AND** its message SHALL first explain in Chinese and then in English that the endpoint is not authenticated for this codexhost instance and that the user should close that DSH Web instance before rerunning connection diagnostics
-- **AND** it SHALL NOT claim whether the process was started manually, by another codexhost instance or left behind by an earlier process
+- **AND** its message SHALL first explain in Chinese and then in English that the endpoint is not authenticated for this codexplus instance and that the user should close that DSH Web instance before rerunning connection diagnostics
+- **AND** it SHALL NOT claim whether the process was started manually, by another codexplus instance or left behind by an earlier process
 - **AND** it SHALL NOT exchange external credentials
 - **AND** existing Renderer selection and diagnostics SHALL handle that standard error code without a DSH-specific RPC
 - **AND** the Adapter SHALL inspect only that known target endpoint, not scan or discover DSH on any other port

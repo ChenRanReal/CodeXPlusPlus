@@ -58,7 +58,7 @@ function registration(directory: string): DelegationControlRegistration {
     canHandleStart: () => true,
     ownsThread: (id) => id === source.threadId,
     exportThread: (input) =>
-      exportDelegationThread(input, source, { CODEXHOST_DATA_DIR: directory }),
+      exportDelegationThread(input, source, { CODEXPLUS_DATA_DIR: directory }),
   };
 }
 
@@ -67,7 +67,7 @@ async function cli(arguments_: string[], endpoint: string) {
   const diagnosticOutput = new PassThrough();
   const code = await runDelegationCli({
     arguments: arguments_,
-    environment: { CODEXHOST_RUNTIME_ENDPOINT: endpoint, CODEXHOST_RUNTIME_TOKEN: "export-test" },
+    environment: { CODEXPLUS_RUNTIME_ENDPOINT: endpoint, CODEXPLUS_RUNTIME_TOKEN: "export-test" },
     output,
     diagnosticOutput,
   });
@@ -90,7 +90,7 @@ describe("Thread export", () => {
 
   it("exports every Turn/item unchanged to the default private file", async () => {
     const result = await exportDelegationThread({ threadId: source.threadId }, source, {
-      CODEXHOST_DATA_DIR: directory,
+      CODEXPLUS_DATA_DIR: directory,
     });
     expect(path.dirname(result.path)).toBe(path.join(directory, "exports"));
     expect(path.basename(result.path)).toMatch(
@@ -114,10 +114,10 @@ describe("Thread export", () => {
     expect(await readdir(path.dirname(result.path))).toEqual([path.basename(result.path)]);
   });
 
-  it("uses ~/.codexhost when no data directory is configured", async () => {
+  it("uses ~/.codexplus when no data directory is configured", async () => {
     vi.spyOn(os, "homedir").mockReturnValue(directory);
     const result = await exportDelegationThread({ threadId: source.threadId }, source, {});
-    expect(path.dirname(result.path)).toBe(path.join(directory, ".codexhost", "exports"));
+    expect(path.dirname(result.path)).toBe(path.join(directory, ".codexplus", "exports"));
   });
 
   it("creates directories and atomically overwrites --out with private permissions", async () => {
@@ -152,7 +152,7 @@ describe("Thread export", () => {
     const result = await exportDelegationThread(
       { threadId: source.threadId },
       { ...source, thread: { ...source.thread, turns }, turns },
-      { CODEXHOST_DATA_DIR: directory },
+      { CODEXPLUS_DATA_DIR: directory },
     );
     const document = JSON.parse(await readFile(result.path, "utf8"));
     expect(result.turns).toBe(150);
@@ -248,7 +248,7 @@ describe("Thread export", () => {
     "rejects invalid Thread id %j",
     async (threadId) => {
       await expect(
-        exportDelegationThread({ threadId }, source, { CODEXHOST_DATA_DIR: directory }),
+        exportDelegationThread({ threadId }, source, { CODEXPLUS_DATA_DIR: directory }),
       ).rejects.toMatchObject({ code: "INVALID_ARGUMENT" });
       expect(await readdir(directory)).toEqual([]);
     },
@@ -271,10 +271,10 @@ describe("Thread export", () => {
   it("keeps the debugging help to the requested short description", () => {
     const help = delegationCliHelp(["thread", "export", "--help"]);
     expect(help).toContain(
-      "codexhost thread export <thread> [--out <path>] [--format json|compact|text]\nRarely needed: debugging only. Exports the full Thread to a JSON file and returns its path.\n\n",
+      "codexplus thread export <thread> [--out <path>] [--format json|compact|text]\nRarely needed: debugging only. Exports the full Thread to a JSON file and returns its path.\n\n",
     );
     expect(delegationCliHelp(["delegate", "--help"])).toContain(
-      "codexhost thread export <thread> (rarely needed)\n",
+      "codexplus thread export <thread> (rarely needed)\n",
     );
   });
 });

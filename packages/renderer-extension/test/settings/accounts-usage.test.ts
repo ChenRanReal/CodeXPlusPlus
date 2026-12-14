@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AccountCreditsSnapshot } from "@codexhost/shared-contracts";
+import type { AccountCreditsSnapshot } from "@codexplus/shared-contracts";
 
 vi.mock("../../src/settings/icons.js", () => ({
   createRendererSettingsIcon: () => "icon",

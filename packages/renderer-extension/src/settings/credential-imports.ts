@@ -6,7 +6,7 @@ import {
   type CredentialOtherLogin,
   type CredentialSource,
   type HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { type RendererAgent } from "../agent-selection-state.js";
 import { createRendererAgentIcon, rendererAgentLabel } from "../renderer-agent-icon.js";
 import type { CredentialImportMessages } from "./credential-import-messages.js";
@@ -32,7 +32,7 @@ interface DialogState {
 const TARGET_HARNESS_ID = "pi";
 const SECTION_IMPORT_KEY = "section:import";
 
-/** Vendors codexhost recognizes in a Pi OAuth credential, mapped to the mark shown for them. */
+/** Vendors codexplus recognizes in a Pi OAuth credential, mapped to the mark shown for them. */
 const VENDOR_AGENTS = {
   "openai-codex": "codex",
   xai: "grok",

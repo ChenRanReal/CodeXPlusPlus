@@ -19,12 +19,12 @@ export function createLauncherUrlOpener(
   spawnLauncher: SpawnLauncher = (command, arguments_, options) =>
     spawn(command, arguments_, options),
 ): ((url: URL) => Promise<void>) | undefined {
-  const launcher = environment.CODEXHOST_LAUNCHER_EXECUTABLE;
+  const launcher = environment.CODEXPLUS_LAUNCHER_EXECUTABLE;
   if (!launcher || !path.isAbsolute(launcher)) return undefined;
   const launcherEnvironment = Object.fromEntries(
     Object.entries(environment).filter(([name]) => {
       const normalized = name.toUpperCase();
-      return normalized !== "CODEX_CLI_PATH" && !normalized.startsWith("CODEXHOST_");
+      return normalized !== "CODEX_CLI_PATH" && !normalized.startsWith("CODEXPLUS_");
     }),
   );
 
@@ -50,7 +50,7 @@ export function createLauncherUrlOpener(
           windowsHide: true,
         });
       } catch {
-        reject(new Error("codexhost native URL opener could not start"));
+        reject(new Error("codexplus native URL opener could not start"));
         return;
       }
       let settled = false;
@@ -63,18 +63,18 @@ export function createLauncherUrlOpener(
         if (error) reject(error);
         else resolve();
       };
-      const onError = (): void => finish(new Error("codexhost native URL opener failed"));
+      const onError = (): void => finish(new Error("codexplus native URL opener failed"));
       const onExit = (code: number | null): void =>
-        finish(code === 0 ? undefined : new Error("codexhost native URL opener failed"));
+        finish(code === 0 ? undefined : new Error("codexplus native URL opener failed"));
       const timeout = setTimeout(() => {
         child.kill();
-        finish(new Error("codexhost native URL opener timed out"));
+        finish(new Error("codexplus native URL opener timed out"));
       }, OPEN_TIMEOUT_MS);
       child.once("error", onError);
       child.once("exit", onExit);
       if (!child.stdin) {
         child.kill();
-        finish(new Error("codexhost native URL opener failed"));
+        finish(new Error("codexplus native URL opener failed"));
         return;
       }
       child.stdin.once("error", onError);

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isNativeProjectThreadCreator } from "@codexhost/desktop-control/renderer-bindings";
+import { isNativeProjectThreadCreator } from "@codexplus/desktop-control/renderer-bindings";
 import { loadCodexNativeServices } from "../src/codex-native-services.js";
 
 async function creator({
@@ -22,7 +22,7 @@ function fixture(catalog?: unknown) {
   const owner = {
     location: { href: "app://-/index.html" },
     document: { querySelectorAll: () => preloads.map((href) => ({ getAttribute: () => href })) },
-    ...(catalog === undefined ? {} : { __codexhostLoadedModulesV1: catalog }),
+    ...(catalog === undefined ? {} : { __codexplusLoadedModulesV1: catalog }),
   };
   const imported = vi.fn<(url: string) => Promise<Record<string, unknown>>>(async () => ({}));
   const load = () =>
@@ -246,7 +246,7 @@ describe("loaded native service discovery", () => {
     f.imported.mockImplementation(async () => {
       Reflect.set(
         f.owner,
-        "__codexhostLoadedModulesV1",
+        "__codexplusLoadedModulesV1",
         catalog(["app://-/loaded.js", "app://-/new.js"]),
       );
       return { creator };
@@ -257,7 +257,7 @@ describe("loaded native service discovery", () => {
   it("rereads the catalog after a lazy UI loads instead of caching a missing service", async () => {
     const f = fixture(catalog([]));
     expect(await f.load()).toBeNull();
-    Reflect.set(f.owner, "__codexhostLoadedModulesV1", catalog(["app://-/now-loaded.js"]));
+    Reflect.set(f.owner, "__codexplusLoadedModulesV1", catalog(["app://-/now-loaded.js"]));
     f.imported.mockResolvedValue({ creator });
     expect(await f.load()).toBe(creator);
   });

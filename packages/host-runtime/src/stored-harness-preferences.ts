@@ -1,11 +1,11 @@
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import {
   harnessModelRefFromKey,
   harnessModelRefKey,
   type HarnessModelCatalog,
   type HarnessModelRef,
   type HarnessPreferenceValues,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { normalizeStoredModelRef, storedModelCatalog } from "./stored-model-ref.js";
 
 export function storedPreferenceModelMigration(input: {

@@ -10,8 +10,8 @@ import {
 import { PeerChHostClient, type PeerChTransport } from "../src/peer-ch-host-client.ts";
 import { PeerThreadSource } from "../src/peer-thread-source.ts";
 import { EventHub, RpcRegistry, StreamRegistry } from "../src/transport.ts";
-import type { RemoteSessionOperation } from "@codexhost/shared-contracts";
-import { RemoteSessionError, type HostClientUpdate } from "@codexhost/desktop-control";
+import type { RemoteSessionOperation } from "@codexplus/shared-contracts";
+import { RemoteSessionError, type HostClientUpdate } from "@codexplus/desktop-control";
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { ChThread } from "../src/ch-thread-view.ts";
@@ -69,13 +69,13 @@ it("projects matching remote usage and makes repeat reads within the refresh per
   const view = await remote.read(sessionId);
   await remote.read(sessionId);
   assert.deepEqual(calls, [{ kind: "usage", ...identity, epoch: "epoch" }]);
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage });
 
   row.updatedAt += 1;
   usage = { cacheHitRatePercent: 85, totalCostUsd: 2.7 };
   await remote.read(sessionId);
   assert.equal(calls.length, 2);
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage });
 });
 
 it("refreshes usage after a pending read and ignores an older catalog row", async (t) => {
@@ -114,13 +114,13 @@ it("refreshes usage after a pending read and ignores an older catalog row", asyn
   first.resolve({ threadId: identity.threadId, usage: { totalCostUsd: 1 } });
   await new Promise<void>((resolve) => setImmediate(resolve));
   assert.equal(requests, 2);
-  assert.equal(view.log.projections.codexhostUsage, null);
+  assert.equal(view.log.projections.codexplusUsage, null);
 
   await remote.refresh();
   const usage = { cacheHitRatePercent: 86, totalCostUsd: 3 };
   latest.resolve({ threadId: identity.threadId, usage });
   await new Promise<void>((resolve) => setImmediate(resolve));
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage });
   assert.equal(requests, 2);
 });
 
@@ -132,13 +132,13 @@ it("refreshes usage when paginated history gains a Turn in the same second", asy
 
   const view = await remote.read(sessionId);
   await new Promise<void>((resolve) => setImmediate(resolve));
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage });
 
   row.turns.push({ id: "new", status: "completed", items: [] });
   usage = { totalCostUsd: 2 };
   await remote.read(sessionId);
   await new Promise<void>((resolve) => setImmediate(resolve));
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage });
 
   const stale = Promise.withResolvers<typeof usage>();
   pending = stale.promise;
@@ -150,11 +150,11 @@ it("refreshes usage when paginated history gains a Turn in the same second", asy
   pending = latest.promise;
   stale.resolve({ totalCostUsd: 3 });
   await new Promise<void>((resolve) => setImmediate(resolve));
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage });
   usage = { totalCostUsd: 4 };
   latest.resolve(usage);
   await new Promise<void>((resolve) => setImmediate(resolve));
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage });
 });
 
 it("retries discarded usage on the first history read after reconnecting", async (t) => {
@@ -173,14 +173,14 @@ it("retries discarded usage on the first history read after reconnecting", async
   await remote.refresh();
   pending.resolve({ totalCostUsd: 2 });
   await new Promise<void>((resolve) => setImmediate(resolve));
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage: confirmed });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage: confirmed });
 
   host.online = true;
   usage = { totalCostUsd: 3 };
   await remote.refresh();
   await remote.read(sessionId);
   await new Promise<void>((resolve) => setImmediate(resolve));
-  assert.deepEqual(view.log.projections.codexhostUsage, { usage });
+  assert.deepEqual(view.log.projections.codexplusUsage, { usage });
 });
 
 it("archives and undoes through workspace RPCs without losing local archives or other hosts", async (t) => {
@@ -811,7 +811,7 @@ function externalControlsFixture(options: ExternalControlsFixtureOptions = {}) {
     id: "claude-thread",
     cwd: "/private/remote",
     name: "Claude remote",
-    modelProvider: "codexhost",
+    modelProvider: "codexplus",
     createdAt: 1,
     updatedAt: 2,
     status: { type: "idle" },
@@ -1309,7 +1309,7 @@ it("keeps remote history readable and controls unavailable without optional meta
     id: "metadata-less",
     cwd: "/private/remote",
     name: "Metadata-less remote",
-    modelProvider: "codexhost",
+    modelProvider: "codexplus",
     createdAt: 1,
     updatedAt: 2,
     status: { type: "idle" },
@@ -1532,7 +1532,7 @@ it("uses PeerThreadSource for event-driven follow, incremental paging, harness i
     id: "parent-thread",
     cwd: "/remote/secret/repo",
     name: "Parent Thread",
-    modelProvider: "codexhost",
+    modelProvider: "codexplus",
     historyMode: "paginated",
     createdAt: 100,
     updatedAt: 200,
@@ -1605,14 +1605,14 @@ it("uses PeerThreadSource for event-driven follow, incremental paging, harness i
       const method = String(input.method);
       const params = (input.params ?? {}) as Record<string, unknown>;
       rpcLog.push({ method, params });
-      if (method === "codexhost/thread/catalog/read") {
+      if (method === "codexplus/thread/catalog/read") {
         const visible = [...threads.values()].filter(
           (row) => params.includeArchived === true || !archivedIds.has(row.id),
         );
         return {
           threads: visible.map((row) => ({ ...row, turns: [] })),
           ownership: visible.map((row) =>
-            row.modelProvider === "codexhost"
+            row.modelProvider === "codexplus"
               ? { threadId: row.id, owner: "external", harnessId: "claude-code" }
               : { threadId: row.id, owner: "codex" },
           ),
@@ -1620,8 +1620,8 @@ it("uses PeerThreadSource for event-driven follow, incremental paging, harness i
           archivedThreadIds: [...archivedIds],
         } as T;
       }
-      if (method === "codexhost/thread/tree/read") return { parents: { ...treeParents } } as T;
-      if (method === "codexhost/harness/plugins/list") {
+      if (method === "codexplus/thread/tree/read") return { parents: { ...treeParents } } as T;
+      if (method === "codexplus/harness/plugins/list") {
         return {
           plugins: [
             {
@@ -1633,7 +1633,7 @@ it("uses PeerThreadSource for event-driven follow, incremental paging, harness i
           ],
         } as T;
       }
-      if (method === "codexhost/harness/inspect") {
+      if (method === "codexplus/harness/inspect") {
         if (params.harnessId === "codex") {
           return {
             status: "notInstalled",
@@ -1642,7 +1642,7 @@ it("uses PeerThreadSource for event-driven follow, incremental paging, harness i
         }
         return inspection as T;
       }
-      if (method === "codexhost/thread/inspect") {
+      if (method === "codexplus/thread/inspect") {
         inspectCalls++;
         const tid = String(params.threadId);
         if (tid === parentRow.id) {
@@ -1860,7 +1860,7 @@ it("uses PeerThreadSource for event-driven follow, incremental paging, harness i
     await sleep(25);
   }
   assert.match(JSON.stringify(followFrames), /Live A13/);
-  // codexhost/thread/inspect was NOT re-called on same-view refresh!
+  // codexplus/thread/inspect was NOT re-called on same-view refresh!
   assert.equal(inspectCalls, 1);
 
   // Configuring model invalidates inspect cache so the next read re-inspects.
@@ -2017,7 +2017,7 @@ it("derives remote list titles via threadListTitle without leaking cwd and gener
       }
       const { method, params } = body as { method: string; params: Record<string, unknown> };
       const activeRows = createdInCatalog ? [...rows, createdThread] : rows;
-      if (method === "codexhost/thread/catalog/read") {
+      if (method === "codexplus/thread/catalog/read") {
         return {
           threads: activeRows,
           ownership: activeRows.map((r) => ({ threadId: r.id, owner: "codex" })),
@@ -2025,9 +2025,9 @@ it("derives remote list titles via threadListTitle without leaking cwd and gener
           archivedThreadIds: [],
         } as T;
       }
-      if (method === "codexhost/thread/tree/read") return { parents: {} } as T;
-      if (method === "codexhost/harness/plugins/list") return { plugins: [] } as T;
-      if (method === "codexhost/harness/inspect") {
+      if (method === "codexplus/thread/tree/read") return { parents: {} } as T;
+      if (method === "codexplus/harness/plugins/list") return { plugins: [] } as T;
+      if (method === "codexplus/harness/inspect") {
         return {
           status: "ready",
           catalog: {
@@ -2046,7 +2046,7 @@ it("derives remote list titles via threadListTitle without leaking cwd and gener
           },
         } as T;
       }
-      if (method === "codexhost/thread/title/generate") {
+      if (method === "codexplus/thread/title/generate") {
         generateCalls += 1;
         await titleGate;
         return "合同要点整理" as T;
@@ -2215,7 +2215,7 @@ it("removes disabled peer entries/workspaces without writing back in-flight list
     },
     async post<T>(_route: "rpc" | "snapshot" | "respond", body: object): Promise<T> {
       const { method } = body as { method: string };
-      if (method === "codexhost/thread/catalog/read") {
+      if (method === "codexplus/thread/catalog/read") {
         if (holdCatalog) {
           catalogStarted.resolve(undefined);
           await catalogGate.promise;
@@ -2227,7 +2227,7 @@ it("removes disabled peer entries/workspaces without writing back in-flight list
           archivedThreadIds: [],
         } as T;
       }
-      if (method === "codexhost/thread/tree/read") return { parents: {} } as T;
+      if (method === "codexplus/thread/tree/read") return { parents: {} } as T;
       return {} as T;
     },
   };
@@ -2353,7 +2353,7 @@ it("does not re-traverse synced online peers on ordinary session/list or 30s tim
     },
     async post<T>(_route: "rpc" | "snapshot" | "respond", body: object): Promise<T> {
       const { method } = body as { method: string };
-      if (method === "codexhost/thread/catalog/read") {
+      if (method === "codexplus/thread/catalog/read") {
         peerCatalogReads += 1;
         return {
           threads: [peerRow],
@@ -2362,7 +2362,7 @@ it("does not re-traverse synced online peers on ordinary session/list or 30s tim
           archivedThreadIds: [],
         } as T;
       }
-      if (method === "codexhost/thread/tree/read") return { parents: {} } as T;
+      if (method === "codexplus/thread/tree/read") return { parents: {} } as T;
       return {} as T;
     },
   };
@@ -2461,7 +2461,7 @@ it("does not re-traverse synced online peers on ordinary session/list or 30s tim
 });
 
 it("publishes peer manifest projects and connected state before slow catalog pagination finishes", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-peer-early-groups-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-peer-early-groups-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
 
   const peerHostId = "remote-peer:slow-catalog";
@@ -2474,7 +2474,7 @@ it("publishes peer manifest projects and connected state before slow catalog pag
     async post(route, body) {
       if (route === "rpc") {
         const { method } = body as { method: string };
-        if (method === "codexhost/thread/catalog/read") {
+        if (method === "codexplus/thread/catalog/read") {
           catalogStarted = true;
           await catalogGate.promise;
           return {
@@ -2484,7 +2484,7 @@ it("publishes peer manifest projects and connected state before slow catalog pag
             nextCursor: null,
           } as never;
         }
-        if (method === "codexhost/thread/tree/read") return { entries: [] } as never;
+        if (method === "codexplus/thread/tree/read") return { entries: [] } as never;
       }
       throw new Error(`Unexpected peer request: ${route}`);
     },

@@ -9,7 +9,7 @@ import { readCliCredentials } from "./cli-credentials.js";
 import { DelegationControlError, EXTERNAL_CLIENT_PORT_ENV } from "./delegation-types.js";
 import {
   bearerToken,
-  codexhostDataDirectory,
+  codexplusDataDirectory,
   type ClientScope,
   type ExternalClientRegistry,
 } from "./external-clients.js";
@@ -58,7 +58,7 @@ export function externalClientPort(environment: NodeJS.ProcessEnv): number | und
 }
 
 export function externalClientDescriptorPath(environment: NodeJS.ProcessEnv): string {
-  return path.join(codexhostDataDirectory(environment), "external-client-endpoint.json");
+  return path.join(codexplusDataDirectory(environment), "external-client-endpoint.json");
 }
 
 export async function readExternalClientDescriptor(

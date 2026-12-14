@@ -2,7 +2,7 @@ import { appendFile, cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { USAGE_STATISTICS_METHOD } from "@codexhost/shared-contracts";
+import { USAGE_STATISTICS_METHOD } from "@codexplus/shared-contracts";
 import { loadHarnessPlugins } from "../src/harness-plugin-loader.js";
 import { ModelPriceCatalog } from "../src/model-prices.js";
 import { UsageStatistics } from "../src/usage-statistics.js";
@@ -136,10 +136,10 @@ it("serves Codex plugin usage through the normal Host statistics and reprices wi
       },
     });
     expect(
-      await fixture.host.handleConsoleRequest("codexhost/harness/plugins/list", {}),
+      await fixture.host.handleConsoleRequest("codexplus/harness/plugins/list", {}),
     ).toMatchObject({ result: { plugins: [{ id: "codex-usage", kind: "usage" }] } });
     expect(
-      await fixture.host.handleConsoleRequest("codexhost/harness/inspect", {
+      await fixture.host.handleConsoleRequest("codexplus/harness/inspect", {
         harnessId: "codex-usage",
       }),
     ).toHaveProperty("error");
@@ -175,7 +175,7 @@ it("restores session usage and updates TTFT and request cost during an unfinishe
   const inspect = async (id: number) => {
     writeRequest(fixture.desktopInput, {
       id,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId: thread },
     });
     return fixture.collector.waitFor((message) => requestId(message, id));
@@ -192,7 +192,7 @@ it("restores session usage and updates TTFT and request cost during an unfinishe
       method: "item/reasoning/summaryTextDelta",
       params: { threadId: thread, turnId: "live", delta: "thinking" },
     });
-    await fixture.collector.waitFor((message) => method(message, "codexhost/thread/usage/updated"));
+    await fixture.collector.waitFor((message) => method(message, "codexplus/thread/usage/updated"));
     expect(await inspect(92)).toMatchObject({
       result: { usage: { timeToFirstOutputMs: expect.any(Number) } },
     });
@@ -340,7 +340,7 @@ it("subscribes internally despite Desktop raw defaults, preserving its notificat
     ).toBe(false);
     writeRequest(fixture.desktopInput, {
       id: 84,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId: thread },
     });
     const usage = await fixture.collector.waitFor((message) => requestId(message, 84));
@@ -392,7 +392,7 @@ it("meters a native thread created through the shared Host client channel", asyn
     emit("rawResponse/completed", { turnId: "t", responseId: "r", usage: { outputTokens: 46 } });
     emit("turn/completed", { turn: { id: "t" } });
     expect(
-      await fixture.host.handleClientRequest("codexhost/thread/usage/inspect", {
+      await fixture.host.handleClientRequest("codexplus/thread/usage/inspect", {
         threadId: thread,
       }),
     ).toMatchObject({
@@ -437,7 +437,7 @@ it("negotiates telemetry even when its cold load exceeds the former 250ms cutoff
       ...params,
       capabilities: { experimentalApi: true, optOutNotificationMethods: [] },
     });
-    await fixture.host.handleConsoleRequest("codexhost/harness/plugins/list", {});
+    await fixture.host.handleConsoleRequest("codexplus/harness/plugins/list", {});
     const startParams = { cwd: home, experimentalRawEvents: false };
     writeRequest(fixture.desktopInput, { id: 82, method: "thread/start", params: startParams });
     const start = await readJsonLine(fixture.official.stdin);

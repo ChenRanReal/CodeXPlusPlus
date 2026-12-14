@@ -7,7 +7,7 @@ import {
   harnessDisplayEntriesSchema,
   type HarnessDisplaySettings,
   type HarnessDisplaySet,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** A Windows reader/scanner can briefly deny replacement. Retry only a failed
  * atomic rename of the same complete snapshot; never delete the destination. */
@@ -79,9 +79,9 @@ export class HarnessDisplaySettingsStore {
 
   constructor(environment: NodeJS.ProcessEnv) {
     this.#file = path.join(
-      environment.CODEXHOST_DATA_DIR
-        ? path.resolve(environment.CODEXHOST_DATA_DIR)
-        : path.join(os.homedir(), ".codexhost"),
+      environment.CODEXPLUS_DATA_DIR
+        ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+        : path.join(os.homedir(), ".codexplus"),
       "harness-display-settings-v1.json",
     );
   }

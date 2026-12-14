@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { detectOpenCode } from "../src/version.js";
 import { OpenCodeAdapter } from "../src/versioned-adapter.js";
 import { OpenCodeAdapter as V1Adapter } from "../src/opencode-adapter.js";
@@ -55,7 +55,7 @@ describe("OpenCode plugin version routing", () => {
         kind: "resume",
         nativeRef,
         cwd: "/workspace",
-        environment: { CODEXHOST_OPENCODE_COMMAND: "/test/opencode" },
+        environment: { CODEXPLUS_OPENCODE_COMMAND: "/test/opencode" },
       });
       expect(result).toMatchObject({
         ok: false,
@@ -65,7 +65,7 @@ describe("OpenCode plugin version routing", () => {
       expect(modern).not.toHaveBeenCalled();
       expect(detectOpenCode).toHaveBeenCalledWith(
         expect.objectContaining({
-          environment: expect.objectContaining({ CODEXHOST_OPENCODE_COMMAND: "/test/opencode" }),
+          environment: expect.objectContaining({ CODEXPLUS_OPENCODE_COMMAND: "/test/opencode" }),
         }),
       );
       await adapter.close();

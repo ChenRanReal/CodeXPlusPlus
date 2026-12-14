@@ -2,7 +2,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-import type { WebTailscaleState } from "@codexhost/shared-contracts";
+import type { WebTailscaleState } from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 const exec = promisify(execFile);

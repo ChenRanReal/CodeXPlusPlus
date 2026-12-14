@@ -3,10 +3,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { AppServerHost } from "../src/app-server-host.js";
 import type { DelegationControlRegistration } from "../src/delegation-types.js";
 import { SharedThreadOwner } from "../src/shared-thread-owner.js";
@@ -54,7 +54,7 @@ function setup() {
     environment: {
       HOME: directory,
       CODEX_HOME: path.join(directory, "codex"),
-      CODEXHOST_DATA_DIR: directory,
+      CODEXPLUS_DATA_DIR: directory,
     },
     desktopInput: owner.input,
     desktopOutput: owner.output,
@@ -123,8 +123,8 @@ describe("shared external Threads", () => {
       const { front, adapter } = setup();
       const ssh = front(true);
       const desktop = front(false);
-      const threadId = await startExternalThread(ssh, "codexhost/pi-native", 1, {
-        codexhostPrewarm: true,
+      const threadId = await startExternalThread(ssh, "codexplus/pi-native", 1, {
+        codexplusPrewarm: true,
       });
       const late = front(false);
       for (const viewer of [ssh, desktop, late]) {
@@ -145,7 +145,7 @@ describe("shared external Threads", () => {
         }
         session(adapter).succeedTurn();
       } else {
-        expect(await rpc(ssh, 12, "codexhost/thread/prewarm/discard", { threadId })).toMatchObject({
+        expect(await rpc(ssh, 12, "codexplus/thread/prewarm/discard", { threadId })).toMatchObject({
           result: { discarded: true },
         });
         for (const viewer of [ssh, desktop, late]) {
@@ -208,7 +208,7 @@ describe("shared external Threads", () => {
     for (const viewer of [ssh, desktop]) {
       await vi.waitFor(async () =>
         expect(
-          await rpc(viewer, id++, "codexhost/thread/questions/list", { threadId }),
+          await rpc(viewer, id++, "codexplus/thread/questions/list", { threadId }),
         ).toMatchObject({
           result: { questions: [{ interactionId, turnId }] },
         }),
@@ -218,14 +218,14 @@ describe("shared external Threads", () => {
       );
     }
     const params = { threadId, turnId, interactionId, answers: { pick: ["a", "b"] } };
-    expect(await rpc(desktop, id++, "codexhost/thread/question/respond", params)).toMatchObject({
+    expect(await rpc(desktop, id++, "codexplus/thread/question/respond", params)).toMatchObject({
       result: { accepted: true },
     });
-    expect(await rpc(ssh, id++, "codexhost/thread/question/respond", params)).toHaveProperty(
+    expect(await rpc(ssh, id++, "codexplus/thread/question/respond", params)).toHaveProperty(
       "error",
     );
     expect(session(adapter).interactionResponses).toHaveLength(1);
-    expect(await rpc(ssh, id++, "codexhost/thread/questions/list", { threadId })).toMatchObject({
+    expect(await rpc(ssh, id++, "codexplus/thread/questions/list", { threadId })).toMatchObject({
       result: { questions: [] },
     });
     session(adapter).succeedTurn();
@@ -267,7 +267,7 @@ describe("shared external Threads", () => {
     const ssh = front(true);
     const desktop = front(false);
     const threadId = await startPiThread(ssh);
-    await rpc(desktop, 10, "codexhost/thread/ownership/list", { threadIds: [threadId] });
+    await rpc(desktop, 10, "codexplus/thread/ownership/list", { threadIds: [threadId] });
     owner.close();
     const result = await rpc(desktop, 20, "turn/start", {
       threadId,
@@ -344,11 +344,11 @@ describe("shared external Threads", () => {
       expect(await rpc(viewer, 44, "thread/list", { archived: true })).toMatchObject({
         result: { data: [{ id: threadId, name: "canonical title" }] },
       });
-      expect(await rpc(viewer, 45, "codexhost/thread/catalog/read", {})).toMatchObject({
+      expect(await rpc(viewer, 45, "codexplus/thread/catalog/read", {})).toMatchObject({
         result: { threads: [] },
       });
       expect(
-        await rpc(viewer, 46, "codexhost/thread/catalog/read", { includeArchived: true }),
+        await rpc(viewer, 46, "codexplus/thread/catalog/read", { includeArchived: true }),
       ).toMatchObject({
         result: {
           threads: [{ id: threadId, name: "canonical title" }],
@@ -504,7 +504,7 @@ describe("shared external Threads", () => {
       result: { data: [] },
     });
     expect(
-      await rpc(desktop, 22, "codexhost/thread/ownership/list", { threadIds: [threadId] }),
+      await rpc(desktop, 22, "codexplus/thread/ownership/list", { threadIds: [threadId] }),
     ).toMatchObject({ result: { threads: [{ threadId, owner: "external", harnessId: "pi" }] } });
     expect(await desktop.mappingStore.listThreads()).toEqual([]);
     expect(await rpc(desktop, 23, "model/list", {})).toHaveProperty("result");

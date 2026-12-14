@@ -2,7 +2,7 @@ import {
   clientThreadTreeSchema,
   THREAD_CATALOG_READ_METHOD,
   type ThreadCatalogReadResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { ChThread } from "./ch-thread-view.ts";
 import { RpcError } from "./transport.ts";
@@ -16,7 +16,7 @@ export class ChThreadTree {
 
   async refresh(): Promise<void> {
     this.parents = clientThreadTreeSchema.parse(
-      await this.host.request("codexhost/thread/tree/read", {}),
+      await this.host.request("codexplus/thread/tree/read", {}),
     ).parents;
   }
 

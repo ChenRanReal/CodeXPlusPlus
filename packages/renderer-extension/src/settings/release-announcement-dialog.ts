@@ -1,11 +1,11 @@
-import type { ReleaseAnnouncement, ReleaseAnnouncementContent } from "@codexhost/shared-contracts";
+import type { ReleaseAnnouncement, ReleaseAnnouncementContent } from "@codexplus/shared-contracts";
 
 import { createRendererSettingsBrandGlyph, createRendererSettingsIcon } from "./icons.js";
 import { rendererSettingsMessages, type RendererSettingsLocale } from "./localization.js";
 import { releaseProse, releaseSnippet } from "./release-copy.js";
 import dialogCss from "./release-announcement-dialog.css";
 
-export const RELEASE_ANNOUNCEMENT_DIALOG_ATTRIBUTE = "data-codexhost-release-announcement-dialog";
+export const RELEASE_ANNOUNCEMENT_DIALOG_ATTRIBUTE = "data-codexplus-release-announcement-dialog";
 
 const INLINE_CODE_PATTERN = /(`+)((?:(?!\1).)+)\1/gu;
 
@@ -149,7 +149,7 @@ export function openReleaseAnnouncementDialog(
     return badge;
   };
 
-  const titleId = "codexhost-release-announcement-title";
+  const titleId = "codexplus-release-announcement-title";
   const header = ownerDocument.createElement("header");
   header.className = "release-announcement__header";
   const title = ownerDocument.createElement("h2");

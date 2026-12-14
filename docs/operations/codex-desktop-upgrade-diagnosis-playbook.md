@@ -1,6 +1,6 @@
 # Codex Desktop 更新兼容性诊断手册
 
-本文总结 codexhost 遇到 Codex Desktop 更新后功能异常时的排查方法。目标是尽快回答两个问题：
+本文总结 codexplus 遇到 Codex Desktop 更新后功能异常时的排查方法。目标是尽快回答两个问题：
 
 1. 是 Renderer 注入入口失效，还是注入已经成功但后续业务链路失败？
 2. 用户看到的 `Agent` / `Model` 不可用，实际对应哪一个请求、哪一个状态转换或哪一个 Codex 私有 API？
@@ -22,7 +22,7 @@
 
 `renderer-sidebar-thread-state.ts` 仅处理经过上述对比确认的 External Thread：
 按侧栏语义属性和已提交的 React 树定位行组件，校验 Thread ID、Host ID 与
-`modelProvider: codexhost`，为唯一匹配的空订阅建立新的只读选择器缓存。
+`modelProvider: codexplus`，为唯一匹配的空订阅建立新的只读选择器缓存。
 新订阅继续执行原生查询，真实的空状态、移除和后续更新仍由 Desktop 决定。
 组件卸载或 Renderer 注入释放时取消附加订阅并恢复 getter；不写入 Atom、会话记录或列表顺序。
 该兼容路径依赖只读 signal 与 `useSyncExternalStore` hook 结构，更新 Desktop 后需复核。
@@ -32,7 +32,7 @@
 Desktop 可根据 `thread-reference-capability:<threadId>` 决定是否注册原生会话引用接收区。
 历史会话可能已经保存了 `read_thread` 工具，但本机缺少这一 UI 标记；新草稿与历史会话应分开测试。
 
-codexhost 在已有的 Thread ownership inspection 中按需请求
+codexplus 在已有的 Thread ownership inspection 中按需请求
 `includeReferenceCapability: true`。所属 Host 只对原生 Codex Thread 验证：通过官方
 `thread/read` 取得 rollout 路径，限定到当前 Codex home 的 sessions/archived_sessions，
 最多读取首个 1 MiB 中的第一条 `session_meta`，核对 Thread ID 与 `dynamic_tools` 中的
@@ -62,7 +62,7 @@ Codex Desktop 启动
 | 层 | 成功信号 | 不能证明什么 |
 | --- | --- | --- |
 | Title policy | 标题服务结构检查和 Renderer readiness 均成功 | 不能证明 Renderer 注入成功 |
-| Renderer bundle | `window.__codexhostRendererBindingProbeV1` 存在 | 不能证明 Request Bridge 可用 |
+| Renderer bundle | `window.__codexplusRendererBindingProbeV1` 存在 | 不能证明 Request Bridge 可用 |
 | Draft routing | Adapter 为 `ready / request-bridge` | 不能证明 Agent 点击流程完整可用 |
 | Harness availability | inspection 返回 `status: ready` | 不能证明 Agent 切换清理成功 |
 | Agent 切换 | probe 的 selection agent 发生变化 | 不能证明 Model catalog 已加载 |
@@ -89,7 +89,7 @@ ps -axo pid,ppid,command | rg -i 'ChatGPT.app|--inspect='
 同时确认启动使用的是当前工作区产物：
 
 ```bash
-ps -axo pid,ppid,command | rg -i 'codexhost launch|host-runtime|desktop-controller|renderer'
+ps -axo pid,ppid,command | rg -i 'codexplus launch|host-runtime|desktop-controller|renderer'
 ```
 
 重点确认：
@@ -122,7 +122,7 @@ const inspectorEndpoint = `http://127.0.0.1:${match[1]}`;
 ```text
 controller: installing Renderer Session
 launcher: waiting for Host chain
-codexhost launcher: Codex Desktop did not start the codexhost Host chain before timeout
+codexplus launcher: Codex Desktop did not start the codexplus Host chain before timeout
 ```
 
 且没有新的 `host-runtime-*.log`，先确认本次 Desktop 根是否仍在运行，以及真实进程是否收到托管环境。`Desktop Controller ready` 只代表 attachment server 就绪；`Host chain ready` 和 `Renderer Session installed` 是不同的成功信号。超时本身不能证明容器被销毁。
@@ -138,18 +138,18 @@ codexhost launcher: Codex Desktop did not start the codexhost Host chain before 
 **显式直接启动。** 已注册的 Store 安装默认使用 AppX 激活，不会自动回退。如果 AppX 启动提前退出（如 #637），或未收到托管环境（如 #361），先完整退出 Codex Desktop（包括托盘实例）和托管 Launcher，再在 Windows 终端运行：
 
 ```powershell
-codexhost launch --windows-direct
+codexplus launch --windows-direct
 ```
 
-此选项仅使用当前用户已注册的 Store 安装，不可与 `--custom-install` 混用，也不使用 `CODEXHOST_INSTALL_ROOT` 等安装覆盖。它直接启动发现的 exe，跳过 `EnableDebugging` 和 AUMID 激活，保留该安装的官方 CLI、托管环境和 loopback CDP 参数。发现已有 Store 实例时会拒绝启动，不会附加或强制结束外部实例。
+此选项仅使用当前用户已注册的 Store 安装，不可与 `--custom-install` 混用，也不使用 `CODEXPLUS_INSTALL_ROOT` 等安装覆盖。它直接启动发现的 exe，跳过 `EnableDebugging` 和 AUMID 激活，保留该安装的官方 CLI、托管环境和 loopback CDP 参数。发现已有 Store 实例时会拒绝启动，不会附加或强制结束外部实例。
 
-`CODEXHOST_STOCK_CODEX_PATH` 指向官方 CLI，不是启动方式开关，不要将它设为 GUI exe。直启是绕行方式，不是 AppX 生命周期修复；不同 Store 版本的权限、包标识及数据目录行为仍需在 Windows 实机验证。
+`CODEXPLUS_STOCK_CODEX_PATH` 指向官方 CLI，不是启动方式开关，不要将它设为 GUI exe。直启是绕行方式，不是 AppX 生命周期修复；不同 Store 版本的权限、包标识及数据目录行为仍需在 Windows 实机验证。
 
-### 启动方式决定数据根：不要用错 `CODEXHOST_DATA_DIR`
+### 启动方式决定数据根：不要用错 `CODEXPLUS_DATA_DIR`
 
-Launcher 的数据目录只有两个来源：绝对路径的 `CODEXHOST_DATA_DIR`，否则回落到 `~/.codexhost`。本仓库的 CodeX++ 启动脚本（`.work/CodeXPlusPlus/Start-CodeXPlusPlus.ps1`）显式把它设成 `~/.codexhost-lite`，而 `npm start`（`tools/dev-desktop/run.mjs`）不设置，因此落到 `~/.codexhost`。
+Launcher 的数据目录只有两个来源：绝对路径的 `CODEXPLUS_DATA_DIR`，否则回落到 `~/.codexplus`。本仓库的 CodeX++ 启动脚本（`.work/CodeXPlusPlus/Start-CodeXPlusPlus.ps1`）显式把它设成 `~/.codexplus-lite`，而 `npm start`（`tools/dev-desktop/run.mjs`）不设置，因此落到 `~/.codexplus`。
 
-用错数据根时不会有报错，只会「所有 Thread 都变成原生 Codex」：映射目录看不到外部 Thread，归属查询对每个 Thread 返回 `owner: "codex"`，侧栏图标全部变成 Codex，标题退化成 `codex://threads/…`，Harness 用量与账号展示也一起丢失。排查「Thread 归属丢了」「图标全变 codex」时，先核对 `desktop-launch-v1.json` 与 `mapping-store/threads` 的数量：现场见 `.codexhost` 只有 4 个映射，而 `.codexhost-lite` 有 189 个。以 `CODEXHOST_DATA_DIR` 指回用户日常使用的数据根重启即可恢复，不需要重建映射。
+用错数据根时不会有报错，只会「所有 Thread 都变成原生 Codex」：映射目录看不到外部 Thread，归属查询对每个 Thread 返回 `owner: "codex"`，侧栏图标全部变成 Codex，标题退化成 `codex://threads/…`，Harness 用量与账号展示也一起丢失。排查「Thread 归属丢了」「图标全变 codex」时，先核对 `desktop-launch-v1.json` 与 `mapping-store/threads` 的数量：现场见 `.codexplus` 只有 4 个映射，而 `.codexplus-lite` 有 189 个。以 `CODEXPLUS_DATA_DIR` 指回用户日常使用的数据根重启即可恢复，不需要重建映射。
 
 ## 三、第二步：建立最小的真实反馈闭环
 
@@ -224,10 +224,10 @@ type === "window"
 url === "app://-/index.html"
 ```
 
-### 2. 读取 codexhost binding
+### 2. 读取 codexplus binding
 
 ```js
-window.__codexhostRendererBindingProbeV1?.status?.()
+window.__codexplusRendererBindingProbeV1?.status?.()
 ```
 
 重点记录：
@@ -273,7 +273,7 @@ Codex 更新后，不能默认旧的函数名和闭包变量仍存在。应从�
 - `prewarmThreadStart`
 - `enqueueRequest`
 - `prewarmedThreadManager`
-- 是否存在 codexhost policy
+- 是否存在 codexplus policy
 
 当前 Codex 的实际结构是：
 
@@ -301,7 +301,7 @@ hook.memoizedState = { hostId, manager: outer manager, status }
 
 同一版本里，Composer draft 身份也可能从七槽 atom 变成更长 memo 元组里重复的 `client-new-thread:` 字符串。只认旧七槽时会出现 Agent 能选、但模型/权限显示不可用。详见 `docs/archive/codex-desktop-incidents/26.908-request-manager-wrapper.md`。
 
-`26.1209` 再次改动了同一契约：Model 上下文物件不再带 `usesAccountPreferences`，`modelSettingsPersistAsDefault` 由草稿自身的 `isManuallyChanged` 取代，且 Model 上下文与草稿身份已分处不同 memo 行（现场见长度 135/57/355 的模型行，draft id 只出现在长度 13/14 的短行）。症状是 Model 与权限 chip 的 `title` 同为 `External configuration could not be applied to the Composer`，点选外部 Agent 后 Console 出现 `codexhost draft Agent switch unavailable { reason: "draft-writer-unverified" }`，而 binding 仍报 `adapter: ready / request-bridge`，`availability` 全部 `ready`。改识别条件前必须先读主 Renderer 里 memo 行的长度、draft id 数量与对象键，不要按压缩名、行号或「模型行一定含 draft id」推断。
+`26.1209` 再次改动了同一契约：Model 上下文物件不再带 `usesAccountPreferences`，`modelSettingsPersistAsDefault` 由草稿自身的 `isManuallyChanged` 取代，且 Model 上下文与草稿身份已分处不同 memo 行（现场见长度 135/57/355 的模型行，draft id 只出现在长度 13/14 的短行）。症状是 Model 与权限 chip 的 `title` 同为 `External configuration could not be applied to the Composer`，点选外部 Agent 后 Console 出现 `codexplus draft Agent switch unavailable { reason: "draft-writer-unverified" }`，而 binding 仍报 `adapter: ready / request-bridge`，`availability` 全部 `ready`。改识别条件前必须先读主 Renderer 里 memo 行的长度、draft id 数量与对象键，不要按压缩名、行号或「模型行一定含 draft id」推断。
 
 ### 26.1209.2770.0 实测矩阵（2026-12-12，Windows AppX）
 
@@ -320,7 +320,7 @@ hook.memoizedState = { hostId, manager: outer manager, status }
 | 主进程标题策略 | `titlePolicyState: absent` | 依赖主进程 Inspector，Windows AppX 启动无法注入 |
 | 原生 RPC 发现（可选） | `state: unavailable` | 路由仍走 `main-process-rpc`，只是备用发现未命中 |
 
-额度门在 `26.1209` 已整体搬离 Renderer：submit owner 的 props 从 `onLocalSubmitStart` + `submitDisabled`、`submitDisabledReasons` + `onSubmitLocal` 变成 `sendBlockReasons: string` + `handleSubmit`；在整棵 React 树（9562 个 fiber）中按字段扫描 `hardBlocked` / `rate_limit.allowed` 选择器，`reserve` 与 `account` 均为 0 个。因此不要用改名、放宽谓词或构造替代信号去「修」`renderer-codex-usage-gate.ts`：信号已不存在，正确做法是确认 Desktop 已按主进程/Thread 自行拦截后删除该模块，而不是伪造一道看起来等效的门。Console 的 `codexhost native inference route could not be verified; retaining Codex usage gate` 也源于同一背景（`thread/read` 报 `thread not loaded` 时 fail closed），属噪声。
+额度门在 `26.1209` 已整体搬离 Renderer：submit owner 的 props 从 `onLocalSubmitStart` + `submitDisabled`、`submitDisabledReasons` + `onSubmitLocal` 变成 `sendBlockReasons: string` + `handleSubmit`；在整棵 React 树（9562 个 fiber）中按字段扫描 `hardBlocked` / `rate_limit.allowed` 选择器，`reserve` 与 `account` 均为 0 个。因此不要用改名、放宽谓词或构造替代信号去「修」`renderer-codex-usage-gate.ts`：信号已不存在，正确做法是确认 Desktop 已按主进程/Thread 自行拦截后删除该模块，而不是伪造一道看起来等效的门。Console 的 `codexplus native inference route could not be verified; retaining Codex usage gate` 也源于同一背景（`thread/read` 报 `thread not loaded` 时 fail closed），属噪声。
 
 注意两点：
 
@@ -342,7 +342,7 @@ has enqueueRequest
 
 ### Desktop 26.1027 起：Manager 在主进程
 
-从 `26.1027` 起，所有 AppServerManager 都在 Electron 主进程构造，Renderer 的 Composer Fiber 中找不到上述 outer manager，也没有 `requestClient`、`getConversation`、`storage` 或 `getTurnCoordinator`。主进程关闭了 Node Inspector，codexhost 只能通过 Renderer CDP 工作。
+从 `26.1027` 起，所有 AppServerManager 都在 Electron 主进程构造，Renderer 的 Composer Fiber 中找不到上述 outer manager，也没有 `requestClient`、`getConversation`、`storage` 或 `getTurnCoordinator`。主进程关闭了 Node Inspector，codexplus 只能通过 Renderer CDP 工作。
 
 Renderer 中可用的结构：
 
@@ -356,15 +356,15 @@ React 根 useRef -> app scope handle { node, chain, scope, get, set, watch }
 
 打开本机 Thread 使用宿主消息总线的 `dispatchHostMessage({ type: "navigate-to-route", path })`。监听表可以是已包含 `navigate-to-route` 的 `Map`，或把该消息注册为非空 `Set` 的普通对象（`26.1201` 使用 `Object.create(null)`）。没有这条监听的空单例不选用。
 
-任务看板的独立窗口也走 `window.open("about:blank", name)`。`26.1201` 的主窗口对任意窗口名返回 deny，只放行 `codex-renderer-window:presentationAudience:` 后接非空 session 的辅助窗口名。看板固定使用 session `codexhost-task-board`。窗口创建后主进程会拦截该窗口后续导航；记住的位置用 `moveTo` / `resizeTo` 写回。若悬停提示「当前界面无法打开新窗口」，先核对这个窗口名是否仍被放行。
+任务看板的独立窗口也走 `window.open("about:blank", name)`。`26.1201` 的主窗口对任意窗口名返回 deny，只放行 `codex-renderer-window:presentationAudience:` 后接非空 session 的辅助窗口名。看板固定使用 session `codexplus-task-board`。窗口创建后主进程会拦截该窗口后续导航；记住的位置用 `moveTo` / `resizeTo` 写回。若悬停提示「当前界面无法打开新窗口」，先核对这个窗口名是否仍被放行。
 
-`rpc` 是主进程 Host 服务的 capnweb stub：`rpc.sendRequest("codexhost/...")` 经主进程到达 Host；主进程把每条 app-server 通知以 `{ type: "mcp-notification", hostId, method, params }` 广播到窗口。Renderer 对主进程的调用（`startConversation`、`prewarmConversation`、`compactThread` 等）以 `["push", ["pipeline", id, [method], args]]` 经 `MessagePort.postMessage` 发出。
+`rpc` 是主进程 Host 服务的 capnweb stub：`rpc.sendRequest("codexplus/...")` 经主进程到达 Host；主进程把每条 app-server 通知以 `{ type: "mcp-notification", hostId, method, params }` 广播到窗口。Renderer 对主进程的调用（`startConversation`、`prewarmConversation`、`compactThread` 等）以 `["push", ["pipeline", id, [method], args]]` 经 `MessagePort.postMessage` 发出。
 
 识别与路由：
 
 - `main-process-rpc` 路由（`packages/desktop-control/src/renderer-host-rpc-routing.ts`）逐 Host 保留 RPC fallback；Composer 或 Host 集合协调发现原生 owner 后，对相应 Host 优先使用 native manager，连接值形状不唯一时 fail closed。普通按 Host 读取不额外扫描文档；定向 Composer 读取复用自身的发现结果，不再另做一次全局 native 发现。排查输入、切换卡顿时，应分别检查 Composer 协调与按 Host 请求的调用栈，避免把发现工作放进每次路由读取。
 - 读取 signal 会挂载它，原生原子可能在挂载时发请求（例如子代理发现会发 `thread/list`）。因此只读取键形如 Host ID 的成员，找到连接 family 后一直复用，直到 Desktop 把它从 store 移除。排查 Host CPU 偏高时，先看 `thread/list` 的频率。
-- Desktop 的 Model hook 只接受 `model/list` 目录中的 Model，草稿设置里的 codexhost carrier 会被丢弃。外部 Agent 的 carrier 因此在出站的 `startConversation`（按 `clientThreadId`）和 `prewarmConversation` 上改写；预热 carrier 带 `prewarm: true`，因为主进程的 `thread/start` 不再透传 `codexhostPrewarm` 参数。
+- Desktop 的 Model hook 只接受 `model/list` 目录中的 Model，草稿设置里的 codexplus carrier 会被丢弃。外部 Agent 的 carrier 因此在出站的 `startConversation`（按 `clientThreadId`）和 `prewarmConversation` 上改写；预热 carrier 带 `prewarm: true`，因为主进程的 `thread/start` 不再透传 `codexplusPrewarm` 参数。
 - 主进程的服务端队列对所有非 ephemeral Thread 启用，外部 Thread 的跟进消息由 Host 原生实现的 `thread/queue/*` 承接，见 `docs/architecture/external-thread-queue.md`。
 - 依赖旧 manager 内部成员的 Renderer 补丁在该路由下不安装；排查时先确认对应能力是否已迁到 Host 协议或出站 capnweb 层，不要恢复旧补丁。
 
@@ -407,7 +407,7 @@ unknown variant `clear-prewarmed-threads-for-host`
 直接通过真实 Renderer 的 Request Bridge 发送：
 
 ```text
-codexhost/harness/inspect
+codexplus/harness/inspect
 ```
 
 分别测试：
@@ -433,7 +433,7 @@ qwen-code
 
 #### 情况 C：草稿 setter 绑定失败（`draft-writer-unverified`）
 
-Console 出现 `codexhost draft Agent switch unavailable { reason: "draft-writer-unverified" }` 时，问题在 `findScopedDraftModelBinding()`，不在 Harness。按当前 Desktop 实测重做识别条件：
+Console 出现 `codexplus draft Agent switch unavailable { reason: "draft-writer-unverified" }` 时，问题在 `findScopedDraftModelBinding()`，不在 Harness。按当前 Desktop 实测重做识别条件：
 
 1. 读 draft 身份所在 memo 行：重复的 `client-new-thread:`、`updateDraftSettings` 是否在行内出现两次、`draftSettings` 是否在行内。
 2. 读 Model 上下文所在 memo 行：`setModelAndReasoningEffort` 是否在行内重复出现，该对象是否带 `modelSettings`。
@@ -474,7 +474,7 @@ ChatGPT 登录的 Codex 额度耗尽时，外部 Agent 的发送按钮仍为 dis
 
 ### 输入卡顿与所有权查找的性能边界
 
-`Codex (Renderer)` 的 CPU 同时包含官方界面和 codexhost 注入逻辑；Host Runtime 进程占用低不能排除扩展开销。排查输入卡顿时，抓取主页面的 CPU profile 和包含实际输入的 Timeline，关注 `scan`、`discoverRendererHosts`、`committedReactAncestors` 以及输入事件内的同步耗时。注入脚本可能没有 URL，需结合函数、脚本 ID 和构建产物定位，不能仅按 URL 统计。
+`Codex (Renderer)` 的 CPU 同时包含官方界面和 codexplus 注入逻辑；Host Runtime 进程占用低不能排除扩展开销。排查输入卡顿时，抓取主页面的 CPU profile 和包含实际输入的 Timeline，关注 `scan`、`discoverRendererHosts`、`committedReactAncestors` 以及输入事件内的同步耗时。注入脚本可能没有 URL，需结合函数、脚本 ID 和构建产物定位，不能仅按 URL 统计。
 
 当前输入路径遵守以下边界：
 
@@ -525,7 +525,7 @@ ChatGPT 登录的 Codex 额度耗尽时，外部 Agent 的发送按钮仍为 dis
 
 - 服务结构仍然符合预期
 - 所有权判断仍然正确
-- 标题隔离仍然只作用于 codexhost 自己的 Renderer
+- 标题隔离仍然只作用于 codexplus 自己的 Renderer
 
 确认结构后才加入审查列表。
 
@@ -597,7 +597,7 @@ ChatGPT 登录的 Codex 额度耗尽时，外部 Agent 的发送按钮仍为 dis
 5. 读取 Model 按钮 title
 6. 若出现 unknown variant，检查 prewarm 清理 API
 7. 若没有具体错误，检查 findActivePrewarmTargets 数量
-8. 直接调用 codexhost/harness/inspect 区分 Harness 问题和共享 Bridge 问题
+8. 直接调用 codexplus/harness/inspect 区分 Harness 问题和共享 Bridge 问题
 9. 修复后重新点击 Agent 并验证真实 Model 文本
 ```
 

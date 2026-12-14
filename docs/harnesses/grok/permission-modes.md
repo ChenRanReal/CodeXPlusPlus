@@ -26,7 +26,7 @@ Grok 插件提供 `ask`（询问）、`auto`（自动）和 `always-approve`（�
 ## 验证范围
 
 - 聚焦测试覆盖三个模式及重复选择、正确扩展前缀、两个开关与会话往返的等待、受管限制、Auto 被禁用、缺失或部分确认、错误身份、进程退出、关闭与并发，以及确认后才发布状态。
-- `CODEXHOST_GROK_PERMISSION_LIVE=1 npx vitest run --config tests/vitest.config.js packages/adapters/grok/test/grok-permission-live.test.ts` 使用已安装 CLI 和已有登录，在临时 GROK_HOME 与项目中验证切换及 Resume；不发送模型 Prompt，要求 `modelCalls=0`。临时凭据副本与会话在结束后清理。
+- `CODEXPLUS_GROK_PERMISSION_LIVE=1 npx vitest run --config tests/vitest.config.js packages/adapters/grok/test/grok-permission-live.test.ts` 使用已安装 CLI 和已有登录，在临时 GROK_HOME 与项目中验证切换及 Resume；不发送模型 Prompt，要求 `modelCalls=0`。临时凭据副本与会话在结束后清理。
 - 原生基线为 macOS Grok `1.0.67`（`2fe064390d07`）。没有验证活动工具执行中切换；插件要求空闲后操作。该验证不代表真实 Desktop UI、Windows CLI 或完整委派验收。
 
 原生依据：[扩展通知处理](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/agent/mvp_agent/acp_agent.rs#L2381-L2448)、[Session 命令处理与 Auto 开关](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/session/acp_session_impl/run_loop.rs#L1263-L1290)、[权限管理器的实际值输出](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-workspace/src/permission/manager/mod.rs#L524-L543)。公开源码版本落后于发行版，运行兼容性以真实 CLI 验证为准。

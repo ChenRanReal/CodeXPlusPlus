@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: 版本化 Adapter 驱动原生创建 Model 状态
-对于受支持的 Desktop 构建，Renderer Adapter SHALL 仅在 Composer 选择外部 Agent 时，同步将唯一关联 Composer 的 optimistic 原生 Model 状态更新为有界内部 carrier。通用 Pi carrier SHALL 为 `codexhost/pi-native`；显式 Pi Model 和 Thinking 请求 SHALL 以向后兼容 carrier 表示。
+对于受支持的 Desktop 构建，Renderer Adapter SHALL 仅在 Composer 选择外部 Agent 时，同步将唯一关联 Composer 的 optimistic 原生 Model 状态更新为有界内部 carrier。通用 Pi carrier SHALL 为 `codexplus/pi-native`；显式 Pi Model 和 Thinking 请求 SHALL 以向后兼容 carrier 表示。
 
 #### Scenario: 使用选定配置创建 Pi 对话
 - **WHEN** Pi Composer 在原生创建前拥有有效 Pi Model Ref 和 Thinking 请求
@@ -72,7 +72,7 @@ Thread 检查 SHALL 为精确 Host Thread 返回有界 carrier，以及可选的
 - **WHEN** 用户从嵌套子菜单选择另一个 Draft Model
 - **THEN** Renderer 只关闭 Model 子菜单，同步使用内存 Catalog解析 Thinking 请求并更新原生 carrier
 - **AND** 不得启动目标 Pi inspection
-- **AND** codexhost菜单在 official prewarm clear 完成后确认新选项，清理期间保持 selecting
+- **AND** codexplus菜单在 official prewarm clear 完成后确认新选项，清理期间保持 selecting
 
 #### Scenario: Existing Thread 选择正在等待
 - **WHEN** Existing Thread Model 或 Thinking 选择尚未解决

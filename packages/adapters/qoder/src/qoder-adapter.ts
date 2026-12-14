@@ -9,14 +9,14 @@ import type {
   HarnessSession,
   InspectHarnessInput,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   harnessPermissionModeIdSchema,
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
   type HarnessId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { qoderEnvironment, resolveQoderExecutable } from "./qoder-command.js";
 import type { QoderAccountStore } from "./accounts.js";
 import { projectQoderAccount } from "./qoder-account.js";
@@ -728,7 +728,7 @@ export class QoderAdapter implements HarnessAdapter {
     let session: QoderSession;
     let lease: QoderDaemonLease | undefined;
     try {
-      // Each distinct launch config (including CODEXHOST_THREAD_ID) gets its own daemon.
+      // Each distinct launch config (including CODEXPLUS_THREAD_ID) gets its own daemon.
       lease = await this.#leaseDaemon({
         environment,
         ...(pathToQoderCLIExecutable ? { pathToQoderCLIExecutable } : {}),

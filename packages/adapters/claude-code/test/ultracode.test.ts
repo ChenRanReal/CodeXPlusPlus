@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { harnessThinkingOptionIdSchema } from "@codexhost/shared-contracts";
+import { harnessThinkingOptionIdSchema } from "@codexplus/shared-contracts";
 
 import {
   CLAUDE_THINKING_OPTION_IDS,

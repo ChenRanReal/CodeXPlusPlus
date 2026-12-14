@@ -2,9 +2,9 @@ import { mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from "node:
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MappingStore, storedThreadCoreV1Schema } from "@codexhost/mapping-store";
-import { clientWorkspaceSnapshotSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
-import { HostClientChannel } from "@codexhost/desktop-control";
+import { MappingStore, storedThreadCoreV1Schema } from "@codexplus/mapping-store";
+import { clientWorkspaceSnapshotSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
+import { HostClientChannel } from "@codexplus/desktop-control";
 import { startClientChannelServer } from "../src/client-channel-server.js";
 import { allocateProjectlessWorkspace } from "../src/projectless-workspace.js";
 import { readExternalWorkspaceSnapshot } from "../src/native-workspace-snapshot.js";
@@ -128,7 +128,7 @@ describe("owner-allocated projectless execution directories", () => {
     const results = await Promise.all(
       [1, 2].map(() =>
         fixture.host.handleClientRequest("thread/start", {
-          model: "codexhost/pi-native",
+          model: "codexplus/pi-native",
           projectlessWorkspace: { prompt: "Independent task" },
         }),
       ),
@@ -159,7 +159,7 @@ describe("owner-allocated projectless execution directories", () => {
       ).toHaveProperty("result");
     }
     for (const session of fixture.adapter.sessions) session.succeedTurn();
-    const workspaceReply = await fixture.host.handleClientRequest("codexhost/workspace/read", {});
+    const workspaceReply = await fixture.host.handleClientRequest("codexplus/workspace/read", {});
     if (!("result" in workspaceReply)) throw new Error(workspaceReply.error.message);
     expect(clientWorkspaceSnapshotSchema.parse(workspaceReply.result)).toMatchObject({
       assignments: {},
@@ -216,14 +216,14 @@ describe("owner-allocated projectless execution directories", () => {
     });
     await Promise.all([a.start(), b.start()]);
     const result = (await a.request("thread/start", {
-      model: "codexhost/pi-native",
+      model: "codexplus/pi-native",
       projectlessWorkspace: { prompt: "Shared task" },
     })) as { thread: { id: string; cwd: string } };
     const first = clientWorkspaceSnapshotSchema.parse(
-      await a.request("codexhost/workspace/read", {}),
+      await a.request("codexplus/workspace/read", {}),
     );
     const second = clientWorkspaceSnapshotSchema.parse(
-      await b.request("codexhost/workspace/read", {}),
+      await b.request("codexplus/workspace/read", {}),
     );
     expect(first.projectless).toEqual([result.thread.id]);
     expect(second).toEqual(first);
@@ -248,7 +248,7 @@ describe("owner-allocated projectless execution directories", () => {
     ])
       expect(
         await fixture.host.handleClientRequest("thread/start", {
-          model: "codexhost/pi-native",
+          model: "codexplus/pi-native",
           ...params,
         }),
       ).toMatchObject({ error: { code: -32602 } });

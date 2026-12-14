@@ -33,7 +33,7 @@ const { values } = parseArgs({
 });
 const distribution = import.meta.filename.endsWith(".mjs")
   ? import.meta.dirname
-  : resolve(import.meta.dirname, "../dist/codexhost-web");
+  : resolve(import.meta.dirname, "../dist/codexplus-web");
 const adapters = resolve(distribution, "adapters");
 const available = readdirSync(adapters, { withFileTypes: true })
   .filter(
@@ -78,7 +78,7 @@ for (const id of selected.split(",")) {
 launch.env = await previewProxyEnvironment(
   resolve(
     values["ch-launcher"] ??
-      resolve(distribution, "native", process.platform === "win32" ? "codexhost.exe" : "codexhost"),
+      resolve(distribution, "native", process.platform === "win32" ? "codexplus.exe" : "codexplus"),
   ),
   launch.env,
 );

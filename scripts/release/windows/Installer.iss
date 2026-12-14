@@ -1,10 +1,10 @@
 [Setup]
 AppId={{8A7B4E80-A650-4D47-9D05-8D4D7F13E67E}
-AppName=codexhost
+AppName=codexplus
 AppVersion={#ProductVersion}
-AppPublisher=codexhost
-DefaultDirName={localappdata}\Programs\codexhost
-DefaultGroupName=codexhost
+AppPublisher=codexplus
+DefaultDirName={localappdata}\Programs\codexplus
+DefaultGroupName=codexplus
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir={#OutputDir}
@@ -15,9 +15,9 @@ WizardStyle=modern
 WizardImageFile=wizard-banner.bmp
 WizardSmallImageFile=wizard-small.bmp
 WizardImageStretch=yes
-UninstallDisplayName=codexhost
-SetupIconFile=..\..\..\crates\launcher\assets\codexhost.ico
-UninstallDisplayIcon={app}\bin\codexhost-start.exe
+UninstallDisplayName=codexplus
+SetupIconFile=..\..\..\crates\launcher\assets\codexplus.ico
+UninstallDisplayIcon={app}\bin\codexplus-start.exe
 
 #if Architecture == "x64"
 ArchitecturesAllowed=x64compatible
@@ -29,27 +29,28 @@ ArchitecturesInstallIn64BitMode=arm64
 
 [Files]
 ; Extract the new helper before touching an existing installation, including older versions.
-Source: "{#PayloadRoot}\libexec\codexhost-updater.exe"; DestName: "codexhost-install-helper.exe"; Flags: dontcopy
-; Includes libexec\codexhost-shell.exe when present in the payload.
+Source: "{#PayloadRoot}\libexec\codexplus-updater.exe"; DestName: "codexplus-install-helper.exe"; Flags: dontcopy
+; Includes libexec\codexplus-shell.exe when present in the payload.
 Source: "{#PayloadRoot}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{userdesktop}\codexhost"; Filename: "{app}\bin\codexhost-start.exe"; WorkingDir: "{app}"
-Name: "{userprograms}\codexhost"; Filename: "{app}\bin\codexhost-start.exe"; WorkingDir: "{app}"
-Name: "{userprograms}\codexhost console"; Filename: "{app}\bin\codexhost-start.exe"; Parameters: "--console"; WorkingDir: "{app}"
+Name: "{userdesktop}\codexplus"; Filename: "{app}\bin\codexplus-start.exe"; WorkingDir: "{app}"
+Name: "{userprograms}\codexplus"; Filename: "{app}\bin\codexplus-start.exe"; WorkingDir: "{app}"
+Name: "{userprograms}\codexplus console"; Filename: "{app}\bin\codexplus-start.exe"; Parameters: "--console"; WorkingDir: "{app}"
 
 [Dirs]
 Name: "{app}"
 
 [UninstallRun]
-Filename: "{app}\bin\codexhost.exe"; Parameters: "stop"; Flags: runhidden; RunOnceId: "StopCodexhostServices"
-Filename: "{app}\bin\codexhost.exe"; Parameters: "autostart off"; Flags: runhidden; RunOnceId: "DisableCodexhostAutostart"
+Filename: "{app}\bin\codexplus.exe"; Parameters: "stop"; Flags: runhidden; RunOnceId: "StopCodexplusServices"
+Filename: "{app}\bin\codexplus.exe"; Parameters: "autostart off"; Flags: runhidden; RunOnceId: "DisableCodexplusAutostart"
+Filename: "{app}\bin\codexplus.exe"; Parameters: "autostart app-off"; Flags: runhidden; RunOnceId: "DisableCodexplusAppLogin"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 
 [Messages]
-UninstalledAll=%1 was successfully removed from your computer.%n%nTailscale Serve configuration is still retained. Run "tailscale serve status" to check it. If the HTTPS 443 root path points to codexhost, remove only that path with "tailscale serve --https=443 --set-path=/ off" (use the actual HTTPS port if different).
+UninstalledAll=%1 was successfully removed from your computer.%n%nTailscale Serve configuration is still retained. Run "tailscale serve status" to check it. If the HTTPS 443 root path points to codexplus, remove only that path with "tailscale serve --https=443 --set-path=/ off" (use the actual HTTPS port if different).
 
 [Code]
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -58,19 +59,19 @@ var
 begin
   Result := '';
   try
-    ExtractTemporaryFile('codexhost-install-helper.exe');
+    ExtractTemporaryFile('codexplus-install-helper.exe');
     { PrepareToInstall runs after Install is clicked, before the file-in-use check.
       Append a dot so even a drive-root destination has no trailing argument backslash. }
     if not ExecAndLogOutput(
-      ExpandConstant('{tmp}\codexhost-install-helper.exe'),
+      ExpandConstant('{tmp}\codexplus-install-helper.exe'),
       'prepare-install --install-root ' + AddQuotes(AddBackslash(ExpandConstant('{app}')) + '.'),
       ExpandConstant('{tmp}'), SW_HIDE, ewWaitUntilTerminated, ResultCode, nil) then
-      Result := 'Could not start codexhost installation preparation: ' + SysErrorMessage(ResultCode)
+      Result := 'Could not start codexplus installation preparation: ' + SysErrorMessage(ResultCode)
     else if ResultCode <> 0 then begin
-      Log(Format('codexhost installation preparation failed with exit code %d', [ResultCode]));
-      Result := 'Could not close the running codexhost installation. Close codexhost and try again.';
+      Log(Format('codexplus installation preparation failed with exit code %d', [ResultCode]));
+      Result := 'Could not close the running codexplus installation. Close codexplus and try again.';
     end;
   except
-    Result := 'Could not prepare codexhost installation: ' + GetExceptionMessage;
+    Result := 'Could not prepare codexplus installation: ' + GetExceptionMessage;
   end;
 end;

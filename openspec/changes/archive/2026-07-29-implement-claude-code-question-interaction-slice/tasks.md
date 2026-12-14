@@ -19,6 +19,6 @@
 
 ## 4. Completion Gates
 
-- [x] 4.1 Run a controlled real Claude SDK Gate for native `AskUserQuestion`, cancellation, and continuation without registering a codexhost Tool
+- [x] 4.1 Run a controlled real Claude SDK Gate for native `AskUserQuestion`, cancellation, and continuation without registering a codexplus Tool
 - [x] 4.2 Run a controlled Desktop Gate for the supported current UI shapes and record any multi-question, multi-select, Other, or visible-Thread limitation
 - [x] 4.3 Update affected Claude/HarnessAdapter status documentation and run `npm run check`, `npm run build`, strict OpenSpec validation, and `git diff --check`

@@ -14,16 +14,16 @@
 ## 3. Desktop指纹与确认记录
 
 - [x] 3.1 扩展平台安装发现，读取macOS version/build/官方ASAR integrity及Windows等价受信安装指纹，不因未知版本号本身拒绝启动
-- [x] 3.2 实现严格、原子、拒绝符号链接/非普通文件的本地warning确认记录，键包含Desktop、codexhost和warning完整指纹
+- [x] 3.2 实现严格、原子、拒绝符号链接/非普通文件的本地warning确认记录，键包含Desktop、codexplus和warning完整指纹
 - [x] 3.3 增加相同指纹抑制重复提示、任一字段变化重新提示、记录损坏不跳过结构检查的跨平台测试
 
 ## 4. 兼容提示与固定操作
 
-- [x] 4.1 在平台层定义`ContinueCodexhost | OpenLatestRelease | OpenStockCodex`公共Choice和中英文兼容提示文案
+- [x] 4.1 在平台层定义`ContinueCodexplus | OpenLatestRelease | OpenStockCodex`公共Choice和中英文兼容提示文案
 - [x] 4.2 Windows复用信息样式`TaskDialogIndirect`并保留安全回退，macOS实现等价`NSAlert`，不引入GUI框架
 - [x] 4.3 实现只允许打开固定`https://github.com/BytePioneer-AI/codex-host/releases/latest`的跨平台外部链接操作
 - [x] 4.4 将Launcher warning流程接入Runtime Descriptor发布前：继续/打开Releases记录确认并保持受管链，原版选择放弃描述符并完成有界清理
-- [x] 4.5 实现基于已验证官方安装身份的原版Codex干净启动，证明新进程不继承`CODEX_CLI_PATH`或任何`CODEXHOST_*`环境
+- [x] 4.5 实现基于已验证官方安装身份的原版Codex干净启动，证明新进程不继承`CODEX_CLI_PATH`或任何`CODEXPLUS_*`环境
 - [x] 4.6 增加三个Choice、默认继续、固定URL、受管链保留、原版链清理和平台UI回退测试
 
 ## 5. 脱敏诊断与发布一致性
@@ -35,5 +35,5 @@
 ## 6. 验证与收口
 
 - [x] 6.1 使用合成未来类名执行自动化启动Gate，证明Title Policy、ownership、Draft Prewarm、Renderer Adapter和Agent控件ready且warning只提示一次
-- [x] 6.2 在真实Windows和macOS验证继续、打开Releases、使用原版Codex、重复启动确认及Desktop/codexhost变更后重新提示，记录脱敏结论
+- [x] 6.2 在真实Windows和macOS验证继续、打开Releases、使用原版Codex、重复启动确认及Desktop/codexplus变更后重新提示，记录脱敏结论
 - [x] 6.3 运行focused TypeScript/Rust/release测试、`npm run check`、`npm run build`、严格OpenSpec校验和`git diff --check`，解决受影响失败

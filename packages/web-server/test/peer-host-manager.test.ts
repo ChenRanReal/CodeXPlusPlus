@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { homedir, tmpdir } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
-import { REMOTE_PEERS_METHODS as methods } from "@codexhost/shared-contracts";
+import { REMOTE_PEERS_METHODS as methods } from "@codexplus/shared-contracts";
 import { parseConnectionLink, PeerHostStore } from "../src/peer-host-store.ts";
 import { PeerHostManager, createCompositeRemoteCall } from "../src/peer-host-manager.ts";
 import { PeerEndpointError, peerEndpoint, resolveServerVersion } from "../src/peer-manifest.ts";
@@ -309,14 +309,14 @@ it("pairs authenticated mobile callers with independent peers and recovers event
                   configuration: {},
                   interactions: [],
                 }
-              : p.method === "codexhost/thread/catalog/read"
+              : p.method === "codexplus/thread/catalog/read"
                 ? {
                     threads: [],
                     ownership: [],
                     officialCursor: { live: null },
                     archivedThreadIds: [],
                   }
-                : p.method === "codexhost/thread/tree/read"
+                : p.method === "codexplus/thread/tree/read"
                   ? { parents: {} }
                   : p.method === "thread/list" || p.method === "thread/turns/list"
                     ? { data: [], nextCursor: null }
@@ -644,7 +644,7 @@ it("starts new Codex & external threads without bogus thread/resume and retains 
       );
       return;
     }
-    if (method === "codexhost/sessions/loaded/list") {
+    if (method === "codexplus/sessions/loaded/list") {
       // Official Codex threads are never listed in external idle-release loaded sessions.
       res.end(JSON.stringify({ result: [] }));
       return;
@@ -659,7 +659,7 @@ it("starts new Codex & external threads without bogus thread/resume and retains 
             thread: {
               id,
               cwd: root,
-              modelProvider: id.startsWith("ext") ? "codexhost" : "openai",
+              modelProvider: id.startsWith("ext") ? "codexplus" : "openai",
               createdAt: 1,
               updatedAt: 1,
               status: { type: "idle" },
@@ -670,7 +670,7 @@ it("starts new Codex & external threads without bogus thread/resume and retains 
       );
       return;
     }
-    if (method === "codexhost/thread/inspect") {
+    if (method === "codexplus/thread/inspect") {
       const isExt = String(params.threadId).startsWith("ext");
       res.end(
         JSON.stringify({
@@ -679,11 +679,11 @@ it("starts new Codex & external threads without bogus thread/resume and retains 
       );
       return;
     }
-    if (method === "codexhost/thread/tree/read") {
+    if (method === "codexplus/thread/tree/read") {
       res.end(JSON.stringify({ result: { parents: {} } }));
       return;
     }
-    if (method === "codexhost/thread/catalog/read") {
+    if (method === "codexplus/thread/catalog/read") {
       res.end(
         JSON.stringify({
           result: {
@@ -811,7 +811,7 @@ it("starts new Codex & external threads without bogus thread/resume and retains 
     epoch,
     cwd: root,
     harnessId: "claude-code",
-    model: "codexhost-harness:claude-code:haiku",
+    model: "codexplus-harness:claude-code:haiku",
   });
   await call({
     kind: "prompt",
@@ -844,7 +844,7 @@ it("starts new Codex & external threads without bogus thread/resume and retains 
   );
   const secondSource = manager.source(hostId);
   assert.ok(secondSource && secondSource !== firstSource);
-  await assert.rejects(firstSource.host.request("codexhost/thread/tree/read", {}), {
+  await assert.rejects(firstSource.host.request("codexplus/thread/tree/read", {}), {
     code: "remote/offline",
   });
 
@@ -854,7 +854,7 @@ it("starts new Codex & external threads without bogus thread/resume and retains 
     { local: true, credential: "local", release() {} },
   );
   assert.equal(manager.source(hostId), undefined);
-  await assert.rejects(secondSource.host.request("codexhost/thread/tree/read", {}), {
+  await assert.rejects(secondSource.host.request("codexplus/thread/tree/read", {}), {
     code: "remote/offline",
   });
 
@@ -872,7 +872,7 @@ it("starts new Codex & external threads without bogus thread/resume and retains 
   );
   assert.equal(manager.source(hostId), undefined);
   assert.equal(manager.client(hostId), undefined);
-  await assert.rejects(thirdSource.host.request("codexhost/thread/tree/read", {}), {
+  await assert.rejects(thirdSource.host.request("codexplus/thread/tree/read", {}), {
     code: "remote/offline",
   });
 });

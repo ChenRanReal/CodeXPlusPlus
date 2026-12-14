@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { hostThreadIdSchema } from "./ids.js";
 
-export const SKILLS_LIST_METHOD = "codexhost/skills/list";
-export const SKILLS_CHANGED_METHOD = "codexhost/skills/changed";
+export const SKILLS_LIST_METHOD = "codexplus/skills/list";
+export const SKILLS_CHANGED_METHOD = "codexplus/skills/changed";
 
 export const skillsListParamsSchema = z
   .object({

@@ -8,7 +8,7 @@ import {
   type RemotePeerAddParams,
   type RemotePeerColor,
   type RemotePeerTransportKind,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface PeerRecord {
   peerId: string;

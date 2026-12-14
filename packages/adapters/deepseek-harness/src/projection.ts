@@ -8,8 +8,8 @@ import {
   type HostToolOutput,
   type HostUsage,
   type TurnOutcome,
-} from "@codexhost/harness-adapter";
-import { jsonValueSchema, type JsonValue } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { jsonValueSchema, type JsonValue } from "@codexplus/shared-contracts";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

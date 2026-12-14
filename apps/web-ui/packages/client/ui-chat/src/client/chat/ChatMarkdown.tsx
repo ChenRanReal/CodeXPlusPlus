@@ -77,7 +77,7 @@ export function ChatMarkdown({
                   }
                 }}
               >
-                {t("linkMenu.openInCodexhost")}
+                {t("linkMenu.openInCodexplus")}
               </MenuItemButton>
             )}
             <MenuItemButton

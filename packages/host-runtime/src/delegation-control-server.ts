@@ -38,7 +38,7 @@ import type { SessionTodos } from "./session-todos.js";
 import {
   workflowRunActionParamsSchema,
   workflowRunStartParamsSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
 

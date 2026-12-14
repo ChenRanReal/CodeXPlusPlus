@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { harnessThinkingOptionIdSchema } from "@codexhost/shared-contracts";
+import { harnessThinkingOptionIdSchema } from "@codexplus/shared-contracts";
 import { persistEmptyPiSession, readPiEmptySessionConfiguration } from "../src/pi-empty-session.js";
 
 const roots: string[] = [];
@@ -10,7 +10,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 async function fixture() {
-  const cwd = await mkdtemp(path.join(tmpdir(), "codexhost-pi-empty-"));
+  const cwd = await mkdtemp(path.join(tmpdir(), "codexplus-pi-empty-"));
   roots.push(cwd);
   const sourceSessionFile = path.join(cwd, "source.jsonl");
   const sessionFile = path.join(cwd, "empty.jsonl");

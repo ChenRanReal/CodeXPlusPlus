@@ -1,4 +1,4 @@
-import { hostThreadIdSchema, threadInspectionSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema, threadInspectionSchema } from "@codexplus/shared-contracts";
 import type { RendererHostRoot } from "./renderer-host-discovery.js";
 import type { RendererHostRoute, RendererHostRouting } from "./renderer-host-routing.js";
 import {
@@ -173,7 +173,7 @@ export async function createRpcScheduleWorkspaceThread(
       );
     const { thread, empty } = await readEmpty(createdId);
     const inspection = threadInspectionSchema.parse(
-      await request("codexhost/thread/inspect", { threadId: createdId }),
+      await request("codexplus/thread/inspect", { threadId: createdId }),
     );
     assertCurrent();
     if (

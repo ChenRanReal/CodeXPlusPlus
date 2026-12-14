@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { homedir } from "node:os";
 import path from "node:path";
 
-import type { HarnessDirectoryAccount } from "@codexhost/harness-adapter";
-import { commandInvocation } from "@codexhost/harness-discovery";
+import type { HarnessDirectoryAccount } from "@codexplus/harness-adapter";
+import { commandInvocation } from "@codexplus/harness-discovery";
 
 interface StoredGrokAccount {
   readonly id: string;
@@ -270,9 +270,9 @@ export class GrokAccountStore {
 }
 
 export function grokDataDirectory(environment: NodeJS.ProcessEnv): string {
-  return environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexhost");
+  return environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexplus");
 }
 
 export function adoptedGrokHome(environment: NodeJS.ProcessEnv): string {

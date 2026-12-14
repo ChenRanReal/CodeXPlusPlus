@@ -5,7 +5,7 @@ import { connect, type ClientHttp2Session, type ClientHttp2Stream } from "node:h
 import { createServer } from "node:https";
 import { it } from "node:test";
 import { createWebSocketStream, WebSocketServer } from "ws";
-import { headers, paths, type RegistrationResponse } from "@codexhost/remote-relay/protocol";
+import { headers, paths, type RegistrationResponse } from "@codexplus/remote-relay/protocol";
 import { connectRelay } from "../src/remote-relay/client.ts";
 import { relayIdentity } from "../src/remote-relay/identity.ts";
 import { environment } from "./support/pebble.ts";

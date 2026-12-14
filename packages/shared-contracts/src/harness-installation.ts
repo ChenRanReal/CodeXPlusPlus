@@ -2,11 +2,11 @@ import { z } from "zod";
 import { harnessLocalizedTextSchema } from "./harness-presentation.js";
 import { harnessIdSchema } from "./ids.js";
 
-export const HARNESS_INSTALLATION_METHOD = "codexhost/harness/installation";
+export const HARNESS_INSTALLATION_METHOD = "codexplus/harness/installation";
 /** npm global install allows 10 minutes; this bound covers that plus version readback. */
 export const HARNESS_INSTALLATION_MUTATION_TIMEOUT_MS = 660_000;
-export const HARNESS_INSTALLATION_START_METHOD = "codexhost/harness/installation/start";
-export const HARNESS_INSTALLATION_STATUS_METHOD = "codexhost/harness/installation/status";
+export const HARNESS_INSTALLATION_START_METHOD = "codexplus/harness/installation/start";
+export const HARNESS_INSTALLATION_STATUS_METHOD = "codexplus/harness/installation/status";
 export const harnessInstallationParamsSchema = z
   .object({
     harnessId: harnessIdSchema,

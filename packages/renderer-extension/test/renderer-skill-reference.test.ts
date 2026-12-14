@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { desktopSkillMentionPath, formatSkillReference } from "@codexhost/shared-contracts";
+import { desktopSkillMentionPath, formatSkillReference } from "@codexplus/shared-contracts";
 import { installRendererSkillReferences } from "../src/renderer-skill-reference.js";
 
 const skill = { name: "eli5", path: "/skills/copy (1)/SKILL.md" };

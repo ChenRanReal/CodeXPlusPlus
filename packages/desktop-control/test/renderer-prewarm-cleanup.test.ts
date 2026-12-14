@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { THREAD_PREWARM_DISCARD_METHOD } from "@codexhost/shared-contracts";
+import { THREAD_PREWARM_DISCARD_METHOD } from "@codexplus/shared-contracts";
 import {
   createDraftPrewarmPolicyBridge,
   type RendererHostRequestBridge,
@@ -32,12 +32,12 @@ describe("external draft prewarm cleanup", () => {
     "discards only marked, unused prewarms on %s",
     async (hostId) => {
       const f = fixture(hostId);
-      f.policy.select("codexhost/claude-code-native");
-      await f.bridge.prewarmThreadStart({ cwd: "/project", model: "codexhost/claude-code-native" });
+      f.policy.select("codexplus/claude-code-native");
+      await f.bridge.prewarmThreadStart({ cwd: "/project", model: "codexplus/claude-code-native" });
       expect(f.prepare).toHaveBeenCalledWith({
         cwd: "/project",
-        model: "codexhost/claude-code-native",
-        codexhostPrewarm: true,
+        model: "codexplus/claude-code-native",
+        codexplusPrewarm: true,
       });
       await f.policy.clear();
       await f.policy.clear();
@@ -52,9 +52,9 @@ describe("external draft prewarm cleanup", () => {
     const f = fixture();
     const result = Promise.withResolvers<unknown>();
     f.prepare.mockReturnValueOnce(result.promise);
-    f.policy.select("codexhost/claude-code-native");
+    f.policy.select("codexplus/claude-code-native");
     const pending = f.bridge.prewarmThreadStart({
-      model: "codexhost/claude-code-native",
+      model: "codexplus/claude-code-native",
     }) as Promise<unknown>;
     f.policy.dispose();
     result.resolve({ thread: { id: "late" } });
@@ -64,8 +64,8 @@ describe("external draft prewarm cleanup", () => {
 
   it("does not discard a prewarm already submitted", async () => {
     const f = fixture();
-    f.policy.select("codexhost/claude-code-native");
-    await f.bridge.prewarmThreadStart({ model: "codexhost/claude-code-native" });
+    f.policy.select("codexplus/claude-code-native");
+    await f.bridge.prewarmThreadStart({ model: "codexplus/claude-code-native" });
     await f.bridge.sendRequest("turn/start", { threadId: "draft", input: [] });
     await f.policy.clear();
     expect(f.send).toHaveBeenCalledTimes(1);
@@ -75,7 +75,7 @@ describe("external draft prewarm cleanup", () => {
   it("does not mark or discard official and ephemeral prewarms", async () => {
     const f = fixture();
     await f.bridge.prewarmThreadStart({ model: "gpt-5" });
-    f.policy.select("codexhost/claude-code-native");
+    f.policy.select("codexplus/claude-code-native");
     await f.bridge.prewarmThreadStart({ ephemeral: true, model: "gpt-5" });
     await f.policy.clear();
     expect(f.prepare.mock.calls).toEqual([
@@ -89,8 +89,8 @@ describe("external draft prewarm cleanup", () => {
   it("keeps configuration changes usable when cleanup cannot reach the Host", async () => {
     const f = fixture();
     f.send.mockRejectedValue(new Error("disconnected"));
-    f.policy.select("codexhost/claude-code-native");
-    await f.bridge.prewarmThreadStart({ model: "codexhost/claude-code-native" });
+    f.policy.select("codexplus/claude-code-native");
+    await f.bridge.prewarmThreadStart({ model: "codexplus/claude-code-native" });
     await expect(f.policy.clear()).resolves.toBeUndefined();
     f.policy.dispose();
   });

@@ -23,8 +23,8 @@ async function run(args: string[], response: unknown = snapshot, status = 200) {
   const code = await runDelegationCli({
     arguments: args,
     environment: {
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:4321",
-      CODEXHOST_RUNTIME_TOKEN: "token",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:4321",
+      CODEXPLUS_RUNTIME_TOKEN: "token",
     },
     output,
     diagnosticOutput,

@@ -10,7 +10,7 @@ import {
   type HarnessSessionListParams,
   type UpdateCheckResult,
   type UpdateStatus,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { assert, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../src/settings/icons.js", () => ({
@@ -36,10 +36,10 @@ import { createConnectionUpdates } from "../../src/settings/connection-updates.j
 import { rendererSettingsMessages } from "../../src/settings/localization.js";
 import { createRendererModelClient } from "../../src/renderer-model-client.js";
 import { RendererSessionImportUnavailableError } from "../../src/renderer-session-import-client.js";
-const HARNESS_SESSION_LIST_METHOD = "codexhost/harness/session-import/list";
-const HARNESS_SESSION_IMPORT_METHOD = "codexhost/harness/session-import/import";
+const HARNESS_SESSION_LIST_METHOD = "codexplus/harness/session-import/list";
+const HARNESS_SESSION_IMPORT_METHOD = "codexplus/harness/session-import/import";
 import {
-  CODEXHOST_RELEASES_LATEST_URL,
+  CODEXPLUS_RELEASES_LATEST_URL,
   createDefaultRendererSettingsPages,
 } from "../../src/settings/pages.js";
 import type {
@@ -50,6 +50,7 @@ import type {
 import { pluginDescriptor } from "../../../../tests/fixtures/harness-plugin-descriptors.js";
 import { createAgentGroupPreferenceStore } from "../../src/agent-group-preference.js";
 import { createConnectionsSettingsPage } from "../../src/settings/connections-page.js";
+import { createStartupSettingsPage } from "../../src/settings/startup-page.js";
 import { createHarnessInstallationPanel } from "../../src/settings/harness-installation-panel.js";
 
 class FakeElement {
@@ -68,6 +69,7 @@ class FakeElement {
   type = "";
   value = "";
   tabIndex = 0;
+  checked = false;
   disabled = false;
   focused = false;
   open = false;
@@ -423,7 +425,7 @@ describe("Credential import controls", () => {
     scope.abort();
   });
 
-  it("lists every login in Pi in one list, with actions only on codexhost's own copies", async () => {
+  it("lists every login in Pi in one list, with actions only on codexplus's own copies", async () => {
     const ours = {
       name: "codex",
       source,
@@ -441,7 +443,7 @@ describe("Credential import controls", () => {
     const section = controls.section as unknown as FakeElement;
     await controls.refresh();
     const text = visibleText(section);
-    // 1 codexhost copy + 3 logins Pi already had.
+    // 1 codexplus copy + 3 logins Pi already had.
     expect(text).toContain("4");
     expect(text).toContain(source.label);
     expect(text).toContain("me@example.com");
@@ -1006,7 +1008,7 @@ describe("Renderer Connections page", () => {
     "scopes WSL guidance to missing local Harness RPCs (%j)",
     ({ hostId, directoryUnsupported, showsGuidance }) => {
       const directoryError = directoryUnsupported
-        ? "codexhost/harness/plugins/list is unsupported on this Host connection"
+        ? "codexplus/harness/plugins/list is unsupported on this Host connection"
         : "Connection timed out";
       const local = {
         hostId: "local",
@@ -3235,7 +3237,7 @@ describe("Renderer Updates page", () => {
         visibleNotesText(candidate).includes("Download from GitHub Releases"),
     );
     if (!releaseLink) throw new Error("GitHub Releases link is not rendered");
-    expect(releaseLink.href).toBe(CODEXHOST_RELEASES_LATEST_URL);
+    expect(releaseLink.href).toBe(CODEXPLUS_RELEASES_LATEST_URL);
     expect(releaseLink.target).toBe("_blank");
     expect(releaseLink.rel).toBe("noopener noreferrer");
 
@@ -3344,13 +3346,13 @@ describe("Renderer Updates page", () => {
       expect(update).toBeDefined();
       if (installation === "npm") {
         expect(visibleText(content)).toContain("复制命令");
-        expect(visibleText(content)).not.toMatch(/codexhost/iu);
+        expect(visibleText(content)).not.toMatch(/codexplus/iu);
       } else {
         const link = descendants(content).find(
           ({ tagName, href }) =>
             tagName === "a" &&
             href ===
-              "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexhost-1.2.3-windows-x64.exe",
+              "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexplus-1.2.3-windows-x64.exe",
         );
         expect(link).toMatchObject({ target: "_blank", rel: "noopener noreferrer" });
       }
@@ -3552,7 +3554,7 @@ describe("Renderer Updates page", () => {
     },
   );
 
-  it("offers the codexhost console on the About page when the Host can open it", async () => {
+  it("offers the codexplus console on the About page when the Host can open it", async () => {
     const openConsole = vi
       .fn()
       .mockRejectedValueOnce(new Error("port 4399 is used by another program"))
@@ -4902,5 +4904,59 @@ describe("Renderer Session Import page", () => {
     await Promise.resolve();
 
     expect(visibleText(content)).toBe(before);
+  });
+
+  it("reflects and updates the login startup switch", async () => {
+    let current: "on" | "off" = "off";
+    const read = vi.fn(async () => ({ status: current, officialCodexLogin: false }));
+    const set = vi.fn(async (enabled: boolean) => {
+      current = enabled ? "on" : "off";
+      return { status: current, officialCodexLogin: false };
+    });
+    const page = createStartupSettingsPage(rendererSettingsMessages("en"), () => ({
+      readAppLogin: read,
+      setAppLoginEnabled: set,
+    }));
+    const document = new FakeDocument();
+    const content = document.createElement("main");
+    const scope = new RendererSettingsPageScope();
+    const cleanup = page.mount({
+      content: content as unknown as HTMLElement,
+      signal: scope.signal,
+      runLatest: (operation, handlers) => scope.runLatest(operation, handlers),
+    });
+    await vi.waitFor(() => expect(read).toHaveBeenCalledOnce());
+    const toggle = descendants(content).find(({ tagName }) => tagName === "input");
+    if (!toggle) throw new Error("Expected the login startup switch");
+    expect(toggle.checked).toBe(false);
+    expect(toggle.disabled).toBe(false);
+
+    toggle.checked = true;
+    toggle.dispatch("change");
+    await vi.waitFor(() => expect(set).toHaveBeenCalledWith(true));
+    await vi.waitFor(() => expect(toggle.checked).toBe(true));
+
+    cleanup?.();
+    scope.dispose();
+  });
+
+  it("disables login startup when official Codex also starts at login", async () => {
+    const page = createStartupSettingsPage(rendererSettingsMessages("en"), () => ({
+      readAppLogin: async () => ({ status: "off", officialCodexLogin: true }),
+      setAppLoginEnabled: vi.fn(),
+    }));
+    const document = new FakeDocument();
+    const content = document.createElement("main");
+    const scope = new RendererSettingsPageScope();
+    page.mount({
+      content: content as unknown as HTMLElement,
+      signal: scope.signal,
+      runLatest: (operation, handlers) => scope.runLatest(operation, handlers),
+    });
+    const toggle = descendants(content).find(({ tagName }) => tagName === "input");
+    if (!toggle) throw new Error("Expected the login startup switch");
+    await vi.waitFor(() => expect(toggle.disabled).toBe(true));
+    expect(visibleText(content)).toContain("Official Codex Desktop also starts at login");
+    scope.dispose();
   });
 });

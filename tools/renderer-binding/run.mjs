@@ -13,7 +13,7 @@ import {
 import { installRendererObserver, readRendererObserver } from "./renderer-observer.mjs";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "../..");
-const defaultOutputDirectory = path.join(repositoryRoot, ".codexhost", "renderer-binding");
+const defaultOutputDirectory = path.join(repositoryRoot, ".codexplus", "renderer-binding");
 export const RENDERER_PROBE_AGENTS = Object.freeze([
   "codex",
   "pi",
@@ -358,7 +358,7 @@ async function run() {
     const deadline = Date.now() + options.observeSeconds * 1000;
     while (!interrupted && Date.now() < deadline) {
       const [status, observer] = await Promise.all([
-        executeInRenderer("window.__codexhostRendererBindingProbeV1?.status() ?? null").then(
+        executeInRenderer("window.__codexplusRendererBindingProbeV1?.status() ?? null").then(
           validateProbeStatus,
         ),
         readRendererObserver(executeInRenderer),

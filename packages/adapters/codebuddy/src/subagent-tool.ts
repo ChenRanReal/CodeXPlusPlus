@@ -1,6 +1,6 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
-import type { HostSubagentDelegationItem, HostSubagentStatus } from "@codexhost/harness-adapter";
-import { hostItemIdSchema } from "@codexhost/shared-contracts";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
+import type { HostSubagentDelegationItem, HostSubagentStatus } from "@codexplus/harness-adapter";
+import { hostItemIdSchema } from "@codexplus/shared-contracts";
 import { record, text } from "./common.js";
 import { contentText } from "./projection.js";
 

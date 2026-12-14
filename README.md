@@ -1,6 +1,6 @@
 ## CodeX++
 
-CodeX++ 是 [CodexHost](https://github.com/BytePioneer-AI/codex-host) `v0.26.1` 上的个人分支，源码在 [ChenRanReal/CodeXPlusPlus](https://github.com/ChenRanReal/CodeXPlusPlus)。当前在 Windows 上使用：用自带启动窗口打开 Codex Desktop，数据目录固定为 `%USERPROFILE%\.codexhost-lite`。
+CodeX++ 是 [CodexHost](https://github.com/BytePioneer-AI/codex-host) `v0.26.1` 上的个人分支，源码在 [ChenRanReal/CodeXPlusPlus](https://github.com/ChenRanReal/CodeXPlusPlus)。当前在 Windows 上使用：用自带启动窗口打开 Codex Desktop，数据目录固定为 `%USERPROFILE%\.codexplus-lite`。
 
 ### 参考项目
 
@@ -22,8 +22,8 @@ CodeX++ 是 [CodexHost](https://github.com/BytePioneer-AI/codex-host) `v0.26.1` 
 
 ```powershell
 npm ci
-$env:CODEXHOST_DATA_DIR = Join-Path $env:USERPROFILE '.codexhost-lite'
+$env:CODEXPLUS_DATA_DIR = Join-Path $env:USERPROFILE '.codexplus-lite'
 npm start
 ```
 
-Windows 快捷方式可以用 PowerShell 7 的 `-Sta` 模式打开 [CodeX++ 启动窗口](scripts/windows/Show-CodeXPlusPlusLaunch.ps1)。启动过程会持续显示当前阶段、已等待时间，以及超过 12 秒没有新进展的步骤。Host 接通且桌面扩展加载后才显示就绪。CodeX++ 或 Codex 已经打开时，会先确认是否重新启动，并说明会关闭之前的窗口。启动失败时，窗口留在最前面并给出提醒，可以复制这段状态后重试。用 `-RuntimeDirectory` 指定包含 `node24/node.exe` 的本机运行环境目录。通过 `npm start` 或 `codexhost launch` 启动时，Launcher 会给 Desktop 窗口套上与这个启动窗口相同的 CodeX++ 任务栏图标。
+Windows 快捷方式可以用 PowerShell 7 的 `-Sta` 模式打开 [CodeX++ 启动窗口](scripts/windows/Show-CodeXPlusPlusLaunch.ps1)。启动过程会持续显示当前阶段、已等待时间，以及超过 12 秒没有新进展的步骤。Host 接通且桌面扩展加载后才显示就绪。CodeX++ 或 Codex 已经打开时，会先确认是否重新启动，并说明会关闭之前的窗口。启动失败时，窗口留在最前面并给出提醒，可以复制这段状态后重试。用 `-RuntimeDirectory` 指定包含 `node24/node.exe` 的本机运行环境目录。通过 `npm start` 或 `codexplus launch` 启动时，Launcher 会给 Desktop 窗口套上与这个启动窗口相同的 CodeX++ 任务栏图标。

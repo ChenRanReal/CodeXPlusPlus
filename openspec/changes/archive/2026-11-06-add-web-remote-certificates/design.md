@@ -82,7 +82,7 @@ Let's Encrypt 相关约束：
 - **先读 ClientHello 再分流：** 10 秒期限从 stream 到达时开始，读 ClientHello 和握手共用这一个期限。
   - ALPN 恰为 `["acme-tls/1"]` 时：有挑战证书，且 SNI 与挑战主机名相同（不区分大小写），就用挑战证书完成握手，ALPN 只给 `acme-tls/1`，最低 TLS 1.2，握手后结束连接。否则关闭 stream。挑战证书一直保留到本轮结束，因为证书机构会从多个地点、多次连接。
   - 其他连接：有正式证书时按现有流程交给 HTTP 服务，否则关闭 stream。
-- **复用 ClientHello 解析：** 从 `@codexhost/remote-relay` 复用。新增导出路径 `./client-hello`，`readClientHello` 的参数类型从 `net.Socket` 放宽为 `stream.Duplex`，其他不变。它自带的 10 秒计时与 Web 的共用期限同时开始，期限到时 Web 销毁 stream，读取随之失败，所以不会额外延长。Relay 的调用方不受影响。
+- **复用 ClientHello 解析：** 从 `@codexplus/remote-relay` 复用。新增导出路径 `./client-hello`，`readClientHello` 的参数类型从 `net.Socket` 放宽为 `stream.Duplex`，其他不变。它自带的 10 秒计时与 Web 的共用期限同时开始，期限到时 Web 销毁 stream，读取随之失败，所以不会额外延长。Relay 的调用方不受影响。
 
 ### 代理
 
@@ -117,7 +117,7 @@ certificate: {
 ### 测试
 
 - **单元测试：** `nextAction`、退避和抖动范围、失败分类、记录的清除规则。429、超时、`Retry-After` 和重启后的等待，用本地模拟响应和可控时钟测试，不依赖 Pebble。
-- **Pebble 集成测试：** 放在单独的测试文件里，用单独的命令运行，不进默认测试集。环境变量 `CODEXHOST_TEST_PEBBLE_DIR` 指向放有 `pebble` 和 `pebble-challtestsrv` 的目录，缺少时测试失败，不会静默跳过。配置如下：
+- **Pebble 集成测试：** 放在单独的测试文件里，用单独的命令运行，不进默认测试集。环境变量 `CODEXPLUS_TEST_PEBBLE_DIR` 指向放有 `pebble` 和 `pebble-challtestsrv` 的目录，缺少时测试失败，不会静默跳过。配置如下：
 
 | 项目 | 配置 |
 | --- | --- |

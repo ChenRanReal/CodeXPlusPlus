@@ -29,7 +29,7 @@
 
 ## 4. Protocol And Host Routing
 
-- [x] 4.1 Add bounded `codexhost/claude-code-native@<opaque-ref>` encode/decode while preserving the generic Claude carrier, Pi carrier formats, and official Codex transparency
+- [x] 4.1 Add bounded `codexplus/claude-code-native@<opaque-ref>` encode/decode while preserving the generic Claude carrier, Pi carrier formats, and official Codex transparency
 - [x] 4.2 Reject malformed, oversized, empty-component, extra-component, and foreign-Harness Claude carriers without falling through to Codex
 - [x] 4.3 Pass each create-scoped Claude Ref only to that exact `Adapter.open(create)` and keep concurrent Composer selections isolated
 - [x] 4.4 Reuse generic registered-Harness inspect, model-select, state revision, Thread inspection, and existing-Turn carrier verification without Claude SDK parsing or Harness-specific Host branches

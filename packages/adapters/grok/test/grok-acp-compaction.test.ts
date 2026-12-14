@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { readGrokNativeHistory } from "../src/acp-transport.js";
@@ -21,7 +21,7 @@ async function withTempDir<T>(prefix: string, run: (directory: string) => Promis
 
 describe("Grok ACP tool names", () => {
   it("reads spawn_subagent from x.ai/tool metadata in Native history", async () => {
-    await withTempDir("codexhost-grok-subagent-meta-", async (grokHome) => {
+    await withTempDir("codexplus-grok-subagent-meta-", async (grokHome) => {
       const cwd = "/workspace";
       const sessionId = "01a0spawn-0000-7000-8000-000000000001";
       const sessionDir = path.join(
@@ -126,7 +126,7 @@ describe("Grok ACP tool names", () => {
 
 describe("Grok ACP auto-compact without a real compact", () => {
   it("maps persisted _x.ai/session/update compact records from Native history", async () => {
-    await withTempDir("codexhost-grok-compact-history-", async (grokHome) => {
+    await withTempDir("codexplus-grok-compact-history-", async (grokHome) => {
       const cwd = "/workspace";
       const sessionId = "01a013ca-b13e-7742-8495-ab64229d629a";
       const sessionDir = path.join(

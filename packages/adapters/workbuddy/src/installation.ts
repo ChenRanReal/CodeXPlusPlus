@@ -10,8 +10,8 @@ import {
   resolveNsisUninstaller,
   targetPath,
   versionFromOutput,
-} from "@codexhost/harness-discovery";
-import type { HarnessInstallationState } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-discovery";
+import type { HarnessInstallationState } from "@codexplus/shared-contracts";
 import { resolveWorkBuddyLaunch } from "./command.js";
 
 interface WorkBuddyProduct {

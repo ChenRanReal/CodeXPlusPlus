@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn missing_preferences_report_no_choice_and_incomplete_onboarding() {
         let data =
-            std::env::temp_dir().join(format!("codexhost-prefs-missing-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-prefs-missing-{}", std::process::id()));
         assert_eq!(
             status(Preferences::read(&data).unwrap(), true, false),
             json!({
@@ -161,7 +161,7 @@ mod tests {
     #[test]
     fn save_replaces_preferences_with_private_versioned_json() {
         let data =
-            std::env::temp_dir().join(format!("codexhost-prefs-save-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-prefs-save-{}", std::process::id()));
         Preferences::new(Surface::NativeShell, true)
             .save(&data)
             .unwrap();

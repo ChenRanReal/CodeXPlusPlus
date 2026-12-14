@@ -8,7 +8,7 @@ import {
   DEEPSEEK_MODERN_SESSION_TITLE_MAX_LENGTH,
   DEEPSEEK_MODERN_SESSION_UPDATED_AT_MAX,
   type DeepSeekModernSessionCandidate,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { ModernRemoteConnectionError } from "./remote-connection.js";
 import {

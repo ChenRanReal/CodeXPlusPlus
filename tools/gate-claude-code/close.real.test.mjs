@@ -6,8 +6,8 @@ import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { ClaudeSdkTransport } from "../../packages/adapters/claude-code/dist/sdk-transport.js";
-const command = process.env.CODEXHOST_CLAUDE_REAL_COMMAND;
-describe.runIf(Boolean(command) && process.env.CODEXHOST_CLAUDE_REAL_LIVE !== "1")(
+const command = process.env.CODEXPLUS_CLAUDE_REAL_COMMAND;
+describe.runIf(Boolean(command) && process.env.CODEXPLUS_CLAUDE_REAL_LIVE !== "1")(
   "Claude native background task fence",
   () => {
     it("stops a running native Bash task before close resolves", async () => {

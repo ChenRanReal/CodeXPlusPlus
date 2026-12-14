@@ -1,5 +1,5 @@
 import type { RendererModelClient } from "./renderer-model-client.js";
-import type { HostThreadId } from "@codexhost/shared-contracts";
+import type { HostThreadId } from "@codexplus/shared-contracts";
 
 const REFRESH_MS = 5000;
 const CHECK_TIMEOUT_MS = 5000;
@@ -156,7 +156,7 @@ export function createRendererNativeInferenceRoute(
       if (disposed || route !== current || !current.pending || requestGeneration !== generation)
         return;
       console.warn(
-        "codexhost native inference route verification timed out; retaining Codex usage gate",
+        "codexplus native inference route verification timed out; retaining Codex usage gate",
       );
       finish(false);
     }, CHECK_TIMEOUT_MS);
@@ -178,7 +178,7 @@ export function createRendererNativeInferenceRoute(
         if (disposed || route !== current || !current.pending || requestGeneration !== generation)
           return;
         console.warn(
-          "codexhost native inference route could not be verified; retaining Codex usage gate",
+          "codexplus native inference route could not be verified; retaining Codex usage gate",
           error instanceof Error ? error.name : "UnknownError",
         );
         finish(false);

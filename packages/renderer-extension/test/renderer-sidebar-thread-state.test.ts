@@ -6,7 +6,7 @@ import {
 
 type Atom = { read(get: (atom: Atom) => unknown): unknown };
 
-function fixture(provider = "codexhost", hostId = "local") {
+function fixture(provider = "codexplus", hostId = "local") {
   let state: unknown = {
     summary: { conversationId: "thread", hostId, modelProvider: provider },
     requests: [],
@@ -100,7 +100,7 @@ describe("sidebar Thread state cache repair", () => {
     const repair = repairSidebarThreadState(f.owner);
     expect(f.listenerCount()).toBe(count + 1);
     f.update({
-      summary: { conversationId: "thread", hostId: "local", modelProvider: "codexhost" },
+      summary: { conversationId: "thread", hostId: "local", modelProvider: "codexplus" },
       requests: [],
       resumeState: "resuming",
     });
@@ -119,7 +119,7 @@ describe("sidebar Thread state cache repair", () => {
   });
 
   it("rejects a different Host and genuine missing data", () => {
-    expect(repairSidebarThreadState(fixture("codexhost", "remote").owner)).toBeNull();
+    expect(repairSidebarThreadState(fixture("codexplus", "remote").owner)).toBeNull();
     const f = fixture();
     f.update(null);
     expect(repairSidebarThreadState(f.owner)).toBeNull();

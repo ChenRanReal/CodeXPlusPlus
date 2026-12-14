@@ -232,7 +232,7 @@ async function evaluateSource(renderer: RendererCdpClient, source: string): Prom
 }
 
 async function readBinding(renderer: RendererCdpClient): Promise<unknown> {
-  return renderer.evaluate<unknown>("window.__codexhostRendererBindingProbeV1?.status() ?? null");
+  return renderer.evaluate<unknown>("window.__codexplusRendererBindingProbeV1?.status() ?? null");
 }
 
 async function waitForBinding(
@@ -263,7 +263,7 @@ async function waitForBinding(
 /** Reconnecting CDP must not dispose an already installed instance of this bundle. */
 function reconnectableRendererSource(source: string): string {
   const hash = JSON.stringify(createHash("sha256").update(source).digest("hex"));
-  return `if (window.top === window && (window.__codexhostControllerBundleHash !== ${hash} || !window.__codexhostRendererBindingProbeV1)) {\n${source}\nwindow.__codexhostControllerBundleHash = ${hash};\n}`;
+  return `if (window.top === window && (window.__codexplusControllerBundleHash !== ${hash} || !window.__codexplusRendererBindingProbeV1)) {\n${source}\nwindow.__codexplusControllerBundleHash = ${hash};\n}`;
 }
 
 async function installTarget(

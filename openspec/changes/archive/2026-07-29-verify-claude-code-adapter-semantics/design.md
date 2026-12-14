@@ -1,10 +1,10 @@
 ## Context
 
-codexhost has a proven Pi text Session and is adding Tool/Cancel Host semantics in a separate change. The current HarnessAdapter design names Claude Code as the second Harness, but its Claude candidates were written against older SDK evidence and have not been verified against the current user installation.
+codexplus has a proven Pi text Session and is adding Tool/Cancel Host semantics in a separate change. The current HarnessAdapter design names Claude Code as the second Harness, but its Claude candidates were written against older SDK evidence and have not been verified against the current user installation.
 
 The local baseline for this change is Claude Code `2.1.220` and official `@anthropic-ai/claude-agent-sdk` `0.3.220`; the SDK manifest declares that same Claude Code version. Initial ignored local experiments already established that the SDK can initialize without persisting an empty Session, preserve caller-assigned Session/User UUIDs, execute multiple Turns in one Query, resume and fork native history, surface Tool/Question callbacks, expose native structured patches, interrupt a running Tool, and continue afterward. They also exposed important edge behavior: clearing `settingSources` removes the local OAuth context, `result.subtype === "success"` can still carry `is_error === true`, Bash did not emit Tool Progress in the tested run, and Fork remaps message UUIDs.
 
-Paseo is an AGPL reference implementation, not a source dependency. Its Claude provider demonstrates a long-lived SDK Query, explicit process ownership, preallocated UUIDs, and permission routing, but also owns a large persistent Timeline and contains file-change inference paths that conflict with codexhost's single-source-of-truth and reliable-native-Patch rules.
+Paseo is an AGPL reference implementation, not a source dependency. Its Claude provider demonstrates a long-lived SDK Query, explicit process ownership, preallocated UUIDs, and permission routing, but also owns a large persistent Timeline and contains file-change inference paths that conflict with codexplus's single-source-of-truth and reliable-native-Patch rules.
 
 This change is a technical Gate. It must not race the Tool/Cancel change by editing shared production modules, and it must not turn Claude Code into a product-visible Agent.
 
@@ -37,7 +37,7 @@ The SDK provides typed `query()`, `startup()`, `Query.interrupt()`, `canUseTool`
 
 Alternative: directly implement the undocumented control-request protocol. Rejected because it duplicates the official SDK's request correlation, callback routing, process compatibility, and evolving message normalization.
 
-Alternative: reuse Paseo's Claude provider. Rejected because of AGPL boundaries, a much wider product model, Timeline persistence, and semantics that do not match codexhost.
+Alternative: reuse Paseo's Claude provider. Rejected because of AGPL boundaries, a much wider product model, Timeline persistence, and semantics that do not match codexplus.
 
 ### 2. Separate deterministic checks from real native behavior
 
@@ -89,17 +89,17 @@ The Adapter must maintain separate Host Interaction identity while preserving th
 
 `Query.interrupt()` acceptance is not alone a Turn terminal. The Probe waits for the native result and checks owned Tool processes/side effects. The current running-Bash experiment produced `error_during_execution`, `is_error: true`, `terminal_reason: "aborted_tools"`, terminated the script process, avoided the completion side effect, and allowed the next Turn in the same Query and Session.
 
-The later Adapter must close active Tool and Interaction lifecycles before the unique Turn terminal. Query close remains a separate bounded Session operation. A custom `spawnClaudeCodeProcess` hook is required in product code so codexhost can supervise the Claude process tree; the Gate records direct and descendant process cleanup where safely observable.
+The later Adapter must close active Tool and Interaction lifecycles before the unique Turn terminal. Query close remains a separate bounded Session operation. A custom `spawnClaudeCodeProcess` hook is required in product code so codexplus can supervise the Claude process tree; the Gate records direct and descendant process cleanup where safely observable.
 
 ### 9. Use official history and Fork APIs without creating a second Transcript
 
 `getSessionMessages()` is the primary structured history candidate. Resume uses `options.resume`. Exact context Fork uses `forkSession(sessionId, { upToMessageId })`, where the checkpoint is a source Assistant UUID. The current SDK creates a new Session, leaves the source unchanged, truncates context at the selected message, and remaps all copied message UUIDs.
 
-The source Host Turn's Native Checkpoint therefore cannot serve as the derived Session's Native Turn Ref. The future history mapper must establish identities from each Session's own messages. File rewind is explicitly excluded from codexhost Fork even though the SDK exposes `rewindFiles()`.
+The source Host Turn's Native Checkpoint therefore cannot serve as the derived Session's Native Turn Ref. The future history mapper must establish identities from each Session's own messages. File rewind is explicitly excluded from codexplus Fork even though the SDK exposes `rewindFiles()`.
 
 ### 10. Keep real evidence local and conclusions reviewable
 
-Raw JSONL, Session files, prompts, model text, complete IDs, account data, local paths, Tool output, stderr, and live reports remain under `.codexhost/claude-code-probe/`. Committed Fixtures use fixed synthetic values generated without reading local evidence. A tracked Chinese investigation record cites official package declarations, local command categories, sanitized scenario results, and Paseo reference paths without copying source.
+Raw JSONL, Session files, prompts, model text, complete IDs, account data, local paths, Tool output, stderr, and live reports remain under `.codexplus/claude-code-probe/`. Committed Fixtures use fixed synthetic values generated without reading local evidence. A tracked Chinese investigation record cites official package declarations, local command categories, sanitized scenario results, and Paseo reference paths without copying source.
 
 The Gate verdict is `PASS`, `FAIL`, or `BLOCKED` per scenario plus an overall recommendation. Missing installation/auth/network produces BLOCKED. A proven lifecycle or safety invariant failure produces FAIL. Optional Progress, unified patch strings, persistent permission actions, and catalogs are capability results rather than automatic failure unless required by the later slice.
 
@@ -109,7 +109,7 @@ The npm packages state that use is subject to Anthropic legal agreements. Paseo'
 
 ## Risks / Trade-offs
 
-- [SDK and CLI types evolve faster than codexhost] -> Pin the development probe version for reproducibility, feature-detect behavior, tolerate unknown messages, and avoid runtime version whitelists.
+- [SDK and CLI types evolve faster than codexplus] -> Pin the development probe version for reproducibility, feature-detect behavior, tolerate unknown messages, and avoid runtime version whitelists.
 - [Live tests consume quota and write native history] -> Require explicit live commands, bounded prompts/budgets, synthetic cwd, caller UUIDs, and local ignored output.
 - [User settings are required for OAuth but can load custom behavior] -> Separate inspect from live profiles, constrain Tool sets, use temporary cwd, and record exactly which setting sources each scenario loads.
 - [The SDK may clean only the direct child while Tools create descendants] -> Use process-spawn injection and platform process supervision in the future Adapter; Gate running Tool cancellation and bounded close explicitly.
@@ -129,7 +129,7 @@ The npm packages state that use is subject to Anthropic legal agreements. Paseo'
 ## Open Questions
 
 - Does the current SDK expose a stable Session-idle signal in all normal, failed, cancelled, and no-Agent-Loop commands, or must Result remain the sole Turn terminal input?
-- Which `PermissionUpdate` destinations can codexhost honestly expose as allow-for-session or persistent actions without editing native configuration incorrectly?
+- Which `PermissionUpdate` destinations can codexplus honestly expose as allow-for-session or persistent actions without editing native configuration incorrectly?
 - Is deterministic serialization of native `structuredPatch` sufficient for every Codex Diff shape, including multiple files and CRLF?
 - Which native Assistant UUID should anchor Turns that produce retries, multiple Assistant messages, compaction, or no model call?
 - How should the later Adapter classify `subtype: "success"` plus `is_error: true` across all Assistant error enums?

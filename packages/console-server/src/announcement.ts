@@ -1,4 +1,4 @@
-import { consoleAnnouncementSchema, type ConsoleAnnouncement } from "@codexhost/shared-contracts";
+import { consoleAnnouncementSchema, type ConsoleAnnouncement } from "@codexplus/shared-contracts";
 
 const ANNOUNCEMENT_URL =
   "https://raw.githubusercontent.com/BytePioneer-AI/codex-host/main/docs/NOTICE.md";

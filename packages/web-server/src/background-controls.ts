@@ -2,7 +2,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { z } from "zod";
-import type { WebBackgroundState } from "@codexhost/shared-contracts";
+import type { WebBackgroundState } from "@codexplus/shared-contracts";
 import type { AccessTokenStore } from "./access-tokens.ts";
 import { managedAccessTokens } from "./access-token-rpc.ts";
 import { saveServiceOptions, SETTINGS_CHANGED_EXIT_CODE } from "./background-service.ts";
@@ -15,10 +15,10 @@ const exec = promisify(execFile);
 export function takeNpmEntrypoint(): NodeJS.ProcessEnv {
   const entrypoint: NodeJS.ProcessEnv = {};
   for (const key of [
-    "CODEXHOST_NPM_NODE_PATH",
-    "CODEXHOST_NPM_CLI_PATH",
-    "CODEXHOST_NPM_LAUNCHER_PATH",
-    "CODEXHOST_NPM_PACKAGE_ROOT",
+    "CODEXPLUS_NPM_NODE_PATH",
+    "CODEXPLUS_NPM_CLI_PATH",
+    "CODEXPLUS_NPM_LAUNCHER_PATH",
+    "CODEXPLUS_NPM_PACKAGE_ROOT",
   ]) {
     entrypoint[key] = process.env[key];
     Reflect.deleteProperty(process.env, key);
@@ -64,7 +64,7 @@ export function registerBackgroundControls(
     if (!options.background)
       throw new RpcError("web/background-required", "Web is not running in background mode", {});
   };
-  rpc.register("codexhost/lanSet", (args, context) => {
+  rpc.register("codexplus/lanSet", (args, context) => {
     managedAccessTokens(tokens);
     requireBackground();
     const input = enabled.parse(args);
@@ -77,7 +77,7 @@ export function registerBackgroundControls(
       });
     return { changed };
   });
-  rpc.register("codexhost/autostartSet", async (args) => {
+  rpc.register("codexplus/autostartSet", async (args) => {
     managedAccessTokens(tokens);
     requireBackground();
     const input = enabled.parse(args);

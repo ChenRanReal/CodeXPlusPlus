@@ -1,7 +1,7 @@
 import { readdir, realpath } from "node:fs/promises";
 import path from "node:path";
-import type { HostSubagentStatus, HostThreadSnapshot } from "@codexhost/harness-adapter";
-import type { NativeSessionRef } from "@codexhost/shared-contracts";
+import type { HostSubagentStatus, HostThreadSnapshot } from "@codexplus/harness-adapter";
+import type { NativeSessionRef } from "@codexplus/shared-contracts";
 import {
   CODEBUDDY_RUNTIME_PROFILE,
   CodeBuddyError,

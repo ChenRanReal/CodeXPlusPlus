@@ -13,13 +13,13 @@ import {
   nativeSessionRefSchema,
   nativeTurnRefSchema,
   type HostInteractionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type {
   HarnessOutput,
   HarnessSession,
   HarnessSessionState,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { ClaudeCodeAdapter, type ClaudeCodeAdapterOptions } from "../src/index.js";
 import {
   planLimitFromAccountCredits,
@@ -917,19 +917,19 @@ describe("Claude Code HarnessAdapter", () => {
   it("passes per-Session delegation environment to the SDK transport", async () => {
     const { adapter, dependencies } = fixture();
     const session = await openSession(adapter, {
-      CODEXHOST_CLI_PATH: "/opt/codexhost",
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-      CODEXHOST_RUNTIME_TOKEN: "token",
-      CODEXHOST_THREAD_ID: "thread-1",
+      CODEXPLUS_CLI_PATH: "/opt/codexplus",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+      CODEXPLUS_RUNTIME_TOKEN: "token",
+      CODEXPLUS_THREAD_ID: "thread-1",
     });
     await session.execute(textTurn("environment-turn"));
     expect(dependencies.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({
         environment: expect.objectContaining({
-          CODEXHOST_CLI_PATH: "/opt/codexhost",
-          CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-          CODEXHOST_RUNTIME_TOKEN: "token",
-          CODEXHOST_THREAD_ID: "thread-1",
+          CODEXPLUS_CLI_PATH: "/opt/codexplus",
+          CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+          CODEXPLUS_RUNTIME_TOKEN: "token",
+          CODEXPLUS_THREAD_ID: "thread-1",
         }),
       }),
     );
@@ -948,9 +948,9 @@ describe("Claude Code HarnessAdapter", () => {
       try {
         for (const threadId of ["first-thread", "second-thread"]) {
           const environment = {
-            CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-            CODEXHOST_RUNTIME_TOKEN: `synthetic-${threadId}`,
-            CODEXHOST_THREAD_ID: threadId,
+            CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+            CODEXPLUS_RUNTIME_TOKEN: `synthetic-${threadId}`,
+            CODEXPLUS_THREAD_ID: threadId,
           };
           const opened = await adapter.open({
             cwd: "/synthetic",
@@ -974,7 +974,7 @@ describe("Claude Code HarnessAdapter", () => {
           expect(environment).not.toHaveProperty("HOME");
           await opened.value.close();
         }
-        expect(nativeEnvironment).not.toHaveProperty("CODEXHOST_THREAD_ID");
+        expect(nativeEnvironment).not.toHaveProperty("CODEXPLUS_THREAD_ID");
       } finally {
         await adapter.close();
       }
@@ -985,7 +985,7 @@ describe("Claude Code HarnessAdapter", () => {
     "uses the native sandbox declaration for scoped %s permission checks and transport",
     async (kind) => {
       const nativeEnvironment = { HOME: "/native-user", IS_SANDBOX: "1" };
-      const scoped = { CODEXHOST_THREAD_ID: "root-caller" };
+      const scoped = { CODEXPLUS_THREAD_ID: "root-caller" };
       const expected = { ...nativeEnvironment, ...scoped };
       const { adapter, dependencies } = fixture({ environment: nativeEnvironment });
       vi.spyOn(dependencies, "bypassPermissionsAvailable").mockImplementation((environment) =>
@@ -1029,7 +1029,7 @@ describe("Claude Code HarnessAdapter", () => {
     async (override) => {
       const nativeEnvironment = { HOME: "/native-user", ...(override ? { IS_SANDBOX: "1" } : {}) };
       const scoped = {
-        CODEXHOST_THREAD_ID: "root-caller",
+        CODEXPLUS_THREAD_ID: "root-caller",
         ...(override ? { IS_SANDBOX: "0" } : {}),
       };
       const { adapter, dependencies } = fixture({ environment: nativeEnvironment });

@@ -2,8 +2,8 @@ import {
   configureSubagentEvent,
   configureSubagentSnapshot,
   type SubagentConfiguration,
-} from "@codexhost/harness-adapter";
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import { createGrokUsageStatistics } from "./usage-statistics.js";
 import { randomUUID } from "node:crypto";
 import { readGrokCredentials } from "./grok-credential-export.js";
@@ -64,8 +64,8 @@ import {
   type TurnStartCommand,
   type TurnSteerAccepted,
   type TurnSteerCommand,
-} from "@codexhost/harness-adapter";
-import { LocalMediaMarkdownStream } from "@codexhost/harness-adapter/local-media-markdown";
+} from "@codexplus/harness-adapter";
+import { LocalMediaMarkdownStream } from "@codexplus/harness-adapter/local-media-markdown";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
@@ -84,7 +84,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   GrokAcpTransport,
@@ -148,7 +148,7 @@ import {
   type GrokModelState,
 } from "./grok-models.js";
 import { fetchGrokAccount, fetchGrokCredits, type GrokCreditsSnapshot } from "./grok-credits.js";
-import type { HarnessAccountSnapshot } from "@codexhost/shared-contracts";
+import type { HarnessAccountSnapshot } from "@codexplus/shared-contracts";
 import {
   combineUsage,
   GrokTurnUsage,

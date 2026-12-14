@@ -71,7 +71,7 @@
   border: 0;
 }
 
-.codexhost-settings-page {
+.codexplus-settings-page {
   /*
    * Covers the native content area beside the navigation rail. The rail's
    * geometry arrives as custom properties; window controls keep the title bar.
@@ -79,10 +79,10 @@
    */
   position: fixed;
   z-index: 40;
-  top: max(var(--settings-titlebar-height), var(--codexhost-settings-rail-top, 0px));
+  top: max(var(--settings-titlebar-height), var(--codexplus-settings-rail-top, 0px));
   right: 0;
   bottom: 0;
-  left: var(--codexhost-settings-rail-right, 0px);
+  left: var(--codexplus-settings-rail-right, 0px);
   display: flex;
   flex-direction: column;
   -webkit-app-region: no-drag;
@@ -92,7 +92,7 @@
   color: var(--settings-text);
   background: var(--settings-bg);
   border-left: 1px solid var(--settings-border);
-  container: codexhost-settings-page / inline-size;
+  container: codexplus-settings-page / inline-size;
 }
 
 .settings-frame,
@@ -236,7 +236,7 @@
   cursor: pointer;
 }
 
-.settings-nav-button .codexhost-settings-icon {
+.settings-nav-button .codexplus-settings-icon {
   width: 16px;
   height: 16px;
   opacity: 0.9;
@@ -274,7 +274,7 @@
   text-decoration: none;
 }
 
-.settings-nav-star-link .codexhost-settings-icon {
+.settings-nav-star-link .codexplus-settings-icon {
   color: var(--settings-warning);
 }
 
@@ -331,13 +331,13 @@
   cursor: wait;
 }
 
-.settings-header-restart-button .codexhost-settings-icon {
+.settings-header-restart-button .codexplus-settings-icon {
   width: 14px;
   height: 14px;
   color: var(--settings-muted);
 }
 
-.settings-header-restart-button[data-restarting] .codexhost-settings-icon {
+.settings-header-restart-button[data-restarting] .codexplus-settings-icon {
   animation: settings-restart-spin 0.9s linear infinite;
 }
 
@@ -1866,37 +1866,37 @@
   gap: 8px;
 }
 
-.settings-update-panel__head .codexhost-settings-icon {
+.settings-update-panel__head .codexplus-settings-icon {
   color: var(--settings-muted);
 }
 
 .settings-update-panel[data-update-state="available"]
   .settings-update-panel__head
-  .codexhost-settings-icon,
+  .codexplus-settings-icon,
 .settings-update-panel[data-update-state="downloading"]
   .settings-update-panel__head
-  .codexhost-settings-icon,
+  .codexplus-settings-icon,
 .settings-update-panel[data-update-state="installing"]
   .settings-update-panel__head
-  .codexhost-settings-icon,
+  .codexplus-settings-icon,
 .settings-update-panel[data-update-state="restarting"]
   .settings-update-panel__head
-  .codexhost-settings-icon {
+  .codexplus-settings-icon {
   color: var(--settings-focus);
 }
 
 .settings-update-panel[data-update-state="current"]
   .settings-update-panel__head
-  .codexhost-settings-icon {
+  .codexplus-settings-icon {
   color: var(--settings-success);
 }
 
 .settings-update-panel[data-update-state="failed"]
   .settings-update-panel__head
-  .codexhost-settings-icon,
+  .codexplus-settings-icon,
 .settings-update-panel[data-update-state="error"]
   .settings-update-panel__head
-  .codexhost-settings-icon {
+  .codexplus-settings-icon {
   color: var(--settings-danger);
 }
 
@@ -2305,14 +2305,14 @@
   stroke: none;
 }
 
-.codexhost-settings-icon {
+.codexplus-settings-icon {
   display: block;
   flex: none;
   stroke: currentColor;
 }
 
 /* The page is narrower than the window, so compact layout follows its own width. */
-@container codexhost-settings-page (max-width: 720px) {
+@container codexplus-settings-page (max-width: 720px) {
   .settings-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -2987,7 +2987,7 @@
   transition: background-color 120ms ease;
 }
 
-.settings-extensions-menu__item .codexhost-settings-icon {
+.settings-extensions-menu__item .codexplus-settings-icon {
   flex: none;
   margin-top: 2px;
   color: var(--settings-muted);
@@ -3026,7 +3026,7 @@
 }
 
 .settings-extensions-menu__item--danger,
-.settings-extensions-menu__item--danger .codexhost-settings-icon {
+.settings-extensions-menu__item--danger .codexplus-settings-icon {
   color: var(--settings-danger);
 }
 
@@ -3425,7 +3425,7 @@
   content: "";
 }
 
-.settings-extensions-icon[data-icon-kind="fallback"] .codexhost-settings-icon {
+.settings-extensions-icon[data-icon-kind="fallback"] .codexplus-settings-icon {
   stroke-width: 1.85;
 }
 
@@ -3761,7 +3761,7 @@
   border-color: var(--settings-border);
 }
 
-.settings-extensions-card__button--installed .codexhost-settings-icon {
+.settings-extensions-card__button--installed .codexplus-settings-icon {
   color: var(--settings-success);
 }
 
@@ -3777,7 +3777,7 @@
   border-radius: 7px;
 }
 
-.settings-extensions-card__detail .codexhost-settings-icon {
+.settings-extensions-card__detail .codexplus-settings-icon {
   flex: none;
   margin-top: 1px;
 }
@@ -3984,7 +3984,7 @@ dialog.settings-account-dialog.settings-extensions-detail-dialog::backdrop {
   overflow-wrap: anywhere;
 }
 
-.settings-extensions-market__notice-copy .codexhost-settings-icon {
+.settings-extensions-market__notice-copy .codexplus-settings-icon {
   flex: none;
   margin-top: 2px;
   color: var(--settings-focus);
@@ -4489,7 +4489,7 @@ dialog.settings-account-dialog.settings-extensions-create-dialog::backdrop {
   border-radius: 9px;
 }
 
-.settings-extensions-detail-modal__alert .codexhost-settings-icon {
+.settings-extensions-detail-modal__alert .codexplus-settings-icon {
   flex: none;
   margin-top: 2px;
 }
@@ -5294,7 +5294,7 @@ dialog.settings-extensions-lightbox::backdrop {
   dialog.settings-account-dialog.settings-extensions-create-dialog::backdrop,
   dialog.settings-extensions-lightbox::backdrop,
   .settings-extensions-lightbox__img,
-  .settings-header-restart-button[data-restarting] .codexhost-settings-icon {
+  .settings-header-restart-button[data-restarting] .codexplus-settings-icon {
     animation: none;
   }
 }

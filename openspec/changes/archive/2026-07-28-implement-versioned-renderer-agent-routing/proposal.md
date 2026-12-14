@@ -6,7 +6,7 @@
 
 - 新 Thread 首次输入前锁定 Composer Agent；锁定后只能通过新建 Thread 选择其他 Agent。
 - 为当前已验证 Codex Desktop build 实现结构签名校验、版本锁定且 fail-closed 的 Renderer Adapter。
-- 通过当前 Composer 的 optimistic Model atom 让 Pi 创建使用内部 `codexhost/pi-native` transport token；Codex 恢复不透明官方状态。
+- 通过当前 Composer 的 optimistic Model atom 让 Pi 创建使用内部 `codexplus/pi-native` transport token；Codex 恢复不透明官方状态。
 - 通过主进程 metadata service 的直接窗口归属阻止 Pi 自动标题进入 Codex ephemeral Thread，并使用现有本地 fallback。
 - 使用匿名 create ordinal 验证全部 conversation `thread/start` carrier及最终 `turn/start` 归属。
 - 识别最终承载首个 `turn/start` 的预热 Thread，并有界关闭未消费的 Pi 预热 Session。

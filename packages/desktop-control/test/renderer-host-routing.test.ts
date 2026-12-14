@@ -98,7 +98,7 @@ it("replaces a Remote Control bridge after reconnect even when the native manage
     ]),
   );
   await installRendererDraftPrewarmPolicyDirect(f.renderer);
-  const routing = f.target.__codexhostHostRoutingV1 as Routing;
+  const routing = f.target.__codexplusHostRoutingV1 as Routing;
   try {
     const first = routing.forHost(hostId);
     expect(first?.manager).toBe(f.remote);
@@ -122,7 +122,7 @@ it("retires a native Remote Control route when reading its connection store thro
   const hostId = "remote-control:unreadable";
   const f = setup(hostId, { remoteHostId: hostId });
   await installRendererDraftPrewarmPolicyDirect(f.renderer);
-  const routing = f.target.__codexhostHostRoutingV1 as Routing;
+  const routing = f.target.__codexplusHostRoutingV1 as Routing;
   const before = routing.forHost(hostId);
   const bindings = f.store.familyBindings;
   try {
@@ -162,7 +162,7 @@ it("detects a completed reconnect between reads and leaves SSH routes unchanged"
     ]),
   );
   await installRendererDraftPrewarmPolicyDirect(f.renderer);
-  const routing = f.target.__codexhostHostRoutingV1 as Routing;
+  const routing = f.target.__codexplusHostRoutingV1 as Routing;
   try {
     const first = routing.forHost(hostId);
     const sshRoute = routing.forHost(sshId);
@@ -179,7 +179,7 @@ it.each(["local", "remote-ssh-discovered:linux"])(
   async (initialHostId) => {
     const fixture = setup(initialHostId);
     await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-    const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+    const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
     expect(routing).toBeDefined();
     try {
       expect(routing.forHost("local")?.manager).toBe(fixture.local);
@@ -198,7 +198,7 @@ it.each(["local", "remote-ssh-discovered:linux"])(
 it("resolves a remote Host from a registry without waitForManagerForHostId", async () => {
   const fixture = setup("remote-ssh-discovered:linux", { withWaitFor: false });
   await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-  const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+  const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
   expect(routing).toBeDefined();
   try {
     expect(routing.forComposer()?.manager).toBe(fixture.remote);
@@ -212,7 +212,7 @@ it("resolves a remote Host from a registry without waitForManagerForHostId", asy
 it("keeps routing closed when a registry lookup throws", async () => {
   const fixture = setup("local", { throwingHostId: "remote-ssh-discovered:linux" });
   await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-  const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+  const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
   expect(routing).toBeDefined();
   try {
     expect(routing.forComposer()?.manager).toBe(fixture.local);
@@ -229,7 +229,7 @@ it("keeps routing closed when a registry lookup throws", async () => {
 it("lists both Composer Hosts despite ambiguous routing and retains them in Settings", async () => {
   const fixture = setup("local");
   await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-  const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+  const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
   try {
     fixture.editors.push({
       __reactFiber$host: {
@@ -267,10 +267,10 @@ it.each(["both", "local-disconnected", "remote-disconnected"])(
     await expect(installRendererDraftPrewarmPolicyDirect(fixture.renderer)).resolves.toMatchObject({
       state: "ready",
     });
-    const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+    const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
     try {
       expect(routing.forComposer()).toBeNull();
-      expect(fixture.target.__codexhostDraftPrewarmPolicyV1).toBeUndefined();
+      expect(fixture.target.__codexplusDraftPrewarmPolicyV1).toBeUndefined();
       const liveHostId = mode === "local-disconnected" ? fixture.remote.getHostId() : "local";
       expect(routing.forHost(liveHostId)).not.toBeNull();
       // Reconciliation must use the same readiness rule as first installation.
@@ -302,14 +302,14 @@ it("does not report ready without any valid native connection", async () => {
     );
   } finally {
     clock.mockRestore();
-    (fixture.target.__codexhostHostRoutingV1 as Routing | undefined)?.dispose();
+    (fixture.target.__codexplusHostRoutingV1 as Routing | undefined)?.dispose();
   }
 });
 
 it("invalidates only the replaced Host and never revives its direct stale manager", async () => {
   const fixture = setup("local");
   await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-  const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+  const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
   expect(routing).toBeDefined();
   try {
     const local = routing.forHost("local");
@@ -332,10 +332,10 @@ it("keeps selections per Host rather than copying a carrier to the newly active 
   const localSend = fixture.local.requestClient.sendRequest;
   const remoteSend = fixture.remote.requestClient.sendRequest;
   await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-  const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+  const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
   expect(routing).toBeDefined();
   try {
-    routing.forHost("local")?.policy.select("codexhost/pi-native");
+    routing.forHost("local")?.policy.select("codexplus/pi-native");
     fixture.fiber.memoizedProps.executionTargetHostId = fixture.remote.getHostId();
     routing.forComposer();
     await fixture.remote.requestClient.sendRequest("thread/start", { model: "native-model" });
@@ -352,7 +352,7 @@ it.each(["wrong-host", "bridge-mismatch", "malformed", "missing"])(
   async (mode) => {
     const fixture = setup("local");
     await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-    const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+    const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
     try {
       const original = routing.forHost("local");
       if (mode === "wrong-host") fixture.managers.set("local", fixture.remote);
@@ -374,7 +374,7 @@ it.each(["wrong-host", "bridge-mismatch", "malformed", "missing"])(
 it("keeps known remote identity when disconnected and does not misidentify it as local", async () => {
   const fixture = setup("remote-ssh-discovered:linux");
   await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-  const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+  const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
   try {
     fixture.managers.delete(fixture.remote.getHostId());
     expect(routing.hostIdForComposer()).toBe(fixture.remote.getHostId());
@@ -389,7 +389,7 @@ it("keeps known remote identity when disconnected and does not misidentify it as
 it("does not infer local from a direct hook while a registry-backed Composer identity is missing", async () => {
   const fixture = setup("remote-ssh-discovered:linux");
   await installRendererDraftPrewarmPolicyDirect(fixture.renderer);
-  const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+  const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
   try {
     fixture.fiber.memoizedProps.executionTargetHostId = "";
     expect(routing.hostIdForComposer()).toBeNull();
@@ -427,7 +427,7 @@ it.each(["single", "mixed"])("installs %s Hosts through the Inspector transport"
   await expect(installRendererDraftPrewarmPolicy(inspector, 17)).resolves.toMatchObject({
     state: "ready",
   });
-  const routing = fixture.target.__codexhostHostRoutingV1 as Routing;
+  const routing = fixture.target.__codexplusHostRoutingV1 as Routing;
   try {
     expect(fromId).toHaveBeenCalledWith(17);
     expect(routing.forHost("local")?.manager).toBe(fixture.local);

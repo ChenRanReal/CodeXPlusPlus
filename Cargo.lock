@@ -334,18 +334,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "codexhost-gate-a-native"
+name = "codexplus-gate-a-native"
 version = "0.26.1"
 dependencies = [
- "codexhost-platform",
- "codexhost-shim",
+ "codexplus-platform",
+ "codexplus-shim",
 ]
 
 [[package]]
-name = "codexhost-launcher"
+name = "codexplus-launcher"
 version = "0.26.1"
 dependencies = [
- "codexhost-platform",
+ "codexplus-platform",
  "fs2",
  "getrandom 0.3.4",
  "hmac",
@@ -358,7 +358,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "codexhost-platform"
+name = "codexplus-platform"
 version = "0.26.1"
 dependencies = [
  "libproc",
@@ -375,20 +375,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "codexhost-shim"
+name = "codexplus-shim"
 version = "0.26.1"
 dependencies = [
- "codexhost-platform",
+ "codexplus-platform",
  "fs2",
  "nix",
  "signal-hook",
 ]
 
 [[package]]
-name = "codexhost-updater"
+name = "codexplus-updater"
 version = "0.26.1"
 dependencies = [
- "codexhost-platform",
+ "codexplus-platform",
  "serde",
  "serde_json",
  "sha2",

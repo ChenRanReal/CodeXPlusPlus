@@ -1,6 +1,6 @@
 ## Why
 
-DeepSeek Harness 已通过官方 Host API 提供按完成 Turn 截断的原生 Session Fork，以及创建空 Session 并指定当前 Agent Preset 的原语。codexhost 需要把这些边界可靠地映射到公共 Harness 契约，使 DSH Thread 能沿用现有 Host/Renderer Fork 与“修订上一条消息”管线，同时避免近邻回退、跨 cwd 误用或派生历史不一致。
+DeepSeek Harness 已通过官方 Host API 提供按完成 Turn 截断的原生 Session Fork，以及创建空 Session 并指定当前 Agent Preset 的原语。codexplus 需要把这些边界可靠地映射到公共 Harness 契约，使 DSH Thread 能沿用现有 Host/Renderer Fork 与“修订上一条消息”管线，同时避免近邻回退、跨 cwd 误用或派生历史不一致。
 
 ## What Changes
 
@@ -26,5 +26,5 @@ DeepSeek Harness 已通过官方 Host API 提供按完成 Turn 截断的原生 S
 
 - `packages/adapters/deepseek-harness`：Checkpoint 投影、原生 Fork、Last-Turn Rollback、错误映射、派生历史验证和测试。
 - `README.md`、`docs/project/README.en.md`、`docs/project/README.ko.md`：DeepSeek Harness 能力状态。
-- `.agents/skills/codexhost-add-harness/references/current-harness-implementations.md`：当前参考实现能力。
+- `.agents/skills/codexplus-add-harness/references/current-harness-implementations.md`：当前参考实现能力。
 - 不修改 shared contracts、Protocol Core、Host Runtime、Renderer、Mapping Store 或项目文件状态。

@@ -1,6 +1,6 @@
 import { setImmediate } from "node:timers/promises";
 import { afterEach, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { createFixture, stopFixture } from "./app-server-host-fixture.js";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -8,7 +8,7 @@ afterEach(() => vi.unstubAllEnvs());
 for (const trace of [undefined, "1"]) {
   for (const fail of [false, true]) {
     it(`handles ${fail ? "failure" : "success"} with list tracing ${trace ? "enabled" : "disabled"} without altering the wire reply`, async () => {
-      vi.stubEnv("CODEXHOST_TRACE_SESSION_LIST", trace);
+      vi.stubEnv("CODEXPLUS_TRACE_SESSION_LIST", trace);
       const fixture = createFixture();
       try {
         await fixture.ready;

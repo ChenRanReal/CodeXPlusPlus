@@ -6,7 +6,7 @@ import {
 } from "../src/renderer-request-sender.js";
 import { webRequestManager } from "../src/web-request-manager.js";
 
-const method = "codexhost/update/start";
+const method = "codexplus/update/start";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Web request failure classification", () => {

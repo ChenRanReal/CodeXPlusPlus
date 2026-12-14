@@ -5,13 +5,13 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 const EXECUTABLES: &[&str] = &[
-    "bin/codexhost.exe",
-    "bin/codexhost-start.exe",
+    "bin/codexplus.exe",
+    "bin/codexplus-start.exe",
     "runtime/node.exe",
-    "libexec/codexhost-shim.exe",
-    "libexec/codexhost-shell.exe",
-    "libexec/codexhost-node-repl.exe",
-    "libexec/codexhost-updater.exe",
+    "libexec/codexplus-shim.exe",
+    "libexec/codexplus-shell.exe",
+    "libexec/codexplus-node-repl.exe",
+    "libexec/codexplus-updater.exe",
 ];
 
 fn installation_executables(root: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
@@ -50,7 +50,7 @@ pub(crate) fn prepare(root: &Path) -> Result<(), Box<dyn Error>> {
     let executables = installation_executables(root)?;
     #[cfg(target_os = "windows")]
     {
-        codexhost_platform::shutdown_processes_for_executables(&executables)?;
+        codexplus_platform::shutdown_processes_for_executables(&executables)?;
         Ok(())
     }
     #[cfg(not(target_os = "windows"))]
@@ -73,7 +73,7 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             let path = std::env::temp_dir().join(format!(
-                "codexhost-prepare-install-{}-{}",
+                "codexplus-prepare-install-{}-{}",
                 std::process::id(),
                 NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed)
             ));
@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn includes_the_optional_desktop_shell_as_a_shutdown_target() {
         let fixture = Fixture::new();
-        let shell = fixture.file("libexec/codexhost-shell.exe");
+        let shell = fixture.file("libexec/codexplus-shell.exe");
         assert_eq!(installation_executables(&fixture.0).unwrap(), vec![shell]);
     }
 

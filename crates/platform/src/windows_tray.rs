@@ -72,7 +72,7 @@ pub fn start_tray_icon(
 ) -> Result<(), PlatformError> {
     let labels = tray_labels_for_locale(&super::windows_ui::user_locale_name());
     std::thread::Builder::new()
-        .name("codexhost-tray".into())
+        .name("codexplus-tray".into())
         .spawn(move || run_tray(desktop_process_id, labels, Box::new(on_command)))
         .map_err(|error| {
             PlatformError::Invalid(format!("cannot start the CodeX++ tray icon: {error}"))
@@ -88,7 +88,7 @@ fn run_tray(
     let instance = match unsafe { GetModuleHandleW(None) } {
         Ok(module) => HINSTANCE(module.0),
         Err(error) => {
-            eprintln!("codexhost launcher: cannot open the module for the tray icon: {error}");
+            eprintln!("codexplus launcher: cannot open the module for the tray icon: {error}");
             return;
         }
     };
@@ -102,7 +102,7 @@ fn run_tray(
     let icon = match icon {
         Ok(icon) => icon,
         Err(error) => {
-            eprintln!("codexhost launcher: cannot load a tray icon: {error}");
+            eprintln!("codexplus launcher: cannot load a tray icon: {error}");
             return;
         }
     };
@@ -117,7 +117,7 @@ fn run_tray(
         ..Default::default()
     };
     if unsafe { RegisterClassW(&class) } == 0 {
-        eprintln!("codexhost launcher: cannot register the tray window class");
+        eprintln!("codexplus launcher: cannot register the tray window class");
         return;
     }
     let window = match unsafe {
@@ -138,7 +138,7 @@ fn run_tray(
     } {
         Ok(window) => window,
         Err(error) => {
-            eprintln!("codexhost launcher: cannot create the tray window: {error}");
+            eprintln!("codexplus launcher: cannot create the tray window: {error}");
             return;
         }
     };
@@ -152,7 +152,7 @@ fn run_tray(
         });
     });
     if !add_icon(window, icon) {
-        eprintln!("codexhost launcher: the CodeX++ tray icon could not be added");
+        eprintln!("codexplus launcher: the CodeX++ tray icon could not be added");
     }
     let mut message = MSG::default();
     loop {

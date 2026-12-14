@@ -5,13 +5,13 @@ import os from "node:os";
 import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type * as UpdateManager from "@codexhost/update-manager";
+import type * as UpdateManager from "@codexplus/update-manager";
 
 import {
   createBackgroundUpdateManager,
   defaultUpdateStateDirectory,
-  type CodexhostLatestRelease,
-} from "@codexhost/update-manager";
+  type CodexplusLatestRelease,
+} from "@codexplus/update-manager";
 
 import { createHostUpdateCoordinator } from "../src/update-coordinator.js";
 
@@ -21,7 +21,7 @@ const npmRegistry = vi.hoisted(() => ({
   installable: vi.fn(async (): Promise<boolean> => true),
   prefetch: vi.fn(async (): Promise<void> => {}),
 }));
-vi.mock("@codexhost/update-manager", async (importOriginal) => {
+vi.mock("@codexplus/update-manager", async (importOriginal) => {
   const original = await importOriginal<typeof UpdateManager>();
   return {
     ...original,
@@ -40,17 +40,17 @@ vi.mock("@codexhost/update-manager", async (importOriginal) => {
 
 const roots: string[] = [];
 it("reports the shared source launch version when packaged update resources are absent", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-source-update-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-source-update-"));
   roots.push(root);
   const hostRuntimePath = path.join(root, "packages/host-runtime/dist/main.js");
   await file(hostRuntimePath);
   await writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "codexhost", version: "0.12.0" }),
+    JSON.stringify({ name: "codexplus", version: "0.12.0" }),
   );
   const coordinator = createHostUpdateCoordinator({
     hostRuntimePath,
-    environment: { CODEXHOST_DEV_VERSION: "0.11.0" },
+    environment: { CODEXPLUS_DEV_VERSION: "0.11.0" },
   });
   await expect(coordinator.check()).resolves.toMatchObject({
     currentVersion: "0.11.0",
@@ -76,34 +76,34 @@ async function npmFixture(platform: "darwin" | "win32" | "linux" = "darwin"): Pr
   environment: NodeJS.ProcessEnv;
 }> {
   const windows = platform === "win32";
-  const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-host-update-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-host-update-"));
   roots.push(root);
   const packageRoot = path.join(root, "platform");
   const hostRuntimePath = path.join(packageRoot, "app", "host-runtime.mjs");
   const environment = {
     HOME: path.join(root, "home"),
     LOCALAPPDATA: path.join(root, "local-app-data"),
-    CODEXHOST_LAUNCHER_PID: "4321",
-    CODEXHOST_LAUNCHER_EXECUTABLE: path.join(root, windows ? "codexhost.exe" : "codexhost"),
-    CODEXHOST_RUNTIME_DESCRIPTOR_PATH: path.join(root, "runtime", "desktop-runtime-v1.json"),
-    CODEXHOST_CONTROL_PORT: "43124",
-    CODEXHOST_CONTROL_NONCE: "0123456789abcdef0123456789abcdef",
-    CODEXHOST_NPM_NODE_PATH: path.join(root, "node"),
-    CODEXHOST_NPM_CLI_PATH: path.join(root, "npm-cli.js"),
-    CODEXHOST_NPM_LAUNCHER_PATH: path.join(root, "codexhost.js"),
-    CODEXHOST_NPM_PACKAGE_ROOT: packageRoot,
+    CODEXPLUS_LAUNCHER_PID: "4321",
+    CODEXPLUS_LAUNCHER_EXECUTABLE: path.join(root, windows ? "codexplus.exe" : "codexplus"),
+    CODEXPLUS_RUNTIME_DESCRIPTOR_PATH: path.join(root, "runtime", "desktop-runtime-v1.json"),
+    CODEXPLUS_CONTROL_PORT: "43124",
+    CODEXPLUS_CONTROL_NONCE: "0123456789abcdef0123456789abcdef",
+    CODEXPLUS_NPM_NODE_PATH: path.join(root, "node"),
+    CODEXPLUS_NPM_CLI_PATH: path.join(root, "npm-cli.js"),
+    CODEXPLUS_NPM_LAUNCHER_PATH: path.join(root, "codexplus.js"),
+    CODEXPLUS_NPM_PACKAGE_ROOT: packageRoot,
   };
   await Promise.all([
     file(hostRuntimePath),
     file(
-      path.join(packageRoot, "libexec", windows ? "codexhost-updater.exe" : "codexhost-updater"),
+      path.join(packageRoot, "libexec", windows ? "codexplus-updater.exe" : "codexplus-updater"),
     ),
-    file(environment.CODEXHOST_LAUNCHER_EXECUTABLE),
-    file(environment.CODEXHOST_NPM_NODE_PATH),
-    file(environment.CODEXHOST_NPM_CLI_PATH),
-    file(environment.CODEXHOST_NPM_LAUNCHER_PATH),
+    file(environment.CODEXPLUS_LAUNCHER_EXECUTABLE),
+    file(environment.CODEXPLUS_NPM_NODE_PATH),
+    file(environment.CODEXPLUS_NPM_CLI_PATH),
+    file(environment.CODEXPLUS_NPM_LAUNCHER_PATH),
     file(
-      path.join(packageRoot, "app", "codexhost-distribution.json"),
+      path.join(packageRoot, "app", "codexplus-distribution.json"),
       JSON.stringify({
         schemaVersion: 1,
         version: "1.2.2",
@@ -124,25 +124,25 @@ async function macFixture(): Promise<{
   hostRuntimePath: string;
   environment: NodeJS.ProcessEnv;
 }> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-host-mac-update-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-host-mac-update-"));
   roots.push(root);
-  const app = path.join(root, "codexhost.app");
+  const app = path.join(root, "codexplus.app");
   const resources = path.join(app, "Contents", "Resources");
   const hostRuntimePath = path.join(resources, "app", "host-runtime.mjs");
   const environment = {
     HOME: path.join(root, "home"),
-    CODEXHOST_LAUNCHER_PID: "4321",
-    CODEXHOST_LAUNCHER_EXECUTABLE: path.join(root, "codexhost"),
-    CODEXHOST_RUNTIME_DESCRIPTOR_PATH: path.join(root, "runtime", "desktop-runtime-v1.json"),
-    CODEXHOST_CONTROL_PORT: "43124",
-    CODEXHOST_CONTROL_NONCE: "0123456789abcdef0123456789abcdef",
+    CODEXPLUS_LAUNCHER_PID: "4321",
+    CODEXPLUS_LAUNCHER_EXECUTABLE: path.join(root, "codexplus"),
+    CODEXPLUS_RUNTIME_DESCRIPTOR_PATH: path.join(root, "runtime", "desktop-runtime-v1.json"),
+    CODEXPLUS_CONTROL_PORT: "43124",
+    CODEXPLUS_CONTROL_NONCE: "0123456789abcdef0123456789abcdef",
   };
   await Promise.all([
     file(hostRuntimePath),
-    file(path.join(resources, "libexec", "codexhost-updater")),
-    file(environment.CODEXHOST_LAUNCHER_EXECUTABLE),
+    file(path.join(resources, "libexec", "codexplus-updater")),
+    file(environment.CODEXPLUS_LAUNCHER_EXECUTABLE),
     file(
-      path.join(resources, "app", "codexhost-distribution.json"),
+      path.join(resources, "app", "codexplus-distribution.json"),
       JSON.stringify({
         schemaVersion: 1,
         version: "1.2.2",
@@ -154,7 +154,7 @@ async function macFixture(): Promise<{
   return { root, hostRuntimePath, environment };
 }
 
-function release(version = "1.2.3"): CodexhostLatestRelease {
+function release(version = "1.2.3"): CodexplusLatestRelease {
   return {
     version,
     releaseNotes: `Release ${version}`,
@@ -221,9 +221,9 @@ describe("Host update coordinator", () => {
       ...expected,
     });
     expect(npmRegistry.installable).toHaveBeenCalledWith({
-      nodePath: fixture.environment.CODEXHOST_NPM_NODE_PATH,
-      npmCliPath: fixture.environment.CODEXHOST_NPM_CLI_PATH,
-      packageRoot: fixture.environment.CODEXHOST_NPM_PACKAGE_ROOT,
+      nodePath: fixture.environment.CODEXPLUS_NPM_NODE_PATH,
+      npmCliPath: fixture.environment.CODEXPLUS_NPM_CLI_PATH,
+      packageRoot: fixture.environment.CODEXPLUS_NPM_PACKAGE_ROOT,
       version: "1.2.3",
     });
   });
@@ -285,7 +285,7 @@ describe("Host update coordinator", () => {
       home,
       "Library",
       "Application Support",
-      "codexhost",
+      "codexplus",
       "updates",
       "update-1.2.3-one",
       "request-v1.json",
@@ -319,11 +319,11 @@ describe("Host update coordinator", () => {
     });
     const localAppData = fixture.environment.LOCALAPPDATA;
     if (!localAppData) throw new Error("fixture LOCALAPPDATA is missing");
-    const operation = path.join(localAppData, "codexhost", "updates", "update-1.2.3-one");
+    const operation = path.join(localAppData, "codexplus", "updates", "update-1.2.3-one");
     await vi.waitFor(async () =>
       expect(await readFile(path.join(operation, "request-v1.json"), "utf8")).not.toEqual(""),
     );
-    await expect(readFile(path.join(operation, "codexhost-updater.exe"))).resolves.toBeDefined();
+    await expect(readFile(path.join(operation, "codexplus-updater.exe"))).resolves.toBeDefined();
     // Preparation finishes after start() resolves; let the background step settle.
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(spawnUpdater).not.toHaveBeenCalled();
@@ -365,11 +365,11 @@ describe("Host update coordinator", () => {
         releaseNotesUrl: "https://github.com/BytePioneer-AI/codex-host/releases/tag/v1.2.3",
         assets: [
           {
-            name: "codexhost-1.2.3-macos-arm64.dmg",
+            name: "codexplus-1.2.3-macos-arm64.dmg",
             size: bytes.length,
             digest: `sha256:${digest(bytes)}`,
             downloadUrl:
-              "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexhost-1.2.3-macos-arm64.dmg",
+              "https://github.com/BytePioneer-AI/codex-host/releases/download/v1.2.3/codexplus-1.2.3-macos-arm64.dmg",
           },
         ],
       }),
@@ -394,7 +394,7 @@ describe("Host update coordinator", () => {
       home,
       "Library",
       "Application Support",
-      "codexhost",
+      "codexplus",
       "updates",
       "update-1.2.3-async-macos",
       "request-v1.json",
@@ -416,7 +416,7 @@ describe("Host update coordinator", () => {
         home,
         "Library",
         "Application Support",
-        "codexhost",
+        "codexplus",
         "updates",
         "update-result",
       );
@@ -466,7 +466,7 @@ describe("Host update coordinator", () => {
         home,
         "Library",
         "Application Support",
-        "codexhost",
+        "codexplus",
         "updates",
       );
       await mkdir(path.join(stateDirectory, "update-stale"), { recursive: true });
@@ -534,7 +534,7 @@ describe("Host update coordinator", () => {
 
   it("does not reject during construction when npm runtime paths are missing", async () => {
     const fixture = await npmFixture();
-    delete fixture.environment.CODEXHOST_NPM_NODE_PATH;
+    delete fixture.environment.CODEXPLUS_NPM_NODE_PATH;
     const rejections: unknown[] = [];
     const onUnhandled = (reason: unknown) => {
       rejections.push(reason);
@@ -552,7 +552,7 @@ describe("Host update coordinator", () => {
       await expect(coordinator.check()).resolves.toMatchObject({
         currentVersion: "0.0.0",
         installation: null,
-        error: expect.stringContaining("CODEXHOST_NPM_NODE_PATH"),
+        error: expect.stringContaining("CODEXPLUS_NPM_NODE_PATH"),
       });
       expect(rejections).toEqual([]);
     } finally {

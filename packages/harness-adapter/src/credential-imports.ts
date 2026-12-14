@@ -2,7 +2,7 @@ import type {
   CredentialImportRecord,
   CredentialOtherLogin,
   CredentialSource,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** Backend-only transfer. Never serialize this object into a Desktop response or log. */
 export interface HarnessCredentialTransfer {

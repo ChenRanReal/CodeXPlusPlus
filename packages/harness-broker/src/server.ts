@@ -3,14 +3,14 @@ import { chmod, lstat, mkdir, open, readFile, rename, rm } from "node:fs/promise
 import net, { type Server, type Socket } from "node:net";
 import path from "node:path";
 
-import { parseHarnessAccountCredits } from "@codexhost/harness-adapter";
+import { parseHarnessAccountCredits } from "@codexplus/harness-adapter";
 import type {
   HarnessAdapter,
   HarnessError,
   HarnessOutput,
   HarnessSession,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 import {
   harnessAccountListParamsSchema,
@@ -19,7 +19,7 @@ import {
   type HarnessSessionImportCandidate,
   harnessPluginIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { consumeBrokerFrames, writeBrokerFrame } from "./framing.js";
 import {
   HARNESS_BROKER_MAX_FRAME_BYTES,

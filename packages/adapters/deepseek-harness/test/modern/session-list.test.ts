@@ -8,7 +8,7 @@ import {
   DEEPSEEK_MODERN_SESSION_LIST_MAX_LENGTH,
   DEEPSEEK_MODERN_SESSION_TITLE_MAX_LENGTH,
   DEEPSEEK_MODERN_SESSION_UPDATED_AT_MAX,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   loadModernSessionCandidates,

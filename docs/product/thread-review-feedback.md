@@ -7,12 +7,12 @@
 ## 行级批注
 
 ```powershell
-codexhost review notes --thread <thread> `
+codexplus review notes --thread <thread> `
   --note src/a.ts:12:缺少空值检查 `
   --note src/b.ts:4:优先早返回
 
 # 或 JSON 数组
-codexhost review notes --thread <thread> --notes-file notes.json
+codexplus review notes --thread <thread> --notes-file notes.json
 ```
 
 `notes.json`：`[{ "path": "src/a.ts", "line": 12, "note": "..." }]`，单批最多 40 条。
@@ -22,7 +22,7 @@ Agent 被要求在一轮回复里逐条回应，不做无关重构。
 ## CI 失败回灌（先方案后改）
 
 ```powershell
-codexhost review ci --thread <thread> --check unit `
+codexplus review ci --thread <thread> --check unit `
   --summary "Expected 1, got 0" --url https://ci.example/1
 ```
 

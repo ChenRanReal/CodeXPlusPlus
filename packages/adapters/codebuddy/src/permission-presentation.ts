@@ -1,4 +1,4 @@
-import type { HarnessLocalizations } from "@codexhost/shared-contracts";
+import type { HarnessLocalizations } from "@codexplus/shared-contracts";
 
 // Native ACP labels/descriptions may be customized. Translate only wording this
 // Adapter knows; never infer semantics from a familiar ID with unknown wording.

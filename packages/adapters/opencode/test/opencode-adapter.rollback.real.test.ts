@@ -5,15 +5,15 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { OpenCodeAdapter } from "../src/index.js";
 
-const command = process.env.CODEXHOST_OPENCODE_REAL_COMMAND;
+const command = process.env.CODEXPLUS_OPENCODE_REAL_COMMAND;
 const MODEL_ID = "rollback-model";
-const PROVIDER_ID = "codexhost-test";
+const PROVIDER_ID = "codexplus-test";
 const execFileAsync = promisify(execFile);
 
 interface ModelRequest {
@@ -56,7 +56,7 @@ function completionChunk(input: {
   usage?: { completion_tokens: number; prompt_tokens: number; total_tokens: number };
 }) {
   return {
-    id: "chatcmpl-codexhost",
+    id: "chatcmpl-codexplus",
     object: "chat.completion.chunk",
     created: 0,
     model: MODEL_ID,
@@ -130,7 +130,7 @@ async function startModelServer(filePath: string, withQuestion = false): Promise
       );
       if (input.stream === false) {
         writeJson(response, {
-          id: "chatcmpl-codexhost",
+          id: "chatcmpl-codexplus",
           object: "chat.completion",
           created: 0,
           model: input.model ?? MODEL_ID,
@@ -304,8 +304,8 @@ describe.runIf(Boolean(command))("OpenCode Adapter real rollback", () => {
   it.each([false, true])(
     "preserves files and history across rollback and restart (interactive=%s)",
     async (interactive) => {
-      if (!command) throw new Error("CODEXHOST_OPENCODE_REAL_COMMAND is required");
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), "codexhost-opencode-rollback-"));
+      if (!command) throw new Error("CODEXPLUS_OPENCODE_REAL_COMMAND is required");
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "codexplus-opencode-rollback-"));
       const workspace = path.join(root, "workspace");
       const fixture = path.join(workspace, "fixture.txt");
       await fs.mkdir(workspace, { recursive: true });
@@ -316,9 +316,9 @@ describe.runIf(Boolean(command))("OpenCode Adapter real rollback", () => {
         "git",
         [
           "-c",
-          "user.name=codexhost Test",
+          "user.name=codexplus Test",
           "-c",
-          "user.email=codexhost-test@example.invalid",
+          "user.email=codexplus-test@example.invalid",
           "commit",
           "--quiet",
           "-m",
@@ -336,7 +336,7 @@ describe.runIf(Boolean(command))("OpenCode Adapter real rollback", () => {
         provider: {
           [PROVIDER_ID]: {
             npm: "@ai-sdk/openai-compatible",
-            name: "codexhost Test Provider",
+            name: "codexplus Test Provider",
             options: { apiKey: "test-only", baseURL: modelServer.baseUrl },
             models: {
               [MODEL_ID]: {

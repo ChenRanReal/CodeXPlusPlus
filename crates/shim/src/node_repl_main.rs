@@ -6,7 +6,7 @@
 
 #[cfg(target_os = "windows")]
 fn run() -> Result<i32, Box<dyn std::error::Error>> {
-    use codexhost_platform::{
+    use codexplus_platform::{
         canonical_existing_file, configure_background_command, desktop_helper_proxy_environment,
         spawn_supervised, validate_proxy_target,
     };
@@ -52,7 +52,7 @@ fn main() {
     let code = match run() {
         Ok(code) => code,
         Err(error) => {
-            eprintln!("codexhost tool proxy: {error}");
+            eprintln!("codexplus tool proxy: {error}");
             1
         }
     };

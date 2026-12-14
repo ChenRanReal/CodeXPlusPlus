@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import type { ClientThreadSnapshot } from "@codexhost/shared-contracts";
+import type { ClientThreadSnapshot } from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { DataDir } from "../src/store.ts";
 import { Workspaces } from "../src/workspaces.ts";
@@ -303,7 +303,7 @@ it("replays dropped-view catalog updates after control reconnect with increasing
   let parents: Record<string, string> = {};
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> =>
-    method === "codexhost/thread/tree/read"
+    method === "codexplus/thread/tree/read"
       ? ({ parents: { ...parents } } as T)
       : request<T>(method, params);
   const sessions = new ChSessions(

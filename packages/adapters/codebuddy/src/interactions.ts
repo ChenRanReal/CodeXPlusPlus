@@ -6,8 +6,8 @@ import {
   type HostInteraction,
   type HostQuestionInteraction,
   type InteractionRespondCommand,
-} from "@codexhost/harness-adapter";
-import { hostInteractionIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostInteractionIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import type { CodeBuddyClient } from "./acp-client.js";
 import {
   CODEBUDDY_RUNTIME_PROFILE,

@@ -1,18 +1,18 @@
 # Claude Code 规划模式与计划确认
 
-Claude Code SDK 原生支持 `permissionMode: "plan"` 和运行中的 `setPermissionMode("plan")`。codexhost 直接使用这些接口，不通过提示词模拟权限模式。
+Claude Code SDK 原生支持 `permissionMode: "plan"` 和运行中的 `setPermissionMode("plan")`。codexplus 直接使用这些接口，不通过提示词模拟权限模式。
 
 ## 用户可见行为
 
 规划模式是一种先探索、制定计划，再确认执行的工作流，不是“所有工具一律禁用”。Claude 可以读取、搜索和写入计划文件；工具权限仍由 Claude Code 执行。
 
-Claude 调用 `ExitPlanMode` 时，codexhost 展示独立的 **Review plan** 选择式确认，而不是普通工具的“允许一次”审批：
+Claude 调用 `ExitPlanMode` 时，codexplus 展示独立的 **Review plan** 选择式确认，而不是普通工具的“允许一次”审批：
 
 - 展示 SDK 回调提供的完整计划正文，不套用普通工具审批的 500 字符描述截断。
 - **Stay in plan mode（保持规划）** 位于第一个选项，拒绝本次退出规划请求。
 - **Approve plan and exit plan mode（批准计划并退出规划）** 明确批准计划并允许原生退出操作。Claude Code 随后恢复进入规划前的权限模式，并可能继续执行计划。
 - 取消确认等同于拒绝退出。任意文本、未声明选项、多选和缺失答案都不能批准退出。
-- SDK 未提供非空计划正文时，只提供“保持规划”。codexhost 不根据工具参数中的文件路径自行读取文件，也不会批准无法展示的计划。
+- SDK 未提供非空计划正文时，只提供“保持规划”。codexplus 不根据工具参数中的文件路径自行读取文件，也不会批准无法展示的计划。
 
 普通 `Write`、`Edit`、`Bash` 审批仍使用原有的允许一次、拒绝，以及 SDK 明确提供的会话或持久授权选项。计划退出确认不提供会话或永久授权，也不应用 SDK 权限建议中的批量权限更新。
 

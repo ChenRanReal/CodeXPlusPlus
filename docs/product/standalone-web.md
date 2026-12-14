@@ -1,6 +1,6 @@
 # 独立 Web 应用
 
-Web 与 Codex Desktop 在同一仓库开发，浏览器通过 `packages/web-server` 的独立 Node 服务访问。默认 `codexhost` 会话来源按需启动或连接独立的本地 CH 后台，复用 CH 的 Thread 目录、创建、读取和操作；Web 网关不直接读写 Mapping Store、不为外部 Threads 启动第二份 Adapter，也不登记 Desktop 进程所有权。主列表同时展示本机原生 Codex Threads 和共享外部 Harness Threads，不按原生会话的 Model Provider 排除会话。原生 Codex 保留原始 Thread ID，通过共享 Host 使用 Desktop 相同的官方 app-server；外部 Harness 继续由共享后台的外部 Thread 运行时执行。Web 与 PWA 共用响应式界面；桌面端另有基于 Tauri v2 的独立原生桌面壳（`apps/desktop-shell/src-tauri`，与官方 Codex Desktop 共用同一本机 Host 与 Web 服务），Android 提供免应用商店的轻量原生 APK 壳（`apps/android-shell/`），iOS 继续使用 Safari「添加到主屏幕」独立窗口。
+Web 与 Codex Desktop 在同一仓库开发，浏览器通过 `packages/web-server` 的独立 Node 服务访问。默认 `codexplus` 会话来源按需启动或连接独立的本地 CH 后台，复用 CH 的 Thread 目录、创建、读取和操作；Web 网关不直接读写 Mapping Store、不为外部 Threads 启动第二份 Adapter，也不登记 Desktop 进程所有权。主列表同时展示本机原生 Codex Threads 和共享外部 Harness Threads，不按原生会话的 Model Provider 排除会话。原生 Codex 保留原始 Thread ID，通过共享 Host 使用 Desktop 相同的官方 app-server；外部 Harness 继续由共享后台的外部 Thread 运行时执行。Web 与 PWA 共用响应式界面；桌面端另有基于 Tauri v2 的独立原生桌面壳（`apps/desktop-shell/src-tauri`，与官方 Codex Desktop 共用同一本机 Host 与 Web 服务），Android 提供免应用商店的轻量原生 APK 壳（`apps/android-shell/`），iOS 继续使用 Safari「添加到主屏幕」独立窗口。
 
 ### 本机原生 Codex 会话
 
@@ -18,7 +18,7 @@ Codex 的 Fast 选项仅在官方 `model/list` 为当前 Model 的 `serviceTiers
 
 ### Web 新建会话标题
 
-Web 新建的本机 Codex／外部 Harness 会话，在首条消息成功发送后，后台调用共享 Host 的 `codexhost/thread/title/generate`。Host 复用已有官方 Codex app-server，创建来源为 `thread_title` 的只读临时 Thread，以结构化输出生成最多 60 个 UTF-16 代码单元的标题；不要求 Desktop 界面或 Controller 运行，不复制账号凭据，也不改变聊天所用的 Harness 或 Model。标题输入只取首条消息文本的前 2000 个 UTF-16 代码单元，不包含附件内容；生成沿用本机 Codex 的原生默认 Model／Provider 与认证配置，可能消耗对应账号的额度，不保证使用 Desktop 的专用标题模型。
+Web 新建的本机 Codex／外部 Harness 会话，在首条消息成功发送后，后台调用共享 Host 的 `codexplus/thread/title/generate`。Host 复用已有官方 Codex app-server，创建来源为 `thread_title` 的只读临时 Thread，以结构化输出生成最多 60 个 UTF-16 代码单元的标题；不要求 Desktop 界面或 Controller 运行，不复制账号凭据，也不改变聊天所用的 Harness 或 Model。标题输入只取首条消息文本的前 2000 个 UTF-16 代码单元，不包含附件内容；生成沿用本机 Codex 的原生默认 Model／Provider 与认证配置，可能消耗对应账号的额度，不保证使用 Desktop 的专用标题模型。
 
 每个新建会话仅尝试一次，不等待生成结果再返回发送成功，不重试结果未知的请求，也不进行后续自适应改名。生成期限为 30 秒；完成后退订临时 Thread，超时且已知 Turn ID 时先尝试停止该回合。超时后才返回的创建结果仍会被清理，不再发送标题输入；官方连接换代后丢弃旧结果，不向新连接发送旧 Thread 的清理请求。原生 Codex 不可用、协议不支持、超时、生成失败或返回空结果时，保留现有标题；显示继续依次回退到已保存名称、首条提示预览、项目目录名、Thread ID。纯附件或空白文本不请求生成。
 
@@ -32,7 +32,7 @@ Web 新建的本机 Codex／外部 Harness 会话，在首条消息成功发送�
 
 ## 自定义背景图片
 
-Web「设置 → 通用设置 → 显示」提供「背景图片」与「背景透明度」控制。支持上传不超过 20 MiB 的本地 PNG、JPEG、WebP、GIF、AVIF 图片，提交前校验图片可解码性；不向服务端或共享 Host 上传图片字节，也不修改服务端设置文件。图片二进制与元数据保存在当前浏览器 origin 的 IndexedDB（`codexhost.web.wallpaper.v1`），透明度元数据同步保存在 `localStorage`（`codexhost.web.wallpaper-meta.v1`），同源标签页通过 `BroadcastChannel` 与 `storage` 事件实时同步上传、移除和透明度变化；不同浏览器或设备各自独立保存。设置背景图片后，聊天列表里气泡、展开的思考行标题和压缩摘要按钮的毛玻璃模糊只作用于距可视区域一屏以内的顶层行：每个对话滚动容器共用一个 `IntersectionObserver`（`rootMargin: "100% 0px"`），在范围内的行带 `data-chat-near-viewport`，更远的行去掉模糊。WebKit 会保留快速滚动或流式输出期间合成过的模糊图层的后备存储，整段会话都带模糊时，页面图形内存随滚过的行数增长；新挂载的行先带标记，首次观察后才对远处的行清除。过程分组内的成员跟随所在分组，聊天列表以外的模糊不变。
+Web「设置 → 通用设置 → 显示」提供「背景图片」与「背景透明度」控制。支持上传不超过 20 MiB 的本地 PNG、JPEG、WebP、GIF、AVIF 图片，提交前校验图片可解码性；不向服务端或共享 Host 上传图片字节，也不修改服务端设置文件。图片二进制与元数据保存在当前浏览器 origin 的 IndexedDB（`codexplus.web.wallpaper.v1`），透明度元数据同步保存在 `localStorage`（`codexplus.web.wallpaper-meta.v1`），同源标签页通过 `BroadcastChannel` 与 `storage` 事件实时同步上传、移除和透明度变化；不同浏览器或设备各自独立保存。设置背景图片后，聊天列表里气泡、展开的思考行标题和压缩摘要按钮的毛玻璃模糊只作用于距可视区域一屏以内的顶层行：每个对话滚动容器共用一个 `IntersectionObserver`（`rootMargin: "100% 0px"`），在范围内的行带 `data-chat-near-viewport`，更远的行去掉模糊。WebKit 会保留快速滚动或流式输出期间合成过的模糊图层的后备存储，整段会话都带模糊时，页面图形内存随滚过的行数增长；新挂载的行先带标记，首次观察后才对远处的行清除。过程分组内的成员跟随所在分组，聊天列表以外的模糊不变。
 
 背景层固定铺满视口，按 `0%`–`100%`（默认 `25%`）叠在当前亮色或暗色主题底色之上；设置图片且透明度大于 `0%` 时，主画布透出合成后的背景，侧栏、Composer 输入框、代码块标题条及右侧栏面板采用半透明毛玻璃，开启系统「减少透明度」或高对比度时回退为高不透明表面。拖动透明度滑块期间隐藏设置面板与遮罩，仅保留原位置的「背景透明度」这一行；聊天、侧栏等主界面保持显示，以预览背景在实际界面中的效果，松开后恢复设置面板。Codex Desktop 原生 Renderer 不读取该配置。
 
@@ -40,7 +40,7 @@ Web「设置 → 通用设置 → 显示」提供「背景图片」与「背景�
 
 Web「设置 → 通用设置」顶部的「应用与通知」分组提供「安装 CodexHost 应用」和通知入口。浏览器发出可安装事件后，点击「安装应用」唤起原生确认弹窗；确认、取消或失败后不重复使用同一次安装事件。用户接受安装请求不等于安装完成，只有浏览器确认完成或页面以独立应用模式运行时才显示已安装状态。安装事件由浏览器壳在异步加载插件前监听，设置入口通过客户端服务读取，不依赖设置页是否打开；浏览器没有提供事件、暂不满足条件或已在其他窗口安装时，显示「安装指引」，不据此断言浏览器不支持 PWA。
 
-指引按当前设备说明安卓浏览器菜单与 GitHub Releases 轻量原生 APK 下载入口、iOS/iPadOS Safari「添加到主屏幕」、macOS Safari「添加到程序坞」及桌面 Chrome/Edge 的入口；应用内浏览器建议改用外部浏览器。PWA 需要 HTTPS 安全上下文，本机 localhost 除外；普通局域网或 Tailscale IP 的 HTTP 访问会提示使用「连接设备」中已配置的 HTTPS 地址，不自动改写或跳转地址。是否提供安装及其形式由浏览器决定，创建快捷方式不等于安装 PWA；页面不能绕过用户确认。安装不下载原生 CodexHost、不请求通知权限，也不提供离线 Agent 执行，仍需连接运行中的 Web 与 Host。在原生桌面壳内打开时（`window.__CODEXHOST_DESKTOP_SHELL__ === true`）隐藏此浏览器 PWA 安装入口。
+指引按当前设备说明安卓浏览器菜单与 GitHub Releases 轻量原生 APK 下载入口、iOS/iPadOS Safari「添加到主屏幕」、macOS Safari「添加到程序坞」及桌面 Chrome/Edge 的入口；应用内浏览器建议改用外部浏览器。PWA 需要 HTTPS 安全上下文，本机 localhost 除外；普通局域网或 Tailscale IP 的 HTTP 访问会提示使用「连接设备」中已配置的 HTTPS 地址，不自动改写或跳转地址。是否提供安装及其形式由浏览器决定，创建快捷方式不等于安装 PWA；页面不能绕过用户确认。安装不下载原生 CodexHost、不请求通知权限，也不提供离线 Agent 执行，仍需连接运行中的 Web 与 Host。在原生桌面壳内打开时（`window.__CODEXPLUS_DESKTOP_SHELL__ === true`）隐藏此浏览器 PWA 安装入口。
 
 iOS/iPadOS 主屏幕模式通过 `display-mode: standalone` 与 `-webkit-touch-callout` 支持检测启用透明顶边兼容层：固定在视口顶边，高 6px、全宽，使用 `backdrop-filter: blur(0px)`（含 Safari 前缀），不绘制实色底、不改变下方像素、不占布局空间、不接收触摸，也不进入可访问性树。该尝试依据 WebKit `LocalFrameView::fixedContainerEdges` 对背景滤镜容器的识别路径，用于规避 [WebKit 329103](https://bugs.webkit.org/show_bug.cgi?id=329103) 所报告的系统顶部虚化侵入页面内容；零半径滤镜不能替换为 `none`，否则不再提供该识别条件。不改状态栏样式 meta、安全区留白或侧栏毛玻璃，也不隐藏系统时钟和电池区域。普通浏览器、Android 和桌面不启用。该模式的根画布固定为深色 `#151517`，为系统状态栏提供稳定的深色背景，不尝试随应用主题动态切换系统顶部。应用内部仍由 `body` 上的主题正常切换亮色、暗色或跟随系统；固定深色画布不向页面顶部增加实色覆盖条，也不触发刷新或重启。主题呈现器写入的 `theme-color` 插在页面静态默认值之前，浏览器取第一个匹配项，系统状态栏和浏览器外围随应用实际背景色变化，而不是只跟随系统深浅色；移除后回落到静态默认值。WebKit 主干的识别逻辑不保证已发布 iOS 的系统显示效果；固定深色顶部在亮／暗主题冷启动、运行中切换和横竖屏下的表现仍需 iOS 真机验收。
 
@@ -54,26 +54,26 @@ Web「设置 → 通用设置 → 应用与通知」为当前浏览器开启通�
 
 ## 安装版后台 Web
 
-安装包和 npm 包均包含 Web，无须源码或运行中的 Codex Desktop。npm 用户可直接运行以下命令；macOS 安装包将 `codexhost` 替换为 `/Applications/codexhost.app/Contents/MacOS/codexhost`（按实际安装位置调整），Windows PowerShell 使用 `& "$env:LOCALAPPDATA\Programs\codexhost\bin\codexhost.exe"`。
+安装包和 npm 包均包含 Web，无须源码或运行中的 Codex Desktop。npm 用户可直接运行以下命令；macOS 安装包将 `codexplus` 替换为 `/Applications/codexplus.app/Contents/MacOS/codexplus`（按实际安装位置调整），Windows PowerShell 使用 `& "$env:LOCALAPPDATA\Programs\codexplus\bin\codexplus.exe"`。
 
 ```sh
-codexhost web
-codexhost status
-codexhost web --host 0.0.0.0 --port 4500
-codexhost stop
+codexplus web
+codexplus status
+codexplus web --host 0.0.0.0 --port 4500
+codexplus stop
 ```
 
-`codexhost web` 确保 Host 和 Web 在后台运行，输出本机登录链接并打开浏览器；SSH 或无图形界面时只输出链接。无参运行 `codexhost` 按 `$CODEXHOST_DATA_DIR/launch-preferences-v1.json` 路由桌面入口：未安装官方 Codex Desktop 时优先启动原生桌面壳，两者均存在且尚未完成引导时弹出原生模式选择页，已选定官方 Desktop 时拉起官方界面并在后台准备 Web；无可用桌面壳时启动官方 Desktop 或回退打开会话 Web。`CODEXHOST_WEB_SERVICE=0` 禁用随官方 Desktop 自动拉起 Web 的行为。Windows 的后台监管进程和 Node 服务均不创建控制台窗口。启动命令成功返回后，关闭原始终端、GUI 或浏览器不停止或重启后台服务；电脑休眠时手机仍无法连接。
+`codexplus web` 确保 Host 和 Web 在后台运行，输出本机登录链接并打开浏览器；SSH 或无图形界面时只输出链接。无参运行 `codexplus` 按 `$CODEXPLUS_DATA_DIR/launch-preferences-v1.json` 路由桌面入口：未安装官方 Codex Desktop 时优先启动原生桌面壳，两者均存在且尚未完成引导时弹出原生模式选择页，已选定官方 Desktop 时拉起官方界面并在后台准备 Web；无可用桌面壳时启动官方 Desktop 或回退打开会话 Web。`CODEXPLUS_WEB_SERVICE=0` 禁用随官方 Desktop 自动拉起 Web 的行为。Windows 的后台监管进程和 Node 服务均不创建控制台窗口。启动命令成功返回后，关闭原始终端、GUI 或浏览器不停止或重启后台服务；电脑休眠时手机仍无法连接。
 
-首次后台启动默认监听 `127.0.0.1:4400`。`codexhost web` 的 `--host`、`--port`、`--public-url`、`--trusted-proxy`、`--relay` 经 Web 处理后保存在 `<web-data>/service.json`，后续启动沿用；传空字符串清除对应选项，无效值不覆盖保存内容。选项变化只重启 Web，Host 任务不受影响，Web 终端会断开。`--relay` 仅作为自建中转地址的开发覆盖，不改变官方中转卡片。本机连接设备页提供中转配置（无需重启）、首次启用设备访问和启动设置，见[远程访问](web-remote-access.md)。
+首次后台启动默认监听 `127.0.0.1:4400`。`codexplus web` 的 `--host`、`--port`、`--public-url`、`--trusted-proxy`、`--relay` 经 Web 处理后保存在 `<web-data>/service.json`，后续启动沿用；传空字符串清除对应选项，无效值不覆盖保存内容。选项变化只重启 Web，Host 任务不受影响，Web 终端会断开。`--relay` 仅作为自建中转地址的开发覆盖，不改变官方中转卡片。本机连接设备页提供中转配置（无需重启）、首次启用设备访问和启动设置，见[远程访问](web-remote-access.md)。
 
-版本、安装位置及选项一致时复用服务。`codexhost` 或 `codexhost web` 发现 Host 或 Web 的版本、运行入口不一致时切换为当前安装；Host 被替换会中断任务并输出任务数，会话记录保留，任务不自动续跑。后台 Web 就绪后崩溃会退避重启，启动阶段失败不重试。`codexhost status` 只读显示 Host/Web 状态与版本、不含 token 的 Web 地址、最近失败原因和自启状态，不启动服务。
+版本、安装位置及选项一致时复用服务。`codexplus` 或 `codexplus web` 发现 Host 或 Web 的版本、运行入口不一致时切换为当前安装；Host 被替换会中断任务并输出任务数，会话记录保留，任务不自动续跑。后台 Web 就绪后崩溃会退避重启，启动阶段失败不重试。`codexplus status` 只读显示 Host/Web 状态与版本、不含 token 的 Web 地址、最近失败原因和自启状态，不启动服务。
 
 Web 监管进程异常退出（崩溃或被强制结束）而其 Node 子进程仍存活并占用固定端口时，ready 记录保留该子进程的 PID 与启动时间。下一次 `ensure` 或 `stop` 在就绪锁内确认监管进程已退出、且该子进程的启动时间与记录一致后，仅向这一个已验证的 Node 实例发送 SIGTERM（5 秒后 SIGKILL，Windows 直接结束该进程），不按进程组批量发信号；子进程确认退出后才删除记录，端口随后可重新绑定。记录缺失 Web 子进程身份（旧版记录）、子进程已被替换或确认不存在时，删除记录但不发信号。进程查询失败不视为已退出：保留记录并返回明确错误，供下次重试。更新停服与 `--update-recovery` 恢复路径只在记录的 runtime 与本次安装的 runtime 均可 canonicalize 且相等时才清理孤儿；归属其他安装或无法证明归属（例如记录与预期 runtime 的目录都已删除）时保留记录并报错，不向更新流程报告已停服。
 
-每代官方 Codex 后台记录创建时存在的 CLI 文件及 Windows 工具宿主。Desktop 重连若要保留正在运行的后台，会先检查这些文件；文件已被 Desktop 更新或清理移除时，连接返回固定的恢复提示和失败状态，现有 Host 与任务继续保留。确认可以中断后台任务后，运行 `codexhost stop` 再启动 CodexHost，以当前 Desktop 缓存重建后台。空闲后台仍可按原有规则切换到 Desktop 提供的新配置，新的一代重新记录实际使用的文件；可选工具宿主在创建时不存在则不要求补齐。检查覆盖文件缺失，不检测同一路径内的文件版本替换。
+每代官方 Codex 后台记录创建时存在的 CLI 文件及 Windows 工具宿主。Desktop 重连若要保留正在运行的后台，会先检查这些文件；文件已被 Desktop 更新或清理移除时，连接返回固定的恢复提示和失败状态，现有 Host 与任务继续保留。确认可以中断后台任务后，运行 `codexplus stop` 再启动 CodexHost，以当前 Desktop 缓存重建后台。空闲后台仍可按原有规则切换到 Desktop 提供的新配置，新的一代重新记录实际使用的文件；可选工具宿主在创建时不存在则不要求补齐。检查覆盖文件缺失，不检测同一路径内的文件版本替换。
 
-`codexhost stop` 不确认，按独立桌面壳（`codexhost-shell`）、托管 GUI、Web、Host、远程服务、Broker、Console 的顺序停止，并报告本地 Host 被中断的任务数；用户自行打开的 Desktop 不关闭。远程服务停止后，其他电脑重新连接可恢复远程服务。自启项、Serve 配置和会话数据保留。前台开发 Web 不属于此命令的停止范围，开发者使用下文的 `npm stop`。
+`codexplus stop` 不确认，按独立桌面壳（`codexplus-shell`）、托管 GUI、Web、Host、远程服务、Broker、Console 的顺序停止，并报告本地 Host 被中断的任务数；用户自行打开的 Desktop 不关闭。远程服务停止后，其他电脑重新连接可恢复远程服务。自启项、Serve 配置和会话数据保留。前台开发 Web 不属于此命令的停止范围，开发者使用下文的 `npm stop`。
 
 
 ## Desktop 远程项目与会话
@@ -94,11 +94,11 @@ Web 监管进程异常退出（崩溃或被强制结束）而其 Node 子进程�
 
 远程命令和文件审批复用 Web 的本地化审批组件，正文只展示命令、工作目录、文件路径和原因，不展示传输标识。远程工作区既不能作为本地工作区排序的拖动源，也不能作为放置目标。
 
-Web 主列表合并当前 Codex Desktop 已知的 SSH / official Remote Control 连接上的未归档 Thread。侧栏项目显示原生主机名称与连接状态，本机项目显示“本机”；会话标题保持原名，最近列表及搜索结果也携带远程主机标识。引用保留 `{hostId, threadId}`；浏览器 Session ID 使用 `web-remote:` 加该二元组的 base64url 编码，因此不同主机上的同名 Thread 与本机 Thread 不会合并。此能力需要包含远程会话 Controller API 的 codexhost Desktop 正在运行；独立本机 Host 的运行不代表 Desktop 远程连接可用。
+Web 主列表合并当前 Codex Desktop 已知的 SSH / official Remote Control 连接上的未归档 Thread。侧栏项目显示原生主机名称与连接状态，本机项目显示“本机”；会话标题保持原名，最近列表及搜索结果也携带远程主机标识。引用保留 `{hostId, threadId}`；浏览器 Session ID 使用 `web-remote:` 加该二元组的 base64url 编码，因此不同主机上的同名 Thread 与本机 Thread 不会合并。此能力需要包含远程会话 Controller API 的 codexplus Desktop 正在运行；独立本机 Host 的运行不代表 Desktop 远程连接可用。
 
 Web 读取 Launcher 的私有本机 runtime descriptor，经已有 nonce 鉴权的 loopback Controller 通道访问 Desktop 原生 manager，不创建连接配置、不复制远程凭据、不修改网络设置。发现过程读取原生 SSH/RC 目录，展示已配置但离线的主机。Controller 就绪后及既有监测周期复用同一恢复入口，不依赖打开 Web 列表；仅对原生 autoConnect 已启用且处于 disconnected 的连接请求恢复，合并进行中的尝试。原生调用明确失败且仍断开时，按 5、10、20、30 秒间隔退避，最长间隔 30 秒；不打开被用户禁用的连接，不重复连接已连接或连接中的主机，不重试结果未知的恢复请求。Relay、Tailscale 只解决浏览器到 Web 的入站访问，不提供远程主机目录。
 
-Linux 的 Web 与 Desktop 环境不同时，发现过程还检查当前用户标准 `/run/user/<uid>` 和 state 目录；每个候选都必须通过私有文件、所属用户和 Launcher 存活校验。存在多个不同的有效描述文件时拒绝选择。可为 Web 显式设置 `CODEXHOST_DESKTOP_RUNTIME_DESCRIPTOR` 为 Desktop 的私有 `desktop-runtime-v1.json` 绝对路径；发现失败会给出该诊断，不记录 nonce。选择在派发前完成，失去回执后不会换候选重发。
+Linux 的 Web 与 Desktop 环境不同时，发现过程还检查当前用户标准 `/run/user/<uid>` 和 state 目录；每个候选都必须通过私有文件、所属用户和 Launcher 存活校验。存在多个不同的有效描述文件时拒绝选择。可为 Web 显式设置 `CODEXPLUS_DESKTOP_RUNTIME_DESCRIPTOR` 为 Desktop 的私有 `desktop-runtime-v1.json` 绝对路径；发现失败会给出该诊断，不记录 nonce。选择在派发前完成，失去回执后不会换候选重发。
 
 本机列表立即返回，远程目录在后台刷新并发布列表差量。侧栏归档/撤销使用原生远程归档操作，确认后合并本机与远程归档集合并广播给其他浏览器；已确认的远程归档行保留到本次 Web 进程结束，以便目录刷新后仍能撤销。远程归档状态不写入本机历史；完整远程归档目录的重新发现尚不提供。消息文本 `prompt.text` 最多为 8000 个 UTF-16 代码单元；发送前还会按完整 JSON 请求的 UTF-8 字节数（含转义、nonce 和分隔符）校验 16 KiB Controller 上限，两项限制均适用。超限提示缩短消息，不报告为已派发后的未知结果。
 
@@ -142,7 +142,7 @@ Web 在「设置 → 通用 → 繁忙时的发送行为」保存自己的发送
 
 横向滚动位置由 Workspace 注册层持有，不存于随 Session 重挂载的 header 组件。滚动时更新该位置，点击切换或关闭前同步捕获，header 挂载后在布局阶段、绘制前恢复。切换不滚回最左、不调用标签的 focus／scrollIntoView，也不因选中项改变自动横滚；新开标签同样不强制滚到右侧。内容宽度或视口尺寸变化时允许浏览器按真实滚动边界夹取位置；全部标签关闭后重置为空栏位置。正文、Composer、手机抽屉横滚避让、原生惯性和双指缩放不变。
 
-HTTP(S) 页面以当前 origin 的 localStorage 保存 `codexhost.web.session-tabs.v2:local`，格式为 `{version:2, entries:[{sessionId,target,lastVisitedAt}]}`，数组顺序就是标签顺序，时间不参与排序；不保存标题、状态、正文、草稿或认证信息。origin／local 不是机器 UUID 或身份授权证明。解析校验版本、异常体积、字段、Session ID、非未来访问时间和公共 `SubagentAddress`；去重但不排序。缺少访问时间的记录以恢复时刻作为本次闲置计时起点，不因缺失字段立即清除。`codexhost.web.session-tabs.v1:local` 和 `codexhost.web.recent-visits.v1:local` 可按原存储顺序迁入标签缓存，成功写入后移除来源记录；新缓存独立于仍运行的旧版页面。跨浏览器 tab 不增加实时协调协议：写入前读取最新缓存，只对本次打开的身份原位更新／追加，或移除明确关闭／失效项，不用旧页面的完整快照覆盖新缓存。闲置清理写盘前重新按已读取的最新访问时间判断，避免删掉其他页面刚访问的缓存身份；不承诺跨页面原子协调。异常缓存大小只作持久化安全保护，不用于正常标签淘汰；存储失败保留本页面能力，通过既有 Workspace Toast 提示一次。退出只清内存，不删除缓存；显示偏好关闭也不清标签。
+HTTP(S) 页面以当前 origin 的 localStorage 保存 `codexplus.web.session-tabs.v2:local`，格式为 `{version:2, entries:[{sessionId,target,lastVisitedAt}]}`，数组顺序就是标签顺序，时间不参与排序；不保存标题、状态、正文、草稿或认证信息。origin／local 不是机器 UUID 或身份授权证明。解析校验版本、异常体积、字段、Session ID、非未来访问时间和公共 `SubagentAddress`；去重但不排序。缺少访问时间的记录以恢复时刻作为本次闲置计时起点，不因缺失字段立即清除。`codexplus.web.session-tabs.v1:local` 和 `codexplus.web.recent-visits.v1:local` 可按原存储顺序迁入标签缓存，成功写入后移除来源记录；新缓存独立于仍运行的旧版页面。跨浏览器 tab 不增加实时协调协议：写入前读取最新缓存，只对本次打开的身份原位更新／追加，或移除明确关闭／失效项，不用旧页面的完整快照覆盖新缓存。闲置清理写盘前重新按已读取的最新访问时间判断，避免删掉其他页面刚访问的缓存身份；不承诺跨页面原子协调。异常缓存大小只作持久化安全保护，不用于正常标签淘汰；存储失败保留本页面能力，通过既有 Workspace Toast 提示一次。退出只清内存，不删除缓存；显示偏好关闭也不清标签。
 
 缓存不是 Host 事实：恢复优先使用 Controller 已有摘要，缺失项通过公开 `loadSummary()` 以最多 4 个并发补齐，不分页遍历或递归打开父子历史。失败不阻塞选择，也不作为删除证据；已有成功头页刷新事实 `headRefreshRevision` 可触发后续摘要重试，不表示完整分页或删除。直接摘要的 `summaryOnlyIds` 不作为 keepalive 后台正文预热来源，不增加 retain／follow／已读操作。仅展示当前 Host 已确认的真实摘要与归档事实；地址型子会话还须匹配当前公共 catalog 的 parent／child 路由。删除、归档和权威子会话移除会清理对应入口；分页遗漏、pending、错误和子 Agent 离线不能当作历史删除。后台消息、updatedAt、运行结束及完成提醒不改变标签顺序，名称和运行／待交互状态来自已有真实投影。
 
@@ -192,7 +192,7 @@ Web 按内容寻址快照的 runtime 路径（或 `--ch-host-runtime` 覆盖值�
 
 ### 跨工作树停机
 
-在包含此脚本的仓库目录运行 `npm stop`，可停止当前用户在不同工作树运行的本地 codexhost 服务，不要求当前目录已构建。它先停止 Web 热更新监听、后台 Web 监管进程及 Web 子进程（先停监管进程以防重新拉起），再通过停止 Desktop Controller 让原生 Launcher 关闭其管理的 Codex Desktop 和旧式 Host，随后停止 Host，最后停止 Console。macOS/Linux 向已确认身份的服务进程发送 SIGTERM，让现有退出逻辑和原生监督进程回收所属子进程；Windows 停止对应进程树。脚本等待服务及其原生监督进程退出；运行中的任务和 Web 终端会中断。会话、认证、配置和构建产物不会删除。
+在包含此脚本的仓库目录运行 `npm stop`，可停止当前用户在不同工作树运行的本地 codexplus 服务，不要求当前目录已构建。它先停止 Web 热更新监听、后台 Web 监管进程及 Web 子进程（先停监管进程以防重新拉起），再通过停止 Desktop Controller 让原生 Launcher 关闭其管理的 Codex Desktop 和旧式 Host，随后停止 Host，最后停止 Console。macOS/Linux 向已确认身份的服务进程发送 SIGTERM，让现有退出逻辑和原生监督进程回收所属子进程；Windows 停止对应进程树。脚本等待服务及其原生监督进程退出；运行中的任务和 Web 终端会中断。会话、认证、配置和构建产物不会删除。
 
 停机按 Node 入口路径及仓库/发行元数据识别服务，后台 Web 监管进程按原生 Launcher 的 `web-service serve` 命令识别，不按端口或模糊进程名杀进程，也不停止其他用户、远程机器或独立运行的 Agent。只读帮助：`npm stop -- --help`。重复执行且没有服务时正常退出。PID 已被其他进程复用时不会向替代进程发信号。无法验证 Host 监督进程时不停止任何服务并报错；某个服务退出超时会继续停止其余服务，最后列出未停止的服务并报错，不会宣称停机完成；不要同时运行启动命令。其他电脑经 SSH 连接本机时，远程服务不在停止范围内，且会按需重新拉起共享 Host：脚本会提示该远程服务的 PID，需先断开远程连接再停机。通过相对路径手工启动、不符合仓库启动器布局的进程不在自动识别范围内。
 
@@ -218,7 +218,7 @@ Web 按内容寻址快照的 runtime 路径（或 `--ch-host-runtime` 覆盖值�
 
 前端热更新不改这个时间。要确认当前窗口已经换成新构建，重新执行 `npm start` 或 `npm start web`，再对照侧栏、标签或关于页上的时间。
 
-发行目录为 `packages/web-server/dist/codexhost-web`，包含 Node 网关、Web 界面、同一 Host bundle、当前平台的原生 Launcher 和自包含插件；网关与 Host bundle 使用既有安装资源布局 `app/server.mjs`、`app/host-runtime.mjs`，原生 CLI 无须 Web 专用路径回退，根目录 `preview.mjs` 仍为隔离启动入口；外部会话与用量插件在后台显式启用，官方 Codex 不作为插件注册。整体目录可以移动到仓库外运行，无需源码目录或仓库的 node_modules，但原生 Launcher 不能跨 OS/CPU 使用。默认共享模式也不要求 Desktop 运行：Web、Desktop 均可独立使用，同时开启时共享后台，晚开启的一端读取最新事实；关闭任意界面不停止另一端或后台任务。需要本机受支持的 Node，Harness CLI 和其认证仍由用户安装、配置。
+发行目录为 `packages/web-server/dist/codexplus-web`，包含 Node 网关、Web 界面、同一 Host bundle、当前平台的原生 Launcher 和自包含插件；网关与 Host bundle 使用既有安装资源布局 `app/server.mjs`、`app/host-runtime.mjs`，原生 CLI 无须 Web 专用路径回退，根目录 `preview.mjs` 仍为隔离启动入口；外部会话与用量插件在后台显式启用，官方 Codex 不作为插件注册。整体目录可以移动到仓库外运行，无需源码目录或仓库的 node_modules，但原生 Launcher 不能跨 OS/CPU 使用。默认共享模式也不要求 Desktop 运行：Web、Desktop 均可独立使用，同时开启时共享后台，晚开启的一端读取最新事实；关闭任意界面不停止另一端或后台任务。需要本机受支持的 Node，Harness CLI 和其认证仍由用户安装、配置。
 
 打包版 Web 在连接 Host 前，将随包的 Host bundle、原生 Launcher 与完整插件目录复制到 `<ch-data>/host-builds/<内容哈希>/`，完成后原子发布；相同内容复用同一路径。后台与 Web 自动重连始终引用这份快照，重新打包 Web 不会删除或替换运行中的 Host 文件，延迟加载的插件资源仍可读取。显式指定的外部运行入口、Launcher 或插件目录由调用方维护，不会自动复制。快照不包含用户凭据或会话数据，不自动清理；需要回收磁盘时，先停止相关 Web 与 Host，再清理不使用的构建。直接运行打包入口仍按共享生命周期复用已有后台；仓库开发命令 `npm start` 和 `npm start web` 重启对应界面，并按上述内容变化与另一端运行状态决定是否重启后台。
 
@@ -230,19 +230,29 @@ Web 按内容寻址快照的 runtime 路径（或 `--ch-host-runtime` 覆盖值�
 
 ### 登录后自动启动
 
-安装时不注册自启项，默认关闭。用 `codexhost autostart on` 开启，`codexhost autostart off` 关闭；两者只改变下次登录的启动设置，不启动或停止当前服务。`codexhost autostart status` 只输出一行 `on`、`off` 或 `invalid <原因>`；开启、关闭失败时退出码非零，原因写入 stderr。
+安装时不注册自启项，默认关闭。用 `codexplus autostart on` 开启，`codexplus autostart off` 关闭；两者只改变下次登录的启动设置，不启动或停止当前服务。`codexplus autostart status` 只输出一行 `on`、`off` 或 `invalid <原因>`；开启、关闭失败时退出码非零，原因写入 stderr。
 
-自启执行 `codexhost web --background`，只确保 Host 和 Web 运行，不主动打开界面，不输出登录链接；后台启动失败的原因可用 `codexhost status` 查看。Windows npm 版的控制台窗口限制见下文。`codexhost` 和 `codexhost web` 启动时刷新已存在的自启项，内容相同时不重写，也不调用 systemctl；npm 版保存当前 Node 和 JavaScript wrapper 的绝对路径，切换 Node 或移动安装后重新运行即可刷新；源码构建不自动刷新。刷新失败只警告，不阻止启动。`codexhost status` 只读显示自启状态，失效时提示重新运行 `codexhost` 修复；`codexhost stop` 不修改自启项。
+自启执行 `codexplus web --background`，只确保 Host 和 Web 运行，不主动打开界面，不输出登录链接；后台启动失败的原因可用 `codexplus status` 查看。Windows npm 版的控制台窗口限制见下文。`codexplus` 和 `codexplus web` 启动时刷新已存在的自启项，内容相同时不重写，也不调用 systemctl；npm 版保存当前 Node 和 JavaScript wrapper 的绝对路径，切换 Node 或移动安装后重新运行即可刷新；源码构建不自动刷新。刷新失败只警告，不阻止启动。`codexplus status` 只读显示自启状态，失效时提示重新运行 `codexplus` 修复；`codexplus stop` 不修改自启项。
 
-- macOS：`~/Library/LaunchAgents/ai.bytepioneer.codexhost.autostart.plist`，`RunAtLoad`，不用 `KeepAlive`；写入和删除不调用 `launchctl`，下次登录生效。
-- Windows：当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `codexhost` 值。安装包使用 GUI 子系统的 `bin/codexhost-start.exe --autostart`，由它隐藏控制台运行 Launcher 的 `web --background`。npm 版仍由 `node.exe` 执行 wrapper，登录时可能短暂出现控制台窗口；不增加中间脚本。完整命令行超过 260 个 UTF-16 字符时拒绝开启，需要缩短 Node 或安装路径。
-- Linux：systemd 用户服务 `codexhost-autostart.service`，`Type=oneshot`、`RemainAfterExit=yes`，通过 `default.target` 启用；配置位于 `$XDG_CONFIG_HOME/systemd/user/`，默认 `~/.config/systemd/user/`。没有可用的 systemd 用户服务时开启失败。注销后是否保留用户服务由用户的 systemd linger 设置决定，codexhost 不修改 linger。
+- macOS：`~/Library/LaunchAgents/ai.bytepioneer.codexplus.autostart.plist`，`RunAtLoad`，不用 `KeepAlive`；写入和删除不调用 `launchctl`，下次登录生效。
+- Windows：当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `codexplus` 值。安装包使用 GUI 子系统的 `bin/codexplus-start.exe --autostart`，由它隐藏控制台运行 Launcher 的 `web --background`。npm 版仍由 `node.exe` 执行 wrapper，登录时可能短暂出现控制台窗口；不增加中间脚本。完整命令行超过 260 个 UTF-16 字符时拒绝开启，需要缩短 Node 或安装路径。
+- Linux：systemd 用户服务 `codexplus-autostart.service`，`Type=oneshot`、`RemainAfterExit=yes`，通过 `default.target` 启用；配置位于 `$XDG_CONFIG_HOME/systemd/user/`，默认 `~/.config/systemd/user/`。没有可用的 systemd 用户服务时开启失败。注销后是否保留用户服务由用户的 systemd linger 设置决定，codexplus 不修改 linger。
+
+### 开机启动 CodeX++
+
+CodeX++ 设置页「启动」中的开机启动开关、托盘菜单「开机启动」和 `codexplus autostart app-on` 在下次登录时按默认启动方式打开 CodeX++（自有窗口或官方 Codex Desktop），并确保 Host 和 Web 已运行。`app-off` 关闭，`app-status` 只输出一行 `on`、`off` 或 `invalid <原因>`；`app-status --json` 额外返回 `officialCodexLogin`，供设置页在冲突时禁用开关。它和上一节的后台自启是两项设置：后台自启不打开窗口。安装时默认关闭。开启、关闭只改登录项，不启动或停止当前进程。`codexplus` 与 `codexplus web` 启动时一并刷新已存在的这项，规则与后台自启相同。`codexplus status` 用 `App login:` 显示状态。
+
+官方 Codex Desktop 自己的开机启动若已开启，`app-on` 拒绝写入并在 stderr 说明冲突：登录时会各启动一份桌面。设置页「启动」会显示冲突说明并禁用开关，托盘里点「开机启动」会弹出同样的说明，不打开开关。已经两项都开着时，CodeX++ 窗口启动会再提示一次。请先在 Codex 里关掉它的开机启动，再开启 CodeX++。
+
+- macOS：`~/Library/LaunchAgents/ai.bytepioneer.codexplus.app.plist`，`RunAtLoad`，不用 `KeepAlive`。
+- Windows：当前用户 `Run` 键的 `codexplus-app` 值。安装包写入 `bin/codexplus-start.exe`，不带参数，由它隐藏控制台后按开始菜单的方式打开。npm 版由 `node.exe` 执行 wrapper，登录时可能短暂出现控制台窗口。
+- Linux：systemd 用户服务 `codexplus-app.service`，`Type=simple`，通过 `default.target` 启用。没有可用的 systemd 用户服务时开启失败。
 
 ### 卸载与回退
 
-Windows 卸载程序在删除文件前依次调用安装内的 `codexhost stop` 和 `codexhost autostart off`，完成页提示 Serve 配置保留；覆盖安装不执行这两个卸载动作，不移除自启项。
+Windows 卸载程序在删除文件前依次调用安装内的 `codexplus stop`、`codexplus autostart off` 和 `codexplus autostart app-off`，完成页提示 Serve 配置保留；覆盖安装不执行这几个卸载动作，不移除自启项。
 
-macOS 或 npm 卸载前，先运行 `codexhost stop` 和 `codexhost autostart off`（安装包使用本文开头的完整可执行文件路径），再移除应用或执行 `npm uninstall -g @codexhost/cli`。Tailscale Serve 配置仍会保留；如不再使用，先用 `tailscale serve status` 确认 HTTPS 443 根路径仍指向此 Web，再用 `tailscale serve --https=443 --set-path=/ off` 移除该根路径；使用其他 HTTPS 端口时替换为实际端口，不删除其他服务的转发。访问方式见[远程访问](web-remote-access.md)。回退到不支持后台 Web 的旧版前，也先停止服务并关闭自启。
+macOS 或 npm 卸载前，先运行 `codexplus stop`、`codexplus autostart off` 和 `codexplus autostart app-off`（安装包使用本文开头的完整可执行文件路径），再移除应用或执行 `npm uninstall -g @codexplus/cli`。Tailscale Serve 配置仍会保留；如不再使用，先用 `tailscale serve status` 确认 HTTPS 443 根路径仍指向此 Web，再用 `tailscale serve --https=443 --set-path=/ off` 移除该根路径；使用其他 HTTPS 端口时替换为实际端口，不删除其他服务的转发。访问方式见[远程访问](web-remote-access.md)。回退到不支持后台 Web 的旧版前，也先停止服务并关闭自启。
 
 ## 访问认证
 
@@ -252,17 +262,17 @@ macOS 或 npm 卸载前，先运行 `codexhost stop` 和 `codexhost autostart of
 
 **本机令牌：** 保存在 `auth.json`，不在界面中展示，不随重新生成改变，只用于启动输出第一行的本机链接（`?token=`），`--token` 只设置它。令牌文件权限均为 `0600`（Windows 上依赖用户目录权限）。
 
-**登录：** 未登录的页面请求返回登录页，可手动输入令牌，也可打开 `#token=<token>` 链接；页面读取后立即从地址栏移除，所以访问令牌不会出现在请求 URL 或代理日志中。已登录时打开带当前令牌的链接会切换到该令牌。登录成功后写入 HttpOnly、SameSite=Lax 的 Cookie，HTTPS 访问（可信代理或中转）使用 `__Host-codexhost_token` 并带 Secure、Path=/、无 Domain，HTTP 使用 `codexhost_token`，只读取当前协议对应的名字；已有 HTTPS 登录升级后需重新登录一次；原生客户端可用 `Authorization: Bearer`。`?token=` 只接受本机令牌。
+**登录：** 未登录的页面请求返回登录页，可手动输入令牌，也可打开 `#token=<token>` 链接；页面读取后立即从地址栏移除，所以访问令牌不会出现在请求 URL 或代理日志中。已登录时打开带当前令牌的链接会切换到该令牌。登录成功后写入 HttpOnly、SameSite=Lax 的 Cookie，HTTPS 访问（可信代理或中转）使用 `__Host-codexplus_token` 并带 Secure、Path=/、无 Domain，HTTP 使用 `codexplus_token`，只读取当前协议对应的名字；已有 HTTPS 登录升级后需重新登录一次；原生客户端可用 `Authorization: Bearer`。`?token=` 只接受本机令牌。
 
 **本机访问：** 同时满足以下条件才算：已通过令牌登录；连接来自回环地址；`Host` 为 `127.0.0.1:<监听端口>` 或 `localhost:<监听端口>`；请求不带 `Forwarded` 和任何 `x-forwarded-*` 头。本机令牌与 `?token=` 查询参数在其他入口一律按无效处理，侧栏“远程访问”快捷入口也只在本机访问时显示，`/api/auth/status` 对非本机访问返回 `local: false`；这个判断不是严格的安全边界：`ssh -L` 等保留本机 `Host` 的转发无法区分，令牌持有者也可以通过终端读取本机令牌文件。只监听某个具体网卡地址时，这些条件无法满足，启动输出不附带 `?token=` 自动本机登录链接并说明原因。
 
-Codex Desktop 的 codexhost 设置提供独立的“手机与浏览器”菜单（页面 id `mobile-web`），说明手机或其他设备通过浏览器连接这台电脑（需保持开机和联网），并提供“在浏览器中打开连接设置”按钮。原“远程连接”菜单改名为“其他电脑（SSH）”，只管理这台电脑通过 SSH 连接另一台 Mac 或 Linux 电脑，不含 Web 控件。按钮通过本机 Host 调用当前安装的 Launcher `codexhost web --connect-devices`，确保后台 Web 运行，并在浏览器中直接打开“设置 → 连接设备”。开发构建保留按钮，但点击时提示 `Background Web is unavailable in a development build; run npm start web`，不运行 Launcher。`--connect-devices` 只在浏览器登录链接后添加 `#connect-devices`，不改变终端输出的登录链接或就绪记录。页面打开设置后清除该 hash，刷新不再弹出；不带开关的 `codexhost web` 仍打开首页。即使当前选择远程 Host，按钮仍只调用本机 Host；本机 Host 不可用时显示错误，不在远程机器打开浏览器。Console 总览的“远程访问”按钮调用同一个 Launcher 命令。
+Codex Desktop 的 codexplus 设置提供独立的“手机与浏览器”菜单（页面 id `mobile-web`），说明手机或其他设备通过浏览器连接这台电脑（需保持开机和联网），并提供“在浏览器中打开连接设置”按钮。原“远程连接”菜单改名为“其他电脑（SSH）”，只管理这台电脑通过 SSH 连接另一台 Mac 或 Linux 电脑，不含 Web 控件。按钮通过本机 Host 调用当前安装的 Launcher `codexplus web --connect-devices`，确保后台 Web 运行，并在浏览器中直接打开“设置 → 连接设备”。开发构建保留按钮，但点击时提示 `Background Web is unavailable in a development build; run npm start web`，不运行 Launcher。`--connect-devices` 只在浏览器登录链接后添加 `#connect-devices`，不改变终端输出的登录链接或就绪记录。页面打开设置后清除该 hash，刷新不再弹出；不带开关的 `codexplus web` 仍打开首页。即使当前选择远程 Host，按钮仍只调用本机 Host；本机 Host 不可用时显示错误，不在远程机器打开浏览器。Console 总览的“远程访问”按钮调用同一个 Launcher 命令。
 
-**连接设备：** Web 设置的“连接设备”分区在所有访问方式下都显示。已认证会话可选择连接方式，已有入口直接显示二维码和可复制的链接；首次 IP 或 HTTPS 访问通过“启用并显示二维码”准备。页面下方直接提供令牌管理、启动设置和停止设备访问，非本机页面额外显示退出登录；`--no-auth` 时 `codexhost/accessTokenGet`、`accessTokenRegenerate` 及连接管理接口返回 `auth/disabled`。地址默认依次选择配置的公开地址、已启用的 codexhost 中转、Funnel、Serve HTTPS（打开页面时用 `tailscale serve status` 检测已转发到当前端口的配置，不会修改 Serve），其次是 Tailscale IP 和局域网；次要入口折叠在“其他连接方式”中，启动输出也只在没有其他地址时才列出它们。没有命令行管理入口。
+**连接设备：** Web 设置的“连接设备”分区在所有访问方式下都显示。已认证会话可选择连接方式，已有入口直接显示二维码和可复制的链接；首次 IP 或 HTTPS 访问通过“启用并显示二维码”准备。页面下方直接提供令牌管理、启动设置和停止设备访问，非本机页面额外显示退出登录；`--no-auth` 时 `codexplus/accessTokenGet`、`accessTokenRegenerate` 及连接管理接口返回 `auth/disabled`。地址默认依次选择配置的公开地址、已启用的 codexplus 中转、Funnel、Serve HTTPS（打开页面时用 `tailscale serve status` 检测已转发到当前端口的配置，不会修改 Serve），其次是 Tailscale IP 和局域网；次要入口折叠在“其他连接方式”中，启动输出也只在没有其他地址时才列出它们。没有命令行管理入口。
 
-**远程地址与诊断：** 配置 `--public-url` 或 `CODEXHOST_WEB_PUBLIC_URL` 时，公开地址优先于 Funnel、Serve HTTPS 和网卡地址；只接受无用户信息、路径、查询和片段的 HTTP(S) 根地址，HTTP 以明文传输。`npm start web` 和 `preview.mjs` 会传递该值，但不据此增加可信代理或同源白名单。连接设备页读取 Tailscale 状态、占用目标及读取错误；已认证用户点击启用后配置 Serve，“停止设备访问”确认后关闭；开启前重新确认根路径未占用，关闭只移除指向当前 Web 的根路径，结果以重新读取的状态为准。Funnel 标明互联网公开，仍需 token。启动第一行不变，其后读取并输出 Serve/Funnel 地址，检测最多 3 秒。Serve 配置在 Web 退出后保留，占用同端口的其他程序也会被转发。各方式的 TLS、代理和验证边界见[Web 远程访问](web-remote-access.md)。
+**远程地址与诊断：** 配置 `--public-url` 或 `CODEXPLUS_WEB_PUBLIC_URL` 时，公开地址优先于 Funnel、Serve HTTPS 和网卡地址；只接受无用户信息、路径、查询和片段的 HTTP(S) 根地址，HTTP 以明文传输。`npm start web` 和 `preview.mjs` 会传递该值，但不据此增加可信代理或同源白名单。连接设备页读取 Tailscale 状态、占用目标及读取错误；已认证用户点击启用后配置 Serve，“停止设备访问”确认后关闭；开启前重新确认根路径未占用，关闭只移除指向当前 Web 的根路径，结果以重新读取的状态为准。Funnel 标明互联网公开，仍需 token。启动第一行不变，其后读取并输出 Serve/Funnel 地址，检测最多 3 秒。Serve 配置在 Web 退出后保留，占用同端口的其他程序也会被转发。各方式的 TLS、代理和验证边界见[Web 远程访问](web-remote-access.md)。
 
-**中转入口：** 连接设备页始终提供平级的“codexhost 中转”（固定 `relay.chost.dev`）与“自建中转”。自建卡片填入控制主机名后直接启用，同一步保存并连接；开启后控制地址只读，关闭后可编辑。访问地址和复制链接紧跟状态与开关，后面提供先准备域名和服务器、再获取源码的简短部署教程，未配置展开、有控制地址后折叠；官方未分配地址时显示地址名与邀请码，自建不显示或发送这两项。默认关闭，同一时间仅一个中转开启，切换类型或改址前先关闭，当前使用卡片有标识。页面通过扩展的 `codexhost/relaySet` 保存 `relayKind`、自建 `relayHost`、`relayEnabled`，页面保存与启停即时生效，不重启 Web / Host；`--no-auth` 拒绝开启。开发用 `--relay` 只预填或覆盖自建地址（支持 `localhost:端口`），空值清除自建地址，不改变官方地址或显式保存的当前类型；旧文件没有 `relayKind` 时，`relayHost=relay.chost.dev` 或无地址按官方读取，其他地址按自建读取；旧官方配置保留已分配地址、证书和注册字段，不要求用户重新注册。切换当前类型或有效控制地址会清除旧分配主机名、注册字段、证书和签发记录，不更换身份密钥。首次开启生成 `<web-data>/remote-relay/identity.pem`（0600），页面只显示数据目录相对路径与简短保管说明，不显示完整本机绝对路径，重启和更新沿用；丢失后地址无法恢复。注册成功后自动申请证书并保存为同目录的 `certificate.pem`、`certificate-key.pem`，在实际有效期的 2/3 处自动续期；私钥不离开电脑，新证书原子替换后立即生效。没有可用证书时仍保持注册、应答本轮证书验证，但不接受普通手机连接。支持 `HTTPS_PROXY` / `https_proxy` 的 HTTP CONNECT，详情见[中转访问](web-remote-access.md#relay-中转)。
+**中转入口：** 连接设备页始终提供平级的“codexplus 中转”（固定 `relay.chost.dev`）与“自建中转”。自建卡片填入控制主机名后直接启用，同一步保存并连接；开启后控制地址只读，关闭后可编辑。访问地址和复制链接紧跟状态与开关，后面提供先准备域名和服务器、再获取源码的简短部署教程，未配置展开、有控制地址后折叠；官方未分配地址时显示地址名与邀请码，自建不显示或发送这两项。默认关闭，同一时间仅一个中转开启，切换类型或改址前先关闭，当前使用卡片有标识。页面通过扩展的 `codexplus/relaySet` 保存 `relayKind`、自建 `relayHost`、`relayEnabled`，页面保存与启停即时生效，不重启 Web / Host；`--no-auth` 拒绝开启。开发用 `--relay` 只预填或覆盖自建地址（支持 `localhost:端口`），空值清除自建地址，不改变官方地址或显式保存的当前类型；旧文件没有 `relayKind` 时，`relayHost=relay.chost.dev` 或无地址按官方读取，其他地址按自建读取；旧官方配置保留已分配地址、证书和注册字段，不要求用户重新注册。切换当前类型或有效控制地址会清除旧分配主机名、注册字段、证书和签发记录，不更换身份密钥。首次开启生成 `<web-data>/remote-relay/identity.pem`（0600），页面只显示数据目录相对路径与简短保管说明，不显示完整本机绝对路径，重启和更新沿用；丢失后地址无法恢复。注册成功后自动申请证书并保存为同目录的 `certificate.pem`、`certificate-key.pem`，在实际有效期的 2/3 处自动续期；私钥不离开电脑，新证书原子替换后立即生效。没有可用证书时仍保持注册、应答本轮证书验证，但不接受普通手机连接。支持 `HTTPS_PROXY` / `https_proxy` 的 HTTP CONNECT，详情见[中转访问](web-remote-access.md#relay-中转)。
 
 **退出登录：** 只在非本机访问的页面提供，确认后取消这个浏览器的推送订阅并清除 Cookie（`POST /api/auth/logout`，需同源），令牌和其他设备不受影响。重新登录可在电脑或其他已登录设备上查看令牌。
 
@@ -274,7 +284,7 @@ Codex Desktop 的 codexhost 设置提供独立的“手机与浏览器”菜单�
 
 **推送订阅：** 订阅关联到创建它的令牌。启用认证时，没有归属或归属已失效的订阅在启动时被丢弃；已开启通知的浏览器在打开页面时重新提交订阅，关联到当前令牌。
 
-**可信代理：** 默认忽略 `x-forwarded-*`。用 `--trusted-proxy <ip>[,<ip>...]` 或 `CODEXHOST_WEB_TRUSTED_PROXIES` 配置后，只有直连地址命中时才用这些头判断客户端地址、外部 Host（同源校验）和协议（Cookie 的 Secure），且取最右侧的值，即相邻代理写入的值。经可信代理转发的请求不算本机访问。
+**可信代理：** 默认忽略 `x-forwarded-*`。用 `--trusted-proxy <ip>[,<ip>...]` 或 `CODEXPLUS_WEB_TRUSTED_PROXIES` 配置后，只有直连地址命中时才用这些头判断客户端地址、外部 Host（同源校验）和协议（Cookie 的 Secure），且取最右侧的值，即相邻代理写入的值。经可信代理转发的请求不算本机访问。
 
 **Serve 推导的可信代理：** 除显式列表外，检测到 HTTPS 根路径转发至当前 Web 时也信任回环地址上的转发头；启动、连接设备页读取和每 30 秒的 Serve 检测刷新该状态，撤销后约 30 秒恢复默认忽略。未启用认证或监听具体非回环网卡时不检测。该信任不改变本机访问条件。
 
@@ -288,15 +298,15 @@ Codex Desktop 的 codexhost 设置提供独立的“手机与浏览器”菜单�
 
 ## Web 数据目录
 
-Web 网关自有数据默认位于 `~/.codexhost/web/`，源码入口与打包预览使用相同默认值；指定 `--ch-data <root>` 或对应的 `--ch-control-directory <root>/client-hosts` 时，默认跟随为 `<root>/web`。显式 `--data`（直接 server 入口也支持 `CODEXHOST_WEB_DATA`）仍可选择独立目录，不修改 Host 的 Mapping Store 位置。
+Web 网关自有数据默认位于 `~/.codexplus/web/`，源码入口与打包预览使用相同默认值；指定 `--ch-data <root>` 或对应的 `--ch-control-directory <root>/client-hosts` 时，默认跟随为 `<root>/web`。显式 `--data`（直接 server 入口也支持 `CODEXPLUS_WEB_DATA`）仍可选择独立目录，不修改 Host 的 Mapping Store 位置。
 
 该目录包含访问令牌、设置、Push 密钥/订阅、上传附件和界面扩展的安装包、启用记录。用户项目代码、官方 Codex home 与外部 Harness 的原生数据保持原位。旧的 `<ch-data>/web-codex/` 隔离来源数据不再读取，也不由 Web 删除或迁移；同一 Codex home 的官方会话无需导入即可显示；其他 Harness 的通用导入不变。
 
-启动使用当前数据目录，不探测、合并或迁移旧 Web profile，也不解析旧根目录迁移标记或附件兼容链接。旧目录与用户文件保持原位。图片读取继续校验本 profile 自有内容寻址对象，拒绝符号链接和任意路径读取。未发送上传回执不跨网关重启恢复。备份该目录含敏感令牌和密钥，应离线停写并安全保存；只备份 codexhost 目录不等于备份全部原生会话或项目。
+启动使用当前数据目录，不探测、合并或迁移旧 Web profile，也不解析旧根目录迁移标记或附件兼容链接。旧目录与用户文件保持原位。图片读取继续校验本 profile 自有内容寻址对象，拒绝符号链接和任意路径读取。未发送上传回执不跨网关重启恢复。备份该目录含敏感令牌和密钥，应离线停写并安全保存；只备份 codexplus 目录不等于备份全部原生会话或项目。
 
 ## 界面扩展
 
-设置中的「界面扩展」支持在启用访问认证并登录后安装、启停和卸载预构建的 DSH Web 客户端包，作用于当前 Web 服务的所有页面。「添加扩展」接受 npm 包名、GitHub 仓库地址、本机绝对目录或安装包，并提供官方、镜像和自定义 npm 源选择；`--no-auth` 不授予管理权限。启停后重启 Web 并刷新页面生效，无须重启 CH Host；`/extensions`、`/?extensions=off` 和 `--safe-mode` 提供独立管理、单页恢复和整服务仅内置模式。当前支持边界、真实主题样本与验收限制见 [Web 界面扩展](web-ui-extensions.md)；codexhost 原生格式、完整主题配置和 GUI 插件运行时仍属后续范围。
+设置中的「界面扩展」支持在启用访问认证并登录后安装、启停和卸载预构建的 DSH Web 客户端包，作用于当前 Web 服务的所有页面。「添加扩展」接受 npm 包名、GitHub 仓库地址、本机绝对目录或安装包，并提供官方、镜像和自定义 npm 源选择；`--no-auth` 不授予管理权限。启停后重启 Web 并刷新页面生效，无须重启 CH Host；`/extensions`、`/?extensions=off` 和 `--safe-mode` 提供独立管理、单页恢复和整服务仅内置模式。当前支持边界、真实主题样本与验收限制见 [Web 界面扩展](web-ui-extensions.md)；codexplus 原生格式、完整主题配置和 GUI 插件运行时仍属后续范围。
 
 ## 手机侧栏
 
@@ -314,7 +324,7 @@ AppFrame 容器宽度小于 640px 时，左侧栏以覆盖会话的抽屉呈现�
 
 Web 的主题、字号、语言、工作详情密度、链接打开方式、忙碌时 Enter 行为与开发者工具开关保存在各浏览器的 localStorage。本机和远程访问使用相同规则：首次沿用 Web 服务中已有的对应界面偏好，随后独立保存，不写回服务器的 `settings.json`。同一浏览器、同一来源（协议、域名和端口）的标签页同步更新；不同浏览器或不同访问地址各自保存，清除网站数据会清除这些偏好。服务器仍提供设置 schema 和默认值，首屏主题与字号直接读取本地保存值。
 
-共享模式下，空闲释放策略、模型收藏、新会话默认 Harness / Model / Thinking / Permission Mode 由共享 Host 持久化到 `$CODEXHOST_DATA_DIR/harness-preferences-v1.json`（默认 `~/.codexhost/harness-preferences-v1.json`）。Host 是唯一写入者；Renderer 与 Web 通过 `codexhost/harness/preferences/get|patch` 读取快照或提交修改，不直接写文件。写入串行合并、原子替换，只有成功保存后的值才作为确认状态；写入失败保留上次有效值。新会话默认配置仅用于之后创建的草稿，按实时 Harness 目录校验，不改动已存在会话。草稿创建或主动切换 Harness 时固定有效权限（包括原生默认权限）；提交和上传时将这份配置直接传给目标来源，不重新读取或保存全局默认值。并发上传的来源准备按草稿串行执行。
+共享模式下，空闲释放策略、模型收藏、新会话默认 Harness / Model / Thinking / Permission Mode 由共享 Host 持久化到 `$CODEXPLUS_DATA_DIR/harness-preferences-v1.json`（默认 `~/.codexplus/harness-preferences-v1.json`）。Host 是唯一写入者；Renderer 与 Web 通过 `codexplus/harness/preferences/get|patch` 读取快照或提交修改，不直接写文件。写入串行合并、原子替换，只有成功保存后的值才作为确认状态；写入失败保留上次有效值。新会话默认配置仅用于之后创建的草稿，按实时 Harness 目录校验，不改动已存在会话。草稿创建或主动切换 Harness 时固定有效权限（包括原生默认权限）；提交和上传时将这份配置直接传给目标来源，不重新读取或保存全局默认值。并发上传的来源准备按草稿串行执行。
 
 变更通过 Desktop 通知和带 cursor 的 Host client channel 广播，Web 转成浏览器事件。重连读取最新快照，不用旧浏览器缓存覆盖文件。正常 GUI/Web 连接不持续轮询偏好：Host 保留文件变更监听，GUI 在恢复焦点或切回可见时读取一次快照；仅没有事件通道的旧 CDP 连接保留 3 秒读取兜底。旧 localStorage 仅作为初始化来源，已存在的文件字段优先，初始化后不再向这些 key 写入。GUI 首次偏好快照晚于 Composer 挂载时，只补初始化未编辑、未提交且未主动配置的草稿；用户已有操作不会被迟到快照覆盖；初始化资格绑定逻辑草稿身份，保留原 DOM 或跨容器重挂载不会重置它。GUI 收藏保存期间暂时禁用对应 Harness 的收藏按钮，保存确认或失败后恢复，并以确认快照回显。收藏锁按连接代次隔离；重连核对最新快照后可继续操作，旧请求结束不会解锁新连接的请求。草稿文本与队列保持各自原有行为，本次不持久化队列。
 
@@ -322,9 +332,9 @@ Web 的主题、字号、语言、工作详情密度、链接打开方式、忙�
 
 收藏、新会话配置与共享空闲释放设置由 Host 提供，空闲释放设置适用于 CH 管理的外部会话。旧 Host 不支持新接口时，普通会话仍可使用，收藏保存和共享设置不可用。
 
-Web 设置在“通用”之后提供连接、资源管理、账号、用量统计、更新和关于，直接复用控制台的设置页代码（`renderer-extension` 的 `web-settings.js`，构建时复制为 Web 的 `codexhost-settings.js`，打开对应分区时按需加载并渲染在 Shadow DOM 中）。设置弹窗宽 1040px（不超过视口宽度减 48px）；页面声明 `codexhost-settings-page` 容器，宽度不足 720px 时沿用控制台的窄屏布局。请求经 Web 认证的 `/api/ch/v1/rpc` 发到 Host 客户端通道，所需设置方法已加入 `CLIENT_CHANNEL_METHODS`，共享后台（`externalOnly`）也接受 Codex 账号、模型价格和更新请求（发行版由共享后台统一协调，不要求 Desktop 运行；源码构建不支持安装更新）；Harness 版本检查、安装与更新通过短请求提交 Host 后台任务，再轮询任务状态，不长期占用请求通道；离开设置页后已开始的任务继续运行。“资源管理”与 GUI 通用设置中的同名分组相同：自动释放空闲会话开关、空闲超时（5～1440 分钟）及已加载会话列表，读写同一份 Host Harness 偏好，Web 不再单独提供简化的空闲释放行。会话导入继续使用 Web 侧栏的导入页；远程连接（SSH）依赖 Desktop，不在 Web 提供。Harness 排序在设置打开期间每 3 秒与 Host 核对。手机等非本机访问暂不限制安装与更新操作。
+Web 设置在“通用”之后提供连接、资源管理、账号、用量统计、更新和关于，直接复用控制台的设置页代码（`renderer-extension` 的 `web-settings.js`，构建时复制为 Web 的 `codexplus-settings.js`，打开对应分区时按需加载并渲染在 Shadow DOM 中）。设置弹窗宽 1040px（不超过视口宽度减 48px）；页面声明 `codexplus-settings-page` 容器，宽度不足 720px 时沿用控制台的窄屏布局。请求经 Web 认证的 `/api/ch/v1/rpc` 发到 Host 客户端通道，所需设置方法已加入 `CLIENT_CHANNEL_METHODS`，共享后台（`externalOnly`）也接受 Codex 账号、模型价格和更新请求（发行版由共享后台统一协调，不要求 Desktop 运行；源码构建不支持安装更新）；Harness 版本检查、安装与更新通过短请求提交 Host 后台任务，再轮询任务状态，不长期占用请求通道；离开设置页后已开始的任务继续运行。“资源管理”与 GUI 通用设置中的同名分组相同：自动释放空闲会话开关、空闲超时（5～1440 分钟）及已加载会话列表，读写同一份 Host Harness 偏好，Web 不再单独提供简化的空闲释放行。会话导入继续使用 Web 侧栏的导入页；远程连接（SSH）依赖 Desktop，不在 Web 提供。Harness 排序在设置打开期间每 3 秒与 Host 核对。手机等非本机访问暂不限制安装与更新操作。
 
-发行版 Web 的更新页可检查版本、开始更新和查看结果，手机访问与本机使用同一套认证和更新互斥。下载阶段保持服务和任务运行；安装时停止受管理 GUI、Web 和 Host，中断的任务不自动重发。只有 Web 在使用时恢复后台 Host 和 Web，不打开桌面窗口或浏览器；有受管理 GUI 时恢复该界面，并沿用后台 Web 的启用设置、数据目录和访问配置。页面在重启断线期间只查询状态，不重发更新；最多等待 10 分钟，无法连接时显示结果暂时无法确认，不能据此判断安装失败。安装失败后会尝试一次恢复可用安装，并保留更新失败和恢复结果；文件已损坏或电脑离线时仍可能需要电脑端处理。具体进程交接和安装方式见[控制台更新](../operations/codexhost-console.md#更新)。
+发行版 Web 的更新页可检查版本、开始更新和查看结果，手机访问与本机使用同一套认证和更新互斥。下载阶段保持服务和任务运行；安装时停止受管理 GUI、Web 和 Host，中断的任务不自动重发。只有 Web 在使用时恢复后台 Host 和 Web，不打开桌面窗口或浏览器；有受管理 GUI 时恢复该界面，并沿用后台 Web 的启用设置、数据目录和访问配置。页面在重启断线期间只查询状态，不重发更新；最多等待 10 分钟，无法连接时显示结果暂时无法确认，不能据此判断安装失败。安装失败后会尝试一次恢复可用安装，并保留更新失败和恢复结果；文件已损坏或电脑离线时仍可能需要电脑端处理。具体进程交接和安装方式见[控制台更新](../operations/codexplus-console.md#更新)。
 
 
 输入框下方只显示 CodexHost 用量按钮（见[会话用量计量](usage-metering.md)）；DSH 原有的会话统计标签、每轮用量面板和“性能与用量”设置已移除。
@@ -345,7 +355,7 @@ Composer 的 Lexical 视口补丁使用 `visualViewport.pageTop - window.scrollY
 
 支持 Windows、macOS，使用随包原生 Launcher 的 `desktop-screenshot` 一次性入口，不要求 Codex Desktop 运行，不新增常驻进程或截图历史。macOS 必须在运行 Web 的电脑端授予系统识别的实际启动程序屏幕录制权限，不是给手机浏览器授权。点击取图时先检查权限，无权限则请求系统授权；若申请已确认获准，继续本次取图，否则主动尝试打开这台 Mac 的录屏权限设置页，并返回权限不足，不采集图片。系统不保证每次弹出授权对话框，尤其是此前拒绝过的情况；打开设置页也不等于已获授权。界面说明「系统设置 → 隐私与安全性 → 屏幕录制／屏幕与系统音频录制」的手动入口，按系统列出的程序授权（可能是 CodexHost、Node 或终端），如系统要求则重启对应程序，再手动重新截图。打开聊天、刷新页面或重连不会请求权限或打开设置，不轮询授权状态或自动重拍。源码终端启动和实际后台/打包入口的授权归属可能不同。打包 Web 在启动时选定原生 Launcher 快照；更新 Rust 截图或权限行为后，须重新构建打包并重启 Web 才能加载新原生程序，仅刷新网页不会切换 Launcher，不需要因此重启共享 Host。Windows 只采集可访问的当前交互桌面，输入桌面不可访问或与当前线程桌面不同（例如锁屏、UAC 安全桌面）时拒绝采集。界面提示在电脑端登录、解锁、检查主屏并等待 UAC 安全桌面提示结束，不要求关闭 UAC 或提供不存在的 Windows 截图权限开关。Linux 暂不支持截图，相关采集依赖仅在 Windows/macOS 构建，不增加 Linux 图形运行依赖。没有主屏或不能可靠定位主屏时不回退到其他显示器，也不自动解锁或唤醒电脑。
 
-`POST /api/desktop/screenshot` 沿用 Web 访问认证与同源校验，返回单张 PNG 和 `x-codexhost-captured-at` 拍摄完成时间，禁止缓存，不返回本地路径或 base64。每个 Web 进程只执行一项采集，不排队；15 秒超时、超出既有图片限制或客户端关闭时终止本次原生进程。图片最多 50 MiB、总像素 6400 万，不设单边像素上限；Retina/4K 的实际体积取决于画面，不能保证每张只有几百 KB。
+`POST /api/desktop/screenshot` 沿用 Web 访问认证与同源校验，返回单张 PNG 和 `x-codexplus-captured-at` 拍摄完成时间，禁止缓存，不返回本地路径或 base64。每个 Web 进程只执行一项采集，不排队；15 秒超时、超出既有图片限制或客户端关闭时终止本次原生进程。图片最多 50 MiB、总像素 6400 万，不设单边像素上限；Retina/4K 的实际体积取决于画面，不能保证每张只有几百 KB。
 
 预览仅在请求者当前页面的内存中保留，不写截图文件、不进入 Thread 历史或日志、不广播给其他查看者；只有用户在查看器里明确点「添加到会话」才登记为当前草稿的图片附件（标注在浏览器内完成，原图与标注不上传），不会自动添加或自动发给 Agent。整个主屏可能包含其他应用、通知和敏感信息；仅应允许可信用户访问 Web，不以 `--no-auth` 暴露到不可信网络。这不是实时桌面或远程控制，浏览器侧栏的页面推流保持独立。
 
@@ -361,7 +371,7 @@ Web 输入框右侧的麦克风与所选 Harness 无关。输入框出现或页�
 
 Host 只读 `CODEX_HOME/auth.json`（默认 `~/.codex/auth.json`），复用凭证导入的身份校验，每次请求重新读取；文件读取或解析失败时仅重读一次。不启动或连接 Codex CLI、Codex Desktop，不刷新、缓存或写回凭证，也不向 Web 返回凭证。转写固定请求 `https://chatgpt.com/backend-api/transcribe`，禁止重定向、90 秒超时，不探测 workspace 的其他后端地址。登录失败、限流、服务拒绝、网络失败/超时、音频为空或格式不被接受分别提示。
 
-音频经已认证、同源校验的 `POST /api/voice/transcribe` 上传，限制为 1 字节至 10 MiB。Web 写入自有数据目录下权限受限的临时文件，Host 客户端通道 `codexhost/voice/transcribe` 只接收路径与 MIME；Host 返回（成功或失败）后删除；Host 请求不可取消，客户端断开时仍等它返回再删除，只是不再回复。音频不登记为附件、不进入 Thread 历史或日志；客户端断开后已发往服务的转写可能仍执行，但不会自动重发。Web 与 Host 必须共用本机文件系统。
+音频经已认证、同源校验的 `POST /api/voice/transcribe` 上传，限制为 1 字节至 10 MiB。Web 写入自有数据目录下权限受限的临时文件，Host 客户端通道 `codexplus/voice/transcribe` 只接收路径与 MIME；Host 返回（成功或失败）后删除；Host 请求不可取消，客户端断开时仍等它返回再删除，只是不再回复。音频不登记为附件、不进入 Thread 历史或日志；客户端断开后已发往服务的转写可能仍执行，但不会自动重发。Web 与 Host 必须共用本机文件系统。
 
 官方转写服务是内部接口，地址、请求头及额度规则可能变化，不保证长期兼容。请求携带固定的 Codex Desktop 客户端标识，服务端可能将其视为 Desktop 流量；仅用于用户主动发起、本人 Codex Account 的转写，与 Desktop 听写共享账号额度，不提供额度预测。其他 Harness 的 Account 不用于此功能，Desktop 的原生听写保持原样。
 
@@ -387,33 +397,33 @@ Turn 运行中排队发送进入官方队列，Web 可编辑、删除和立即�
 
 ## 共享 CH 会话来源
 
-默认发现本地 CH 的认证客户端通道 v1；没有健康服务时，调用同仓库/发行包原生 Launcher 按需启动后台，不启动/重启 Desktop、不重新注入 Renderer。通道描述文件默认位于 `~/.codexhost/client-hosts`。`--ch-data <dir>` 指定后台数据目录，和 Web 的认证/设置 `--data` 分开；还可显式指定 `--ch-launcher`、`--ch-host-runtime`、`--ch-plugins`、`--ch-codex-home`。自定义发现路径为 `--ch-control-directory <ch-data>/client-hosts`，不能用另一个目录暗中创建不同所有者。Desktop 必须使用同一 Host 数据目录和 Codex home，才能共享原会话。
+默认发现本地 CH 的认证客户端通道 v1；没有健康服务时，调用同仓库/发行包原生 Launcher 按需启动后台，不启动/重启 Desktop、不重新注入 Renderer。通道描述文件默认位于 `~/.codexplus/client-hosts`。`--ch-data <dir>` 指定后台数据目录，和 Web 的认证/设置 `--data` 分开；还可显式指定 `--ch-launcher`、`--ch-host-runtime`、`--ch-plugins`、`--ch-codex-home`。自定义发现路径为 `--ch-control-directory <ch-data>/client-hosts`，不能用另一个目录暗中创建不同所有者。Desktop 必须使用同一 Host 数据目录和 Codex home，才能共享原会话。
 
-两端通过动态端口与认证描述文件发现已运行的后台，复用其执行与存储；无可用后台时调用 `host ensure`。同一 Host 数据目录的 `ensure`、`stop`、`restart` 由 `shared-host-lifecycle.lock` 串行执行，`ensure` 持锁后重新检查并复用已就绪的后台，`restart` 持锁完成停止、清理、启动和就绪确认。该锁仅协调支持它的生命周期操作，不是运行期所有权锁，也不锁原生 Harness home；Mapping Store 保留自身的存储锁。关闭前台不停止任务。后台重启仅恢复原生历史与当前可读取事实，不重发写入，不保证崩溃时进行中的任务继续执行。显式维护可运行 `codexhost host stop`，该操作会停止任务并等待正常子进程清理；应先关闭会自动重连的界面。生命周期边界见[客户端通道](../architecture/host-client-channel.md)。
+两端通过动态端口与认证描述文件发现已运行的后台，复用其执行与存储；无可用后台时调用 `host ensure`。同一 Host 数据目录的 `ensure`、`stop`、`restart` 由 `shared-host-lifecycle.lock` 串行执行，`ensure` 持锁后重新检查并复用已就绪的后台，`restart` 持锁完成停止、清理、启动和就绪确认。该锁仅协调支持它的生命周期操作，不是运行期所有权锁，也不锁原生 Harness home；Mapping Store 保留自身的存储锁。关闭前台不停止任务。后台重启仅恢复原生历史与当前可读取事实，不重发写入，不保证崩溃时进行中的任务继续执行。显式维护可运行 `codexplus host stop`，该操作会停止任务并等待正常子进程清理；应先关闭会自动重连的界面。生命周期边界见[客户端通道](../architecture/host-client-channel.md)。
 
 已运行的旧 Desktop-owned 通道仍可连接，但不会被接管或停止；迁移须用户另行更新并重启 Desktop。单独指定 `--ch-cdp http://127.0.0.1:<port>` 明确选择旧 CDP 入口；与 control directory 同用时，Thread 与置顶请求都使用事件通道，CDP 仅用于旧 Host 的项目读取。独立后台从原生保存文件只读读取项目，Windows 的共享聊天/项目读取不再要求 CDP。已选中的服务通道只重连或启动同一后台，不在 Web 网关创建执行 owner。仅重建 Web 不会升级正在运行的后台或 Desktop。
 
-共享目录读取本机原生 Codex Threads，以及 `modelProvider: codexhost` 且 Host 确认属于 external 的 Threads，默认只枚举未归档记录，用户选择显示归档时才读取归档目录，远程 Hosts 由独立的 Desktop 远程会话目录聚合。原生 Codex 保持官方 Thread ID，外部 Harness 保持 CH Thread ID；列表、历史和操作均由同一个共享 Host 路由。Web 不新增会话索引、原生引用映射或历史文件，DSH 格式只作可丢弃的内存展示缓冲。事件模式按 Host 通知刷新正在订阅的历史，100ms 合并同一 Thread 的连续变化；普通历史 1.5 秒轮询不再运行。通知只表示状态失效，客户端读取最近 5 轮的权威完整状态，不直接拼接重放的 token。读取期间的新事件会安排下一次校验，不会被正在进行的读取吞掉。目录变化也合并处理；项目和置顶没有完整聊天事件覆盖，继续单独定期同步。首次目录通过 `session/list` 返回首批及全部外部会话；更早的官方会话按需加载。后续查询只广播已确认新增、修改、移除的条目，不将未变化的全部 Threads 重发为 `api-session/added`。比较覆盖标题、执行目录、更新时间、运行状态、父 Thread 和 Harness 归属；标题、模型、权限等全局投影走 `session/control`。快照查询失败不推进已发布目录基线，普通列表请求与定时刷新共用同一差量发布路径，避免会话数量较多时事件洪泛阻塞切换与历史帧处理。
+共享目录读取本机原生 Codex Threads，以及 `modelProvider: codexplus` 且 Host 确认属于 external 的 Threads，默认只枚举未归档记录，用户选择显示归档时才读取归档目录，远程 Hosts 由独立的 Desktop 远程会话目录聚合。原生 Codex 保持官方 Thread ID，外部 Harness 保持 CH Thread ID；列表、历史和操作均由同一个共享 Host 路由。Web 不新增会话索引、原生引用映射或历史文件，DSH 格式只作可丢弃的内存展示缓冲。事件模式按 Host 通知刷新正在订阅的历史，100ms 合并同一 Thread 的连续变化；普通历史 1.5 秒轮询不再运行。通知只表示状态失效，客户端读取最近 5 轮的权威完整状态，不直接拼接重放的 token。读取期间的新事件会安排下一次校验，不会被正在进行的读取吞掉。目录变化也合并处理；项目和置顶没有完整聊天事件覆盖，继续单独定期同步。首次目录通过 `session/list` 返回首批及全部外部会话；更早的官方会话按需加载。后续查询只广播已确认新增、修改、移除的条目，不将未变化的全部 Threads 重发为 `api-session/added`。比较覆盖标题、执行目录、更新时间、运行状态、父 Thread 和 Harness 归属；标题、模型、权限等全局投影走 `session/control`。快照查询失败不推进已发布目录基线，普通列表请求与定时刷新共用同一差量发布路径，避免会话数量较多时事件洪泛阻塞切换与历史帧处理。
 
-`session/list` 与目录 upsert 只携带侧栏、身份和导航所需的投影事实，以及已加载会话的连接、子任务导航提示；不附带整套默认统计、权限、计划或已打开会话的其他全局投影。草稿摘要不读取能力与控制配置，打开会话仍通过既有详情、control 和 follow 路径取得完整状态。Web 通过 `codexhost/thread/catalog/read` 取得全部当前范围的本地外部元数据，以及官方 Codex 按 `updated_at desc` 排序的最新 20 条；普通刷新同样只读取这一页，不穷尽历史、不逐条探测本页未返回的旧会话。原生置顶独立并行读取，不在首批的置顶按 ID 有界并发补读摘要（`includeTurns:false`），与最近记录去重，保留原生置顶顺序；首批响应前完成补齐。完整项目定义独立获取，不依赖加载全部会话，不为项目计数扫描历史。Host 返回的 `officialCursor` 分别保存 live／archived 的原生续页游标，`null` 表示对应分支结束；Web 将它与归档 scope 封装为 `nextCursor`。列表内沿用「展开显示」入口，先展开已经加载但隐藏的条目；没有本地隐藏条目且官方目录仍有续页时，「最近」与远程项目一次点击只读取下一页 20 条并合并去重。本机项目的点击带上项目的工作区 ID：Web 把它换成项目目录和嵌套在其中的其他本机工作区目录，Host 从当前游标起按每页 100 条继续读取，直到某页出现该目录内、嵌套目录外的会话，或官方目录结束，或读满 10 页。读到的行全部合并，游标保持连续，不跳过其他项目的会话。只有读到官方目录末尾时「展开显示」才消失；读满 10 页仍没有该项目的会话时入口保留，再点一次从停下的位置接着读。项目续页失败后，「重试」仍按该项目的范围读取。入口随列表滚动，不单独固定在侧栏底部；搜索不自动连续取页。各浏览器独立持有 cursor、加载状态与归档范围，旧代次请求不能覆盖新范围。局部结果不是删除或归档证据，已加载旧页、隐藏归档及未知手动顺序槽位均保留；明确命令、事件及完整外部来源快照才用于移除。直接链接通过 `session/list {sessionId}` 按 ID 读取，不必先加载所在页。Desktop 的混合 `thread/list` 分页、排序及游标修复语义不变。默认不读取官方归档；显式 `includeArchived:true` 以独立 live／archived 分支各读一页并按需续页，不表示已知全部归档成员。侧栏原有分批展示窗口继续作用于已加载目录。Host 不直接解析 Codex 私有数据库或会话文件。
+`session/list` 与目录 upsert 只携带侧栏、身份和导航所需的投影事实，以及已加载会话的连接、子任务导航提示；不附带整套默认统计、权限、计划或已打开会话的其他全局投影。草稿摘要不读取能力与控制配置，打开会话仍通过既有详情、control 和 follow 路径取得完整状态。Web 通过 `codexplus/thread/catalog/read` 取得全部当前范围的本地外部元数据，以及官方 Codex 按 `updated_at desc` 排序的最新 20 条；普通刷新同样只读取这一页，不穷尽历史、不逐条探测本页未返回的旧会话。原生置顶独立并行读取，不在首批的置顶按 ID 有界并发补读摘要（`includeTurns:false`），与最近记录去重，保留原生置顶顺序；首批响应前完成补齐。完整项目定义独立获取，不依赖加载全部会话，不为项目计数扫描历史。Host 返回的 `officialCursor` 分别保存 live／archived 的原生续页游标，`null` 表示对应分支结束；Web 将它与归档 scope 封装为 `nextCursor`。列表内沿用「展开显示」入口，先展开已经加载但隐藏的条目；没有本地隐藏条目且官方目录仍有续页时，「最近」与远程项目一次点击只读取下一页 20 条并合并去重。本机项目的点击带上项目的工作区 ID：Web 把它换成项目目录和嵌套在其中的其他本机工作区目录，Host 从当前游标起按每页 100 条继续读取，直到某页出现该目录内、嵌套目录外的会话，或官方目录结束，或读满 10 页。读到的行全部合并，游标保持连续，不跳过其他项目的会话。只有读到官方目录末尾时「展开显示」才消失；读满 10 页仍没有该项目的会话时入口保留，再点一次从停下的位置接着读。项目续页失败后，「重试」仍按该项目的范围读取。入口随列表滚动，不单独固定在侧栏底部；搜索不自动连续取页。各浏览器独立持有 cursor、加载状态与归档范围，旧代次请求不能覆盖新范围。局部结果不是删除或归档证据，已加载旧页、隐藏归档及未知手动顺序槽位均保留；明确命令、事件及完整外部来源快照才用于移除。直接链接通过 `session/list {sessionId}` 按 ID 读取，不必先加载所在页。Desktop 的混合 `thread/list` 分页、排序及游标修复语义不变。默认不读取官方归档；显式 `includeArchived:true` 以独立 live／archived 分支各读一页并按需续页，不表示已知全部归档成员。侧栏原有分批展示窗口继续作用于已加载目录。Host 不直接解析 Codex 私有数据库或会话文件。
 
 工作区引用按完整快照批量同步：持久状态发生变化时仅保存一次最终结果，并只广播最终可见差异；未变化时不写盘、不重复广播。
 
 在 Web 删除本机工作区时，Web 按目录记下移除操作，同步 Desktop 项目时跳过该目录。刷新页面或重启 Web 后仍生效。原文件夹、Desktop 项目和会话记录保留，会话可在 Web 的「未分组」中查看。使用「添加工作区」重新选择该目录后，Web 恢复显示工作区及会话分组。
 
-`session/list` 始终保留 `Server-Timing` 响应头，可在开发者工具 Network → `session/list` → Timing 中查看阶段耗时。Web 与 Host 的详细性能 JSON 日志默认关闭，按需设置 `CODEXHOST_TRACE_SESSION_LIST=1` 开启；正常错误日志不受影响。开启、关闭方式及各阶段含义统一见[会话目录慢查询诊断](../operations/host-runtime-log.md#web-会话目录慢查询)。
+`session/list` 始终保留 `Server-Timing` 响应头，可在开发者工具 Network → `session/list` → Timing 中查看阶段耗时。Web 与 Host 的详细性能 JSON 日志默认关闭，按需设置 `CODEXPLUS_TRACE_SESSION_LIST=1` 开启；正常错误日志不受影响。开启、关闭方式及各阶段含义统一见[会话目录慢查询诊断](../operations/host-runtime-log.md#web-会话目录慢查询)。
 
 ### 聊天投影通道
 
-`codexhostTurnChanges`（已加载 Turn 的文件摘要）和 `codexhostToolOutput`（运行中命令的输出尾部）仅通过对应会话的 `session/follow` 发送实时更新，不进入 `session/control` 的增量或初始 baseline，也不混入 `session/list` 或全局目录更新的摘要。每个 follow 快照仍携带该会话全部最新投影；切回会话或重连从快照恢复。多个页面同时 follow 同一会话时，各自都收到更新；未 follow 的页面不接收这两个 key 的实时变化。
+`codexplusTurnChanges`（已加载 Turn 的文件摘要）和 `codexplusToolOutput`（运行中命令的输出尾部）仅通过对应会话的 `session/follow` 发送实时更新，不进入 `session/control` 的增量或初始 baseline，也不混入 `session/list` 或全局目录更新的摘要。每个 follow 快照仍携带该会话全部最新投影；切回会话或重连从快照恢复。多个页面同时 follow 同一会话时，各自都收到更新；未 follow 的页面不接收这两个 key 的实时变化。
 
 follow 使用与 control 相同的 `projection { sessionId, key, value, seq }` 整值替换帧，复用现有按 key 去重和日志水位，不追加日志事件、不推进 assistant-stream revision。客户端经 Gateway 的 journal notification 路径应用到原有投影存储；同一流中的实时帧允许相同 seq 的最新值替换旧值，较低水位不能覆盖较高水位；follow 开场快照仅对这两个聊天 key 接受相同 seq 的替换，其他 key 仍保留跨通道的较高水位优先规则。control baseline 丢弃 cached 行，并按水位清除已经消失的全局 key；缺省的 follow 聊天投影不在它的清除范围内。侧栏、标题、模型、权限等其他投影仍通过 control 发给所有页面，运行状态沿用原有目录和状态事件。
 
 ### 累计文件差异按需读取
 
-`codexhostTurnChanges` 的快照和实时帧只携带各 Turn 的文件路径、增减行数及内容 revision，不携带 `oldText` / `newText` 全文。摘要统计沿用差异卡片的行比较和大比较上限；revision 用于发现路径与行数未变、内容已变的情况。运行中的文件列表与 +/- 统计仍实时更新。
+`codexplusTurnChanges` 的快照和实时帧只携带各 Turn 的文件路径、增减行数及内容 revision，不携带 `oldText` / `newText` 全文。摘要统计沿用差异卡片的行比较和大比较上限；revision 用于发现路径与行数未变、内容已变的情况。运行中的文件列表与 +/- 统计仍实时更新。
 
-展开某个文件时，通过现有认证 RPC `codexhost/turnDiffs` 请求该会话、该已加载 Turn 和路径的完整差异；只并行请求已展开且尚未取到的文件，部分展开不读取整轮的其他文件；展开整轮时按路径并行读取缺少的差异，不预取全部会话的差异。RPC 沿用 Web 认证与同源检查，重新确认本地 external Thread 归属，并只在该会话的展示窗口内解析 Turn 坐标。未知、未加载或非 external 的目标不能借用其他会话的差异。卡片保留当前版本的已取正文，版本变化重新读取；失败显示错误和重试，不把旧正文当成新版本。各工具原始 edit/write 调用及结果仍保留在历史中，工具级差异查看继续使用其原始记录；按需读取负责累计 Turn 摘要的全文。Web 服务与浏览器须配套更新，旧页面需要刷新。
+展开某个文件时，通过现有认证 RPC `codexplus/turnDiffs` 请求该会话、该已加载 Turn 和路径的完整差异；只并行请求已展开且尚未取到的文件，部分展开不读取整轮的其他文件；展开整轮时按路径并行读取缺少的差异，不预取全部会话的差异。RPC 沿用 Web 认证与同源检查，重新确认本地 external Thread 归属，并只在该会话的展示窗口内解析 Turn 坐标。未知、未加载或非 external 的目标不能借用其他会话的差异。卡片保留当前版本的已取正文，版本变化重新读取；失败显示错误和重试，不把旧正文当成新版本。各工具原始 edit/write 调用及结果仍保留在历史中，工具级差异查看继续使用其原始记录；按需读取负责累计 Turn 摘要的全文。Web 服务与浏览器须配套更新，旧页面需要刷新。
 
 ### 共享会话归档
 
@@ -439,7 +449,7 @@ Host 在原生确认首轮开始后，将首条用户消息的文本规范化并
 
 ### 中转工具输出
 
-仅经 codexhost 官方或自建中转进入的浏览器连接，对已结束回合的工具文本使用 64 Ki 字符单项阈值、8 Ki 字符开头预览与每窗口 128 Ki 字符软预算；窗口预算从最新输出向旧输出分配，优先保留最新结果全文，记录返回顺序不变；预算不足时较旧的大结果改发预览。小结果、最小预览及活动回合不受软预算硬截断。localhost、局域网、Tailscale 和反向代理保持现有完整加载，共享历史缓存不被修改。
+仅经 codexplus 官方或自建中转进入的浏览器连接，对已结束回合的工具文本使用 64 Ki 字符单项阈值、8 Ki 字符开头预览与每窗口 128 Ki 字符软预算；窗口预算从最新输出向旧输出分配，优先保留最新结果全文，记录返回顺序不变；预算不足时较旧的大结果改发预览。小结果、最小预览及活动回合不受软预算硬截断。localhost、局域网、Tailscale 和反向代理保持现有完整加载，共享历史缓存不被修改。
 
 预览仍使用正常工具卡片，底部提供“显示完整输出（共 xx KB）”轻量操作，点击后原位替换为全文。每个输出只保留一个复制入口；原有卡片复制控件先取得全文，再复制。同版本的成功读取在当前页面的会话内存中复用，失败可重试，版本失效提示刷新，不后台预取。全文是现有投影经 100,000 字符上限裁剪后的文本，与本地可见内容一致；不回读原生 Item 绕过上限。读取经现有 Session Remote 命名空间，沿用认证和本机 Thread 所有权校验，引用绑定会话、日志代次、回合、工具条目与文本指纹；跨会话或失效引用不能取得其他内容。
 
@@ -463,7 +473,7 @@ Host 在原生确认首轮开始后，将首条用户消息的文本规范化并
 
 默认目录布局对齐本机 Codex 26.1007.21159 的策略：Host 用户的 `~/Documents/Codex/<本地日期>/<提示词命名>/`，取前六个 ASCII 字母/数字词、最多 80 字符，不能生成名称时用 `new-chat`；冲突先用 `-2` 至 `-100`，再尝试随机后缀，独占创建而非复用/覆盖目录。会话目录内创建 `outputs/` 与 `work/`，**实际 cwd 是会话目录本身，不是 `work/`**；子目录创建失败时沿用会话目录作为输出位置。当前使用该默认根目录，不读取或修改 Electron 私有的 `projectlessWorkspaceRoot` 设置。
 
-外部 Harness 的生成路径与无项目事实由 Host 原有 Mapping Store metadata sidecar 保存，核心记录仍兼容旧 schema；新 Thread 在 metadata 与核心记录都写入后才发布。官方 Thread 直接使用官方身份和历史，不新增 Mapping Store 记录。`codexhost/workspace/read` 合并只读 GUI 项目事实与 canonical 无项目记录，Web 不新增索引、不写 `.codex-global-state.json`，也不把生成目录注册为侧栏项目。选择真实工作区仍使用其原路径，不创建 Codex GUI 项目或强设 `projectId`。草稿绑定仅导航仍查看它的浏览器，不跳转其他客户端。创建或发送结果未知时不自动重试，草稿在途创建也不允许换身份重发；不自动删除已分配且可能被 Native Session 引用的目录。原生 Fork 的目录语义不在普通新会话目录分配中改写。
+外部 Harness 的生成路径与无项目事实由 Host 原有 Mapping Store metadata sidecar 保存，核心记录仍兼容旧 schema；新 Thread 在 metadata 与核心记录都写入后才发布。官方 Thread 直接使用官方身份和历史，不新增 Mapping Store 记录。`codexplus/workspace/read` 合并只读 GUI 项目事实与 canonical 无项目记录，Web 不新增索引、不写 `.codex-global-state.json`，也不把生成目录注册为侧栏项目。选择真实工作区仍使用其原路径，不创建 Codex GUI 项目或强设 `projectId`。草稿绑定仅导航仍查看它的浏览器，不跳转其他客户端。创建或发送结果未知时不自动重试，草稿在途创建也不允许换身份重发；不自动删除已分配且可能被 Native Session 引用的目录。原生 Fork 的目录语义不在普通新会话目录分配中改写。
 
 执行 `cwd` 不等于用户选择了项目。Web 独立完整获取后台只读的 GUI 本地项目定义（`CODEX_HOME/.codex-global-state.json`），仅对已加载 Thread 获取项目归属与未选项目标记；没有已加载会话的项目仍显示，不能据此判断项目没有历史。Web 不维护项目会话的准确全量计数。旧 Host 沿用 CDP 读取项目元数据。按实际项目根目录补齐导航条目和项目名称：每个根目录只对应一个条目，作为某个项目首个根目录的目录显示该项目的名称（多个项目把同一目录列为首个根目录时取 GUI 顺序靠前的项目），其余根目录显示目录名；不同目录的项目名称相同时都显示完整路径；目录名与其他项目名称或目录名相同时，该目录改为显示完整路径。同一目录被多个项目共用不算冲突。本地项目根目录按 GUI 项目顺序（`project-order`）及项目内的根目录顺序列出，共用目录只在首次出现的位置显示，其他本地工作区排在后面。在 Web 中实际拖动改变工作区顺序后，本地排序会保存并优先于 GUI 顺序，新根目录追加在末尾。旧版保存的工作区列表若未记录是否手动排序，升级后默认跟随 GUI。已关联项目的 worktree 归到所属项目，实际执行 `cwd` 保持不变。未选项目的会话保留，但其自动生成的目录不单独列为项目；历史临时目录也不凭路径名称猜测项目。Web 明确选择并实际提交的工作区仍保留。项目元数据不可读取时报错，不回退到全部 `cwd`；目录查询不创建 GUI 项目、不设置 `projectId`、不执行 `mkdir`。显式新建工作区和首次提交无项目会话的目录分配是上述独立写入流程，不由历史分组查询触发。复用已有 `workspaces.json`，旧版本误生成的导航条目仅在共享视图隐藏，不删除记录、会话或物理目录。已经失效的真实项目目录仍能显示历史入口。现有独立模式的历史文件保持原样，不自动迁入共享来源。
 
@@ -481,7 +491,7 @@ Web 编辑排队消息时，支持纯文本以及仅包含 Web 受管图片/文�
 
 Web 首次发送草稿时通过既有 `thread/start` 参数显式请求 `historyMode: "paginated"`，选中工作区和无项目创建均使用分页历史。已有 `legacy` 会话保持原模式，不显示已发送消息的编辑入口，也不自动迁移历史。
 
-最后一个已结束 Turn 的用户消息提供“编辑消息”，原位显示编辑框及“取消 / 发送”，与 Codex GUI 的编辑入口一致。Enter 发送、Shift+Enter 换行；取消或 Escape 只撤下编辑框；普通 Composer 的草稿、引用和附件不受影响。发送期间冻结编辑操作。正在运行、有待发送队列、本地发送尚未确认、只读或子会话不开放入口；不支持回退最后一轮的 Harness、包含多个用户消息或多个文本输入的 Turn 也不开放。入口要求分页历史，复用已有 Harness 目录声明的 `history.rollbackLastTurn`，不为普通快照刷新额外查询 Thread；提交时通过 `codexhost/thread/inspect` 重新确认当前 Thread 的实际能力，不推广到任意历史位置。
+最后一个已结束 Turn 的用户消息提供“编辑消息”，原位显示编辑框及“取消 / 发送”，与 Codex GUI 的编辑入口一致。Enter 发送、Shift+Enter 换行；取消或 Escape 只撤下编辑框；普通 Composer 的草稿、引用和附件不受影响。发送期间冻结编辑操作。正在运行、有待发送队列、本地发送尚未确认、只读或子会话不开放入口；不支持回退最后一轮的 Harness、包含多个用户消息或多个文本输入的 Turn 也不开放。入口要求分页历史，复用已有 Harness 目录声明的 `history.rollbackLastTurn`，不为普通快照刷新额外查询 Thread；提交时通过 `codexplus/thread/inspect` 重新确认当前 Thread 的实际能力，不推广到任意历史位置。
 
 Web 的 `user/message` seq 和分页 Turn 坐标只用于解析当前内存展示窗口。网关经 `ChThreadView` 找到 canonical Thread/Turn，调用 GUI 同用的 `thread/revert { threadId, beforeTurnId }`，确认响应中的 Thread 身份后才调用既有 `turn/start`；不使用普通 Fork，不新建 Thread，不复制或持久化另一套历史。原生图片输入和完整文件附件 envelope 保留，只替换用户正文并清空旧正文的 `text_elements`。旧 Host 未开放 client channel 的 `thread/revert` 时会拒绝编辑，不退化成 Fork 或按数量猜测回退。
 
@@ -499,7 +509,7 @@ Web 侧栏中，受支持会话行的「···」菜单提供“引用会话”�
 
 在用户输入中手工粘贴裸 ID、`codex://threads/<id>`、`thread://<id>?hostId=...` 或 Markdown 链接仍是普通文本，不自动生成蓝色引用、不补充或改写来源。本机共享 external 目录与 Desktop 远程目录确认归属的已有 Thread 提供拖入和菜单复制；远程引用保留原生 Host ID 和 Thread ID，未创建草稿与未确认来源不提供入口。蓝色只表示引用，不表示已读取。
 
-读取仍由当前 Agent 在用户明确要求时使用已有 Skill 和 `codexhost thread read`，遵循既有 CLI 的权限与错误语义；Web 不预读历史、不追加工具教程或调用指令，也不向目标启动 Turn。在已确认 Thread 引用来源的普通会话，或已具有 Harness 标识的空白草稿中，可以通过 `@`、`#` 或手机加号入口搜索并插入本机或远程 Thread 引用；子会话不提供该入口。候选排除当前会话、归档会话和来源不明的条目，仅刷新目录，不预读历史。手机入口不增加独立会话选择浮窗或新 RPC。当前不提供独立的历史预览面板；实际读取仍使用既有 CLI。浏览器自动化使用隔离 Host 验证输入与提交，不能替代真实 Harness/CLI 的端到端读取验收。
+读取仍由当前 Agent 在用户明确要求时使用已有 Skill 和 `codexplus thread read`，遵循既有 CLI 的权限与错误语义；Web 不预读历史、不追加工具教程或调用指令，也不向目标启动 Turn。在已确认 Thread 引用来源的普通会话，或已具有 Harness 标识的空白草稿中，可以通过 `@`、`#` 或手机加号入口搜索并插入本机或远程 Thread 引用；子会话不提供该入口。候选排除当前会话、归档会话和来源不明的条目，仅刷新目录，不预读历史。手机入口不增加独立会话选择浮窗或新 RPC。当前不提供独立的历史预览面板；实际读取仍使用既有 CLI。浏览器自动化使用隔离 Host 验证输入与提交，不能替代真实 Harness/CLI 的端到端读取验收。
 
 助手回复中的会话链接支持 `[标题](codex://threads/<id>)`、`[标题](thread://<id>?hostId=local)`，以及正文或列表中的裸 `codex://threads/<id>` 和 `thread://<id>?hostId=local` 地址；裸地址周围的常见中英文标点不属于链接，行内代码、代码块与已有链接的标题不自动转换。目标必须以精确 ID 存在于当前会话目录，且投影确认是已创建的本机共享 external Thread 或 Desktop 远程 Thread；远程链接以完整 host+thread 身份查找；链接标题不参与寻址；链接随目录更新重新检查，新委派的目标进入目录后可点击，目标移出后恢复为文本。普通点击通过 Web 原有会话导航切换当前页面，不唤起 Desktop；中键或修饰键点击使用同源 `?session=<id>` 地址在新的 Web 页面打开。未知目标、不受支持的远程 Host、缺失或重复来源及畸形地址保留原始标题或裸地址文本，不回退到同 ID 的本地会话。远程链接使用 `thread://<原生 Thread ID>?hostId=<原生 Host ID>`，导航使用对应的 Web 复合 Session ID。仅展示链接不预读目标历史，点击不启动 Turn；消息原文与复制内容保持不变。用户消息和排队预览中的蓝色引用仍只作展示。通用 Markdown 渲染器通过产品提供的裸地址匹配规则与链接解析回调获得安全 Web 地址，不直接放行自定义协议；HTTP(S)、邮件链接及危险协议的既有规则不变。
 
@@ -523,7 +533,7 @@ Web 侧栏中，受支持会话行的「···」菜单提供“引用会话”�
 
 ### 普通会话 Fork
 
-共享模式的侧栏“分叉会话”和消息尾部“在新对话中分支”通过 `session/fork` 按 Thread 归属转发：官方 Codex 使用原生 `thread/fork`，外部 Harness 使用 CH 的 `codexhost/thread/fork`。侧栏选择最近已结束的轮次；消息入口必须对应当前内存历史窗口中的精确 `turn/end`，Web 将展示坐标映射成 canonical `lastTurnId`，包括已向前分页的历史，不把局部序号当成原生 ID，也不自动改到相邻轮次。过期窗口、空历史、草稿和不支持 Fork 的 Thread 明确拒绝；具体 checkpoint 是否可用及运行期间是否允许派生仍由 CH/Adapter 判断。
+共享模式的侧栏“分叉会话”和消息尾部“在新对话中分支”通过 `session/fork` 按 Thread 归属转发：官方 Codex 使用原生 `thread/fork`，外部 Harness 使用 CH 的 `codexplus/thread/fork`。侧栏选择最近已结束的轮次；消息入口必须对应当前内存历史窗口中的精确 `turn/end`，Web 将展示坐标映射成 canonical `lastTurnId`，包括已向前分页的历史，不把局部序号当成原生 ID，也不自动改到相邻轮次。过期窗口、空历史、草稿和不支持 Fork 的 Thread 明确拒绝；具体 checkpoint 是否可用及运行期间是否允许派生仍由 CH/Adapter 判断。
 
 只实现原执行目录中的普通 Fork，不创建 worktree、不传 cwd 覆盖、不新建 Web 历史副本。CH 负责原生派生、身份及持久化，确认后 Web 刷新目录并使用返回的独立 Thread ID 打开新会话。官方 Codex 的派生会话保持官方身份并与 Desktop 共用，模型、Thinking、Fast 和权限以原生 Fork 响应确认为准，不覆盖来源会话配置。两个点击入口均显示失败原因；请求结果未知时不自动重试。Fork 已确认后目录刷新失败不改报创建失败，后续目录同步恢复可见性。客户端仍沿用既有的派生标题更新；标题更新失败不回滚已创建的 Thread。
 
@@ -531,13 +541,13 @@ Web 侧栏中，受支持会话行的「···」菜单提供“引用会话”�
 
 消息流中的每条编辑/写入工具记录只展示该次调用的参数、改动及结果；一次真实调用修改多个文件时，才在该条记录中列出多个文件。再次修改同一文件保留为独立调用，不把先前调用的 diff 带入本条。失败和取消仍按该调用的真实结果展示。
 
-底部实时变更框与轮末变更卡读取 Host 的本轮累计汇总，与逐条工具记录分开。原始调用及其相对非文件 Item 的顺序由 `codexhostFileOperations` 提供，Desktop 的单份文件汇总保持不变；实时读取、重新打开历史和向前分页使用同一规则。关联到已有工具调用的原生文件补丁只补充累计汇总，不重复生成工具调用。仅提供旧汇总格式的 Host 保留一条汇总记录，更新实时框，不把每次汇总增长伪装成新的编辑调用。
+底部实时变更框与轮末变更卡读取 Host 的本轮累计汇总，与逐条工具记录分开。原始调用及其相对非文件 Item 的顺序由 `codexplusFileOperations` 提供，Desktop 的单份文件汇总保持不变；实时读取、重新打开历史和向前分页使用同一规则。关联到已有工具调用的原生文件补丁只补充累计汇总，不重复生成工具调用。仅提供旧汇总格式的 Host 保留一条汇总记录，更新实时框，不把每次汇总增长伪装成新的编辑调用。
 
 手机轮末变更卡沿用 AppFrame `data-phone`（容器小于 640px）的判定：摘要以小图标、标题、增删统计和折叠箭头单行呈现。文件行以约 13px 的 basename 为主体，过长时尾部省略；同名文件额外显示可换行的弱化目录以区分，展开后显示可选择的完整路径，屏幕阅读器也可读取完整路径，不依赖悬停。折叠／展开及复制／换行控件保留至少 44px 触摸区域。真实 Diff 原位展示，手机不重复绘制代码内的完整路径行，缩减嵌套留白；代码沿用主题约 11px／19px 行高基准，并跟随应用字号偏移，长行保留原生横滚和已有侧栏手势避让。卡片与代码滚动区局部使用标准及 WebKit `text-size-adjust: 100%`，避免长路径、max-content 代码引起自动文字膨胀；不修改 viewport、站点／双指缩放或聊天正文与 Composer 字体。Tab 仅按两列显示，空格缩进及复制按钮输出的原始路径、差异内容不改，不补造行号或 hunk 元数据。加载、失败重试、每文件展开状态和按需读取 Diff 沿用原逻辑，不自动展开或预取全部文件；桌面布局及其他 DiffBlock 调用点不变。
 
 ### Markdown 展示
 
-聊天回复里的本地文件和 HTTP(S) 链接共用右键菜单。「在 codexhost 中打开」在右侧预览文件并定位到指定行，或在内置浏览器可用时打开网页。「复制链接」保留文件链接的相对路径、编码和行号片段，网页链接复制完整网址。文件的「用默认应用打开」交给运行 Host 的机器上的系统默认应用。「打开所在文件夹」支持文件和目录链接：macOS 和 Windows 在系统文件管理器中打开父目录并选中目标；Linux 只打开父目录。两项系统操作都受原生 Launcher 和连接方式的限制。网页的「在浏览器中打开」使用访问 Web 的浏览器打开新页面。
+聊天回复里的本地文件和 HTTP(S) 链接共用右键菜单。「在 codexplus 中打开」在右侧预览文件并定位到指定行，或在内置浏览器可用时打开网页。「复制链接」保留文件链接的相对路径、编码和行号片段，网页链接复制完整网址。文件的「用默认应用打开」交给运行 Host 的机器上的系统默认应用。「打开所在文件夹」支持文件和目录链接：macOS 和 Windows 在系统文件管理器中打开父目录并选中目标；Linux 只打开父目录。两项系统操作都受原生 Launcher 和连接方式的限制。网页的「在浏览器中打开」使用访问 Web 的浏览器打开新页面。
 
 本地文件链接普通点击在右侧预览；Ctrl / ⌘ 点击通过原生 Launcher 调用 Host 系统默认应用打开原文件，不打开浏览器中的第二个预览。预览栏路径支持同样的修饰键点击。此操作要求本机可读的普通文件和可用的原生 Launcher；中转连接拒绝系统打开操作，失败在界面显示，不回退到内部预览。预览栏提供“下载”，覆盖 HTML、Word、图片及无法预览的文件。已认证的 `GET/HEAD /api/workspace-file/download?sessionId=...&path=...` 要求已知本地会话或有工作区的草稿，路径解析规则与文件预览一致（绝对路径可位于 cwd 外），以 attachment 和 application/octet-stream 流式返回原始字节及文件名，不转换预览、不设应用层文件大小上限。下载保存到访问 Web 的设备，系统打开则发生在运行 Host 的机器。
 
@@ -601,17 +611,17 @@ Web 侧栏与空会话主视觉共用 `ui-brand-official` 提供的原版“抱�
 
 ### 置顶与 Desktop 同步
 
-共享来源统一调用 Host 的 `codexhost/thread/pins/list` / `codexhost/thread/pins/set`，不调用 Renderer 的置顶服务。Host 复用原生 `threadSection/list`、`thread/list(section_position)` 和既有外部 Thread 分区移动逻辑；内置 Pinned 分区使用原生协议的保留标识，并通过原生查询确认存在，不按显示名称猜测或自行创建分区。官方 Codex Thread 的分区成员与顺序由官方 app-server 持久化，Host 通过 `thread/read` 确认当前分区，通过 `thread/section/move` 修改；外部 Thread 的归属与排序锚点只保存于 Mapping Store 的分区记录。`pins/list` 始终读取官方 Pinned 分区并合并可见外部成员，即使没有任何外部置顶也返回官方成员，和 Desktop 的原生 Thread 查询共用同一混合顺序；不修改 `.codex-global-state.json`，不创建镜像会话。展示未归档的本机官方 Codex 与 canonical external Threads 的置顶，不聚合远程 Threads。
+共享来源统一调用 Host 的 `codexplus/thread/pins/list` / `codexplus/thread/pins/set`，不调用 Renderer 的置顶服务。Host 复用原生 `threadSection/list`、`thread/list(section_position)` 和既有外部 Thread 分区移动逻辑；内置 Pinned 分区使用原生协议的保留标识，并通过原生查询确认存在，不按显示名称猜测或自行创建分区。官方 Codex Thread 的分区成员与顺序由官方 app-server 持久化，Host 通过 `thread/read` 确认当前分区，通过 `thread/section/move` 修改；外部 Thread 的归属与排序锚点只保存于 Mapping Store 的分区记录。`pins/list` 始终读取官方 Pinned 分区并合并可见外部成员，即使没有任何外部置顶也返回官方成员，和 Desktop 的原生 Thread 查询共用同一混合顺序；不修改 `.codex-global-state.json`，不创建镜像会话。展示未归档的本机官方 Codex 与 canonical external Threads 的置顶，不聚合远程 Threads。
 
 Web 侧栏读取本机 Codex Desktop 的自定义分区，并按原生成员顺序显示。置顶仍由内置分区管理。可通过会话菜单把未置顶、未归档的本机 Codex 会话移入自定义分区或移回无分区。分区名称在 Desktop 管理，Web 在刷新会话目录时同步。翻页首次读到的分区成员摘要会推送给其他已连接浏览器，普通分页新行只返回给发起请求的浏览器。
 
-Desktop 也能把项目放进自定义分区。官方 app-server 只保存分区本身和其中的会话，项目成员只在 Desktop 当前登录身份的渲染状态里（`.codex-global-state.json` 的 `electron-owner-atoms:<owner>` → `sidebar-custom-sections-v3`，以 `hostSectionIds.local` 对应官方分区）。共享 Host 在 `codexhost/workspace/read` 的 `sectionProjects` 中只读返回各分区的项目 ID；这份状态是 Desktop 私有、带版本号的格式，缺失或结构变化时不返回项目分区，项目列表照常读取。Web 把这些项目的根目录工作区放进对应分区，在分组与树形模式下显示在分区自身的会话之后，顺序跟随 Desktop 分区内的项目顺序，不再出现在“工作区”段；以某项目命名的目录（该项目的第一个根目录）跟随该项目，其余目录归入第一个列出它的分区项目。分区内工作区不可拖动排序，树形嵌套也不跨分区。平铺模式只显示分区自身的会话。项目分区目前只读，在 Desktop 调整后于下一次目录刷新时同步。
+Desktop 也能把项目放进自定义分区。官方 app-server 只保存分区本身和其中的会话，项目成员只在 Desktop 当前登录身份的渲染状态里（`.codex-global-state.json` 的 `electron-owner-atoms:<owner>` → `sidebar-custom-sections-v3`，以 `hostSectionIds.local` 对应官方分区）。共享 Host 在 `codexplus/workspace/read` 的 `sectionProjects` 中只读返回各分区的项目 ID；这份状态是 Desktop 私有、带版本号的格式，缺失或结构变化时不返回项目分区，项目列表照常读取。Web 把这些项目的根目录工作区放进对应分区，在分组与树形模式下显示在分区自身的会话之后，顺序跟随 Desktop 分区内的项目顺序，不再出现在“工作区”段；以某项目命名的目录（该项目的第一个根目录）跟随该项目，其余目录归入第一个列出它的分区项目。分区内工作区不可拖动排序，树形嵌套也不跨分区。平铺模式只显示分区自身的会话。项目分区目前只读，在 Desktop 调整后于下一次目录刷新时同步。
 
 分组、树形及平铺模式都将已置顶会话集中到顶部“置顶”分区，项目内不重复显示，不改变项目归属；项目折叠不影响置顶行。取消置顶后恢复普通列表位置；搜索仍只显示一个结果。置顶区为空时隐藏。行继续沿用 Harness 图标、菜单、键盘导航、当前选中态及手机触摸目标。置顶行不常驻显示独立图钉，也不为其预留时间旁的空位；支持悬停且使用精细指针时，悬停、键盘聚焦或菜单打开显示原有置顶/取消置顶快捷按钮。不支持悬停或使用粗指针时隐藏独立快捷按钮，常驻至少 44px 的 `…` 菜单入口，菜单提供「取消置顶」，不依赖长按；按输入能力而非屏幕宽度区分。暂不提供置顶区拖动排序，避免把浏览器本地顺序冒充 GUI 顺序。
 
-Web 操作在持久写入并重新读取确认后才发布完整置顶集合；Host 的置顶查询、写入与 Desktop 分区移动共用串行边界，避免并发重写分区丢失操作。官方与外部 Thread 重复设置同一状态都不重复写入或改变顺序；取消未置顶会话不会移出它的自定义分区。Web 刷新后重新查询同一分区，两端的置顶与取消置顶均以各所有者的持久化结果为准。Host 的 `codexhost/thread/pins/changed` 通知触发 Web 目录校验，Desktop 的分区变化仍由 10 秒查询校验；多浏览器通过现有 `workspace/follow` 接收变更，无变化不重发。Desktop 后续原生查询读取同一分区记录，不依赖启动时补写。共享模式不读取旧 Web-only 或 GUI 全局文件中的置顶副本，也不写 `workspaces.json`。尚未产生 canonical Thread 的草稿不能置顶，也不会为了置顶创建原生会话。
+Web 操作在持久写入并重新读取确认后才发布完整置顶集合；Host 的置顶查询、写入与 Desktop 分区移动共用串行边界，避免并发重写分区丢失操作。官方与外部 Thread 重复设置同一状态都不重复写入或改变顺序；取消未置顶会话不会移出它的自定义分区。Web 刷新后重新查询同一分区，两端的置顶与取消置顶均以各所有者的持久化结果为准。Host 的 `codexplus/thread/pins/changed` 通知触发 Web 目录校验，Desktop 的分区变化仍由 10 秒查询校验；多浏览器通过现有 `workspace/follow` 接收变更，无变化不重发。Desktop 后续原生查询读取同一分区记录，不依赖启动时补写。共享模式不读取旧 Web-only 或 GUI 全局文件中的置顶副本，也不写 `workspaces.json`。尚未产生 canonical Thread 的草稿不能置顶，也不会为了置顶创建原生会话。
 
-Desktop 窗口未运行时，Host 使用同一条路径完成置顶和取消置顶；需要原生分区定义或混合排序时按需启动已安装的 Codex app-server，不启动 Desktop 窗口。完整置顶查询始终需要官方分区，即使没有 canonical external 置顶也不能省略官方读取；只读外部工作区元数据本身不启动原生后台。没有可用原生组件或分区协议不受支持时明确失败，保留最后确认的前端投影；不保存预置顶标记、不延迟补写、不回退到 Renderer 或本地置顶，也不自动重发未知结果的写入。`codexhost/workspace/read` 的置顶成员仅投影同一份外部分区记录，不承担完整置顶集合或官方与外部 Thread 混合顺序查询。隔离原生后台测试验证官方与外部成员的无窗口双向置顶/取消、Host 及官方后台重启恢复、原生协议读取与无镜像会话，不修改用户真实置顶；不同原生版本与运行中 Desktop 的即时界面刷新不在此验证范围内。
+Desktop 窗口未运行时，Host 使用同一条路径完成置顶和取消置顶；需要原生分区定义或混合排序时按需启动已安装的 Codex app-server，不启动 Desktop 窗口。完整置顶查询始终需要官方分区，即使没有 canonical external 置顶也不能省略官方读取；只读外部工作区元数据本身不启动原生后台。没有可用原生组件或分区协议不受支持时明确失败，保留最后确认的前端投影；不保存预置顶标记、不延迟补写、不回退到 Renderer 或本地置顶，也不自动重发未知结果的写入。`codexplus/workspace/read` 的置顶成员仅投影同一份外部分区记录，不承担完整置顶集合或官方与外部 Thread 混合顺序查询。隔离原生后台测试验证官方与外部成员的无窗口双向置顶/取消、Host 及官方后台重启恢复、原生协议读取与无镜像会话，不修改用户真实置顶；不同原生版本与运行中 Desktop 的即时界面刷新不在此验证范围内。
 
 侧栏会话的 Harness logo 始终独立于运行状态。运行中在右侧原时间位置显示 16px 转圈，浏览器已有的“运行结束但尚未打开”完成提醒在同一位置显示蓝点；空闲/已查看后恢复时间，打开会话仍按原有逻辑清除完成提醒，不另建已读索引。置顶、项目、最近、单列表和搜索状态位置一致；置顶行也仅在悬停或键盘聚焦等操作态显示图钉快捷按钮，手机状态与 44px 菜单按钮并排而不重叠。审批/提问继续使用原有优先级和紧凑文字，归档与未发送草稿不显示新的活动标记，详情卡片保留状态说明。
 
@@ -647,9 +657,9 @@ Web 侧栏在服务器浏览器中打开页面，因此 `localhost` 指向运行
 
 收起侧栏（含手机全屏面板，判据为祖先带 `inert`）或切走标签时，服务端立即停止向该查看者推帧；没有其他可见查看者时停止捕获画面。再次可见时恢复并补发当前画面。标签自身的 WebSocket 保留。
 
-- **浏览器与登录**：优先使用 `CODEXHOST_BROWSER_EXECUTABLE`，否则依次尝试已安装的 Chrome、Edge 和 Playwright 管理的 Chromium；不自动下载。独立配置目录位于 Web 数据目录的 `sidebar-browser`，登录状态属于服务器浏览器，不使用查看者设备的登录。
+- **浏览器与登录**：优先使用 `CODEXPLUS_BROWSER_EXECUTABLE`，否则依次尝试已安装的 Chrome、Edge 和 Playwright 管理的 Chromium；不自动下载。独立配置目录位于 Web 数据目录的 `sidebar-browser`，登录状态属于服务器浏览器，不使用查看者设备的登录。
 - **画面与输入**：默认以 2 倍像素、PNG、最高 30 帧/秒推流，最长物理边上限 3200 像素；隐藏时暂停推流。每帧带序号，查看者绘制后累计确认；每个查看者最多 2 帧（合计约 512 KiB）在途，窗口满时只保留最新待发帧，因此高延迟链路的帧率不再受逐帧往返限制。服务端按确认的字节与耗时估算各查看者的交付速率：只有最慢的可见查看者不足以维持约 10 帧/秒的 2 倍画面、且最近 400 ms 内有点击、滚动或按键时，才临时改为 1 倍输出；停手后恢复 2 倍并补发当前画面。连续至少 5 张不同的 2 倍 PNG（每张至少 384 KiB 且每物理像素至少 0.4 字节、相邻间隔不超过 150 ms、累计跨越至少 100 ms），且至少两次替换了可见查看者的待发帧时，临时切换为同分辨率的 JPEG 80，画面输出限为 30 帧/秒；约 400 ms 没有变化后恢复并补发当前的 2 倍无损 PNG。支持导航、鼠标、滚轮、触屏滚动、键盘、中文提交及文本粘贴；断线后释放该查看者仍按住的按键和鼠标按钮。触屏滑动以按下位置为滚动目标，滚动增量仍按手指移动计算；滚轮派发期间，同一查看者在相同坐标、同方向的连续滚轮增量累加为一次待派发滚动，遇到非滚动输入时先派发已累加的滚动。触屏滑动不聚焦输入框；鼠标或触屏点击画面中的可编辑文本区域时才聚焦本地输入框，点击普通内容只聚焦画布以接收方向键等导航按键，不唤起输入法。触屏生成的兼容鼠标事件不重复转发点击。服务端单独发送可编辑区域坐标（含子框架与开放 Shadow DOM，不含字段值），在页面结构、滚动或焦点变化后限频刷新，不阻塞画面发送；导航、子框架变化或视口变化时升级区域代次，画面带有对应代次，代次不符时点按只聚焦画布。手机因此能在用户轻点手势内同步请求键盘，不依赖异步焦点回包。
-- **直连**：只在页面经中转入口访问时尝试，判定在电脑端信令升级时完成：codexhost Relay、`--trusted-proxy` 可信代理、本机回环上的隧道或代理（cloudflared、frp、Tailscale Funnel、本机 nginx）提供直连；本机访问、局域网私有地址、Tailscale IP，以及转发头末项为 Tailscale 地址的回环请求（Tailscale Serve）不提供，也不查询 STUN。页面加载时不建立信令；出现可见的远程浏览器标签时，才在不带 `tab` 的 `/api/sidebar-browser` 连接上交换 SDP 与候选（trickle ICE），DTLS 指纹只认信令中交换的值，直连按登录凭据登记，凭据撤销时与 WebSocket 一起关闭。最后一个可见标签消失 30 秒后关闭直连、信令与心跳；页面进入后台时立即停止尝试与心跳。电脑端用 `werift`（纯 TypeScript，随 Web bundle 发行，`iceStunGatherTimeout` 1.5 秒）。双方使用同一组内置 STUN 并行查询：斗鱼、芒果 TV、B 站、小米、Twilio、Cloudflare；不使用 TURN，不做 UPnP。`CODEXHOST_WEB_STUN_URLS`（逗号分隔，仅 `stun:`）只供开发覆盖，设为空表示关闭直连。直连就绪后只有画面改走 DataChannel（16 KiB 分片，128/64 KiB 背压），沿用帧序号、累计确认与在途窗口；通道出错、断开、控制通道 3 秒无心跳或帧确认超时时立即回到 WebSocket 并补发当前画面，随后在后台先做 ICE restart、再完整重建一次。失败冷却按「电脑 + 首个 STUN 反射地址（IPv6 取 /64）」记在浏览器 `localStorage`：10 分钟、1 小时、6 小时、之后 24 小时；换网络或电脑 Web 重启后重置，后台导致的断开不计失败。界面不显示直连状态或开关。直连时双方会看到对方的公网地址，STUN 服务商会看到查询方的地址。手机蜂窝网络多为对称 NAT，电脑一侧没有公网 IPv6 时通常无法直连，此时画面一直走中转。
+- **直连**：只在页面经中转入口访问时尝试，判定在电脑端信令升级时完成：codexplus Relay、`--trusted-proxy` 可信代理、本机回环上的隧道或代理（cloudflared、frp、Tailscale Funnel、本机 nginx）提供直连；本机访问、局域网私有地址、Tailscale IP，以及转发头末项为 Tailscale 地址的回环请求（Tailscale Serve）不提供，也不查询 STUN。页面加载时不建立信令；出现可见的远程浏览器标签时，才在不带 `tab` 的 `/api/sidebar-browser` 连接上交换 SDP 与候选（trickle ICE），DTLS 指纹只认信令中交换的值，直连按登录凭据登记，凭据撤销时与 WebSocket 一起关闭。最后一个可见标签消失 30 秒后关闭直连、信令与心跳；页面进入后台时立即停止尝试与心跳。电脑端用 `werift`（纯 TypeScript，随 Web bundle 发行，`iceStunGatherTimeout` 1.5 秒）。双方使用同一组内置 STUN 并行查询：斗鱼、芒果 TV、B 站、小米、Twilio、Cloudflare；不使用 TURN，不做 UPnP。`CODEXPLUS_WEB_STUN_URLS`（逗号分隔，仅 `stun:`）只供开发覆盖，设为空表示关闭直连。直连就绪后只有画面改走 DataChannel（16 KiB 分片，128/64 KiB 背压），沿用帧序号、累计确认与在途窗口；通道出错、断开、控制通道 3 秒无心跳或帧确认超时时立即回到 WebSocket 并补发当前画面，随后在后台先做 ICE restart、再完整重建一次。失败冷却按「电脑 + 首个 STUN 反射地址（IPv6 取 /64）」记在浏览器 `localStorage`：10 分钟、1 小时、6 小时、之后 24 小时；换网络或电脑 Web 重启后重置，后台导致的断开不计失败。界面不显示直连状态或开关。直连时双方会看到对方的公网地址，STUN 服务商会看到查询方的地址。手机蜂窝网络多为对称 NAT，电脑一侧没有公网 IPv6 时通常无法直连，此时画面一直走中转。
 - **直连观测**：Web 日志 `[direct] attempt` 记录每次尝试的结果、原因、就绪耗时、候选对类型，以及失败或关闭时双方按 IPv4 / IPv6 分开的候选类型计数；`[direct] session` 记录会话时长、经直连与 WebSocket 的画面字节和回退原因；`[direct] frames` 每 30 秒汇总整个 Web 进程两条路径的画面字节。日志不含 IP、候选地址或内容。
 - **生命周期与限制**：最多 12 个标签页，已存在的标签允许重新连接；断线后最多保留 5 分钟，全部标签回收后浏览器空闲约 60 秒退出。弹窗的 HTTP(S) 地址作为新的侧栏标签打开。音频、文件上传下载、查看者剪贴板复制及开发者工具尚不提供；「在系统浏览器中打开」使用查看者设备访问原地址，不能代替服务器本机地址访问。
 
@@ -665,9 +675,9 @@ Web 侧栏在服务器浏览器中打开页面，因此 `localhost` 指向运行
 
 Composer 的模型/推理等级控件旁提供独立的 Harness 图标按钮。菜单沿用 Desktop 的“图标、Harness 名称、当前勾选”方式；图标来自插件资源，不从 Model Provider 名称推测。就绪插件可选，检查失败的条目标记为不可用。
 
-Harness 菜单与 GUI 共用默认顺序，Codex 固定在首位；排序继续由 Host 管理同一 CH 数据目录的 `harness-display-settings-v1.json`，保留已保存的 Main/More 顺序并扁平展示。不可用项同样按该顺序排列，排序不改变可用性、默认模型或路由。Host 保存成功后发送 `codexhost/harness/display-settings/changed`，client channel 对应 `display-settings-changed`；各入口在订阅后读取确认快照，已连接 GUI、Web 与 Console 自动同步，无需刷新。Console 通过自己的 HTTP 事件流转发 Host 通知，不访问浏览器本地文件。Web 目录从 Host 确认快照读取排序，`codexhost/display-settings/get|set|capabilities` 转发对应公共接口，`codexhost/display-settings-changed` 刷新浏览器目录及已打开的菜单；旧 Host 缺少排序读取方法时，保持同一文件的只读兼容入口。Host 监听排序文件的原子替换以覆盖独立 Host 进程之间的写入。
+Harness 菜单与 GUI 共用默认顺序，Codex 固定在首位；排序继续由 Host 管理同一 CH 数据目录的 `harness-display-settings-v1.json`，保留已保存的 Main/More 顺序并扁平展示。不可用项同样按该顺序排列，排序不改变可用性、默认模型或路由。Host 保存成功后发送 `codexplus/harness/display-settings/changed`，client channel 对应 `display-settings-changed`；各入口在订阅后读取确认快照，已连接 GUI、Web 与 Console 自动同步，无需刷新。Console 通过自己的 HTTP 事件流转发 Host 通知，不访问浏览器本地文件。Web 目录从 Host 确认快照读取排序，`codexplus/display-settings/get|set|capabilities` 转发对应公共接口，`codexplus/display-settings-changed` 刷新浏览器目录及已打开的菜单；旧 Host 缺少排序读取方法时，保持同一文件的只读兼容入口。Host 监听排序文件的原子替换以覆盖独立 Host 进程之间的写入。
 
-排序事件能力由独立的 `codexhost/harness/display-settings/capabilities` 请求确认，不在旧严格排序响应中增加字段。支持事件时没有 3 秒排序读取；明确缺少事件能力或通知传输的旧入口保留 3 秒兼容读取，不能通过通知超时推断能力。重连、恢复焦点或可见时补读；通知发生在初读或在途读取期间会合并，并在读取完成后再核对。写入失败保留确认排序，退役连接和旧请求的迟到响应不能覆盖当前视图。订阅和恢复监听随入口销毁清理。这条展示设置链路不加载 Codex 执行插件、不修改官方请求或 Session 所有权。
+排序事件能力由独立的 `codexplus/harness/display-settings/capabilities` 请求确认，不在旧严格排序响应中增加字段。支持事件时没有 3 秒排序读取；明确缺少事件能力或通知传输的旧入口保留 3 秒兼容读取，不能通过通知超时推断能力。重连、恢复焦点或可见时补读；通知发生在初读或在途读取期间会合并，并在读取完成后再核对。写入失败保留确认排序，退役连接和旧请求的迟到响应不能覆盖当前视图。订阅和恢复监听随入口销毁清理。这条展示设置链路不加载 Codex 执行插件、不修改官方请求或 Session 所有权。
 
 新会话可切换 Harness；选择时采用该 Harness 目录的首个可用 Model 及其默认推理等级，随后可单独选择其他 Model。模型菜单和 `/model` 只列当前 Harness 的模型。两个控件共用原来的目录、`session/selectModel` 和确认后的持久投影，不维护另一份选中状态。
 
@@ -683,7 +693,7 @@ Composer 模型入口采用 Codex-CH 式嵌套选择：主卡直接列出当前 
 
 ## 并发运行与预览
 
-`npm start web` 默认监听 `0.0.0.0:4400`，允许局域网及 Tailscale IPv4 地址访问，并保留访问令牌认证与同源校验；可通过 `npm start web -- --host 127.0.0.1` 限制为仅本机访问，默认按需启动或连接同一个独立 CH 后台，无须先打开 Desktop。服务子进程不继承 `CODEXHOST_*`、`NODE_OPTIONS` 或 `NODE_PATH`。预览默认数据目录为 `~/.codexhost/web/`，工作区为 `~/codexhost-web-preview-workspace`；支持 `--port`、`--data`、`--workspace`，以及逗号分隔的 `--harness <id,...>`。默认与 `--harness all` 一样选择全部打包的会话插件（包括 Codex、Pi，不包括用量统计专用插件）。显式选择缺失插件或用量统计插件仍会在启动前报错；机器没有安装 CLI 或检查连接失败则是正常的不可用状态，不阻止 Web 启动，也不自动安装、登录或发送模型请求。
+`npm start web` 默认监听 `0.0.0.0:4400`，允许局域网及 Tailscale IPv4 地址访问，并保留访问令牌认证与同源校验；可通过 `npm start web -- --host 127.0.0.1` 限制为仅本机访问，默认按需启动或连接同一个独立 CH 后台，无须先打开 Desktop。服务子进程不继承 `CODEXPLUS_*`、`NODE_OPTIONS` 或 `NODE_PATH`。预览默认数据目录为 `~/.codexplus/web/`，工作区为 `~/codexplus-web-preview-workspace`；支持 `--port`、`--data`、`--workspace`，以及逗号分隔的 `--harness <id,...>`。默认与 `--harness all` 一样选择全部打包的会话插件（包括 Codex、Pi，不包括用量统计专用插件）。显式选择缺失插件或用量统计插件仍会在启动前报错；机器没有安装 CLI 或检查连接失败则是正常的不可用状态，不阻止 Web 启动，也不自动安装、登录或发送模型请求。
 
 启用插件不等于机器已安装、认证对应 CLI，也不等于所有能力已完成 Web 验收。模型菜单只列检查就绪的 Harness；未安装的不会列为可用，检查失败由目录接口报告。Pi 不再被预览入口排除，但其 Web 能力仍需专项验收；官方 Codex 的目录、新建与控制路由由模拟协议和浏览器回归覆盖，真实模型仍需专项验收；其他插件所需的可选 Host 上下文以及完整界面能力也需逐项验收。不要从 CH 承载的 Agent 会话直接启动继承原环境的 `server.mjs`，也不要把 Desktop 的环境变量恢复到预览进程。
 
@@ -719,8 +729,8 @@ CH 与 Web 后端纳入现有 TypeScript 检查；迁入前端由 tsdown/Vite �
 
 每次打开菜单读取当前 Thread 的目录，搜索只过滤本次结果。静态目录会提示项目命令需要会话启动后加载；未提供来源字段不代表仍在加载。目录错误显示错误和重试，文件、模型、权限及已就绪的委派候选仍可使用。切换会话、连接换代及关闭菜单后到达的旧结果不能覆盖当前菜单。
 
-官方 Codex 菜单中的 `/compact`、`/review`（审查未提交变更）和其他 Harness 的无参数命令直接提交默认参数，保留输入正文、引用、附件，不触发普通发送或附件提交；忙、断线和命令提交期间禁用，不自动停止、排队或重发。接受回执只表示 Host 已接受，执行进度与结果显示在当前会话。外部 Harness 的 Skill 在选择位置插入规范链接文本 `[$名称](路径 "Read this skill")`，输入框和用户消息中显示为 Skill chip，按普通消息发送。其他文本命令在选择位置插入显示原生调用的可编辑引用，保留已有正文、参数内部空格/制表符/缩进、其他引用及附件，供用户补充、删除、撤销和显式发送。复制与草稿恢复保留公共 `subagent://codexhost-command.<name>` carrier；发送沿既有普通消息、队列或 Steer 路径。Web 整理完文件或图片上下文后，由既有 Host 还原逻辑将调用放到执行文本开头，再按原生目录匹配；附件上下文仍作为命令参数保留，不降级成普通 Prompt。carrier 相邻分隔符沿用 Host 的既有归一规则。官方 Codex 的 `/review 指令` 调用原生自定义审查，`/compact 参数` 明确拒绝；两者不能排队或 Steer，也不作为普通提示词发送。其他 Harness 手工输入的 `/compact 参数` 保留参数，不套用菜单的默认执行规则。官方 Skills 的 `$name` 前缀保持不变，Host 按当前工作区目录附加官方 `skill` 输入（名称和路径），同名 Skill 保留列表中首个有效启用项；重名、坏条目和目录部分失败显示提示及重试，不使其他有效命令消失。拒绝和未知结果不会自动重发。
+官方 Codex 菜单中的 `/compact`、`/review`（审查未提交变更）和其他 Harness 的无参数命令直接提交默认参数，保留输入正文、引用、附件，不触发普通发送或附件提交；忙、断线和命令提交期间禁用，不自动停止、排队或重发。接受回执只表示 Host 已接受，执行进度与结果显示在当前会话。外部 Harness 的 Skill 在选择位置插入规范链接文本 `[$名称](路径 "Read this skill")`，输入框和用户消息中显示为 Skill chip，按普通消息发送。其他文本命令在选择位置插入显示原生调用的可编辑引用，保留已有正文、参数内部空格/制表符/缩进、其他引用及附件，供用户补充、删除、撤销和显式发送。复制与草稿恢复保留公共 `subagent://codexplus-command.<name>` carrier；发送沿既有普通消息、队列或 Steer 路径。Web 整理完文件或图片上下文后，由既有 Host 还原逻辑将调用放到执行文本开头，再按原生目录匹配；附件上下文仍作为命令参数保留，不降级成普通 Prompt。carrier 相邻分隔符沿用 Host 的既有归一规则。官方 Codex 的 `/review 指令` 调用原生自定义审查，`/compact 参数` 明确拒绝；两者不能排队或 Steer，也不作为普通提示词发送。其他 Harness 手工输入的 `/compact 参数` 保留参数，不套用菜单的默认执行规则。官方 Skills 的 `$name` 前缀保持不变，Host 按当前工作区目录附加官方 `skill` 输入（名称和路径），同名 Skill 保留列表中首个有效启用项；重名、坏条目和目录部分失败显示提示及重试，不使其他有效命令消失。拒绝和未知结果不会自动重发。
 
 委派 Agent 候选复用 Web 已加载的就绪会话 Harness 目录、图标和排序，排除不可用目标及用量插件；可以搜索名称及 Harness ID，同名候选显示 ID，也允许选择当前 Harness。官方 `codex` 使用同一就绪目录，不补入 Web 目录之外的目标。首版范围并非 CLI 的完整委派目录，打开菜单不会逐个 inspect 或启动目标。
 
-选择只在光标位置插入可删除、撤销和复制的目标引用，保留正文、其他引用及附件；序列化和发送保留 `[@名称](subagent://codexhost.<id>)` 的真实目标身份。输入框内的委派标签按引用中的真实 Harness ID 显示对应插件图标，草稿恢复后保留相同显示。用户消息、发送回显及排队预览也将此标记显示为 Harness 图标和名称；缺失图标时使用通用图标，历史与复制原文保持不变。此操作不切换 Harness、不发送消息、不创建任务或添加 watch。用户显式发送后，由既有 Host 引用处理和当前 Agent 的委派 Skill/CLI 决定执行；Web 不追加教程、模型或权限配置。普通名称、裸 `@名称` 和普通 Thread 引用不会被菜单升级为委派请求。子任务是否创建及完成以既有委派反馈为准。
+选择只在光标位置插入可删除、撤销和复制的目标引用，保留正文、其他引用及附件；序列化和发送保留 `[@名称](subagent://codexplus.<id>)` 的真实目标身份。输入框内的委派标签按引用中的真实 Harness ID 显示对应插件图标，草稿恢复后保留相同显示。用户消息、发送回显及排队预览也将此标记显示为 Harness 图标和名称；缺失图标时使用通用图标，历史与复制原文保持不变。此操作不切换 Harness、不发送消息、不创建任务或添加 watch。用户显式发送后，由既有 Host 引用处理和当前 Agent 的委派 Skill/CLI 决定执行；Web 不追加教程、模型或权限配置。普通名称、裸 `@名称` 和普通 Thread 引用不会被菜单升级为委派请求。子任务是否创建及完成以既有委派反馈为准。

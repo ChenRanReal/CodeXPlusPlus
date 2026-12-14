@@ -1,4 +1,4 @@
-import { parseThreadWatchNotice } from "@codexhost/shared-contracts";
+import { parseThreadWatchNotice } from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -372,7 +372,7 @@ describe("DelegationWatchService across a Host Runtime restart", () => {
         threadId: "child",
         label: "child",
         outcome: "timedOut",
-        note: "Not stopped after 10 s; run 'codexhost thread watch' again to keep waiting.",
+        note: "Not stopped after 10 s; run 'codexplus thread watch' again to keep waiting.",
       },
     ]);
   });

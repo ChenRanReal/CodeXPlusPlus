@@ -3,7 +3,7 @@ import { open } from "node:fs/promises";
 import path from "node:path";
 
 import { DelegationControlError } from "./delegation-types.js";
-import { codexhostDataDirectory } from "./external-clients.js";
+import { codexplusDataDirectory } from "./external-clients.js";
 
 export interface CliCredentials {
   schemaVersion: 1;
@@ -14,7 +14,7 @@ export interface CliCredentials {
 }
 
 export function cliCredentialsPath(environment: NodeJS.ProcessEnv): string {
-  return path.join(codexhostDataDirectory(environment), "cli-credentials.json");
+  return path.join(codexplusDataDirectory(environment), "cli-credentials.json");
 }
 
 /** Read only a bounded private file owned by this user, never a symlink or a remote endpoint. */

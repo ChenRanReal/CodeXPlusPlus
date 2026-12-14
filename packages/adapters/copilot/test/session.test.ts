@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CopilotClient, SessionConfig, SessionEvent } from "@github/copilot-sdk";
-import { hostTurnIdSchema, harnessThinkingOptionIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import { hostTurnIdSchema, harnessThinkingOptionIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import { createCopilotClient } from "../src/client.js";
 import { CopilotHarnessSession } from "../src/session.js";
 import { modelRef } from "../src/configuration.js";
@@ -605,7 +605,7 @@ describe("Copilot public Session lifecycle (synthetic races)", () => {
     expect(JSON.stringify(snapshot)).not.toContain("hidden instructions");
   });
   it("refuses Fork of an active source before starting another native connection", async () => {
-    const adapter = new CopilotAdapter({ CODEXHOST_COPILOT_COMMAND: process.execPath });
+    const adapter = new CopilotAdapter({ CODEXPLUS_COPILOT_COMMAND: process.execPath });
     try {
       const opened = await adapter.open({ kind: "create", cwd: process.cwd() });
       if (!opened.ok || !opened.value.nativeWriterRef) throw new Error("Missing source");

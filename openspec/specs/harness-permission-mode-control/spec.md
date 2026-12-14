@@ -20,7 +20,7 @@ A `HarnessAdapter` MAY expose a strict browser-safe Permission Mode catalog toge
 
 - **WHEN** DeepSeek Harness inspection finds a valid V4 `permissionPresets/catalog` value
 - **THEN** it SHALL derive the Permission Mode IDs, order, labels, and default from the catalog's options and default
-- **AND** codexhost SHALL NOT hardcode the deployment's preset catalog
+- **AND** codexplus SHALL NOT hardcode the deployment's preset catalog
 
 #### Scenario: Pi has no native Permission Mode
 
@@ -68,18 +68,18 @@ A capable Session SHALL accept an optional create-time mode and `permissionMode.
 - **THEN** the Adapter SHALL read the authoritative `permissions` projection and publish only its confirmed current value
 - **AND** a missing, malformed, stale, or mismatched confirmation SHALL fail closed
 
-### Requirement: Permission Mode remains Adapter-owned and independent from codexhost Approval and rules
+### Requirement: Permission Mode remains Adapter-owned and independent from codexplus Approval and rules
 
-Permission Mode SHALL define the provider-native Session execution baseline only. codexhost SHALL NOT create a permission rule, answer a pending Approval, synthesize a Sandbox change, or infer Tool behavior from the selected ID. A provider-native mode MAY atomically update its own Sandbox or Approval knobs; those effects SHALL remain owned and reported by that provider rather than translated into codexhost rules.
+Permission Mode SHALL define the provider-native Session execution baseline only. codexplus SHALL NOT create a permission rule, answer a pending Approval, synthesize a Sandbox change, or infer Tool behavior from the selected ID. A provider-native mode MAY atomically update its own Sandbox or Approval knobs; those effects SHALL remain owned and reported by that provider rather than translated into codexplus rules.
 
 #### Scenario: Tool callback still occurs after mode selection
 
 - **WHEN** Claude Code invokes `canUseTool` under the selected mode
 - **THEN** the callback SHALL continue through the separate Approval capability
-- **AND** codexhost SHALL NOT derive an allow rule from the selected mode
+- **AND** codexplus SHALL NOT derive an allow rule from the selected mode
 
 #### Scenario: DSH preset bundles native enforcement knobs
 
 - **WHEN** DSH applies one permission preset by changing its native Sandbox and Approval policy
-- **THEN** codexhost SHALL treat the resulting projection as one opaque Permission Mode
+- **THEN** codexplus SHALL treat the resulting projection as one opaque Permission Mode
 - **AND** it SHALL NOT expose, duplicate, or independently mutate those native knobs

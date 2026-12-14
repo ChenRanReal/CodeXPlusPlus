@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessOutput, HostInteraction } from "@codexhost/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessOutput, HostInteraction } from "@codexplus/harness-adapter";
 import { CopilotInteractions } from "../src/interactions.js";
 const turnId = hostTurnIdSchema.parse("turn");
 const lastInteraction = (outputs: HarnessOutput[]): HostInteraction => {

@@ -12,7 +12,7 @@
 
 - `packages/harness-adapter/src/text-session.ts`、`plugin.ts`：公共运行契约与工厂上下文。
 - `packages/shared-contracts/src/harness-models.ts`、`harness-plugins.ts`：能力、目录与 Manifest schema。
-- `.agents/skills/codexhost-add-harness/references/`：能力优先级及各项验收规范。
+- `.agents/skills/codexplus-add-harness/references/`：能力优先级及各项验收规范。
 - `packages/adapters/qoder/src/plugin.ts`：SDK 插件工厂和安装管理组合；只参考职责，不复制整包。
 - `packages/host-runtime/test/installed-harness-plugins.test.ts`、`tests/release/host-bundle.test.mjs`：真实加载、隔离产物和核心 Bundle 边界。
 
@@ -39,7 +39,7 @@ Paseo 当前采用 `copilot --acp`，说明 ACP 是可行传输，但不能替�
 
 一个可写公共 Session 拥有一个独立 Client/CLI 进程；检查使用短期 Client。这样 cwd、环境、认证覆盖和关闭归属明确，代价是并发 Thread 的进程开销。空闲释放沿用 Host 公共机制。
 
-复用 `harness-discovery`，支持 `CODEXHOST_COPILOT_COMMAND` 的显式覆盖。发现结果必须转换为 SDK 实际支持的启动描述，分别验证 macOS/Linux 可执行文件、Node 脚本和 Windows shim。错误时不回退到 SDK 自动下载的 runtime；插件和 CLI 分别记录版本，不根据 SDK 版本号推测用户 CLI 一定兼容。
+复用 `harness-discovery`，支持 `CODEXPLUS_COPILOT_COMMAND` 的显式覆盖。发现结果必须转换为 SDK 实际支持的启动描述，分别验证 macOS/Linux 可执行文件、Node 脚本和 Windows shim。错误时不回退到 SDK 自动下载的 runtime；插件和 CLI 分别记录版本，不根据 SDK 版本号推测用户 CLI 一定兼容。
 
 ### 2. 登录交给原生运行时复用
 

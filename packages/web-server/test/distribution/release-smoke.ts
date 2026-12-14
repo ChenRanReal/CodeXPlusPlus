@@ -13,7 +13,7 @@ const packageRoot = process.argv[2];
 const wrapper = process.argv[3];
 if (wrapper !== undefined) assert.ok(isAbsolute(wrapper));
 assert.ok(packageRoot && isAbsolute(packageRoot), "Pass an absolute relocated release root");
-const root = mkdtempSync(join(tmpdir(), "codexhost-release-smoke-"));
+const root = mkdtempSync(join(tmpdir(), "codexplus-release-smoke-"));
 const data = join(root, "data");
 const home = join(root, "home");
 mkdirSync(home);
@@ -23,8 +23,8 @@ const node = existsSync(join(resources, "runtime/node"))
   ? join(resources, "runtime/node")
   : process.execPath;
 const launcher = appBundle
-  ? join(packageRoot, "Contents/MacOS/codexhost")
-  : join(packageRoot, "bin/codexhost");
+  ? join(packageRoot, "Contents/MacOS/codexplus")
+  : join(packageRoot, "bin/codexplus");
 const environment = {
   PATH: process.env.PATH,
   HOME: home,
@@ -32,10 +32,10 @@ const environment = {
   LOCALAPPDATA: home,
   XDG_RUNTIME_DIR: home,
   TMPDIR: root,
-  CODEXHOST_DATA_DIR: data,
+  CODEXPLUS_DATA_DIR: data,
   CODEX_HOME: join(root, "codex"),
-  CODEXHOST_INSTALL_ROOT: join(root, "no-desktop"),
-  CODEXHOST_CONSOLE_PORT: "4467",
+  CODEXPLUS_INSTALL_ROOT: join(root, "no-desktop"),
+  CODEXPLUS_CONSOLE_PORT: "4467",
   SSH_CONNECTION: "smoke",
   SHELL: "/bin/sh",
 };
@@ -62,7 +62,7 @@ let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
 try {
   const version = (await exec(launcher, ["--version"], { env: environment })).stdout.trim();
   const metadata = JSON.parse(
-    readFileSync(join(resources, "app/codexhost-distribution.json"), "utf8"),
+    readFileSync(join(resources, "app/codexplus-distribution.json"), "utf8"),
   );
   assert.equal(version, metadata.version);
   for (const option of ["--no-auth", "--dev-web-ui", "--ch-cdp"]) {

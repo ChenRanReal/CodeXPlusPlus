@@ -1,9 +1,9 @@
-import { requestDesktopRemoteConnections } from "@codexhost/desktop-control";
+import { requestDesktopRemoteConnections } from "@codexplus/desktop-control";
 import { expect, it, vi } from "vitest";
 
 import { readRemoteDelegationThread } from "../src/remote-delegation-read.js";
 
-vi.mock("@codexhost/desktop-control", () => ({ requestDesktopRemoteConnections: vi.fn() }));
+vi.mock("@codexplus/desktop-control", () => ({ requestDesktopRemoteConnections: vi.fn() }));
 
 const snapshot = {
   threadId: "thread",

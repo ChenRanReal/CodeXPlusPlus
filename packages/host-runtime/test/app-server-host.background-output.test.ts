@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HostTurnSnapshot } from "@codexhost/harness-adapter";
+import type { HostTurnSnapshot } from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
   REASONING_TRANSCRIPT_COMMAND,
-} from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+} from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 
 import {
   completePiTurn,

@@ -2,7 +2,7 @@ import { appendFile, chmod, mkdir, mkdtemp, rm, symlink, writeFile } from "node:
 import os from "node:os";
 import path from "node:path";
 
-import { HarnessUsageSourceChangedError } from "@codexhost/harness-adapter/usage-statistics";
+import { HarnessUsageSourceChangedError } from "@codexplus/harness-adapter/usage-statistics";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { AntigravityAdapter } from "../src/antigravity-adapter.js";

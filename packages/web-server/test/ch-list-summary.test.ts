@@ -84,7 +84,7 @@ it("lists Threads without loading history or controls", async (t) => {
   assert.ok(
     f.host.requests.every(
       ({ method }) =>
-        !["thread/read", "thread/turns/list", "codexhost/harness/inspect"].includes(method),
+        !["thread/read", "thread/turns/list", "codexplus/harness/inspect"].includes(method),
     ),
   );
 });

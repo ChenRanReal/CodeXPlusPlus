@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node
 import os from "node:os";
 import path from "node:path";
 
-import { harnessSessionImportCandidateSchema } from "@codexhost/shared-contracts";
+import { harnessSessionImportCandidateSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { GrokAdapter } from "../src/grok-adapter.js";
@@ -24,7 +24,7 @@ function userUpdate(sessionId: string, text: string): unknown {
 }
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-grok-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-grok-import-")));
   roots.push(root);
   const home = path.join(root, "grok");
   const cwd = path.join(root, "project");

@@ -1,7 +1,7 @@
 import { setImmediate } from "node:timers/promises";
 
-import type { HostUsage } from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/shared-contracts";
+import type { HostUsage } from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ObservedSessionUsage } from "../src/observed-session-usage.js";
@@ -17,8 +17,8 @@ import {
 } from "./app-server-host-fixture.js";
 
 const threadId = "00000000-0000-4000-8000-000000000001";
-const usageMethod = "codexhost/thread/usage/inspect";
-const steeringMethod = "codexhost/thread/steering/inspect";
+const usageMethod = "codexplus/thread/usage/inspect";
+const steeringMethod = "codexplus/thread/steering/inspect";
 
 function accountControl(accountId: string | null) {
   return {
@@ -76,7 +76,7 @@ describe("Usage inspection request routing", () => {
 
       writeRequest(fixture.desktopInput, {
         id: 2,
-        method: "codexhost/account/refresh",
+        method: "codexplus/account/refresh",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 2))).toMatchObject({

@@ -37,7 +37,7 @@ pub struct TaskbarIdentity {
 }
 
 pub fn current_process_taskbar_identity(host_runtime: &Path) -> TaskbarIdentity {
-    let launcher = env::current_exe().unwrap_or_else(|_| PathBuf::from("codexhost.exe"));
+    let launcher = env::current_exe().unwrap_or_else(|_| PathBuf::from("codexplus.exe"));
     codex_plus_taskbar_identity(&launcher, host_runtime, powershell_executable().as_deref())
 }
 
@@ -141,7 +141,7 @@ fn launch_window_command(
 }
 
 fn starter_executable(launcher: &Path) -> Option<PathBuf> {
-    let candidate = launcher.parent()?.join("codexhost-start.exe");
+    let candidate = launcher.parent()?.join("codexplus-start.exe");
     candidate.is_file().then_some(candidate)
 }
 
@@ -356,15 +356,15 @@ mod tests {
     #[test]
     fn uses_the_repository_launch_window_icon() {
         let root =
-            std::env::temp_dir().join(format!("codexhost-taskbar-icon-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-taskbar-icon-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("scripts/windows")).unwrap();
         let icon = root.join("scripts/windows/CodeXPlusPlus.ico");
         let script = root.join("scripts/windows/Show-CodeXPlusPlusLaunch.ps1");
         std::fs::write(&icon, b"icon").unwrap();
         std::fs::write(&script, b"script").unwrap();
-        let launcher = root.join("target/debug/codexhost.exe");
-        let starter = root.join("target/debug/codexhost-start.exe");
+        let launcher = root.join("target/debug/codexplus.exe");
+        let starter = root.join("target/debug/codexplus-start.exe");
         let powershell = Path::new(r"C:\Program Files\PowerShell\7\pwsh.exe");
 
         let without_starter = codex_plus_taskbar_identity(
@@ -409,7 +409,7 @@ mod tests {
             without_starter.relaunch_command
         );
         assert!(
-            identity.relaunch_command.contains("codexhost-start.exe"),
+            identity.relaunch_command.contains("codexplus-start.exe"),
             "{}",
             identity.relaunch_command
         );
@@ -428,7 +428,7 @@ mod tests {
             r"\\server\share\CodeXPlusPlus.ico"
         );
         let long_script = format!(r#""{}""#, "x".repeat(280));
-        let flag = r#""D:\codexhost-start.exe" --launch-window"#.to_owned();
+        let flag = r#""D:\codexplus-start.exe" --launch-window"#.to_owned();
         assert_eq!(
             first_fitting_shell_property([long_script, flag.clone()]),
             flag
@@ -438,17 +438,17 @@ mod tests {
     #[test]
     fn uses_the_launcher_icon_without_a_repository_launch_window() {
         let identity = codex_plus_taskbar_identity(
-            Path::new(r"C:\Program Files\CodeX++\codexhost.exe"),
+            Path::new(r"C:\Program Files\CodeX++\codexplus.exe"),
             Path::new(r"C:\Program Files\CodeX++\app\host-runtime.mjs"),
             None,
         );
         assert_eq!(
             identity.icon_resource,
-            r"C:\Program Files\CodeX++\codexhost.exe,0"
+            r"C:\Program Files\CodeX++\codexplus.exe,0"
         );
         assert_eq!(
             identity.relaunch_command,
-            r#""C:\Program Files\CodeX++\codexhost.exe""#
+            r#""C:\Program Files\CodeX++\codexplus.exe""#
         );
     }
 

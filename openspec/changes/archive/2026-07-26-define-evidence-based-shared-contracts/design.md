@@ -17,7 +17,7 @@ Gate C 已证明 Pi Native Session 身份、成功/取消 Turn 的稳定原生�
 - 保证 Envelope 校验不要求当前 Codex 未发送的字段，也不丢失透明转发需要的未知字段。
 - 保证 Native Ref 可持久化、可比较、版本化且对非所属 Adapter 保持 opaque。
 - 让 `shared-contracts` 通过自动门禁保持 Browser-safe。
-- 让后续 package 只通过 `@codexhost/shared-contracts` 公共导出消费契约。
+- 让后续 package 只通过 `@codexplus/shared-contracts` 公共导出消费契约。
 
 **Non-Goals:**
 
@@ -121,7 +121,7 @@ Producer 不得把 Transcript、Prompt、Tool 输出、Token、API Key 或 OAuth
 公共层定义最小错误结构：
 
 ```text
-CodexhostError
+CodexplusError
 - code: non-empty string
 - message: non-empty string
 - retryable: boolean
@@ -154,7 +154,7 @@ Runtime Schema 使用 strict object。`code`暂不定义全局 enum；HarnessAda
 - 根 package 公共导出；
 - Shared Contracts Browser boundary 正反例。
 
-测试不得读取 `.codexhost/gate-c/`、用户 Pi Session、本机配置或网络。Gate C 证据只用于确定 Native Ref 语义和测试样例，不把真实 Pi locator 或 Entry ID提交为 Fixture。
+测试不得读取 `.codexplus/gate-c/`、用户 Pi Session、本机配置或网络。Gate C 证据只用于确定 Native Ref 语义和测试样例，不把真实 Pi locator 或 Entry ID提交为 Fixture。
 
 ## Risks / Trade-offs
 

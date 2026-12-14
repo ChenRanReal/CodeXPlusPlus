@@ -4,14 +4,14 @@ import {
   type HarnessModelRef,
   type HarnessSessionCapabilities,
   type HarnessSessionState,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessModelCatalogSchema,
   harnessModelRefSchema,
   harnessPermissionModeCatalogSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   CODEBUDDY_RUNTIME_PROFILE,
   CodeBuddyError,

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { QuestionInteractions } from "../src/question-interactions.js";
 
 function fixture(options: { expiresAt?: string; gate?: Promise<void> } = {}) {

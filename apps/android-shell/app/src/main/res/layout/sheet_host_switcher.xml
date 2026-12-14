@@ -40,7 +40,7 @@
                 android:layout_height="19dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_codexhost_mark" />
+                android:src="@drawable/ic_codexplus_mark" />
         </FrameLayout>
 
         <LinearLayout
@@ -68,7 +68,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sheetCheckUpdateButton"
-            style="@style/Widget.Codexhost.Button.IconTonal"
+            style="@style/Widget.Codexplus.Button.IconTonal"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:contentDescription="@string/check_update"
@@ -124,7 +124,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sheetAddHostButton"
-            style="@style/Widget.Codexhost.Button.Primary"
+            style="@style/Widget.Codexplus.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/add_host"
@@ -135,7 +135,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sheetAllHostsButton"
-            style="@style/Widget.Codexhost.Button.Secondary"
+            style="@style/Widget.Codexplus.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

@@ -7,7 +7,7 @@ use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
-use codexhost_platform::atomic_replace_file;
+use codexplus_platform::atomic_replace_file;
 use serde::{Deserialize, Serialize};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -16,9 +16,9 @@ const ACTIVE_UPDATE_LOCK_FILE: &str = "active-update-v1.lock";
 const STATUS_FILE: &str = "status-v1.json";
 const REQUEST_FILE: &str = "request-v1.json";
 #[cfg(not(target_os = "windows"))]
-const UPDATER_FILE: &str = "codexhost-updater";
+const UPDATER_FILE: &str = "codexplus-updater";
 #[cfg(target_os = "windows")]
-const UPDATER_FILE: &str = "codexhost-updater.exe";
+const UPDATER_FILE: &str = "codexplus-updater.exe";
 const MAX_STATE_FILE_BYTES: u64 = 4 * 1024;
 const UPDATER_READY_TIMEOUT: Duration = Duration::from_secs(10);
 const UPDATER_READY_POLL: Duration = Duration::from_millis(20);
@@ -189,7 +189,7 @@ pub(super) fn update_state_directory() -> io::Result<PathBuf> {
     std::env::var_os("HOME")
         .map(PathBuf::from)
         .filter(|home| home.is_absolute())
-        .map(|home| home.join(".codexhost").join("updates"))
+        .map(|home| home.join(".codexplus").join("updates"))
         .ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::NotFound,
@@ -348,7 +348,7 @@ fn start_pending_update_for(
             .arg("--request")
             .arg(&pending.request_path)
             // npm downloads the update package and needs the same proxy as the Host.
-            .envs(codexhost_platform::proxy_environment());
+            .envs(codexplus_platform::proxy_environment());
         detach_updater(&mut command);
         let mut child = command
             .stdin(Stdio::null())
@@ -401,7 +401,7 @@ mod tests {
             .expect("system time")
             .as_nanos();
         let path =
-            std::env::temp_dir().join(format!("codexhost-{label}-{}-{unique}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-{label}-{}-{unique}", std::process::id()));
         fs::create_dir(&path).expect("create active update fixture");
         path
     }
@@ -466,7 +466,7 @@ mod tests {
         let fixture = fixture_directory("pending-update");
         let root = fixture.join("updates");
         fs::create_dir(&root).expect("create update root");
-        let launcher = fixture.join("codexhost");
+        let launcher = fixture.join("codexplus");
         fs::write(&launcher, b"launcher").expect("write Launcher fixture");
         let expected = write_pending_update(&root, &launcher, 42);
 
@@ -541,7 +541,7 @@ mod tests {
         let fixture = fixture_directory("update-owner");
         let root = fixture.join("updates");
         fs::create_dir(&root).expect("create update root");
-        let launcher = fixture.join("codexhost");
+        let launcher = fixture.join("codexplus");
         fs::write(&launcher, b"launcher").expect("write Launcher fixture");
         let pending = write_pending_update(&root, &launcher, 42);
 
@@ -560,7 +560,7 @@ mod tests {
         let fixture = fixture_directory("incomplete-update");
         let root = fixture.join("updates");
         fs::create_dir(&root).expect("create update root");
-        let launcher = fixture.join("codexhost");
+        let launcher = fixture.join("codexplus");
         fs::write(&launcher, b"launcher").expect("write Launcher fixture");
         let expected = write_pending_update(&root, &launcher, 42);
         fs::remove_file(expected.request_path).expect("remove incomplete request");
@@ -577,7 +577,7 @@ mod tests {
         let fixture = fixture_directory("waiting-update");
         let root = fixture.join("updates");
         fs::create_dir(&root).expect("create update root");
-        let launcher = fixture.join("codexhost");
+        let launcher = fixture.join("codexplus");
         fs::write(&launcher, b"launcher").expect("write Launcher fixture");
         let pending = write_pending_update(&root, &launcher, 42);
         fs::write(

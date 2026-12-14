@@ -1,5 +1,5 @@
-import { reasoningPreviewItemId, type JsonObject, type JsonValue } from "@codexhost/protocol-core";
-import { REASONING_TRANSCRIPT_COMMAND, type HostItemId } from "@codexhost/shared-contracts";
+import { reasoningPreviewItemId, type JsonObject, type JsonValue } from "@codexplus/protocol-core";
+import { REASONING_TRANSCRIPT_COMMAND, type HostItemId } from "@codexplus/shared-contracts";
 
 type Item = JsonObject & { id: string };
 type Unit = {
@@ -47,7 +47,7 @@ function itemEvidence(item: Item): string | null {
   switch (item.type) {
     case "agentMessage": {
       const text =
-        typeof item.codexhostNativeText === "string" ? item.codexhostNativeText : item.text;
+        typeof item.codexplusNativeText === "string" ? item.codexplusNativeText : item.text;
       if (typeof text !== "string" || !text.trimEnd()) return null;
       fields = [text.trimEnd()];
       break;
@@ -246,13 +246,13 @@ function reconcileTurn(previousTurn: JsonObject, refreshedTurn: JsonObject): Jso
     const id = remapped.get(item.id);
     return id === undefined ? item : { ...item, id };
   });
-  const fileOperations = refreshedTurn.codexhostFileOperations;
+  const fileOperations = refreshedTurn.codexplusFileOperations;
   return {
     ...refreshedTurn,
     items,
     // Keep the native file-operation placement attached to the same visible Item.
     ...(Array.isArray(fileOperations) && {
-      codexhostFileOperations: fileOperations.map((operation) => {
+      codexplusFileOperations: fileOperations.map((operation) => {
         if (!isObject(operation) || typeof operation.beforeItemId !== "string") return operation;
         const id = remapped.get(operation.beforeItemId);
         return id === undefined ? operation : { ...operation, beforeItemId: id };

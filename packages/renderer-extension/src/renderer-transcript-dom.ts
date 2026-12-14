@@ -1,10 +1,10 @@
-import { REASONING_TRANSCRIPT_COMMAND } from "@codexhost/shared-contracts";
+import { REASONING_TRANSCRIPT_COMMAND } from "@codexplus/shared-contracts";
 
 export const TRANSCRIPT_ITEM_SELECTOR = "[data-local-conversation-item-target-ids]";
 export const TRANSCRIPT_ITEM_IDS_ATTRIBUTE = "data-local-conversation-item-target-ids";
 export const TRANSCRIPT_TEXT_BODY_SELECTOR = '[data-testid="exec-shell-body"]';
-export const REASONING_SOFT_WRAP_STORAGE_KEY = "codexhost.reasoning-soft-wrap.v1";
-export const REASONING_SOFT_WRAP_CHANGE_EVENT = "codexhost:reasoning-soft-wrap-changed";
+export const REASONING_SOFT_WRAP_STORAGE_KEY = "codexplus.reasoning-soft-wrap.v1";
+export const REASONING_SOFT_WRAP_CHANGE_EVENT = "codexplus:reasoning-soft-wrap-changed";
 
 export function readReasoningTranscriptSoftWrap(ownerWindow: Window): boolean {
   return ownerWindow.localStorage.getItem(REASONING_SOFT_WRAP_STORAGE_KEY) === "true";
@@ -19,7 +19,7 @@ export function installReasoningTranscriptSoftWrap(ownerDocument: Document): () 
   const ownerWindow = ownerDocument.defaultView;
   if (!ownerWindow) return () => {};
   const style = ownerDocument.createElement("style");
-  style.setAttribute("data-codexhost-reasoning-soft-wrap", "true");
+  style.setAttribute("data-codexplus-reasoning-soft-wrap", "true");
   // Scope to the sentinel command, not ordinary terminal output. The native
   // output scroller's w-max child must also shrink for wrapping to take effect.
   const body = `${TRANSCRIPT_TEXT_BODY_SELECTOR}:has([aria-label="$ ${REASONING_TRANSCRIPT_COMMAND}"])`;
@@ -71,7 +71,7 @@ function itemIdCount(node: Element): number {
 
 /**
  * Codex renders transcript text for the Command Execution lane only, and it is
- * the lane codexhost projects external Harness Reasoning through. This records
+ * the lane codexplus projects external Harness Reasoning through. This records
  * bounded structural counts so a Desktop update that drops the lane, or stops
  * publishing Item ids, is detected instead of silently hiding projected text.
  */

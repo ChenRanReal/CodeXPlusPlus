@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UsageMeter } from "@codexhost/session-runtime/usage-metering";
+import { UsageMeter } from "@codexplus/session-runtime/usage-metering";
 
 const prices = { find: () => null };
 function timing(

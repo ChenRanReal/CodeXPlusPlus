@@ -1,4 +1,4 @@
-import { parseHostUsage, type HostUsage } from "@codexhost/harness-adapter";
+import { parseHostUsage, type HostUsage } from "@codexplus/harness-adapter";
 import type {
   QoderContextUsage,
   SDKAssistantMessage,

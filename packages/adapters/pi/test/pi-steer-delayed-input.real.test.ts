@@ -5,8 +5,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { it } from "vitest";
-import type { HarnessSession, HostEvent } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessSession, HostEvent } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { PiAdapter } from "../src/pi-adapter.js";
 import {
   PiRpcSession,
@@ -14,17 +14,17 @@ import {
   piRpcProcessCommand,
 } from "../src/pi-rpc-session.js";
 
-const enabled = (process.env.CODEXHOST_STEER_REAL_HARNESSES ?? "").split(",").includes("pi");
+const enabled = (process.env.CODEXPLUS_STEER_REAL_HARNESSES ?? "").split(",").includes("pi");
 
 // An opt-in native regression. Only the extra input hook is controlled; the Adapter,
 // CLI, Model and persisted history are real. Uses existing auth and Model quota.
 it.runIf(enabled)(
   "preserves the completed Pi Turn and recovers without replaying late input",
   async () => {
-    const cwd = await mkdtemp(path.join(os.tmpdir(), "codexhost-steer-delayed-"));
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "codexplus-steer-delayed-"));
     const log = path.join(cwd, "native-hook.jsonl");
     const extension = path.join(cwd, "delayed-input.ts");
-    const marker = `CODEXHOST_DELAYED_STEER_${randomUUID().replaceAll("-", "")}`;
+    const marker = `CODEXPLUS_DELAYED_STEER_${randomUUID().replaceAll("-", "")}`;
     await writeFile(
       extension,
       `import { appendFileSync } from "node:fs";
@@ -265,7 +265,7 @@ export default function (pi) {
         });
         throw error;
       } finally {
-        const reportDirectory = path.resolve(".codexhost", "native-steer-real", "pi-delayed-input");
+        const reportDirectory = path.resolve(".codexplus", "native-steer-real", "pi-delayed-input");
         await mkdir(reportDirectory, { recursive: true });
         await writeFile(
           path.join(reportDirectory, "result.json"),

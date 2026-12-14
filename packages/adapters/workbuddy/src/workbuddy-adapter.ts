@@ -1,11 +1,11 @@
-import { CodeBuddyAdapter, type CodeBuddyAdapterOptions } from "@codexhost/adapter-codebuddy";
+import { CodeBuddyAdapter, type CodeBuddyAdapterOptions } from "@codexplus/adapter-codebuddy";
 import type {
   HarnessModelCatalog,
   HarnessResult,
   HarnessSession,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
-import type { HarnessAccountSnapshot } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HarnessAccountSnapshot } from "@codexplus/shared-contracts";
 import { readWorkBuddyCreditBalance } from "./account-credits.js";
 import type { WorkBuddyAccountStore } from "./accounts.js";
 import { workBuddyInvocation } from "./command.js";

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export const RUNTIME_STATUS_METHOD = "codexhost/runtime/status";
-export const REMOTE_UPDATE_METHOD = "codexhost/remote/update";
+export const RUNTIME_STATUS_METHOD = "codexplus/runtime/status";
+export const REMOTE_UPDATE_METHOD = "codexplus/remote/update";
 export const remoteUpdatePhaseSchema = z.enum([
   "idle",
   "installing",
@@ -29,7 +29,7 @@ export const remoteUpdateParamsSchema = z
 export type RuntimeStatus = z.infer<typeof runtimeStatusSchema>;
 export type RemoteUpdateParams = z.infer<typeof remoteUpdateParamsSchema>;
 
-export const REMOTE_SSH_SETUP_METHOD = "codexhost/remote/ssh-setup";
+export const REMOTE_SSH_SETUP_METHOD = "codexplus/remote/ssh-setup";
 export const remoteSshSetupParamsSchema = z
   .object({
     hostname: z

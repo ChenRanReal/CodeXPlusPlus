@@ -22,7 +22,7 @@ When `agy acp` sends `session/request_permission`, the Adapter projects `HostApp
 - Command executions (`run_command` / `kind: "execute"`) and file-mutating calls (`write_file`, `edit_file`, `kind: "edit" | "delete"`) receive categorized titles and descriptions synthesized from the native `toolCall` payload.
 - Cancelling a Turn or closing a Session resolves pending permission callbacks with `{ outcome: { outcome: "cancelled" } }` and emits `interaction.closed` before `turn.completed`.
 
-Actual permission evaluation belongs entirely to `agy acp`; `codexhost` does not maintain a parallel allow/ask/deny ruleset or workspace path filter.
+Actual permission evaluation belongs entirely to `agy acp`; `codexplus` does not maintain a parallel allow/ask/deny ruleset or workspace path filter.
 
 ## Native Question Elicitation
 
@@ -39,4 +39,4 @@ Focused unit tests cover permission mode catalog decoding, live `session/set_mod
 npx vitest run -c tests/vitest.config.js packages/adapters/antigravity/test/permission-modes.test.ts packages/adapters/antigravity/test/skip-permissions.test.ts packages/adapters/antigravity/test/acp-projection.test.ts packages/adapters/antigravity/test/antigravity-adapter.test.ts
 ```
 
-Opt-in real CLI integration (`CODEXHOST_RUN_ANTIGRAVITY_QUESTION_REAL=1`) verifies live `elicitation/create` round-trip, Turn cancellation while a question is open, and `session/resume` history restoration against an installed `agy` binary.
+Opt-in real CLI integration (`CODEXPLUS_RUN_ANTIGRAVITY_QUESTION_REAL=1`) verifies live `elicitation/create` round-trip, Turn cancellation while a question is open, and `session/resume` history restoration against an installed `agy` binary.

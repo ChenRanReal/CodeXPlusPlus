@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { HarnessLocalPage } from "@codexhost/harness-adapter/plugin";
+import type { HarnessLocalPage } from "@codexplus/harness-adapter/plugin";
 import { ZcodeError } from "../errors.js";
 import type { CaptchaConfig } from "./config.js";
 import {

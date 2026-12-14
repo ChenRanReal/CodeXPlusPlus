@@ -11,7 +11,7 @@ import {
 
 export const usage = `usage: npm stop
 
-Stop this user's local codexhost services across worktrees:
+Stop this user's local codexplus services across worktrees:
   Web previews/watchers and background Web, managed Codex Desktop, Hosts and Console.
 Running tasks and Web terminals are interrupted. No data or build files are removed.
 The invoking worktree does not need to be built. Run from a separate terminal,
@@ -54,17 +54,17 @@ export async function stopDevelopment({
     }
   }
   if (targets.length === 0) {
-    log("codexhost stop: no managed local services are running");
+    log("codexplus stop: no managed local services are running");
     return;
   }
   log(
-    "codexhost stop: stopping local services across worktrees; running tasks will be interrupted",
+    "codexplus stop: stopping local services across worktrees; running tasks will be interrupted",
   );
   // An SSH client's listener is not stopped here, but it relaunches the shared Host on demand.
   const remoteListeners = processes.filter(isRemoteAppServerListener);
   for (const listener of remoteListeners) {
     log(
-      `codexhost stop: an SSH client is connected through remote listener PID ${listener.pid}; ` +
+      `codexplus stop: an SSH client is connected through remote listener PID ${listener.pid}; ` +
         "it restarts the shared Host until that client disconnects",
     );
   }
@@ -80,7 +80,7 @@ export async function stopDevelopment({
     "console",
   ]) {
     for (const target of targets.filter((candidate) => candidate.kind === kind)) {
-      log(`codexhost stop: stopping ${kind} (PID ${target.pid})`);
+      log(`codexplus stop: stopping ${kind} (PID ${target.pid})`);
       // One stuck service must not leave every later service running.
       try {
         await stop(target, { list });
@@ -89,7 +89,7 @@ export async function stopDevelopment({
         if (supervisor) await wait(supervisor, { list });
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
-        log(`codexhost stop: ${kind} (PID ${target.pid}) was not stopped: ${reason}`);
+        log(`codexplus stop: ${kind} (PID ${target.pid}) was not stopped: ${reason}`);
         failures.push(`${kind} PID ${target.pid}`);
       }
     }
@@ -107,13 +107,13 @@ export async function stopDevelopment({
         : "Managed services are still running or were started during stop; do not start interfaces concurrently",
     );
   }
-  log("codexhost stop: local services stopped; session data and configuration were preserved");
+  log("codexplus stop: local services stopped; session data and configuration were preserved");
 }
 
 const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
 if (invoked === import.meta.url) {
   stopDevelopment().catch((error) => {
-    console.error(`codexhost stop: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`codexplus stop: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   });
 }

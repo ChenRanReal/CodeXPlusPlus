@@ -23,8 +23,8 @@ async function setup(openLocalPage: (url: string) => Promise<LocalPageHandle>) {
     openLocalPage,
   });
   const environment = {
-    CODEXHOST_CONTROL_PORT: String(address.port),
-    CODEXHOST_CONTROL_NONCE: nonce,
+    CODEXPLUS_CONTROL_PORT: String(address.port),
+    CODEXPLUS_CONTROL_NONCE: nonce,
   };
   return {
     server,
@@ -77,7 +77,7 @@ describe("Owned Desktop local pages", () => {
       const wrong = required(
         createLocalPageOpener({
           ...fixture.environment,
-          CODEXHOST_CONTROL_NONCE: "0".repeat(32),
+          CODEXPLUS_CONTROL_NONCE: "0".repeat(32),
         }),
       );
       await expect(wrong(url)).rejects.toThrow("unavailable");

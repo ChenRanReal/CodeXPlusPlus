@@ -3,7 +3,7 @@ import {
   delegationCliHelp,
   DELEGATION_HELP,
 } from "../../packages/host-runtime/src/delegation-cli-help.js";
-import { CODEXHOST_DELEGATION_SKILL } from "../../packages/host-runtime/src/delegation-skill.js";
+import { CODEXPLUS_DELEGATION_SKILL } from "../../packages/host-runtime/src/delegation-skill.js";
 
 import type { DelegationEvalCase, DelegationEvalRule } from "./cases.js";
 
@@ -45,8 +45,8 @@ export function buildDelegationEvalSystemPrompt(
 
   const header =
     surface === "antigravity"
-      ? `${ANTIGRAVITY_DELEGATION_INSTRUCTIONS}\n\n${CODEXHOST_DELEGATION_SKILL}`
-      : CODEXHOST_DELEGATION_SKILL;
+      ? `${ANTIGRAVITY_DELEGATION_INSTRUCTIONS}\n\n${CODEXPLUS_DELEGATION_SKILL}`
+      : CODEXPLUS_DELEGATION_SKILL;
 
   return [
     header.trim(),

@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 function fakeExecutable(): { directory: string; executable: string } {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "codexhost-opencode-adapter-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "codexplus-opencode-adapter-"));
   directories.push(directory);
   const executable = path.join(
     directory,
@@ -52,11 +52,11 @@ describe("OpenCode executable resolution", () => {
   });
 
   it("finds the documented user install directory outside a Finder-style PATH", () => {
-    const homeDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "codexhost-opencode-home-"));
+    const homeDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "codexplus-opencode-home-"));
     directories.push(homeDirectory);
     // A PATH that cannot contain a host-installed opencode keeps this assertion
     // about the install-root fallback, not about the machine running the tests.
-    const emptyPath = fs.mkdtempSync(path.join(os.tmpdir(), "codexhost-opencode-path-"));
+    const emptyPath = fs.mkdtempSync(path.join(os.tmpdir(), "codexplus-opencode-path-"));
     directories.push(emptyPath);
     const executable = path.join(homeDirectory, ".opencode", "bin", "opencode");
     fs.mkdirSync(path.dirname(executable), { recursive: true });
@@ -72,7 +72,7 @@ describe("OpenCode executable resolution", () => {
   });
 
   it("reports an unavailable installation without falling back to the SDK launcher", () => {
-    const homeDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "codexhost-opencode-home-"));
+    const homeDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "codexplus-opencode-home-"));
     directories.push(homeDirectory);
     expect(() =>
       resolveOpenCodeExecutable({ environment: { PATH: "" }, homeDirectory, platform: "linux" }),

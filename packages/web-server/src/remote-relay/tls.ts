@@ -5,13 +5,13 @@ import {
   type ServerHttp2Stream,
 } from "node:http2";
 import { createSecureContext, createServer as createTlsServer, type SecureContext } from "node:tls";
-import { readClientHello } from "@codexhost/remote-relay/client-hello";
+import { readClientHello } from "@codexplus/remote-relay/client-hello";
 import {
   connectionWindowSize,
   headers,
   paths,
   streamWindowSize,
-} from "@codexhost/remote-relay/protocol";
+} from "@codexplus/remote-relay/protocol";
 import type { RequestTrust } from "../request-trust.ts";
 import { HTTP_KEEP_ALIVE_TIMEOUT } from "../http-server.ts";
 

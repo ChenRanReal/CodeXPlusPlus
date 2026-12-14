@@ -197,7 +197,7 @@ describe("SourceService", () => {
 
   it("stops a reviewing Thread when the issue closes or loses the assignee", async () => {
     const store = await temporaryStore();
-    await store.addSource({ ...SETTINGS, assignee: "codexhost" });
+    await store.addSource({ ...SETTINGS, assignee: "codexplus" });
     const cancelled: string[] = [];
     const fetchImpl = (async (url: string | URL | Request) => {
       const target = String(url);
@@ -227,7 +227,7 @@ describe("SourceService", () => {
     expect(cancelled).toEqual(["thread-1"]);
     expect((await service.inbox())[0]).toMatchObject({
       status: "stopped",
-      stopReason: expect.stringContaining("codexhost"),
+      stopReason: expect.stringContaining("codexplus"),
     });
   });
 });

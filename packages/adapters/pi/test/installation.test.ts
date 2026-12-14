@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ run: vi.fn(), fetch: vi.fn(), resolve: vi.fn() }));
-vi.mock("@codexhost/harness-discovery", async (original) => ({
+vi.mock("@codexplus/harness-discovery", async (original) => ({
   ...(await original<object>()),
   runInstallationCommand: mocks.run,
   fetchInstallationText: mocks.fetch,
@@ -14,7 +14,7 @@ import { resolvePiUninstaller } from "../src/uninstall.js";
 
 describe("Pi native version maintenance", () => {
   it("removes the managed launcher and releases while preserving Pi settings", async () => {
-    const agent = await mkdtemp(path.join(tmpdir(), "codexhost-pi-uninstall-"));
+    const agent = await mkdtemp(path.join(tmpdir(), "codexplus-pi-uninstall-"));
     try {
       const install = path.join(agent, "install");
       const bin = path.join(agent, "bin");
@@ -49,7 +49,7 @@ describe("Pi native version maintenance", () => {
   });
 
   it("uses the selected installation and pi update, not an unrelated npm prefix", async () => {
-    const environment = { CODEXHOST_PI_COMMAND: "/chosen/pi" };
+    const environment = { CODEXPLUS_PI_COMMAND: "/chosen/pi" };
     mocks.resolve.mockReturnValue("/chosen/pi");
     mocks.fetch.mockResolvedValue(JSON.stringify({ version: "0.85.2" }));
     let version = "0.85.1";

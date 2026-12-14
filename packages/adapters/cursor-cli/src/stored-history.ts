@@ -1,9 +1,9 @@
 import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import type { HarnessResult, HostThreadSnapshot, StoredHistory } from "@codexhost/harness-adapter";
-import type { ReadStoredHistoryInput } from "@codexhost/harness-adapter";
-import { harnessSessionCapabilitiesSchema } from "@codexhost/shared-contracts";
+import type { HarnessResult, HostThreadSnapshot, StoredHistory } from "@codexplus/harness-adapter";
+import type { ReadStoredHistoryInput } from "@codexplus/harness-adapter";
+import { harnessSessionCapabilitiesSchema } from "@codexplus/shared-contracts";
 
 import { CURSOR_CAPABILITIES } from "./models.js";
 import { cursorSessionDirectory, readCursorNativeHistory } from "./native-history.js";
@@ -72,7 +72,7 @@ export function readCursorStoredHistory(
 }
 
 function snapshotFile(sessionId: string, environment: NodeJS.ProcessEnv): string {
-  return path.join(cursorSessionDirectory(sessionId, environment), "codexhost-snapshot.json");
+  return path.join(cursorSessionDirectory(sessionId, environment), "codexplus-snapshot.json");
 }
 
 function storedSnapshot(value: unknown, sessionId: string): HostThreadSnapshot | undefined {

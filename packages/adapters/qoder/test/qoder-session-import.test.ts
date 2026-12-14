@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { harnessSessionImportCandidateSchema } from "@codexhost/shared-contracts";
+import { harnessSessionImportCandidateSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { QoderAdapter } from "../src/qoder-adapter.js";
@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 async function project(): Promise<string> {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-qoder-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-qoder-import-")));
   roots.push(root);
   const cwd = path.join(root, "project");
   await mkdir(cwd);

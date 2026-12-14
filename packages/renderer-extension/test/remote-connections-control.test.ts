@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { remoteSshSetupParamsSchema, type RuntimeStatus } from "@codexhost/shared-contracts";
+import { remoteSshSetupParamsSchema, type RuntimeStatus } from "@codexplus/shared-contracts";
 import {
   createRemoteConnectionsControl,
   remoteUpdateTarget,

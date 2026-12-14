@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/adapter-qoder-cn",
+  "name": "@codexplus/adapter-qoder-cn",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@codexhost/adapter-qoder": "0.0.0",
-    "@codexhost/harness-adapter": "0.0.0"
+    "@codexplus/adapter-qoder": "0.0.0",
+    "@codexplus/harness-adapter": "0.0.0"
   }
 }

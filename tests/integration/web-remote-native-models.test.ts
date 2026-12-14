@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it, onTestFinished } from "vitest";
-import { officialCodexModelRef, harnessModelRefKey } from "@codexhost/shared-contracts";
+import { officialCodexModelRef, harnessModelRefKey } from "@codexplus/shared-contracts";
 import { RemoteSessions, remoteSessionId } from "../../packages/web-server/src/remote-sessions.ts";
 import { EventHub, RpcRegistry, StreamRegistry } from "../../packages/web-server/src/transport.ts";
 import {

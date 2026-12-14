@@ -1,7 +1,7 @@
 import {
   THREAD_MANUAL_COMPACTION_STARTED_METHOD,
   threadManualCompactionStartedSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -29,7 +29,7 @@ export interface RendererMessageTarget {
  *
  * Desktop's Renderer passes a Host notification on to the Manager, and so to
  * addNotificationCallback, only when the method is in its own app-server
- * notification table, which drops codexhost methods. The Electron main process
+ * notification table, which drops codexplus methods. The Electron main process
  * still posts every Host notification to the window as an `mcp-notification`
  * message, so this binding reads that message. Window messages are dispatched
  * in arrival order, so the registration exists before Desktop handles the
@@ -76,7 +76,7 @@ export function installRendererManualCompaction(
     if (
       !isRecord(conversation) ||
       conversation.id !== threadId ||
-      conversation.modelProvider !== "codexhost"
+      conversation.modelProvider !== "codexplus"
     ) {
       return;
     }

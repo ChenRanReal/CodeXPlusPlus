@@ -12,8 +12,8 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { CallToolResultSchema, ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import { jsonObjectSchema } from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { jsonObjectSchema } from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { createDesktopMcpBridge, runDesktopMcpClient } from "../src/desktop-mcp-bridge.js";
 import { JsonLineCollector } from "./app-server-host-fixture.js";
 
@@ -356,7 +356,7 @@ process.stdout.write(JSON.stringify(process.argv.includes("features.plugins=fals
     if (!bridge) throw new Error("Fixture bridge unavailable");
     cleanup.push(() => bridge.close());
     const overrides = JSON.parse(
-      String(bridge.environment.CODEXHOST_DESKTOP_BROWSER_MCP_ARGUMENTS),
+      String(bridge.environment.CODEXPLUS_DESKTOP_BROWSER_MCP_ARGUMENTS),
     ) as string[];
     expect(overrides.filter((value) => value !== "-c").map((value) => value.split("=")[0])).toEqual(
       [
@@ -400,7 +400,7 @@ process.stdout.write(JSON.stringify(process.argv.includes("features.plugins=fals
     cleanup.push(() => globalPolicy.close());
     const globalOverrides = (
       JSON.parse(
-        String(globalPolicy.environment.CODEXHOST_DESKTOP_BROWSER_MCP_ARGUMENTS),
+        String(globalPolicy.environment.CODEXPLUS_DESKTOP_BROWSER_MCP_ARGUMENTS),
       ) as string[]
     )
       .filter((argument) => argument !== "-c")
@@ -418,7 +418,7 @@ process.stdout.write(JSON.stringify(process.argv.includes("features.plugins=fals
     });
     if (!unavailablePolicy) throw new Error("Fixture bridge unavailable");
     cleanup.push(() => unavailablePolicy.close());
-    const skipped = String(unavailablePolicy.environment.CODEXHOST_DESKTOP_BROWSER_MCP_ARGUMENTS);
+    const skipped = String(unavailablePolicy.environment.CODEXPLUS_DESKTOP_BROWSER_MCP_ARGUMENTS);
     expect(skipped).toContain("mcp_servers.node_repl.command");
     expect(skipped).not.toContain("mcp_servers.cua_repl");
   },
@@ -547,7 +547,7 @@ process.stdout.write(JSON.stringify(process.argv.includes("features.plugins=fals
     cleanup.push(() => bridge.close());
 
     const overrides = JSON.parse(
-      String(bridge.environment.CODEXHOST_DESKTOP_BROWSER_MCP_ARGUMENTS),
+      String(bridge.environment.CODEXPLUS_DESKTOP_BROWSER_MCP_ARGUMENTS),
     ) as string[];
     const overrideMap = new Map(
       overrides
@@ -669,7 +669,7 @@ process.stdout.write(JSON.stringify(process.argv.includes("features.plugins=fals
       command: "./scripts/launch_codex_app_tools_mcp",
     });
     expect(relativeCommandRewritten.command).toBe(process.execPath);
-    expect((relativeCommandRewritten.args as string[])[1]).toBe("--codexhost-desktop-mcp-client");
+    expect((relativeCommandRewritten.args as string[])[1]).toBe("--codexplus-desktop-mcp-client");
 
     // Reject untrusted paths, missing pipe env_vars, or non-server.mjs entrypoints.
     const untrustedScript = path.join(root, "evil.mjs");

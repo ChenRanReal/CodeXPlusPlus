@@ -27,8 +27,8 @@ describe("Remote Control app-server bridge", () => {
     expect(nodeCompatibleWindowsPath("\\\\?\\UNC\\server\\share\\host-runtime.mjs")).toBe(
       "\\\\server\\share\\host-runtime.mjs",
     );
-    expect(nodeCompatibleWindowsPath("C:\\codexhost\\host-runtime.mjs")).toBe(
-      "C:\\codexhost\\host-runtime.mjs",
+    expect(nodeCompatibleWindowsPath("C:\\codexplus\\host-runtime.mjs")).toBe(
+      "C:\\codexplus\\host-runtime.mjs",
     );
   });
 
@@ -36,8 +36,8 @@ describe("Remote Control app-server bridge", () => {
     const plan = createRemoteControlAppServerPlan({
       arguments: ["-c", "features.code_mode_host=true", "app-server"],
       environment: {
-        CODEXHOST_HOST_NODE_PATH: "\\\\?\\C:\\Program Files\\nodejs\\node.exe",
-        CODEXHOST_HOST_RUNTIME_PATH: "\\\\?\\C:\\codexhost\\host-runtime.mjs",
+        CODEXPLUS_HOST_NODE_PATH: "\\\\?\\C:\\Program Files\\nodejs\\node.exe",
+        CODEXPLUS_HOST_RUNTIME_PATH: "\\\\?\\C:\\codexplus\\host-runtime.mjs",
         LOCALAPPDATA: path.resolve("fixture", "local-app-data"),
       },
       platform: "win32",
@@ -46,11 +46,11 @@ describe("Remote Control app-server bridge", () => {
     });
 
     expect(plan?.descriptor.nodePath).toBe("C:\\Program Files\\nodejs\\node.exe");
-    expect(plan?.descriptor.runtimePath).toBe("C:\\codexhost\\host-runtime.mjs");
+    expect(plan?.descriptor.runtimePath).toBe("C:\\codexplus\\host-runtime.mjs");
     expect(plan?.officialArguments).toEqual(["-c", "features.code_mode_host=true", "app-server"]);
     expect(plan?.environment).toMatchObject({
       [REMOTE_CONTROL_BRIDGE_NODE_ENV]: "C:\\Program Files\\nodejs\\node.exe",
-      [REMOTE_CONTROL_BRIDGE_RUNTIME_ENV]: "C:\\codexhost\\host-runtime.mjs",
+      [REMOTE_CONTROL_BRIDGE_RUNTIME_ENV]: "C:\\codexplus\\host-runtime.mjs",
     });
   });
 
@@ -58,8 +58,8 @@ describe("Remote Control app-server bridge", () => {
     const nodePath = path.resolve("fixture", "node.exe");
     const runtimePath = path.resolve("fixture", "host-runtime.mjs");
     const environment = {
-      CODEXHOST_HOST_NODE_PATH: nodePath,
-      CODEXHOST_HOST_RUNTIME_PATH: runtimePath,
+      CODEXPLUS_HOST_NODE_PATH: nodePath,
+      CODEXPLUS_HOST_RUNTIME_PATH: runtimePath,
       CODEX_HOME: path.resolve("fixture", "codex-home"),
       LOCALAPPDATA: path.resolve("fixture", "local-app-data"),
     };
@@ -73,9 +73,9 @@ describe("Remote Control app-server bridge", () => {
     });
 
     expect(plan).not.toBeNull();
-    expect(plan?.pipePath).toBe("\\\\.\\pipe\\codexhost-remote-control-42-fixture-id");
+    expect(plan?.pipePath).toBe("\\\\.\\pipe\\codexplus-remote-control-42-fixture-id");
     expect(plan?.descriptorPath).toBe(
-      path.join(environment.LOCALAPPDATA, "codexhost", "remote-control-bridge-v1.json"),
+      path.join(environment.LOCALAPPDATA, "codexplus", "remote-control-bridge-v1.json"),
     );
     expect(plan?.descriptor).toEqual({
       schemaVersion: 1,
@@ -99,8 +99,8 @@ describe("Remote Control app-server bridge", () => {
       createRemoteControlAppServerPlan({
         arguments: ["app-server"],
         environment: {
-          CODEXHOST_HOST_NODE_PATH: "/opt/codexhost/node",
-          CODEXHOST_HOST_RUNTIME_PATH: "/opt/codexhost/host-runtime.mjs",
+          CODEXPLUS_HOST_NODE_PATH: "/opt/codexplus/node",
+          CODEXPLUS_HOST_RUNTIME_PATH: "/opt/codexplus/host-runtime.mjs",
         },
         platform: "darwin",
       }),
@@ -111,8 +111,8 @@ describe("Remote Control app-server bridge", () => {
     const plan = createRemoteControlAppServerPlan({
       arguments: ["app-server"],
       environment: {
-        CODEXHOST_HOST_NODE_PATH: path.resolve("fixture", "node.exe"),
-        CODEXHOST_HOST_RUNTIME_PATH: path.resolve("fixture", "host-runtime.mjs"),
+        CODEXPLUS_HOST_NODE_PATH: path.resolve("fixture", "node.exe"),
+        CODEXPLUS_HOST_RUNTIME_PATH: path.resolve("fixture", "host-runtime.mjs"),
         LOCALAPPDATA: path.resolve("fixture", "local-app-data"),
       },
       platform: "win32",
@@ -122,8 +122,8 @@ describe("Remote Control app-server bridge", () => {
     expect(plan).not.toBeNull();
 
     const childEnvironment = officialEnvironment(plan?.environment ?? {});
-    expect(childEnvironment).not.toHaveProperty("CODEXHOST_HOST_NODE_PATH");
-    expect(childEnvironment).not.toHaveProperty("CODEXHOST_HOST_RUNTIME_PATH");
+    expect(childEnvironment).not.toHaveProperty("CODEXPLUS_HOST_NODE_PATH");
+    expect(childEnvironment).not.toHaveProperty("CODEXPLUS_HOST_RUNTIME_PATH");
     expect(childEnvironment).toMatchObject({
       [REMOTE_CONTROL_BRIDGE_PIPE_ENV]: plan?.pipePath,
       [REMOTE_CONTROL_BRIDGE_NODE_ENV]: path.resolve("fixture", "node.exe"),
@@ -136,8 +136,8 @@ describe("Remote Control app-server bridge", () => {
       createRemoteControlAppServerPlan({
         arguments: ["app-server"],
         environment: {
-          CODEXHOST_HOST_NODE_PATH: "node.exe",
-          CODEXHOST_HOST_RUNTIME_PATH: "host-runtime.mjs",
+          CODEXPLUS_HOST_NODE_PATH: "node.exe",
+          CODEXPLUS_HOST_RUNTIME_PATH: "host-runtime.mjs",
           LOCALAPPDATA: path.resolve("fixture", "local-app-data"),
         },
         platform: "win32",
@@ -151,13 +151,13 @@ describe("Remote Control app-server bridge", () => {
   });
 
   it("atomically publishes the current Host Runtime rendezvous", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-control-descriptor-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-control-descriptor-"));
     try {
       const plan = createRemoteControlAppServerPlan({
         arguments: ["app-server"],
         environment: {
-          CODEXHOST_HOST_NODE_PATH: path.resolve("fixture", "node.exe"),
-          CODEXHOST_HOST_RUNTIME_PATH: path.resolve("fixture", "host-runtime.mjs"),
+          CODEXPLUS_HOST_NODE_PATH: path.resolve("fixture", "node.exe"),
+          CODEXPLUS_HOST_RUNTIME_PATH: path.resolve("fixture", "host-runtime.mjs"),
           LOCALAPPDATA: root,
         },
         platform: "win32",
@@ -172,8 +172,8 @@ describe("Remote Control app-server bridge", () => {
       const replacement = createRemoteControlAppServerPlan({
         arguments: ["app-server"],
         environment: {
-          CODEXHOST_HOST_NODE_PATH: path.resolve("fixture", "node.exe"),
-          CODEXHOST_HOST_RUNTIME_PATH: path.resolve("fixture", "host-runtime.mjs"),
+          CODEXPLUS_HOST_NODE_PATH: path.resolve("fixture", "node.exe"),
+          CODEXPLUS_HOST_RUNTIME_PATH: path.resolve("fixture", "host-runtime.mjs"),
           LOCALAPPDATA: root,
         },
         platform: "win32",
@@ -193,7 +193,7 @@ describe("Remote Control app-server bridge", () => {
 
   it("sanitizes the random pipe identity without accepting an empty identity", () => {
     expect(remoteControlBridgePipePath(7, "safe:fixture/id")).toBe(
-      "\\\\.\\pipe\\codexhost-remote-control-7-safefixtureid",
+      "\\\\.\\pipe\\codexplus-remote-control-7-safefixtureid",
     );
     expect(() => remoteControlBridgePipePath(7, "///")).toThrow(
       "Remote Control bridge instance ID is invalid",
@@ -227,7 +227,7 @@ describe("Remote Control app-server bridge", () => {
       await listener.listen();
       const child = spawn(
         process.execPath,
-        [path.resolve("packages/host-runtime/dist/main.js"), "--codexhost-remote-control-bridge"],
+        [path.resolve("packages/host-runtime/dist/main.js"), "--codexplus-remote-control-bridge"],
         {
           env: { ...process.env, [REMOTE_CONTROL_BRIDGE_PIPE_ENV]: pipePath },
           stdio: ["pipe", "pipe", "pipe"],
@@ -248,7 +248,7 @@ describe("Remote Control app-server bridge", () => {
         await vi.waitFor(
           () =>
             expect({ stdout, stderr, exitCode: child.exitCode }).toMatchObject({
-              stdout: expect.stringContaining('"codexhost/remote-control-bridge/ready"'),
+              stdout: expect.stringContaining('"codexplus/remote-control-bridge/ready"'),
               exitCode: null,
             }),
           { timeout: 10_000 },

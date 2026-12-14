@@ -2,8 +2,8 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PromptResponse } from "@agentclientprotocol/sdk";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { CursorSession } from "../src/adapter.js";
 import { CursorTransport } from "../src/transport.js";
 

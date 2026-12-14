@@ -1,4 +1,4 @@
-import type { HarnessError } from "@codexhost/harness-adapter";
+import type { HarnessError } from "@codexplus/harness-adapter";
 
 /** First Claude Code release whose Session settings report Ultracode. */
 export const CLAUDE_ULTRACODE_MINIMUM_VERSION = "2.1.154";

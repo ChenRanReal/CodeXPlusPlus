@@ -2,16 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { CODEBUDDY_DELEGATION_INSTRUCTIONS, codeBuddyInvocation } from "../src/command.js";
 import { CodeBuddyAdapter } from "../src/codebuddy-adapter.js";
 import { fixture } from "./fixtures.js";
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
-vi.mock("@codexhost/harness-discovery", async (original) => ({
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
+vi.mock("@codexplus/harness-discovery", async (original) => ({
   ...(await original<Record<string, unknown>>()),
   resolveHarnessExecutable: () => ({ executable: process.execPath }),
 }));
 const runtime = {
-  CODEXHOST_CLI_PATH: "/configured/cli with spaces",
-  CODEXHOST_RUNTIME_ENDPOINT: "/configured/runtime",
-  CODEXHOST_RUNTIME_TOKEN: "private-test-runtime-token",
-  CODEXHOST_THREAD_ID: "parent-thread",
+  CODEXPLUS_CLI_PATH: "/configured/cli with spaces",
+  CODEXPLUS_RUNTIME_ENDPOINT: "/configured/runtime",
+  CODEXPLUS_RUNTIME_TOKEN: "private-test-runtime-token",
+  CODEXPLUS_THREAD_ID: "parent-thread",
 };
 describe("CodeBuddy cross-Harness delegation", () => {
   it("makes the configured CLI discoverable in native ACP without expanding secrets into arguments", () => {
@@ -29,7 +29,7 @@ describe("CodeBuddy cross-Harness delegation", () => {
       "--no-session-persistence",
     ]);
     expect(
-      codeBuddyInvocation({ ...runtime, CODEXHOST_RUNTIME_TOKEN: undefined }, false).arguments,
+      codeBuddyInvocation({ ...runtime, CODEXPLUS_RUNTIME_TOKEN: undefined }, false).arguments,
     ).toEqual(["--acp"]);
   });
 
@@ -37,7 +37,7 @@ describe("CodeBuddy cross-Harness delegation", () => {
     const native = fixture();
     const adapter = new CodeBuddyAdapter({
       ...native,
-      environment: { ...runtime, CODEXHOST_THREAD_ID: "stale-parent" },
+      environment: { ...runtime, CODEXPLUS_THREAD_ID: "stale-parent" },
     });
     try {
       expect(

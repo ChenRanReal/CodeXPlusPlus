@@ -1,10 +1,10 @@
-import type { HarnessSessionState } from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { HarnessSessionState } from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   THREAD_CATALOG_READ_METHOD,
   hostThreadIdSchema,
   threadCatalogReadResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { OfficialRuntimeClient } from "../src/codex-runtime/official-runtime-scope.js";
 import { OfficialAdmissionError } from "../src/codex-runtime/official-work-gate.js";
@@ -58,7 +58,7 @@ it("returns external-only metadata when lazy admission is explicitly unavailable
   cleanup.push(() => stopFixture(fixture));
   await vi.waitFor(async () => expect(await fixture.mappingStore.listThreads()).toEqual([]));
   const started = await fixture.host.handleClientRequest("thread/start", {
-    model: "codexhost/pi-native",
+    model: "codexplus/pi-native",
     cwd: "/synthetic",
   });
   expect(started).toHaveProperty("result");
@@ -116,9 +116,9 @@ it.each([false, true])(
       return result;
     });
     const started = await fixture.host.handleClientRequest("thread/start", {
-      model: "codexhost/pi-native",
+      model: "codexplus/pi-native",
       cwd: "/synthetic",
-      ...(prewarm ? { codexhostPrewarm: true } : {}),
+      ...(prewarm ? { codexplusPrewarm: true } : {}),
     });
     if (!("result" in started)) throw new Error("Expected external Thread");
     const threadId = hostThreadIdSchema.parse(

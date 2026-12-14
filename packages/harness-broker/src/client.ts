@@ -37,7 +37,7 @@ import {
   type TurnStartCommand,
   type TurnSteerAccepted,
   type TurnSteerCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessPluginIdSchema,
   type HarnessId,
@@ -51,7 +51,7 @@ import {
   type HarnessModelRef,
   harnessSessionCapabilitiesSchema,
   type HarnessCommandCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { consumeBrokerFrames, writeBrokerFrame } from "./framing.js";
 import { createBrokerSessionImportCapability } from "./session-import-client.js";
@@ -235,7 +235,7 @@ function describeBrokerFailure(error: unknown, harnessId: HarnessId): string {
     return (
       `The ${harnessId} Aqua Harness broker on this Mac could not be started (${error.message}). ` +
       "Keep the desktop user logged in, then repair the remote service or run on this Mac: " +
-      `codexhost broker install --harness ${harnessId}`
+      `codexplus broker install --harness ${harnessId}`
     );
   }
   return error instanceof Error ? error.message : String(error);
@@ -865,11 +865,11 @@ export class BrokeredHarnessAdapter implements HarnessAdapter {
     delete safeInput.environment;
     if (this.#forwardEnvironment && input.environment) {
       const allowed = [
-        "CODEXHOST_CLI_PATH",
-        "CODEXHOST_CLI_NODE_PATH",
-        "CODEXHOST_RUNTIME_ENDPOINT",
-        "CODEXHOST_RUNTIME_TOKEN",
-        "CODEXHOST_THREAD_ID",
+        "CODEXPLUS_CLI_PATH",
+        "CODEXPLUS_CLI_NODE_PATH",
+        "CODEXPLUS_RUNTIME_ENDPOINT",
+        "CODEXPLUS_RUNTIME_TOKEN",
+        "CODEXPLUS_THREAD_ID",
       ];
       const environment = Object.fromEntries(
         Object.entries(input.environment).filter(

@@ -1,6 +1,6 @@
 # 外部 Thread 的本地图片显示
 
-外部 Harness 的消息由 codexhost 投影成 Codex Desktop 原生条目后显示。本地图片能否显示，取决于投影出的条目是否满足 Desktop 的加载规则。本文记录当前做法和边界，依据 Codex Desktop 26.1021.3705.0 与 26.1027.51404 的渲染代码核对；Desktop 更新后需重新核实。
+外部 Harness 的消息由 codexplus 投影成 Codex Desktop 原生条目后显示。本地图片能否显示，取决于投影出的条目是否满足 Desktop 的加载规则。本文记录当前做法和边界，依据 Codex Desktop 26.1021.3705.0 与 26.1027.51404 的渲染代码核对；Desktop 更新后需重新核实。
 
 ## Desktop 的加载规则
 
@@ -18,9 +18,9 @@ Harness 常按工作目录写相对路径，因此由 Host 共享投影层补全
 - 唯一基准是 **Thread cwd**，不猜子目录、会话目录或工具命令中的 `cd`。如果图片实际基于另一个目录，可能找不到；若 Thread cwd 下恰有同名文件，也可能显示错图。此规则不保证解析所有原生工作目录下的相对路径。
 - 解析出目的地后，在 resolve、文件检查及 percent 编码之前，跳过 POSIX 绝对路径、盘符、UNC、`file:` 及任何 URL，保持其原文。Grok/DSH Adapter 已改成绝对路径的目标不会再次编码。
 - reasoning、工具输出、官方 Codex Thread 不进入这项改写。delegation 读取既有的已投影可见消息，因此也会读到改写后的 Markdown。
-- 共享 Host 的实时快照与历史条目在显示文本不同于原始文本时附带 `codexhostNativeText`。Web 优先使用此字段，自行按 Thread cwd 解析 Markdown，避免把 Desktop 的双重百分号编码用于 Web；没有此字段时沿用 `text`。快照的 `text` 与 Desktop 流式输出共用显示缓存，原始文本保留追加语义。
+- 共享 Host 的实时快照与历史条目在显示文本不同于原始文本时附带 `codexplusNativeText`。Web 优先使用此字段，自行按 Thread cwd 解析 Markdown，避免把 Desktop 的双重百分号编码用于 Web；没有此字段时沿用 `text`。快照的 `text` 与 Desktop 流式输出共用显示缓存，原始文本保留追加语义。
 
-`@codexhost/harness-adapter/local-media-markdown` 的 `relativeImagesOnly` 模式提供上述窄范围；默认行为保持不变，供 Grok/DSH Adapter 处理额外目录与行内路径：
+`@codexplus/harness-adapter/local-media-markdown` 的 `relativeImagesOnly` 模式提供上述窄范围；默认行为保持不变，供 Grok/DSH Adapter 处理额外目录与行内路径：
 
 - 改写单行 Markdown 图片目标中的本地媒体路径，以及只包含一个媒体路径的单反引号单行代码（转成图片）。反引号代码跨度按等长反引号串闭合，多反引号或跨行代码跨度内的内容保持原样。普通链接保持原样；不搬移标点、不增删段落或周围空白。
 - 顺序固定为：相对路径解析或 `fileURLToPath()` → `path.resolve()` → 校验最终目标的扩展名与文件是否存在 → 保护字面 `%` → Markdown destination 格式化。不是先检查原文里 `?` / `#` 前面的伪扩展名，再访问规范化后的另一个文件。
@@ -63,7 +63,7 @@ Desktop 发送带图片的消息时，请求里既有 `localImage` 条目，也�
 
 Claude Code Adapter 在开始 Turn 和插入运行中 Turn 时，用同一规则读出附件清单里的图片，把原文字放在第一个 text 块，其后按出现顺序（同一路径只发一次）附上 base64 image 块，与 Claude Code 自身粘贴图片的顺序相同。先查文件大小、只读文件头识别格式，只为不超过 20 MiB 的 PNG、JPEG、GIF、WebP 附 image 块，确定附块时才读整个文件；HEIC、SVG 等其他格式、超过 20 MiB 的文件、不存在或读不到（如 ENOENT、EPERM）的文件都不附块，只保留文字中的路径，与此前行为一致，不拒绝该输入。Claude Code 只缩放作为 Turn 开始的输入中的图片，插入运行中 Turn 的图片原样发给模型，因此 steer 只在 base64 不超过 5 MB 且按文件头读出的宽高都不超过 2000 px 时附块，否则只保留路径，由模型按路径读取、Claude Code 缩放。原生历史中的 image 块不参与显示，用户消息仍按文字及附件清单还原。其他 Harness 仍只收到文字路径。
 
-`protocol-core` 投影用户消息时，从文字中 `## My request:` 之前的附件清单读出这些路径，补回 `localImage` 条目，放在文字之后。开始 Turn、运行中插入和历史回放三处投影一致，因此新旧会话都显示缩略图，`imageCount` 也与 Desktop 的乐观消息一致。解析规则在 `@codexhost/shared-contracts` 的 `desktopImageAttachmentPaths`，Renderer 的远程附件补存使用同一规则。
+`protocol-core` 投影用户消息时，从文字中 `## My request:` 之前的附件清单读出这些路径，补回 `localImage` 条目，放在文字之后。开始 Turn、运行中插入和历史回放三处投影一致，因此新旧会话都显示缩略图，`imageCount` 也与 Desktop 的乐观消息一致。解析规则在 `@codexplus/shared-contracts` 的 `desktopImageAttachmentPaths`，Renderer 的远程附件补存使用同一规则。
 
 边界：
 

@@ -112,10 +112,10 @@ Protocol Core and Host Runtime SHALL project a pending Host Approval through one
 
 ### Requirement: Approval data remains private and ephemeral
 
-Approval display text and decisions SHALL remain in the live Interaction path, while complete Tool input, SDK suggestions, native IDs, and native response objects SHALL remain inside the concrete Adapter. codexhost SHALL NOT write them to Mapping Store, committed Fixtures, route observations, or ordinary diagnostics.
+Approval display text and decisions SHALL remain in the live Interaction path, while complete Tool input, SDK suggestions, native IDs, and native response objects SHALL remain inside the concrete Adapter. codexplus SHALL NOT write them to Mapping Store, committed Fixtures, route observations, or ordinary diagnostics.
 
 #### Scenario: Approval closes
 
 - **WHEN** an Approval responds, cancels, faults, or reaches Turn terminal cleanup
 - **THEN** Host and Adapter in-memory correlation SHALL be removed
-- **AND** no normalized Approval transcript or native permission update SHALL be persisted by codexhost
+- **AND** no normalized Approval transcript or native permission update SHALL be persisted by codexplus

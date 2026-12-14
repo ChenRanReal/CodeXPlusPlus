@@ -4,12 +4,12 @@ import type {
   HarnessModelRef,
   HarnessSessionState,
   HarnessThinkingOption,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessModelCatalogSchema,
   harnessModelRefSchema,
   harnessThinkingOptionSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface KiroModelState {
   catalog: HarnessModelCatalog;

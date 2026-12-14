@@ -5,7 +5,7 @@
 
 ## 2. Mapping Store-only Host route
 
-- [x] 2.1 Add the fixed `codexhost/thread/ownership/list` Host handler using only ExternalThreadRepository lookup
+- [x] 2.1 Add the fixed `codexplus/thread/ownership/list` Host handler using only ExternalThreadRepository lookup
 - [x] 2.2 Add Host tests for ordered Codex/Pi/Claude ownership, invalid params, Store failure, official passthrough isolation, and no Adapter resume
 
 ## 3. Versioned sidebar decoration

@@ -105,9 +105,9 @@ function pruneRuntimeLogs(input: {
 }
 
 export function runtimeLogPath(environment: NodeJS.ProcessEnv, pid: number): string {
-  const dataDirectory = environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(os.homedir(), ".codexhost");
+  const dataDirectory = environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(os.homedir(), ".codexplus");
   return path.join(dataDirectory, "logs", `host-runtime-${pid}.log`);
 }
 

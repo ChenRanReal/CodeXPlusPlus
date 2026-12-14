@@ -32,7 +32,7 @@ Web 尚未展示当前会话的原生命令、Skills 和可选择的委派 Agent
 
 ## Impact
 
-- Web 客户端：`apps/web-ui/packages/client/ui-codexhost`、现有 `ui-commands` / `ui-input-trigger` / `ui-conversation` 的必要接线，以及现有 Harness 目录消费方。
-- Web 网关：`packages/web-server` 的薄目录/执行适配；复用 `codexhost/thread/commands/inspect`、`codexhost/thread/command/execute` 和普通消息提交。
+- Web 客户端：`apps/web-ui/packages/client/ui-codexplus`、现有 `ui-commands` / `ui-input-trigger` / `ui-conversation` 的必要接线，以及现有 Harness 目录消费方。
+- Web 网关：`packages/web-server` 的薄目录/执行适配；复用 `codexplus/thread/commands/inspect`、`codexplus/thread/command/execute` 和普通消息提交。
 - 复用 `shared-contracts` 的命令目录及委派引用公共导出；不新增依赖、持久化格式或 Host/Adapter 实现。
 - 扩展 Web 隔离网关/浏览器测试，维护 `docs/product/standalone-web.md` 与命令接入文档；不改变 Desktop 行为。

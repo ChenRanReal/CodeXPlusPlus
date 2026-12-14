@@ -87,13 +87,13 @@ export async function runRemoteHostCli(input: {
       output.write(
         [
           "usage:",
-          "  codexhost remote install [--stock-codex PATH] [--shared-data DIRECTORY] [--session ssh|desktop]",
-          "  codexhost remote start",
-          "  codexhost remote stop",
-          "  codexhost remote status",
-          "  codexhost remote uninstall",
+          "  codexplus remote install [--stock-codex PATH] [--shared-data DIRECTORY] [--session ssh|desktop]",
+          "  codexplus remote start",
+          "  codexplus remote stop",
+          "  codexplus remote status",
+          "  codexplus remote uninstall",
           "",
-          "Installs and manages a headless codexhost Remote Host for SSH sessions.",
+          "Installs and manages a headless codexplus Remote Host for SSH sessions.",
           "On macOS, --session desktop uses the logged-in desktop keychain. Locking the screen is supported; logging out stops its tasks.",
         ].join("\n") + "\n",
       );
@@ -124,7 +124,7 @@ export async function runRemoteHostCli(input: {
     return 0;
   } catch (error) {
     diagnosticOutput.write(
-      `codexhost remote: ${error instanceof Error ? error.message : String(error)}\n`,
+      `codexplus remote: ${error instanceof Error ? error.message : String(error)}\n`,
     );
     return 1;
   }

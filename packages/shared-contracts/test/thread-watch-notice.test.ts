@@ -13,7 +13,7 @@ const entries: ThreadWatchNoticeEntry[] = [
     threadId: "t-2",
     label: "t-2",
     outcome: "timedOut",
-    note: "Run 'codexhost thread watch' again to keep waiting.",
+    note: "Run 'codexplus thread watch' again to keep waiting.",
   },
 ];
 
@@ -24,7 +24,7 @@ describe("thread watch notice", () => {
         THREAD_WATCH_NOTICE_HEADER,
         "",
         "- [审查最近PR · 委派](thread://t-1): completed",
-        "- [t-2](thread://t-2): timedOut. Run 'codexhost thread watch' again to keep waiting.",
+        "- [t-2](thread://t-2): timedOut. Run 'codexplus thread watch' again to keep waiting.",
       ].join("\n"),
     );
   });

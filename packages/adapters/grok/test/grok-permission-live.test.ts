@@ -3,16 +3,16 @@ import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 import { expect, it } from "vitest";
 
 import { GrokAcpTransport } from "../src/acp-transport.js";
 import { GrokAdapter } from "../src/grok-adapter.js";
 
-it.skipIf(process.env.CODEXHOST_GROK_PERMISSION_LIVE !== "1")(
+it.skipIf(process.env.CODEXPLUS_GROK_PERMISSION_LIVE !== "1")(
   "confirms real Grok permissions and restores the same Session without model inference",
   async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-grok-permission-live-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-grok-permission-live-"));
     const grokHome = path.join(root, "grok");
     const cwd = path.join(root, "project");
     let adapter: GrokAdapter | undefined;

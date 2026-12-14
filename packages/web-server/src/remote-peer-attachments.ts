@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { posix } from "node:path";
-import * as c from "@codexhost/shared-contracts";
+import * as c from "@codexplus/shared-contracts";
 import { imageViewProjectionKey, type ChThreadView } from "./ch-thread-view.ts";
 import {
   imagePath,

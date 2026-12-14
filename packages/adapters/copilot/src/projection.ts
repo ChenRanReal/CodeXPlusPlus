@@ -6,8 +6,8 @@ import type {
   HostItemOutcome,
   HostItemSnapshot,
   HostThreadSnapshot,
-} from "@codexhost/harness-adapter";
-import { hostItemIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostItemIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import { checkpoint, turnRef } from "./refs.js";
 import { nativeFileChanges } from "./file-changes.js";
 import { sessionError } from "./errors.js";

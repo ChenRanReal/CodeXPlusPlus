@@ -4,7 +4,7 @@ import { dirname, isAbsolute, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolve as resolveImport } from "import-meta-resolve";
 import { load } from "js-yaml";
-import { applyEntryPatches, entryListSchema, type PatchOptions } from "@codexhost/dsh-web-include";
+import { applyEntryPatches, entryListSchema, type PatchOptions } from "@codexplus/dsh-web-include";
 import type { BundleEntry, WebPluginPackage } from "./plugin-types.ts";
 
 export interface WebPluginBundle extends WebPluginPackage {

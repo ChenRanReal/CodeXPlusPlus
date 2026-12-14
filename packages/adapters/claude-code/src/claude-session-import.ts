@@ -4,15 +4,15 @@ import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 
-import type { HarnessSessionImportSource } from "@codexhost/harness-adapter";
+import type { HarnessSessionImportSource } from "@codexplus/harness-adapter";
 import {
   SessionImportChangedError,
   isMissingFileError,
   sameFileFingerprint,
   sessionImportCandidate,
   sessionImportTitle,
-} from "@codexhost/harness-adapter/session-import";
-import { nativeSessionRefSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter/session-import";
+import { nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 const CLAUDE_SESSION_IMPORT_TITLE_MAX_LENGTH = 120;

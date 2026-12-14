@@ -1,6 +1,6 @@
 # Delegation CLI Thread 列表分页
 
-`codexhost thread list` 列出当前 Host Runtime 中指定工作区的 native Codex 与外部 Harness Thread，默认使用调用进程的 cwd、`created-desc` 排序和 25 条页大小，最大 100 条。`--parent` 则按委派关系列出子 Thread。把 `nextCursor` 原样传给下一次请求；`null` 表示本次遍历结束。
+`codexplus thread list` 列出当前 Host Runtime 中指定工作区的 native Codex 与外部 Harness Thread，默认使用调用进程的 cwd、`created-desc` 排序和 25 条页大小，最大 100 条。`--parent` 则按委派关系列出子 Thread。把 `nextCursor` 原样传给下一次请求；`null` 表示本次遍历结束。
 
 ## 数据来源与归属
 

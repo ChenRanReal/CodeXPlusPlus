@@ -1,4 +1,4 @@
-import { normalizeLegacyBase64ModelRef } from "@codexhost/harness-adapter";
+import { normalizeLegacyBase64ModelRef } from "@codexplus/harness-adapter";
 import {
   HARNESS_MODEL_LABEL_MAX_LENGTH,
   catalogModelForRef,
@@ -13,7 +13,7 @@ import {
   type HarnessModelRef,
   type HarnessThinkingOption,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export const QODER_STANDARD_MODELS = [
   { value: "auto", label: "Auto (Recommended)" },

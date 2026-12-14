@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { applyPatch } from "diff";
 import type { SessionNotification, ToolCallContent } from "@agentclientprotocol/sdk";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { CodexTurnProjector, projectHistoricalTurn } from "@codexhost/protocol-core";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { CodexTurnProjector, projectHistoricalTurn } from "@codexplus/protocol-core";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { CursorTurnOutput, cursorSnapshot } from "../src/projection.js";
 
 const turnId = hostTurnIdSchema.parse("cursor-edit-turn");

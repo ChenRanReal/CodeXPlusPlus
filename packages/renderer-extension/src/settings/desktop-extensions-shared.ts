@@ -13,7 +13,7 @@ import {
   type HostExtensionInstallSource,
   type HostExtensionListItem,
   type HostExtensionTarget,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   desktopExtensionsChinese,
   desktopExtensionsEnglish,
@@ -29,7 +29,7 @@ export type DesktopExtensionMutationAction = "toggle" | "install" | "update" | "
 export type DesktopExtensionContentLocale = RendererSettingsMessages["locale"];
 export type DesktopExtensionContentLocalePreference = "system" | DesktopExtensionContentLocale;
 
-export const CONTENT_LOCALE_STORAGE_KEY = "codexhost.desktopExtensions.contentLocale";
+export const CONTENT_LOCALE_STORAGE_KEY = "codexplus.desktopExtensions.contentLocale";
 
 export function readContentLocalePreference(
   ownerWindow: Window | null,

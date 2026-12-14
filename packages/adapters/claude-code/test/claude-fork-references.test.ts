@@ -16,7 +16,7 @@ afterEach(async () => {
 const cwd = "/work/project";
 
 async function writeTranscript(entries: unknown[]) {
-  const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-"));
+  const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-"));
   directories.push(configDirectory);
   const transcriptDirectory = path.join(
     configDirectory,

@@ -4,7 +4,7 @@ import type {
   HostItemOutcome,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostItemIdSchema,
@@ -12,7 +12,7 @@ import {
   nativeTurnRefSchema,
   type HarnessId,
   type JsonValue,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { SessionMessage } from "./qoder-sdk-types.js";
 import { isQoderCompactionCommand } from "./qoder-slash-commands.js";

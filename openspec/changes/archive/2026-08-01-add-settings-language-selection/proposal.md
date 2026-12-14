@@ -1,6 +1,6 @@
 ## Why
 
-The codexhost settings shell currently renders fixed English copy even when Codex is using another interface language, and users cannot correct or intentionally choose the shell language from the settings experience itself. The shell needs a visible, bounded language control that follows the actual Codex application setting while preserving the existing browser-only and method-specific boundary.
+The codexplus settings shell currently renders fixed English copy even when Codex is using another interface language, and users cannot correct or intentionally choose the shell language from the settings experience itself. The shell needs a visible, bounded language control that follows the actual Codex application setting while preserving the existing browser-only and method-specific boundary.
 
 ## What Changes
 
@@ -24,4 +24,4 @@ None.
 
 - Affects `packages/renderer-extension` locale adaptation, settings lifecycle, messages, icons, shell DOM/CSS, public browser-safe exports, and focused tests.
 - Uses Codex Desktop's version-sensitive `vscode://codex` fetch bridge only inside a fixed locale Adapter; it adds no generic IPC/request surface, Node.js dependency, Host Runtime method, persistence store, or credential access.
-- Writes the existing Codex application-level `localeOverride` setting and adds no codexhost-owned migration data.
+- Writes the existing Codex application-level `localeOverride` setting and adds no codexplus-owned migration data.

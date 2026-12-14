@@ -2,7 +2,7 @@
 
 ## Context
 
-Relay 和电脑之间的协议在 [`add-remote-relay-server` 的 design](../2026-11-06-add-remote-relay-server/design.md) 中确定，本 change 实现电脑一侧，路径、请求头、签名内容、关闭码和窗口都按那里的约定，并从 `@codexhost/remote-relay/protocol` 导入，不另写一份。
+Relay 和电脑之间的协议在 [`add-remote-relay-server` 的 design](../2026-11-06-add-remote-relay-server/design.md) 中确定，本 change 实现电脑一侧，路径、请求头、签名内容、关闭码和窗口都按那里的约定，并从 `@codexplus/remote-relay/protocol` 导入，不另写一份。
 
 现有 Web 是一个 `node:http` 服务，监听本机或局域网端口。`request-trust.ts` 根据直连地址和可信代理判断本机访问、客户端地址和 HTTPS；`auth.ts` 写登录 Cookie；`background-service.ts` 保存 `service.json` 中的启动选项。
 
@@ -24,7 +24,7 @@ Relay 和电脑之间的协议在 [`add-remote-relay-server` 的 design](../2026
 
 ### Cookie 名
 
-- `auth.ts` 按 `secure()` 选择名字：HTTPS 用 `__Host-codexhost_token`，HTTP 用 `codexhost_token`，读取时只认当前协议对应的名字。不兼容旧名：已通过 HTTPS 登录的浏览器升级后重新登录一次，换来不保留过渡代码。
+- `auth.ts` 按 `secure()` 选择名字：HTTPS 用 `__Host-codexplus_token`，HTTP 用 `codexplus_token`，读取时只认当前协议对应的名字。不兼容旧名：已通过 HTTPS 登录的浏览器升级后重新登录一次，换来不保留过渡代码。
 
 ### 身份密钥和证书文件
 
@@ -34,11 +34,11 @@ Relay 和电脑之间的协议在 [`add-remote-relay-server` 的 design](../2026
 ### 设置
 
 - `--relay <控制地址>` 保存在 `service.json` 的 `relayHost`，和 `--public-url` 一样传空值清除。修改它与其他启动选项相同，会让后台 Web 以设置变更退出码重启。
-- 开关保存在 `service.json` 的 `relayEnabled`，由新的 RPC `codexhost/relaySet` 修改，要求本机访问，直接启停连接，不触发重启。
+- 开关保存在 `service.json` 的 `relayEnabled`，由新的 RPC `codexplus/relaySet` 修改，要求本机访问，直接启停连接，不触发重启。
 
 ### 连接、代理和重连
 
-- 认证关闭（`--no-auth`）时拒绝开启中转：启动时即使 `relayEnabled` 为真也不连接，`codexhost/relaySet` 返回错误。否则电脑的全部能力会直接暴露到公网。
+- 认证关闭（`--no-auth`）时拒绝开启中转：启动时即使 `relayEnabled` 为真也不连接，`codexplus/relaySet` 返回错误。否则电脑的全部能力会直接暴露到公网。
 - 连接 `wss://<控制地址>/v1/agent`。签名中的控制地址用本地配置值的小写主机名。WebSocket 单条消息上限 1 MiB。`HTTPS_PROXY`（或 `https_proxy`）是 `http://` 地址时，先对代理发 `CONNECT <控制地址>:443`，在得到的 socket 上做 TLS 和 WebSocket 升级；证书校验和 SNI 都用控制地址。
 - 退避：首次 1 秒，每次翻倍，上限 60 秒，每次取上限值的 50%–100% 之间的随机值。注册成功并保持 60 秒后，下一次断线从 1 秒重新开始。
 - 一次连接尝试（DNS、代理 CONNECT、TLS、WebSocket 升级到注册完成）总期限 30 秒，超时销毁本次资源后进入退避。
@@ -51,7 +51,7 @@ Relay 和电脑之间的协议在 [`add-remote-relay-server` 的 design](../2026
 
 ### 状态
 
-- `@codexhost/shared-contracts` 增加中转状态类型：`off`、`connecting`、`connected`（含地址）、`missing-certificate`（含地址）、`stopped`（含原因：`replaced`、`rejected`、`unsupported-version`）。连接设备页通过 RPC 读取，开关后刷新。
+- `@codexplus/shared-contracts` 增加中转状态类型：`off`、`connecting`、`connected`（含地址）、`missing-certificate`（含地址）、`stopped`（含原因：`replaced`、`rejected`、`unsupported-version`）。连接设备页通过 RPC 读取，开关后刷新。
 
 ## Risks / Trade-offs
 

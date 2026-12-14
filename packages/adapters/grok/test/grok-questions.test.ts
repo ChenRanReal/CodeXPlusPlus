@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { hostInteractionIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { hostInteractionIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import type {
   HarnessOutput,
   HostQuestionInteraction,
   HostQuestionResponse,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { GrokQuestions, parseGrokQuestionRequest } from "../src/grok-questions.js";
 
 const choice = {

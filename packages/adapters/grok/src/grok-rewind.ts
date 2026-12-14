@@ -1,11 +1,11 @@
 import path from "node:path";
 
-import type { HarnessError, HarnessResult, HostThreadSnapshot } from "@codexhost/harness-adapter";
+import type { HarnessError, HarnessResult, HostThreadSnapshot } from "@codexplus/harness-adapter";
 import {
   nativeSessionRefSchema,
   type HarnessId,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { GrokNativeSessionLocation, GrokTransportEvent } from "./acp-transport.js";
 import { isGrokMethodNotFound } from "./grok-fork.js";

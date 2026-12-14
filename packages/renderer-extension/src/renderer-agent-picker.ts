@@ -13,7 +13,7 @@ import {
   createHarnessDiscovery,
   type CodexAccountSummary,
   type HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createRendererAgentIcon, rendererAgentLabel } from "./renderer-agent-icon.js";
 import {
   mountRendererModelSelectionNotice,
@@ -49,7 +49,7 @@ function pickerGroupMessages(): Pick<
 
 // Opens the Connections settings page from the picker's "More Agents" group.
 // The shell installs this handle globally (see settings/shell.ts) as
-// `window.__codexhostSettingsShellV1`; it is a no-op before the settings
+// `window.__codexplusSettingsShellV1`; it is a no-op before the settings
 // surface has mounted. Read through a local structural type instead of
 // augmenting the global `Window` interface, so this stays a no-op import
 // away from the settings module.
@@ -58,8 +58,8 @@ interface MinimalSettingsShellHandle {
 }
 
 function openSettingsPage(pageId: "connections", opener?: HTMLElement): void {
-  const shell = (window as unknown as { __codexhostSettingsShellV1?: MinimalSettingsShellHandle })
-    .__codexhostSettingsShellV1;
+  const shell = (window as unknown as { __codexplusSettingsShellV1?: MinimalSettingsShellHandle })
+    .__codexplusSettingsShellV1;
   shell?.openSettings(opener, pageId);
 }
 
@@ -69,7 +69,7 @@ function openConnectionsSettings(opener?: HTMLElement): void {
 
 type AgentAvailability = Partial<Record<ExternalRendererAgent, PickerAgentAvailability>>;
 
-export const CONTROL_ATTRIBUTE = "data-codexhost-agent-control";
+export const CONTROL_ATTRIBUTE = "data-codexplus-agent-control";
 const AGENT_MENU_WIDTH = 224;
 // Below this many enabled Agents, the picker stays a flat list — grouping
 // only earns its keep once there are enough Harnesses to make scanning slow.
@@ -84,7 +84,7 @@ interface AgentOptionControl {
   // are mutually exclusive since `RendererAgentAvailability` is a single
   // enum value. The error mode has no error *details* to show inline (the
   // picker only ever receives the coarse availability enum, not the full
-  // `CodexhostError`), so it links out to Settings → Connections instead.
+  // `CodexplusError`), so it links out to Settings → Connections instead.
   action: HTMLButtonElement | null;
 }
 
@@ -416,7 +416,7 @@ export function mountRendererAgentPicker(
               event.stopPropagation();
               // "error" mode has nothing more to show inline — the picker
               // only knows the coarse availability enum, not the full
-              // `CodexhostError` — so it hands off to Settings, which does.
+              // `CodexplusError` — so it hands off to Settings, which does.
               // `requestConnectionsPageFocus` makes sure Settings opens
               // straight to *this* Agent's row, not just the page.
               if (control.dataset.mode === "error") {

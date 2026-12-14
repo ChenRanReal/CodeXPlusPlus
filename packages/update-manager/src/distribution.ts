@@ -12,16 +12,16 @@ import { requireSemanticVersion } from "./status.js";
 import type { ReleaseTarget } from "./github-release.js";
 
 export const UPDATE_RUNTIME_ENV = Object.freeze({
-  launcherPid: "CODEXHOST_LAUNCHER_PID",
-  launcherExecutable: "CODEXHOST_LAUNCHER_EXECUTABLE",
-  runtimeDescriptorPath: "CODEXHOST_RUNTIME_DESCRIPTOR_PATH",
-  controllerPort: "CODEXHOST_CONTROL_PORT",
-  controllerNonce: "CODEXHOST_CONTROL_NONCE",
-  npmNodePath: "CODEXHOST_NPM_NODE_PATH",
-  npmCliPath: "CODEXHOST_NPM_CLI_PATH",
-  npmLauncherPath: "CODEXHOST_NPM_LAUNCHER_PATH",
-  npmPackageRoot: "CODEXHOST_NPM_PACKAGE_ROOT",
-  serviceManaged: "CODEXHOST_UPDATE_SERVICE",
+  launcherPid: "CODEXPLUS_LAUNCHER_PID",
+  launcherExecutable: "CODEXPLUS_LAUNCHER_EXECUTABLE",
+  runtimeDescriptorPath: "CODEXPLUS_RUNTIME_DESCRIPTOR_PATH",
+  controllerPort: "CODEXPLUS_CONTROL_PORT",
+  controllerNonce: "CODEXPLUS_CONTROL_NONCE",
+  npmNodePath: "CODEXPLUS_NPM_NODE_PATH",
+  npmCliPath: "CODEXPLUS_NPM_CLI_PATH",
+  npmLauncherPath: "CODEXPLUS_NPM_LAUNCHER_PATH",
+  npmPackageRoot: "CODEXPLUS_NPM_PACKAGE_ROOT",
+  serviceManaged: "CODEXPLUS_UPDATE_SERVICE",
 });
 
 export interface DistributionMetadata {
@@ -114,13 +114,13 @@ export function defaultUpdateStateDirectory(
   if (platform === "win32") {
     const root = environment.LOCALAPPDATA;
     if (!root || !path.isAbsolute(root)) throw new Error("LOCALAPPDATA is unavailable");
-    return path.join(root, "codexhost", "updates");
+    return path.join(root, "codexplus", "updates");
   }
   const home = environment.HOME;
   if (!home || !path.isAbsolute(home)) throw new Error("HOME is unavailable");
   return platform === "darwin"
-    ? path.join(home, "Library", "Application Support", "codexhost", "updates")
-    : path.join(home, ".codexhost", "updates");
+    ? path.join(home, "Library", "Application Support", "codexplus", "updates")
+    : path.join(home, ".codexplus", "updates");
 }
 
 export async function resolveInstalledUpdateContext(
@@ -139,7 +139,7 @@ export async function resolveInstalledUpdateContext(
   }
   const appDirectory = path.dirname(hostRuntimePath);
   const metadata = parseDistributionMetadata(
-    JSON.parse(await readFile(path.join(appDirectory, "codexhost-distribution.json"), "utf8")),
+    JSON.parse(await readFile(path.join(appDirectory, "codexplus-distribution.json"), "utf8")),
   );
   const target = expectedTarget(platform, architecture);
   if (metadata.target !== target) {
@@ -163,7 +163,7 @@ export async function resolveInstalledUpdateContext(
   const updaterExecutable = path.join(
     resourcesRoot,
     "libexec",
-    platform === "win32" ? "codexhost-updater.exe" : "codexhost-updater",
+    platform === "win32" ? "codexplus-updater.exe" : "codexplus-updater",
   );
   const serviceManaged = environment[UPDATE_RUNTIME_ENV.serviceManaged] === "1";
   const common: CommonUpdateOptions = {
@@ -177,7 +177,7 @@ export async function resolveInstalledUpdateContext(
       ? {
           serviceManaged: true,
           restartTarget: "web" as const,
-          dataDirectory: absoluteEnvironmentPath(environment, "CODEXHOST_DATA_DIR"),
+          dataDirectory: absoluteEnvironmentPath(environment, "CODEXPLUS_DATA_DIR"),
         }
       : {}),
   };

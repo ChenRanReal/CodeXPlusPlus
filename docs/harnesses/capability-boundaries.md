@@ -1,6 +1,6 @@
 # Harness 能力表的边界
 
-功能表描述 codexhost 当前插件实际可用的能力，不把上游交互终端中的功能自动视为可通过插件调用。各 Harness 使用自己的原生接口；公共 Adapter 契约不承担权限模拟、历史伪造或 Harness 专用协议。
+功能表描述 codexplus 当前插件实际可用的能力，不把上游交互终端中的功能自动视为可通过插件调用。各 Harness 使用自己的原生接口；公共 Adapter 契约不承担权限模拟、历史伪造或 Harness 专用协议。
 
 ## 各 Harness 的接入方式
 
@@ -9,7 +9,7 @@
   会话额度在同一工作目录和启动环境下运行 `omp usage --json --no-extensions`，避免项目 `.env` 选中另一套凭证。圆环按 OMP 开始回复时报告的 Provider 与凭证编号匹配；重试换号时跟随新的流，回合结束后清除未确认的账号。打开已有会话时，从活动分支恢复最近一次完成回复所用账号；无法确认时不显示圆环。
   相同目录和启动环境的会话共享额度查询，忽略 Host 注入的逐会话委派标识；设置页显式刷新不使用会话额度缓存。原生运行摘要可以补齐缺失的回复结束事件，只更新账号归属，不补记用量。
 - **CodeBuddy**：从 ACP 动态目录读取斜杠命令，按原生压缩事件及持久化结果确认上下文压缩；通过原生附加系统提示让会话发现 Host 委派 CLI。Fork 和修订通过无模型的原生复制、原生 `/fork` 与仅作用于新副本的 rollback 完成，校验完整历史前缀与源会话不变；派生配置随原生引用恢复。成功派生后通过同一临时 ACP 进程的原生 HTTP 接口删除中间副本；早期失败或强杀仍可能残留，详见专属文档。详见 [CodeBuddy 接入](codebuddy/codebuddy-harness-integration.md)。
-- **Cursor**：参数化模型目录提供 Thinking 组合；ACP 原生命令目录提供命令；原生 shell 通过 Host 安装的 `codexhost-delegation` skill 调用 CLI 向外委派。详见 [Cursor 接入](cursor/cursor-cli-experimental.md)。
+- **Cursor**：参数化模型目录提供 Thinking 组合；ACP 原生命令目录提供命令；原生 shell 通过 Host 安装的 `codexplus-delegation` skill 调用 CLI 向外委派。详见 [Cursor 接入](cursor/cursor-cli-experimental.md)。
 - **Hermes**：会话统一使用官方 Gateway，不以版本数值差异阻断，接入提问、Thinking、命令、压缩、原生 Diff，以及未压缩历史的独立 Fork/修订；通过进程内注册的私有临时 Skill 发现 Host CLI 并保留父任务环境，不向共享技能目录写入临时 Skill。不再保留 ACP 实现或 SDK 依赖；历史发现和导入使用原生 SessionDB 只读查询，导入的原生身份通过 Gateway 恢复。详见 [Hermes 能力与边界](hermes/hermes-capabilities.md)。
 
 以上实现归各 Harness 插件所有，不在公共 Adapter、Host 或 Renderer 中添加 Harness 专用分支。跨插件参考实现不等于共用原生协议；各自保留配置确认、取消、持久化和权限语义。
@@ -38,7 +38,7 @@ Kimi 通过 ACP `configOptions` 提供当前会话、当前 Model 的 Thinking �
 
 Cursor 当前 ACP 没有 Usage、Fork、回滚或上下文压缩出口。macOS/Linux 的 Fork 通过隔离的 CLI 会话副本执行原生 `/fork`，历史位置再用 `/rewind` 的“仅恢复对话”选项回退，最后由 ACP 恢复；修订上一条复用这条路径，包括单轮回退为空会话。会话内容不做格式转换，目标边界必须有原生回退点。Windows Fork/修订和跨工作区 Fork 仍不支持。插件不重写原生消息来合成回滚，也不把普通 `/compact` Prompt 计为压缩。
 
-Agent 间任务协作目前是单向的：正常 Cursor Session 可以在原生 shell 中通过 `codexhost-delegation` skill 调用 Host CLI，向其他 Harness 委派、查询及跟进任务。无人值守入站需要确认原生 Full Access 已生效，但 Cursor 的 `--force` 可能被团队策略静默降级，而 ACP 只公布 Agent/Plan/Ask，不能确认最终审批策略，因此仍返回 `unsupported`。这不同于缺少向外委派能力，能力表分别标明。
+Agent 间任务协作目前是单向的：正常 Cursor Session 可以在原生 shell 中通过 `codexplus-delegation` skill 调用 Host CLI，向其他 Harness 委派、查询及跟进任务。无人值守入站需要确认原生 Full Access 已生效，但 Cursor 的 `--force` 可能被团队策略静默降级，而 ACP 只公布 Agent/Plan/Ask，不能确认最终审批策略，因此仍返回 `unsupported`。这不同于缺少向外委派能力，能力表分别标明。
 
 ## Pi subagent 插件
 

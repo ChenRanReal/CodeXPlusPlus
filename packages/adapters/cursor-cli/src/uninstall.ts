@@ -1,7 +1,7 @@
 import { lstat, readdir, readFile, realpath, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { environmentValue } from "@codexhost/harness-discovery";
+import { environmentValue } from "@codexplus/harness-discovery";
 import { cursorBundleVersionPattern, resolveCursorExecutable } from "./command.js";
 
 /** Missing files are normal when looking for optional launchers. */

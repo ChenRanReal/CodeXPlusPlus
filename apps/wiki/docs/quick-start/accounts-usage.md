@@ -15,7 +15,7 @@ CodeX++ 只读取你在各个 Agent CLI 中已经登录的本地凭证，不存�
 
 ## 额度总览
 
-打开 **「codexhost 设置 → 账号」** 可查看本机已登录工具的实时余量：
+打开 **「codexplus 设置 → 账号」** 可查看本机已登录工具的实时余量：
 
 - **支持工具**：Codex（5 小时 / 7 天窗口与重置卡到期时间）、Claude Code、Grok、Cursor、Kimi Code、Qoder、Antigravity，以及配置了余额端点的 Pi（如 DeepSeek）。
 - **显示切换**：可切换显示 **剩余** 或 **已用** 百分比，并展示下次重置倒计时。
@@ -25,7 +25,7 @@ CodeX++ 只读取你在各个 Agent CLI 中已经登录的本地凭证，不存�
 
 如果本机已通过 OAuth 登录了官方 Codex 或 Grok，可以一键将凭证同步给 Pi 使用：
 
-1. 打开 **「codexhost 设置 → 账号」**。
+1. 打开 **「codexplus 设置 → 账号」**。
 2. 在 Codex 或 Grok 账号下方点击 **「导入到 Pi」**。
 3. 确认入口名称并保存。
 
@@ -43,4 +43,4 @@ CodeX++ 只读取你在各个 Agent CLI 中已经登录的本地凭证，不存�
 
 ### 全局统计
 
-打开 **「codexhost 设置 → 用量统计」**（或运行 `codexhost console` 打开控制台的「用量统计」页），CodeX++ 会自动扫描并去重汇总本机官方 Codex 与各外部 Agent 的历史会话记录，按模型、Agent 和日期统计 Token 消耗与估算花费。
+打开 **「codexplus 设置 → 用量统计」**（或运行 `codexplus console` 打开控制台的「用量统计」页），CodeX++ 会自动扫描并去重汇总本机官方 Codex 与各外部 Agent 的历史会话记录，按模型、Agent 和日期统计 Token 消耗与估算花费。

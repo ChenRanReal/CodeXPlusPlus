@@ -8,10 +8,10 @@ import {
 import { harnessPermissionModeIdSchema } from "./harness-permission-modes.js";
 import { harnessPluginIdSchema } from "./harness-plugins.js";
 
-export const HOST_SCHEDULES_LIST_METHOD = "codexhost/host-schedules/list";
-export const HOST_SCHEDULES_SAVE_METHOD = "codexhost/host-schedules/save";
-export const HOST_SCHEDULES_DELETE_METHOD = "codexhost/host-schedules/delete";
-export const HOST_SCHEDULES_RUN_METHOD = "codexhost/host-schedules/run";
+export const HOST_SCHEDULES_LIST_METHOD = "codexplus/host-schedules/list";
+export const HOST_SCHEDULES_SAVE_METHOD = "codexplus/host-schedules/save";
+export const HOST_SCHEDULES_DELETE_METHOD = "codexplus/host-schedules/delete";
+export const HOST_SCHEDULES_RUN_METHOD = "codexplus/host-schedules/run";
 
 export const HOST_SCHEDULE_METHODS = Object.freeze([
   HOST_SCHEDULES_LIST_METHOD,

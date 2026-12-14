@@ -17,13 +17,13 @@ it("connects Console sorting subscriptions to EventSource and closes them", () =
   );
   const listener = vi.fn();
   const remove = hostRequestManager().addNotificationCallback?.(
-    "codexhost/harness/display-settings/changed",
+    "codexplus/harness/display-settings/changed",
     listener,
   );
   expect(sources[0]?.url).toBe("/api/host/display-events");
   sources[0]?.onmessage?.();
   expect(listener).toHaveBeenCalledWith({
-    method: "codexhost/harness/display-settings/changed",
+    method: "codexplus/harness/display-settings/changed",
     params: {},
   });
   remove?.();
@@ -37,7 +37,7 @@ it("negotiates Console transport before requesting Host sorting capability", asy
     .mockResolvedValueOnce(new Response(JSON.stringify({ result: { events: true } })));
   vi.stubGlobal("fetch", fetch);
   expect(
-    await hostRequestManager().sendRequest("codexhost/harness/display-settings/capabilities", {}),
+    await hostRequestManager().sendRequest("codexplus/harness/display-settings/capabilities", {}),
   ).toEqual({ events: true });
   expect(fetch.mock.calls.map((call) => call[0])).toEqual([
     "/api/host/display-capabilities",
@@ -49,7 +49,7 @@ it("explicitly falls back for an older Console without an event transport", asyn
   const fetch = vi.fn().mockResolvedValue(new Response("{}", { status: 404 }));
   vi.stubGlobal("fetch", fetch);
   expect(
-    await hostRequestManager().sendRequest("codexhost/harness/display-settings/capabilities", {}),
+    await hostRequestManager().sendRequest("codexplus/harness/display-settings/capabilities", {}),
   ).toEqual({ events: false });
   expect(fetch).toHaveBeenCalledOnce();
 });

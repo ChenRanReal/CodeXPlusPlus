@@ -4,14 +4,14 @@ import { mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { HarnessSession, ResumeSessionInput } from "@codexhost/harness-adapter";
+import type { HarnessSession, ResumeSessionInput } from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { minimalTrajectoryMetadataBlob, nativeConversationDbPath } from "../src/fork.js";
 import { readNativeTurnCount } from "../src/native-turn-boundaries.js";
@@ -79,7 +79,7 @@ describe("native SQLite Rollback", () => {
         kind: "rollbackLastTurn",
         sourceRef: f.sourceRef,
         cwd: f.home,
-        environment: { CODEXHOST_THREAD_ID: "derived" },
+        environment: { CODEXPLUS_THREAD_ID: "derived" },
         ...settings,
       },
     });
@@ -90,7 +90,7 @@ describe("native SQLite Rollback", () => {
     expect(opened).toMatchObject({
       kind: "resume",
       ...settings,
-      environment: { CODEXHOST_THREAD_ID: "derived" },
+      environment: { CODEXPLUS_THREAD_ID: "derived" },
       nativeRef: { locator: { executionPolicy: "unattended-full-access" } },
     });
     expect(await readNativeTurnCount(nativeConversationDbPath(id, f.home))).toBe(turns - 1);

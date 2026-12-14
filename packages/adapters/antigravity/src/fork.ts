@@ -8,13 +8,13 @@ import type {
   HarnessResult,
   HarnessSession,
   ResumeSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
   type HarnessId,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { readProtoFields } from "./native-protobuf.js";
 import { generatorStepIndices, nativeStepCreatedAtMs } from "./native-request-timing.js";
 import {

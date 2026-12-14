@@ -2,8 +2,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import type { HostThreadSnapshot } from "@codexhost/harness-adapter";
-import { MappingStore, type StoredTurnMappingV1 } from "@codexhost/mapping-store";
+import type { HostThreadSnapshot } from "@codexplus/harness-adapter";
+import { MappingStore, type StoredTurnMappingV1 } from "@codexplus/mapping-store";
 import {
   harnessIdSchema,
   hostItemIdSchema,
@@ -11,7 +11,7 @@ import {
   hostTurnIdSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ExternalThreadRepository } from "../src/external-thread-repository.js";
@@ -26,7 +26,7 @@ const nativeSessionRef = nativeSessionRefSchema.parse({
 });
 
 async function temporaryStoreDirectory(): Promise<string> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-repository-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-repository-"));
   temporaryDirectories.push(directory);
   return directory;
 }
@@ -80,7 +80,7 @@ describe("ExternalThreadRepository", () => {
         harnessId,
         cwd: "/synthetic",
         title: "User title",
-        transportModelId: "codexhost/claude-code-native",
+        transportModelId: "codexplus/claude-code-native",
         ephemeral: false,
         historyMode: "paginated",
       });
@@ -122,7 +122,7 @@ describe("ExternalThreadRepository", () => {
         createRequestId: "unsent",
         harnessId,
         cwd: "/synthetic",
-        transportModelId: "codexhost/claude-code-native",
+        transportModelId: "codexplus/claude-code-native",
         ephemeral: false,
         historyMode: "paginated",
       });
@@ -153,7 +153,7 @@ describe("ExternalThreadRepository", () => {
       harnessId,
       cwd: "/synthetic",
       title: "Parent",
-      transportModelId: "codexhost/claude-code-native",
+      transportModelId: "codexplus/claude-code-native",
       ephemeral: false,
       historyMode: "paginated" as const,
     };
@@ -210,7 +210,7 @@ describe("ExternalThreadRepository", () => {
       harnessId,
       cwd: "/synthetic",
       title: "Parent",
-      transportModelId: "codexhost/claude-code-native",
+      transportModelId: "codexplus/claude-code-native",
       ephemeral: false,
       historyMode: "paginated",
     });
@@ -280,7 +280,7 @@ describe("ExternalThreadRepository", () => {
       harnessId,
       cwd: "/synthetic",
       title: "Claude Thread",
-      transportModelId: "codexhost/claude-code-native",
+      transportModelId: "codexplus/claude-code-native",
       ephemeral: false,
       historyMode: "legacy",
     });
@@ -322,7 +322,7 @@ describe("ExternalThreadRepository", () => {
       harnessId,
       cwd: "/synthetic",
       title: "Grok Thread",
-      transportModelId: "codexhost/grok-native",
+      transportModelId: "codexplus/grok-native",
       ephemeral: false,
       historyMode: "legacy",
     });
@@ -359,7 +359,7 @@ describe("ExternalThreadRepository", () => {
       harnessId,
       cwd: "/synthetic",
       title: "Claude Thread",
-      transportModelId: "codexhost/claude-code-native",
+      transportModelId: "codexplus/claude-code-native",
       ephemeral: false,
       historyMode: "legacy",
     });
@@ -406,7 +406,7 @@ describe("ExternalThreadRepository", () => {
         createRequestId: "remove-checkpoint",
         harnessId,
         cwd: "/synthetic",
-        transportModelId: "codexhost/claude-code-native",
+        transportModelId: "codexplus/claude-code-native",
         ephemeral: false,
         historyMode: "legacy",
       });
@@ -449,7 +449,7 @@ describe("ExternalThreadRepository", () => {
       harnessId,
       cwd: "/synthetic",
       title: "Claude Thread",
-      transportModelId: "codexhost/claude-code-native",
+      transportModelId: "codexplus/claude-code-native",
       ephemeral: false,
       historyMode: "legacy",
     });

@@ -1,7 +1,7 @@
 import {
   threadOwnershipListResultSchema,
   threadSteeringInspectResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { verifyNativeCodexThread } from "./renderer-native-thread.js";
 import { isUnsupportedMethod } from "./renderer-request-sender.js";
 
@@ -14,14 +14,14 @@ export async function inspectRendererSteeringDelivery(
   threadId: string,
   text?: string,
 ): Promise<"official" | "activeTurn" | "newTurn"> {
-  const inspect = "codexhost/thread/steering/inspect";
+  const inspect = "codexplus/thread/steering/inspect";
   try {
     const response = await send(inspect, { threadId, ...(text !== undefined ? { text } : {}) });
     return threadSteeringInspectResultSchema.parse(response).delivery;
   } catch (error) {
     if (!isUnsupportedMethod(error, inspect)) throw error;
   }
-  const ownership = "codexhost/thread/ownership/list";
+  const ownership = "codexplus/thread/ownership/list";
   let response: unknown;
   try {
     response = await send(ownership, { threadIds: [threadId] });

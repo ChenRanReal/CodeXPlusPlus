@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function fakeExecutable() {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "codexhost-claude-command-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "codexplus-claude-command-"));
   temporaryDirectories.push(directory);
   const executable = path.join(directory, "claude");
   fs.writeFileSync(executable, "#!/bin/sh\nexit 0\n", { mode: 0o700 });
@@ -25,7 +25,7 @@ describe("Claude Code command resolution", () => {
   it("resolves an environment override without exposing it in the source", () => {
     const { executable } = fakeExecutable();
     expect(
-      resolveClaudeCommand({ env: { CODEXHOST_CLAUDE_COMMAND: executable }, platform: "darwin" }),
+      resolveClaudeCommand({ env: { CODEXPLUS_CLAUDE_COMMAND: executable }, platform: "darwin" }),
     ).toEqual({ executable, source: "environment" });
   });
 

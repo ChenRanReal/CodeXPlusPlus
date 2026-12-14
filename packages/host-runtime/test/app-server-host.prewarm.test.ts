@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   encodeHarnessPluginRoute,
   harnessCommandDescriptorSchema,
@@ -8,7 +8,7 @@ import {
   hostThreadIdSchema,
   hostTurnIdSchema,
   THREAD_PREWARM_DISCARD_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   JsonLineCollector,
   closeFixture,
@@ -97,8 +97,8 @@ describe("external Thread prewarm lifecycle", () => {
       answerEmptyOfficialLists(f);
       if (deferred) deferIdentity(f);
       try {
-        const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-          codexhostPrewarm: true,
+        const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+          codexplusPrewarm: true,
         });
         expect(await list(f, 10)).toEqual([]);
         expect(startedThreads(f, threadId)).toEqual([]);
@@ -131,7 +131,7 @@ describe("external Thread prewarm lifecycle", () => {
     const delayed = deferIdentity(f, "after-turn");
     try {
       const threadId = hostThreadIdSchema.parse(
-        await startExternalThread(f, "codexhost/pi-native", 1, { codexhostPrewarm: true }),
+        await startExternalThread(f, "codexplus/pi-native", 1, { codexplusPrewarm: true }),
       );
       expect(await list(f, 10)).toEqual([]);
       expect(startedThreads(f, threadId)).toEqual([]);
@@ -165,7 +165,7 @@ describe("external Thread prewarm lifecycle", () => {
       vi.spyOn(f.mappingStore, "createProvisional").mockImplementationOnce((input) =>
         create({ ...input, hostThreadId: threadId }),
       );
-      expect(await startExternalThread(f, "codexhost/pi-native", 12)).toBe(threadId);
+      expect(await startExternalThread(f, "codexplus/pi-native", 12)).toBe(threadId);
       await vi.waitFor(() => expect(startedThreads(f, threadId)).toHaveLength(2));
     } finally {
       await stopFixture(f);
@@ -197,14 +197,14 @@ describe("external Thread prewarm lifecycle", () => {
       answerEmptyOfficialLists(f);
       if (deferred) deferIdentity(f);
       try {
-        const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-          codexhostPrewarm: true,
+        const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+          codexplusPrewarm: true,
         });
         const session = firstSession(f);
         session.emitEvent({ type: "session.state.changed", state: session.initialState });
         writeRequest(f.desktopInput, {
           id: 10,
-          method: "codexhost/thread/model/select",
+          method: "codexplus/thread/model/select",
           params: { threadId, model: { id: "fake-model-v1.secondary" } },
         });
         expect(await f.collector.waitFor((message) => message.id === 10)).not.toHaveProperty(
@@ -231,8 +231,8 @@ describe("external Thread prewarm lifecycle", () => {
     const f = createFixture();
     answerEmptyOfficialLists(f);
     try {
-      const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-        codexhostPrewarm: true,
+      const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+        codexplusPrewarm: true,
       });
       const session = firstSession(f);
       session.commands = {
@@ -257,7 +257,7 @@ describe("external Thread prewarm lifecycle", () => {
       };
       writeRequest(f.desktopInput, {
         id: 2,
-        method: "codexhost/thread/command/execute",
+        method: "codexplus/thread/command/execute",
         params: { threadId, commandId: "fake.compact" },
       });
       expect(await f.collector.waitFor((message) => message.id === 2)).not.toHaveProperty("error");
@@ -273,8 +273,8 @@ describe("external Thread prewarm lifecycle", () => {
     const f = createFixture();
     answerEmptyOfficialLists(f);
     try {
-      const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-        codexhostPrewarm: true,
+      const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+        codexplusPrewarm: true,
       });
       const turnId = hostTurnIdSchema.parse("autonomous-prewarm-work");
       firstSession(f).publishAutonomousTurn(turnId, [{ type: "text", text: "native work" }]);
@@ -293,8 +293,8 @@ describe("external Thread prewarm lifecycle", () => {
 
   it("does not recover an abandoned prewarm as a sidebar Thread after restart", async () => {
     const f = createFixture();
-    const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-      codexhostPrewarm: true,
+    const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+      codexplusPrewarm: true,
     });
     await closeFixture(f);
     const restarted = createFixture({ mappingStoreDirectory: f.mappingStoreDirectory });
@@ -312,8 +312,8 @@ describe("external Thread prewarm lifecycle", () => {
     const f = createFixture();
     answerEmptyOfficialLists(f);
     try {
-      const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-        codexhostPrewarm: true,
+      const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+        codexplusPrewarm: true,
       });
       const execute = vi.spyOn(firstSession(f), "execute");
       vi.spyOn(f.mappingStore, "commitReady").mockRejectedValueOnce(new Error("disk failure"));
@@ -340,8 +340,8 @@ describe("external Thread prewarm lifecycle", () => {
       answerEmptyOfficialLists(f);
       if (deferred) deferIdentity(f);
       try {
-        const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-          codexhostPrewarm: true,
+        const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+          codexplusPrewarm: true,
         });
         const session = firstSession(f);
         const close = vi.spyOn(session, "close");
@@ -355,7 +355,7 @@ describe("external Thread prewarm lifecycle", () => {
         expect(close).toHaveBeenCalledOnce();
         expect(await list(f, 32)).toEqual([]);
         expect(startedThreads(f, threadId)).toEqual([]);
-        expect(await startExternalThread(f, "codexhost/pi-native", 40)).toBeTruthy();
+        expect(await startExternalThread(f, "codexplus/pi-native", 40)).toBeTruthy();
       } finally {
         await stopFixture(f);
       }
@@ -365,7 +365,7 @@ describe("external Thread prewarm lifecycle", () => {
   it("does not discard ordinary empty Threads", async () => {
     const f = createFixture();
     try {
-      const threadId = await startExternalThread(f, "codexhost/pi-native");
+      const threadId = await startExternalThread(f, "codexplus/pi-native");
       const close = vi.spyOn(firstSession(f), "close");
       expect(await discard(f, threadId)).toMatchObject({ result: { discarded: false } });
       expect(close).not.toHaveBeenCalled();
@@ -377,8 +377,8 @@ describe("external Thread prewarm lifecycle", () => {
   it("atomically adopts a submitted prewarm before a queued discard", async () => {
     const f = createFixture();
     try {
-      const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-        codexhostPrewarm: true,
+      const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+        codexplusPrewarm: true,
       });
       const session = firstSession(f);
       const close = vi.spyOn(session, "close");
@@ -397,8 +397,8 @@ describe("external Thread prewarm lifecycle", () => {
   it("retains the mapping and blocks work after an uncertain close", async () => {
     const f = createFixture();
     try {
-      const threadId = await startExternalThread(f, "codexhost/pi-native", 1, {
-        codexhostPrewarm: true,
+      const threadId = await startExternalThread(f, "codexplus/pi-native", 1, {
+        codexplusPrewarm: true,
       });
       const close = vi
         .spyOn(firstSession(f), "close")

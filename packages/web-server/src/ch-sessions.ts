@@ -24,7 +24,7 @@ import {
   threadUsageInspectionSchema,
   type HarnessDisplayEntries,
   type ThreadCatalogReadParams,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient, ChProjectSnapshot } from "./ch-host-client.ts";
 import { ChHarnessCatalog, type ModelSelection } from "./ch-harness-catalog.ts";
 import type { ChThread } from "./ch-thread-view.ts";
@@ -37,7 +37,7 @@ import { ChThreadHistory } from "./ch-thread-history.ts";
 import { WebThreadStates, type UsageLoad } from "./web-thread-state.ts";
 import { ChHarnessCommands } from "./ch-harness-commands.ts";
 import { WebSkills } from "./skills.ts";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { ChThreadEditing } from "./ch-thread-edit.ts";
 import { canEditQueuedInput, takeQueuedItemForEdit } from "./ch-queue-edit.ts";
 import { editedNativeInput } from "./native-user-input.ts";
@@ -310,7 +310,7 @@ export class ChSessions {
       timing.measure("thread_sections", async () => {
         try {
           return clientThreadSectionsSchema.parse(
-            await this.host.request("codexhost/thread/sections/list", {}),
+            await this.host.request("codexplus/thread/sections/list", {}),
           ).sections;
         } catch {
           // Optional on older Hosts; keep the last confirmed snapshot on a read failure.
@@ -329,7 +329,7 @@ export class ChSessions {
       if (
         item.owner === "external" &&
         item.harnessId &&
-        found.get(item.threadId)?.modelProvider === "codexhost"
+        found.get(item.threadId)?.modelProvider === "codexplus"
       )
         ownership.set(item.threadId, item.harnessId);
       else if (item.owner === "codex") ownership.set(item.threadId, "codex");
@@ -482,7 +482,7 @@ export class ChSessions {
       this.tree.parent(row.id),
       this.archiveForkParent(row),
       row.canAcceptDirectInput !== false,
-      row.codexhostImportSource ?? null,
+      row.codexplusImportSource ?? null,
       this.threads.harnessId(row.id),
     ]);
   }
@@ -491,7 +491,7 @@ export class ChSessions {
       title: threadListTitle(row),
       threadTreeParent: this.tree.parent(row.id),
       archiveForkParent: this.archiveForkParent(row),
-      codexhostImportSource: row.codexhostImportSource ?? null,
+      codexplusImportSource: row.codexplusImportSource ?? null,
     };
   }
   private async publishCatalogChanges(pageSectionAdditions?: ReadonlySet<string>): Promise<void> {
@@ -544,7 +544,7 @@ export class ChSessions {
     if (resolved.startsWith("draft-"))
       throw new RpcError("session/not-found", "Draft Session is no longer available.");
     const inspection = threadInspectionSchema.parse(
-      await this.host.request("codexhost/thread/inspect", { threadId: resolved }),
+      await this.host.request("codexplus/thread/inspect", { threadId: resolved }),
     );
     return {
       ...inspection,
@@ -607,7 +607,7 @@ export class ChSessions {
           includeTurns: false,
         })
       ).thread;
-      if (row.id !== id || (owner.owner === "external" && row.modelProvider !== "codexhost"))
+      if (row.id !== id || (owner.owner === "external" && row.modelProvider !== "codexplus"))
         throw new RpcError("session/ownership-unconfirmed", "CH did not confirm Thread identity.");
       this.threads.setHarness(id, harnessId);
     }
@@ -718,7 +718,7 @@ export class ChSessions {
           state.dirty = false;
           try {
             const result = threadUsageInspectionSchema.parse(
-              await this.host.request("codexhost/thread/usage/inspect", { threadId: id }),
+              await this.host.request("codexplus/thread/usage/inspect", { threadId: id }),
             );
             if (!isCurrent()) return;
             applyUsageProjections(view.log, result);
@@ -816,7 +816,7 @@ export class ChSessions {
       nativeDiscovery: !row.parentThreadId && row.canAcceptDirectInput !== false,
       threadReference: { hostId: "local" },
       title: threadListTitle(row),
-      codexhostImportSource: row.codexhostImportSource ?? null,
+      codexplusImportSource: row.codexplusImportSource ?? null,
       harnessIdentity: { id: harnessId, name: await this.catalog.name(harnessId) },
       sessionListMetadata: { blank: false, lastPromptAt: row.updatedAt * 1000 },
     };
@@ -1000,7 +1000,7 @@ export class ChSessions {
       }
       this.events.emit("api-session/added", await this.summary(result.thread));
       this.publishedCatalog?.set(result.thread.id, this.catalogKey(result.thread));
-      this.events.emit("codexhost/session-bound", draft.id, result.thread.id);
+      this.events.emit("codexplus/session-bound", draft.id, result.thread.id);
       // Navigation reads the retained draft during binding; remove its row only afterward.
       // Keep the alias for in-flight requests, without deleting the native Thread.
       this.events.emit("api-session/removed", draft.id);
@@ -1184,7 +1184,7 @@ export class ChSessions {
         includeTurns: false,
       },
     );
-    if (thread.id !== id || (owner.owner === "external" && thread.modelProvider !== "codexhost"))
+    if (thread.id !== id || (owner.owner === "external" && thread.modelProvider !== "codexplus"))
       throw new RpcError("session/ownership-unconfirmed", "Thread identity was not confirmed.");
     return { thread, harnessId: owner.harnessId };
   }
@@ -1192,7 +1192,7 @@ export class ChSessions {
   register(rpc: RpcRegistry, streams: StreamRegistry): void {
     this.fileReferences.register(rpc);
     this.fileInputs?.register(rpc);
-    rpc.register("codexhost/turnDiffs", async (args) => {
+    rpc.register("codexplus/turnDiffs", async (args) => {
       const parsed = webTurnDiffsRequestSchema.safeParse(requestOf(args));
       if (!parsed.success) throw new RpcError("session/diff-invalid", "Invalid Turn diff request.");
       const { sessionId, turn, path } = parsed.data;
@@ -1201,7 +1201,7 @@ export class ChSessions {
       const view = this.threads.view(id) ?? (await this.view(id, true));
       return { diffs: view.turnDiffs(turn, path) };
     });
-    rpc.register("codexhost/editMessage", async (args) => {
+    rpc.register("codexplus/editMessage", async (args) => {
       const request = requestOf<{ sessionId: string; atSeq: number; text: string }>(args);
       if (
         typeof request.sessionId !== "string" ||
@@ -1274,7 +1274,7 @@ export class ChSessions {
           "workspace/section-unavailable",
           "This Thread or section is unavailable for a move.",
         );
-      await this.host.request("codexhost/thread/sections/move", move.data);
+      await this.host.request("codexplus/thread/sections/move", move.data);
       await this.refreshing?.catch(() => undefined);
       await this.refresh().catch(() => undefined);
       return { sectionId };
@@ -1417,7 +1417,7 @@ export class ChSessions {
           })
           .catch(() =>
             this.events.emit(
-              "codexhost/preferences-error",
+              "codexplus/preferences-error",
               "New session defaults could not be saved.",
             ),
           );
@@ -1462,7 +1462,7 @@ export class ChSessions {
               effectiveModel: owner.effectiveModel,
               effectiveThinkingOptionId: owner.effectiveThinkingOptionId,
             }
-          : await this.host.request("codexhost/thread/model/select", {
+          : await this.host.request("codexplus/thread/model/select", {
               threadId: id,
               model,
             }),
@@ -1474,7 +1474,7 @@ export class ChSessions {
         publish({
           ...configuration,
           ...harnessModelSelectionStateSchema.parse(
-            await this.host.request("codexhost/thread/thinking/select", {
+            await this.host.request("codexplus/thread/thinking/select", {
               threadId: id,
               thinkingOptionId: request.reasoningEffort,
             }),
@@ -1653,7 +1653,7 @@ export class ChSessions {
               "Queued message is no longer pending.",
             );
         } else {
-          await this.host.request("codexhost/thread/queue/send-now", {
+          await this.host.request("codexplus/thread/queue/send-now", {
             threadId,
             itemId: request.itemId,
           });
@@ -1668,7 +1668,7 @@ export class ChSessions {
         return { accepted: true };
       });
     });
-    rpc.register("codexhost/editQueueItem", async (args) => {
+    rpc.register("codexplus/editQueueItem", async (args) => {
       const request = requestOf<{ sessionId?: unknown; itemId?: unknown; revision?: unknown }>(
         args,
       );
@@ -1999,7 +1999,7 @@ export class ChSessions {
         throw new RpcError("command/unavailable", "Commands require an editable local Thread.");
       return thread;
     });
-    rpc.register("codexhost/threadCommands", (args) => {
+    rpc.register("codexplus/threadCommands", (args) => {
       const { sessionId } = requestOf<{ sessionId: string }>(args);
       const draft = this.drafts.get(sessionId);
       // Only official Codex lists a draft's Skills; other Harnesses use the Skill Library.
@@ -2010,7 +2010,7 @@ export class ChSessions {
       }
       return native.inspect(sessionId);
     });
-    rpc.register("codexhost/executeThreadCommand", (args) => {
+    rpc.register("codexplus/executeThreadCommand", (args) => {
       const { sessionId, commandId } = requestOf<{ sessionId: string; commandId: string }>(args);
       return native.execute(sessionId, commandId);
     });
@@ -2062,7 +2062,7 @@ export class ChSessions {
           })
           .catch(() =>
             this.events.emit(
-              "codexhost/preferences-error",
+              "codexplus/preferences-error",
               "New session defaults could not be saved.",
             ),
           );
@@ -2075,7 +2075,7 @@ export class ChSessions {
             seq: 0,
           });
       } else {
-        await this.host.request("codexhost/thread/permission-mode/select", {
+        await this.host.request("codexplus/thread/permission-mode/select", {
           threadId: this.id(id),
           permissionModeId: modeId,
         });
@@ -2085,15 +2085,15 @@ export class ChSessions {
     });
   }
   registerImport(rpc: RpcRegistry): void {
-    rpc.register("codexhost/importSources", () =>
-      this.host.request("codexhost/harness/session-import/sources", {}),
+    rpc.register("codexplus/importSources", () =>
+      this.host.request("codexplus/harness/session-import/sources", {}),
     );
-    rpc.register("codexhost/importCandidates", (args) =>
-      this.host.request("codexhost/harness/session-import/list", requestOf(args)),
+    rpc.register("codexplus/importCandidates", (args) =>
+      this.host.request("codexplus/harness/session-import/list", requestOf(args)),
     );
-    rpc.register("codexhost/import", async (args) => {
+    rpc.register("codexplus/import", async (args) => {
       const result = await this.host.request<{ threadId: string }>(
-        "codexhost/harness/session-import/import",
+        "codexplus/harness/session-import/import",
         requestOf(args),
       );
       // The Host mapping is committed; a failed catalog read cannot reject that write.

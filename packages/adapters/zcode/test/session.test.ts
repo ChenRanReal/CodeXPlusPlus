@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { hostInteractionIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { hostInteractionIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { sessionUsage } from "../src/models.js";
 import { ZcodeSession } from "../src/session.js";
 import { settingsSchema, snapshotSchema } from "../src/protocol.js";

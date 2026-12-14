@@ -5,7 +5,7 @@ import {
   harnessCommandDescriptorSchema,
   threadCommandExecuteParamsSchema,
   threadCommandExecuteResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 describe("Harness Command runtime contracts", () => {
   it("round-trips strict text command input", () => {

@@ -6,7 +6,7 @@ import {
   type NativeScheduleWorkspace,
   type NativeScheduleWorkspaceThread,
   type NativeScheduleModel,
-} from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/desktop-control/renderer-bindings";
 import {
   encodeHarnessPluginRoute,
   harnessContextWindowOptionIdSchema,
@@ -20,7 +20,7 @@ import {
   type HarnessModelCatalog,
   type HarnessPluginDescriptor,
   type HarnessThinkingOption,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createRendererAgentIcon } from "./renderer-agent-icon.js";
 import type { RendererModelClient } from "./renderer-model-client.js";
 import { contextWindowOptionsForModel, thinkingOptionsForModel } from "./renderer-model-picker.js";
@@ -67,7 +67,7 @@ export function installRendererNativeScheduleControls(
   };
   function mount(form: HTMLFormElement) {
     const root = document.createElement("div");
-    root.dataset.codexhostScheduleControls = "true";
+    root.dataset.codexplusScheduleControls = "true";
     // Shadow controls are not native form fields; React retains the task form.
     const shadow = root.attachShadow({ mode: "open" });
     const style = document.createElement("style");
@@ -239,7 +239,7 @@ export function installRendererNativeScheduleControls(
     const restoredSelection = (selection: NativeScheduleModel) =>
       restoring &&
       (restoring.model === null
-        ? !selection.model?.startsWith("codexhost/")
+        ? !selection.model?.startsWith("codexplus/")
         : selection.model === restoring.model &&
           selection.reasoningEffort === restoring.reasoningEffort);
     // React can commit a draft Model without changing any DOM (Advanced closed).
@@ -547,7 +547,7 @@ export function installRendererNativeScheduleControls(
             "Restoring Codex settings. Submit again once ready.",
           );
         restoring = null;
-        if (binding?.selection.model?.startsWith("codexhost/"))
+        if (binding?.selection.model?.startsWith("codexplus/"))
           return text(
             "任务仍携带外部 Model，请重新打开弹窗。",
             "The task still carries an external Model. Reopen the dialog.",
@@ -822,13 +822,13 @@ export function installRendererNativeScheduleControls(
       if (hold) {
         button.disabled = true;
         button.title = reason;
-        button.dataset.codexhostScheduleHeld = "true";
+        button.dataset.codexplusScheduleHeld = "true";
         return;
       }
-      if (button.dataset.codexhostScheduleHeld !== "true") return;
+      if (button.dataset.codexplusScheduleHeld !== "true") return;
       button.disabled = false;
       button.title = "";
-      delete button.dataset.codexhostScheduleHeld;
+      delete button.dataset.codexplusScheduleHeld;
     }
     // Guard before React's delegated handler; do not call its callback directly.
     form.addEventListener("submit", onSubmit, true);
@@ -878,7 +878,7 @@ export function installRendererNativeScheduleControls(
   observer.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("change", schedule, true);
   document.addEventListener("click", schedule, true);
-  view.addEventListener("codexhost:draft-prewarm-policy-changed", schedule);
+  view.addEventListener("codexplus:draft-prewarm-policy-changed", schedule);
   scan();
   return {
     refresh: schedule,
@@ -889,7 +889,7 @@ export function installRendererNativeScheduleControls(
       unsubscribeAvailability();
       document.removeEventListener("change", schedule, true);
       document.removeEventListener("click", schedule, true);
-      view.removeEventListener("codexhost:draft-prewarm-policy-changed", schedule);
+      view.removeEventListener("codexplus:draft-prewarm-policy-changed", schedule);
       for (const control of mounted.values()) control.dispose();
       mounted.clear();
     },

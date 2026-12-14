@@ -1,11 +1,11 @@
-import type { StoredSectionPlacementV1, StoredThreadSummaryV1 } from "@codexhost/mapping-store";
+import type { StoredSectionPlacementV1, StoredThreadSummaryV1 } from "@codexplus/mapping-store";
 import type {
   DecodedThreadListRequest,
   JsonObject,
   ThreadListExternalAnchor,
   ThreadListSortDirection,
   ThreadListSortKey,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 import { externalThreadValue } from "./external-thread-repository.js";
 
@@ -145,7 +145,7 @@ function includesExternalRecord(
   if (
     query.modelProviders !== null &&
     query.modelProviders.length > 0 &&
-    !query.modelProviders.includes("codexhost")
+    !query.modelProviders.includes("codexplus")
   ) {
     return false;
   }

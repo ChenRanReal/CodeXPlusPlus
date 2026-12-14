@@ -1,9 +1,9 @@
 # 委派子会话命名
 
-通过 `codexhost delegate start` 创建的子 Thread 命名为“子任务名”，不拼接父会话标题或首条消息预览，适用于原生 Codex 和外部 Harness。名称在创建时写入；父会话后来改名、子会话续聊或幂等重试都不联动改名，用户仍可手动重命名已有子会话。
+通过 `codexplus delegate start` 创建的子 Thread 命名为“子任务名”，不拼接父会话标题或首条消息预览，适用于原生 Codex 和外部 Harness。名称在创建时写入；父会话后来改名、子会话续聊或幂等重试都不联动改名，用户仍可手动重命名已有子会话。
 
 ```sh
-codexhost delegate start --harness example --task-name "协议审查" --task "完整任务说明" --parent-thread <parent>
+codexplus delegate start --harness example --task-name "协议审查" --task "完整任务说明" --parent-thread <parent>
 ```
 
 `--task-name` 是独立的显示名称，去除首尾空白后不能为空，输入长度不超过 120 个 UTF-16 代码单元；不传时使用任务正文第一行并截断至 120 个代码单元。任务正文原样投递，不增加命名提示。委派 Skill 提示调用方为新子会话提供简短的 `--task-name`。

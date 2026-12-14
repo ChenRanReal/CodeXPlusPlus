@@ -7,7 +7,7 @@ import type {
   HostItemSnapshot,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   harnessModelRefSchema,
@@ -19,7 +19,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { projectKiroFileChanges } from "./file-diff.js";
 import { encodeKiroPermissionMode } from "./permission-modes.js";

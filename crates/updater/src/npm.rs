@@ -1,16 +1,16 @@
-//! The npm packages that replace a global npm installation of codexhost in place.
+//! The npm packages that replace a global npm installation of codexplus in place.
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use codexhost_platform::configure_background_command;
+use codexplus_platform::configure_background_command;
 
-const CLI_PACKAGE: &str = "@codexhost/cli";
+const CLI_PACKAGE: &str = "@codexplus/cli";
 
 /// Returns the package specs for `npm install --global`, or `None` when that npm does
 /// not own this installation.
 ///
-/// npm places the platform package inside `@codexhost/cli`, where installing the CLI
+/// npm places the platform package inside `@codexplus/cli`, where installing the CLI
 /// replaces it. A platform package installed as its own global package (the startup
 /// version-mismatch command does this) is only replaced when npm is given its name.
 /// Restart runs `package_root`, so any other layout cannot be updated in place.
@@ -62,7 +62,7 @@ fn platform_package_name(package_root: &Path) -> Result<String, Box<dyn Error>> 
         .and_then(|name| name.to_str());
     let name = package_root.file_name().and_then(|name| name.to_str());
     match (scope, name) {
-        (Some("@codexhost"), Some(name))
+        (Some("@codexplus"), Some(name))
             if name.strip_prefix("cli-").is_some_and(|target| {
                 !target.is_empty()
                     && target.bytes().all(|byte| {
@@ -70,7 +70,7 @@ fn platform_package_name(package_root: &Path) -> Result<String, Box<dyn Error>> 
                     })
             }) =>
         {
-            Ok(format!("@codexhost/{name}"))
+            Ok(format!("@codexplus/{name}"))
         }
         _ => Err(format!("Unknown platform package path: {}", package_root.display()).into()),
     }

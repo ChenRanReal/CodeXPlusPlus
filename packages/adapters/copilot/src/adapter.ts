@@ -10,11 +10,11 @@ import type {
   HarnessSession,
   InspectHarnessInput,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessInspectionSchema,
   harnessPermissionModeCatalogSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createCopilotClient, copilotEnvironment } from "./client.js";
 import { resolveCopilotExecutable } from "./command.js";
 import { modelCatalog, normalizeStoredCopilotModelRef, readModels } from "./configuration.js";

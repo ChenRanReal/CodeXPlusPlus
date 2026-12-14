@@ -12,10 +12,10 @@ CodeX++ 在官方 Codex Desktop 和浏览器 Web 端中直接运行你本机已�
 ## 快速开始
 
 ```bash
-npm install -g @codexhost/cli
-codexhost          # 启动 Codex Desktop（未安装 Desktop 时自动打开 Web 端）
-codexhost web      # 启动后台 Web 服务并在浏览器打开 (127.0.0.1:4400)
-codexhost stop     # 停止全部后台服务
+npm install -g @codexplus/cli
+codexplus          # 启动 Codex Desktop（未安装 Desktop 时自动打开 Web 端）
+codexplus web      # 启动后台 Web 服务并在浏览器打开 (127.0.0.1:4400)
+codexplus stop     # 停止全部后台服务
 ```
 
 macOS 与 Windows 用户也可直接从 [GitHub Releases](https://github.com/BytePioneer-AI/codex-host/releases) 下载安装包，或参考 [安装与运行](/docs/quick-start/install)。
@@ -32,19 +32,19 @@ macOS 与 Windows 用户也可直接从 [GitHub Releases](https://github.com/Byt
 
 - **不是另一个聊天壳**：界面直接复用官方 Codex Desktop（或同构的轻量 Web 端），不修改官方安装包。
 - **不代理模型流量**：模型请求与认证完全走各 Agent 自己的本地凭据或 API Key。
-- **界面与后台分离**：关闭 Codex Desktop 窗口或浏览器标签页不会中断正在运行的任务；只有执行 `codexhost stop` 才会停止后台 Host。
+- **界面与后台分离**：关闭 Codex Desktop 窗口或浏览器标签页不会中断正在运行的任务；只有执行 `codexplus stop` 才会停止后台 Host。
 
 ## 端口与状态文件
 
-CodeX++ 所有本地服务默认仅绑定回环地址（`127.0.0.1`），状态文件存放在 `~/.codexhost`：
+CodeX++ 所有本地服务默认仅绑定回环地址（`127.0.0.1`），状态文件存放在 `~/.codexplus`：
 
 | 端口 / 路径 | 用途 |
 | :--- | :--- |
-| `127.0.0.1:4400` | Web 聊天界面（`codexhost web` 启动，与桌面端实时同步）。 |
-| `127.0.0.1:4399` | 本地诊断与设置控制台（`codexhost console` 启动，Desktop 无法打开时仍可用）。 |
+| `127.0.0.1:4400` | Web 聊天界面（`codexplus web` 启动，与桌面端实时同步）。 |
+| `127.0.0.1:4399` | 本地诊断与设置控制台（`codexplus console` 启动，Desktop 无法打开时仍可用）。 |
 | `127.0.0.1:4398` | 本机编排 API 与 MCP 服务端点（`/mcp`、`/v1/*`）。 |
-| `~/.codexhost/` | 会话映射元数据、运行日志与插件配置目录。 |
-| `~/.codexhost/cli-credentials.json` | 供当前系统用户免配置调用 CLI 的私有临时凭据（权限 `0600`）。 |
+| `~/.codexplus/` | 会话映射元数据、运行日志与插件配置目录。 |
+| `~/.codexplus/cli-credentials.json` | 供当前系统用户免配置调用 CLI 的私有临时凭据（权限 `0600`）。 |
 
 ## 下一步
 

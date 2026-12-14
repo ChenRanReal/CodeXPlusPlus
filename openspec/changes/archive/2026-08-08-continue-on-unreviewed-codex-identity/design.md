@@ -11,12 +11,12 @@ PRD 禁止因未知 Desktop 版本号本身建立白名单或版本门禁，但�
 - 必要标题结构通过、仅压缩类名未评审时继续安装完整标题策略和生产 Renderer。
 - 用严格、脱敏的结构化 readiness 把 warning 从 Controller 传给 Launcher。
 - 在受管链路 ready 后向用户说明新 Codex build 尚未完整验证，并提供继续、固定 Releases 页面和原版 Codex三个操作。
-- 用户确认继续后按 Desktop/codexhost 指纹抑制同一 warning 的重复提示；运行时仍每次执行必要结构检查。
+- 用户确认继续后按 Desktop/codexplus 指纹抑制同一 warning 的重复提示；运行时仍每次执行必要结构检查。
 - 保持 Prompt、Transcript、Model 值、Thread/Request ID 和用户路径不进入 warning、缓存或 GitHub URL。
 
 **Non-Goals:**
 
-- 自动下载、安装或回滚 codexhost。
+- 自动下载、安装或回滚 codexplus。
 - 维护 Codex Desktop 版本白名单、兼容矩阵或远程兼容服务。
 - 允许用户强制覆盖必要结构、唯一性、ownership、Model-state 或 Host bridge 失败。
 - 扩展标题服务之外的私有结构 warning 分类。
@@ -67,7 +67,7 @@ Launcher 收到 warning 后先检查本地确认记录：
 - 同一指纹已确认：继续发布 Runtime Descriptor并 detach，不重复提示。
 - 未确认：显示原生信息提示。
 - 选择继续或打开 Releases：记录确认，保持当前受管 Desktop，随后发布描述符并 detach。
-- 选择原版 Codex：不发布描述符，关闭 Controller与受管 Desktop，等待 Shim/Host清理，再通过官方安装身份启动不带 codexhost环境的原版 Codex。
+- 选择原版 Codex：不发布描述符，关闭 Controller与受管 Desktop，等待 Shim/Host清理，再通过官方安装身份启动不带 codexplus环境的原版 Codex。
 
 打开 Releases 不关闭当前 Desktop，避免用户被迫中断工作。提示使用信息样式，不使用崩溃、严重错误或“强制启动”措辞。
 
@@ -80,7 +80,7 @@ Desktop identity
 Desktop version
 bundle/package build
 official ASAR integrity SHA-256
-codexhost version
+codexplus version
 warning capability + reason + observed identity
 ```
 
@@ -90,11 +90,11 @@ warning capability + reason + observed identity
 
 - `获取最新版` 只打开 `https://github.com/BytePioneer-AI/codex-host/releases/latest`，不接受 Controller、Renderer、warning或用户提供的 URL。
 - `使用原版 Codex` 复用已发现并验证的官方 Desktop identity，不按进程名或可写路径猜测。
-- Windows复用 `TaskDialogIndirect` 信息样式；macOS增加等价 `NSAlert`。平台 API 不可用时，Launcher在 stderr输出同一脱敏摘要并默认继续已通过必要检查的 codexhost链路，不把 UI 故障解释为结构不兼容。
+- Windows复用 `TaskDialogIndirect` 信息样式；macOS增加等价 `NSAlert`。平台 API 不可用时，Launcher在 stderr输出同一脱敏摘要并默认继续已通过必要检查的 codexplus链路，不把 UI 故障解释为结构不兼容。
 
 ### 6. 兼容详情保持脱敏且可定位
 
-提示正文显示 Codex Desktop version、codexhost version、能力中文名和原因摘要；技术日志额外记录稳定 reason code、reviewed identity集合和 observed identity。不得记录函数源码、完整 ASAR 路径、用户目录或运行时业务数据。
+提示正文显示 Codex Desktop version、codexplus version、能力中文名和原因摘要；技术日志额外记录稳定 reason code、reviewed identity集合和 observed identity。不得记录函数源码、完整 ASAR 路径、用户目录或运行时业务数据。
 
 本次不自动创建 GitHub Issue，也不把诊断拼接到 URL；后续如需预填 issue，必须另行评审字段和长度。
 

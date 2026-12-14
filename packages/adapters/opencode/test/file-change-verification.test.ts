@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { openCodeFileIdentity, verifiedOpenCodeWorktree } from "../src/file-change-verification.js";
 
 const volumeRoot = path.parse(process.cwd()).root;
-const worktree = path.join(volumeRoot, "codexhost-synthetic-worktree");
+const worktree = path.join(volumeRoot, "codexplus-synthetic-worktree");
 const directory = path.join(worktree, "packages", "app");
 
 describe("OpenCode strict FileChange path verification", () => {
@@ -30,7 +30,7 @@ describe("OpenCode strict FileChange path verification", () => {
   it.skipIf(process.platform === "win32")(
     "canonicalizes directory aliases without collapsing a file symlink into its target",
     async () => {
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), "codexhost-opencode-paths-"));
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "codexplus-opencode-paths-"));
       const realWorktree = path.join(root, "real-worktree");
       const aliasWorktree = path.join(root, "alias-worktree");
       const outside = path.join(root, "outside");

@@ -78,8 +78,8 @@ export async function serveLocalPage(
 export function createLocalPageOpener(
   environment: NodeJS.ProcessEnv,
 ): ((url: string) => Promise<LocalPageHandle>) | undefined {
-  const port = Number(environment.CODEXHOST_CONTROL_PORT);
-  const nonce = environment.CODEXHOST_CONTROL_NONCE;
+  const port = Number(environment.CODEXPLUS_CONTROL_PORT);
+  const nonce = environment.CODEXPLUS_CONTROL_NONCE;
   if (
     !Number.isInteger(port) ||
     port < 1 ||

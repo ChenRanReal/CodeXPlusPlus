@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/session-runtime",
+  "name": "@codexplus/session-runtime",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -34,7 +34,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@codexhost/harness-adapter": "0.0.0",
-    "@codexhost/shared-contracts": "0.0.0"
+    "@codexplus/harness-adapter": "0.0.0",
+    "@codexplus/shared-contracts": "0.0.0"
   }
 }

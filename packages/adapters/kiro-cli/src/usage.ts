@@ -1,4 +1,4 @@
-import { parseHostUsage, type HostUsage } from "@codexhost/harness-adapter";
+import { parseHostUsage, type HostUsage } from "@codexplus/harness-adapter";
 import type { KiroHistoryRow } from "./history.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {

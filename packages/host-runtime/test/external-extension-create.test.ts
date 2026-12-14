@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexplus/shared-contracts";
 import {
   createFixture,
   stopFixture,
@@ -35,7 +35,7 @@ it("routes an extension-wrapped external create to its Harness, never stock Code
       },
     });
     const reply = await fixture.collector.waitFor((m) => requestId(m, 1));
-    expect(reply).toMatchObject({ result: { thread: { modelProvider: "codexhost" } } });
+    expect(reply).toMatchObject({ result: { thread: { modelProvider: "codexplus" } } });
     expect(adapter.sessions).toHaveLength(1);
   } finally {
     await stopFixture(fixture);
@@ -64,7 +64,7 @@ it("rejects malformed wrapped Harness routes without forwarding to native Codex"
     writeRequest(fixture.desktopInput, {
       id: 8,
       method: "thread/start",
-      params: { request: { cwd: process.cwd(), model: "codexhost/plugin-v1@bad" } },
+      params: { request: { cwd: process.cwd(), model: "codexplus/plugin-v1@bad" } },
     });
     expect(await fixture.collector.waitFor((m) => requestId(m, 8))).toHaveProperty("error");
     expect(official.messages.filter((m) => m.method === "thread/start")).toEqual([]);

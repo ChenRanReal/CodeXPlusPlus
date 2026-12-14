@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { OpenCodeClient, SessionInfo } from "@opencode/client";
-import type { HarnessSessionImportSource } from "@codexhost/harness-adapter";
+import type { HarnessSessionImportSource } from "@codexplus/harness-adapter";
 import {
   sessionImportCandidate,
   sessionImportTitle,
-} from "@codexhost/harness-adapter/session-import";
-import type { HarnessSessionImportCandidate } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter/session-import";
+import type { HarnessSessionImportCandidate } from "@codexplus/shared-contracts";
 
 import { v2Ref } from "./state.js";
 

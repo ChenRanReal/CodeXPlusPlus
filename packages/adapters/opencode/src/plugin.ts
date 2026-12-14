@@ -1,11 +1,11 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
-import { createHarnessInstaller, npmInstallation } from "@codexhost/harness-discovery";
+import { createHarnessInstaller, npmInstallation } from "@codexplus/harness-discovery";
 import { resolveOpenCodeExecutable } from "./command.js";
 import { OpenCodeAdapter } from "./versioned-adapter.js";
 import { createOpenCodeInstallation } from "./installation.js";
 
-export const OPENCODE_COMMAND_ENV = "CODEXHOST_OPENCODE_COMMAND";
+export const OPENCODE_COMMAND_ENV = "CODEXPLUS_OPENCODE_COMMAND";
 
 export function createHarnessAdapter(context: HarnessPluginContext): OpenCodeAdapter {
   const environment = { ...context.environment };

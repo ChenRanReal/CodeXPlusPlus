@@ -3,7 +3,7 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use codexhost_platform::atomic_replace_file;
+use codexplus_platform::atomic_replace_file;
 use serde::Serialize;
 
 use crate::request::UpdateRequest;

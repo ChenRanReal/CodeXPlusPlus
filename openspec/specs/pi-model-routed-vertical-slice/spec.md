@@ -10,13 +10,13 @@ Launcher MUST支持不带 Agent 参数启动受控 Desktop，并 MUST加载公�
 
 #### Scenario: 启动并选择 Pi Agent
 
-- **WHEN**用户通过 `codexhost launch`启动受控 Desktop，并在页面内选择 Pi 后创建新 Thread
+- **WHEN**用户通过 `codexplus launch`启动受控 Desktop，并在页面内选择 Pi 后创建新 Thread
 - **THEN**Protocol Facade MUST在该真实 `thread/start`的接收边界建立 Pi创建路由
 - **AND**内部 transport model MUST只映射到 Pi Harness Native Mode，而不是伪装成 Pi实际调用的 Model
 
 #### Scenario: 启动并使用默认 Codex Agent
 
-- **WHEN**用户通过 `codexhost launch`启动受控 Desktop并创建新 Thread，且未切换页面内 Agent
+- **WHEN**用户通过 `codexplus launch`启动受控 Desktop并创建新 Thread，且未切换页面内 Agent
 - **THEN**创建 Request MUST保持官方 app-server行为
 - **AND**Protocol Facade MUST NOT把官方 Model或 Thread改写为 Pi
 
@@ -28,7 +28,7 @@ Launcher MUST支持不带 Agent 参数启动受控 Desktop，并 MUST加载公�
 
 ### Requirement: Shim 只在显式正式配置下启动 Host Runtime
 
-Shim MUST在解析合法 Codex全局参数后识别 `app-server`子命令，并 MUST只在显式正式 codexhost配置下启动 Host Runtime。非 `app-server`子命令、未配置 Host Runtime的官方 CLI和直接启动的官方 Desktop MUST保持官方行为，且 MUST NOT继承 Host-only递归环境。
+Shim MUST在解析合法 Codex全局参数后识别 `app-server`子命令，并 MUST只在显式正式 codexplus配置下启动 Host Runtime。非 `app-server`子命令、未配置 Host Runtime的官方 CLI和直接启动的官方 Desktop MUST保持官方行为，且 MUST NOT继承 Host-only递归环境。
 
 #### Scenario: app-server前存在全局配置参数
 
@@ -108,10 +108,10 @@ Protocol Facade MUST以官方 app-server为默认处理路径。除新 Pi Thread
 - **THEN**Host MUST已经建立Turn与Interaction路由并允许Desktop回答
 - **AND**系统 MUST NOT因互相等待Prompt Response和Question Response而死锁
 
-#### Scenario: codexhost不向Pi注入Question Tool
+#### Scenario: codexplus不向Pi注入Question Tool
 
 - **WHEN**Host启动Pi Native Session
-- **THEN**启动参数 MUST NOT包含codexhost拥有的`--extension`
+- **THEN**启动参数 MUST NOT包含codexplus拥有的`--extension`
 - **AND**Pi可用Tool集合 MUST只来自Pi默认能力和用户原有配置
 - **AND**Question映射 MUST只在Pi实际发出Extension UI Request时发生
 
@@ -204,7 +204,7 @@ Host Runtime MUST监督官方 app-server和所有 Pi子进程。Desktop输入结
 - **AND**MUST清理其余本次运行资源且不得在 stdout输出普通日志
 
 ### Requirement: Selected Pi transport Model preserves Harness ownership
-An explicitly selected Pi Model carrier SHALL route to the Pi Harness exactly like `codexhost/pi-native`, SHALL carry only an opaque Harness Model Ref, and SHALL NOT be treated as a Codex Model, Pi Provider, Account, Billing Source, or permission route.
+An explicitly selected Pi Model carrier SHALL route to the Pi Harness exactly like `codexplus/pi-native`, SHALL carry only an opaque Harness Model Ref, and SHALL NOT be treated as a Codex Model, Pi Provider, Account, Billing Source, or permission route.
 
 #### Scenario: New Pi Thread carries an explicit Model Ref
 - **WHEN** `thread/start.params.model` contains a valid selected Pi transport carrier
@@ -245,7 +245,7 @@ PiAdapter SHALL read Pi Entries and active leaf, traverse only the active parent
 - **AND** NativeTurnRefs for the active branch SHALL remain based on stable User Entry IDs
 
 #### Scenario: Pi history is read after native continuation
-- **WHEN** the same Native Session gained Turns outside codexhost
+- **WHEN** the same Native Session gained Turns outside codexplus
 - **THEN** a resumed Snapshot SHALL preserve prior identities and append mappings for the new active Turns
 
 ### Requirement: Pi emits real-time Native identity and Checkpoints

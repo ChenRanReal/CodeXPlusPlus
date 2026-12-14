@@ -64,8 +64,8 @@ Result分类联合`subtype`、`is_error`、`terminal_reason`、Assistant error�
 Protocol Core导出：
 
 ```text
-pi          <-> codexhost/pi-native
-claude-code <-> codexhost/claude-code-native
+pi          <-> codexplus/pi-native
+claude-code <-> codexplus/claude-code-native
 ```
 
 `decodeCreateRoute()`返回`codex`或有限`ExternalHarnessId`。它不调用Adapter、不检查安装、不解析Claude模型。Host收到有效外部token但缺少对应注册时返回明确错误，不能把请求转发给官方Codex。
@@ -74,7 +74,7 @@ claude-code <-> codexhost/claude-code-native
 
 ### 6. Host使用一个外部Harness注册表和一个Thread实现
 
-`AppServerHost`以`ReadonlyMap<ExternalHarnessId, HarnessAdapter>`组合具体Adapter。未注入注册表时继续构造默认PiAdapter，保持现有调用方。生产`main.ts`显式构造Pi；只有`CODEXHOST_ENABLE_CLAUDE_CODE=1`时才构造并注册ClaudeCodeAdapter。
+`AppServerHost`以`ReadonlyMap<ExternalHarnessId, HarnessAdapter>`组合具体Adapter。未注入注册表时继续构造默认PiAdapter，保持现有调用方。生产`main.ts`显式构造Pi；只有`CODEXPLUS_ENABLE_CLAUDE_CODE=1`时才构造并注册ClaudeCodeAdapter。
 
 `ExternalThread`保存`harnessId`、transport token、HarnessSession、Projector和当前进程内Thread快照。create、turn、interrupt、read、rename、delete、close和Fault消费均只有一套实现。错误和诊断使用Harness ID，不增加Claude分支。
 
@@ -84,7 +84,7 @@ Host默认Agent仍只允许`codex | pi`，Claude开发链路必须来自Renderer
 
 ### 7. Renderer使用显式启用列表而不是新增固定旁路
 
-`RendererAgent`增加`claude-code`已知值，但Agent控件接收enabled-agent列表。默认列表仍为`[codex, pi]`。受控Probe只有读取到预先注入的`__codexhostRendererConfigurationV1.enableClaudeCode === true`时才加入Claude按钮。
+`RendererAgent`增加`claude-code`已知值，但Agent控件接收enabled-agent列表。默认列表仍为`[codex, pi]`。受控Probe只有读取到预先注入的`__codexplusRendererConfigurationV1.enableClaudeCode === true`时才加入Claude按钮。
 
 版本Adapter用一张Agent到transport Model token的有限表更新同一个optimistic Model atom；Composer状态机、prewarm clear、提交冻结和重访恢复保持一套逻辑。未知/禁用Agent不可选择。
 

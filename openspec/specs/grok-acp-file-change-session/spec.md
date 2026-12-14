@@ -32,7 +32,7 @@ GrokAdapter SHALL NOT infer File Changes from provisional updates, Tool argument
 
 ### Requirement: Grok Native history SHALL preserve reliable File Changes
 
-Grok Native history reconstruction SHALL apply the same successful-terminal validation and deterministic serialization used by the live Session so reopening a Thread preserves reliable File Change Items without codexhost persisting Diff content.
+Grok Native history reconstruction SHALL apply the same successful-terminal validation and deterministic serialization used by the live Session so reopening a Thread preserves reliable File Change Items without codexplus persisting Diff content.
 
 #### Scenario: Reopen a Grok Thread containing a successful edit
 - **WHEN** Native history contains a Tool and a valid successful terminal ACP Diff update

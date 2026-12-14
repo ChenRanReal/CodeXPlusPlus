@@ -13,14 +13,14 @@ import css from "./GeneralSection.module.css";
 const GROUPS: readonly { title: SettingsKey; items: readonly string[] }[] = [
   {
     title: "general.appAndNotifications",
-    items: ["codexhost.notifications", "codexhost.pwa-install"],
+    items: ["codexplus.notifications", "codexplus.pwa-install"],
   },
   {
     title: "general.display",
     items: [
       "language",
       "appearance",
-      "codexhost.wallpaper",
+      "codexplus.wallpaper",
       "font-size",
       "workspace.thread-tree-style",
       "workspace.recent-navigation",

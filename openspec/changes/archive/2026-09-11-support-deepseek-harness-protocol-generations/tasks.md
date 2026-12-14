@@ -97,7 +97,7 @@
 - [x] 9.9 为 CH-owned local Modern DSH 提供设置页 Web 打开动作，且 Legacy、外部 DSH、remote Host、关闭进程均不显示或拒绝
 - [x] 9.10 验证 Web URL ownership、严格 loopback、token 不进入 Renderer/RPC/诊断、关闭清理和重复点击
 - [x] 9.11 运行 DeepSeek/Host/Renderer/平台聚焦测试、TypeScript build/typecheck、lint/format、OpenSpec strict、release smoke 与 `git diff --check`，不运行全仓测试
-- [x] 9.12 rebase 到 codexhost v0.4.4，以 range-diff/tree diff 审查重写，并逐文件确认相对 base 无越界修改
+- [x] 9.12 rebase 到 codexplus v0.4.4，以 range-diff/tree diff 审查重写，并逐文件确认相对 base 无越界修改
 - [x] 9.13 将开发期提交整理为 20 个逻辑提交，每个行为携带测试并保留 #71 的四个来源
 - [x] 9.14 推送 fork 并创建详细 Draft PR；正文写明 `Supersedes #71 per prior discussion with the owner.`
 - [x] 9.15 用户在 Windows 实机点击设置页动作，确认 `ShellExecuteW` 在默认浏览器打开已认证的 DSH Web，而不是回退打开文件夹

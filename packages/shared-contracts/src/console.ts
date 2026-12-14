@@ -13,8 +13,8 @@ export const consoleAnnouncementSchema = z.strictObject({
 
 export type ConsoleAnnouncement = z.infer<typeof consoleAnnouncementSchema>;
 
-/** Opens the local codexhost console in the default browser. Local Host only. */
-export const CONSOLE_OPEN_METHOD = "codexhost/console/open";
+/** Opens the local codexplus console in the default browser. Local Host only. */
+export const CONSOLE_OPEN_METHOD = "codexplus/console/open";
 
 export const consoleOpenParamsSchema = z.strictObject({});
 
@@ -29,7 +29,7 @@ export const consoleOpenResultSchema = z.strictObject({
 export type ConsoleOpenResult = z.infer<typeof consoleOpenResultSchema>;
 
 /** Restarts the local CodeX++ Desktop and background Host service. Local Host only. */
-export const HOST_RESTART_METHOD = "codexhost/restart";
+export const HOST_RESTART_METHOD = "codexplus/restart";
 
 export const hostRestartParamsSchema = z.strictObject({});
 
@@ -39,55 +39,75 @@ export const hostRestartResultSchema = z.strictObject({
 
 export type HostRestartResult = z.infer<typeof hostRestartResultSchema>;
 
+/** Reads or changes whether CodeX++ opens at login. Local Launcher-managed Host only. */
+export const APP_LOGIN_METHOD = "codexplus/app-login";
+
+export const appLoginRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("status") }),
+  z.strictObject({ action: z.literal("set"), enabled: z.boolean() }),
+]);
+
+export const appLoginStateSchema = z.strictObject({
+  /** `unavailable`: this Host cannot manage the login item (no Launcher or remote SSH). */
+  status: z.enum(["on", "off", "invalid", "unavailable"]),
+  /** Explains `invalid` or `unavailable`, or why the Launcher refused a change. */
+  reason: z.string().max(2048).optional(),
+  /** Official Codex Desktop also starts at login, so both would start separately. */
+  officialCodexLogin: z.boolean(),
+});
+
+export type AppLoginRequest = z.infer<typeof appLoginRequestSchema>;
+export type AppLoginState = z.infer<typeof appLoginStateSchema>;
+
 /**
  * Host methods the local console may call through the Host Runtime's console
  * channel: the settings Codex exposes, never Thread or Turn operations.
  */
 export const CONSOLE_HOST_METHODS = Object.freeze([
-  "codexhost/console/remote-connections",
-  "codexhost/runtime/status",
-  "codexhost/remote/ssh-setup",
-  "codexhost/harness/plugins/list",
-  "codexhost/harness/display-settings/capabilities",
-  "codexhost/harness/display-settings/get",
-  "codexhost/harness/display-settings/set",
-  "codexhost/harness/inspect",
-  "codexhost/harness/installation",
-  "codexhost/harness/installation/start",
-  "codexhost/harness/installation/status",
-  "codexhost/harness/launch-settings/get",
-  "codexhost/harness/launch-settings/set",
-  "codexhost/harness/web-ui/open",
-  "codexhost/harness/accounts/sources",
-  "codexhost/harness/accounts/list",
-  "codexhost/harness/accounts/inspect",
-  "codexhost/harness/account-directory/list",
-  "codexhost/harness/account-directory/add",
-  "codexhost/harness/account-directory/select",
-  "codexhost/harness/account-directory/remove",
-  "codexhost/harness/credential-imports",
-  "codexhost/harness/session-import/sources",
-  "codexhost/harness/session-import/list",
-  "codexhost/harness/session-import/import",
-  "codexhost/account/list",
-  "codexhost/account/refresh",
-  "codexhost/account/usage/inspect",
-  "codexhost/usage/model-prices/get",
-  "codexhost/usage/model-prices/set",
-  "codexhost/usage/model-prices/default",
-  "codexhost/usage/statistics/get",
-  "codexhost/host-schedules/list",
-  "codexhost/host-schedules/save",
-  "codexhost/host-schedules/delete",
-  "codexhost/host-schedules/run",
-  "codexhost/workflows/list",
-  "codexhost/workflows/template/save",
-  "codexhost/workflows/template/delete",
-  "codexhost/workflows/run/start",
-  "codexhost/workflows/run/action",
-  "codexhost/update/check",
-  "codexhost/update/start",
-  "codexhost/update/status",
+  "codexplus/console/remote-connections",
+  "codexplus/runtime/status",
+  "codexplus/remote/ssh-setup",
+  "codexplus/harness/plugins/list",
+  "codexplus/harness/display-settings/capabilities",
+  "codexplus/harness/display-settings/get",
+  "codexplus/harness/display-settings/set",
+  "codexplus/harness/inspect",
+  "codexplus/harness/installation",
+  "codexplus/harness/installation/start",
+  "codexplus/harness/installation/status",
+  "codexplus/harness/launch-settings/get",
+  "codexplus/harness/launch-settings/set",
+  "codexplus/harness/web-ui/open",
+  "codexplus/harness/accounts/sources",
+  "codexplus/harness/accounts/list",
+  "codexplus/harness/accounts/inspect",
+  "codexplus/harness/account-directory/list",
+  "codexplus/harness/account-directory/add",
+  "codexplus/harness/account-directory/select",
+  "codexplus/harness/account-directory/remove",
+  "codexplus/harness/credential-imports",
+  "codexplus/harness/session-import/sources",
+  "codexplus/harness/session-import/list",
+  "codexplus/harness/session-import/import",
+  "codexplus/account/list",
+  "codexplus/account/refresh",
+  "codexplus/account/usage/inspect",
+  "codexplus/usage/model-prices/get",
+  "codexplus/usage/model-prices/set",
+  "codexplus/usage/model-prices/default",
+  "codexplus/usage/statistics/get",
+  "codexplus/host-schedules/list",
+  "codexplus/host-schedules/save",
+  "codexplus/host-schedules/delete",
+  "codexplus/host-schedules/run",
+  "codexplus/workflows/list",
+  "codexplus/workflows/template/save",
+  "codexplus/workflows/template/delete",
+  "codexplus/workflows/run/start",
+  "codexplus/workflows/run/action",
+  "codexplus/update/check",
+  "codexplus/update/start",
+  "codexplus/update/status",
   HOST_RESTART_METHOD,
 ] as const);
 

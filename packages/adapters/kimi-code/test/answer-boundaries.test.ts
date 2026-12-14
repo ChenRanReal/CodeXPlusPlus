@@ -1,9 +1,9 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { HostEvent, HostTurnSnapshot } from "@codexhost/harness-adapter";
-import { CodexTurnProjector } from "@codexhost/protocol-core";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent, HostTurnSnapshot } from "@codexplus/harness-adapter";
+import { CodexTurnProjector } from "@codexplus/protocol-core";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 import type { KimiTransportEvent } from "../src/acp-transport.js";
 import type { KimiAcpTransportLike } from "../src/kimi-adapter.js";

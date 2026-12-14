@@ -9,7 +9,7 @@ import { verifyPiSessionCwd } from "../src/pi-session-file.js";
 const temporaryDirectories: string[] = [];
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "codexhost-pi-session-file-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "codexplus-pi-session-file-"));
   temporaryDirectories.push(directory);
   return directory;
 }

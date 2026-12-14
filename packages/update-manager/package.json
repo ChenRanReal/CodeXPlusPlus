@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/update-manager",
+  "name": "@codexplus/update-manager",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,6 +16,6 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@codexhost/shared-contracts": "0.0.0"
+    "@codexplus/shared-contracts": "0.0.0"
   }
 }

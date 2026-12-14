@@ -37,7 +37,7 @@ describe("client event log", () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-events-"));
+    directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-events-"));
   });
   afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
@@ -235,7 +235,7 @@ describe("event routes", () => {
   const servers: ExternalClientServer[] = [];
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-event-routes-"));
+    directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-event-routes-"));
   });
   afterEach(async () => {
     await Promise.all(servers.splice(0).map((server) => server.close()));
@@ -289,7 +289,7 @@ describe("event routes", () => {
       clients,
       route: externalClientRouter({ api: {} as never, events }),
       streams: { "/v1/events": externalClientEventStream(events, clients) },
-      descriptorPath: externalClientDescriptorPath({ CODEXHOST_DATA_DIR: directory }),
+      descriptorPath: externalClientDescriptorPath({ CODEXPLUS_DATA_DIR: directory }),
     });
     if (!server) throw new Error("listener did not start");
     servers.push(server);
@@ -321,7 +321,7 @@ describe("event routes", () => {
     await expect(
       runDelegationCli({
         arguments: ["events", "--after", "4"],
-        environment: { CODEXHOST_DATA_DIR: directory, CODEXHOST_CLIENT_TOKEN: "chc_x" },
+        environment: { CODEXPLUS_DATA_DIR: directory, CODEXPLUS_CLIENT_TOKEN: "chc_x" },
         output,
         fetchImpl,
       }),
@@ -337,7 +337,7 @@ describe("event routes", () => {
     await expect(
       runDelegationCli({
         arguments: ["events"],
-        environment: { CODEXHOST_RUNTIME_ENDPOINT: "http://x", CODEXHOST_RUNTIME_TOKEN: "t" },
+        environment: { CODEXPLUS_RUNTIME_ENDPOINT: "http://x", CODEXPLUS_RUNTIME_TOKEN: "t" },
         diagnosticOutput,
       }),
     ).resolves.toBe(1);

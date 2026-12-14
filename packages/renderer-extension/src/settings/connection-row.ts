@@ -1,4 +1,4 @@
-import type { CodexhostError } from "@codexhost/shared-contracts";
+import type { CodexplusError } from "@codexplus/shared-contracts";
 
 import type { AgentGroupSection } from "../agent-group-preference.js";
 import type { RendererAgentAvailability } from "../agent-selection-state.js";
@@ -18,7 +18,7 @@ export interface ConnectionListItem {
   readonly key: string;
   readonly name: string;
   readonly availability: ConnectionAvailability;
-  readonly error: CodexhostError | null;
+  readonly error: CodexplusError | null;
   readonly agentSnapshot?: RendererConnectionAgentSnapshot;
   readonly openWebUi?: () => Promise<void>;
   readonly install?: () => void;

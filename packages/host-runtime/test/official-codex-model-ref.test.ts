@@ -2,7 +2,7 @@ import {
   HARNESS_MODEL_REF_MAX_LENGTH,
   harnessModelCatalogSchema,
   harnessModelRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 import { formatDelegationModel } from "../src/delegation-model-argument.js";
 import { resolveOfficialDelegationModel } from "../src/official-delegation-model.js";

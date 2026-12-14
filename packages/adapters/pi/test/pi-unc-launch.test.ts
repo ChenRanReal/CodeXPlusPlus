@@ -29,7 +29,7 @@ function fixture(name: string): string {
   return readFileSync(path.join(import.meta.dirname, "fixtures", name), "utf8");
 }
 const probe = `console.log(JSON.stringify({
-  cwd: process.cwd(), args: process.argv.slice(2), thread: process.env.CODEXHOST_THREAD_ID,
+  cwd: process.cwd(), args: process.argv.slice(2), thread: process.env.CODEXPLUS_THREAD_ID,
   managedRoot: process.env.PI_MANAGED_INSTALL_ROOT, agentDir: process.env.PI_CODING_AGENT_DIR
 }));`;
 function npmInstallation(shim = "pi-npm.cmd") {
@@ -413,7 +413,7 @@ describe("Pi UNC process invocation", () => {
         timeout: 5_000,
         env: {
           ...process.env,
-          CODEXHOST_THREAD_ID: "thread-audit",
+          CODEXPLUS_THREAD_ID: "thread-audit",
           PI_CODING_AGENT_DIR: "isolated-agent-directory",
           PI_MANAGED_INSTALL_ROOT: "inherited-managed-root",
         },

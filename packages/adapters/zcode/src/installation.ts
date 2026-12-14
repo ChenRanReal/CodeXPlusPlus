@@ -1,7 +1,7 @@
 import { open, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { HarnessInstallationState } from "@codexhost/shared-contracts";
+import type { HarnessInstallationState } from "@codexplus/shared-contracts";
 import { ZcodeError } from "./errors.js";
 
 const DEFAULT_DARWIN_APP = "/Applications/ZCode.app";
@@ -97,7 +97,7 @@ async function resolveDefaultApp(
 
 /**
  * Resolves an installed ZCode Desktop on macOS, Windows, or Linux.
- * The saved launch path (or CODEXHOST_ZCODE_APP) wins; otherwise the platform default is used.
+ * The saved launch path (or CODEXPLUS_ZCODE_APP) wins; otherwise the platform default is used.
  */
 export async function resolveInstallation(
   environment: NodeJS.ProcessEnv,
@@ -107,7 +107,7 @@ export async function resolveInstallation(
   if (platform !== "darwin" && platform !== "win32" && platform !== "linux") {
     throw new ZcodeError("notInstalled", `ZCode Desktop is not supported on ${platform}`);
   }
-  const explicitApp = app?.trim() || environment.CODEXHOST_ZCODE_APP?.trim();
+  const explicitApp = app?.trim() || environment.CODEXPLUS_ZCODE_APP?.trim();
   const targetApp = explicitApp || (await resolveDefaultApp(environment, platform));
 
   const missing = () =>
@@ -170,7 +170,7 @@ export async function resolveInstallation(
 }
 
 /**
- * The CLI ships inside ZCode Desktop, so codexhost only reports the installed App's version.
+ * The CLI ships inside ZCode Desktop, so codexplus only reports the installed App's version.
  * Updating belongs to Desktop's own updater; there is no CLI to install or update separately.
  */
 export function createZcodeInstallation(environment: NodeJS.ProcessEnv, app?: string) {

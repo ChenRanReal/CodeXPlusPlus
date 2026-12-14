@@ -1,7 +1,7 @@
 import path from "node:path";
 
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
-import { createHarnessInstaller } from "@codexhost/harness-discovery";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
+import { createHarnessInstaller } from "@codexplus/harness-discovery";
 
 import { adoptedTraeHome, traeDataDirectory, TraeAccountStore } from "./accounts.js";
 import { TraeAdapter } from "./adapter.js";

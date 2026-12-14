@@ -2,7 +2,7 @@
 
 import { createHash } from "node:crypto";
 
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
 
 export interface ModernRemoteFailure {
   readonly code: string;

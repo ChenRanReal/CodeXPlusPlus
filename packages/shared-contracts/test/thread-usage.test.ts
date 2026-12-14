@@ -4,7 +4,7 @@ import {
   threadUsageInspectionParamsSchema,
   threadUsageInspectionSchema,
   threadUsageSnapshotSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 describe("Thread Usage contracts", () => {
   it("keeps session average output speed independent of Turn and API speed", () => {

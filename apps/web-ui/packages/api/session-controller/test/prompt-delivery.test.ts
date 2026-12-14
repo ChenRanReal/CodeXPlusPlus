@@ -1,4 +1,4 @@
-import { WEB_ACTIVE_TURN_PROJECTION } from "@codexhost/shared-contracts";
+import { WEB_ACTIVE_TURN_PROJECTION } from "@codexplus/shared-contracts";
 import { SessionId, SessionSeq } from "@deepseek-ai/dsh-session/types";
 import { expect, it, vi } from "vitest";
 import { TYPERT_REMOTE } from "../generated/remote.js";

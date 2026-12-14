@@ -1,10 +1,10 @@
 ## Context
 
-The supported Renderer build already maintains Composer-scoped Agent state and writes `codexhost/pi-native` into the unique optimistic Model atom. Host Runtime decodes that value only as a Pi Harness route, opens a lazy `HarnessSession`, and routes later Turns by Thread ownership. The actual Pi Model remains whatever Pi Native Mode currently selects.
+The supported Renderer build already maintains Composer-scoped Agent state and writes `codexplus/pi-native` into the unique optimistic Model atom. Host Runtime decodes that value only as a Pi Harness route, opens a lazy `HarnessSession`, and routes later Turns by Thread ownership. The actual Pi Model remains whatever Pi Native Mode currently selects.
 
 Gate C proved that Pi RPC exposes `get_available_models`, `set_model`, and `get_state`, and that two native Models can be selected between Agent runs and confirmed by state readback. The target HarnessAdapter design already defines side-effect-free `inspect()`, `HarnessModelRef`, `effectiveModel`, structural Model-selection capability, and an Idle-only `model.select` command. Production packages currently implement none of those interfaces.
 
-The Codex native Model picker cannot be extended with Pi entries in the supported Desktop build. The existing official Model setter is also unsuitable because it persists the user's Codex default. The Model UI must therefore be codexhost-owned and must keep Agent, Model, Provider, Account, and Billing Source semantics separate.
+The Codex native Model picker cannot be extended with Pi entries in the supported Desktop build. The existing official Model setter is also unsuitable because it persists the user's Codex default. The Model UI must therefore be codexplus-owned and must keep Agent, Model, Provider, Account, and Billing Source semantics separate.
 
 The complete MVP sequencing puts Model Catalog after Snapshot/Resume and Mapping Store. This change intentionally implements only current-process discovery and selection. It does not recover effective Model state after Host or Renderer restart and does not claim the complete `MVP-06` acceptance criterion.
 
@@ -74,16 +74,16 @@ For a started Session, `model.select` is accepted only while the Session is open
 
 Alternative: return the requested Model in the command result. Rejected because command completion and effective Session state would become competing truth channels.
 
-### 4. Use two fixed codexhost Host methods, never a generic bridge
+### 4. Use two fixed codexplus Host methods, never a generic bridge
 
 The version-locked Renderer Adapter will recover exactly one active request manager using the already-reviewed Fiber/signature checks and expose only typed closures for:
 
 ```text
-codexhost/harness/inspect
-codexhost/thread/model/select
+codexplus/harness/inspect
+codexplus/thread/model/select
 ```
 
-The first method accepts Pi plus optional cwd/refresh and returns a runtime-validated inspection. The second accepts a current-process Pi Thread ID and Model Ref, executes `model.select`, waits until the ordered state event has been consumed, and returns that observed effective state. Neither method is forwarded to the official app-server. Unknown or Codex-owned resource references receive an explicit codexhost error.
+The first method accepts Pi plus optional cwd/refresh and returns a runtime-validated inspection. The second accepts a current-process Pi Thread ID and Model Ref, executes `model.select`, waits until the ordered state event has been consumed, and returns that observed effective state. Neither method is forwarded to the official app-server. Unknown or Codex-owned resource references receive an explicit codexplus error.
 
 No generic `sendRequest`, manager object, Electron API, Pi RPC method, or arbitrary payload is exposed through the Renderer public API. If request-manager ownership or signature is ambiguous, Pi Model controls remain unavailable while existing Agent routing continues to follow its own fail-closed rules.
 
@@ -96,18 +96,18 @@ Alternative: a process-level `nextModel`. Rejected because concurrent Composers 
 The generic carrier remains:
 
 ```text
-codexhost/pi-native
+codexplus/pi-native
 ```
 
 A selected Pi Model uses a bounded internal form:
 
 ```text
-codexhost/pi-native@<opaque HarnessModelRef.id>
+codexplus/pi-native@<opaque HarnessModelRef.id>
 ```
 
 `protocol-core` is the only non-Renderer module that recognizes this carrier format. It returns a Pi route plus an opaque optional Model Ref; it never decodes the Pi-native provider/model pair. The token remains internal and is not displayed as a Model.
 
-For a draft, the Renderer stores the selected Ref in the logical Composer state, writes the selected carrier to the same unique optimistic Model atom, then clears stale official prewarms. `thread/start` therefore carries Agent and Model in one request-local state. Host opens the Pi Session with that Model Ref. Generic `codexhost/pi-native` remains valid and means "use Pi's current Native Mode Model".
+For a draft, the Renderer stores the selected Ref in the logical Composer state, writes the selected carrier to the same unique optimistic Model atom, then clears stale official prewarms. `thread/start` therefore carries Agent and Model in one request-local state. Host opens the Pi Session with that Model Ref. Generic `codexplus/pi-native` remains valid and means "use Pi's current Native Mode Model".
 
 For an existing Pi Thread, the Renderer validates the supported conversation target shape to obtain the current Thread ID, calls the fixed selection method, and updates the optimistic atom only with the confirmed effective Ref. The same selected carrier can appear in the next `turn/start.model`; Host treats it as an idempotent assertion and applies it before starting the Turn if the current effective state differs.
 
@@ -115,7 +115,7 @@ Alternative: send a selection message and correlate it to a future `thread/start
 
 ### 6. Add a separate Pi Model control and keep async state Composer-scoped
 
-The existing Agent segmented control remains unchanged in meaning. When Pi is selected, a separate native HTML select/menu is mounted beside it. It displays normalized labels and never displays the transport token. Codex keeps its official Model UI behavior; codexhost does not rewrite Codex catalogs.
+The existing Agent segmented control remains unchanged in meaning. When Pi is selected, a separate native HTML select/menu is mounted beside it. It displays normalized labels and never displays the transport token. Codex keeps its official Model UI behavior; codexplus does not rewrite Codex catalogs.
 
 Each logical Composer owns its Pi Model Ref and async request generation. Draft-to-conversation replacement and same-process conversation revisit transfer the selected Ref with existing Composer state. A new default Composer starts without inherited Pi Model state. Agent changes, replacement, refresh, and disposal invalidate prior generations so late catalog or selection responses cannot overwrite newer state.
 
@@ -152,9 +152,9 @@ The Gate records only counts, state equality, opaque Ref equality, Harness class
 5. Run focused package tests, `npm run check`, `npm run build`, strict OpenSpec validation, and `git diff --check`.
 6. Run the controlled Desktop/Pi Gate with operator assistance because it can start the user's Pi Native Mode and may access a configured model/network.
 
-Rollback removes the selected carrier suffix, fixed custom methods, Model UI, and new Adapter contract members. Generic `codexhost/pi-native`, existing Pi Threads, and all persisted formats remain compatible; no user configuration or cache cleanup is required.
+Rollback removes the selected carrier suffix, fixed custom methods, Model UI, and new Adapter contract members. Generic `codexplus/pi-native`, existing Pi Threads, and all persisted formats remain compatible; no user configuration or cache cleanup is required.
 
 ## Open Questions
 
-- The installed Desktop build must prove that direct calls through the uniquely owned request manager deliver the two fixed codexhost methods and return their responses without additional runtime method allowlisting.
+- The installed Desktop build must prove that direct calls through the uniquely owned request manager deliver the two fixed codexplus methods and return their responses without additional runtime method allowlisting.
 - The installed Desktop build must prove the validated conversation Model target component equals the Host Thread ID used by app-server requests. Until then, immediate existing-Thread selection remains a Gate-dependent implementation path.

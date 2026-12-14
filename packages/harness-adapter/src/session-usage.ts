@@ -1,4 +1,4 @@
-import type { JsonObject } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/shared-contracts";
 import type { HostUsage, HostUsageRequest } from "./usage.js";
 
 /** Read-only metering for sessions whose execution is owned outside HarnessSession. */

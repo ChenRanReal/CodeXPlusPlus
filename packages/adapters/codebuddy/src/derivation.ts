@@ -7,13 +7,13 @@ import type {
   HarnessSessionState,
   OpenSessionInput,
   ResumeSessionInput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   nativeSessionRefSchema,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { CodeBuddyClientFactory, CodeBuddyInvocationFactory } from "./acp-client.js";
 import { codeBuddyInvocation } from "./command.js";
 import {

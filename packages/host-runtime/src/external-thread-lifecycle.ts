@@ -1,4 +1,4 @@
-import type { HarnessSession } from "@codexhost/harness-adapter";
+import type { HarnessSession } from "@codexplus/harness-adapter";
 
 const RELEASE_TIMEOUT_MS = 60_000;
 

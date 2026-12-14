@@ -1,5 +1,5 @@
-import type { CodeBuddyRuntimeProfile } from "@codexhost/adapter-codebuddy";
-import { harnessCommandCatalogSchema, harnessIdSchema } from "@codexhost/shared-contracts";
+import type { CodeBuddyRuntimeProfile } from "@codexplus/adapter-codebuddy";
+import { harnessCommandCatalogSchema, harnessIdSchema } from "@codexplus/shared-contracts";
 
 export const WORKBUDDY_ID = harnessIdSchema.parse("workbuddy");
 

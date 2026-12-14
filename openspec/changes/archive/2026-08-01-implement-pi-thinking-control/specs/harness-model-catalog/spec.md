@@ -37,7 +37,7 @@ Harness Session SHALL 在完整 Session 状态中暴露结构化 Model 和 Think
 #### Scenario: 第一个 Pi Turn 使用请求配置
 - **WHEN** 使用 Model Ref 和 Thinking 请求打开的惰性 Pi Session 收到第一个已接受 Turn
 - **THEN** PiAdapter 启动 Pi，将请求值交给 Pi，并在 `turn.started` 之前发布 Pi Session 报告的完整实际状态
-- **AND** codexhost 不得计算请求档位的替代值
+- **AND** codexplus 不得计算请求档位的替代值
 
 #### Scenario: 观察命令结果
 - **WHEN** `model.select` 或 `thinking.select` 成功
@@ -75,10 +75,10 @@ Session SHALL 仅在 open 且 Idle 时接受 `model.select` 和 `thinking.select
 - **THEN** PiAdapter SHALL 使 Session 进入 fault，并拒绝后续写入或 Turn
 
 ### Requirement: Host 仅暴露固定的 Model 控制操作
-Host Runtime SHALL 处理固定的 codexhost 检查、Thread Model 选择和 Thread Thinking 选择方法，SHALL 对其参数和结果执行运行时校验，并 SHALL 不暴露通用 Harness 或原生 RPC 逃逸口。
+Host Runtime SHALL 处理固定的 codexplus 检查、Thread Model 选择和 Thread Thinking 选择方法，SHALL 对其参数和结果执行运行时校验，并 SHALL 不暴露通用 Harness 或原生 RPC 逃逸口。
 
 #### Scenario: Renderer 读取草稿 Catalog
-- **WHEN** Renderer 为已注册 Harness 发送 `codexhost/harness/inspect`
+- **WHEN** Renderer 为已注册 Harness 发送 `codexplus/harness/inspect`
 - **THEN** Host 调用一次 `HarnessAdapter.inspect`，并在不打开 Thread Session 的情况下返回规范化检查结果
 
 #### Scenario: Renderer 选择已有 Thread 的 Model
@@ -90,7 +90,7 @@ Host Runtime SHALL 处理固定的 codexhost 检查、Thread Model 选择和 Thr
 - **THEN** Host 执行 `thinking.select`，等待有序状态事件被消费，并返回观察到的配置状态
 
 #### Scenario: 官方请求无关
-- **WHEN** Codex 所有或未知的官方 app-server 请求未使用 codexhost 控制方法或 external resource
+- **WHEN** Codex 所有或未知的官方 app-server 请求未使用 codexplus 控制方法或 external resource
 - **THEN** Host 保持透明转发路径
 
 ### Requirement: 草稿 Model 选择绑定到精确的 Pi 创建
@@ -103,14 +103,14 @@ Renderer SHALL 将选中的 Pi Model 和 Thinking 请求绑定到与 Pi Agent �
 
 #### Scenario: Pi 草稿使用原生默认值
 - **WHEN** Pi 草稿未显式配置就提交
-- **THEN** 通用 `codexhost/pi-native` carrier 继续路由 Pi，Pi Native Mode 保持当前原生配置
+- **THEN** 通用 `codexplus/pi-native` carrier 继续路由 Pi，Pi Native Mode 保持当前原生配置
 
 #### Scenario: 两个 Composer 草稿选择不同配置
 - **WHEN** 两个逻辑 Composer 选择不同 Pi Model 或 Thinking 请求
 - **THEN** 每次创建只携带自身值，任何请求不得消费另一个 Composer 的状态
 
 ### Requirement: Renderer 显示与 Agent 分离的 Pi Model 控件
-对于受支持的 Desktop 构建，Renderer SHALL 显示一个由 codexhost 拥有、独立于 Agent 控件的 Pi Model/Thinking 配置控件。
+对于受支持的 Desktop 构建，Renderer SHALL 显示一个由 codexplus 拥有、独立于 Agent 控件的 Pi Model/Thinking 配置控件。
 
 #### Scenario: 用户选择 Pi
 - **WHEN** Composer 将 Agent 改为 Pi 且初始检查成功

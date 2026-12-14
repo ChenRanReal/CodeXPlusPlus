@@ -1,4 +1,4 @@
-import { SIDEBAR_BROWSER_PATH } from "@codexhost/shared-contracts/sidebar-browser";
+import { SIDEBAR_BROWSER_PATH } from "@codexplus/shared-contracts/sidebar-browser";
 
 /** Both the page signaler and the tab viewers use the authenticated Web base path. */
 export function sidebarBrowserSocketUrl(): URL {

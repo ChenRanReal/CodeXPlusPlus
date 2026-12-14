@@ -8,7 +8,7 @@ import {
   harnessIdSchema,
   nativeTurnRefSchema,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   mapQwenCodeHistory,
@@ -263,7 +263,7 @@ describe("Qwen Code history", () => {
     ]);
   });
   it("fails when every transcript candidate is unreadable but a mapping exists", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-qwen-history-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-qwen-history-"));
     const cwd = path.join(root, "workspace");
     try {
       await expect(
@@ -282,7 +282,7 @@ describe("Qwen Code history", () => {
   });
 
   it.each(["", "{invalid-json\n"])("rejects unrecoverable mapped history (%j)", async (content) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-qwen-history-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-qwen-history-"));
     const cwd = path.join(root, "workspace");
     const runtimeDir = path.join(root, "runtime");
     try {
@@ -306,7 +306,7 @@ describe("Qwen Code history", () => {
   });
 
   it("falls back to the archive transcript when the main transcript is missing", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-qwen-history-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-qwen-history-"));
     const cwd = path.join(root, "workspace");
     const runtimeDir = path.join(root, "runtime");
     try {
@@ -337,7 +337,7 @@ describe("Qwen Code history", () => {
   });
 
   it("reads history from the Session QWEN_RUNTIME_DIR relative to cwd", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-qwen-history-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-qwen-history-"));
     const cwd = path.join(root, "workspace");
     try {
       const chats = path.join(cwd, ".qwen-runtime", "projects", projectDirectory(cwd), "chats");

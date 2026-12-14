@@ -40,15 +40,15 @@ describe("native scheduled task creation binding", () => {
     if (!binding) throw new Error("Native schedule binding missing");
     const before = f.draft();
     expect(binding.supportsExternal).toBe(true);
-    binding.setModel({ model: "codexhost/example", reasoningEffort: null });
-    expect(f.draft()).toEqual({ ...before, model: "codexhost/example", reasoningEffort: null });
+    binding.setModel({ model: "codexplus/example", reasoningEffort: null });
+    expect(f.draft()).toEqual({ ...before, model: "codexplus/example", reasoningEffort: null });
     expect(f.props.onSubmit).not.toHaveBeenCalled();
     expect(before.model).toBe("gpt-native");
   });
 
   it("attaches a confirmed chat only to the matching external task draft", () => {
     const f = fixture();
-    const model = "codexhost/plugin-v1@7069";
+    const model = "codexplus/plugin-v1@7069";
     f.props.draft.model = model;
     const before = { ...f.draft() };
     const binding = readNativeScheduleForm(f.form);
@@ -64,7 +64,7 @@ describe("native scheduled task creation binding", () => {
     const f = fixture();
     readNativeScheduleForm(f.form)?.setTargetThread("thread", "gpt-native");
     expect(f.onChange).not.toHaveBeenCalled();
-    const model = "codexhost/plugin-v1@7069";
+    const model = "codexplus/plugin-v1@7069";
     f.props.draft.model = model;
     const binding = readNativeScheduleForm(f.form);
     if (!binding) throw new Error("Native schedule binding missing");

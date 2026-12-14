@@ -23,5 +23,5 @@ None.
 ## Impact
 
 - `packages/adapters/claude-code`: native SDK message interpretation, private transport events, Session Tool state, patch conversion, and tests.
-- Existing `@codexhost/harness-adapter` Item contracts and `@codexhost/protocol-core` projection are reused without new public variants.
+- Existing `@codexplus/harness-adapter` Item contracts and `@codexplus/protocol-core` projection are reused without new public variants.
 - The pinned Claude Agent SDK remains the only Claude native integration surface; no dependency or persisted-data migration is introduced.

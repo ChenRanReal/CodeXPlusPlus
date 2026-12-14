@@ -34,7 +34,7 @@ export class BrowserPreferences {
     namespace: string,
     private readonly schema: SettingsSchemaService,
   ) {
-    this.key = `codexhost.web.preferences.v1:${namespace}`;
+    this.key = `codexplus.web.preferences.v1:${namespace}`;
   }
 
   /** Seed once from existing preferences; subsequent Host changes do not replace local choices. */

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { HostItemSnapshot, HostThreadSnapshot, TurnOutcome } from "@codexhost/harness-adapter";
+import type { HostItemSnapshot, HostThreadSnapshot, TurnOutcome } from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { CodexTurnProjector, projectHistoricalTurn } from "../src/index.js";
 
@@ -173,7 +173,7 @@ describe("final answer phase inference", () => {
 
     expect(historicalTurn([progress, command, answer], unknown)).toMatchObject({
       status: "completed",
-      codexhostTurnOutcome: unknown,
+      codexplusTurnOutcome: unknown,
       items: [
         { type: "userMessage" },
         { id: "progress", phase: null },
@@ -191,7 +191,7 @@ describe("final answer phase inference", () => {
     } as const;
     expect(historicalTurn([progress], outcome)).toMatchObject({
       status: "interrupted",
-      codexhostTurnOutcome: outcome,
+      codexplusTurnOutcome: outcome,
       items: [{ type: "userMessage" }, { id: "progress", phase: null }],
     });
   });

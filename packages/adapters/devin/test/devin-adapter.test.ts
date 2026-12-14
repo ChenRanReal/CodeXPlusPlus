@@ -5,9 +5,9 @@ import {
   hostInteractionIdSchema,
   harnessPermissionModeIdSchema,
   harnessInspectionSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { SessionNotification } from "@agentclientprotocol/sdk";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import { DevinAdapter, DevinSession } from "../src/adapter.js";
 import { DevinTransport, type DevinCallbacks } from "../src/transport.js";
 import { devinModelRef, devinCatalog, devinModes, devinNativeModel } from "../src/models.js";

@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { HarnessResult, HarnessSession } from "@codexhost/harness-adapter";
-import { harnessIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import type { HarnessResult, HarnessSession } from "@codexplus/harness-adapter";
+import { harnessIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   forkAntigravitySession,

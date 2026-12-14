@@ -1,6 +1,6 @@
 ## Context
 
-公开 DOM/preload 接口无法把独立 Agent 选择稳定绑定到具体 `thread/start`。受支持 Codex Desktop build 的创建参数由 React 私有 Model 状态生成，自动标题则通过主进程 AppHost metadata service 创建独立 ephemeral Thread。Host 已支持 `codexhost/pi-native` transport token、Pi 文本投影和首 Turn 延迟启动。
+公开 DOM/preload 接口无法把独立 Agent 选择稳定绑定到具体 `thread/start`。受支持 Codex Desktop build 的创建参数由 React 私有 Model 状态生成，自动标题则通过主进程 AppHost metadata service 创建独立 ephemeral Thread。Host 已支持 `codexplus/pi-native` transport token、Pi 文本投影和首 Turn 延迟启动。
 
 ## Goals / Non-Goals
 
@@ -51,7 +51,7 @@ opaque Model target
 Pi 直接同步写入：
 
 ```text
-{ model: "codexhost/pi-native", reasoningEffort: 当前值 }
+{ model: "codexplus/pi-native", reasoningEffort: 当前值 }
 ```
 
 Codex 恢复捕获前的不透明 optimistic atom snapshot。Adapter 不调用会去抖和持久化用户默认 Model 的官方 setter，也不包装已证伪的 request client/manager 方法。

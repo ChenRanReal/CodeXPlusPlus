@@ -4,14 +4,14 @@ import path from "node:path";
 
 import { createRemoteOfficialAppServerConnection } from "./remote-official-connection.js";
 
-export const REMOTE_CONTROL_BRIDGE_PIPE_ENV = "CODEXHOST_REMOTE_CONTROL_BRIDGE_PIPE";
-export const REMOTE_CONTROL_BRIDGE_NODE_ENV = "CODEXHOST_REMOTE_CONTROL_BRIDGE_NODE_PATH";
-export const REMOTE_CONTROL_BRIDGE_RUNTIME_ENV = "CODEXHOST_REMOTE_CONTROL_BRIDGE_RUNTIME_PATH";
+export const REMOTE_CONTROL_BRIDGE_PIPE_ENV = "CODEXPLUS_REMOTE_CONTROL_BRIDGE_PIPE";
+export const REMOTE_CONTROL_BRIDGE_NODE_ENV = "CODEXPLUS_REMOTE_CONTROL_BRIDGE_NODE_PATH";
+export const REMOTE_CONTROL_BRIDGE_RUNTIME_ENV = "CODEXPLUS_REMOTE_CONTROL_BRIDGE_RUNTIME_PATH";
 export const REMOTE_CONTROL_BRIDGE_DESCRIPTOR_FILE = "remote-control-bridge-v1.json";
 
-const HOST_NODE_PATH_ENV = "CODEXHOST_HOST_NODE_PATH";
-const HOST_RUNTIME_PATH_ENV = "CODEXHOST_HOST_RUNTIME_PATH";
-const BRIDGE_READY_METHOD = "codexhost/remote-control-bridge/ready";
+const HOST_NODE_PATH_ENV = "CODEXPLUS_HOST_NODE_PATH";
+const HOST_RUNTIME_PATH_ENV = "CODEXPLUS_HOST_RUNTIME_PATH";
+const BRIDGE_READY_METHOD = "codexplus/remote-control-bridge/ready";
 
 export interface RemoteControlAppServerPlan {
   pipePath: string;
@@ -59,13 +59,13 @@ export function remoteControlBridgePipePath(
 ): string {
   const safeInstance = instanceId.replaceAll(/[^a-zA-Z0-9-]/gu, "");
   if (!safeInstance) throw new Error("Remote Control bridge instance ID is invalid");
-  return `\\\\.\\pipe\\codexhost-remote-control-${processId}-${safeInstance}`;
+  return `\\\\.\\pipe\\codexplus-remote-control-${processId}-${safeInstance}`;
 }
 
 export function remoteControlBridgeDescriptorPath(environment: NodeJS.ProcessEnv): string | null {
   const root = environment.LOCALAPPDATA;
   if (!root || !path.isAbsolute(root)) return null;
-  return path.join(path.normalize(root), "codexhost", REMOTE_CONTROL_BRIDGE_DESCRIPTOR_FILE);
+  return path.join(path.normalize(root), "codexplus", REMOTE_CONTROL_BRIDGE_DESCRIPTOR_FILE);
 }
 
 /**
@@ -165,12 +165,12 @@ export async function runRemoteControlAppServerBridge(
     throw new Error("Remote Control app-server bridge is available only on Windows");
   }
   const pipePath = environment[REMOTE_CONTROL_BRIDGE_PIPE_ENV];
-  if (!pipePath?.startsWith("\\\\.\\pipe\\codexhost-remote-control-")) {
+  if (!pipePath?.startsWith("\\\\.\\pipe\\codexplus-remote-control-")) {
     throw new Error(`${REMOTE_CONTROL_BRIDGE_PIPE_ENV} is unavailable or invalid`);
   }
 
   const connection = await createRemoteOfficialAppServerConnection(pipePath);
-  process.title = "codexhost remote-control app-server bridge";
+  process.title = "codexplus remote-control app-server bridge";
   connection.stderr.pipe(process.stderr, { end: false });
   process.stdout.write(
     `${JSON.stringify({ method: BRIDGE_READY_METHOD, params: { protocolVersion: 1 } })}\n`,

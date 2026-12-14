@@ -7,7 +7,7 @@ function blockerFor(error) {
   return {
     category: installation ? "installation" : "launch",
     resolution: installation
-      ? "Install Claude Code or set CODEXHOST_CLAUDE_COMMAND"
+      ? "Install Claude Code or set CODEXPLUS_CLAUDE_COMMAND"
       : "Run Claude Code version and auth diagnostics locally",
   };
 }

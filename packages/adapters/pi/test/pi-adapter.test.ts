@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
-import { CodexTurnProjector } from "@codexhost/protocol-core";
+import { CodexTurnProjector } from "@codexplus/protocol-core";
 import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
@@ -13,14 +13,14 @@ import {
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type {
   HarnessOutput,
   HarnessSession,
   HostQuestionInteraction,
   HostUsage,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   PiAdapter,
   type PiAdapterDependencies,
@@ -1056,7 +1056,7 @@ describe("Pi HarnessAdapter Session", () => {
           transport.supportsFastMode.mockImplementation(async () => fastAvailable);
           transport.getCommands.mockResolvedValue([
             {
-              name: "codexhost-fast-mode",
+              name: "codexplus-fast-mode",
               description: "Internal Fast command",
               source: "extension",
             },
@@ -1101,7 +1101,7 @@ describe("Pi HarnessAdapter Session", () => {
       const live = transports[1];
       if (!live) throw new Error("Missing live transport");
       expect(live.selectFastMode).toHaveBeenCalledWith(true);
-      expect(JSON.stringify(await session.commands?.list())).not.toContain("codexhost-fast-mode");
+      expect(JSON.stringify(await session.commands?.list())).not.toContain("codexplus-fast-mode");
       expect(live.selectModel).not.toHaveBeenCalled();
       expect(await session.execute({ type: "model.select", model: base })).toMatchObject({
         ok: true,
@@ -1302,19 +1302,19 @@ describe("Pi HarnessAdapter Session", () => {
   it("passes per-Session delegation environment to the native transport", async () => {
     const { adapter, dependencies } = fixture();
     const session = await openSession(adapter, {
-      CODEXHOST_CLI_PATH: "/opt/codexhost",
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-      CODEXHOST_RUNTIME_TOKEN: "token",
-      CODEXHOST_THREAD_ID: "thread-1",
+      CODEXPLUS_CLI_PATH: "/opt/codexplus",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+      CODEXPLUS_RUNTIME_TOKEN: "token",
+      CODEXPLUS_THREAD_ID: "thread-1",
     });
     await session.execute(textTurn("environment-turn"));
     expect(dependencies.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({
         environment: expect.objectContaining({
-          CODEXHOST_CLI_PATH: "/opt/codexhost",
-          CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-          CODEXHOST_RUNTIME_TOKEN: "token",
-          CODEXHOST_THREAD_ID: "thread-1",
+          CODEXPLUS_CLI_PATH: "/opt/codexplus",
+          CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+          CODEXPLUS_RUNTIME_TOKEN: "token",
+          CODEXPLUS_THREAD_ID: "thread-1",
         }),
       }),
     );
@@ -1453,7 +1453,7 @@ describe("Pi HarnessAdapter Session", () => {
 
   it("resumes an import-discovered locator, projects history, and continues the same native session", async () => {
     const cwd = await realpath(
-      await mkdtemp(path.join(os.tmpdir(), "codexhost-pi-import-resume-")),
+      await mkdtemp(path.join(os.tmpdir(), "codexplus-pi-import-resume-")),
     );
     const sessionFile = path.join(cwd, "original.jsonl");
     const history = sourceHistory();
@@ -1655,13 +1655,13 @@ describe("Pi HarnessAdapter Session", () => {
       kind: "rollbackLastTurn",
       cwd: "/synthetic",
       sourceRef,
-      environment: { CODEXHOST_THREAD_ID: "edited-thread" },
+      environment: { CODEXPLUS_THREAD_ID: "edited-thread" },
     });
     if (!opened.ok) throw new Error(opened.error.message);
     expect(dependencies.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({
         forkSessionFile: "/synthetic/source.jsonl",
-        environment: { CODEXHOST_THREAD_ID: "edited-thread" },
+        environment: { CODEXPLUS_THREAD_ID: "edited-thread" },
       }),
     );
     expect(transports[0]?.fork).toHaveBeenCalledWith("source-user-2");
@@ -4326,7 +4326,7 @@ describe("Pi HarnessAdapter Session", () => {
     await expect(iterator.next()).resolves.toEqual({ done: true, value: undefined });
   });
 
-  it("starts the native transport without injecting a codexhost Extension", async () => {
+  it("starts the native transport without injecting a codexplus Extension", async () => {
     const { adapter, dependencies, transports } = fixture();
     const session = await openSession(adapter);
     expect(dependencies.createTransport).not.toHaveBeenCalled();

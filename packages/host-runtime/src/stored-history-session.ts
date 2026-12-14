@@ -1,4 +1,4 @@
-import { HarnessOutputChannel } from "@codexhost/harness-adapter";
+import { HarnessOutputChannel } from "@codexplus/harness-adapter";
 import type {
   HarnessCommandCapability,
   HarnessError,
@@ -22,14 +22,14 @@ import type {
   PermissionModeSelectCompleted,
   ThinkingSelectCommand,
   ThinkingSelectCompleted,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import type {
   HarnessContextWindowOptionId,
   HarnessId,
   HarnessModelCatalog,
   HarnessSessionCapabilities,
   NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /**
  * Serves a disk projection immediately. The native process starts on the first

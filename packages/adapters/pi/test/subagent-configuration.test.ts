@@ -1,8 +1,8 @@
 import { gotgenesRecord, mergeGotgenesRecord } from "../src/pi-gotgenes-subagents.js";
 import { expect, it } from "vitest";
-import { configureSubagentEvent } from "@codexhost/harness-adapter";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { configureSubagentEvent } from "@codexplus/harness-adapter";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { PiSubagents, parsePiSubagentStatus } from "../src/pi-subagents.js";
 
 it("retains per-child Pi widget configuration across sparse updates", () => {

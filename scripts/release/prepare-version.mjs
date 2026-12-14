@@ -231,7 +231,7 @@ export async function prepareReleaseVersion({ version, root = repositoryRoot }) 
     const workspacePackageNames = await synchronizeCargoLock(root, releaseVersion);
     if (hasDesktopShell) {
       const presentNames = lockfilePackageNames(shellLockSource);
-      const shellLockTargetNames = new Set(["codexhost-shell"]);
+      const shellLockTargetNames = new Set(["codexplus-shell"]);
       for (const name of workspacePackageNames) {
         if (presentNames.has(name)) shellLockTargetNames.add(name);
       }
@@ -302,7 +302,7 @@ export async function runReleasePrepareCli(arguments_) {
 const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
 if (invoked === import.meta.url) {
   runReleasePrepareCli(process.argv.slice(2)).catch((error) => {
-    console.error(`codexhost release prepare: ${error instanceof Error ? error.message : error}`);
+    console.error(`codexplus release prepare: ${error instanceof Error ? error.message : error}`);
     process.exitCode = 1;
   });
 }

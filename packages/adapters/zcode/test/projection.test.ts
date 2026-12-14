@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { harnessModelRefSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { harnessModelRefSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { modelCatalog, normalizeStoredZcodeModelRef, selectNativeModel } from "../src/models.js";
 import { fileChanges, TurnProjection } from "../src/projection.js";
 import { makeInteraction } from "../src/interactions.js";

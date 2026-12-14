@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, expect, it } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import { harnessIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import { harnessIdSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { AppServerHost } from "../src/app-server-host.js";
 import { DelegationControlRegistry } from "../src/delegation-control-registry.js";
 import type { DelegationControlRegistration } from "../src/delegation-types.js";
@@ -38,7 +38,7 @@ async function setup() {
     desktopOutput: owner.output,
     diagnosticOutput: new PassThrough(),
     mappingStore: store,
-    environment: { CODEXHOST_DATA_DIR: directory },
+    environment: { CODEXPLUS_DATA_DIR: directory },
     externalAdapters: new Map([["pi", adapter]]),
     onDelegationApi: (api) => {
       sharedApi = api;
@@ -104,7 +104,7 @@ async function setup() {
   writeRequest(ssh.desktopInput, {
     id: 1,
     method: "thread/start",
-    params: { model: "codexhost/pi-native", cwd: "/synthetic" },
+    params: { model: "codexplus/pi-native", cwd: "/synthetic" },
   });
   const legacy = await ssh.collector.waitFor((message) => message.id === 1);
   expect(legacy.error).toBeUndefined();
@@ -113,7 +113,7 @@ async function setup() {
   const peer = owner.connect();
   cleanup.push(() => peer.close());
   const started = await peer.request("thread/start", {
-    model: "codexhost/pi-native",
+    model: "codexplus/pi-native",
     cwd: "/synthetic",
   });
   expect(started.error).toBeUndefined();

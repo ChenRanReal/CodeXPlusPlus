@@ -48,9 +48,9 @@
 - 样式：设置页引入 Tailwind CSS（构建期依赖），由 `renderer-extension/scripts/tailwind-esbuild-plugin.mjs` 编译 `settings/tailwind.css` 并以文本注入设置页 Shadow DOM。只引入 theme 与 utilities、不引入 preflight；颜色映射到现有 `--settings-*` 变量以保持深浅色一致；插件显式声明 cascade layer 顺序，并把 `@property` 初始值展开为普通声明（Chromium 不在 Shadow DOM 中注册 `@property`）。现有 `shell.css` 的元素级基础样式移入 `@layer base`，其余组件样式保持不变。
 
 - 存储方式：**本地共享 Host 文件 + GUI/Web 确认快照**。
-  - Host 保存到 `$CODEXHOST_DATA_DIR/harness-preferences-v1.json` 的 `external.idleRelease`（默认目录 `~/.codexhost`），没有保存值时采用开启、10 分钟，已保存的值（包括关闭）优先；文件无效时拒绝覆盖并报告错误，修复前不自动释放。
-  - 两端通过 `codexhost/harness/preferences/get|patch` 读取和保存；旧 `codexhost/settings/idle-release/set` 仍兼容，但同样先持久化再应用。
-  - Host 串行保存并广播偏好变更；Renderer 重连读取最新值。旧 `codexhost.idle-release.v1` localStorage 仅初始化尚不存在的字段，不再承担正常写入。
+  - Host 保存到 `$CODEXPLUS_DATA_DIR/harness-preferences-v1.json` 的 `external.idleRelease`（默认目录 `~/.codexplus`），没有保存值时采用开启、10 分钟，已保存的值（包括关闭）优先；文件无效时拒绝覆盖并报告错误，修复前不自动释放。
+  - 两端通过 `codexplus/harness/preferences/get|patch` 读取和保存；旧 `codexplus/settings/idle-release/set` 仍兼容，但同样先持久化再应用。
+  - Host 串行保存并广播偏好变更；Renderer 重连读取最新值。旧 `codexplus.idle-release.v1` localStorage 仅初始化尚不存在的字段，不再承担正常写入。
   - 写入失败保留之前的有效策略；Host 重启从文件恢复，不依赖某个浏览器窗口重新下发。
   - 无效设置与不支持接口均明确报错；该策略只管理本地 CH 外部会话，不接管 GUI 原生 Codex。
   - 完整作用域、迁移与实时同步约定见[独立 Web 应用](../product/standalone-web.md#gui--web-共享偏好)。
@@ -146,7 +146,7 @@
 
 ### 5.2 Host 恢复入口
 
-所有需要执行对象的入口都经过 `resolve()`。合成探针（Fake Adapter，冷态为“Store 有记录、Runtime 未加载”）确认以下请求会触发恢复：含 Turns 的 `thread/read`、`thread/turns/list`、`thread/items/list`、`thread/resume`、`codexhost/thread/inspect`、`codexhost/thread/usage/inspect`；不含 Turns 的 `thread/read`、`thread/name/set`、`codexhost/thread/commands/inspect`、`thread/unsubscribe` 不触发。源码核对 fork、rollback、`turn/start`、`turn/steer`、`turn/interrupt`、配置选择、命令执行和委派 CLI 也经过 `resolve()`。冷态 `thread/resume` 的并发调用经同一生命周期屏障重查注册状态，复用已恢复的 Session。
+所有需要执行对象的入口都经过 `resolve()`。合成探针（Fake Adapter，冷态为“Store 有记录、Runtime 未加载”）确认以下请求会触发恢复：含 Turns 的 `thread/read`、`thread/turns/list`、`thread/items/list`、`thread/resume`、`codexplus/thread/inspect`、`codexplus/thread/usage/inspect`；不含 Turns 的 `thread/read`、`thread/name/set`、`codexplus/thread/commands/inspect`、`thread/unsubscribe` 不触发。源码核对 fork、rollback、`turn/start`、`turn/steer`、`turn/interrupt`、配置选择、命令执行和委派 CLI 也经过 `resolve()`。冷态 `thread/resume` 的并发调用经同一生命周期屏障重查注册状态，复用已恢复的 Session。
 
 ### 5.3 Host 数据模型
 
@@ -162,7 +162,7 @@
 | 方案 | 未采用原因 |
 | --- | --- |
 | Renderer 前台上报 + Host 计时 | 依赖 Composer DOM 属性和 React Fiber 回退等 Desktop 私有接线；多窗口共用一条连接且无窗口身份 |
-| 接入 Codex 原生 `thread/unsubscribe` | Desktop 策略为不活跃 3 小时或超过 10 个才退订，codexhost 无法调整；需实现订阅语义、发送 `thread/closed` 并在真实 Desktop 验证外部 Thread 的表现，工作量明显更大 |
+| 接入 Codex 原生 `thread/unsubscribe` | Desktop 策略为不活跃 3 小时或超过 10 个才退订，codexplus 无法调整；需实现订阅语义、发送 `thread/closed` 并在真实 Desktop 验证外部 Thread 的表现，工作量明显更大 |
 | Adapter 活动探针 | 除 Claude Code 的 `#backgroundTasks` 外，Pi、OMP、OpenCode、ACP 类、Cursor 的原生接口都不暴露后台进程或任务；需要逐 Adapter 实现 |
 | 进程组存活检查 | 代码简单，但 MCP server、语言服务等常驻辅助进程会让会话永远判为忙；Windows 无进程组；需逐 Harness 实测基线 |
 
@@ -225,13 +225,13 @@
 
 ## 10. 总结
 
-本方案在“通用”设置页提供默认开启的自动释放开关及可修改的空闲超时时间（默认 10 分钟），全部功能仅针对本地 Host。用户可随时关闭，影响通过问号浮窗说明；使用 Host 已知的 Turn、Subagent、steering 和持久化状态，并以复用 `DesktopRequestQueue` 加按 Thread 占用计数保护进行中的 Host 操作，优先复用现有 `close()` 与 `resolve()` 恢复路径，不引入 Adapter 安全探针或原生退订语义。设置保存在共享 Host 本地文件，GUI/Web 通过 codexhost 偏好接口同步，所有 Adapter 均需验证关闭恢复行为，必要修正按结果确定。代价是可能停止会话启动的服务和后台任务，以及恢复时的等待；这些通过设置项旁的问号浮窗告知用户。
+本方案在“通用”设置页提供默认开启的自动释放开关及可修改的空闲超时时间（默认 10 分钟），全部功能仅针对本地 Host。用户可随时关闭，影响通过问号浮窗说明；使用 Host 已知的 Turn、Subagent、steering 和持久化状态，并以复用 `DesktopRequestQueue` 加按 Thread 占用计数保护进行中的 Host 操作，优先复用现有 `close()` 与 `resolve()` 恢复路径，不引入 Adapter 安全探针或原生退订语义。设置保存在共享 Host 本地文件，GUI/Web 通过 codexplus 偏好接口同步，所有 Adapter 均需验证关闭恢复行为，必要修正按结果确定。代价是可能停止会话启动的服务和后台任务，以及恢复时的等待；这些通过设置项旁的问号浮窗告知用户。
 
 ## 11. 已加载会话状态表
 
 “通用”页资源设置下提供简洁的只读表格：会话名称、Harness、状态、距最后活动的分钟数，以及暂不能自动释放的原因。仅列出本地 Host 内存中已加载的外部 Thread；释放后移出列表，不代表聊天记录被删除，也不代表共享服务进程全部退出。它不是操作系统进程列表，不显示内存、不提供立即释放或强制终止。
 
-页面挂载时读取 `codexhost/sessions/loaded/list`，每次请求结束后约 10 秒再次查询；离开页面后停止。请求只读取已有运行状态和活动时间，不调用 `resolve()`、历史读取或 Adapter 接口，不唤醒会话、不刷新活动计时。距最后活动不等于可释放时间：执行中、Host 操作、子任务/交互、身份和持久化问题仍阻止释放。空列表、Host 不支持及请求失败均明确提示。
+页面挂载时读取 `codexplus/sessions/loaded/list`，每次请求结束后约 10 秒再次查询；离开页面后停止。请求只读取已有运行状态和活动时间，不调用 `resolve()`、历史读取或 Adapter 接口，不唤醒会话、不刷新活动计时。距最后活动不等于可释放时间：执行中、Host 操作、子任务/交互、身份和持久化问题仍阻止释放。空列表、Host 不支持及请求失败均明确提示。
 
 ## 12. 实现与验证进展
 

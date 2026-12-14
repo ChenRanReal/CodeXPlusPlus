@@ -1,4 +1,4 @@
-import type { RuntimeStatus } from "@codexhost/shared-contracts";
+import type { RuntimeStatus } from "@codexplus/shared-contracts";
 import type { RemoteConnectionsControl } from "../remote-connections-control.js";
 import type { RendererSettingsPageDefinition } from "./core.js";
 import { createRendererSettingsIcon } from "./icons.js";

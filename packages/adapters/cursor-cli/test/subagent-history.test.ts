@@ -1,5 +1,5 @@
 import type { SessionNotification } from "@agentclientprotocol/sdk";
-import { nativeSessionRefSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CursorAdapter } from "../src/adapter.js";
 import { cursorSnapshot } from "../src/projection.js";

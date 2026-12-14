@@ -112,7 +112,7 @@ export class SessionListTiming {
   }
 
   report(ok: boolean, encodedBytes?: number): void {
-    if (process.env.CODEXHOST_TRACE_SESSION_LIST !== "1") {
+    if (process.env.CODEXPLUS_TRACE_SESSION_LIST !== "1") {
       if (!ok) console.error("[session/list] request failed");
       return;
     }

@@ -1,4 +1,4 @@
-import { createInstallationManager, runInstallationCommand } from "@codexhost/harness-discovery";
+import { createInstallationManager, runInstallationCommand } from "@codexplus/harness-discovery";
 import { resolveHermesExecutable } from "./command.js";
 
 export function createHermesInstallation(environment: NodeJS.ProcessEnv, command?: string) {

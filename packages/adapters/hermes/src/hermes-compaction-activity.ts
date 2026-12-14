@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { HostAgentMessageItem, HostItemSnapshot } from "@codexhost/harness-adapter";
-import { hostItemIdSchema } from "@codexhost/shared-contracts";
+import type { HostAgentMessageItem, HostItemSnapshot } from "@codexplus/harness-adapter";
+import { hostItemIdSchema } from "@codexplus/shared-contracts";
 
 /** Native phase observation, not a commit: `compacted` is also emitted on abort paths. */
 export class HermesCompactionActivity {

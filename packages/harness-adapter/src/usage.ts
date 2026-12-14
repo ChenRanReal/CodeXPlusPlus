@@ -1,4 +1,4 @@
-import { composerIndicatorsSchema, type ThreadUsageSnapshot } from "@codexhost/shared-contracts";
+import { composerIndicatorsSchema, type ThreadUsageSnapshot } from "@codexplus/shared-contracts";
 
 export interface HostUsage {
   composerIndicators?: ThreadUsageSnapshot["composerIndicators"];

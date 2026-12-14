@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { resolveClaudeCommand, sanitizedAuthStatus } from "./command.mjs";
 
-export const CLIENT_APP = "codexhost-claude-code-capability-probe/0.0.0";
+export const CLIENT_APP = "codexplus-claude-code-capability-probe/0.0.0";
 
 export function readSdkManifest() {
   const sdkEntry = fileURLToPath(import.meta.resolve("@anthropic-ai/claude-agent-sdk"));
@@ -65,7 +65,7 @@ export function claudeOptions({ cwd, executable, sessionId, settingSources = ["u
     tools: [],
     persistSession: true,
     includePartialMessages: true,
-    model: process.env.CODEXHOST_CLAUDE_MODEL || "haiku",
+    model: process.env.CODEXPLUS_CLAUDE_MODEL || "haiku",
     maxTurns: 6,
     maxBudgetUsd: 0.2,
     env: {

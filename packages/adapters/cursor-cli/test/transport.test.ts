@@ -24,7 +24,7 @@ const configRoots: string[] = [];
 function isolatedEnvironment(
   approvalMode?: string,
 ): NodeJS.ProcessEnv & { CURSOR_CONFIG_DIR: string } {
-  const root = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-force-"));
+  const root = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-force-"));
   configRoots.push(root);
   if (approvalMode !== undefined) {
     mkdirSync(root, { recursive: true });

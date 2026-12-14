@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { isAbsolute, join } from "node:path";
 import { discoverHostClientChannel } from "./host-client-channel.js";
-import type { ClientChannelDescriptor } from "@codexhost/shared-contracts";
+import type { ClientChannelDescriptor } from "@codexplus/shared-contracts";
 
 export interface HostServiceLaunch {
   launcher: string;
@@ -84,18 +84,18 @@ export async function ensureHostService(options: HostServiceLaunch): Promise<voi
   const env = Object.fromEntries(
     Object.entries({ ...process.env, ...options.environment }).filter(([key, value]) => {
       const upper = key.toUpperCase();
-      if (upper === "CODEXHOST_WEB_SERVICE") return value === "0" || value === "1";
-      if (upper === "CODEXHOST_EXTERNAL_CLIENT_PORT") return typeof value === "string";
+      if (upper === "CODEXPLUS_WEB_SERVICE") return value === "0" || value === "1";
+      if (upper === "CODEXPLUS_EXTERNAL_CLIENT_PORT") return typeof value === "string";
       if (
         [
-          "CODEXHOST_NPM_NODE_PATH",
-          "CODEXHOST_NPM_CLI_PATH",
-          "CODEXHOST_NPM_LAUNCHER_PATH",
-          "CODEXHOST_NPM_PACKAGE_ROOT",
+          "CODEXPLUS_NPM_NODE_PATH",
+          "CODEXPLUS_NPM_CLI_PATH",
+          "CODEXPLUS_NPM_LAUNCHER_PATH",
+          "CODEXPLUS_NPM_PACKAGE_ROOT",
         ].includes(upper)
       )
         return typeof value === "string" && isAbsolute(value);
-      return !upper.startsWith("CODEXHOST_") && !["NODE_OPTIONS", "NODE_PATH"].includes(upper);
+      return !upper.startsWith("CODEXPLUS_") && !["NODE_OPTIONS", "NODE_PATH"].includes(upper);
     }),
   );
   await promisify(execFile)(options.launcher, args, {

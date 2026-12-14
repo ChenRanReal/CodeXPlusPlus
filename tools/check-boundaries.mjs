@@ -104,14 +104,14 @@ export function findSourceBoundaryViolations({
     if (specifier === null) continue;
     if (
       isInside(filePath, resolve(packagesDirectory, "host-runtime", "src")) &&
-      specifier.startsWith("@codexhost/adapter-")
+      specifier.startsWith("@codexplus/adapter-")
     ) {
       violations.push(
         `${filePath}: Host Runtime must load installed plugins, not import '${specifier}'`,
       );
     }
     if (
-      (specifier === "@codexhost/skill-library" &&
+      (specifier === "@codexplus/skill-library" &&
         !isInside(filePath, resolve(packagesDirectory, "host-runtime"))) ||
       (isInside(filePath, resolve(packagesDirectory, "skill-library", "src")) &&
         !specifier.startsWith(".") &&
@@ -126,7 +126,7 @@ export function findSourceBoundaryViolations({
 
     if (
       isInside(filePath, sharedContractsDirectory) &&
-      (isForbiddenLocalRuntimeImport(specifier) || specifier.startsWith("@codexhost/"))
+      (isForbiddenLocalRuntimeImport(specifier) || specifier.startsWith("@codexplus/"))
     ) {
       violations.push(`${filePath}: Shared Contracts cannot import '${specifier}'`);
     }
@@ -152,7 +152,7 @@ export function findSourceBoundaryViolations({
     }
 
     if (
-      (specifier.startsWith("@codexhost/") && specifier.includes("/src")) ||
+      (specifier.startsWith("@codexplus/") && specifier.includes("/src")) ||
       /(^|\/)packages\/.*\/src(\/|$)/u.test(specifier)
     ) {
       violations.push(`${filePath}: import '${specifier}' bypasses a package's public exports`);

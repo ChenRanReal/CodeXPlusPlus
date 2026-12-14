@@ -10,7 +10,7 @@
 
 **Goals:**
 
-- 只从用户安装的Claude Code和官方SDK读取codexhost当前运行配置实际暴露的selectable Model Catalog。
+- 只从用户安装的Claude Code和官方SDK读取codexplus当前运行配置实际暴露的selectable Model Catalog。
 - 保留动态alias/default的可重放选择身份，同时发布SDK稳定操作回读的实际Model显示值。
 - 将Claude draft Model绑定到精确Composer create，并允许已启动Idle Session通过通用`model.select`切换。
 - 复用通用Host inspection、Model command、state revision和Renderer Model picker，不增加Claude SDK到Host/Renderer。
@@ -80,8 +80,8 @@ Thinking setter不在范围内，因为当前SDK没有与Model readback同等级
 Protocol Core增加：
 
 ```text
-codexhost/claude-code-native
-codexhost/claude-code-native@<opaque-claude-model-ref>
+codexplus/claude-code-native
+codexplus/claude-code-native@<opaque-claude-model-ref>
 ```
 
 Ref字符集不含`@`，carrier有界且可无歧义解析。Protocol Core只确认Harness ownership和opaque Ref，不解码Claude value。Host将create Ref传给`Adapter.open(create)`；现有Thread carrier由`decodeExternalTransportSelection(harnessId, value)`验证，foreign carrier继续fail closed。
@@ -90,7 +90,7 @@ Ref字符集不含`@`，carrier有界且可无歧义解析。Protocol Core只确
 
 ### 7. Renderer Model UI按external Harness capability驱动
 
-Renderer把当前`PiModelControlView`、client方法名和Composer字段泛化为external Harness Model state，但不改变控件视觉和fixed Host methods。选择Claude时调用同一个`codexhost/harness/inspect`，显示normalized labels；`resolvedModelLabel`与选择label不同时作为紧凑当前实际Model信息，不显示transport token或raw Ref。
+Renderer把当前`PiModelControlView`、client方法名和Composer字段泛化为external Harness Model state，但不改变控件视觉和fixed Host methods。选择Claude时调用同一个`codexplus/harness/inspect`，显示normalized labels；`resolvedModelLabel`与选择label不同时作为紧凑当前实际Model信息，不显示transport token或raw Ref。
 
 Draft选择同步更新该Composer的Claude carrier并清理stale official prewarm；提交冻结最终Agent+Model。Existing Claude Thread使用固定Thread inspect和Model select，等待Host有序state后更新。Agent切换、Composer replacement、target变化、refresh和dispose继续通过generation丢弃迟到结果。Codex保持原生Model control，Pi行为保持原样。
 
@@ -120,7 +120,7 @@ Hermetic tests使用Fake Claude transport和合成ModelInfo。显式inspect Gate
 6. 运行focused tests、`npm run check`、`npm run build`、strict OpenSpec validation和diff检查。
 7. 执行显式Claude no-Prompt Gate、双实际Model live Gate和受支持Desktop Gate；未满足环境条件的场景记录BLOCKED。
 
-Rollback移除Claude selected carrier、Catalog/selection capability和Renderer Claude Model state，恢复generic `codexhost/claude-code-native`。公共新增字段为optional，不要求Mapping Store迁移；Pi和既有Claude Thread继续兼容。
+Rollback移除Claude selected carrier、Catalog/selection capability和Renderer Claude Model state，恢复generic `codexplus/claude-code-native`。公共新增字段为optional，不要求Mapping Store迁移；Pi和既有Claude Thread继续兼容。
 
 ## Open Questions
 

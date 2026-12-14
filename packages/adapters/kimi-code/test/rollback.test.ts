@@ -15,7 +15,7 @@ import { kimiModelRef as encodeKimiModelRef } from "../src/models.js";
 import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const records = [
   { type: "turn.prompt", turnId: 0, input: [{ type: "text", text: "first" }], time: 1 },

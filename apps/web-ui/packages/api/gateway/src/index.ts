@@ -7,7 +7,7 @@
 
 import { randomUUID } from "node:crypto";
 import { Context, Service, symbols } from "@deepseek-ai/cordis";
-// codexhost: import the runtime Peer from its module rather than the Connection
+// codexplus: import the runtime Peer from its module rather than the Connection
 // plugin root, whose browser-auth chain pulls the DSH credentials service that
 // the embedded Web backend does not mount.
 import { OperatorPeer } from "@deepseek-ai/dsh-client-connection/src/operator-peer.ts";

@@ -18,7 +18,7 @@ use std::process::ExitCode;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use codexhost_platform::{process_executable_path, process_exists};
+use codexplus_platform::{process_executable_path, process_exists};
 
 use install::install;
 use request::UpdateRequest;
@@ -70,7 +70,7 @@ fn apply(request_path: &Path) -> Result<(), Box<dyn Error>> {
     let request = UpdateRequest::parse(request_path)?;
     let _independent = request
         .service_managed
-        .then(codexhost_platform::register_independent_service)
+        .then(codexplus_platform::register_independent_service)
         .transpose()?;
     let mut service_stop_output = None;
     let mut stopping_started = false;
@@ -109,7 +109,7 @@ fn apply(request_path: &Path) -> Result<(), Box<dyn Error>> {
 
 fn usage() {
     eprintln!(
-        "usage: codexhost-updater apply --request <absolute-json-file>\n       codexhost-updater prepare-install --install-root <absolute-directory>"
+        "usage: codexplus-updater apply --request <absolute-json-file>\n       codexplus-updater prepare-install --install-root <absolute-directory>"
     );
 }
 
@@ -136,7 +136,7 @@ fn main() -> ExitCode {
     match run(&arguments) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("codexhost updater: {error}");
+            eprintln!("codexplus updater: {error}");
             ExitCode::FAILURE
         }
     }
@@ -150,7 +150,7 @@ mod tests {
     #[test]
     fn does_not_acknowledge_handoff_before_owner_identity_is_validated() {
         let directory =
-            std::env::temp_dir().join(format!("codexhost-handoff-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-handoff-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let wrong_executable = directory.join("not-the-owner");
         std::fs::write(&wrong_executable, "fixture").unwrap();

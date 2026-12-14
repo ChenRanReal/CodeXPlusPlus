@@ -2,11 +2,11 @@
 
 > 状态：暂不实施，用于记录当前实现、用户体验背景和推荐的后续演进方案。
 >
-> 本文描述的是 codexhost 对外部 Harness 明确输出的、允许展示的 Reasoning 摘要。它不包含隐藏、加密、redacted、签名或推断出的 chain-of-thought。
+> 本文描述的是 codexplus 对外部 Harness 明确输出的、允许展示的 Reasoning 摘要。它不包含隐藏、加密、redacted、签名或推断出的 chain-of-thought。
 
 ## 1. 背景
 
-外部 Harness 可以在一次 Turn 中输出结构化 Reasoning Item。codexhost 已将这些 Item 投影到 Codex Desktop 原生的 Reasoning summary lane：
+外部 Harness 可以在一次 Turn 中输出结构化 Reasoning Item。codexplus 已将这些 Item 投影到 Codex Desktop 原生的 Reasoning summary lane：
 
 ```text
 item/started                         type: reasoning
@@ -52,7 +52,7 @@ Protocol Core 持续发送 `summaryTextDelta`。Codex Desktop 决定预览如何
 
 Reasoning delta 同时通过 `item/commandExecution/outputDelta` 写入这个 Item。Codex Desktop 使用原生 Shell/Command Execution UI 展示它，并能在完成 Turn 和历史 `thread/read` 中保留文本。
 
-`thinking` 并不是真实执行的 Shell 命令，而是 `REASONING_TRANSCRIPT_COMMAND` 哨兵值。卡片 UI 是 Codex 原生 UI，但把 Reasoning 包装成 Command Execution 是 codexhost 的兼容投影。
+`thinking` 并不是真实执行的 Shell 命令，而是 `REASONING_TRANSCRIPT_COMMAND` 哨兵值。卡片 UI 是 Codex 原生 UI，但把 Reasoning 包装成 Command Execution 是 codexplus 的兼容投影。
 
 ### 2.3 当前时序
 

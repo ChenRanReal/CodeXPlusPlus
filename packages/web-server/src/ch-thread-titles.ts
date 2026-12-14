@@ -1,7 +1,7 @@
 import {
   THREAD_NAME_AUTO_SOURCE_PARAM,
   threadTitleResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { ChThread } from "./ch-thread-view.ts";
 
@@ -24,7 +24,7 @@ export async function tryGenerateThreadTitle(
   let generated: string | null;
   try {
     generated = threadTitleResultSchema.parse(
-      await host.request("codexhost/thread/title/generate", {
+      await host.request("codexplus/thread/title/generate", {
         prompt: input,
         cwd: row.cwd || null,
       }),

@@ -28,7 +28,7 @@ const { outputFiles } = await build({
   target: "node24",
   external: ["zod"],
   alias: {
-    "@codexhost/shared-contracts": path.join(
+    "@codexplus/shared-contracts": path.join(
       root,
       "packages/shared-contracts/src/desktop-extensions.ts",
     ),

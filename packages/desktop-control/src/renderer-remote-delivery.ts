@@ -5,7 +5,7 @@ import type {
   THREAD_QUEUE_START_IF_EMPTY_PARAM,
   THREAD_STEER_STRICT_TARGET_FIELD,
   THREAD_STEER_STRICT_TARGET_PARAM,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** Self-contained for the Desktop Controller expression. All writes use the selected native manager. */
 export async function rendererRemoteDelivery(
@@ -89,12 +89,12 @@ export async function rendererRemoteDelivery(
     if (thread?.id !== threadId || typeof status !== "string")
       throw new Error("Invalid remote Thread status");
     const strictSteerField =
-      "codexhostSupportsStrictSteer" satisfies typeof THREAD_STEER_STRICT_TARGET_FIELD;
+      "codexplusSupportsStrictSteer" satisfies typeof THREAD_STEER_STRICT_TARGET_FIELD;
     return {
       status,
       readOnly: thread.canAcceptDirectInput === false,
       // The Host reserves both markers on its external Thread projections.
-      external: thread.modelProvider === "codexhost" && thread.cliVersion === "codexhost",
+      external: thread.modelProvider === "codexplus" && thread.cliVersion === "codexplus",
       strictSteer: thread[strictSteerField] === true,
     };
   };
@@ -162,7 +162,7 @@ export async function rendererRemoteDelivery(
         "This remote Host does not support steering with a confirmed Turn target.",
       );
     const strictTarget = {
-      codexhostSteerStrictTarget: true,
+      codexplusSteerStrictTarget: true,
     } satisfies Record<typeof THREAD_STEER_STRICT_TARGET_PARAM, true>;
     try {
       const result = record(
@@ -224,7 +224,7 @@ export async function rendererRemoteDelivery(
     }
   }
   const startExternalIfEmpty = {
-    codexhostQueueStartIfEmpty: true,
+    codexplusQueueStartIfEmpty: true,
   } satisfies Record<typeof THREAD_QUEUE_START_IF_EMPTY_PARAM, true>;
   const addParams =
     header.external && header.status === "idle" ? { ...params, ...startExternalIfEmpty } : params;

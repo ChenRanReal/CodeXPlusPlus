@@ -1,4 +1,4 @@
-# 参与 codexhost
+# 参与 codexplus
 
 欢迎报告实际遇到的问题，也欢迎提交小而完整的修复。较大的新能力建议先讨论方向，避免重复实现或引入不必要的长期维护成本。
 
@@ -8,7 +8,7 @@
 
 Bug 尽可能包含：
 
-- codexhost 版本、安装方式，Codex Desktop 完整版本 / build；
+- codexplus 版本、安装方式，Codex Desktop 完整版本 / build；
 - OS / 架构、Harness 名称与原生 CLI 版本，本地 / SSH / Remote Control；
 - 预期行为、实际行为、最小复现步骤或偶发问题的观察条件；
 - 相关的脱敏错误、日志或截图。

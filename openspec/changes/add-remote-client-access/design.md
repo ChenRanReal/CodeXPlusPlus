@@ -11,7 +11,7 @@
 ```text
 127.0.0.1:4398              ─┐
 <tailscale 地址>:4398 (HTTP) ─┼─▶ 范围检查 ─▶ 外部 API / MCP / 事件（同一实现）
-Funnel :443 /codexhost/*     ─┘    （客户端令牌或 OAuth 访问令牌 → 客户端）
+Funnel :443 /codexplus/*     ─┘    （客户端令牌或 OAuth 访问令牌 → 客户端）
 ```
 
 请求的“网络”由入口决定，不看请求头：本机入口是 `local`，Tailscale 地址入口是 `tailnet`，Funnel 转发到的专用本机端口是 `public`。Funnel 转发到一个只服务公网路径的独立 loopback 端口，因此本机进程无法冒充 `local` 之外的入口，公网请求也无法伪装成 `local`。
@@ -23,7 +23,7 @@ Funnel :443 /codexhost/*     ─┘    （客户端令牌或 OAuth 访问令牌 
 ### 3. Tailscale 集成
 
 - 地址发现与 Funnel 都通过本机 `tailscale` CLI 的 JSON 输出与 `serve`/`funnel` 子命令完成，不链接 Tailscale 库。
-- codexhost 只添加自己的路径映射 `/codexhost`，关闭时只删除这一条；启动时核对映射是否仍指向当前端口，并修正指向 codexhost 端口的过期条目。
+- codexplus 只添加自己的路径映射 `/codexplus`，关闭时只删除这一条；启动时核对映射是否仍指向当前端口，并修正指向 codexplus 端口的过期条目。
 - tailnet 地址变化（重新登录、切换 tailnet）时重新绑定；不可用时只影响该入口。
 
 ### 4. OAuth 只服务公网入口

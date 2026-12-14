@@ -1,20 +1,20 @@
 [package]
-name = "codexhost-launcher"
+name = "codexplus-launcher"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "codexhost"
+name = "codexplus"
 path = "src/main.rs"
 
 [[bin]]
-name = "codexhost-start"
+name = "codexplus-start"
 path = "src/start_menu.rs"
 
 [dependencies]
-codexhost-platform = { path = "../platform" }
+codexplus-platform = { path = "../platform" }
 fs2 = "0.4.3"
 getrandom = "0.3.4"
 serde = { version = "1.0.228", features = ["derive"] }

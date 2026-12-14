@@ -50,7 +50,7 @@ Grok Session resume SHALL use the Grok Native Session ID and structure-proven AC
 
 #### Scenario: Existing Grok Thread is reopened
 - **WHEN** Host resumes a mapped Grok Native Session
-- **THEN** GrokAdapter SHALL load the same Session and return its available ordered history without persisting Transcript content in codexhost
+- **THEN** GrokAdapter SHALL load the same Session and return its available ordered history without persisting Transcript content in codexplus
 
 #### Scenario: Grok Native history includes background-task control records
 - **WHEN** Native history contains a `<system-reminder>` User chunk or a `task-completed-*` terminal between already mapped human Turns

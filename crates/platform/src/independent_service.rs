@@ -17,7 +17,7 @@ struct Record {
 
 fn directory() -> Option<PathBuf> {
     std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
-        .map(|home| PathBuf::from(home).join(".codexhost/independent-processes"))
+        .map(|home| PathBuf::from(home).join(".codexplus/independent-processes"))
 }
 
 pub struct IndependentServiceRegistration {

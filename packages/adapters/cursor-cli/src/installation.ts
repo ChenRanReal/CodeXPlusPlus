@@ -2,7 +2,7 @@ import {
   createInstallationManager,
   installationVersion,
   runInstallationCommand,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { cursorInvocation } from "./command.js";
 
 export function createCursorInstallation(environment: NodeJS.ProcessEnv) {

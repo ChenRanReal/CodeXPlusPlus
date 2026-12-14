@@ -8,7 +8,7 @@ import {
   remotePeerSummarySchema,
   remotePeerUpdateParamsSchema,
   resolveRemotePeerColor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 describe("remote peer host colors", () => {
   it("exports the restrained 7-color palette in canonical order", () => {

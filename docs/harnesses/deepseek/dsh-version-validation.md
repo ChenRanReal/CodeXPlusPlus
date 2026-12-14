@@ -1,6 +1,6 @@
 # DSH 版本对接验证
 
-本文记录 codexhost 支持哪些 DSH（`@deepseek-ai/dsh`）版本、每个版本的验证证据，以及尚未验证的边界。协议与显示行为见[消息修订、恢复与原生停止确认](dsh-edit-recovery.md)。
+本文记录 codexplus 支持哪些 DSH（`@deepseek-ai/dsh`）版本、每个版本的验证证据，以及尚未验证的边界。协议与显示行为见[消息修订、恢复与原生停止确认](dsh-edit-recovery.md)。
 
 ## 自动压缩链路
 
@@ -16,7 +16,7 @@ DSH 可以在 pre-step、持久化带 requestId 的用户消息之前压缩。�
 
 ## 支持范围与版本策略
 
-codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`（首个 V4 版本）。已验证版本：
+codexplus 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`（首个 V4 版本）。已验证版本：
 
 | 版本 | DSH tag commit | 备注 |
 | --- | --- | --- |
@@ -44,15 +44,15 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 
 `docs/persistence-schema.json` 的持久化根由 65 个变为 66 个：新增 `team/mode`；`subagent/catalog`、`team/task`，以及共用消息来源的 `user/message`、`developer/message`、`agent/inbox/spliced`、`session/title-llm-request` 共六条 digest 变化，没有删除。对应五条同版本持久化变更：`2026-10-19-session-team-mode`、`2026-10-27-retry-control-input`、`2026-10-27-subagent-settlement-attribution`、`2026-11-02-subagent-catalog-names`、`2026-11-02-team-task-owner-names`。Agent Team 由实验包改为 base 组合中的 `@deepseek-ai/dsh-agent-team`，新 Session 默认关闭。
 
-| 对接点 | 0.2.2-rc.1 → 0.2.2-rc.2 | codexhost 处理 |
+| 对接点 | 0.2.2-rc.1 → 0.2.2-rc.2 | codexplus 处理 |
 | --- | --- | --- |
 | npm 包、`dsh` 命令、`--version`、`dsh web` 启动参数、就绪行、token 换 cookie、401 指纹、`HEAD /api/session.export` flush、`/api/remote.mux` | 不变：`apps/cli` 只新增安装入口并在 User-Agent 中带 profile 名；`bundle/web-app`、`client/connection` 的 `browser-auth.ts`、`api/gateway` 与导出路由源码没有改动 | 无 |
 | `session/follow`、`session/page`、`session/control`、`session/fork`、`session/list`、`session/modelCatalog`、`session/selectModel`、`session/updateQueue`、`userQuestions/answer`、`permissionPresets/catalog`、`commands/execute` | 控制器与所属插件的源码不变；session-controller 只改了 prompt、子代理归属判断，并新增一个投影 | 无 |
 | `$events` | 转发事件新增 `web/providers-changed`（emit），帧格式不变 | 无：emit 帧不按事件名处理 |
-| `session/prompt` | 空 `content` 表示“继续生成”：只在最近一个回合以可继续的模型错误结束、且没有待处理输入时接受，写入 `source.kind: "retry"`、内容为空的 `user/message`。接受判定改为从日志找回已接受的 requestId，包括已被移出队列的输入 | 无：codexhost 不发送空 prompt，也不复用 requestId；`retry` 来源通过校验，不投影为用户输入 |
+| `session/prompt` | 空 `content` 表示“继续生成”：只在最近一个回合以可继续的模型错误结束、且没有待处理输入时接受，写入 `source.kind: "retry"`、内容为空的 `user/message`。接受判定改为从日志找回已接受的 requestId，包括已被移出队列的输入 | 无：codexplus 不发送空 prompt，也不复用 requestId；`retry` 来源通过校验，不投影为用户输入 |
 | 新增投影 `conversationContinuation` | 值为可继续的 `turn/end` 序号或 `null` | 无：control store 按通用键值保存，远低于每个 Session 256 个键的上限 |
 | 子代理归属与用户提问 | 只按 header 的 `origin: "subagent"` 判断，不再看运行时归属 | 无 |
-| 子代理工具 | `send_message`、`interrupt_agent` 的 `agent_id` 改为 `agent`，`list_agents` 的行格式改变，回执与署名使用名称 | 无：codexhost 不解析这些工具的参数与结果 |
+| 子代理工具 | `send_message`、`interrupt_agent` 的 `agent_id` 改为 `agent`，`list_agents` 的行格式改变，回执与署名使用名称 | 无：codexplus 不解析这些工具的参数与结果 |
 | `subagent/catalog` | 新建的本地与外部子代理都写第 3 版，带同级唯一的 `name`（以小写字母开头、最多 32 个字符、不能是 `lead`），mode 只有 `continuable` 与 `external`（DSH 升级指南 `v0.2.2-alpha.3/subagent-names`）。修复前模型一创建子代理，Session 就在回合中途故障 | **需要**：接受第 3 版；`name` 必填并按同一规则校验，`continuable` 必须带 `label` |
 | `team/mode` | 新增的必需日志事件 `{enabled}`，记录按 Session 保存的 Team 选择；`agent-team` 配置 `defaultEnabled: true` 时在 Agent 创建时写入（`v0.2.1-rc.2/session-team-mode`） | **需要**：列入已知事件，只允许布尔 `enabled`，不生成 Item |
 | `team/task` | 任务快照新增可选 `ownerName`，与 `ownerId` 一起记录（`v0.2.2-alpha.3/subagent-names`） | **需要**：接受 `ownerName`，必须同时带 `ownerId` 且为非空字符串 |
@@ -76,7 +76,7 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 
 探测是一次性脚本，没有纳入仓库：模型桩实现 Messages SSE，父回合的首个请求返回 `subagent` 工具调用；`DSH_HOME` 中的 `session.v4.jsonl.zstd` 由多个 zstd 帧组成，用 `zstd -dc` 读取。
 
-另外用 codexhost 的 V4 历史投影回放 DSH 自带的全部 `*.v4.jsonl`（包括子会话文件，所以数量与 `0.2.2-rc.1` 一节的口径不同），工具目录的占位符与工具名列表换成最小声明，补回连续序号和固定时间：
+另外用 codexplus 的 V4 历史投影回放 DSH 自带的全部 `*.v4.jsonl`（包括子会话文件，所以数量与 `0.2.2-rc.1` 一节的口径不同），工具目录的占位符与工具名列表换成最小声明，补回连续序号和固定时间：
 
 - `0.2.2-rc.2`：修复前 252/295 通过，32 个卡在第 3 版目录项，8 个卡在 `team/mode`。修复后 292/295：`acp` 7/7、`web` 34/34、`session` 203/204、`sdk` 48/50。`sdk` 的 2 个是已知的 `offloadImages`；`session/web-search-account-billing` 是 `recording: authored` 的手写快照，finish reason 为 `tool-use`，DSH 的 `FinishReasonMap` 没有这个值，源码也不会写出。
 - 只绕过第 3 版目录项与 `team/mode` 时，`session/team-task-inbox` 还会卡在 `ownerName`；修复后通过。
@@ -88,9 +88,9 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 
 逐条比对两个 tag 的 `docs/persistence-schema.json`（65 个持久化根）：只有 `user/message`、`developer/message`、`agent/inbox/spliced` 与 `session/title-llm-request` 四条的 digest 变化，没有新增或删除。四条共用消息来源类型，变化来自三条同版本变更：`2026-10-13-liveshare-share-viewer-principal`、`2026-10-22-action-card-status`、`2026-10-25-skill-catalog-incomplete`。`0.2.2-rc.1` 的 schema 文件新增了结构节点，`0.2.1-rc.5` 只有 digest 与类型名，因此另按类型名比对：真正变化的只有 `MessageSource`、`SkillCatalogSource`，以及 `Principal` 换成 `ShareViewerPrincipal`；其余是内嵌消息的父类型。标题请求源码只多了类型声明。
 
-日志格式之外，session-controller 经过重构，codexhost 使用的几个 Remote 接口随之变化：
+日志格式之外，session-controller 经过重构，codexplus 使用的几个 Remote 接口随之变化：
 
-| 对接点 | 0.2.1-rc.5 → 0.2.2-rc.1 | codexhost 处理 |
+| 对接点 | 0.2.1-rc.5 → 0.2.2-rc.1 | codexplus 处理 |
 | --- | --- | --- |
 | npm 包、`dsh` 命令、`--version`、`dsh web` 启动参数、就绪行、token 换 cookie、401 指纹、`HEAD /api/session.export` flush | 不变：`apps/cli` 只改 import，`browser-auth.ts` 没有改动；导出另增 `/api/session.markdown` | 无 |
 | `/api/remote.mux` | 默认协商 `permessage-deflate`，不少于 1024 字符的帧压缩发送 | 无：`ws` 客户端默认协商并解压，`maxPayload` 按解压后计算 |
@@ -100,9 +100,9 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 | `session/follow` | 新增可选 `activate`；省略时不再自动恢复冷 Agent（`v0.2.1-rc.3/session-follow-activation`）。首帧结构不变 | **需要**：始终发送 `activate: true`。旧版本 schemastery 的对象解析会丢弃未声明字段，`0.1.7-rc.1`、`0.2.0-rc.2` 实测接受 |
 | `session/fork` 与子会话 header | 普通 Fork 的子会话不再写 `parentSession`（`v0.2.1-rc.3/independent-session-forks`），`isSeeded` 与 `session/end-seed` 不变 | **需要**：`parentSession` 存在时仍须等于源会话；缺失时照常逐条比对继承前缀 |
 | `session/modelCatalog` | 模型条目新增可选 `badge`：`text` 为字符串或含 `en` 的翻译，`tone` 为 `neutral` / `info` / `success` / `warning`。只来自 DeepSeek 官方 `/models` 列表的声明 | **需要**：按形状校验后丢弃，不改模型标签 |
-| `user-questions/request` | intent 新增 `kind: "approval"`：固定的允许、拒绝及可选的始终允许动作，必须带 `detail`、单个问题、不带 `wait`。目前只由实验性 CUA 插件发出 | **需要**：按同样的约束接受，投影为不允许自由输入的选择题；`subject` 与 `display` 只校验不下传。修复前 codexhost 会让该 Session 以 `protocolError` 故障 |
+| `user-questions/request` | intent 新增 `kind: "approval"`：固定的允许、拒绝及可选的始终允许动作，必须带 `detail`、单个问题、不带 `wait`。目前只由实验性 CUA 插件发出 | **需要**：按同样的约束接受，投影为不允许自由输入的选择题；`subject` 与 `display` 只校验不下传。修复前 codexplus 会让该 Session 以 `protocolError` 故障 |
 | `modelSelection` 投影 | 改由 AgentLoop 在 Host 级注册，键名与 `{lastUsed, next}` 视图不变 | 无 |
-| `session/selectModel` | 未传推理强度时不再写入适配器默认值 | 无：codexhost 对有推理档位的模型总是显式传值 |
+| `session/selectModel` | 未传推理强度时不再写入适配器默认值 | 无：codexplus 对有推理档位的模型总是显式传值 |
 | `session/list` | 行结构不变；摘要不再带 `imageLimits`、`contextBreakdown`、`contextPressure` | 无：列表只读 `title`，上下文占用来自已打开 Session 的投影 |
 | 其他 Remote 方法 | 新增 `events`、`observeEvent`、`observeProjections`、`state`、`observeState`、`wait`，没有删除 | 无 |
 | 消息来源：`action-cards`、`skill-catalog` 的 `incomplete`、share-viewer `principal` | 见上文三条持久化变更 | 无：来源只要求非空且不是 `plugin` 的 `kind`，只有 `kind: "user"` 投影为用户输入；补定向测试 |
@@ -112,11 +112,11 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 
 `dsh-v0.2.1-rc.2` → `dsh-v0.2.1-rc.5` 共 19 个提交（13 个非合并提交）。`docs/persistence-schema.json` 以及 `session`、`sdk`、`acp` 快照均无变化，`packages/session`、`packages/core`、网关与 remotes 的源码无变化，`apps/cli` 只改了测试。
 
-- `0.2.1-rc.3`：官方 API key 路由在模型目录未自定义时跟随 `GET https://api.deepseek.com/models`，首次访问最多等待 5 秒（codexhost 的单次调用超时为 10 秒）。`session/modelCatalog` 只取 `id`、`name`、`description`、`reasoning`，空分组由 DSH 过滤，推理档位来自内置模型信息，所以结构不变。其余是网页端导航自定义与统计。
-- `0.2.1-rc.4`：ACP 与 MCP 诊断不再写入 ACP stdout；codexhost 使用 `dsh web`。
+- `0.2.1-rc.3`：官方 API key 路由在模型目录未自定义时跟随 `GET https://api.deepseek.com/models`，首次访问最多等待 5 秒（codexplus 的单次调用超时为 10 秒）。`session/modelCatalog` 只取 `id`、`name`、`description`、`reasoning`，空分组由 DSH 过滤，推理档位来自内置模型信息，所以结构不变。其余是网页端导航自定义与统计。
+- `0.2.1-rc.4`：ACP 与 MCP 诊断不再写入 ACP stdout；codexplus 使用 `dsh web`。
 - `0.2.1-rc.5`：网页端思考块渲染。
 
-三个版本 codexhost 都无需改动。`0.2.1-rc.3` 引入的模型列表到 `0.2.2-rc.1` 可能带 badge，见上节。
+三个版本 codexplus 都无需改动。`0.2.1-rc.3` 引入的模型列表到 `0.2.2-rc.1` 可能带 badge，见上节。
 
 ## 0.2.2-rc.1 真实 CLI 验证
 
@@ -134,14 +134,14 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 | 探测 | 去掉该项修复 | 完整修复 |
 | --- | --- | --- |
 | 分页：建 110 个回合（220 条消息，超过 follow 首屏的 200 条），换新 Adapter 冷恢复 | 恢复失败：`protocolError`，“session/page returned an invalid page” | 110 个回合完整，之后的回合成功；`0.2.1-rc.5`、`0.1.7-rc.1` 上同样成功 |
-| Fork：两个回合后在第一个回合的 checkpoint Fork | 失败：DSH 已创建子会话，codexhost 校验失败、未接纳 | 子会话有 1 个回合。`DSH_HOME` 中子会话 header 为 `isSeeded: true`、没有 `parentSession`；`0.2.1-rc.5`、`0.1.7-rc.1` 的子会话仍带 `parentSession`，同样接纳 |
+| Fork：两个回合后在第一个回合的 checkpoint Fork | 失败：DSH 已创建子会话，codexplus 校验失败、未接纳 | 子会话有 1 个回合。`DSH_HOME` 中子会话 header 为 `isSeeded: true`、没有 `parentSession`；`0.2.1-rc.5`、`0.1.7-rc.1` 的子会话仍带 `parentSession`，同样接纳 |
 | 崩溃恢复：无人值守完全访问模式下，bash 执行 `sleep 30` 时 SIGKILL 托管的 `dsh web`，用新 Adapter 恢复 | 与完整修复相同 | 约 1.6 秒恢复。回合以 `nativeFailure`（“DeepSeek Harness Turn ended with 'interrupted'”）结束，bash Tool Item 为 failed，内容为 DSH 补写的“结果未知”说明；下一个回合成功，模型收到补写的 `tool_result`。与 `0.2.1-rc.5` 相同 |
 
 去掉 `activate` 后，崩溃恢复没有观察到差别：DSH 读取会话时已经补写中断的工具结果，下一次 prompt 也会创建 Agent。保留它是为了让 `0.2.2` 打开会话时的行为与 `0.1.7-rc.1` 至 `0.2.1-rc.5` 一致（打开即恢复 Agent）。
 
 探测是一次性脚本，没有纳入仓库：模型桩实现 Messages SSE；崩溃探测让 DSH 调用 `bash`（`0.2.2-rc.1` 要求 `description` 参数）；Fork 探测从 `DSH_HOME` 解压 `session.v4.jsonl.zstd` 读取子会话 header。
 
-另外用 codexhost 的 V4 历史投影回放 DSH 自带的全部 V4 会话快照，工具目录的占位符与工具名列表换成最小声明，补回连续序号和固定时间：
+另外用 codexplus 的 V4 历史投影回放 DSH 自带的全部 V4 会话快照，工具目录的占位符与工具名列表换成最小声明，补回连续序号和固定时间：
 
 - `0.2.2-rc.1`：`session` 161 个、`web` 31 个、`acp` 7 个全部通过；`sdk` 37 个中 35 个通过，另外 2 个是已知的 `offloadImages`（见“未验证的边界”）。新增的 `web/creation-recommendations` 含 `action-cards` 来源，也通过。
 - `0.2.1-rc.5`：`session` 145 个、`web` 26 个、`acp` 7 个全部通过；`sdk` 26 个中 24 个通过，原因相同。
@@ -156,7 +156,7 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 
 为了不靠人工通读漏项，审计另外逐条比对了两个 tag 的 `docs/persistence-schema.json`（64 个持久化根）：只有 `event:web/deepseek-search-llm-request` 一条的 digest 变化，没有新增或删除。用同样的方法比对 `0.2.0-rc.2` → `0.2.1-rc.1`，变化的 9 条（新增 `job/registered`、`job/settled`、`working-directory/change`，变化 `session/title-llm-request`、`subagent/catalog`、`tool/ptc-dispatch`，以及 `user/message`、`developer/message`、`agent/inbox/spliced` 共用的来源类型新增 `principal`）与上一节的处理一致，没有遗漏。
 
-| 对接点 | 0.2.1-rc.1 → 0.2.1-rc.2 | codexhost 处理 |
+| 对接点 | 0.2.1-rc.1 → 0.2.1-rc.2 | codexplus 处理 |
 | --- | --- | --- |
 | npm 包、`dsh` 命令、`dsh web` 启动参数、就绪行、认证、`/api`、`$events`、flush、`session/*`、`session/list` | 不变：`packages/api`、网关与 CLI 没有代码改动 | 无 |
 | `web/deepseek-search-llm-request` | 请求体新增可选 `thinking: {"type":"disabled"}`。默认的 `web-search-deepseek` 提供者每次搜索都写入 | **需要**：接受该成员，其他取值与额外成员仍拒绝 |
@@ -179,7 +179,7 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 
 搜索探测是一次性脚本，没有纳入仓库：模型桩先让 DSH 调用 `web_search`（`queries: ["probe query"]`）；DSH 的搜索提供者通过 `DEEPSEEK_SEARCH_BASE_URL` 把辅助 Messages 请求发到同一个桩，桩返回含 `web_search_tool_result` 的非流式响应；之后模型回复文本。会话以无人值守的完全访问模式创建，之后从隔离 `DSH_HOME` 读回原生日志。
 
-另外用 codexhost 的 V4 历史投影回放 `0.2.1-rc.2` 自带的全部 V4 会话快照：
+另外用 codexplus 的 V4 历史投影回放 `0.2.1-rc.2` 自带的全部 V4 会话快照：
 
 - `session` 目录 145 个：修复前 144 个通过，唯一失败的 `web-search-endpoint-guidance` 失败在 `web/deepseek-search-llm-request`；修复后 145 个全部通过。
 - `web` 目录 26 个、`acp` 目录 7 个均通过。
@@ -187,18 +187,18 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 
 ## 0.2.1-rc.1 源码审计
 
-审计按固定 tag 进行：`dsh-v0.2.0-rc.2` → `dsh-v0.2.1-rc.1`（1916 个提交），只核对 codexhost 实际使用的对接点。`session-format-catalog` 仍为 `currentVersion: 4`，迁移链没有新增版本；新增的同版本日志变更见 DSH `docs/persistence-changes/` 中 2026-09-13 至 2026-10-13 的记录。
+审计按固定 tag 进行：`dsh-v0.2.0-rc.2` → `dsh-v0.2.1-rc.1`（1916 个提交），只核对 codexplus 实际使用的对接点。`session-format-catalog` 仍为 `currentVersion: 4`，迁移链没有新增版本；新增的同版本日志变更见 DSH `docs/persistence-changes/` 中 2026-09-13 至 2026-10-13 的记录。
 
-| 对接点 | 0.2.0-rc.2 → 0.2.1-rc.1 | codexhost 处理 |
+| 对接点 | 0.2.0-rc.2 → 0.2.1-rc.1 | codexplus 处理 |
 | --- | --- | --- |
 | npm 包、`dsh` 命令、`--version`、`dsh web --no-open --host 127.0.0.1 --port 0` | 不变；`--host` 改为接受任意具体 IP 字面量并拒绝通配地址，新增 `--public-url`、`--tls-cert`/`--tls-key` | 无 |
 | 就绪行、token 换 cookie、401 指纹 | 就绪行去掉 LAN 后缀，地址取自监听 origin，对 `127.0.0.1` 仍为 `http://127.0.0.1:<port>/?token=…`；HTTP 下浏览器 cookie 仍为 v1、属性不变；401 正文与头不变 | 无 |
-| `/api` Unary、`/api/remote.mux`、`$events`、`$events/result` | 新增 API 调用方身份与资源访问控制，以及 `/connect` 签发的 v2 API cookie；浏览器 cookie 仍映射为 owner Peer（`interactions: answer`），访问不受限，`$events/result` 要求与事件流同一 Peer，codexhost 两者都用同一浏览器 cookie | 无 |
+| `/api` Unary、`/api/remote.mux`、`$events`、`$events/result` | 新增 API 调用方身份与资源访问控制，以及 `/connect` 签发的 v2 API cookie；浏览器 cookie 仍映射为 owner Peer（`interactions: answer`），访问不受限，`$events/result` 要求与事件流同一 Peer，codexplus 两者都用同一浏览器 cookie | 无 |
 | `HEAD /api/session.export` flush、`session/*` 各请求参数、流式 chunk、`userQuestions`、`permissionPresets/catalog`、`commands/execute` | 不变；`session/fork` 新增可选 `allowMigration`（默认 true） | 无 |
-| `session/create` | 改为“复用指定的空白会话，否则另铸 id”，返回的 id 可能与请求不同 | 无：codexhost 总是请求新的 UUID，DSH 不存在该会话时按原 id 创建 |
+| `session/create` | 改为“复用指定的空白会话，否则另铸 id”，返回的 id 可能与请求不同 | 无：codexplus 总是请求新的 UUID，DSH 不存在该会话时按原 id 创建 |
 | `session/list` | 每行新增 `formatStatus`（`current` / `migration-required`） | **需要**：接受该字段，不影响导入候选 |
 | Session Format 新增事件 | `job/registered`、`job/settled`（每个 bash/pwsh 调用与 workflow 都写，包括前台命令）、`working-directory/change`（`working_directory` 工具或目录恢复） | **需要**：按精确形状校验，log-only，不生成 Item |
-| Session Format 同版本字段 | 标题请求可选 `reasoningEffort`（路由支持推理时写入，DeepSeek 模型为 `off`）；`tool/ptc-dispatch` 可选 `meta`；`subagent/catalog` v2（mode `external`）；`user-rpc` 来源可选 `principal`（仅非 owner 写入） | **需要**：前三项放行；`principal` 不影响 codexhost |
+| Session Format 同版本字段 | 标题请求可选 `reasoningEffort`（路由支持推理时写入，DeepSeek 模型为 `off`）；`tool/ptc-dispatch` 可选 `meta`；`subagent/catalog` v2（mode `external`）；`user-rpc` 来源可选 `principal`（仅非 owner 写入） | **需要**：前三项放行；`principal` 不影响 codexplus |
 
 修复前的 Adapter 在 0.2.1-rc.1 上会因前两类日志记录让 Session 故障（`protocolError`），且历史中含这些记录的 Thread 之后无法打开。
 
@@ -217,20 +217,20 @@ codexhost 只对接写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`�
 
 Gate 的模型桩按输入标记判定主请求，而 DSH 并发发出的会话标题请求会把首条输入嵌进提示词。`0.2.1-rc.1` 调整了标题生成时机，修正前该误判在 6 次运行中出现 5 次；诊断显示两条“重叠”的请求都是标题请求。模型桩现按 `0.1.7` 起各版本共用的标题提示词识别标题请求，不计为主请求，也不挂起。
 
-另外，用 codexhost 的 V4 历史投影回放 DSH 自带的全部 V4 会话快照：`0.2.0-rc.2` 的 24 个修复前后均通过；`0.2.1-rc.1` 的 144 个修复前 44 个失败（`job/registered` 34 个、`working-directory/change` 6 个、`subagent/catalog` 2 个、`tool/ptc-dispatch` 2 个），修复后全部通过。快照没有标题请求，`reasoningEffort` 由单元测试和上面的真实 CLI 结果覆盖。
+另外，用 codexplus 的 V4 历史投影回放 DSH 自带的全部 V4 会话快照：`0.2.0-rc.2` 的 24 个修复前后均通过；`0.2.1-rc.1` 的 144 个修复前 44 个失败（`job/registered` 34 个、`working-directory/change` 6 个、`subagent/catalog` 2 个、`tool/ptc-dispatch` 2 个），修复后全部通过。快照没有标题请求，`reasoningEffort` 由单元测试和上面的真实 CLI 结果覆盖。
 
 ## 0.2.0 源码审计
 
-审计按固定 tag 进行：`dsh-v0.1.7-rc.2` → `dsh-v0.2.0-rc.1`（261 个提交）→ `dsh-v0.2.0-rc.2`（187 个提交），只核对 codexhost 实际使用的对接点。两个 0.2.0 tag 的 `packages/session/session-format-catalog/src/generated.ts` 均为 `currentVersion: 4`，最新迁移包仍是 `session-format-v3-to-v4`。
+审计按固定 tag 进行：`dsh-v0.1.7-rc.2` → `dsh-v0.2.0-rc.1`（261 个提交）→ `dsh-v0.2.0-rc.2`（187 个提交），只核对 codexplus 实际使用的对接点。两个 0.2.0 tag 的 `packages/session/session-format-catalog/src/generated.ts` 均为 `currentVersion: 4`，最新迁移包仍是 `session-format-v3-to-v4`。
 
-| 对接点 | 0.1.7-rc.2 → 0.2.0-rc.1 | 0.2.0-rc.1 → 0.2.0-rc.2 | codexhost 处理 |
+| 对接点 | 0.1.7-rc.2 → 0.2.0-rc.1 | 0.2.0-rc.1 → 0.2.0-rc.2 | codexplus 处理 |
 | --- | --- | --- | --- |
 | npm 包、`dsh` 命令、`--version`、`dsh web` 启动参数、就绪行与认证 | 不变 | 不变（CLI 只新增 `dsh plugin --profile desktop`） | 无 |
 | Session Format | V4，没有新增持久化变更记录 | V4；新增同版本变更 `2026-09-21-user-question-reply`，`user/message` 与 `agent/inbox/spliced` 中的消息可带 `user-question-reply` 来源 | 不投影为用户输入；补历史与实时回归测试 |
 | 补写的 `tool/result` | 失败的 step 也由 `ToolCallRecovery`（`packages/core/session/src/repair.ts`）补写；崩溃恢复与 Fork 种子自 0.1.7 起已有 | 不变 | 历史与实时都接受精确形状 |
 | `user-questions/request` | 不变 | 可选限时模式（`packages/interaction/tool-ask-user/src/timed.ts`）：请求带 `wait: { callId, timed? }`；新增 `userQuestions` Remote（`answer`、`attachWait`）；gateway 新增内部 `hasLiveClient()` | 接受 `wait`；支持同一回合内的迟到回答 |
 | PTC dispatch（`packages/core/tools/src/ptc.ts`）、权限预设（`packages/interaction/permission-presets`） | 不变 | 不变 | 纳入 #412 |
-| Unary RPC、`$events`、`HEAD /api/session.export` flush、Fork 与队列命令 | codexhost 使用的部分不变 | 不变 | 无 |
+| Unary RPC、`$events`、`HEAD /api/session.export` flush、Fork 与队列命令 | codexplus 使用的部分不变 | 不变 | 无 |
 
 rc.1 没有限时提问，`wait` 与迟到回答只出现在 rc.2。逐项差异与决策见归档的 [design](../../../openspec/changes/archive/2026-09-30-support-dsh-020rc-v4-only/design.md)。
 
@@ -243,7 +243,7 @@ rc.1 没有限时提问，`wait` 与迟到回答只出现在 rc.2。逐项差异
 ### 生命周期 Gate
 
 ```bash
-CODEXHOST_DSH_REAL_COMMAND=<临时目录>/<版本>/node_modules/.bin/dsh \
+CODEXPLUS_DSH_REAL_COMMAND=<临时目录>/<版本>/node_modules/.bin/dsh \
   npx vitest run --config tests/vitest.config.js tools/gate-dsh/lifecycle.real.test.mjs
 ```
 
@@ -277,7 +277,7 @@ Gate 覆盖托管 Web 启动、inspect/create、流式增量、取消及 HTTP �
 - 继续新回合成功。
 - 迁移前的 `v3-turn-end:1` checkpoint 在修改前以 `invalidRequest` 拒绝；在迁移后的 V4 checkpoint Fork 成功。
 
-回滚最后一个回合失败（`protocolError`），且没有创建新会话。原因不在迁移：回滚要先读取源会话的 agent preset，用来重建或校验替换会话，而 headless profile 写出的 Session header 没有 `agentPreset`。用 `0.2.0-rc.2` headless 直接生成的 V4 会话同样失败。这一 fail-closed 检查自 `7ba0868c` 起就存在，本变更没有改动。codexhost 通过托管 Web 创建的会话带有 `agentPreset`（例如 `standard`），不受影响。
+回滚最后一个回合失败（`protocolError`），且没有创建新会话。原因不在迁移：回滚要先读取源会话的 agent preset，用来重建或校验替换会话，而 headless profile 写出的 Session header 没有 `agentPreset`。用 `0.2.0-rc.2` headless 直接生成的 V4 会话同样失败。这一 fail-closed 检查自 `7ba0868c` 起就存在，本变更没有改动。codexplus 通过托管 Web 创建的会话带有 `agentPreset`（例如 `standard`），不受影响。
 
 ### 工具调用恢复
 
@@ -350,7 +350,7 @@ CodeRabbit 在 #412 上建议拒绝 catalog `options` 中的 `auto`，本变更�
 - 插件不再依赖 `@deepseek-ai/schemastery`（及其依赖 `@deepseek-ai/cosmokit`）；它只用于 V0/V3 的 `settings/describe` 权限解析。插件运行依赖只剩 `diff`、`ws` 和 `zod`。
 - 删除 V0/V3 专用测试与 V3 夹具，共享用例改写为 V4 数据。
 - 用户影响：`0.1.2`/`0.1.5` 用户必须先升级。升级后 DSH 在打开旧会话时迁移到 V4，已映射的 Thread 可以恢复（见上文“旧会话迁移”）。迁移前的 checkpoint 不能再用于 Fork；回滚最后一个回合始终从当前历史重新计算，不受影响。
-- codexhost 不迁移、不改写原生 Session 文件，也不保证新日志可以由旧版 DSH 打开。
+- codexplus 不迁移、不改写原生 Session 文件，也不保证新日志可以由旧版 DSH 打开。
 
 ## 自动化测试与覆盖率
 
@@ -458,7 +458,7 @@ V4 回放夹具 `packages/adapters/deepseek-harness/test/fixtures/dsh-020rc2-too
 - 完整的 `npm run format:check`（Prettier 与 `cargo fmt`）、`npm run lint`（ESLint 与包边界检查）、`npm run typecheck` 和 `git diff --check` 均通过。
 - 本变更改动的四份 OpenSpec 主规格 strict 校验通过。`openspec validate --all --strict` 有 23 项失败，与 `f813ba7b` 上的结果完全相同。
 - 基于旧基线 `94e795f8` 时，`npm run typecheck` 与 `npm run lint` 只报 `tests/e2e/renderer-model-fast.spec.ts` 的既有错误（1 个 TS2379、11 个 `no-non-null-assertion`），当时只能确认本变更改动的文件 eslint 通过。upstream 已在 `7c520d24` 修复该文件；本 PR 改为基于 `f813ba7b` 后，这两条命令完整通过。
-- `tests/release` 在设置了 `CODEX_HOME` 的环境中失败：测试只清除 `CODEXHOST_*` 与 `NODE_PATH`，模拟的官方 app-server 因此在真实 `CODEX_HOME` 中启动并退出。去掉该变量后 14 个文件全部通过，其中 DSH 插件运行依赖断言为 `diff`、`ws`、`zod`。
+- `tests/release` 在设置了 `CODEX_HOME` 的环境中失败：测试只清除 `CODEXPLUS_*` 与 `NODE_PATH`，模拟的官方 app-server 因此在真实 `CODEX_HOME` 中启动并退出。去掉该变量后 14 个文件全部通过，其中 DSH 插件运行依赖断言为 `diff`、`ws`、`zod`。
 - 去掉 `CODEX_HOME` 后运行全量 `npm run test:typescript`（含 TypeScript 构建）：463 个文件中 447 个通过、14 个跳过、2 个失败；5243 项测试中 5201 项通过、40 项跳过、2 项失败。两项失败所在的包本变更没有改动，与 upstream main 相同：
   - WorkBuddy 的 “preserves the native failure when bridge cleanup also fails” 依靠目录权限制造 `EACCES`，本机以 root 运行不受权限限制。
   - Cursor CLI 的 “uses current WAL activity rather than only the checkpointed database timestamp”（随 upstream main 新增）在本机稳定失败，候选列表为空，原因未查。

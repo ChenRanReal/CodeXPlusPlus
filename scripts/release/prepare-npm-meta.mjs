@@ -21,7 +21,7 @@ export { npmMetaTarballFileName };
 const repositoryRoot = path.resolve(import.meta.dirname, "../..");
 
 export function expectedNpmMetaPackagePaths() {
-  return ["README.md", "bin/codexhost.js", "package.json"];
+  return ["README.md", "bin/codexplus.js", "package.json"];
 }
 
 export function createNpmMetaPackageManifest({ version }) {
@@ -30,13 +30,13 @@ export function createNpmMetaPackageManifest({ version }) {
     version,
     description: NPM_PACKAGE_DESCRIPTION,
     type: "module",
-    bin: { codexhost: "bin/codexhost.js" },
+    bin: { codexplus: "bin/codexplus.js" },
     files: ["bin/**", "README.md"],
     engines: { node: NPM_NODE_ENGINE },
     optionalDependencies: Object.fromEntries(
       Object.values(NPM_PLATFORM_PACKAGE_NAMES).map((packageName) => [packageName, version]),
     ),
-    keywords: ["codex", "codexhost", "pi", "claude-code", "agent", "harness"],
+    keywords: ["codex", "codexplus", "pi", "claude-code", "agent", "harness"],
     repository: {
       type: "git",
       url: "git+https://github.com/BytePioneer-AI/codex-host.git",
@@ -63,26 +63,26 @@ npm automatically installs the matching macOS, Windows, or Linux platform packag
 ## Usage
 
 \`\`\`bash
-codexhost --version
-codexhost
-codexhost web
-codexhost status
-codexhost autostart on
-codexhost autostart status
-codexhost stop
-codexhost remote install
-codexhost remote status
+codexplus --version
+codexplus
+codexplus web
+codexplus status
+codexplus autostart on
+codexplus autostart status
+codexplus stop
+codexplus remote install
+codexplus remote status
 \`\`\`
 
-The \`codexhost\` command starts Codex Desktop and background Web; without Desktop installed it opens Web instead. On macOS and Linux it returns immediately while the packaged Launcher keeps supervising in the background. On Windows, the command remains attached until Codex Desktop exits so shells that clean up process trees of completed commands cannot discard the supervisor. Re-running \`codexhost\` attaches to the same controlled instance.
+The \`codexplus\` command starts Codex Desktop and background Web; without Desktop installed it opens Web instead. On macOS and Linux it returns immediately while the packaged Launcher keeps supervising in the background. On Windows, the command remains attached until Codex Desktop exits so shells that clean up process trees of completed commands cannot discard the supervisor. Re-running \`codexplus\` attaches to the same controlled instance.
 
-\`codexhost web\` ensures Host and Web run in the background, prints a local login link and opens a browser. Over SSH or without a graphical session it only prints the link. Closing the terminal, Desktop or browser leaves Host and Web running; the computer must stay awake and connected. \`CODEXHOST_WEB_SERVICE=0\` disables Web startup alongside \`codexhost\`.
+\`codexplus web\` ensures Host and Web run in the background, prints a local login link and opens a browser. Over SSH or without a graphical session it only prints the link. Closing the terminal, Desktop or browser leaves Host and Web running; the computer must stay awake and connected. \`CODEXPLUS_WEB_SERVICE=0\` disables Web startup alongside \`codexplus\`.
 
-Web initially listens on \`127.0.0.1:4400\`. Use the local Connect devices page for LAN access and Tailscale Serve, or run \`codexhost web --host 0.0.0.0 --port 4500\`. The options \`--host\`, \`--port\`, \`--public-url\` and \`--trusted-proxy\` are validated and saved for later starts; an empty value clears an option. Changing them restarts only Web, disconnecting Web terminals but not Host tasks. An occupied port fails without killing its owner or selecting another port. LAN HTTP is unencrypted.
+Web initially listens on \`127.0.0.1:4400\`. Use the local Connect devices page for LAN access and Tailscale Serve, or run \`codexplus web --host 0.0.0.0 --port 4500\`. The options \`--host\`, \`--port\`, \`--public-url\` and \`--trusted-proxy\` are validated and saved for later starts; an empty value clears an option. Changing them restarts only Web, disconnecting Web terminals but not Host tasks. An occupied port fails without killing its owner or selecting another port. LAN HTTP is unencrypted.
 
-Matching services are reused. A different version or installation replaces the running services; replacing Host interrupts tasks without confirmation. \`codexhost status\` is read-only and shows Host/Web versions, the token-free Web address, the last Web failure and autostart status. \`codexhost stop\` stops managed Desktop, Web, Host, remote services, Broker and Console in that order, reports interrupted Host tasks, and preserves session data and configuration. A Desktop opened independently is not closed. Remote services return when another computer reconnects; interrupted tasks do not resume automatically.
+Matching services are reused. A different version or installation replaces the running services; replacing Host interrupts tasks without confirmation. \`codexplus status\` is read-only and shows Host/Web versions, the token-free Web address, the last Web failure and autostart status. \`codexplus stop\` stops managed Desktop, Web, Host, remote services, Broker and Console in that order, reports interrupted Host tasks, and preserves session data and configuration. A Desktop opened independently is not closed. Remote services return when another computer reconnects; interrupted tasks do not resume automatically.
 
-Autostart is off by default. \`codexhost autostart on|off|status\` manages current-user login startup; it starts Host and Web without opening a browser. Linux requires systemd user services; linger is user-managed. Running \`codexhost\` refreshes enabled autostart with the current Node and CLI paths.
+Autostart is off by default. \`codexplus autostart on|off|status\` manages current-user login startup; it starts Host and Web without opening a browser. \`codexplus autostart app-on|app-off|app-status\` opens CodeX++ at login. If Codex Desktop's own login startup is enabled, \`app-on\` refuses so the two do not each launch a desktop. Linux requires systemd user services; linger is user-managed. Running \`codexplus\` refreshes enabled autostart with the current Node and CLI paths.
 
 Office preview components are downloaded from the npm registry on first use on the Web computer, not the phone. No documents are uploaded for conversion. Download failure affects only Office previews; retry after checking the computer's network.
 
@@ -91,8 +91,9 @@ Office preview components are downloaded from the npm registry on first use on t
 Before removing this package or switching to a version without background Web support:
 
 \`\`\`bash
-codexhost stop
-codexhost autostart off
+codexplus stop
+codexplus autostart off
+codexplus autostart app-off
 npm uninstall -g ${NPM_PACKAGE_NAME}
 \`\`\`
 
@@ -104,7 +105,7 @@ On macOS, \`remote install\` installs a current-user Aqua Harness broker so Back
 
 If installation used \`--omit=optional\`, reinstall without that option so npm can select the native package for the current architecture.
 
-If startup reports a platform package version mismatch, close Codex Desktop and run the exact reinstall command in the error. This installs both the CLI and its platform package at the same version, replacing stale independently installed payloads. \`codexhost --version\` reports the CLI package version; startup also validates the platform payload before launching it.
+If startup reports a platform package version mismatch, close Codex Desktop and run the exact reinstall command in the error. This installs both the CLI and its platform package at the same version, replacing stale independently installed payloads. \`codexplus --version\` reports the CLI package version; startup also validates the platform payload before launching it.
 `;
 }
 
@@ -136,8 +137,8 @@ export async function validateNpmMetaPackage({ packageRoot }) {
   const manifest = JSON.parse(await readFile(path.join(packageRoot, "package.json"), "utf8"));
   if (manifest.name !== NPM_PACKAGE_NAME)
     throw new Error(`npm meta package name must be ${NPM_PACKAGE_NAME}`);
-  if (manifest.bin?.codexhost !== "bin/codexhost.js") {
-    throw new Error("npm meta package must expose bin/codexhost.js");
+  if (manifest.bin?.codexplus !== "bin/codexplus.js") {
+    throw new Error("npm meta package must expose bin/codexplus.js");
   }
   if (manifest.os !== undefined || manifest.cpu !== undefined) {
     throw new Error("npm meta package must be architecture-neutral");
@@ -152,11 +153,11 @@ export async function prepareNpmMetaPackage({ version, root = repositoryRoot }) 
   await rm(packageRoot, { recursive: true, force: true });
   await mkdir(path.join(packageRoot, "bin"), { recursive: true });
   await writeFile(
-    path.join(packageRoot, "bin", "codexhost.js"),
+    path.join(packageRoot, "bin", "codexplus.js"),
     createNpmBinLauncherSource({ version: packageVersion }),
     "utf8",
   );
-  await chmod(path.join(packageRoot, "bin", "codexhost.js"), 0o755);
+  await chmod(path.join(packageRoot, "bin", "codexplus.js"), 0o755);
   await writeFile(
     path.join(packageRoot, "package.json"),
     `${JSON.stringify(createNpmMetaPackageManifest({ version: packageVersion }), null, 2)}\n`,
@@ -203,7 +204,7 @@ export async function runNpmMetaReleaseCli(arguments_) {
 const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
 if (invoked === import.meta.url) {
   runNpmMetaReleaseCli(process.argv.slice(2)).catch((error) => {
-    console.error(`codexhost npm meta release: ${error instanceof Error ? error.message : error}`);
+    console.error(`codexplus npm meta release: ${error instanceof Error ? error.message : error}`);
     process.exitCode = 1;
   });
 }

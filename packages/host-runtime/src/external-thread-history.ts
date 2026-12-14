@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
 
 const DEFAULT_PAGE_SIZE = 25;
 const MAX_PAGE_SIZE = 100;
@@ -137,7 +137,7 @@ function turnWithItemsView(turn: JsonObject, view: ItemsView): JsonObject {
   const items = Array.isArray(turn.items) ? turn.items : [];
   if (view === "full") return { ...turn, items: items.filter(isItem), itemsView: "full" };
   const metadata = { ...turn };
-  delete metadata.codexhostFileOperations;
+  delete metadata.codexplusFileOperations;
   if (view === "notLoaded") return { ...metadata, items: [], itemsView: "notLoaded" };
   const user = items.find(
     (item): item is JsonObject => isItem(item) && item.type === "userMessage",

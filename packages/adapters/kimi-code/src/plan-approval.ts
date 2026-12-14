@@ -5,7 +5,7 @@ import type {
   RequestPermissionRequest,
   RequestPermissionResponse,
 } from "@agentclientprotocol/sdk";
-import { hostInteractionIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+import { hostInteractionIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 
 import { readAcpToolContentText, type ProjectedElicitation } from "./projection.js";
 

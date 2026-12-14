@@ -78,7 +78,7 @@ Web 输入框 SHALL 仅在本机 Codex 凭证文件存在、为 ChatGPT 登录�
 - **THEN** 报告登录失效及处理提示，凭证文件内容与修改时间不变
 
 #### Scenario: Desktop 未运行
-- **WHEN** Codex Desktop 与 Codex CLI 均未运行，仅 codexhost Host 与 Web 运行
+- **WHEN** Codex Desktop 与 Codex CLI 均未运行，仅 codexplus Host 与 Web 运行
 - **THEN** 语音输入可正常转写
 
 ### Requirement: 音频不留存

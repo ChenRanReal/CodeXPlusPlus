@@ -1,4 +1,4 @@
-import { consoleAnnouncementSchema } from "@codexhost/shared-contracts";
+import { consoleAnnouncementSchema } from "@codexplus/shared-contracts";
 
 import { createRendererSettingsIcon } from "../settings/icons.js";
 import { createReleaseNotesElement } from "../settings/release-notes.js";

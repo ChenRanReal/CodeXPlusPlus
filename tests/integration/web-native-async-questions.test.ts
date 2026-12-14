@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { jsonValueSchema } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { jsonValueSchema } from "@codexplus/shared-contracts";
 import { ClientChannelEvents } from "../../packages/host-runtime/src/client-channel-events.js";
 import {
   NativeClientChannel,

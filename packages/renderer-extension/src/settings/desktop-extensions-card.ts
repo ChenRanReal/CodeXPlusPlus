@@ -2,7 +2,7 @@ import type {
   DesktopExtensionCategory,
   DesktopExtensionStatus,
   DesktopExtensionTrustTier,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   contentLocaleMessages,
   createEl,

@@ -23,7 +23,7 @@ function runtime(stdout: string, exitCode = 0) {
 describe("Hermes installation-bound inventory runtime", () => {
   it("uses the native runtime command, retaining bootstrap and reading configuration evidence", async () => {
     runtime(
-      'codexhost_inventory={"models":[],"currentModelId":null,"configured":false}\n1 loop, best of 1: 1 usec per loop\n',
+      'codexplus_inventory={"models":[],"currentModelId":null,"configured":false}\n1 loop, best of 1: 1 usec per loop\n',
     );
     expect(
       await readHermesModelInventory("/selected/hermes", 1000, {
@@ -59,21 +59,21 @@ describe("Hermes installation-bound inventory runtime", () => {
 
   it("reads the native reasoning options without losing an explicit Off default", async () => {
     const reasoning = { options: ["none", "low", "medium", "high"], current: "none" };
-    runtime("codexhost_inventory=" + JSON.stringify({ models: [], reasoning }));
+    runtime("codexplus_inventory=" + JSON.stringify({ models: [], reasoning }));
     await expect(readHermesModelInventory("/selected/hermes")).resolves.toMatchObject({
       reasoning,
     });
   });
 
   it("rejects malformed inventory rather than guessing configuration from missing models", async () => {
-    runtime("codexhost_inventory=invalid\n");
+    runtime("codexplus_inventory=invalid\n");
     await expect(readHermesModelInventory("/selected/hermes")).rejects.toThrow("malformed output");
   });
 
   it("falls back to legacy discovery when the native runtime interface is unsupported", async () => {
     nativeCommand.mockRejectedValue(new Error("unknown option"));
     await expect(
-      readHermesModelInventory("/nonexistent-codexhost-hermes/bin/hermes"),
+      readHermesModelInventory("/nonexistent-codexplus-hermes/bin/hermes"),
     ).rejects.toThrow("inventory interpreter not found");
   });
 });

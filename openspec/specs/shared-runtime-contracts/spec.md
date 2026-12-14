@@ -5,11 +5,11 @@ TBD - created by archiving change define-evidence-based-shared-contracts. Update
 ## Requirements
 ### Requirement: Shared Contracts 保持浏览器安全和公共可消费
 
-`@codexhost/shared-contracts` MUST 只使用浏览器安全的 TypeScript/JavaScript 能力和依赖，并 MUST 从 package 公共入口导出本 capability 定义的类型与 Runtime Schema。该 package MUST NOT 依赖 Node.js built-in、Electron 私有 API、Harness SDK 或其他 codexhost package。
+`@codexplus/shared-contracts` MUST 只使用浏览器安全的 TypeScript/JavaScript 能力和依赖，并 MUST 从 package 公共入口导出本 capability 定义的类型与 Runtime Schema。该 package MUST NOT 依赖 Node.js built-in、Electron 私有 API、Harness SDK 或其他 codexplus package。
 
 #### Scenario: Renderer 消费公共契约
 
-- **WHEN** Browser Target 构建从 `@codexhost/shared-contracts` 公共入口导入代表性 ID 和 Runtime Schema
+- **WHEN** Browser Target 构建从 `@codexplus/shared-contracts` 公共入口导入代表性 ID 和 Runtime Schema
 - **THEN** 构建 MUST 成功且 MUST NOT 引入 Node.js、Electron 或 Harness Runtime 能力
 
 #### Scenario: Shared Contracts 引入本地 Runtime 能力
@@ -164,7 +164,7 @@ Shared Contracts SHALL export browser-safe types and Runtime Schemas for opaque 
 
 #### Scenario: Renderer validates a ready inspection
 - **WHEN** Renderer receives a ready inspection containing valid opaque Refs, labels, a default Ref, optional resolved Model labels, and Model-selection capability
-- **THEN** the public Runtime Schema accepts the complete value without importing Node.js, Electron, a Harness SDK, or another codexhost package
+- **THEN** the public Runtime Schema accepts the complete value without importing Node.js, Electron, a Harness SDK, or another codexplus package
 
 #### Scenario: Renderer validates actual Session Model state
 - **WHEN** an owning Adapter publishes one selectable effective Model Ref plus a non-empty bounded runtime-resolved Model label
@@ -221,7 +221,7 @@ Shared Contracts SHALL export browser-safe strict Runtime Schemas for a fixed Th
 
 #### Scenario: Renderer validates a bounded ownership batch
 - **WHEN** Renderer submits unique valid Host Thread IDs and receives one strict ownership entry for each ID
-- **THEN** the public Runtime Schemas SHALL accept the params and result without importing Node.js, Electron, a Harness SDK, or another codexhost package
+- **THEN** the public Runtime Schemas SHALL accept the params and result without importing Node.js, Electron, a Harness SDK, or another codexplus package
 
 #### Scenario: Ownership request is unbounded or ambiguous
 - **WHEN** params are empty, contain more than 100 IDs, contain duplicate IDs, or include an undeclared field

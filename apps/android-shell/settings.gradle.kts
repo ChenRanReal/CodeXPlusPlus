@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "codexhost-android"
+rootProject.name = "codexplus-android"
 include(":app")

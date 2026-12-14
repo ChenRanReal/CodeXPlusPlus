@@ -3,7 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import type { HarnessModelRef } from "@codexhost/shared-contracts";
+import type { HarnessModelRef } from "@codexplus/shared-contracts";
 import { nativeHermesPythonCommand } from "./hermes-runtime.js";
 
 import { hermesModelRef } from "./hermes-models.js";
@@ -167,7 +167,7 @@ def reasoning_inventory(config, model):
 from hermes_cli import main as native_main
 check_configured = getattr(native_main, "_has_any_provider_configured", None)
 configured = bool(check_configured()) if callable(check_configured) else None
-print("codexhost_inventory=" + json.dumps({
+print("codexplus_inventory=" + json.dumps({
     "models": rows,
     "currentModelId": current_model_id,
     "configured": configured,
@@ -305,9 +305,9 @@ function runProbe(
       try {
         const payload = stdout
           .split(/\r?\n/)
-          .find((line) => line.startsWith("codexhost_inventory="));
+          .find((line) => line.startsWith("codexplus_inventory="));
         const parsed = JSON.parse(
-          payload ? payload.slice("codexhost_inventory=".length) : stdout.trim(),
+          payload ? payload.slice("codexplus_inventory=".length) : stdout.trim(),
         ) as {
           models?: HermesInventoryModel[];
           currentModelId?: unknown;

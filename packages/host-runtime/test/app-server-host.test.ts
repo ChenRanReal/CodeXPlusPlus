@@ -4,8 +4,8 @@ import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import { decodeExternalTransportSelection, type JsonObject } from "@codexhost/protocol-core";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import { decodeExternalTransportSelection, type JsonObject } from "@codexplus/protocol-core";
 import {
   encodeHarnessPluginRoute,
   HARNESS_ACCOUNT_DAILY_CHECKIN_METHOD,
@@ -17,7 +17,7 @@ import {
   harnessPermissionModeCatalogSchema,
   harnessPermissionModeIdSchema,
   hostThreadIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { DelegationControlApi } from "../src/delegation-types.js";
 
 import {
@@ -227,7 +227,7 @@ describe("AppServerHost idle resource release", () => {
           );
           writeRequest(fixture.desktopInput, {
             id: 899,
-            method: "codexhost/thread/permission-mode/select",
+            method: "codexplus/thread/permission-mode/select",
             params: { threadId, permissionModeId: expectedMode },
           });
           expect(
@@ -246,7 +246,7 @@ describe("AppServerHost idle resource release", () => {
           ).toMatchObject({ permissionModeId: "auto" });
           writeRequest(fixture.desktopInput, {
             id: 900,
-            method: "codexhost/thread/permission-mode/select",
+            method: "codexplus/thread/permission-mode/select",
             params: { threadId, permissionModeId: expectedMode },
           });
           expect(
@@ -282,7 +282,7 @@ describe("AppServerHost idle resource release", () => {
         });
         writeRequest(fixture.desktopInput, {
           id: 901,
-          method: "codexhost/settings/idle-release/set",
+          method: "codexplus/settings/idle-release/set",
           params: { enabled: true, timeoutMinutes: 10 },
         });
         await fixture.collector.waitFor((message) => requestId(message, 901));
@@ -313,7 +313,7 @@ describe("AppServerHost idle resource release", () => {
       await fixture.ready;
       writeRequest(fixture.desktopInput, {
         id: 900,
-        method: "codexhost/settings/idle-release/set",
+        method: "codexplus/settings/idle-release/set",
         params: { enabled: true, timeoutMinutes: 4 },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 900))).toMatchObject({
@@ -321,7 +321,7 @@ describe("AppServerHost idle resource release", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 901,
-        method: "codexhost/settings/idle-release/set",
+        method: "codexplus/settings/idle-release/set",
         params: { enabled: false, timeoutMinutes: 30 },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 901))).toMatchObject({
@@ -359,14 +359,14 @@ describe("AppServerHost idle resource release", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 900,
-        method: "codexhost/settings/idle-release/set",
+        method: "codexplus/settings/idle-release/set",
         params: { enabled: true, timeoutMinutes: 10 },
       });
       await fixture.collector.waitFor((message) => requestId(message, 900));
       await vi.advanceTimersByTimeAsync(9 * 60_000);
       writeRequest(fixture.desktopInput, {
         id: 910,
-        method: "codexhost/sessions/loaded/list",
+        method: "codexplus/sessions/loaded/list",
         params: {},
       });
       const listing = await fixture.collector.waitFor((message) => requestId(message, 910));
@@ -377,7 +377,7 @@ describe("AppServerHost idle resource release", () => {
       expect(close).toHaveBeenCalledTimes(1);
       writeRequest(fixture.desktopInput, {
         id: 911,
-        method: "codexhost/sessions/loaded/list",
+        method: "codexplus/sessions/loaded/list",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 911))).toMatchObject({
@@ -427,7 +427,7 @@ describe("AppServerHost idle resource release", () => {
       const close = vi.spyOn(session, "close");
       writeRequest(fixture.desktopInput, {
         id: 900,
-        method: "codexhost/settings/idle-release/set",
+        method: "codexplus/settings/idle-release/set",
         params: { enabled: true, timeoutMinutes: 10 },
       });
       await fixture.collector.waitFor((message) => requestId(message, 900));
@@ -444,7 +444,7 @@ describe("AppServerHost idle resource release", () => {
 
 describe("AppServerHost official forwarding", () => {
   it.each([
-    { method: "codexhost/unknown", params: {} },
+    { method: "codexplus/unknown", params: {} },
     {
       method: "thread/start",
       params: { model: "gpt-5", cwd: "/synthetic", unknownParam: "opaque" },
@@ -562,7 +562,7 @@ it("routes a daily check-in preference to the selected Harness account", async (
 describe("AppServerHost installed Harness plugins", () => {
   // A cold plugin import has a 10s per-plugin loader budget; RPC checks remain 2s.
   it("discovers an unknown plugin, serves its descriptor, routes a Thread, and closes it", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-plugin-host-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-plugin-host-"));
     const location = path.join(directory, "sample-agent");
     mkdirSync(location);
     writeFileSync(
@@ -600,7 +600,7 @@ describe("AppServerHost installed Harness plugins", () => {
       await fixture.ready;
       writeRequest(fixture.desktopInput, {
         id: 901,
-        method: "codexhost/harness/plugins/list",
+        method: "codexplus/harness/plugins/list",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 901))).toMatchObject({
@@ -608,7 +608,7 @@ describe("AppServerHost installed Harness plugins", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 907,
-        method: "codexhost/harness/accounts/sources",
+        method: "codexplus/harness/accounts/sources",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 907))).toMatchObject({
@@ -618,7 +618,7 @@ describe("AppServerHost installed Harness plugins", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 908,
-        method: "codexhost/harness/accounts/inspect",
+        method: "codexplus/harness/accounts/inspect",
         params: { harnessId: "sample-agent" },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 908))).toMatchObject({
@@ -633,7 +633,7 @@ describe("AppServerHost installed Harness plugins", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 902,
-        method: "codexhost/harness/inspect",
+        method: "codexplus/harness/inspect",
         params: { harnessId: "sample-agent" },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 902))).toMatchObject({
@@ -641,7 +641,7 @@ describe("AppServerHost installed Harness plugins", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 905,
-        method: "codexhost/harness/accounts/list",
+        method: "codexplus/harness/accounts/list",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 905))).toMatchObject({
@@ -658,7 +658,7 @@ describe("AppServerHost installed Harness plugins", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 909,
-        method: "codexhost/harness/accounts/inspect",
+        method: "codexplus/harness/accounts/inspect",
         params: { harnessId: "sample-agent", refresh: true },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 909))).toMatchObject({
@@ -669,7 +669,7 @@ describe("AppServerHost installed Harness plugins", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 906,
-        method: "codexhost/harness/accounts/list",
+        method: "codexplus/harness/accounts/list",
         params: { token: "invalid" },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 906))).toMatchObject({
@@ -705,7 +705,7 @@ describe("AppServerHost installed Harness plugins", () => {
   }, 15_000);
 
   it("links discovery across Host entry points while preserving the replaced plugin's route", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-replaced-plugin-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-replaced-plugin-"));
     const ids = ["cursor-cli", "grok", "sample-agent"];
     writeFileSync(
       path.join(directory, "enabled.json"),
@@ -758,11 +758,11 @@ describe("AppServerHost installed Harness plugins", () => {
     };
     try {
       await fixture.ready;
-      expect(await request("codexhost/harness/plugins/list")).toMatchObject({
+      expect(await request("codexplus/harness/plugins/list")).toMatchObject({
         result: { plugins: [{ id: "grok" }, { id: "sample-agent" }] },
       });
       expect(
-        await request("codexhost/harness/plugins/list", { includeSupersession: true }),
+        await request("codexplus/harness/plugins/list", { includeSupersession: true }),
       ).toMatchObject({
         result: {
           plugins: [
@@ -773,8 +773,8 @@ describe("AppServerHost installed Harness plugins", () => {
         },
       });
       for (const [endpoint, field] of [
-        ["codexhost/harness/accounts/sources", "sources"],
-        ["codexhost/harness/accounts/list", "accounts"],
+        ["codexplus/harness/accounts/sources", "sources"],
+        ["codexplus/harness/accounts/list", "accounts"],
         [HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD, "groups"],
       ] as const) {
         expect(await request(endpoint)).toMatchObject({
@@ -791,7 +791,7 @@ describe("AppServerHost installed Harness plugins", () => {
         harnesses: ["codex", "grok", "sample-agent"],
       });
       expect(
-        await request("codexhost/harness/accounts/inspect", { harnessId: "cursor-cli" }),
+        await request("codexplus/harness/accounts/inspect", { harnessId: "cursor-cli" }),
       ).toMatchObject({
         result: { harnessId: "cursor-cli", account: { credits: { usedPercent: 5 } } },
       });
@@ -834,15 +834,15 @@ describe("AppServerHost installed Harness plugins", () => {
   });
 
   const pluginWaitMethods = [
-    "codexhost/harness/inspect",
-    "codexhost/harness/commands/inspect",
+    "codexplus/harness/inspect",
+    "codexplus/harness/commands/inspect",
     "thread/start",
     "thread/resume",
   ];
   it.each(pluginWaitMethods)(
     "keeps official requests moving during plugin loading: %s",
     async (blockedMethod) => {
-      const directory = mkdtempSync(path.join(tmpdir(), "codexhost-plugin-parallel-"));
+      const directory = mkdtempSync(path.join(tmpdir(), "codexplus-plugin-parallel-"));
       const location = path.join(directory, "slow-agent");
       const release = path.join(directory, "release");
       mkdirSync(location);
@@ -1000,7 +1000,7 @@ describe("AppServerHost installed Harness plugins", () => {
     "cancels blocked plugin loads on %s",
     async (ending) => {
       const ids = ["a-agent", "b-agent", "c-agent", "d-agent", "e-agent"];
-      const directory = mkdtempSync(path.join(tmpdir(), "codexhost-plugin-close-"));
+      const directory = mkdtempSync(path.join(tmpdir(), "codexplus-plugin-close-"));
       const started = path.join(directory, "started");
       const finished = path.join(directory, "finished");
       mkdirSync(started);
@@ -1056,7 +1056,7 @@ describe("AppServerHost installed Harness plugins", () => {
         await vi.waitFor(() => expect(readdirSync(started)).toHaveLength(4));
         writeRequest(fixture.desktopInput, {
           id: 925,
-          method: "codexhost/harness/commands/inspect",
+          method: "codexplus/harness/commands/inspect",
           params: { harnessId: "a-agent" },
         });
         await new Promise<void>((resolve) => setImmediate(resolve));
@@ -1087,7 +1087,7 @@ describe("AppServerHost installed Harness plugins", () => {
     3_000,
   );
 
-  it.each(["thread/start", "thread/resume", "codexhost/thread/command/execute"])(
+  it.each(["thread/start", "thread/resume", "codexplus/thread/command/execute"])(
     "drains an admitted Session open before EOF cleanup: %s",
     async (requestMethod) => {
       const fixture = createFixture();
@@ -1108,7 +1108,7 @@ describe("AppServerHost installed Harness plugins", () => {
             harnessId: harnessIdSchema.parse("pi"),
             cwd: "/synthetic",
             title: "Persisted",
-            transportModelId: "codexhost/pi-native",
+            transportModelId: "codexplus/pi-native",
             ephemeral: false,
             historyMode: "legacy",
           });
@@ -1129,7 +1129,7 @@ describe("AppServerHost installed Harness plugins", () => {
           method: requestMethod,
           params:
             requestMethod === "thread/start"
-              ? { model: "codexhost/pi-native", cwd: "/synthetic" }
+              ? { model: "codexplus/pi-native", cwd: "/synthetic" }
               : { threadId: "persisted-thread", commandId: "compact" },
         });
         await opened.promise;
@@ -1142,7 +1142,7 @@ describe("AppServerHost installed Harness plugins", () => {
         await expect(fixture.running).resolves.toBe(0);
         expect(closeAdapter).toHaveBeenCalledOnce();
         const response = await fixture.collector.waitFor((message) => requestId(message, 930));
-        if (requestMethod === "codexhost/thread/command/execute") {
+        if (requestMethod === "codexplus/thread/command/execute") {
           expect(response).toMatchObject({ error: { code: -32078 } });
         } else {
           expect(response).toHaveProperty("result");
@@ -1157,7 +1157,7 @@ describe("AppServerHost installed Harness plugins", () => {
   );
 
   it("binds DeepSeek Session Import after its Adapter has been dynamically loaded", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-dynamic-import-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-dynamic-import-"));
     const location = path.join(directory, "deepseek-harness");
     mkdirSync(location);
     writeFileSync(
@@ -1193,7 +1193,7 @@ describe("AppServerHost installed Harness plugins", () => {
     try {
       writeRequest(fixture.desktopInput, {
         id: 910,
-        method: "codexhost/deepseek/modern-session/list",
+        method: "codexplus/deepseek/modern-session/list",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 910))).toMatchObject({
@@ -1201,7 +1201,7 @@ describe("AppServerHost installed Harness plugins", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 911,
-        method: "codexhost/harness/session-import/sources",
+        method: "codexplus/harness/session-import/sources",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 911))).toMatchObject({
@@ -1217,7 +1217,7 @@ describe("AppServerHost installed Harness plugins", () => {
   });
 
   it("persists launch settings through Host RPC and applies them only to the next plugin factory", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-launch-rpc-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-launch-rpc-"));
     const location = path.join(directory, "sample-agent");
     const entrypoint = path.join(directory, "installed-app");
     const received = path.join(directory, "received.json");
@@ -1252,7 +1252,7 @@ describe("AppServerHost installed Harness plugins", () => {
     );
     const options = {
       pluginDirectory: directory,
-      environment: { CODEXHOST_DATA_DIR: path.join(directory, "data") },
+      environment: { CODEXPLUS_DATA_DIR: path.join(directory, "data") },
     };
     let fixture = createFixture(options);
     let id = 960;
@@ -1262,8 +1262,8 @@ describe("AppServerHost installed Harness plugins", () => {
       return fixture.collector.waitFor((message) => requestId(message, requestIdValue));
     };
     try {
-      const get = "codexhost/harness/launch-settings/get",
-        set = "codexhost/harness/launch-settings/set";
+      const get = "codexplus/harness/launch-settings/get",
+        set = "codexplus/harness/launch-settings/set";
       expect(await request(get, { harnessId: "sample-agent" })).toMatchObject({
         result: { path: null, restartRequired: false },
       });
@@ -1300,7 +1300,7 @@ describe("AppServerHost installed Harness plugins", () => {
     try {
       writeRequest(fixture.desktopInput, {
         id: 911,
-        method: "codexhost/harness/plugins/list",
+        method: "codexplus/harness/plugins/list",
         params: { directory: "/untrusted" },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 911))).toMatchObject({
@@ -1322,7 +1322,7 @@ describe("AppServerHost installed Harness plugins", () => {
       writeRequest(fixture.desktopInput, {
         id: 913,
         method: "thread/start",
-        params: { model: "codexhost/plugin-v1@invalid", cwd: "/synthetic" },
+        params: { model: "codexplus/plugin-v1@invalid", cwd: "/synthetic" },
       });
       expect(await fixture.collector.waitFor((message) => requestId(message, 913))).toHaveProperty(
         "error",

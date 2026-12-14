@@ -12,13 +12,13 @@ import {
   modelRef,
   nativeHistoryRows,
   snapshotFromHistory,
-} from "@codexhost/adapter-codebuddy";
+} from "@codexplus/adapter-codebuddy";
 import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { WORKBUDDY_RUNTIME_PROFILE } from "../src/common.js";
 import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 

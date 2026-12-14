@@ -8,7 +8,7 @@ import {
   createRendererNativeInferenceRoute,
   type RendererNativeDraftScope,
 } from "../src/renderer-native-inference-route.js";
-import { hostThreadIdSchema, type HostThreadId } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema, type HostThreadId } from "@codexplus/shared-contracts";
 
 function deferred() {
   let resolve!: (value: boolean) => void;

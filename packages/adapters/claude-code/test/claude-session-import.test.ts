@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-import-")));
   roots.push(root);
   const config = path.join(root, "claude");
   const projects = path.join(config, "projects");
@@ -82,7 +82,7 @@ describe("Claude Code native Session import discovery", () => {
     );
   });
 
-  it.each(["sdk-ts", "codexhost-sdk"])(
+  it.each(["sdk-ts", "codexplus-sdk"])(
     "discovers %s Sessions and resolves the same resumable native identity",
     async (entrypoint) => {
       const f = await fixture();

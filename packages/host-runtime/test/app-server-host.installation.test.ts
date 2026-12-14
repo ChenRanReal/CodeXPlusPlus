@@ -5,7 +5,7 @@ import {
   HARNESS_INSTALLATION_STATUS_METHOD,
   harnessInstallationTaskSchema,
   type HarnessInstallationState,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createFixture,
   requestId,
@@ -49,7 +49,7 @@ describe("Host Harness CLI installation routing", () => {
   });
 
   it("answers task submission and status before the update ends and admits chat messages meanwhile", async () => {
-    const fixture = createFixture({ environment: { CODEXHOST_REMOTE_SSH_MANAGED: "1" } });
+    const fixture = createFixture({ environment: { CODEXPLUS_REMOTE_SSH_MANAGED: "1" } });
     const update = Promise.withResolvers<HarnessInstallationState>();
     const installation = vi.fn(() => update.promise);
     Object.assign(fixture.adapter, { installation });
@@ -150,7 +150,7 @@ describe("Host Harness CLI installation routing", () => {
       await vi.waitFor(() => expect(installation).toHaveBeenCalledWith("update"));
       writeRequest(fixture.desktopInput, {
         id: 3,
-        method: "codexhost/harness/plugins/list",
+        method: "codexplus/harness/plugins/list",
         params: {},
       });
       expect(await fixture.collector.waitFor((m) => requestId(m, 3))).toHaveProperty("result");
@@ -166,7 +166,7 @@ describe("Host Harness CLI installation routing", () => {
   });
 
   it("checks the selected uninstall method and blocks updates while it runs", async () => {
-    const fixture = createFixture({ environment: { CODEXHOST_REMOTE_SSH_MANAGED: "1" } });
+    const fixture = createFixture({ environment: { CODEXPLUS_REMOTE_SSH_MANAGED: "1" } });
     const removed = Promise.withResolvers<void>();
     let selected = true;
     Object.assign(fixture.adapter, {
@@ -197,7 +197,7 @@ describe("Host Harness CLI installation routing", () => {
     }
   });
   it("installs and uninstalls a Harness without an optional version manager", async () => {
-    const fixture = createFixture({ environment: { CODEXHOST_REMOTE_SSH_MANAGED: "1" } });
+    const fixture = createFixture({ environment: { CODEXPLUS_REMOTE_SSH_MANAGED: "1" } });
     let present = false;
     Object.assign(fixture.adapter, {
       install: async () => {

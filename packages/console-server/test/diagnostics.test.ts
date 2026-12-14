@@ -18,7 +18,7 @@ import {
 let directory: string;
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-diagnostics-"));
+  directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-diagnostics-"));
 });
 
 afterEach(async () => {
@@ -111,7 +111,7 @@ describe("console diagnostics", () => {
     expect(isLogFileName("host-runtime-12.log/../../x")).toBe(false);
   });
 
-  it("reports missing codexhost UI while Desktop keeps running", () => {
+  it("reports missing codexplus UI while Desktop keeps running", () => {
     expect(
       summarize({
         running: true,

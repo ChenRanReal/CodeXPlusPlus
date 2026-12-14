@@ -15,7 +15,7 @@ import {
   nativeTurnRefSchema,
   type HostThreadId,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -30,7 +30,7 @@ import {
 const temporaryDirectories: string[] = [];
 
 async function temporaryStoreDirectory(): Promise<string> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-mapping-store-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-mapping-store-"));
   temporaryDirectories.push(directory);
   return directory;
 }
@@ -76,7 +76,7 @@ async function createReady(
     harnessId,
     cwd: "/synthetic",
     title: "External Thread",
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
     ...(forkSource ? { forkSource } : {}),
@@ -95,7 +95,7 @@ async function createProvisional(store: MappingStore, value: string): Promise<Ho
     createRequestId: `create-${value}`,
     harnessId,
     cwd: "/synthetic",
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
   });
@@ -110,7 +110,7 @@ async function createReadyThread(store: MappingStore, value: string, title: stri
     harnessId,
     cwd: "/synthetic",
     title,
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
   });
@@ -148,7 +148,7 @@ describe("mapping-store package", () => {
         createRequestId: "create-1",
         harnessId,
         cwd: "/another",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         ephemeral: false,
         historyMode: "legacy",
       }),
@@ -267,7 +267,7 @@ describe("mapping-store package", () => {
       nativeSessionRef: nativeRef,
       ephemeral: false,
       historyMode: "legacy",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       turnMappings: [mapping(1)],
     });
     await second.close();
@@ -360,7 +360,7 @@ describe("mapping-store package", () => {
       cwd: "/synthetic",
       title: "External",
       archived: false,
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "legacy",
       turnMappings: [mapping(1)],
@@ -625,7 +625,7 @@ describe("mapping-store package", () => {
       turnMappings: [],
       forkSource,
       title: "External Thread",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
     });
     await first.close();
 
@@ -1135,7 +1135,7 @@ describe("mapping-store package", () => {
       createRequestId: "provisional",
       harnessId,
       cwd: "/synthetic",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "legacy",
       forkSource: {
@@ -1174,7 +1174,7 @@ describe("mapping-store package", () => {
       createRequestId: "fork-create",
       harnessId,
       cwd: "/synthetic",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "legacy",
       forkSource: { hostThreadId: threadId, hostTurnId: mapping(1).hostTurnId },
@@ -1210,7 +1210,7 @@ describe("mapping-store package", () => {
       createRequestId: "replacement-create",
       harnessId,
       cwd: "/synthetic",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "legacy",
     });
@@ -1313,7 +1313,7 @@ describe("mapping-store package", () => {
     const store = new MappingStore({ directory });
     try {
       await expect(store.initialize()).rejects.toThrow(
-        `Another codexhost process owns Mapping Store at ${directory} (owner PID ${process.pid}; startedAt: unknown)`,
+        `Another codexplus process owns Mapping Store at ${directory} (owner PID ${process.pid}; startedAt: unknown)`,
       );
       expect(await readFile(lockPath, "utf8")).toBe(lock);
     } finally {

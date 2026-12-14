@@ -9,13 +9,13 @@ import {
   type HarnessModelCatalog,
   type HarnessModelRef,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   compositeModelRefIds,
   parseHostUsage,
   type HarnessSessionState,
   type HostUsage,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   type NativeModel,
   type NativeSettings,

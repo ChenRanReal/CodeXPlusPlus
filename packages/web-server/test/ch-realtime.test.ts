@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { REASONING_TRANSCRIPT_COMMAND, type ClientInteraction } from "@codexhost/shared-contracts";
+import { REASONING_TRANSCRIPT_COMMAND, type ClientInteraction } from "@codexplus/shared-contracts";
 import { FakeChChannel } from "./support/ch-channel.ts";
 import { defined } from "./support/defined.ts";
 import { ChSessions } from "../src/ch-sessions.ts";
@@ -114,7 +114,7 @@ it("refreshes followed usage after a read fails with a newer invalidation pendin
   let outputTokens = 2;
   const host = new (class extends FakeChChannel {
     override async request<T>(method: string, params: Record<string, unknown>): Promise<T> {
-      if (method !== "codexhost/thread/usage/inspect") return super.request<T>(method, params);
+      if (method !== "codexplus/thread/usage/inspect") return super.request<T>(method, params);
       if (failNext) {
         failNext = false;
         reading = true;
@@ -149,10 +149,10 @@ it("refreshes followed usage after a read fails with a newer invalidation pendin
   await wait(() => sawUsage(2));
 
   failNext = true;
-  host.changed(row.id, "codexhost/thread/usage/updated");
+  host.changed(row.id, "codexplus/thread/usage/updated");
   await wait(() => reading);
   outputTokens = 7;
-  host.changed(row.id, "codexhost/thread/usage/updated");
+  host.changed(row.id, "codexplus/thread/usage/updated");
   failedRead.reject(new Error("Usage unavailable"));
   await wait(() => sawUsage(7));
 });
@@ -430,19 +430,19 @@ it("projects running tool output and individual completion without rebroadcastin
   const controls: unknown[] = [];
   const view = new ChThreadView(structuredClone(row), "fake", (...args) => controls.push(args));
   view.update(structuredClone(row));
-  assert.deepEqual(view.log.projectionBaseline().values.codexhostToolOutput, { command: "first" });
+  assert.deepEqual(view.log.projectionBaseline().values.codexplusToolOutput, { command: "first" });
   const count = controls.length;
   view.update(structuredClone(row));
   assert.equal(controls.length, count);
   const command = defined(row.turns[0]?.items[1]);
   command.aggregatedOutput = "replacement";
   view.update(structuredClone(row));
-  assert.deepEqual(view.log.projectionBaseline().values.codexhostToolOutput, {
+  assert.deepEqual(view.log.projectionBaseline().values.codexplusToolOutput, {
     command: "replacement",
   });
   command.status = "completed";
   view.update(structuredClone(row));
-  assert.deepEqual(view.log.projectionBaseline().values.codexhostToolOutput, {});
+  assert.deepEqual(view.log.projectionBaseline().values.codexplusToolOutput, {});
   assert.equal(view.log.events.filter((event) => event.type === "tool/result").length, 1);
   view.update(structuredClone(row));
   assert.equal(view.log.events.filter((event) => event.type === "tool/result").length, 1);

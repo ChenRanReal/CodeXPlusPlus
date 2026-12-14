@@ -36,7 +36,7 @@ function proxyEnvironment(t: TestContext, values: NodeJS.ProcessEnv) {
 }
 
 function fixture(t: TestContext, endpoints = ["https://push.example.test/device"]) {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-push-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-push-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const data = new DataDir(root);
   data.writeJson(
@@ -79,7 +79,7 @@ it("sends a push test only to its requesting subscription", async (t) => {
     assert.equal(
       (
         await rpc.dispatch(
-          "codexhost/pushSubscribe",
+          "codexplus/pushSubscribe",
           { args: { subscription: { endpoint, keys: { p256dh: "p", auth: "a" } } } },
           auth(credential),
         )
@@ -89,7 +89,7 @@ it("sends a push test only to its requesting subscription", async (t) => {
   }
 
   const sent = await rpc.dispatch(
-    "codexhost/pushTest",
+    "codexplus/pushTest",
     { args: { endpoint: target } },
     auth("device-a"),
   );
@@ -101,7 +101,7 @@ it("sends a push test only to its requesting subscription", async (t) => {
 
   for (const endpoint of [other, "missing"]) {
     assert.deepEqual(
-      await rpc.dispatch("codexhost/pushTest", { args: { endpoint } }, auth("device-a")),
+      await rpc.dispatch("codexplus/pushTest", { args: { endpoint } }, auth("device-a")),
       { ok: true, value: { sent: 0 } },
     );
   }
@@ -114,7 +114,7 @@ it("sends a push test only to its requesting subscription", async (t) => {
     },
   };
   for (const args of [{}, { endpoint: undefined }, { endpoint: "" }]) {
-    assert.deepEqual(await rpc.dispatch("codexhost/pushTest", { args }, auth("device-a")), invalid);
+    assert.deepEqual(await rpc.dispatch("codexplus/pushTest", { args }, auth("device-a")), invalid);
   }
   assert.equal(send.mock.calls.length, 1);
 });

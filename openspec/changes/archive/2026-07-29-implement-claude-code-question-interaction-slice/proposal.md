@@ -1,6 +1,6 @@
 ## Why
 
-Claude Code has a native model-facing `AskUserQuestion` Tool, but the current Adapter disables all built-in Tools and returns `unsupported` for `interaction.respond`. The shared Question contract and Codex Desktop projection are now proven, so the Claude Adapter can preserve this original Claude capability without adding a codexhost-owned Tool.
+Claude Code has a native model-facing `AskUserQuestion` Tool, but the current Adapter disables all built-in Tools and returns `unsupported` for `interaction.respond`. The shared Question contract and Codex Desktop projection are now proven, so the Claude Adapter can preserve this original Claude capability without adding a codexplus-owned Tool.
 
 ## What Changes
 

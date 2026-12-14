@@ -5,7 +5,7 @@ import {
   SIDEBAR_BROWSER_DIRECT_MESSAGE_BYTES,
   decodeSidebarBrowserDirectAck,
   encodeSidebarBrowserDirectFragment,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 import type { SidebarDirectSession } from "./sidebar-browser-direct.ts";
 
 const HIGH_WATER = 128 * 1024;

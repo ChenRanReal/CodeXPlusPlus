@@ -192,11 +192,11 @@ export function npmReleaseBuildCommands(
         "--release",
         "--locked",
         "--package",
-        "codexhost-launcher",
+        "codexplus-launcher",
         "--package",
-        "codexhost-shim",
+        "codexplus-shim",
         "--package",
-        "codexhost-updater",
+        "codexplus-updater",
       ],
     },
     ...(target.hostPlatform !== "linux"
@@ -287,16 +287,16 @@ export function expectedNpmPackagePaths(target) {
     ...expectedWebPaths(target),
     "package.json",
     "README.md",
-    `bin/codexhost${target.executableSuffix}`,
-    `libexec/codexhost-shim${target.executableSuffix}`,
-    ...(target.hostPlatform === "win32" ? ["libexec/codexhost-node-repl.exe"] : []),
+    `bin/codexplus${target.executableSuffix}`,
+    `libexec/codexplus-shim${target.executableSuffix}`,
+    ...(target.hostPlatform === "win32" ? ["libexec/codexplus-node-repl.exe"] : []),
     ...(target.hostPlatform === "darwin"
       ? MACOS_SHELL_BUNDLE_PATHS
       : target.hostPlatform !== "linux"
-        ? [`libexec/codexhost-shell${target.executableSuffix}`]
+        ? [`libexec/codexplus-shell${target.executableSuffix}`]
         : []),
-    `libexec/codexhost-updater${target.executableSuffix}`,
-    "app/codexhost-distribution.json",
+    `libexec/codexplus-updater${target.executableSuffix}`,
+    "app/codexplus-distribution.json",
     "app/console-server.mjs",
     "app/console-web.js",
     "app/desktop-controller.mjs",
@@ -343,7 +343,7 @@ export function createNpmPackageManifest({ version, target }) {
     },
     os: npmPackageOs(target),
     cpu: npmPackageCpu(target),
-    keywords: ["codex", "codexhost", "pi", "claude-code", "agent", "harness"],
+    keywords: ["codex", "codexplus", "pi", "claude-code", "agent", "harness"],
     repository: {
       type: "git",
       url: "git+https://github.com/BytePioneer-AI/codex-host.git",
@@ -384,7 +384,7 @@ const userArguments = process.argv.slice(2);
       compare(current, excludedNodeRange.to) < 0)
   ) {
     console.error(
-      \`codexhost: Node.js \${current} is not supported; ${NPM_PACKAGE_NAME} requires ${NPM_NODE_REQUIREMENT}.\`,
+      \`codexplus: Node.js \${current} is not supported; ${NPM_PACKAGE_NAME} requires ${NPM_NODE_REQUIREMENT}.\`,
     );
     process.exit(1);
   }
@@ -392,9 +392,9 @@ const userArguments = process.argv.slice(2);
 const repositoryUrl = "https://github.com/BytePioneer-AI/codex-host";
 const startupTraceStartedAt = Date.now();
 function startupTrace(stage) {
-  if (process.env.CODEXHOST_STARTUP_TRACE !== "1") return;
+  if (process.env.CODEXPLUS_STARTUP_TRACE !== "1") return;
   console.error(
-    "[codexhost startup +" + (Date.now() - startupTraceStartedAt) + "ms] npm: " + stage,
+    "[codexplus startup +" + (Date.now() - startupTraceStartedAt) + "ms] npm: " + stage,
   );
 }
 function printStarPrompt() {
@@ -468,20 +468,20 @@ try {
 }
 if (platformVersion !== version) {
   fail(
-    \`platform package version mismatch: '\${platformPackage}' at '\${packageRoot}' has \${JSON.stringify(platformVersion) ?? "no version"}; expected \${version}. Close Codex Desktop, then run: npm install -g @codexhost/cli@\${version} \${platformPackage}@\${version}\`,
+    \`platform package version mismatch: '\${platformPackage}' at '\${packageRoot}' has \${JSON.stringify(platformVersion) ?? "no version"}; expected \${version}. Close Codex Desktop, then run: npm install -g @codexplus/cli@\${version} \${platformPackage}@\${version}\`,
   );
 }
 startupTrace("platform package resolved");
 const executableSuffix = process.platform === "win32" ? ".exe" : "";
-const launcher = path.join(packageRoot, "bin", \`codexhost\${executableSuffix}\`);
-const shim = path.join(packageRoot, "libexec", \`codexhost-shim\${executableSuffix}\`);
+const launcher = path.join(packageRoot, "bin", \`codexplus\${executableSuffix}\`);
+const shim = path.join(packageRoot, "libexec", \`codexplus-shim\${executableSuffix}\`);
 const hostRuntime = path.join(packageRoot, "app", "host-runtime.mjs");
 const desktopController = path.join(packageRoot, "app", "desktop-controller.mjs");
 const rendererExtension = path.join(packageRoot, "app", "renderer-extension.js");
 const consoleServer = path.join(packageRoot, "app", "console-server.mjs");
 
 function fail(message) {
-  console.error(\`codexhost: \${message}\`);
+  console.error(\`codexplus: \${message}\`);
   process.exit(1);
 }
 
@@ -567,29 +567,29 @@ const npmCliPath =
 if (!npmCliPath) fail("could not locate the npm CLI used to update this global installation");
 const updateEnvironment = {
   ...process.env,
-  CODEXHOST_NPM_NODE_PATH: process.execPath,
-  CODEXHOST_NPM_CLI_PATH: path.resolve(npmCliPath),
-  CODEXHOST_NPM_LAUNCHER_PATH: fileURLToPath(import.meta.url),
-  CODEXHOST_NPM_PACKAGE_ROOT: packageRoot,
+  CODEXPLUS_NPM_NODE_PATH: process.execPath,
+  CODEXPLUS_NPM_CLI_PATH: path.resolve(npmCliPath),
+  CODEXPLUS_NPM_LAUNCHER_PATH: fileURLToPath(import.meta.url),
+  CODEXPLUS_NPM_PACKAGE_ROOT: packageRoot,
 };
 // A managed SSH installation deliberately exports these variables from the
 // remote login profile so stock Codex can enter the remote Host. When this npm
 // command starts the local Desktop on that same machine, replace the remote
-// bootstrap with a local data root. CODEXHOST_CLAUDE_COMMAND is intentionally
+// bootstrap with a local data root. CODEXPLUS_CLAUDE_COMMAND is intentionally
 // shared and therefore preserved.
 const remoteSshBootstrapEnvironment = [
   "CODEX_INSTALL_DIR",
-  "CODEXHOST_DATA_DIR",
+  "CODEXPLUS_DATA_DIR",
   // Retired; older remote profile blocks still export it.
-  "CODEXHOST_DEFAULT_AGENT",
-  "CODEXHOST_HOST_NODE_PATH",
-  "CODEXHOST_HOST_RUNTIME_PATH",
-  "CODEXHOST_REMOTE_SSH_MANAGED",
-  "CODEXHOST_STOCK_CODEX_PATH",
+  "CODEXPLUS_DEFAULT_AGENT",
+  "CODEXPLUS_HOST_NODE_PATH",
+  "CODEXPLUS_HOST_RUNTIME_PATH",
+  "CODEXPLUS_REMOTE_SSH_MANAGED",
+  "CODEXPLUS_STOCK_CODEX_PATH",
 ];
-if (updateEnvironment.CODEXHOST_REMOTE_SSH_MANAGED === "1") {
+if (updateEnvironment.CODEXPLUS_REMOTE_SSH_MANAGED === "1") {
   for (const name of remoteSshBootstrapEnvironment) delete updateEnvironment[name];
-  updateEnvironment.CODEXHOST_DATA_DIR = path.join(homedir(), ".codexhost");
+  updateEnvironment.CODEXPLUS_DATA_DIR = path.join(homedir(), ".codexplus");
 }
 
 let launchArguments;
@@ -615,7 +615,7 @@ if (userArguments.length === 0) {
 } else if (userArguments[0] === "host" && !["info", "--help", "-h", "help"].includes(userArguments[1])) {
   if (userArguments[1] !== "ensure" && userArguments[1] !== "stop") fail("host expects info, ensure or stop");
   launchArguments = ["host", userArguments[1], "--node", process.execPath, "--host-runtime", hostRuntime,
-    "--data", updateEnvironment.CODEXHOST_DATA_DIR || path.join(homedir(), ".codexhost"), ...userArguments.slice(2)];
+    "--data", updateEnvironment.CODEXPLUS_DATA_DIR || path.join(homedir(), ".codexplus"), ...userArguments.slice(2)];
 } else if (userArguments[0] === "console" || userArguments[0] === "update") {
   launchArguments = null;
   consoleArguments = userArguments.slice(1);
@@ -645,38 +645,38 @@ if (userArguments.length === 0) {
   console.log(
     [
       "usage:",
-      "  codexhost",
-      "  codexhost --version",
-      "  codexhost app [--onboarding]",
-      "  codexhost launch-prefs get [--json] | set <native-shell|codex-desktop>",
-      "  codexhost inspect",
-      "  codexhost web [--host address] [--port port] [--public-url url] [--trusted-proxy addresses]",
-      "  codexhost stop",
-      "  codexhost status",
-      "  codexhost autostart on|off|status",
-      "  codexhost console",
-      "  codexhost update",
-      "  codexhost launch [launcher options]",
-      "  codexhost remote install|start|stop|status|uninstall",
-      "  codexhost broker install|status|stop|uninstall",
-      "  codexhost host ensure|stop [--data directory]",
-      "  codexhost host info [--refresh true|false]",
-      "  codexhost project list [--query text] [--refresh true|false]",
-      "  codexhost delegate --help",
-      "  codexhost harness inspect ...",
-      "  codexhost delegate start ...",
-      "  codexhost thread send|cancel|read|wait|watch|watches|list|file ...",
-      "  codexhost client add|list|remove ...",
-      "  codexhost events [--after <id>] [--limit <n>] [--follow true|false]",
+      "  codexplus",
+      "  codexplus --version",
+      "  codexplus app [--onboarding]",
+      "  codexplus launch-prefs get [--json] | set <native-shell|codex-desktop>",
+      "  codexplus inspect",
+      "  codexplus web [--host address] [--port port] [--public-url url] [--trusted-proxy addresses]",
+      "  codexplus stop",
+      "  codexplus status",
+      "  codexplus autostart on|off|status",
+      "  codexplus console",
+      "  codexplus update",
+      "  codexplus launch [launcher options]",
+      "  codexplus remote install|start|stop|status|uninstall",
+      "  codexplus broker install|status|stop|uninstall",
+      "  codexplus host ensure|stop [--data directory]",
+      "  codexplus host info [--refresh true|false]",
+      "  codexplus project list [--query text] [--refresh true|false]",
+      "  codexplus delegate --help",
+      "  codexplus harness inspect ...",
+      "  codexplus delegate start ...",
+      "  codexplus thread send|cancel|read|wait|watch|watches|list|file ...",
+      "  codexplus client add|list|remove ...",
+      "  codexplus events [--after <id>] [--limit <n>] [--follow true|false]",
       "",
       "This npm package uses the current Node.js runtime and the packaged",
-      "Rust launcher/shim. Without Codex Desktop, codexhost opens Web.",
+      "Rust launcher/shim. Without Codex Desktop, codexplus opens Web.",
     ].join("\\n"),
   );
   process.exit(0);
 } else {
   fail(
-    \`unknown command '\${userArguments[0]}'. Run 'codexhost --help' for usage.\`,
+    \`unknown command '\${userArguments[0]}'. Run 'codexplus --help' for usage.\`,
   );
 }
 
@@ -712,7 +712,7 @@ if (consoleArguments !== null) {
   if (consoleArguments.length > 0) fail(userArguments[0] + " accepts no arguments");
   if (!existsSync(consoleServer)) fail(\`missing console: \${consoleServer}\`);
   const child = spawn(process.execPath, [consoleServer, userArguments[0] === "update" ? "update" : "open"], {
-    env: { ...updateEnvironment, CODEXHOST_LAUNCHER_EXECUTABLE: launcher },
+    env: { ...updateEnvironment, CODEXPLUS_LAUNCHER_EXECUTABLE: launcher },
     stdio: "inherit",
     windowsHide: true,
   });
@@ -721,11 +721,11 @@ if (consoleArguments !== null) {
 } else if (delegationArguments !== null) {
   const child = spawn(
     process.execPath,
-    [hostRuntime, "--codexhost-delegation-cli", ...delegationArguments],
+    [hostRuntime, "--codexplus-delegation-cli", ...delegationArguments],
     {
       env: {
         ...updateEnvironment,
-        CODEXHOST_CLI_PATH: fileURLToPath(import.meta.url),
+        CODEXPLUS_CLI_PATH: fileURLToPath(import.meta.url),
       },
       stdio: "inherit",
       windowsHide: true,
@@ -811,7 +811,7 @@ if (consoleArguments !== null) {
     process.execPath,
     [
       hostRuntime,
-      "--codexhost-remote",
+      "--codexplus-remote",
       ...remoteArguments,
       "--node",
       process.execPath,
@@ -946,35 +946,35 @@ This package is platform-specific (\`os=${npmPackageOs(target).join(",")}\`, \`c
 ## Usage
 
 \`\`\`bash
-codexhost
-codexhost --version
-codexhost inspect
-codexhost launch
-codexhost web
-codexhost status
-codexhost autostart on
-codexhost autostart status
-codexhost stop
-codexhost remote install
-codexhost remote start
-codexhost remote stop
-codexhost remote status
-codexhost remote uninstall
-codexhost broker status
+codexplus
+codexplus --version
+codexplus inspect
+codexplus launch
+codexplus web
+codexplus status
+codexplus autostart on
+codexplus autostart status
+codexplus stop
+codexplus remote install
+codexplus remote start
+codexplus remote stop
+codexplus remote status
+codexplus remote uninstall
+codexplus broker status
 \`\`\`
 
-The \`codexhost\` command launches the packaged Rust launcher with:
+The \`codexplus\` command launches the packaged Rust launcher with:
 
 - the current Node.js executable for Web; Host may use Desktop's bundled Node for native integration
 - packaged \`host-runtime\`, Desktop Controller, Renderer, Shim and Web resources
 
-\`codexhost\` starts background Web alongside Desktop, or opens Web when Desktop is not installed. \`codexhost web\` ensures Host and Web run in the background and opens a browser; over SSH or without a graphical session it only prints a local login link. Closing the terminal or interface does not stop the services. \`CODEXHOST_WEB_SERVICE=0\` disables Web startup alongside \`codexhost\`.
+\`codexplus\` starts background Web alongside Desktop, or opens Web when Desktop is not installed. \`codexplus web\` ensures Host and Web run in the background and opens a browser; over SSH or without a graphical session it only prints a local login link. Closing the terminal or interface does not stop the services. \`CODEXPLUS_WEB_SERVICE=0\` disables Web startup alongside \`codexplus\`.
 
-Web initially listens on \`127.0.0.1:4400\`. The local Connect devices page controls LAN access and Tailscale Serve. \`codexhost web --host 0.0.0.0 --port 4500\` enables LAN access on another port; \`--host\`, \`--port\`, \`--public-url\` and \`--trusted-proxy\` are validated and saved for later starts, with an empty value clearing the option. Changes restart only Web, disconnecting Web terminals but preserving Host tasks. Port conflicts fail without killing the listener or choosing another port. LAN HTTP is unencrypted.
+Web initially listens on \`127.0.0.1:4400\`. The local Connect devices page controls LAN access and Tailscale Serve. \`codexplus web --host 0.0.0.0 --port 4500\` enables LAN access on another port; \`--host\`, \`--port\`, \`--public-url\` and \`--trusted-proxy\` are validated and saved for later starts, with an empty value clearing the option. Changes restart only Web, disconnecting Web terminals but preserving Host tasks. Port conflicts fail without killing the listener or choosing another port. LAN HTTP is unencrypted.
 
-Matching services are reused; a version or installation mismatch replaces them, interrupting Host tasks when Host is replaced. \`codexhost status\` reads Host/Web status and versions, a token-free address, the last Web failure and autostart state. \`codexhost stop\` stops managed Desktop, Web, Host, remote services, Broker and Console, without confirmation, and reports interrupted Host tasks. Session data, autostart and Serve configuration remain; independently opened Desktop is not closed. Remote services return when another computer reconnects, but interrupted tasks do not resume automatically.
+Matching services are reused; a version or installation mismatch replaces them, interrupting Host tasks when Host is replaced. \`codexplus status\` reads Host/Web status and versions, a token-free address, the last Web failure and autostart state. \`codexplus stop\` stops managed Desktop, Web, Host, remote services, Broker and Console, without confirmation, and reports interrupted Host tasks. Session data, autostart and Serve configuration remain; independently opened Desktop is not closed. Remote services return when another computer reconnects, but interrupted tasks do not resume automatically.
 
-\`codexhost autostart on|off|status\` manages current-user login startup, off by default. Login starts Host and Web without opening an interface. Linux requires systemd user services; linger is user-managed. Running \`codexhost\` refreshes enabled autostart with the current Node and CLI paths. The computer must remain awake and connected for phone access.
+\`codexplus autostart on|off|status\` manages current-user login startup, off by default. Login starts Host and Web without opening an interface. \`codexplus autostart app-on|app-off|app-status\` opens CodeX++ at login instead. If Codex Desktop's own login startup is enabled, \`app-on\` refuses so the two do not each launch a desktop. Linux requires systemd user services; linger is user-managed. Running \`codexplus\` refreshes enabled autostart with the current Node and CLI paths. The computer must remain awake and connected for phone access.
 
 Office preview components download from the npm registry on first use on the Web computer; documents are not uploaded. Download failures do not affect other features and can be retried.
 
@@ -983,8 +983,9 @@ Office preview components download from the npm registry on first use on the Web
 Before removing the package or switching to a version without background Web support:
 
 \`\`\`bash
-codexhost stop
-codexhost autostart off
+codexplus stop
+codexplus autostart off
+codexplus autostart app-off
 npm uninstall -g ${NPM_PACKAGE_NAME}
 \`\`\`
 
@@ -1013,7 +1014,7 @@ export function resolveRuntimeLicenseSource(root, dependency) {
 export async function writeThirdPartyNotices(root, packageRoot) {
   const licensesDirectory = path.join(packageRoot, "licenses");
   await mkdir(licensesDirectory, { recursive: true });
-  const notices = ["codexhost npm package third-party notices", ""];
+  const notices = ["codexplus npm package third-party notices", ""];
   for (const dependency of runtimeLicenses) {
     const dependencyRoot = path.join(root, "node_modules", dependency.packageName);
     const manifest = packageManifest(
@@ -1100,7 +1101,7 @@ export async function validateNpmPackage({ packageRoot, target, root }) {
         "app/renderer-extension.js",
       ].includes(file.relative)
     ) {
-      forbiddenReferences.push("@anthropic-ai/", "@codexhost/adapter-claude-code");
+      forbiddenReferences.push("@anthropic-ai/", "@codexplus/adapter-claude-code");
     }
     // Match the executable path, not an esbuild source label such as
     // packages/host-runtime/node_modules/@deepseek-ai/cordis/lib/index.js.
@@ -1227,28 +1228,28 @@ export async function prepareNpmPackage({
 
   const rustOutput = path.join(root, "target", target.rustTarget, "release");
   await copyReleaseFile(
-    path.join(rustOutput, `codexhost${target.executableSuffix}`),
-    path.join(packageRoot, "bin", `codexhost${target.executableSuffix}`),
+    path.join(rustOutput, `codexplus${target.executableSuffix}`),
+    path.join(packageRoot, "bin", `codexplus${target.executableSuffix}`),
     "npm Launcher",
     true,
   );
   await copyReleaseFile(
-    path.join(rustOutput, `codexhost-shim${target.executableSuffix}`),
-    path.join(packageRoot, "libexec", `codexhost-shim${target.executableSuffix}`),
+    path.join(rustOutput, `codexplus-shim${target.executableSuffix}`),
+    path.join(packageRoot, "libexec", `codexplus-shim${target.executableSuffix}`),
     "npm Shim",
     true,
   );
   if (target.hostPlatform === "win32") {
     await copyReleaseFile(
-      path.join(rustOutput, "codexhost-node-repl.exe"),
-      path.join(packageRoot, "libexec", "codexhost-node-repl.exe"),
+      path.join(rustOutput, "codexplus-node-repl.exe"),
+      path.join(packageRoot, "libexec", "codexplus-node-repl.exe"),
       "npm Desktop tool proxy",
       true,
     );
   }
   await copyReleaseFile(
-    path.join(rustOutput, `codexhost-updater${target.executableSuffix}`),
-    path.join(packageRoot, "libexec", `codexhost-updater${target.executableSuffix}`),
+    path.join(rustOutput, `codexplus-updater${target.executableSuffix}`),
+    path.join(packageRoot, "libexec", `codexplus-updater${target.executableSuffix}`),
     "npm Updater",
     true,
   );
@@ -1264,15 +1265,15 @@ export async function prepareNpmPackage({
     );
     if (target.hostPlatform === "darwin") {
       await stageMacosShellBundle({
-        sourceExecutable: path.join(shellOutput, `codexhost-shell${target.executableSuffix}`),
+        sourceExecutable: path.join(shellOutput, `codexplus-shell${target.executableSuffix}`),
         iconSource: path.join(root, "apps/desktop-shell/src-tauri/icons/AppIcon.icns"),
         destinationRoot: packageRoot,
         version,
       });
     } else {
       await copyReleaseFile(
-        path.join(shellOutput, `codexhost-shell${target.executableSuffix}`),
-        path.join(packageRoot, "libexec", `codexhost-shell${target.executableSuffix}`),
+        path.join(shellOutput, `codexplus-shell${target.executableSuffix}`),
+        path.join(packageRoot, "libexec", `codexplus-shell${target.executableSuffix}`),
         "npm Desktop shell",
         true,
       );
@@ -1330,7 +1331,7 @@ export async function prepareNpmPackage({
     path.join(packageRoot, "app", "console-web.js"),
     "console page Bundle",
   );
-  await writeDistributionMetadata(path.join(packageRoot, "app", "codexhost-distribution.json"), {
+  await writeDistributionMetadata(path.join(packageRoot, "app", "codexplus-distribution.json"), {
     version: packageVersion,
     distribution: "npm",
     target: target.id,
@@ -1420,7 +1421,7 @@ export async function runNpmReleaseCli(arguments_) {
 const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
 if (invoked === import.meta.url) {
   runNpmReleaseCli(process.argv.slice(2)).catch((error) => {
-    console.error(`codexhost npm release: ${error instanceof Error ? error.message : error}`);
+    console.error(`codexplus npm release: ${error instanceof Error ? error.message : error}`);
     process.exitCode = 1;
   });
 }

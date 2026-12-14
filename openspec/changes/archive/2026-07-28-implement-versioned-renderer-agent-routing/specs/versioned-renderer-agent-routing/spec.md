@@ -26,12 +26,12 @@ The Renderer Extension SHALL keep Agent state isolated by logical Composer and S
 
 ### Requirement: Versioned Adapter drives the native create Model state
 
-For a supported Desktop build, the Renderer Adapter SHALL synchronously update the uniquely associated Composer's optimistic native Model state to `codexhost/pi-native` only when that Composer selects Pi.
+For a supported Desktop build, the Renderer Adapter SHALL synchronously update the uniquely associated Composer's optimistic native Model state to `codexplus/pi-native` only when that Composer selects Pi.
 
 #### Scenario: Pi conversation create
 
 - **WHEN** a supported Adapter observes the unique Pi Composer before native creation
-- **THEN** the native conversation `thread/start` carries `codexhost/pi-native` as its internal Model transport token
+- **THEN** the native conversation `thread/start` carries `codexplus/pi-native` as its internal Model transport token
 
 #### Scenario: Codex conversation create
 
@@ -46,7 +46,7 @@ For a supported Desktop build, the Renderer Adapter SHALL synchronously update t
 #### Scenario: Transport state is temporary
 
 - **WHEN** Pi is selected and later a new Codex Composer is mounted
-- **THEN** the Adapter restores the opaque pre-Pi state without persisting `codexhost/pi-native` as the user default Model
+- **THEN** the Adapter restores the opaque pre-Pi state without persisting `codexplus/pi-native` as the user default Model
 
 ### Requirement: Pi title generation does not enter Codex Harness
 

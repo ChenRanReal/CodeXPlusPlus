@@ -94,8 +94,8 @@ An imported ready mapping SHALL enter the ordinary External Thread list without 
 - **THEN** the standard Thread operation SHALL expose that native failure without fabricating history
 - **AND** the ready mapping SHALL remain durable for retry or ordinary user-managed deletion
 
-#### Scenario: DSH adds history outside codexhost
+#### Scenario: DSH adds history outside codexplus
 
 - **WHEN** a later Snapshot contains additional Native Turn identities
 - **THEN** existing Host Turn IDs SHALL remain stable and alignment SHALL append mappings in authoritative order
-- **AND** codexhost SHALL not persist a second Transcript copy
+- **AND** codexplus SHALL not persist a second Transcript copy

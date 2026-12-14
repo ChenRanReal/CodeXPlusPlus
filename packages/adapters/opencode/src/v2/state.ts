@@ -6,7 +6,7 @@ import {
   type HarnessError,
   type HarnessExecutionPolicy,
   type HarnessSessionState,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessPermissionModeIdSchema,
   harnessIdSchema,
@@ -14,7 +14,7 @@ import {
   harnessModelCatalogSchema,
   type HarnessModelCatalog,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { decodeOpenCodePermissionModeId } from "../permission-modes.js";
 import {
   type OpenCodeModelCatalogSnapshot,
@@ -78,7 +78,7 @@ export function v2Locator(ref: NativeSessionRef): {
     (locator.executionPolicy !== "default" && locator.executionPolicy !== "unattended-full-access")
   ) {
     throw new Error(
-      "This Session requires an OpenCode v2 Native Ref; v1 histories are not migrated by codexhost",
+      "This Session requires an OpenCode v2 Native Ref; v1 histories are not migrated by codexplus",
     );
   }
   return { directory: locator.directory, executionPolicy: locator.executionPolicy };

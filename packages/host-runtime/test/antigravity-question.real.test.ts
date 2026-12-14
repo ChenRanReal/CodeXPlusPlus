@@ -5,21 +5,21 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { AntigravityAdapter } from "@codexhost/adapter-antigravity";
-import type { HarnessOutput, HarnessSession, TurnCompletedEvent } from "@codexhost/harness-adapter";
-import { CodexTurnProjector, type CodexQuestionRequestProjection } from "@codexhost/protocol-core";
-import { hostItemIdSchema, hostTurnIdSchema, type JsonObject } from "@codexhost/shared-contracts";
+import { AntigravityAdapter } from "@codexplus/adapter-antigravity";
+import type { HarnessOutput, HarnessSession, TurnCompletedEvent } from "@codexplus/harness-adapter";
+import { CodexTurnProjector, type CodexQuestionRequestProjection } from "@codexplus/protocol-core";
+import { hostItemIdSchema, hostTurnIdSchema, type JsonObject } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
-const RUN_REAL = process.env.CODEXHOST_RUN_ANTIGRAVITY_QUESTION_REAL === "1";
+const RUN_REAL = process.env.CODEXPLUS_RUN_ANTIGRAVITY_QUESTION_REAL === "1";
 
 describe.skipIf(!RUN_REAL)("Antigravity real ACP elicitation", () => {
   it("projects a real question, returns the answer, cancels, and restores history", async () => {
-    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexhost-agy-real-"));
+    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexplus-agy-real-"));
     const environment = {
       ...process.env,
-      CODEXHOST_DATA_DIR: path.join(workspace, "data"),
-      CODEXHOST_THREAD_ID: randomUUID(),
+      CODEXPLUS_DATA_DIR: path.join(workspace, "data"),
+      CODEXPLUS_THREAD_ID: randomUUID(),
     };
     const adapter = new AntigravityAdapter({ environment, commandTimeoutMs: 120_000 });
     const outputs: HarnessOutput[] = [];
@@ -79,7 +79,7 @@ describe.skipIf(!RUN_REAL)("Antigravity real ACP elicitation", () => {
       projectors.set(
         turnId,
         new CodexTurnProjector({
-          threadId: environment.CODEXHOST_THREAD_ID,
+          threadId: environment.CODEXPLUS_THREAD_ID,
           turnId,
           cwd: workspace,
           startedAtMs: Date.now(),
@@ -245,7 +245,7 @@ describe.skipIf(!RUN_REAL)("Antigravity real ACP elicitation", () => {
           // Best-effort cleanup of synthetic test conversation row.
         }
       }
-      const evidence = process.env.CODEXHOST_ANTIGRAVITY_QUESTION_EVIDENCE_DIR;
+      const evidence = process.env.CODEXPLUS_ANTIGRAVITY_QUESTION_EVIDENCE_DIR;
       if (evidence) {
         await mkdir(evidence, { recursive: true });
         await writeFile(

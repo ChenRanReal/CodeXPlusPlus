@@ -24,7 +24,7 @@ import {
   type HostExtensionsRpcParams,
   type HostExtensionsRpcResult,
   type HOST_EXTENSIONS_RPC,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   errorMessage,
   hostExtensionDataDirectory,

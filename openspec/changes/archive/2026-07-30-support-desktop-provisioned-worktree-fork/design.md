@@ -6,14 +6,14 @@ Worktree provisioning and Native history derivation are separate operations. Cod
 
 The current PiAdapter starts Fork with `--session <source-session>` and then issues RPC `fork` or `clone`. Pi resolves `--session` runtime cwd from the source Session header, so merely spawning that command from the Worktree directory would silently keep source-cwd execution. The Adapter must select the native cross-project startup primitive.
 
-This change depends on active change `implement-external-thread-history-fork-slice`, whose real Windows and official Codex regression Gates remain outstanding. The current PRD and architecture explicitly require same-cwd Fork and exclude automatic Worktree creation, so this change updates them to distinguish accepting a Desktop-provisioned target from codexhost-owned Worktree lifecycle.
+This change depends on active change `implement-external-thread-history-fork-slice`, whose real Windows and official Codex regression Gates remain outstanding. The current PRD and architecture explicitly require same-cwd Fork and exclude automatic Worktree creation, so this change updates them to distinguish accepting a Desktop-provisioned target from codexplus-owned Worktree lifecycle.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
 - Let the native Desktop `Use a new worktree` action Fork a Pi-owned Thread through the same exact history and rollback flow as `Use this workspace`.
-- Keep Worktree and Git lifecycle outside HarnessAdapter and codexhost.
+- Keep Worktree and Git lifecycle outside HarnessAdapter and codexplus.
 - Make cross-cwd Fork an explicit, honestly reported Adapter capability.
 - Preserve source Harness ownership, source Native Session contents, exact Checkpoint cutoff, derived Host identity, and target-cwd continuation across restart.
 - Keep official Codex request frames transparent.

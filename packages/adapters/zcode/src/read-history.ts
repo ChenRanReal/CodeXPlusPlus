@@ -1,4 +1,4 @@
-import { hostItemIdSchema } from "@codexhost/shared-contracts";
+import { hostItemIdSchema } from "@codexplus/shared-contracts";
 import type { ZcodeModelIndex } from "./models.js";
 import { history } from "./history.js";
 import { fileChanges, subagent } from "./projection.js";

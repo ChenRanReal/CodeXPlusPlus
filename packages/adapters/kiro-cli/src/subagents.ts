@@ -1,5 +1,5 @@
-import type { HostSubagentDelegationItem, HostThreadSnapshot } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, nativeTurnRefSchema } from "@codexhost/shared-contracts";
+import type { HostSubagentDelegationItem, HostThreadSnapshot } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, nativeTurnRefSchema } from "@codexplus/shared-contracts";
 
 /** ACP exposes the task prompt and result, not the child's internal tool stream. */
 export function kiroChildSnapshot(

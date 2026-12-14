@@ -10,7 +10,7 @@ const pickers = vi.hoisted(
       change(): void;
     }>,
 );
-vi.mock("@codexhost/desktop-control/renderer-bindings", () => ({
+vi.mock("@codexplus/desktop-control/renderer-bindings", () => ({
   readNativeScheduleForm: bindings.read,
   readNativeScheduleWorkspaces: bindings.workspaces,
   nativeScheduleModelRows: () => [],
@@ -36,7 +36,7 @@ vi.mock("../src/renderer-native-schedule-picker.js", () => ({
     return picker;
   },
 }));
-import { decodeHarnessPluginRoute } from "@codexhost/shared-contracts";
+import { decodeHarnessPluginRoute } from "@codexplus/shared-contracts";
 import { installRendererNativeScheduleControls } from "../src/renderer-native-schedule-controls.js";
 
 class Node extends EventTarget {

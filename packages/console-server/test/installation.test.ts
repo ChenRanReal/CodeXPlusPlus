@@ -12,31 +12,31 @@ import {
 
 describe("console installation", () => {
   it("finds the Launcher beside release payloads", () => {
-    expect(installedLauncherCandidates("/opt/codexhost/app", "linux")).toEqual([
-      path.join("/opt/codexhost", "bin", "codexhost"),
+    expect(installedLauncherCandidates("/opt/codexplus/app", "linux")).toEqual([
+      path.join("/opt/codexplus", "bin", "codexplus"),
     ]);
     expect(
       installedLauncherCandidates(
-        "/Applications/codexhost.app/Contents/Resources/app",
+        "/Applications/codexplus.app/Contents/Resources/app",
         "darwin",
       )[0],
-    ).toBe(path.join("/Applications/codexhost.app/Contents", "MacOS", "codexhost"));
-    expect(installedLauncherCandidates("C:/codexhost/app", "win32")[0]).toBe(
-      path.join("C:/codexhost", "bin", "codexhost.exe"),
+    ).toBe(path.join("/Applications/codexplus.app/Contents", "MacOS", "codexplus"));
+    expect(installedLauncherCandidates("C:/codexplus/app", "win32")[0]).toBe(
+      path.join("C:/codexplus", "bin", "codexplus.exe"),
     );
   });
 
   it("prefers the Launcher handed over by the caller", () => {
-    const configured = path.resolve("/custom/codexhost");
+    const configured = path.resolve("/custom/codexplus");
     expect(
       resolveLauncherExecutable(
-        "/opt/codexhost/app",
-        { CODEXHOST_LAUNCHER_EXECUTABLE: configured },
+        "/opt/codexplus/app",
+        { CODEXPLUS_LAUNCHER_EXECUTABLE: configured },
         "linux",
         (candidate) => candidate === configured,
       ),
     ).toBe(configured);
-    expect(resolveLauncherExecutable("/opt/codexhost/app", {}, "linux", () => false)).toBeNull();
+    expect(resolveLauncherExecutable("/opt/codexplus/app", {}, "linux", () => false)).toBeNull();
   });
 
   it("starts npm installations through the npm wrapper", () => {
@@ -48,20 +48,20 @@ describe("console installation", () => {
         distribution: "npm",
         target: "linux-x64",
       },
-      launcherExecutable: "/pkg/bin/codexhost",
+      launcherExecutable: "/pkg/bin/codexplus",
     };
     expect(
       launchCommand(installation, {
-        CODEXHOST_NPM_NODE_PATH: path.resolve("/usr/bin/node"),
-        CODEXHOST_NPM_LAUNCHER_PATH: path.resolve("/lib/cli/bin/codexhost.js"),
+        CODEXPLUS_NPM_NODE_PATH: path.resolve("/usr/bin/node"),
+        CODEXPLUS_NPM_LAUNCHER_PATH: path.resolve("/lib/cli/bin/codexplus.js"),
       }),
     ).toEqual({
       command: path.resolve("/usr/bin/node"),
-      args: [path.resolve("/lib/cli/bin/codexhost.js")],
+      args: [path.resolve("/lib/cli/bin/codexplus.js")],
     });
     expect(launchCommand(installation, {})).toBeNull();
     expect(launchCommand({ ...installation, distribution: null }, {})).toEqual({
-      command: "/pkg/bin/codexhost",
+      command: "/pkg/bin/codexplus",
       args: ["launch"],
     });
   });
@@ -69,7 +69,7 @@ describe("console installation", () => {
   it.each(["macos-arm64", "windows-x64"] as const)(
     "starts %s installer builds without the browser-opening no-argument entrypoint",
     (target) => {
-      const launcher = path.resolve("/installed/codexhost");
+      const launcher = path.resolve("/installed/codexplus");
       expect(
         launchCommand(
           {

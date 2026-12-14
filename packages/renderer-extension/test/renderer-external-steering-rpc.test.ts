@@ -9,7 +9,7 @@ class RpcTarget {}
 class Manager extends RpcTarget {
   readonly #identity = "local";
   readonly requests = vi.fn(async (method: unknown) => {
-    if (method === "codexhost/thread/steering/inspect") {
+    if (method === "codexplus/thread/steering/inspect") {
       return { delivery: this.owner === "codex" ? "official" : "newTurn" };
     }
     if (method === "turn/steer") return { turnId: "replacement" };
@@ -112,7 +112,7 @@ describe("Desktop RpcTarget method visibility", () => {
       });
       expect(manager.presented).toHaveLength(1);
       expect(manager.requests.mock.calls.map(([method]) => method)).toEqual([
-        "codexhost/thread/steering/inspect",
+        "codexplus/thread/steering/inspect",
         "turn/steer",
       ]);
     } finally {

@@ -14,15 +14,15 @@ export {
   type InstalledUpdateContext,
 } from "./distribution.js";
 export {
-  CODEXHOST_LATEST_RELEASE_URL,
+  CODEXPLUS_LATEST_RELEASE_URL,
   compareSemanticVersions,
   expectedInstallerAssetName,
   fetchGitHubReleaseAnnouncement,
   fetchLatestGitHubRelease,
   parseLatestGitHubRelease,
   selectInstallerReleaseArtifact,
-  type CodexhostLatestRelease,
-  type CodexhostReleaseAsset,
+  type CodexplusLatestRelease,
+  type CodexplusReleaseAsset,
   type GitHubReleaseFetchOptions,
   type ReleaseTarget,
   type SelectedReleaseArtifact,
@@ -71,5 +71,5 @@ export {
 } from "./update-manager.js";
 
 export const packageMetadata = {
-  name: "@codexhost/update-manager",
+  name: "@codexplus/update-manager",
 } as const;

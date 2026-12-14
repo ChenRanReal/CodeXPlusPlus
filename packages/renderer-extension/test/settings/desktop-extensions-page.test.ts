@@ -3,7 +3,7 @@ import type {
   HostExtensionListItem,
   HostExtensionsCatalogResult,
   HostExtensionsListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../src/settings/icons.js", () => ({
@@ -307,7 +307,7 @@ function sampleList(overrides: Partial<HostExtensionsListResult> = {}): HostExte
           name: { en: "Sidebar Thread Tree", "zh-CN": "侧栏委派树" },
           version: "0.1.0",
           description: { en: "Groups delegated Threads", "zh-CN": "归组委派的 Thread" },
-          author: "codexhost",
+          author: "codexplus",
           repository: "https://github.com/BytePioneer-AI/codex-host",
           details: {
             en: "Expand a parent Thread to inspect delegated children.\n\nGrouping stays local and leaves remote rows untouched.",
@@ -363,7 +363,7 @@ function sampleList(overrides: Partial<HostExtensionsListResult> = {}): HostExte
         state: "incompatible",
         id: "future-extension",
         enabled: false,
-        error: "Desktop API 2 requires a newer codexhost",
+        error: "Desktop API 2 requires a newer codexplus",
       },
       {
         state: "invalid",
@@ -392,7 +392,7 @@ function makeCatalogEntry(
 ): HostExtensionCatalogEntry {
   return {
     id: "sample-ext",
-    format: "codexhost",
+    format: "codexplus",
     version: "1.0.0",
     name: { en: "Sample", "zh-CN": "示例" },
     description: { en: "Desc", "zh-CN": "描述" },
@@ -1150,7 +1150,7 @@ describe("Unified Host extensions settings page", () => {
     );
     expect(textOf(banner)).toContain("已自动刷新最新列表");
 
-    // Header more menu: copy directory path ($CODEXHOST_DATA_DIR/host-extensions/) & trigger recovery dialog.
+    // Header more menu: copy directory path ($CODEXPLUS_DATA_DIR/host-extensions/) & trigger recovery dialog.
     const moreButton = must(
       descendants(mounted.content).find(
         (el) => el.tagName === "button" && el.dataset.action === "more-menu",
@@ -1168,7 +1168,7 @@ describe("Unified Host extensions settings page", () => {
     copyItem.dispatch("click");
     await vi.waitFor(() =>
       expect(mounted.document.clipboardWriteText).toHaveBeenCalledWith(
-        "$CODEXHOST_DATA_DIR/host-extensions/",
+        "$CODEXPLUS_DATA_DIR/host-extensions/",
       ),
     );
 
@@ -1189,7 +1189,7 @@ describe("Unified Host extensions settings page", () => {
   it("shows an unavailable state when the Host does not support unified extension RPCs", async () => {
     const mounted = mountPage("en", () => ({
       listHostExtensions: vi.fn(async () => {
-        throw new RendererMethodUnavailableError("codexhost/extensions/list", undefined);
+        throw new RendererMethodUnavailableError("codexplus/extensions/list", undefined);
       }),
       recoverHostExtensions: vi.fn(),
     }));

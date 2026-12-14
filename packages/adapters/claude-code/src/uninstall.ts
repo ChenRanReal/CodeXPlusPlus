@@ -1,7 +1,7 @@
 import { lstat, realpath, rm, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { npmInstallation } from "@codexhost/harness-discovery";
+import { npmInstallation } from "@codexplus/harness-discovery";
 import { resolveClaudeCodeExecutable } from "./command.js";
 
 /** Matches the native installer layout or Claude's global npm package. */

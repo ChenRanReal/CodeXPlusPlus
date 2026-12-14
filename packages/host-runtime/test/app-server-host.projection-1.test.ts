@@ -3,16 +3,16 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
-import type { HostThreadSnapshot } from "@codexhost/harness-adapter";
-import type { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
-import { type ExternalHarnessId, type JsonObject } from "@codexhost/protocol-core";
+import type { HostThreadSnapshot } from "@codexplus/harness-adapter";
+import type { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
+import { type ExternalHarnessId, type JsonObject } from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostItemIdSchema,
   type CodexAccountListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { SingleNativeCodexAccount } from "../src/account/codex-account-control.js";
 import { OfficialRuntimeScope } from "../src/codex-runtime/official-runtime-scope.js";
 import type { OwnedOfficialBackend } from "../src/codex-runtime/official-runtime-owner.js";
@@ -209,7 +209,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const fixture = createFixture({ accountControl });
     try {
       await fixture.ready;
-      writeRequest(fixture.desktopInput, { id: 908, method: "codexhost/account/list", params: {} });
+      writeRequest(fixture.desktopInput, { id: 908, method: "codexplus/account/list", params: {} });
       expect(await fixture.collector.waitFor((message) => message.id === 908)).toEqual({
         id: 908,
         result: cached,
@@ -218,7 +218,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
       writeRequest(fixture.desktopInput, {
         id: 909,
-        method: "codexhost/account/refresh",
+        method: "codexplus/account/refresh",
         params: {},
       });
       expect(await fixture.collector.waitFor((message) => message.id === 909)).toEqual({
@@ -232,13 +232,13 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it.each([
-    "codexhost/account/switch",
-    "codexhost/account/logout",
-    "codexhost/account/login/start",
-    "codexhost/account/login/cancel",
-    "codexhost/account/delete",
-    "codexhost/account/recover",
-    "codexhost/account/rate-limit-reset/consume",
+    "codexplus/account/switch",
+    "codexplus/account/logout",
+    "codexplus/account/login/start",
+    "codexplus/account/login/cancel",
+    "codexplus/account/delete",
+    "codexplus/account/recover",
+    "codexplus/account/rate-limit-reset/consume",
   ])("forwards leftover Host account method %s as an unknown method", async (methodName) => {
     const fixture = createFixture();
     try {
@@ -1299,7 +1299,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it("can share one initialized Mapping Store across concurrent remote sessions", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-shared-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-shared-"));
     const mappingStore = new MappingStore({ directory });
     await mappingStore.initialize();
     const close = vi.spyOn(mappingStore, "close");
@@ -1399,7 +1399,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 20,
-      method: "codexhost/update/check",
+      method: "codexplus/update/check",
       params: {},
     });
     await expect(
@@ -1408,7 +1408,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 21,
-      method: "codexhost/update/start",
+      method: "codexplus/update/start",
       params: {},
     });
     await expect(
@@ -1424,7 +1424,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     fixture.official.stdin.on("data", officialWrite);
     writeRequest(fixture.desktopInput, {
       id: 22,
-      method: "codexhost/update/start",
+      method: "codexplus/update/start",
       params: { url: "https://example.com/update.exe" },
     });
     await expect(
@@ -1433,7 +1433,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 24,
-      method: "codexhost/update/status",
+      method: "codexplus/update/status",
       params: null,
     });
     await expect(
@@ -1442,7 +1442,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 23,
-      method: "codexhost/update/check",
+      method: "codexplus/update/check",
       params: {},
     });
     await expect(fixture.collector.waitFor((message) => requestId(message, 23))).resolves.toEqual({
@@ -1451,8 +1451,8 @@ describe("AppServerHost HarnessAdapter projection", () => {
     });
 
     for (const [id, method] of [
-      [25, "codexhost/update/start"],
-      [26, "codexhost/update/status"],
+      [25, "codexplus/update/start"],
+      [26, "codexplus/update/status"],
     ] as const) {
       writeRequest(fixture.desktopInput, { id, method, params: {} });
       await expect(
@@ -1466,13 +1466,13 @@ describe("AppServerHost HarnessAdapter projection", () => {
   it("opens the local console only when the Host can", async () => {
     const consoleOpener = { open: vi.fn(async () => ({ url: "http://127.0.0.1:4399/" })) };
     const local = createFixture({ consoleOpener });
-    writeRequest(local.desktopInput, { id: 27, method: "codexhost/console/open", params: {} });
+    writeRequest(local.desktopInput, { id: 27, method: "codexplus/console/open", params: {} });
     await expect(
       local.collector.waitFor((message) => requestId(message, 27)),
     ).resolves.toMatchObject({ result: { url: "http://127.0.0.1:4399/" } });
     writeRequest(local.desktopInput, {
       id: 28,
-      method: "codexhost/console/open",
+      method: "codexplus/console/open",
       params: { url: "https://example.com" },
     });
     await expect(
@@ -1482,7 +1482,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     await stopFixture(local);
 
     const remote = createFixture();
-    writeRequest(remote.desktopInput, { id: 29, method: "codexhost/console/open", params: {} });
+    writeRequest(remote.desktopInput, { id: 29, method: "codexplus/console/open", params: {} });
     await expect(
       remote.collector.waitFor((message) => requestId(message, 29)),
     ).resolves.toMatchObject({ error: { code: -32090 } });
@@ -1499,21 +1499,21 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const local = createFixture({ webOpener });
     const officialWrite = vi.fn();
     local.official.stdin.on("data", officialWrite);
-    writeRequest(local.desktopInput, { id: 30, method: "codexhost/web/open", params: {} });
+    writeRequest(local.desktopInput, { id: 30, method: "codexplus/web/open", params: {} });
     await expect(local.collector.waitFor((message) => requestId(message, 30))).resolves.toEqual({
       id: 30,
       result: {},
     });
     writeRequest(local.desktopInput, {
       id: 31,
-      method: "codexhost/web/open",
+      method: "codexplus/web/open",
       params: { url: "https://example.com" },
     });
     await expect(
       local.collector.waitFor((message) => requestId(message, 31)),
     ).resolves.toMatchObject({ error: { code: -32602 } });
     expect(webOpener.open).toHaveBeenCalledOnce();
-    writeRequest(local.desktopInput, { id: 32, method: "codexhost/web/open", params: {} });
+    writeRequest(local.desktopInput, { id: 32, method: "codexplus/web/open", params: {} });
     await expect(
       local.collector.waitFor((message) => requestId(message, 32)),
     ).resolves.toMatchObject({ error: { code: -32092, message: "Web startup failed" } });
@@ -1523,7 +1523,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const remote = createFixture();
     const remoteWrite = vi.fn();
     remote.official.stdin.on("data", remoteWrite);
-    writeRequest(remote.desktopInput, { id: 33, method: "codexhost/web/open", params: {} });
+    writeRequest(remote.desktopInput, { id: 33, method: "codexplus/web/open", params: {} });
     await expect(
       remote.collector.waitFor((message) => requestId(message, 33)),
     ).resolves.toMatchObject({
@@ -1553,13 +1553,13 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const before = fixture.collector.messages.length;
 
     await expect(
-      fixture.host.handleConsoleRequest("codexhost/update/check", {}),
+      fixture.host.handleConsoleRequest("codexplus/update/check", {}),
     ).resolves.toMatchObject({ result: { latestVersion: "1.2.3" } });
     await expect(
-      fixture.host.handleConsoleRequest("codexhost/update/start", { url: "https://x" }),
+      fixture.host.handleConsoleRequest("codexplus/update/start", { url: "https://x" }),
     ).resolves.toMatchObject({ error: { code: -32602 } });
     await expect(
-      fixture.host.handleConsoleRequest("codexhost/thread/fork", {}),
+      fixture.host.handleConsoleRequest("codexplus/thread/fork", {}),
     ).resolves.toMatchObject({ error: { code: -32601 } });
     await expect(fixture.host.handleConsoleRequest("thread/start", {})).resolves.toMatchObject({
       error: { code: -32601 },
@@ -1576,7 +1576,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 30,
-      method: "codexhost/harness/inspect",
+      method: "codexplus/harness/inspect",
       params: { harnessId: "pi", cwd: "/synthetic", refresh: true },
     });
     await expect(

@@ -2,7 +2,7 @@
 
 ## Context
 
-DSH Web（`packages/bundle/web-app`）同时装配四个右侧栏插件和对应后端：文件读取、终端控制、Office 转 PDF，以及本地文件系统和子进程/PTY 实现。codexhost 已引入其中的插件外壳、文件读取与终端控制源码、Office 转换队列和 DSH 网关源码；缺少的是装配，以及 DSH 本地文件系统、子进程和沙箱策略三个依赖包。
+DSH Web（`packages/bundle/web-app`）同时装配四个右侧栏插件和对应后端：文件读取、终端控制、Office 转 PDF，以及本地文件系统和子进程/PTY 实现。codexplus 已引入其中的插件外壳、文件读取与终端控制源码、Office 转换队列和 DSH 网关源码；缺少的是装配，以及 DSH 本地文件系统、子进程和沙箱策略三个依赖包。
 
 当前 `packages/web-server` 自己实现 DSH 前端调用的接口，没有处理文件和终端请求的代码，因此插件不能只在前端开启。
 

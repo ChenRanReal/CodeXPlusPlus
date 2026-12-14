@@ -1,7 +1,7 @@
 /** Addresses other devices can use to reach this server; they never carry a token. */
 import { networkInterfaces, type NetworkInterfaceInfo } from "node:os";
 
-import type { WebNetworkAccessUrl } from "@codexhost/shared-contracts";
+import type { WebNetworkAccessUrl } from "@codexplus/shared-contracts";
 
 /** Tailscale hands out CGNAT addresses (100.64.0.0/10): reachable from the phone on any network. */
 function isTailscale(ip: string): boolean {

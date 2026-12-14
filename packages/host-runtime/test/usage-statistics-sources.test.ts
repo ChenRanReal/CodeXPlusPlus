@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   HarnessUsageSource,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
-import { HarnessUsageSourceChangedError } from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter";
+import { HarnessUsageSourceChangedError } from "@codexplus/harness-adapter/usage-statistics";
 import { readUsageStatisticsSources } from "../src/usage-statistics-sources.js";
 
 const signal = new AbortController().signal;

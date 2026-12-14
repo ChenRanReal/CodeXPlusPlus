@@ -1,5 +1,5 @@
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
-import type { ClientInteraction } from "@codexhost/shared-contracts";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
+import type { ClientInteraction } from "@codexplus/shared-contracts";
 
 type Approval = Extract<ClientInteraction["interaction"], { type: "approval" }>;
 const isRecord = (value: unknown): value is Record<string, unknown> =>

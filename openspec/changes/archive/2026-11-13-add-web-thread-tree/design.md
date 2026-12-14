@@ -4,8 +4,8 @@
 
 - 委派关系已由 Mapping Store 独立持久化（`delegations/<id>.json`，字段 `parentHostThreadId`、`childHostThreadId`），一个子 Thread 至多属于一条委派关系；官方 Codex 子 Thread 与外部 Harness 子 Thread 都有记录。
 - Web 的会话摘要只从 Harness 原生 Subagent 关联设置 `parentSessionId` 和 `origin: "subagent"`（`packages/web-server/src/ch-sessions.ts` 的 `summary()`）。侧栏因此隐藏这些行（`ui-workspace/src/client/tree.ts` 的 `sessionVisible`）。委派子 Thread 没有任何父子标记，平铺显示。
-- Web 的会话列表来自 Host 的 `codexhost/thread/catalog/read`。官方 Thread 分页加载，所以父 Thread 可能不在已加载的页面中。
-- 官方 Thread 与外部 Thread 的置顶通过 `codexhost/thread/pins/list|set` 与 Desktop 共享；归档逐个调用 `thread/archive` / `thread/unarchive`（`ch-sessions.ts` 的 `setArchived`）。
+- Web 的会话列表来自 Host 的 `codexplus/thread/catalog/read`。官方 Thread 分页加载，所以父 Thread 可能不在已加载的页面中。
+- 官方 Thread 与外部 Thread 的置顶通过 `codexplus/thread/pins/list|set` 与 Desktop 共享；归档逐个调用 `thread/archive` / `thread/unarchive`（`ch-sessions.ts` 的 `setArchived`）。
 - Mapping Store 已有与 Thread 记录分开保存的 `section-placements`，可同时保存官方 Thread 与外部 Thread，旧版本会忽略该文件。
 - 远程 Host 的 Thread 通过 `remote-sessions.ts` 转发，不经过本地 Host 的 Mapping Store。
 
@@ -15,8 +15,8 @@
 
 新增两个 Host 方法，契约放在 `shared-contracts`，处理逻辑放在 `host-runtime` 的独立模块中，不写进 `app-server-host.ts`：
 
-- `codexhost/thread/tree/read`：返回 `{ parents: Record<threadId, parentThreadId> }`，只包含存在显示父 Thread 的 Thread。由“手动放置 ?? 委派父 Thread”计算；明确放在顶层的 Thread 不出现在结果中。
-- `codexhost/thread/tree/place`：参数 `{ threadId, parentThreadId: string | null }`，`null` 表示移到顶层。成功后返回最新的 `parents`。
+- `codexplus/thread/tree/read`：返回 `{ parents: Record<threadId, parentThreadId> }`，只包含存在显示父 Thread 的 Thread。由“手动放置 ?? 委派父 Thread”计算；明确放在顶层的 Thread 不出现在结果中。
+- `codexplus/thread/tree/place`：参数 `{ threadId, parentThreadId: string | null }`，`null` 表示移到顶层。成功后返回最新的 `parents`。
 
 理由：委派关系和手动放置都只有 ID，数据量小，Host 可以一次给出完整关系。Web 用同一份数据完成嵌套显示、补齐祖先和归档级联三件事，不需要另外的子树查询。放弃的方案是在 `catalog/read` 的每一行上附加父 Thread，因为它跟随分页，无法补齐祖先，也无法找到未加载的后代。
 

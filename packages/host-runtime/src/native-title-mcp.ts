@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
 
 const MCP_SERVER_PREFIX = "mcp_servers.";
 const isObject = (value: JsonValue | undefined): value is JsonObject =>

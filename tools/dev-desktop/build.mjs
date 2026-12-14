@@ -20,11 +20,11 @@ export async function runQuietWebBuild(
   const elapsed = () => ((performance.now() - startedAt) / 1000).toFixed(2);
   const renderProgress = () => {
     outputStream.write(
-      `\r\x1b[2Kcodexhost web: building…${stage ? ` ${stage}` : ""} (${elapsed()}s)`,
+      `\r\x1b[2Kcodexplus web: building…${stage ? ` ${stage}` : ""} (${elapsed()}s)`,
     );
   };
   if (interactive) renderProgress();
-  else console.log("codexhost web: building…");
+  else console.log("codexplus web: building…");
   const timer = interactive ? setInterval(renderProgress, 200) : undefined;
   timer?.unref();
   let output = "";
@@ -48,10 +48,10 @@ export async function runQuietWebBuild(
             /^> \S+ (build:typescript|build:plugins|build:rust|build:web:ui|pack)(?:\s|$)/u.exec(
               line,
             );
-          const plugins = /^codexhost web: client plugins (\d+\/\d+)$/u.exec(line);
+          const plugins = /^codexplus web: client plugins (\d+\/\d+)$/u.exec(line);
           if (lifecycle) stage = buildStages[lifecycle[1]];
           if (plugins) stage = `Web UI plugins ${plugins[1]}`;
-          if (line === "codexhost web: building browser shell") stage = "Browser shell";
+          if (line === "codexplus web: building browser shell") stage = "Browser shell";
         }
         if (interactive && stage !== previousStage) renderProgress();
       },
@@ -62,10 +62,10 @@ export async function runQuietWebBuild(
     if (interactive) outputStream.write("\r\x1b[2K");
   }
   if (result.code === 0) {
-    console.log(`codexhost web: build complete (${elapsed()}s)\n`);
+    console.log(`codexplus web: build complete (${elapsed()}s)\n`);
   } else {
     const reason = result.signal ? `signal ${result.signal}` : `status ${result.code ?? "unknown"}`;
-    console.error(`codexhost web: build failed (${reason}, ${elapsed()}s)`);
+    console.error(`codexplus web: build failed (${reason}, ${elapsed()}s)`);
     if (output) console.error(output.trimEnd());
     console.error("Run npm run build:web for the full build output.");
   }

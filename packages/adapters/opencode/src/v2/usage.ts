@@ -1,4 +1,4 @@
-import { parseHostUsageRequest, type HostUsageRequest } from "@codexhost/harness-adapter";
+import { parseHostUsageRequest, type HostUsageRequest } from "@codexplus/harness-adapter";
 import type { SessionMessageInfo } from "@opencode/client";
 
 export interface V2OutputTiming {

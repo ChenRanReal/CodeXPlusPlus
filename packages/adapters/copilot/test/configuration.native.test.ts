@@ -2,13 +2,13 @@ import { access, mkdtemp, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { hostTurnIdSchema, harnessThinkingOptionIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessOutput } from "@codexhost/harness-adapter";
+import { hostTurnIdSchema, harnessThinkingOptionIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessOutput } from "@codexplus/harness-adapter";
 import { CopilotAdapter } from "../src/adapter.js";
 import { createCopilotClient } from "../src/client.js";
 import { modelRef } from "../src/configuration.js";
 
-describe.runIf(process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1")(
+describe.runIf(process.env.CODEXPLUS_COPILOT_NATIVE_TEST === "1")(
   "Copilot native model eligibility",
   () => {
     it("offers Auto without a concrete model list, rejects unavailable settings, and keeps native configuration across resume", async () => {
@@ -32,7 +32,7 @@ describe.runIf(process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1")(
         expect(inspection.catalog.defaultModel).toEqual(modelRef("auto"));
         expect(await ids()).toEqual(before);
         for (const configuration of [
-          { model: modelRef("codexhost-nonexistent-model") },
+          { model: modelRef("codexplus-nonexistent-model") },
           {
             model: modelRef("auto"),
             thinkingOptionId: harnessThinkingOptionIdSchema.parse("high"),
@@ -76,7 +76,7 @@ describe.runIf(process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1")(
         expect(
           await session.execute({
             type: "model.select",
-            model: modelRef("codexhost-nonexistent-model"),
+            model: modelRef("codexplus-nonexistent-model"),
           }),
         ).toMatchObject({ ok: false, error: { code: "invalidRequest" } });
         expect(

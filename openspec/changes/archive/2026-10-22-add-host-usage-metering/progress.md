@@ -40,7 +40,7 @@ Adapter 约定：打开会话时先发布全部历史请求（`historical: true`
 
 ### 2.3 价格表
 
-- `packages/host-runtime/src/model-prices.ts`；快照 `model-prices.generated.ts` 由 `scripts/update-model-prices.mjs` 从 models.dev 生成（`npm run build:typescript && node packages/host-runtime/scripts/update-model-prices.mjs`）。启动时及运行中每小时检查，本地表超过 24 小时后台刷新到 `<数据目录>/pricing/models-dev.json`；遇到无价格模型时，价格表与上次尝试均超过 6 小时则提前刷新；失败静默。用户覆盖：`<数据目录>/pricing.json`（`input`/`output`/`cacheRead`/`cacheWrite`/`cacheWrite1h`，美元/百万 token），数据目录默认 `~/.codexhost`。
+- `packages/host-runtime/src/model-prices.ts`；快照 `model-prices.generated.ts` 由 `scripts/update-model-prices.mjs` 从 models.dev 生成（`npm run build:typescript && node packages/host-runtime/scripts/update-model-prices.mjs`）。启动时及运行中每小时检查，本地表超过 24 小时后台刷新到 `<数据目录>/pricing/models-dev.json`；遇到无价格模型时，价格表与上次尝试均超过 6 小时则提前刷新；失败静默。用户覆盖：`<数据目录>/pricing.json`（`input`/`output`/`cacheRead`/`cacheWrite`/`cacheWrite1h`，美元/百万 token），数据目录默认 `~/.codexplus`。
 - 查找顺序（不做模糊或前缀匹配）：用户覆盖 → `provider/model` 精确 → 模型 ID 唯一列出 → 多服务商时：所有 `canonical_model_id`（沿链解析到最终官方 ID）属于同一厂商且厂商自己列出该 ID 时用厂商价 → 官方条目价 → 官方条目缺失时用厂商以别名列出且价格一致的条目（如 DeepSeek 以 `deepseek-flash`、`deepseek-v4-flash` 列出 `deepseek-v4.1-flash`）→ 所有报价均无官方标记时只用厂商报价（多个厂商须价格一致）→ 仅大小写不同时，所有能计价的写法价格一致才采用（如 `Deepseek-v4-flash`）→ 原名未命中时依次尝试去日期后缀、去推理强度后缀、版本号点号/短横线互换的写法。
 - 1 小时档缓存写入单价 = 输入价 × 2（`cacheWrite1hPrice`），取自 Claude Code 内置价格表 `promptCacheWrite1hTokens`；models.dev 只有 5 分钟档价格。
 
@@ -50,7 +50,7 @@ Adapter 约定：打开会话时先发布全部历史请求（`historical: true`
 - 浮窗：上下文（带进度条，≥90% 变橙）；会话组：费用估算（部分计价时下方注明“未计价：模型 ID”）、平均缓存命中、最近缓存命中（CH）；本轮组：输出速度（TPS）、首 token（TTFT）；Token 组：输入/输出、缓存读取（有写入时为“缓存读取 / 写入”）、推理、总数。
 - 格式：速度 ≥100 取整，否则一位小数，单位 `tok/s`；费用 ≥$1 两位小数，否则三位；数量用 K/M/B；时间中文“2.6 秒/840 毫秒”，英文 `2.6s/840ms`。只支持 `en`、`zh-CN`。
 - 用户明确删除的内容：费用来源说明（“按公开 API 价格计算，不含子代理”“Harness 上报”）不要再加回。
-- Desktop 会把 `codexhost/thread/usage/updated` 送到 Renderer 窗口，但原生通知分发器会过滤它。已在 `renderer-host-clients.ts` 沿用手动压缩通知的窗口消息路径，按 Host/source 校验后交给既有用量订阅，连接替换或退订时移除监听。首个输出和每条新请求可直接触发刷新；保留 `thread/tokenUsage/updated`、`turn/completed` 和浮窗刷新入口。不伪造 Token/上下文，不增加轮询。
+- Desktop 会把 `codexplus/thread/usage/updated` 送到 Renderer 窗口，但原生通知分发器会过滤它。已在 `renderer-host-clients.ts` 沿用手动压缩通知的窗口消息路径，按 Host/source 校验后交给既有用量订阅，连接替换或退订时移除监听。首个输出和每条新请求可直接触发刷新；保留 `thread/tokenUsage/updated`、`turn/completed` 和浮窗刷新入口。不伪造 Token/上下文，不增加轮询。
 
 ## 3. 各 Harness 状态
 
@@ -116,7 +116,7 @@ Adapter 约定：打开会话时先发布全部历史请求（`historical: true`
 - 构建/检查：`npm run build:typescript`、`npm run typecheck`、`npm run lint`、`npx prettier --check .`、`npx -y @fission-ai/openspec@latest validate add-host-usage-metering --strict`。
 - 测试：`npx vitest run --config tests/vitest.config.js <路径>`；全量 `npm run test:typescript`（需 `PATH=$HOME/.cargo/bin:$PATH`，否则 release 测试因找不到 cargo 失败）。界面：`npx playwright test --config tests/e2e/playwright.config.js tests/e2e/renderer-usage.spec.ts`。
 - 已知与本变更无关的失败：`renderer-usage.spec.ts` 中 `keeps Usage in place…`（断言按钮 180px，main 上即失败）；全量负载下偶发超时：Antigravity `emits turn.completed with cancelled outcome…`、Cursor `redacts failed CLI output…`，单独运行通过。
-- 启动开发版：`PATH=$HOME/.cargo/bin:$PATH npm start`（会先停掉正在运行的 Codex Desktop）。读取界面状态可用 ChatGPT 应用的 CDP 端口（`lsof -iTCP -sTCP:LISTEN | grep ChatGPT`，页面 `app://-/index.html`），通过 `window.__codexhostHostRoutingV1.forHost("local").manager.sendRequest("codexhost/thread/usage/inspect", { threadId })` 查看 Host 返回的用量。
+- 启动开发版：`PATH=$HOME/.cargo/bin:$PATH npm start`（会先停掉正在运行的 Codex Desktop）。读取界面状态可用 ChatGPT 应用的 CDP 端口（`lsof -iTCP -sTCP:LISTEN | grep ChatGPT`，页面 `app://-/index.html`），通过 `window.__codexplusHostRoutingV1.forHost("local").manager.sendRequest("codexplus/thread/usage/inspect", { threadId })` 查看 Host 返回的用量。
 - 坑：Prettier 会重排代码，用字符串替换修改前先确认当前文本；ESLint 禁止非空断言 `!` 与动态 `delete`；测试中写死的时间断言要考虑事件异步处理（OpenCode 用例曾因此偶发失败）。
 - 本机参考数据位置：Pi `~/.pi/agent/sessions`、Claude Code `~/.claude/projects`、OpenCode `~/.local/share/opencode/opencode.db`（`session_message`）、dsh 通过 Adapter 读取、CodeBuddy `~/.codebuddy/projects`、WorkBuddy `~/.workbuddy-ai/projects`、Grok `~/.grok/sessions`、Hermes `~/.hermes/state.db`、OMP `~/.omp/agent/sessions`。models.dev 原始数据：`https://models.dev/api.json`。Claude Code 计价逻辑可从 `claude.exe` 的字符串中检索 `promptCacheWrite1hTokens`、`function UQe`。
 

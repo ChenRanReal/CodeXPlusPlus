@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { normalizeLegacyBase64ModelRef } from "@codexhost/harness-adapter";
+import { normalizeLegacyBase64ModelRef } from "@codexplus/harness-adapter";
 import {
   HARNESS_MODEL_LABEL_MAX_LENGTH,
   catalogModelForRef,
@@ -13,7 +13,7 @@ import {
   type HarnessModel,
   type HarnessModelCatalog,
   type HarnessModelRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 import {

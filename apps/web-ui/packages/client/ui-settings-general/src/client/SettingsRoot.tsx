@@ -37,13 +37,13 @@ const CONNECTING_MIN_VISIBLE_MS = 800;
 
 /** Nav glyph by section id; unknown ids fall back to the settings gear. */
 function navIcon(id: string) {
-  if (id === "account" || id === "codexhost-accounts")
+  if (id === "account" || id === "codexplus-accounts")
     return <IconUserOutlineMedium className={css.navIcon} size={16} />;
-  if (id === "models" || id === "codexhost-usage-statistics")
+  if (id === "models" || id === "codexplus-usage-statistics")
     return <IconDataOutlineMedium className={css.navIcon} size={16} />;
   if (id === "agent-presets")
     return <IconAgentPresetOutlineMedium className={css.navIcon} size={16} />;
-  if (id === "plugins" || id === "codexhost-connections")
+  if (id === "plugins" || id === "codexplus-connections")
     return <IconPersonalizationOutlineMedium className={css.navIcon} size={16} />;
   if (id === "archived-sessions")
     return <IconArchiveOutlineMedium className={css.navIcon} size={16} />;
@@ -166,7 +166,7 @@ export function SettingsRoot(props: SettingsRootComponentProps) {
   const { close, openSection } = actions;
   useEffect(() => {
     if (window.location.hash !== "#connect-devices") return;
-    openSection("codexhost-connect-devices");
+    openSection("codexplus-connect-devices");
     const url = new URL(window.location.href);
     url.hash = "";
     window.history.replaceState(window.history.state, "", url.href);

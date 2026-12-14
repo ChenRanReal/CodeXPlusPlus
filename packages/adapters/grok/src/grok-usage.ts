@@ -1,5 +1,5 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk";
-import { parseHostUsage, type HostUsage } from "@codexhost/harness-adapter";
+import { parseHostUsage, type HostUsage } from "@codexplus/harness-adapter";
 import type { GrokTransportEvent } from "./acp-transport.js";
 
 /** Grok documents `costUsdTicks` as integer ticks where 1 USD = 10^10. */

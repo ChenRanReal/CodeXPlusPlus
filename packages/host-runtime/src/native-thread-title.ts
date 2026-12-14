@@ -1,5 +1,5 @@
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
-import { threadTitleResultSchema, type ThreadTitleInput } from "@codexhost/shared-contracts";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
+import { threadTitleResultSchema, type ThreadTitleInput } from "@codexplus/shared-contracts";
 import type { NativeClientChannelDependencies } from "./native-client-channel.js";
 import { mcpDisableKey } from "./native-title-mcp.js";
 

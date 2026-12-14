@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义 GitHub Copilot 作为独立 Harness 在 codexhost 中的可观察行为，涵盖目标 Host 上的原生认证、持续可写会话、双向交互、历史恢复和产品接入。用户通过公共 Thread 操作使用 Copilot，并保留其原生能力、权限语义和会话归属。
+定义 GitHub Copilot 作为独立 Harness 在 codexplus 中的可观察行为，涵盖目标 Host 上的原生认证、持续可写会话、双向交互、历史恢复和产品接入。用户通过公共 Thread 操作使用 Copilot，并保留其原生能力、权限语义和会话归属。
 
 ## ADDED Requirements
 
@@ -29,7 +29,7 @@ Copilot SHALL 使用目标 Host 的原生认证上下文，在相同 OS 用户�
 #### Scenario: Stored native login is available
 
 - **WHEN** 用户已在目标 Host 登录 Copilot，凭据库可访问且不存在更高优先级的认证覆盖
-- **THEN** Copilot SHALL 使用该原生登录，无需在 codexhost 再次输入 Token
+- **THEN** Copilot SHALL 使用该原生登录，无需在 codexplus 再次输入 Token
 
 #### Scenario: Explicit environment authentication takes precedence
 

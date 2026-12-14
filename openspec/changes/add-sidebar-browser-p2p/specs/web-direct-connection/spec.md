@@ -24,10 +24,10 @@
 
 ### Requirement: 只在经中转入口访问时尝试
 
-只有页面经中转入口（codexhost Relay、Tailscale Funnel、Cloudflare Tunnel、frp、反向代理等）访问时，系统才 SHALL 尝试直连。本机访问、局域网直接访问、经 Tailscale 网络（含 Tailscale Serve）访问，以及其他不经中转的直接访问 MUST NOT 尝试直连，也 MUST NOT 查询 STUN。
+只有页面经中转入口（codexplus Relay、Tailscale Funnel、Cloudflare Tunnel、frp、反向代理等）访问时，系统才 SHALL 尝试直连。本机访问、局域网直接访问、经 Tailscale 网络（含 Tailscale Serve）访问，以及其他不经中转的直接访问 MUST NOT 尝试直连，也 MUST NOT 查询 STUN。
 
 #### Scenario: 经 Relay 访问
-- **WHEN** 手机经 codexhost Relay 地址打开 Web
+- **WHEN** 手机经 codexplus Relay 地址打开 Web
 - **THEN** 页面在后台尝试直连
 
 #### Scenario: 同一 Wi-Fi 访问

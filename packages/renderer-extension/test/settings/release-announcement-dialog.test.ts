@@ -1,4 +1,4 @@
-import type { ReleaseAnnouncement } from "@codexhost/shared-contracts";
+import type { ReleaseAnnouncement } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {

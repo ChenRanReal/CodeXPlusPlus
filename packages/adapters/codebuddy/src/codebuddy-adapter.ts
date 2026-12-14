@@ -12,8 +12,8 @@ import type {
   OpenSessionInput,
   ReadStoredHistoryInput,
   StoredHistory,
-} from "@codexhost/harness-adapter";
-import { harnessInspectionSchema, type HarnessCommandCatalog } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { harnessInspectionSchema, type HarnessCommandCatalog } from "@codexplus/shared-contracts";
 
 export interface CodeBuddyAccountStoreLike {
   readonly addMode?: "login" | "apiKey";
@@ -31,7 +31,7 @@ import {
   type CodeBuddyInvocationFactory,
 } from "./acp-client.js";
 import { codeBuddyDiscoverySpec, codeBuddyInvocation } from "./command.js";
-import { resolveHarnessExecutable } from "@codexhost/harness-discovery";
+import { resolveHarnessExecutable } from "@codexplus/harness-discovery";
 import {
   CODEBUDDY_RUNTIME_PROFILE,
   CodeBuddyError,
@@ -57,7 +57,7 @@ import { addCodeBuddyThinkingOptions, readCodeBuddyNativeModels } from "./native
 import { CodeBuddySessionImport } from "./session-import.js";
 import { CodeBuddySession, type CodeBuddyHistoryReader } from "./session.js";
 import { readCodeBuddyChild } from "./subagent-history.js";
-import type { HarnessSubagentCapability } from "@codexhost/harness-adapter";
+import type { HarnessSubagentCapability } from "@codexplus/harness-adapter";
 import { CODEBUDDY_COMMAND_CATALOG, nativeCommandsEnabled } from "./slash-commands.js";
 
 export interface CodeBuddyAdapterOptions {

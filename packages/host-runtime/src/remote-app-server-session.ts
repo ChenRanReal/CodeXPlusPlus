@@ -38,7 +38,7 @@ export function attachRemoteAppServerSession(options: {
     try {
       session.close();
     } catch (error) {
-      diagnosticOutput.write(`codexhost app-server close: ${String(error)}\n`);
+      diagnosticOutput.write(`codexplus app-server close: ${String(error)}\n`);
     }
   };
   const disconnect = () => {
@@ -49,7 +49,7 @@ export function attachRemoteAppServerSession(options: {
       try {
         session.disconnect();
       } catch (error) {
-        diagnosticOutput.write(`codexhost app-server disconnect: ${String(error)}\n`);
+        diagnosticOutput.write(`codexplus app-server disconnect: ${String(error)}\n`);
         close();
       }
     };
@@ -92,7 +92,7 @@ export function attachRemoteAppServerSession(options: {
         socket.close(1011, "Host Runtime exited");
     })
     .catch((error: unknown) => {
-      diagnosticOutput.write(`codexhost app-server: ${String(error)}\n`);
+      diagnosticOutput.write(`codexplus app-server: ${String(error)}\n`);
       if (socket.readyState === socket.OPEN)
         socket.close(
           1011,

@@ -63,7 +63,7 @@ function hostRequiredView(
 
 /**
  * A settings page that needs the running Host. Without one it shows how to
- * start codexhost (or the offline fallback), and switches when the Host
+ * start codexplus (or the offline fallback), and switches when the Host
  * appears or disappears.
  */
 export function hostPage(

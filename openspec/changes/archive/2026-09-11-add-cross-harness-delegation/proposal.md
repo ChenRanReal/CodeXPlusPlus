@@ -1,15 +1,15 @@
 ## Why
 
-codexhost 已经能在 Codex Desktop 中并行运行多个 Harness，但每个 Thread 是彼此隔离的孤岛。不同 Harness 各有所长，用户经常需要在 Harness A 的对话里把某个具体任务交给更擅长它的 Harness B，再由 A 汇总结果。
+codexplus 已经能在 Codex Desktop 中并行运行多个 Harness，但每个 Thread 是彼此隔离的孤岛。不同 Harness 各有所长，用户经常需要在 Harness A 的对话里把某个具体任务交给更擅长它的 Harness B，再由 A 汇总结果。
 
 今天要做到这件事，用户必须自己新开会话、手工复制上下文、来回切换窗口，A 完全无从参与。缺的不是渲染能力（子会话本来就能显示），而是一条「A 能发起、能拿回结果」的委派通路。
 
 ## What Changes
 
-- 新增 `codexhost delegate start`：由 Harness A 发起，为目标 Harness 创建归属它自己的会话与一个**普通可写**子 Thread，并使其出现在 Codex Desktop 会话列表中。委派 Session 默认采用目标 Harness 的无人值守执行策略：由各 Adapter 将统一执行意图转换为自身原生权限配置；Claude Code 使用 `auto` Permission Mode，DeepSeek Harness 使用最新版 Remote Command API 切换到 `danger-full-access` 并确认 `approval/policy=never`，原生 Codex 使用 `approvalPolicy: "never"` 与 `danger-full-access`。
-- 新增由共享 Agent Skill 承载的委派触发：codexhost 安装两份内容完全一致的薄 Skill，分别位于 `~/.agents/skills/codexhost-delegation/SKILL.md` 与 `~/.claude/skills/codexhost-delegation/SKILL.md`。前者覆盖读取共享 Agent Skills 根目录的发起方，后者兼容 Claude Code；Skill 只解释委派语法并要求先运行 `codexhost delegate --help`，不复制完整命令文档。Host 不在用户 Turn 中注入提示，也不改写原生 Codex 请求。
+- 新增 `codexplus delegate start`：由 Harness A 发起，为目标 Harness 创建归属它自己的会话与一个**普通可写**子 Thread，并使其出现在 Codex Desktop 会话列表中。委派 Session 默认采用目标 Harness 的无人值守执行策略：由各 Adapter 将统一执行意图转换为自身原生权限配置；Claude Code 使用 `auto` Permission Mode，DeepSeek Harness 使用最新版 Remote Command API 切换到 `danger-full-access` 并确认 `approval/policy=never`，原生 Codex 使用 `approvalPolicy: "never"` 与 `danger-full-access`。
+- 新增由共享 Agent Skill 承载的委派触发：codexplus 安装两份内容完全一致的薄 Skill，分别位于 `~/.agents/skills/codexplus-delegation/SKILL.md` 与 `~/.claude/skills/codexplus-delegation/SKILL.md`。前者覆盖读取共享 Agent Skills 根目录的发起方，后者兼容 Claude Code；Skill 只解释委派语法并要求先运行 `codexplus delegate --help`，不复制完整命令文档。Host 不在用户 Turn 中注入提示，也不改写原生 Codex 请求。
 - 新增 Delegation 关系持久化：父子 Thread 关系与可选 Request ID 幂等，独立于 Thread 记录保存；省略 Request ID 时在有界时间窗内按父 Thread、目标 Harness 与任务文本去重。Host 不根据任务文本自动触发委派，Host 投递的任务 Turn 也不依赖 Skill。
-- 新增 `codexhost thread read|wait|list`：接受用户提供的 Thread 标识（裸 ID 或 `codex://threads/<id>` 深度链接），可观察外部 Harness Thread 与原生 Codex Thread，不限于自己委派出去的。`read` 默认只返回状态、最新可见进度与最终 Agent 消息，按需通过 `--view messages` 分页读取用户/Agent 可见消息；首版不返回工具调用、工具输出或 reasoning summary。
+- 新增 `codexplus thread read|wait|list`：接受用户提供的 Thread 标识（裸 ID 或 `codex://threads/<id>` 深度链接），可观察外部 Harness Thread 与原生 Codex Thread，不限于自己委派出去的。`read` 默认只返回状态、最新可见进度与最终 Agent 消息，按需通过 `--view messages` 分页读取用户/Agent 可见消息；首版不返回工具调用、工具输出或 reasoning summary。
 - 新增原生 Codex 作为委派目标：通过对官方 App Server 的带外请求创建原生 Thread、投递任务并跟踪其通知以提取结果。
 - 将委派创建与结果观察解耦：`delegate start` 创建子 Thread 后立即返回，发起方 Agent 自主选择通过 `thread read` 读取、通过有界 `thread wait` 等待、稍后再检查，或不再跟踪。Host 不在子任务完成后主动向父 Session 注入结果或唤醒父 Agent。
 - CLI 不做 Runtime 发现：Host 向它拉起的 Harness 进程提供 CLI 路径、Runtime 端点与令牌，并通过显式白名单把这些连接参数放行给官方 App Server 进程，使原生 Codex 的工具调用也能连回同一 Runtime。

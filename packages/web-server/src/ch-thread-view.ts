@@ -8,7 +8,7 @@ import {
   type ClientThreadSnapshot,
   type WebFileDiff,
   type WebTurnFileSummary,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { conversationItems } from "./ch-file-operations.ts";
 import { SessionLog, type ProjectionListener } from "./session-log.ts";
 import { threadListTitle } from "./ch-thread-title.ts";
@@ -33,8 +33,8 @@ export interface ChTurn {
   id: string;
   status: string;
   items: ChItem[];
-  codexhostFileOperations?: ClientFileOperation[] | undefined;
-  codexhostTurnOutcome?: ClientThreadSnapshot["turnsPage"]["data"][number]["codexhostTurnOutcome"];
+  codexplusFileOperations?: ClientFileOperation[] | undefined;
+  codexplusTurnOutcome?: ClientThreadSnapshot["turnsPage"]["data"][number]["codexplusTurnOutcome"];
   /** Native Turn boundaries in Unix seconds. */
   startedAt?: number | null;
   completedAt?: number | null;
@@ -59,7 +59,7 @@ export interface ChThread {
   forkedFromId?: string | null;
   canAcceptDirectInput?: boolean;
   [THREAD_STEER_STRICT_TARGET_FIELD]?: boolean;
-  codexhostImportSource?: ClientThreadImportSource | undefined;
+  codexplusImportSource?: ClientThreadImportSource | undefined;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -142,7 +142,7 @@ function itemOf(
         type: "agentMessage",
         itemId,
         // Web resolves Markdown paths itself; Desktop media escaping is not its wire format.
-        text: String(item.codexhostNativeText ?? item.text ?? ""),
+        text: String(item.codexplusNativeText ?? item.text ?? ""),
       };
     case "reasoning":
       return {
@@ -239,8 +239,8 @@ function finished(status: string): boolean {
   return status !== "inProgress" && status !== "running";
 }
 function outcome(turn: ChTurn): TurnOutcomeShape {
-  if (turn.status === "completed" && turn.codexhostTurnOutcome?.status === "unknown")
-    return turn.codexhostTurnOutcome;
+  if (turn.status === "completed" && turn.codexplusTurnOutcome?.status === "unknown")
+    return turn.codexplusTurnOutcome;
   return turn.status === "failed"
     ? {
         status: "failed",
@@ -438,7 +438,7 @@ export class ChThreadView {
     }
     Object.assign(this.thread, thread);
     this.log.setProjection("title", threadListTitle(thread));
-    this.log.setProjection("codexhostImportSource", thread.codexhostImportSource ?? null);
+    this.log.setProjection("codexplusImportSource", thread.codexplusImportSource ?? null);
     this.log.setProjection("sessionListMetadata", {
       blank: thread.turns.length === 0,
       lastPromptAt: thread.updatedAt * 1000,
@@ -456,7 +456,7 @@ export class ChThreadView {
           ? (thread.turns.findLast((turn) => !finished(turn.status))?.id ?? null)
           : null,
     );
-    this.log.setProjection("codexhostToolOutput", Object.fromEntries(this.liveOutput));
+    this.log.setProjection("codexplusToolOutput", Object.fromEntries(this.liveOutput));
     this.publishMessageTimes();
     this.publishFileChanges();
   }
@@ -484,7 +484,7 @@ export class ChThreadView {
   private publishMessageTimes(): void {
     // Journal replay clocks may be synthetic; message labels require native boundaries.
     this.log.setProjection(
-      "codexhostTurnTimes",
+      "codexplusTurnTimes",
       Object.fromEntries(
         this.thread.turns.flatMap((turn) => {
           const view = this.turns.get(turn.id);
@@ -523,10 +523,10 @@ export class ChThreadView {
   }
 
   private publishFileChanges(): void {
-    const previous = this.log.projections.codexhostTurnChanges as
+    const previous = this.log.projections.codexplusTurnChanges as
       Record<number, WebTurnFileSummary[]> | undefined;
     this.log.setProjection(
-      "codexhostTurnChanges",
+      "codexplusTurnChanges",
       Object.fromEntries(
         this.thread.turns.flatMap((turn) => {
           const view = this.turns.get(turn.id);
@@ -700,7 +700,7 @@ export class ChThreadView {
         // Older Hosts only expose a mutable Turn summary, not individual calls.
         // Keep that one row open until the Turn closes; never invent extra calls.
         const legacySummary =
-          projected.type === "fileChange" && turn.codexhostFileOperations === undefined;
+          projected.type === "fileChange" && turn.codexplusFileOperations === undefined;
         if (itemOutcome && (!legacySummary || complete)) {
           if (!view.started.has(item.id)) {
             view.projector.itemStarted(projected);

@@ -5,7 +5,7 @@ import {
   type SessionTodoGroup,
   type SessionTodoRequest,
   type SessionTodoSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererModelClient } from "../renderer-model-client.js";
 import type { RendererSettingsPageDefinition } from "./core.js";
@@ -134,7 +134,7 @@ export function createSessionTodoUi(options: {
   /** Keep the composer button beside the Agent icon, not inside its 30px box. */
   function placeInspector(anchor: HTMLElement) {
     const parent = anchor.parentElement;
-    if (parent && anchor.hasAttribute("data-codexhost-agent-control")) {
+    if (parent && anchor.hasAttribute("data-codexplus-agent-control")) {
       if (inspector.parentElement === parent && inspector.previousElementSibling === anchor) return;
       parent.insertBefore(inspector, anchor.nextSibling);
       return;

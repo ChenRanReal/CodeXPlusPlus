@@ -7,7 +7,7 @@ import {
   type UsageStatisticsRange,
   type UsageStatisticsResult,
   type UsageStatisticsSession,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { h } from "../dom.js";
 import { usageModelLabel } from "../usage/model-labels.js";
@@ -83,13 +83,13 @@ export type {
 type Granularity = "day" | "week" | "month";
 
 /** Console Host method that names the installed Harness plugins. */
-const HARNESS_PLUGIN_LIST_METHOD = "codexhost/harness/plugins/list";
+const HARNESS_PLUGIN_LIST_METHOD = "codexplus/harness/plugins/list";
 const POLL_MS = 2_000;
 /** Filter key of the requests whose record names no Model or project; never a real value. */
 const UNKNOWN = "\u0000unknown";
 const OTHERS = "\u0000others";
 /** Per-viewer view state: range, measure, filters and refresh survive leaving the page. */
-const VIEW_STORAGE_KEY = "codexhost.console.usageStatistics.view.v2";
+const VIEW_STORAGE_KEY = "codexplus.console.usageStatistics.view.v2";
 const AUTO_REFRESH_CHOICES = [0, 30_000, 60_000, 300_000] as const;
 const TABLE_LIMIT = 6;
 const SESSION_LIMIT = 10;
@@ -1304,7 +1304,7 @@ export function createUsageStatisticsPage(
         }
         download(
           document,
-          `codexhost-usage-${result.range}-${result.to}.csv`,
+          `codexplus-usage-${result.range}-${result.to}.csv`,
           `${lines.join("\n")}\n`,
           "text/csv;charset=utf-8",
         );

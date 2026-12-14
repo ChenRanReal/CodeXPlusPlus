@@ -7,8 +7,8 @@ import type {
   HarnessSession,
   HarnessSessionState,
   HarnessThinkingOptionId,
-} from "@codexhost/harness-adapter";
-import type { StoredDelegationRecordV1, StoredThreadRecordV1 } from "@codexhost/mapping-store";
+} from "@codexplus/harness-adapter";
+import type { StoredDelegationRecordV1, StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   encodeExternalTransportSelection,
   transportModelIdForHarness,
@@ -16,13 +16,13 @@ import {
   type ExternalThreadRpcError,
   type JsonObject,
   type RoutedHarnessId,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   hostTurnIdSchema,
   type HarnessDelegationDefault,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   DELEGATION_THREAD_ID_ENV,
@@ -65,7 +65,7 @@ import {
 } from "./external-thread-repository.js";
 import { readNativeWorkspaceSnapshot } from "./native-workspace-snapshot.js";
 import { runThreadHandoff } from "./thread-handoff-run.js";
-import { codexhostDataDirectory } from "./external-clients.js";
+import { codexplusDataDirectory } from "./external-clients.js";
 import type { ExternalThread, ExternalThreadRuntime } from "./external-thread-runtime.js";
 
 const IMPLICIT_DEDUPLICATION_MS = 30_000;
@@ -611,7 +611,7 @@ export class HarnessDelegationCoordinator {
       runThreadHandoff(
         {
           now: () => new Date(),
-          dataDirectory: codexhostDataDirectory(this.#environment),
+          dataDirectory: codexplusDataDirectory(this.#environment),
           locate: (id) => this.#externalRuntime.locate(id),
           readLive: async (id) => {
             const { thread, turns, busy } = await this.#readExternalThread(id);
@@ -1067,8 +1067,8 @@ export class HarnessDelegationCoordinator {
       harnessId,
       status: "running",
       next: {
-        read: `codexhost thread read ${threadId}`,
-        wait: `codexhost thread wait ${threadId} --timeout-ms 30000`,
+        read: `codexplus thread read ${threadId}`,
+        wait: `codexplus thread wait ${threadId} --timeout-ms 30000`,
       },
     };
   }
@@ -1094,8 +1094,8 @@ export class HarnessDelegationCoordinator {
         ? { configuration }
         : {}),
       next: {
-        read: `codexhost thread read ${threadId}`,
-        wait: `codexhost thread wait ${threadId} --timeout-ms 30000`,
+        read: `codexplus thread read ${threadId}`,
+        wait: `codexplus thread wait ${threadId} --timeout-ms 30000`,
       },
     };
   }

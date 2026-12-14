@@ -13,7 +13,7 @@ import { SHELL_EVENTS_PATH, WebShellReload } from "../src/web-hmr.ts";
 const PLUGIN = "@fixture/alpha";
 
 function fixture(): { root: string; bundle: string; shell: string } {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-web-hmr-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-web-hmr-"));
   const dir = join(root, "packages/client/alpha");
   mkdirSync(join(dir, "lib"), { recursive: true });
   writeFileSync(

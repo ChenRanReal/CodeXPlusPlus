@@ -10,16 +10,16 @@ import {
   voiceTranscribeResultSchema,
   voiceStatusResultSchema,
   type VoiceTranscribeResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import { RpcError, type RpcRegistry } from "./transport.ts";
 
 type VoiceHost = Pick<ChHostClient, "request">;
 
 export function registerVoiceStatus(rpc: RpcRegistry, host: VoiceHost): void {
-  rpc.register("codexhost/voice/status", async () => {
+  rpc.register("codexplus/voice/status", async () => {
     try {
-      return voiceStatusResultSchema.parse(await host.request("codexhost/voice/status", {}));
+      return voiceStatusResultSchema.parse(await host.request("codexplus/voice/status", {}));
     } catch {
       return { available: false };
     }
@@ -84,7 +84,7 @@ export async function serveVoiceTranscription(
     }
     let result: unknown;
     try {
-      result = await host.request("codexhost/voice/transcribe", { path, mimeType });
+      result = await host.request("codexplus/voice/transcribe", { path, mimeType });
     } catch (error) {
       send(200, voiceFailure(hostIncompatible(error) ? "host-incompatible" : "network"));
       return;

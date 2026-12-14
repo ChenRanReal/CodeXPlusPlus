@@ -5,7 +5,7 @@ import {
   newerInstallationVersion,
   runInstallationCommand,
   versionFromOutput,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { resolveAntigravityExecutable } from "./command.js";
 
 /** Manifest host embedded in the agy updater. */

@@ -2,8 +2,8 @@ import {
   validateHostQuestionResponse,
   type HostQuestionInteraction,
   type HostQuestionResponse,
-} from "@codexhost/harness-adapter";
-import { threadQuestionSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { threadQuestionSchema } from "@codexplus/shared-contracts";
 
 export function usesSharedQuestionCard(interaction: HostQuestionInteraction): boolean {
   return interaction.questions.some((question) => question.type === "choice" && question.multiple);

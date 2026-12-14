@@ -8,7 +8,7 @@ import {
   UPDATE_RUNTIME_ENV,
   parseDistributionMetadata,
   resolveInstalledUpdateContext,
-} from "@codexhost/update-manager";
+} from "@codexplus/update-manager";
 
 const roots: string[] = [];
 afterEach(async () => Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true }))));
@@ -23,7 +23,7 @@ function runtimeEnvironment(root: string): NodeJS.ProcessEnv {
   return {
     HOME: path.join(root, "home"),
     [UPDATE_RUNTIME_ENV.launcherPid]: "4321",
-    [UPDATE_RUNTIME_ENV.launcherExecutable]: path.join(root, "bin", "codexhost"),
+    [UPDATE_RUNTIME_ENV.launcherExecutable]: path.join(root, "bin", "codexplus"),
     [UPDATE_RUNTIME_ENV.runtimeDescriptorPath]: path.join(
       root,
       "runtime",
@@ -36,15 +36,15 @@ function runtimeEnvironment(root: string): NodeJS.ProcessEnv {
 
 describe("installed update context", () => {
   it("resolves a macOS installer from its App resource layout", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-distribution-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-distribution-"));
     roots.push(root);
-    const app = path.join(root, "codexhost.app");
+    const app = path.join(root, "codexplus.app");
     const host = path.join(app, "Contents", "Resources", "app", "host-runtime.mjs");
     await file(host);
-    await file(path.join(app, "Contents", "Resources", "libexec", "codexhost-updater"));
-    await file(path.join(root, "bin", "codexhost"));
+    await file(path.join(app, "Contents", "Resources", "libexec", "codexplus-updater"));
+    await file(path.join(root, "bin", "codexplus"));
     await file(
-      path.join(app, "Contents", "Resources", "app", "codexhost-distribution.json"),
+      path.join(app, "Contents", "Resources", "app", "codexplus-distribution.json"),
       JSON.stringify({
         schemaVersion: 1,
         version: "1.2.3",
@@ -68,14 +68,14 @@ describe("installed update context", () => {
   });
 
   it("resolves a Linux archive installation from its extracted directory", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-distribution-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-distribution-"));
     roots.push(root);
-    const installRoot = path.join(root, "codexhost");
+    const installRoot = path.join(root, "codexplus");
     const host = path.join(installRoot, "app", "host-runtime.mjs");
     await file(host);
-    await file(path.join(installRoot, "libexec", "codexhost-updater"));
+    await file(path.join(installRoot, "libexec", "codexplus-updater"));
     await file(
-      path.join(installRoot, "app", "codexhost-distribution.json"),
+      path.join(installRoot, "app", "codexplus-distribution.json"),
       JSON.stringify({
         schemaVersion: 1,
         version: "1.2.3",
@@ -98,37 +98,37 @@ describe("installed update context", () => {
         kind: "linux-archive",
         options: {
           installRoot,
-          updaterExecutable: path.join(installRoot, "libexec", "codexhost-updater"),
+          updaterExecutable: path.join(installRoot, "libexec", "codexplus-updater"),
         },
       },
     });
   });
 
   it("resolves npm only from explicit absolute npm runtime paths", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-npm-distribution-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-npm-distribution-"));
     roots.push(root);
     const packageRoot = path.join(root, "platform-package");
     const host = path.join(packageRoot, "app", "host-runtime.mjs");
     const environment = runtimeEnvironment(root);
-    delete environment.CODEXHOST_CONTROL_PORT;
-    delete environment.CODEXHOST_CONTROL_NONCE;
+    delete environment.CODEXPLUS_CONTROL_PORT;
+    delete environment.CODEXPLUS_CONTROL_NONCE;
     environment[UPDATE_RUNTIME_ENV.serviceManaged] = "1";
-    environment.CODEXHOST_DATA_DIR = path.join(root, "host-data");
+    environment.CODEXPLUS_DATA_DIR = path.join(root, "host-data");
     Object.assign(environment, {
       [UPDATE_RUNTIME_ENV.npmNodePath]: path.join(root, "node"),
       [UPDATE_RUNTIME_ENV.npmCliPath]: path.join(root, "npm-cli.js"),
-      [UPDATE_RUNTIME_ENV.npmLauncherPath]: path.join(root, "codexhost.js"),
+      [UPDATE_RUNTIME_ENV.npmLauncherPath]: path.join(root, "codexplus.js"),
       [UPDATE_RUNTIME_ENV.npmPackageRoot]: packageRoot,
     });
     await Promise.all([
       file(host),
-      file(path.join(packageRoot, "libexec", "codexhost-updater")),
-      file(path.join(root, "bin", "codexhost")),
+      file(path.join(packageRoot, "libexec", "codexplus-updater")),
+      file(path.join(root, "bin", "codexplus")),
       file(path.join(root, "node")),
       file(path.join(root, "npm-cli.js")),
-      file(path.join(root, "codexhost.js")),
+      file(path.join(root, "codexplus.js")),
       file(
-        path.join(packageRoot, "app", "codexhost-distribution.json"),
+        path.join(packageRoot, "app", "codexplus-distribution.json"),
         JSON.stringify({
           schemaVersion: 1,
           version: "1.2.3",
@@ -150,7 +150,7 @@ describe("installed update context", () => {
       common: {
         serviceManaged: true,
         restartTarget: "web",
-        dataDirectory: environment.CODEXHOST_DATA_DIR,
+        dataDirectory: environment.CODEXPLUS_DATA_DIR,
       },
       installation: { kind: "npm", options: { packageRoot } },
     });
@@ -173,7 +173,7 @@ describe("installed update context", () => {
   ] as const)(
     "resolves a %s npm installation without enabling installer updates",
     async (target, architecture) => {
-      const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-linux-npm-distribution-"));
+      const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-linux-npm-distribution-"));
       roots.push(root);
       const packageRoot = path.join(root, "platform-package");
       const host = path.join(packageRoot, "app", "host-runtime.mjs");
@@ -181,18 +181,18 @@ describe("installed update context", () => {
       Object.assign(environment, {
         [UPDATE_RUNTIME_ENV.npmNodePath]: path.join(root, "node"),
         [UPDATE_RUNTIME_ENV.npmCliPath]: path.join(root, "npm-cli.js"),
-        [UPDATE_RUNTIME_ENV.npmLauncherPath]: path.join(root, "codexhost.js"),
+        [UPDATE_RUNTIME_ENV.npmLauncherPath]: path.join(root, "codexplus.js"),
         [UPDATE_RUNTIME_ENV.npmPackageRoot]: packageRoot,
       });
       await Promise.all([
         file(host),
-        file(path.join(packageRoot, "libexec", "codexhost-updater")),
-        file(path.join(root, "bin", "codexhost")),
+        file(path.join(packageRoot, "libexec", "codexplus-updater")),
+        file(path.join(root, "bin", "codexplus")),
         file(path.join(root, "node")),
         file(path.join(root, "npm-cli.js")),
-        file(path.join(root, "codexhost.js")),
+        file(path.join(root, "codexplus.js")),
         file(
-          path.join(packageRoot, "app", "codexhost-distribution.json"),
+          path.join(packageRoot, "app", "codexplus-distribution.json"),
           JSON.stringify({
             schemaVersion: 1,
             version: "1.2.3",

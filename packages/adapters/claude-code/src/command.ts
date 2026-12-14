@@ -6,9 +6,9 @@ import {
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoveryDependencies,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
-export { withNodeRuntimeOnPath } from "@codexhost/harness-discovery";
+export { withNodeRuntimeOnPath } from "@codexplus/harness-discovery";
 
 export class ClaudeCodeExecutableError extends Error {
   readonly code = "CLAUDE_NOT_FOUND";
@@ -19,7 +19,7 @@ const CLAUDE_NPM_PACKAGE_BIN = "node_modules/@anthropic-ai/claude-code/bin";
 export const claudeCodeDiscoverySpec: HarnessDiscoverySpec = {
   id: "claude-code",
   command: "claude",
-  commandEnvironmentVariable: "CODEXHOST_CLAUDE_COMMAND",
+  commandEnvironmentVariable: "CODEXPLUS_CLAUDE_COMMAND",
   installRoots: {
     posix: [
       "~/.npm-global/bin",

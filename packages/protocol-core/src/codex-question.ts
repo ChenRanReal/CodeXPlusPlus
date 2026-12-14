@@ -1,5 +1,5 @@
-import type { HostQuestionInteraction, HostQuestionResponse } from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/shared-contracts";
+import type { HostQuestionInteraction, HostQuestionResponse } from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/shared-contracts";
 
 export interface CodexQuestionRequestProjection {
   request: JsonObject;

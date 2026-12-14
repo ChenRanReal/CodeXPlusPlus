@@ -1,9 +1,9 @@
-import { packageMetadata as harnessAdapter } from "@codexhost/harness-adapter";
-import { packageMetadata as mappingStore } from "@codexhost/mapping-store";
-import { WORKSPACE_CONTRACT_VERSION } from "@codexhost/shared-contracts";
+import { packageMetadata as harnessAdapter } from "@codexplus/harness-adapter";
+import { packageMetadata as mappingStore } from "@codexplus/mapping-store";
+import { WORKSPACE_CONTRACT_VERSION } from "@codexplus/shared-contracts";
 
-export { jsonRpcRequestSchema, jsonRpcSuccessResponseSchema } from "@codexhost/shared-contracts";
-export type { JsonObject, JsonRpcId, JsonRpcRequest, JsonValue } from "@codexhost/shared-contracts";
+export { jsonRpcRequestSchema, jsonRpcSuccessResponseSchema } from "@codexplus/shared-contracts";
+export type { JsonObject, JsonRpcId, JsonRpcRequest, JsonValue } from "@codexplus/shared-contracts";
 export { projectCodexApprovalRequest } from "./codex-approval.js";
 export type { CodexApprovalRequestProjection } from "./codex-approval.js";
 export { projectCodexQuestionRequest } from "./codex-question.js";
@@ -117,7 +117,7 @@ export {
 } from "./jsonl.js";
 
 export const packageMetadata = {
-  name: "@codexhost/protocol-core",
+  name: "@codexplus/protocol-core",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
   dependencies: [harnessAdapter.name, mappingStore.name],
 } as const;

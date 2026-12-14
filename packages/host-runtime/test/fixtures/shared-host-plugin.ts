@@ -3,13 +3,13 @@ import { mkdirSync, readFileSync, writeFileSync, appendFileSync, existsSync } fr
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
-import { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
-import { harnessIdSchema, harnessModelCatalogSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
+import { harnessIdSchema, harnessModelCatalogSchema } from "@codexplus/shared-contracts";
 
 export function createHarnessAdapter(context: HarnessPluginContext): HarnessAdapter {
-  const data = context.environment.CODEXHOST_DATA_DIR;
+  const data = context.environment.CODEXPLUS_DATA_DIR;
   if (!data) throw new Error("Native fixture requires an isolated Host data directory");
   const root = join(data, "fixture-native");
   mkdirSync(root, { recursive: true });

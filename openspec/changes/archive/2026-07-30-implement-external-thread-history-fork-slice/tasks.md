@@ -31,7 +31,7 @@
 
 ## 5. Renderer ownership restoration
 
-- [x] 5.1 Add the fixed browser-safe `codexhost/thread/inspect` client and Host handler without exposing Native refs or generic requests
+- [x] 5.1 Add the fixed browser-safe `codexplus/thread/inspect` client and Host handler without exposing Native refs or generic requests
 - [x] 5.2 Initialize unbound conversation Composers from generation-scoped Host ownership as locked external or official Codex state
 - [x] 5.3 Apply Host-confirmed Pi Model state, block unresolved external submission, and ignore stale or mismatched inspection results
 - [x] 5.4 Add Renderer controller, client, DOM state, fork mount, revisit, failure, and stale-response tests

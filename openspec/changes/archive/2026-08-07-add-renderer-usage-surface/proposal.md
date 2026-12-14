@@ -4,7 +4,7 @@ Pi 的 Host Usage 已经能够获得最近一次缓存命中率和累计成本�
 
 ## What Changes
 
-- 在 Composer 底部工具栏的原生上下文圆圈左侧增加 codexhost 自有 Usage 控件。
+- 在 Composer 底部工具栏的原生上下文圆圈左侧增加 codexplus 自有 Usage 控件。
 - 在控件折叠状态显示最近一次缓存命中率和累计估算成本，例如 `CH 99.9% · $0.168`。
 - 点击控件显示当前上下文、缓存 Token、输入输出 Token 和 Session 成本等可用字段。
 - 为已有 External Thread 增加受限的 Usage 快照读取，使 Renderer 能初始化和刷新当前线程显示。

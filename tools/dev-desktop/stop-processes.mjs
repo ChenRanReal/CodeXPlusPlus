@@ -19,7 +19,7 @@ export async function listUserProcesses({
       "-Command",
       String.raw`$ErrorActionPreference = 'Stop'
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-Get-CimInstance Win32_Process -Filter "Name = 'node.exe' OR Name = 'codexhost.exe' OR Name = 'codexhost-shim.exe'" |
+Get-CimInstance Win32_Process -Filter "Name = 'node.exe' OR Name = 'codexplus.exe' OR Name = 'codexplus-shim.exe'" |
   Where-Object { (Invoke-CimMethod -InputObject $_ -MethodName GetOwnerSid).Sid -eq $sid } |
   Select-Object @{n='pid';e={$_.ProcessId}},@{n='parentPid';e={$_.ParentProcessId}},@{n='created';e={$_.CreationDate.ToString('o')}},@{n='command';e={$_.CommandLine}} |
   ConvertTo-Json -Compress`,
@@ -78,12 +78,12 @@ function executable(command, name) {
 export function isRemoteAppServerListener(candidate) {
   return (
     typeof candidate?.command === "string" &&
-    candidate.command.trim() === "codexhost remote app-server listener"
+    candidate.command.trim() === "codexplus remote app-server listener"
   );
 }
 
 export function launcherProcess(candidate) {
-  return typeof candidate?.command === "string" ? executable(candidate.command, "codexhost") : null;
+  return typeof candidate?.command === "string" ? executable(candidate.command, "codexplus") : null;
 }
 
 const sourceEntries = [
@@ -103,7 +103,7 @@ const packedEntries = [
   ["console", "app/console-server.mjs"],
 ];
 
-/** Only entrypoints launched by codexhost; arbitrary Node CLI flags are not interpreted. */
+/** Only entrypoints launched by codexplus; arbitrary Node CLI flags are not interpreted. */
 export async function identifyStopTarget(candidate, { json = readJson } = {}) {
   if (typeof candidate.command !== "string") return null;
   if (launcherProcess(candidate)?.rest.startsWith("web-service serve ")) {
@@ -133,15 +133,15 @@ export async function identifyStopTarget(candidate, { json = readJson } = {}) {
       const root = entry.slice(0, -suffix.length - 1);
       if (kind === "watch" && !/(?:^|\s)--watch(?:\s|$)/u.test(rest)) return null;
       if (kind === "console" && rest !== "serve") return null;
-      const shared = kind === "host" && /(?:^|\s)--codexhost-shared-host(?:\s|$)/u.test(rest);
+      const shared = kind === "host" && /(?:^|\s)--codexplus-shared-host(?:\s|$)/u.test(rest);
       // A shared Host's native supervisor is verified by the stop orchestrator.
       if (!shared) {
         const manifest = await json(`${root}/package.json`);
-        const distribution = !source ? await json(`${root}/app/codexhost-distribution.json`) : null;
+        const distribution = !source ? await json(`${root}/app/codexplus-distribution.json`) : null;
         if (
           source
-            ? manifest?.name !== "codexhost"
-            : manifest?.name !== "codexhost-web" &&
+            ? manifest?.name !== "codexplus"
+            : manifest?.name !== "codexplus-web" &&
               !(
                 distribution?.schemaVersion === 1 &&
                 ["npm", "installer"].includes(distribution.distribution)

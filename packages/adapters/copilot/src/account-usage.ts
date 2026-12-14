@@ -1,10 +1,10 @@
 import type { CopilotSession } from "@github/copilot-sdk";
-import { parseHarnessAccountCredits } from "@codexhost/harness-adapter";
+import { parseHarnessAccountCredits } from "@codexplus/harness-adapter";
 import {
   harnessAccountSnapshotSchema,
   type AccountCreditsSnapshot,
   type HarnessAccountSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 type Quota = Awaited<ReturnType<CopilotSession["rpc"]["quota"]["refresh"]>>;
 type Window = NonNullable<AccountCreditsSnapshot["productUsage"]>[number];

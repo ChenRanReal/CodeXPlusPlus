@@ -5,7 +5,7 @@ import {
   groupAccountCreditsWindows,
   type AccountBalanceSnapshot,
   type AccountCreditsSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererSettingsLocale } from "./settings/localization.js";
 
@@ -171,7 +171,7 @@ function renderCreditsBar(
   height: string = "6px",
 ): HTMLDivElement {
   const track = document.createElement("div");
-  track.dataset.codexhostCreditsBar = "";
+  track.dataset.codexplusCreditsBar = "";
   track.style.height = height;
   track.style.borderRadius = "9999px";
   track.style.background = "color-mix(in srgb, currentColor 16%, transparent)";
@@ -203,8 +203,8 @@ function renderResetLine(
 ): HTMLDivElement {
   const exact = resetLabel(resetsAt, locale, messages);
   const reset = document.createElement("div");
-  reset.dataset.codexhostResetAt = resetsAt;
-  reset.dataset.codexhostResetLocale = locale;
+  reset.dataset.codexplusResetAt = resetsAt;
+  reset.dataset.codexplusResetLocale = locale;
   reset.textContent = formatAccountCreditsResetCountdown(resetsAt, locale) ?? exact;
   reset.title = exact;
   reset.style.fontSize = fontSize;
@@ -215,13 +215,13 @@ function renderResetLine(
 function refreshResetLines(popover: HTMLDivElement): void {
   if (typeof popover.querySelectorAll !== "function") return;
   const nowMs = Date.now();
-  for (const element of popover.querySelectorAll<HTMLElement>("[data-codexhost-reset-at]")) {
-    const resetsAt = element.dataset.codexhostResetAt;
+  for (const element of popover.querySelectorAll<HTMLElement>("[data-codexplus-reset-at]")) {
+    const resetsAt = element.dataset.codexplusResetAt;
     if (!resetsAt) continue;
     const locale: RendererSettingsLocale =
-      element.dataset.codexhostResetLocale === "zh-CN" ? "zh-CN" : "en";
+      element.dataset.codexplusResetLocale === "zh-CN" ? "zh-CN" : "en";
     const exact = resetLabel(resetsAt, locale, rendererCreditsMessages(locale));
-    if (element.dataset.codexhostResetCompact === "1") {
+    if (element.dataset.codexplusResetCompact === "1") {
       const compact = formatAccountCreditsCompactCountdown(resetsAt, locale, nowMs);
       element.textContent = `· ${compact ?? exact}`;
     } else {
@@ -361,9 +361,9 @@ function renderCompactCreditsRow(
     const exact = resetLabel(resetsAt, locale, messages);
     if (usagePercent > 0) {
       const countdown = document.createElement("span");
-      countdown.dataset.codexhostResetAt = resetsAt;
-      countdown.dataset.codexhostResetLocale = locale;
-      countdown.dataset.codexhostResetCompact = "1";
+      countdown.dataset.codexplusResetAt = resetsAt;
+      countdown.dataset.codexplusResetLocale = locale;
+      countdown.dataset.codexplusResetCompact = "1";
       const compact = formatAccountCreditsCompactCountdown(resetsAt, locale);
       countdown.textContent = `· ${compact ?? exact}`;
       countdown.title = exact;
@@ -514,7 +514,7 @@ export function mountRendererCreditsControl(composerId: string): RendererCredits
   ensureRendererTriggerChipStyle(document);
 
   const root = document.createElement("div");
-  root.dataset.codexhostCreditsControl = composerId;
+  root.dataset.codexplusCreditsControl = composerId;
   root.className = "relative min-w-0";
   root.style.display = "none";
   root.style.alignItems = "center";
@@ -545,12 +545,12 @@ export function mountRendererCreditsControl(composerId: string): RendererCredits
   trigger.style.letterSpacing = "0";
 
   const ringSlot = document.createElement("span");
-  ringSlot.dataset.codexhostCreditsRing = "";
+  ringSlot.dataset.codexplusCreditsRing = "";
   ringSlot.style.display = "inline-flex";
   ringSlot.style.flex = "0 0 auto";
 
   const label = document.createElement("span");
-  label.dataset.codexhostCreditsLabel = "";
+  label.dataset.codexplusCreditsLabel = "";
   label.style.display = "inline-block";
   label.style.maxWidth = "100%";
   label.style.overflow = "hidden";
@@ -707,8 +707,8 @@ function renderRendererBalanceControl(
   const messages = rendererCreditsMessages(locale);
   const formatted = formatRendererBalance(balance, locale);
   const title = `${balance.label ?? messages.balance} ${messages.balance} ${formatted}`;
-  const ringSlot = control.trigger.querySelector<HTMLElement>("[data-codexhost-credits-ring]");
-  const label = control.trigger.querySelector<HTMLElement>("[data-codexhost-credits-label]");
+  const ringSlot = control.trigger.querySelector<HTMLElement>("[data-codexplus-credits-ring]");
+  const label = control.trigger.querySelector<HTMLElement>("[data-codexplus-credits-label]");
   ringSlot?.replaceChildren();
   if (label) label.textContent = formatted;
   control.root.style.display = "inline-flex";
@@ -739,8 +739,8 @@ export function renderRendererCreditsControl(
     : creditsPeriodLabel(accountCredits.periodType, locale);
   const title = `${periodLabel} ${percent}`;
   const tone = rendererCreditsTone(accountCredits.usedPercent);
-  const ringSlot = control.trigger.querySelector<HTMLElement>("[data-codexhost-credits-ring]");
-  const label = control.trigger.querySelector<HTMLElement>("[data-codexhost-credits-label]");
+  const ringSlot = control.trigger.querySelector<HTMLElement>("[data-codexplus-credits-ring]");
+  const label = control.trigger.querySelector<HTMLElement>("[data-codexplus-credits-label]");
   if (ringSlot) {
     ringSlot.replaceChildren(
       createRendererUsageRing(remaining, {

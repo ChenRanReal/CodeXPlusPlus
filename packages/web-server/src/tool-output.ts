@@ -1,7 +1,7 @@
 /** Per-browser previews over the shared, already capped rendering journal. */
 import { createHash } from "node:crypto";
-import type { WebToolOutputPreview, WebToolOutputReference } from "@codexhost/shared-contracts";
-import type { SessionLog, WireEvent } from "@codexhost/session-runtime/session-log";
+import type { WebToolOutputPreview, WebToolOutputReference } from "@codexplus/shared-contracts";
+import type { SessionLog, WireEvent } from "@codexplus/session-runtime/session-log";
 import { RpcError, type StreamSink } from "./transport.ts";
 
 export const TOOL_OUTPUT_LIMIT = 64 * 1024;
@@ -74,7 +74,7 @@ export function toolOutputRecords(
           data: {
             ...data,
             message: { ...data.message, content },
-            meta: { ...meta, codexhostOutput: previews },
+            meta: { ...meta, codexplusOutput: previews },
           },
         },
       };

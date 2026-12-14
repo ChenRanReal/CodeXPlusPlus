@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import type { HostClientUpdate } from "@codexhost/desktop-control";
-import type { ClientInteraction } from "@codexhost/shared-contracts";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
+import type { ClientInteraction } from "@codexplus/shared-contracts";
 import { ChPushNotifications } from "../src/ch-push-notifications.ts";
 import type { PushMessage } from "../src/push.ts";
 import { FakeChChannel } from "./support/ch-channel.ts";
@@ -85,7 +85,7 @@ for (const [method, kind] of [
   ["item/fileChange/requestApproval", "approval"],
   ["mcpServer/elicitation/request", "approval"],
   ["item/tool/requestUserInput", "question"],
-  ["codexhost/thread/questions/updated", "question"],
+  ["codexplus/thread/questions/updated", "question"],
 ] as const)
   it(`pushes current ${kind} on ${method}, only once per request`, async (t) => {
     const f = fixture();

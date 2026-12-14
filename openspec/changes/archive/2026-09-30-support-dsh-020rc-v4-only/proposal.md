@@ -1,13 +1,13 @@
 ## Why
 
-codexhost 已验证的 DSH 止于 `0.1.7-rc.2`，但 npm 上 `@deepseek-ai/dsh` 的 `latest` 与 `next` 均已是 `0.2.0-rc.2`：连接页“更新 CLI”会把用户升到未验证版本，而安装指引仍固定安装 V3 的 `0.1.5-rc.1`。`0.2.0-rc.1`/`rc.2` 仍写 Session Format V4，但有两处实际缺口：
+codexplus 已验证的 DSH 止于 `0.1.7-rc.2`，但 npm 上 `@deepseek-ai/dsh` 的 `latest` 与 `next` 均已是 `0.2.0-rc.2`：连接页“更新 CLI”会把用户升到未验证版本，而安装指引仍固定安装 V3 的 `0.1.5-rc.1`。`0.2.0-rc.1`/`rc.2` 仍写 Session Format V4，但有两处实际缺口：
 
 - DSH 给没有结果的工具调用补写合成 `tool/result`。`0.1.7` 起崩溃恢复就会写 `interrupted-tool-result-*`，`0.2.0-rc.1` 起运行中失败的 step（包括用户取消时尚未启动的工具调用）也会实时写入。当前 V4 校验只接受 Fork 生成的 `forked-tool-result-*`，实时投影也不认识未启动的调用，两处都会判为协议错误并使 Session 故障。
-- `0.2.0-rc.2` 的限时提问（preset 设 `mode: timed`）会在请求中附带 `wait`，当前解析直接拒绝并使 Session 故障；即使放行，DSH 到期后模型继续工作而问题仍可回答，codexhost 却会把 Desktop 上的提问关掉，用户无法再回答。
+- `0.2.0-rc.2` 的限时提问（preset 设 `mode: timed`）会在请求中附带 `wait`，当前解析直接拒绝并使 Session 故障；即使放行，DSH 到期后模型继续工作而问题仍可回答，codexplus 却会把 Desktop 上的提问关掉，用户无法再回答。
 
 另外，未合并的 PR #412 修复了 V4 的两处问题：PTC 子调用被折叠进一张 `run_code` 卡片，以及 V4 无法选择权限模式。0.2.0 的相关源码与 0.1.7-rc.2 相同，这两处同样影响 0.2.0，所以一并纳入。
 
-同时 Adapter 维护 V0/V3/V4 三套 profile：约 95 处按格式分支，V0 还是多个函数的默认 profile，漏传 profile 会静默按 V0 校验。DSH 0.2 自带 V0→V4 的原生迁移，codexhost 不再需要读取旧格式。
+同时 Adapter 维护 V0/V3/V4 三套 profile：约 95 处按格式分支，V0 还是多个函数的默认 profile，漏传 profile 会静默按 V0 校验。DSH 0.2 自带 V0→V4 的原生迁移，codexplus 不再需要读取旧格式。
 
 ## What Changes
 

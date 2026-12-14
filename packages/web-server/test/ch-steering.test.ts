@@ -15,7 +15,7 @@ function thread(items: ChItem[], status = "inProgress"): ChThread {
   return {
     id: "thread",
     cwd: "/synthetic",
-    modelProvider: "codexhost",
+    modelProvider: "codexplus",
     createdAt: 1,
     updatedAt: 2,
     status: { type: status === "inProgress" ? "active" : "idle" },

@@ -8,7 +8,7 @@ use std::process;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use codexhost_platform::{
+use codexplus_platform::{
     PlatformError, ProcessSnapshot, atomic_replace_file, process_exists, process_snapshot,
     terminate_process_group_instance, terminate_process_instance,
 };
@@ -185,7 +185,7 @@ impl LocalRuntimeLease {
         let desktop_process_id = process_snapshot.parent_id;
         if desktop_process_id == 0 {
             return Err(
-                io::Error::other("codexhost Shim parent process identity is unavailable").into(),
+                io::Error::other("codexplus Shim parent process identity is unavailable").into(),
             );
         }
         let record = OwnerRecord {
@@ -257,7 +257,7 @@ impl LocalRuntimeLease {
                 }
             };
             if owner.process_id == process_id {
-                return Err("current codexhost Shim already owns the local Host Runtime".into());
+                return Err("current codexplus Shim already owns the local Host Runtime".into());
             }
             match owner_shim_state(&owner)? {
                 OwnerShimState::Valid => {}
@@ -272,7 +272,7 @@ impl LocalRuntimeLease {
                     continue;
                 }
                 OwnerShimState::MismatchedExecutable => {
-                    // The recorded Shim instance is live but is not codexhost. Treat the record as
+                    // The recorded Shim instance is live but is not codexplus. Treat the record as
                     // corrupt and never signal either that process or its claimed child.
                     remove_owner_if_matches(&mutation_lock, &directory, &owner)?;
                     continue;
@@ -735,7 +735,7 @@ fn retire_legacy_mapping_store_owner(
         child_process_started_at_micros: Some(runtime_snapshot.started_at_micros),
     };
     eprintln!(
-        "codexhost shim: retiring legacy local Host Runtime owned by Shim PID {shim_process_id}"
+        "codexplus shim: retiring legacy local Host Runtime owned by Shim PID {shim_process_id}"
     );
     stop_owner(&legacy_owner)
 }
@@ -935,7 +935,7 @@ mod tests {
         static NEXT_DIRECTORY: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let sequence = NEXT_DIRECTORY.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         env::temp_dir().join(format!(
-            "codexhost-local-runtime-lease-{}-{sequence}",
+            "codexplus-local-runtime-lease-{}-{sequence}",
             process::id()
         ))
     }
@@ -999,7 +999,7 @@ mod tests {
             id: legacy.process_id,
             parent_id: 1,
             process_group_id: legacy.process_id,
-            executable: PathBuf::from("codexhost-shim"),
+            executable: PathBuf::from("codexplus-shim"),
             started_at_micros: 202,
         };
 
@@ -1035,12 +1035,12 @@ mod tests {
     #[test]
     fn matches_an_unlinked_linux_shim_executable() {
         assert!(executable_file_name_matches(
-            Path::new("/tmp/codexhost-shim (deleted)"),
-            Path::new("/opt/codexhost-shim"),
+            Path::new("/tmp/codexplus-shim (deleted)"),
+            Path::new("/opt/codexplus-shim"),
         ));
         assert!(!executable_file_name_matches(
-            Path::new("/tmp/not-codexhost-shim (deleted)"),
-            Path::new("/opt/codexhost-shim"),
+            Path::new("/tmp/not-codexplus-shim (deleted)"),
+            Path::new("/opt/codexplus-shim"),
         ));
     }
 }

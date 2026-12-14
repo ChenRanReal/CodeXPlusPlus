@@ -2,8 +2,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessOutput, HostUsage } from "@codexhost/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessOutput, HostUsage } from "@codexplus/harness-adapter";
 import { CopilotAdapter } from "../src/adapter.js";
 import { createCopilotClient } from "../src/client.js";
 
@@ -16,7 +16,7 @@ const latest = (outputs: HarnessOutput[]): HostUsage | null | undefined =>
     )
     .at(-1);
 
-describe.runIf(process.env.CODEXHOST_COPILOT_NATIVE_TEST === "1")(
+describe.runIf(process.env.CODEXPLUS_COPILOT_NATIVE_TEST === "1")(
   "Copilot native speed telemetry",
   () => {
     it("publishes native generation/API rates and cache facts, retains them on refresh, and does not fabricate restored timing", async () => {

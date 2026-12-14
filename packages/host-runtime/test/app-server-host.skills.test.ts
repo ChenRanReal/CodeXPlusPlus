@@ -2,9 +2,9 @@ import * as fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { skillsListResultSchema } from "@codexhost/shared-contracts";
-import { SkillLibrary } from "@codexhost/skill-library";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { skillsListResultSchema } from "@codexplus/shared-contracts";
+import { SkillLibrary } from "@codexplus/skill-library";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { SharedThreadBridge } from "../src/shared-thread-bridge.js";
 import type { SharedThreadPeer } from "../src/shared-thread-peer.js";
 import {
@@ -34,7 +34,7 @@ it("serves ready draft and Thread indexes without file reads or starting/resumin
   try {
     const open = vi.spyOn(fixture.adapter, "open");
     const send = async (id: number, params: Record<string, string> = {}) => {
-      writeRequest(fixture.desktopInput, { id, method: "codexhost/skills/list", params });
+      writeRequest(fixture.desktopInput, { id, method: "codexplus/skills/list", params });
       return fixture.collector.waitFor((message) => requestId(message, id));
     };
     expect(skillsListResultSchema.parse((await send(100)).result).skills).toHaveLength(1);
@@ -53,7 +53,7 @@ it("serves ready draft and Thread indexes without file reads or starting/resumin
     );
     expect(open).toHaveBeenCalledTimes(calls);
     await expect(
-      fixture.host.handleClientRequest("codexhost/skills/list", {}),
+      fixture.host.handleClientRequest("codexplus/skills/list", {}),
     ).resolves.toMatchObject({ result: { complete: true } });
   } finally {
     await stopFixture(fixture);
@@ -72,7 +72,7 @@ it("bounds initial scanning and publishes revisions through Desktop and client n
   });
   const fixture = createFixture({ environment: environment() });
   try {
-    writeRequest(fixture.desktopInput, { id: 100, method: "codexhost/skills/list", params: {} });
+    writeRequest(fixture.desktopInput, { id: 100, method: "codexplus/skills/list", params: {} });
     const partial = skillsListResultSchema.parse(
       (await fixture.collector.waitFor((message) => requestId(message, 100))).result,
     );
@@ -84,9 +84,9 @@ it("bounds initial scanning and publishes revisions through Desktop and client n
       expect(changed).toHaveBeenCalledWith(expect.objectContaining({ type: "skills-changed" })),
     );
     expect(fixture.collector.messages).toContainEqual(
-      expect.objectContaining({ method: "codexhost/skills/changed", params: {} }),
+      expect.objectContaining({ method: "codexplus/skills/changed", params: {} }),
     );
-    writeRequest(fixture.desktopInput, { id: 101, method: "codexhost/skills/list", params: {} });
+    writeRequest(fixture.desktopInput, { id: 101, method: "codexplus/skills/list", params: {} });
     const complete = skillsListResultSchema.parse(
       (await fixture.collector.waitFor((message) => requestId(message, 101))).result,
     );
@@ -113,7 +113,7 @@ it("delegates Skill indexes and forwards only the shared owner's change notifica
     skills: [{ name: "shared-skill", path: "/shared/SKILL.md", scope: "global", source: "Agents" }],
   };
   const request = vi.fn(async (method: string): Promise<JsonObject> => ({
-    result: method === "codexhost/skills/list" ? snapshot : { data: [], nextCursor: null },
+    result: method === "codexplus/skills/list" ? snapshot : { data: [], nextCursor: null },
   }));
   const subscribe = vi.fn((listener: (message: JsonObject) => void) => {
     publish = listener;
@@ -140,21 +140,21 @@ it("delegates Skill indexes and forwards only the shared owner's change notifica
       [101, { cwd: home }],
       [102, { threadId: "shared-thread" }],
     ] as const) {
-      writeRequest(fixture.desktopInput, { id, method: "codexhost/skills/list", params });
+      writeRequest(fixture.desktopInput, { id, method: "codexplus/skills/list", params });
       expect(await fixture.collector.waitFor((message) => requestId(message, id))).toMatchObject({
         result: snapshot,
       });
-      expect(request).toHaveBeenCalledWith("codexhost/skills/list", params);
+      expect(request).toHaveBeenCalledWith("codexplus/skills/list", params);
     }
     const notifications = [
-      { method: "codexhost/skills/changed", params: {} },
-      { method: "codexhost/skills/changed", params: { cwd: home } },
+      { method: "codexplus/skills/changed", params: {} },
+      { method: "codexplus/skills/changed", params: { cwd: home } },
     ];
     for (const message of notifications) publish(message);
     await vi.waitFor(() =>
       expect(
         fixture.collector.messages.filter(
-          (message) => message.method === "codexhost/skills/changed",
+          (message) => message.method === "codexplus/skills/changed",
         ),
       ).toEqual(notifications),
     );

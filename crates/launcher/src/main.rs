@@ -44,21 +44,21 @@ use std::time::{Duration, Instant};
 use active_update::start_pending_update;
 use active_update::update_waiting_for_launcher_exit;
 #[cfg(target_os = "windows")]
-use codexhost_platform::{
+use codexplus_platform::{
     APPX_RESUME_ARGUMENT, DesktopProcess, align_codex_plus_shortcuts,
     current_process_taskbar_identity, ensure_process_taskbar_identity, launch_desktop,
     remove_redundant_store_start_menu_shortcuts, resume_packaged_application,
 };
-use codexhost_platform::{
+use codexplus_platform::{
     DesktopIdentity, DesktopInstallation, DesktopLaunchMode, SupervisedChild,
     canonical_existing_file, configure_background_command,
     desktop_root_process_ids_for_installation, discover_codex_desktop, node_entrypoint_path,
     spawn_supervised,
 };
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-use codexhost_platform::{DesktopSession, launch_desktop_session};
+use codexplus_platform::{DesktopSession, launch_desktop_session};
 #[cfg(target_os = "windows")]
-use codexhost_platform::{
+use codexplus_platform::{
     RunningDesktopChoice, hide_console_window, process_executable_path, process_exists,
     prompt_running_desktop, show_error_dialog, terminate_process_by_id,
 };
@@ -85,24 +85,24 @@ use runtime_instance::{
 };
 use startup_record::StartupOutcome;
 
-const HOST_NODE_PATH_ENV: &str = "CODEXHOST_HOST_NODE_PATH";
-const HOST_RUNTIME_PATH_ENV: &str = "CODEXHOST_HOST_RUNTIME_PATH";
-const DATA_DIRECTORY_ENV: &str = "CODEXHOST_DATA_DIR";
-const REMOTE_SSH_MANAGED_ENV: &str = "CODEXHOST_REMOTE_SSH_MANAGED";
-const PI_COMMAND_ENV: &str = "CODEXHOST_PI_COMMAND";
-const LAUNCHER_PID_ENV: &str = "CODEXHOST_LAUNCHER_PID";
-const LAUNCHER_EXECUTABLE_ENV: &str = "CODEXHOST_LAUNCHER_EXECUTABLE";
-const RUNTIME_DESCRIPTOR_PATH_ENV: &str = "CODEXHOST_RUNTIME_DESCRIPTOR_PATH";
-const CONTROL_PORT_ENV: &str = "CODEXHOST_CONTROL_PORT";
-const CONTROL_NONCE_ENV: &str = "CODEXHOST_CONTROL_NONCE";
-const NPM_NODE_PATH_ENV: &str = "CODEXHOST_NPM_NODE_PATH";
-const NPM_CLI_PATH_ENV: &str = "CODEXHOST_NPM_CLI_PATH";
-const NPM_LAUNCHER_PATH_ENV: &str = "CODEXHOST_NPM_LAUNCHER_PATH";
-const NPM_PACKAGE_ROOT_ENV: &str = "CODEXHOST_NPM_PACKAGE_ROOT";
-const CODEXHOST_CLI_PATH_ENV: &str = "CODEXHOST_CLI_PATH";
+const HOST_NODE_PATH_ENV: &str = "CODEXPLUS_HOST_NODE_PATH";
+const HOST_RUNTIME_PATH_ENV: &str = "CODEXPLUS_HOST_RUNTIME_PATH";
+const DATA_DIRECTORY_ENV: &str = "CODEXPLUS_DATA_DIR";
+const REMOTE_SSH_MANAGED_ENV: &str = "CODEXPLUS_REMOTE_SSH_MANAGED";
+const PI_COMMAND_ENV: &str = "CODEXPLUS_PI_COMMAND";
+const LAUNCHER_PID_ENV: &str = "CODEXPLUS_LAUNCHER_PID";
+const LAUNCHER_EXECUTABLE_ENV: &str = "CODEXPLUS_LAUNCHER_EXECUTABLE";
+const RUNTIME_DESCRIPTOR_PATH_ENV: &str = "CODEXPLUS_RUNTIME_DESCRIPTOR_PATH";
+const CONTROL_PORT_ENV: &str = "CODEXPLUS_CONTROL_PORT";
+const CONTROL_NONCE_ENV: &str = "CODEXPLUS_CONTROL_NONCE";
+const NPM_NODE_PATH_ENV: &str = "CODEXPLUS_NPM_NODE_PATH";
+const NPM_CLI_PATH_ENV: &str = "CODEXPLUS_NPM_CLI_PATH";
+const NPM_LAUNCHER_PATH_ENV: &str = "CODEXPLUS_NPM_LAUNCHER_PATH";
+const NPM_PACKAGE_ROOT_ENV: &str = "CODEXPLUS_NPM_PACKAGE_ROOT";
+const CODEXPLUS_CLI_PATH_ENV: &str = "CODEXPLUS_CLI_PATH";
 /// Node used by the delegation CLI when the installation has no bundled Node
 /// (npm packages rely on the user's Node). Only this launcher reads it.
-const CODEXHOST_CLI_NODE_PATH_ENV: &str = "CODEXHOST_CLI_NODE_PATH";
+const CODEXPLUS_CLI_NODE_PATH_ENV: &str = "CODEXPLUS_CLI_NODE_PATH";
 const NPM_UPDATE_RUNTIME_ENV: [&str; 4] = [
     NPM_NODE_PATH_ENV,
     NPM_CLI_PATH_ENV,
@@ -111,12 +111,12 @@ const NPM_UPDATE_RUNTIME_ENV: [&str; 4] = [
 ];
 const START_MENU_ARGUMENT: &str = "--start-menu";
 const READY_LINE: &str = "ready";
-const STARTUP_TRACE_ENV: &str = "CODEXHOST_STARTUP_TRACE";
+const STARTUP_TRACE_ENV: &str = "CODEXPLUS_STARTUP_TRACE";
 const CONTROLLER_STOP_GRACE: Duration = Duration::from_secs(1);
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 const DESKTOP_TREE_REFRESH_INTERVAL: Duration = Duration::from_millis(500);
 #[cfg(any(target_os = "windows", target_os = "linux"))]
-const UNMANAGED_DESKTOP_MESSAGE: &str = "Codex Desktop is already running outside codexhost; completely quit it before starting codexhost";
+const UNMANAGED_DESKTOP_MESSAGE: &str = "Codex Desktop is already running outside codexplus; completely quit it before starting codexplus";
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 fn desktop_tree_refresh_due(last_refresh: Instant, now: Instant) -> bool {
@@ -163,32 +163,32 @@ impl Display for TransientAppxStartupError {
 impl Error for TransientAppxStartupError {}
 
 const USAGE: &str = "usage:
-  codexhost
-  codexhost --help
-  codexhost --version
-  codexhost inspect [--json] [--custom-install <absolute-directory>]
-  codexhost app [--onboarding]
-  codexhost launch-prefs get --json
-  codexhost launch-prefs set --surface <native-shell|codex-desktop> [--onboarding-completed true|false]
-  codexhost web [--background] [--connect-devices] [--host <address>] [--port <port>] [--public-url <url>] [--trusted-proxy <addresses>] [--relay <control-host>]
-  codexhost restart
-  codexhost stop
-  codexhost status
-  codexhost autostart on|off|status
-  codexhost console
-  codexhost update
-  codexhost launch [--windows-direct] [--shim <absolute-file>] [--node <absolute-file>] [--host-runtime <absolute-file>] [--desktop-controller <absolute-file>] [--renderer <absolute-file>] [--pi <absolute-file>] [--custom-install <absolute-directory>]
-  codexhost desktop-screenshot
-  codexhost broker install|status|stop|uninstall
-  codexhost delegate --help
-  codexhost host info ...
-  codexhost project list ...
-  codexhost harness list|inspect ...
-  codexhost delegate start ...
-  codexhost thread send|cancel|read|wait|watch|watches|list|file ...
-  codexhost thread export <thread> (rarely needed)
-  codexhost client status|on|off|create|list|revoke ...
-  codexhost events pull|ack ...";
+  codexplus
+  codexplus --help
+  codexplus --version
+  codexplus inspect [--json] [--custom-install <absolute-directory>]
+  codexplus app [--onboarding]
+  codexplus launch-prefs get --json
+  codexplus launch-prefs set --surface <native-shell|codex-desktop> [--onboarding-completed true|false]
+  codexplus web [--background] [--connect-devices] [--host <address>] [--port <port>] [--public-url <url>] [--trusted-proxy <addresses>] [--relay <control-host>]
+  codexplus restart
+  codexplus stop
+  codexplus status
+  codexplus autostart on|off|status|app-on|app-off|app-status [--json]
+  codexplus console
+  codexplus update
+  codexplus launch [--windows-direct] [--shim <absolute-file>] [--node <absolute-file>] [--host-runtime <absolute-file>] [--desktop-controller <absolute-file>] [--renderer <absolute-file>] [--pi <absolute-file>] [--custom-install <absolute-directory>]
+  codexplus desktop-screenshot
+  codexplus broker install|status|stop|uninstall
+  codexplus delegate --help
+  codexplus host info ...
+  codexplus project list ...
+  codexplus harness list|inspect ...
+  codexplus delegate start ...
+  codexplus thread send|cancel|read|wait|watch|watches|list|file ...
+  codexplus thread export <thread> (rarely needed)
+  codexplus client status|on|off|create|list|revoke ...
+  codexplus events pull|ack ...";
 
 fn usage() {
     eprintln!("{USAGE}");
@@ -268,12 +268,12 @@ fn read_bounded_loopback_url(reader: impl Read) -> Result<String, Box<dyn Error>
 fn run_delegation_cli(arguments: &[String]) -> Result<(), Box<dyn Error>> {
     let executable = env::current_exe()?.canonicalize()?;
     let resources = InstalledResources::from_executable(&executable)?;
-    let node = delegation_node(&resources.node, env::var_os(CODEXHOST_CLI_NODE_PATH_ENV))?;
+    let node = delegation_node(&resources.node, env::var_os(CODEXPLUS_CLI_NODE_PATH_ENV))?;
     let status = Command::new(&node)
         .arg(node_entrypoint_path(&resources.host_runtime))
-        .arg("--codexhost-delegation-cli")
+        .arg("--codexplus-delegation-cli")
         .args(arguments)
-        .env(CODEXHOST_CLI_PATH_ENV, &executable)
+        .env(CODEXPLUS_CLI_PATH_ENV, &executable)
         .status()?;
     if status.success() {
         Ok(())
@@ -291,7 +291,7 @@ fn delegation_node(bundled: &Path, host_node: Option<OsString>) -> Result<PathBu
     match host_node.map(PathBuf::from) {
         Some(node) if node.is_absolute() => Ok(node),
         _ => Err(format!(
-            "codexhost delegation cannot find Node: {} does not exist and {CODEXHOST_CLI_NODE_PATH_ENV} is not an absolute path. Run this command inside a codexhost-managed session; if a shell environment policy filters variables, keep {CODEXHOST_CLI_NODE_PATH_ENV}.",
+            "codexplus delegation cannot find Node: {} does not exist and {CODEXPLUS_CLI_NODE_PATH_ENV} is not an absolute path. Run this command inside a codexplus-managed session; if a shell environment policy filters variables, keep {CODEXPLUS_CLI_NODE_PATH_ENV}.",
             bundled.display()
         )),
     }
@@ -304,7 +304,7 @@ pub(crate) fn startup_trace(stage: &str) {
     }
     static STARTED: OnceLock<Instant> = OnceLock::new();
     let elapsed = STARTED.get_or_init(Instant::now).elapsed().as_millis();
-    eprintln!("[codexhost startup +{elapsed}ms] launcher: {stage}");
+    eprintln!("[codexplus startup +{elapsed}ms] launcher: {stage}");
 }
 
 /// Emits the exact startup-success signal consumed by the npm/dev wrappers so
@@ -323,7 +323,7 @@ fn notify_ready_and_detach() -> Result<(), Box<dyn Error>> {
     startup_record::finish(StartupOutcome::Ready, None);
     console::show_for_launch(None);
     emit_ready_line(&mut std::io::stdout())?;
-    codexhost_platform::detach_from_terminal()?;
+    codexplus_platform::detach_from_terminal()?;
     Ok(())
 }
 
@@ -392,7 +392,7 @@ fn discover_desktop(
 ) -> Result<DesktopInstallation, Box<dyn Error>> {
     match custom_install_root {
         #[cfg(target_os = "windows")]
-        Some(root) => Ok(codexhost_platform::discover_codex_desktop_from_root(
+        Some(root) => Ok(codexplus_platform::discover_codex_desktop_from_root(
             &absolute_directory(root, "--custom-install")?,
         )?),
         #[cfg(not(target_os = "windows"))]
@@ -408,7 +408,7 @@ fn inspect(custom_install_root: Option<&Path>, json: bool) -> Result<(), Box<dyn
         return Ok(());
     }
     let installation = discover_desktop(custom_install_root)?;
-    let process_ids = codexhost_platform::desktop_process_ids_for_installation(&installation)?;
+    let process_ids = codexplus_platform::desktop_process_ids_for_installation(&installation)?;
     print_installation(&installation, &process_ids);
     Ok(())
 }
@@ -508,7 +508,7 @@ fn parse_launch_options(arguments: &[String]) -> Result<LaunchOptions, String> {
     })
 }
 
-/// Parse the options accepted by `codexhost inspect`.
+/// Parse the options accepted by `codexplus inspect`.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct InspectOptions {
     custom_install_root: Option<PathBuf>,
@@ -647,7 +647,7 @@ fn desktop_controller_command(
 ) -> Command {
     let mut command = Command::new(&options.node);
     command
-        .env_remove("CODEXHOST_CONTROLLER_LIFECYCLE")
+        .env_remove("CODEXPLUS_CONTROLLER_LIFECYCLE")
         // Keep proxy support without surfacing its experimental API notice.
         .arg("--disable-warning=UNDICI-EHPA")
         .arg(node_entrypoint_path(&options.desktop_controller))
@@ -663,8 +663,8 @@ fn desktop_controller_command(
         if matches!(
             name.to_str(),
             Some(
-                "CODEXHOST_STARTUP_TRACE"
-                    | "CODEXHOST_DATA_DIR"
+                "CODEXPLUS_STARTUP_TRACE"
+                    | "CODEXPLUS_DATA_DIR"
                     | "HTTP_PROXY"
                     | "http_proxy"
                     | "HTTPS_PROXY"
@@ -831,7 +831,7 @@ fn should_stop_desktop_for_update(helper_started: bool) -> bool {
     match update_waiting_for_launcher_exit() {
         Ok(waiting) => waiting,
         Err(error) => {
-            eprintln!("codexhost launcher: pending update exit state could not be read: {error}");
+            eprintln!("codexplus launcher: pending update exit state could not be read: {error}");
             false
         }
     }
@@ -922,7 +922,7 @@ fn supervise_desktop(
     startup_trace("spawning Desktop Controller");
     let mut command = desktop_controller_command(options, control, environment);
     command
-        .env("CODEXHOST_CONTROLLER_LIFECYCLE", "1")
+        .env("CODEXPLUS_CONTROLLER_LIFECYCLE", "1")
         .stdin(Stdio::piped());
     let mut controller = spawn_supervised(&mut command)?;
     let descriptor = runtime_instance::RuntimeDescriptor::new(
@@ -930,7 +930,7 @@ fn supervise_desktop(
         control.attachment_port,
         control.nonce.clone(),
     )?;
-    let snapshot = codexhost_platform::process_snapshot(controller.id())?;
+    let snapshot = codexplus_platform::process_snapshot(controller.id())?;
     let published = Lifecycle::open(descriptor_path, true)?.record_start(
         descriptor.clone(),
         data,
@@ -966,7 +966,7 @@ fn supervise_desktop(
     if !host_ready? {
         let _ = stop_desktop_controller(&mut controller);
         let _ = desktop.shutdown(Duration::from_secs(2));
-        return Err("Codex Desktop did not start the codexhost Host chain before timeout".into());
+        return Err("Codex Desktop did not start the codexplus Host chain before timeout".into());
     }
     startup_trace("Host chain ready");
     runtime_instance::write_descriptor(descriptor_path, &descriptor)?;
@@ -978,7 +978,7 @@ fn supervise_desktop(
     loop {
         #[cfg(target_os = "macos")]
         if let Err(error) = start_pending_update(&mut started_update_request) {
-            eprintln!("codexhost launcher: pending update could not be started: {error}");
+            eprintln!("codexplus launcher: pending update could not be started: {error}");
         }
         #[cfg(target_os = "macos")]
         let helper_started = started_update_request.is_some();
@@ -1036,23 +1036,23 @@ impl Drop for StoreStartMenuCleanupGuard {
 fn start_tray(desktop_process_id: u32) {
     let executable = env::current_exe().map(|path| path.canonicalize().unwrap_or(path));
     let data = startup_record::data_directory();
-    let result = codexhost_platform::start_tray_icon(
+    let result = codexplus_platform::start_tray_icon(
         desktop_process_id,
-        move |command: codexhost_platform::TrayCommand| {
+        move |command: codexplus_platform::TrayCommand| {
             let Ok(executable) = &executable else {
                 return;
             };
             let mut child = Command::new(executable);
             match command {
-                codexhost_platform::TrayCommand::Restart => {
+                codexplus_platform::TrayCommand::Restart => {
                     child.arg("restart").arg("--detach");
                 }
-                codexhost_platform::TrayCommand::Quit => {
+                codexplus_platform::TrayCommand::Quit => {
                     child.arg("stop");
                 }
             }
             if let Some(data) = &data {
-                child.env("CODEXHOST_DATA_DIR", data);
+                child.env("CODEXPLUS_DATA_DIR", data);
             }
             child
                 .stdin(Stdio::null())
@@ -1063,7 +1063,7 @@ fn start_tray(desktop_process_id: u32) {
         },
     );
     if let Err(error) = result {
-        eprintln!("codexhost launcher: could not add the CodeX++ tray icon: {error}");
+        eprintln!("codexplus launcher: could not add the CodeX++ tray icon: {error}");
     }
 }
 
@@ -1118,7 +1118,7 @@ fn supervise_desktop(
         }
         return Err(error);
     }
-    let desktop_snapshot = match codexhost_platform::process_snapshot(desktop_pid) {
+    let desktop_snapshot = match codexplus_platform::process_snapshot(desktop_pid) {
         Ok(snapshot) => snapshot,
         Err(error) => {
             let _ = desktop.kill();
@@ -1153,7 +1153,7 @@ fn supervise_desktop(
         Ok(HostChainWaitOutcome::Ready) => {
             if let Err(error) = desktop.finish_packaged_activation() {
                 eprintln!(
-                    "codexhost launcher: could not remove temporary AppX environment after readiness: {error}"
+                    "codexplus launcher: could not remove temporary AppX environment after readiness: {error}"
                 );
             }
         }
@@ -1165,7 +1165,7 @@ fn supervise_desktop(
                 Err(error) => Err(error),
                 Ok(HostChainWaitOutcome::DesktopExited) => {
                     let message =
-                        "Codex Desktop exited before starting the codexhost Host chain".to_owned();
+                        "Codex Desktop exited before starting the codexplus Host chain".to_owned();
                     if retryable_appx {
                         Err(Box::new(TransientAppxStartupError(message)))
                     } else {
@@ -1173,7 +1173,7 @@ fn supervise_desktop(
                     }
                 }
                 Ok(HostChainWaitOutcome::DirectStockCliWithoutShim) => {
-                    let message = "Codex Desktop started the official Codex CLI without the codexhost Shim (AppX environment was not applied)".to_owned();
+                    let message = "Codex Desktop started the official Codex CLI without the codexplus Shim (AppX environment was not applied)".to_owned();
                     if retryable_appx {
                         Err(Box::new(TransientAppxStartupError(message)))
                     } else {
@@ -1181,7 +1181,7 @@ fn supervise_desktop(
                     }
                 }
                 Ok(_) => Err(
-                    "Codex Desktop did not start the codexhost Host chain before timeout".into(),
+                    "Codex Desktop did not start the codexplus Host chain before timeout".into(),
                 ),
             };
         }
@@ -1210,12 +1210,12 @@ fn supervise_desktop(
     let mut started_update_request = None;
     loop {
         if let Err(error) = start_pending_update(&mut started_update_request) {
-            eprintln!("codexhost launcher: pending update could not be started: {error}");
+            eprintln!("codexplus launcher: pending update could not be started: {error}");
         }
         if should_stop_desktop_for_update(started_update_request.is_some()) {
             if let Err(error) = stop_managed_desktop_for_update(&mut desktop, &mut controller) {
                 eprintln!(
-                    "codexhost launcher: managed Desktop could not be stopped for update: {error}"
+                    "codexplus launcher: managed Desktop could not be stopped for update: {error}"
                 );
             } else {
                 return Ok(());
@@ -1258,7 +1258,7 @@ fn supervise_desktop(
                     taskbar_matched = false;
                     if !taskbar_error_logged {
                         eprintln!(
-                            "codexhost launcher: could not apply the CodeX++ taskbar icon: {error}"
+                            "codexplus launcher: could not apply the CodeX++ taskbar icon: {error}"
                         );
                         taskbar_error_logged = true;
                     }
@@ -1268,7 +1268,7 @@ fn supervise_desktop(
                 if let Err(error) = remove_redundant_store_start_menu_shortcuts() {
                     if !start_menu_error_logged {
                         eprintln!(
-                            "codexhost launcher: could not remove redundant ChatGPT Start Menu shortcut: {error}"
+                            "codexplus launcher: could not remove redundant ChatGPT Start Menu shortcut: {error}"
                         );
                         start_menu_error_logged = true;
                     }
@@ -1279,7 +1279,7 @@ fn supervise_desktop(
             {
                 if !shortcut_error_logged {
                     eprintln!(
-                        "codexhost launcher: could not update the CodeX++ shortcut icon: {error}"
+                        "codexplus launcher: could not update the CodeX++ shortcut icon: {error}"
                     );
                     shortcut_error_logged = true;
                 }
@@ -1340,15 +1340,15 @@ fn desktop_environment(
     }
     // LaunchServices and AppX do not inherit the source launch version.
     // Runtime metadata readers validate it and use it only for source launches.
-    if let Some(version) = env::var_os("CODEXHOST_DEV_VERSION") {
-        environment.push((OsString::from("CODEXHOST_DEV_VERSION"), version));
+    if let Some(version) = env::var_os("CODEXPLUS_DEV_VERSION") {
+        environment.push((OsString::from("CODEXPLUS_DEV_VERSION"), version));
     }
     environment.extend(npm_update_runtime_environment(env::vars_os()));
-    if let Ok(value) = env::var("CODEXHOST_WEB_SERVICE")
+    if let Ok(value) = env::var("CODEXPLUS_WEB_SERVICE")
         && matches!(value.as_str(), "0" | "1")
     {
         environment.push((
-            OsString::from("CODEXHOST_WEB_SERVICE"),
+            OsString::from("CODEXPLUS_WEB_SERVICE"),
             OsString::from(value),
         ));
     }
@@ -1368,7 +1368,7 @@ fn desktop_environment(
 const LINUX_WAYLAND_FORWARD_ENV: [&str; 3] = [
     "WAYLAND_DISPLAY",
     "XDG_SESSION_TYPE",
-    "CODEXHOST_DISABLE_WAYLAND",
+    "CODEXPLUS_DISABLE_WAYLAND",
 ];
 
 #[cfg(target_os = "linux")]
@@ -1420,7 +1420,7 @@ fn force_stop_external_desktop(
     let expected = windows_executable_key(&installation.desktop_executable);
     let started = Instant::now();
     loop {
-        let process_ids = codexhost_platform::desktop_process_ids_for_installation(installation)?;
+        let process_ids = codexplus_platform::desktop_process_ids_for_installation(installation)?;
         if process_ids.is_empty() {
             return Ok(());
         }
@@ -1456,7 +1456,7 @@ fn launch(options: LaunchOptions) -> Result<(), Box<dyn Error>> {
     start_launch_console(&options);
     #[cfg(target_os = "windows")]
     let installation = if options.windows_direct {
-        codexhost_platform::discover_registered_codex_desktop().map_err(Into::into)
+        codexplus_platform::discover_registered_codex_desktop().map_err(Into::into)
     } else {
         discover_desktop(options.custom_install_root.as_deref())
     };
@@ -1483,8 +1483,8 @@ fn launch_official_desktop(
         && services::web_enabled()
         && installation.as_ref().is_err_and(|error| {
             matches!(
-                error.downcast_ref::<codexhost_platform::PlatformError>(),
-                Some(codexhost_platform::PlatformError::NotFound(_))
+                error.downcast_ref::<codexplus_platform::PlatformError>(),
+                Some(codexplus_platform::PlatformError::NotFound(_))
             )
         })
     {
@@ -1563,7 +1563,7 @@ fn gui_controls(
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     let environment = {
         let mut environment = environment;
-        environment.extend(codexhost_platform::proxy_environment());
+        environment.extend(codexplus_platform::proxy_environment());
         environment
     };
     Ok((control, environment))
@@ -1581,7 +1581,7 @@ fn launch_gui(
     let _launcher_guard = if windows_direct {
         let guard_path = runtime_instance::guard_path(&default_descriptor_path()?);
         runtime_instance::try_acquire_launcher_guard(&guard_path)?
-            .ok_or("a codexhost Desktop is starting or running; completely quit it before using --windows-direct")?
+            .ok_or("a codexplus Desktop is starting or running; completely quit it before using --windows-direct")?
     } else {
         match acquire_launcher_ownership(&installation, Duration::from_secs(120))? {
             LauncherOwnership::Acquired(guard) => {
@@ -1651,7 +1651,7 @@ fn launch_gui(
             StartupState::CleanLaunch => {
                 if descriptor_present && control_endpoint_ready {
                     return Err(
-                        "codexhost control endpoint is still active without a live Desktop; completely quit Codex Desktop and retry"
+                        "codexplus control endpoint is still active without a live Desktop; completely quit Codex Desktop and retry"
                             .into(),
                     );
                 }
@@ -1739,7 +1739,7 @@ fn launch_gui(
                     "Desktop appeared during orphan recovery; no replacement was attempted".into(),
                 );
             }
-            codexhost_platform::force_stop_desktop(&installation, Duration::from_secs(10))?;
+            codexplus_platform::force_stop_desktop(&installation, Duration::from_secs(10))?;
         }
     }
     #[cfg(target_os = "linux")]
@@ -1796,7 +1796,7 @@ fn run_console_command(action: &str) -> Result<(), Box<dyn Error>> {
     if console::run(&command, action)? {
         Ok(())
     } else {
-        Err(format!("codexhost {action} failed").into())
+        Err(format!("codexplus {action} failed").into())
     }
 }
 
@@ -1892,7 +1892,7 @@ fn launch_default(interactive: bool) -> Result<(), Box<dyn Error>> {
         }
         DesktopRoute::CodexUnavailable => {
             let fallback = if shell.is_some() {
-                "the codexhost desktop shell"
+                "the codexplus desktop shell"
             } else {
                 "Web"
             };
@@ -1924,7 +1924,7 @@ fn run(arguments: &[String]) -> Result<(), Box<dyn Error>> {
             let onboarding = match &arguments[1..] {
                 [] => false,
                 [flag] if flag == "--onboarding" => true,
-                _ => return Err("usage: codexhost app [--onboarding]".into()),
+                _ => return Err("usage: codexplus app [--onboarding]".into()),
             };
             autostart::refresh();
             start_launch_console(&default_launch_options());
@@ -1955,7 +1955,7 @@ fn run(arguments: &[String]) -> Result<(), Box<dyn Error>> {
                 return Err("native file opener requires a regular file".into());
             }
             let path = path.to_str().ok_or("file path must be valid UTF-8")?;
-            codexhost_platform::open_external_url(path).map_err(Into::into)
+            codexplus_platform::open_external_url(path).map_err(Into::into)
         }
         Some("open-file") => Err("open-file requires one file path".into()),
         Some("reveal-file") if arguments.len() == 2 => {
@@ -1967,23 +1967,23 @@ fn run(arguments: &[String]) -> Result<(), Box<dyn Error>> {
             if !info.is_file() && !info.is_dir() {
                 return Err("reveal-file requires a regular file or directory".into());
             }
-            codexhost_platform::reveal_file(path).map_err(Into::into)
+            codexplus_platform::reveal_file(path).map_err(Into::into)
         }
         Some("reveal-file") => Err("reveal-file requires one path".into()),
         Some("open-loopback-url") if arguments.len() == 1 => {
             let url = read_bounded_loopback_url(std::io::stdin().lock())?;
             validate_loopback_root_url(&url)?;
-            codexhost_platform::open_external_url(&url).map_err(Into::into)
+            codexplus_platform::open_external_url(&url).map_err(Into::into)
         }
         Some("open-loopback-url") => Err("open-loopback-url accepts no arguments".into()),
         Some("notify") if arguments.len() == 1 => {
             let notification = read_bounded_notification(std::io::stdin().lock())?;
-            codexhost_platform::show_desktop_notification(&notification.title, &notification.body)
+            codexplus_platform::show_desktop_notification(&notification.title, &notification.body)
                 .map_err(Into::into)
         }
         Some("notify") => Err("notify accepts no arguments".into()),
         Some("desktop-screenshot") if arguments.len() == 1 => {
-            let image = codexhost_platform::capture_primary_desktop()?;
+            let image = codexplus_platform::capture_primary_desktop()?;
             std::io::stdout().lock().write_all(&image)?;
             Ok(())
         }
@@ -2044,7 +2044,7 @@ fn main() -> ExitCode {
     match run(&arguments) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            let message = format!("codexhost launcher: {error}");
+            let message = format!("codexplus launcher: {error}");
             eprintln!("{message}");
             let console_opened = launching && {
                 startup_record::finish(StartupOutcome::Failed, Some(&error.to_string()));
@@ -2076,9 +2076,9 @@ mod tests {
     use std::time::Instant;
 
     #[cfg(target_os = "windows")]
-    use codexhost_platform::configure_background_command;
+    use codexplus_platform::configure_background_command;
     #[cfg(any(target_os = "windows", target_os = "macos"))]
-    use codexhost_platform::spawn_supervised;
+    use codexplus_platform::spawn_supervised;
 
     #[cfg(target_os = "windows")]
     use super::PI_COMMAND_ENV;
@@ -2268,7 +2268,7 @@ mod tests {
             .args(["/d", "/c", "exit", "0"])
             .spawn()
             .expect("spawn exiting Desktop fixture");
-        let mut desktop = codexhost_platform::DesktopProcess::from_child(desktop);
+        let mut desktop = codexplus_platform::DesktopProcess::from_child(desktop);
 
         let status = wait_for_desktop_exit(&mut desktop, Duration::from_secs(1))
             .expect("observe Desktop exit")
@@ -2292,7 +2292,7 @@ mod tests {
     fn macos_host_uses_the_selected_desktop_node_and_preserves_explicit_overrides() {
         let executable = std::env::current_exe().unwrap().canonicalize().unwrap();
         let root =
-            std::env::temp_dir().join(format!("codexhost-signed-node-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-signed-node-{}", std::process::id()));
         let desktop_node = root.join("Contents/Resources/cua_node/bin/node");
         std::fs::create_dir_all(desktop_node.parent().unwrap()).unwrap();
         std::fs::write(&desktop_node, b"Desktop Node fixture").unwrap();
@@ -2371,7 +2371,7 @@ mod tests {
     fn explicit_development_paths_remain_supported() {
         let options = parse_launch_options(&[
             "--shim".into(),
-            "/opt/codexhost-shim".into(),
+            "/opt/codexplus-shim".into(),
             "--node".into(),
             "/opt/node".into(),
             "--host-runtime".into(),
@@ -2445,7 +2445,7 @@ mod tests {
 
     fn resolved_options() -> ResolvedLaunchOptions {
         ResolvedLaunchOptions {
-            shim: PathBuf::from("/opt/codexhost-shim"),
+            shim: PathBuf::from("/opt/codexplus-shim"),
             node: PathBuf::from("/opt/node"),
             host_runtime: PathBuf::from("/opt/host-runtime.mjs"),
             desktop_controller: PathBuf::from("/opt/desktop-controller.mjs"),
@@ -2512,8 +2512,8 @@ mod tests {
         let environment = desktop_environment(
             &options,
             &control,
-            Path::new("/opt/codexhost"),
-            Path::new("/run/user/1000/codexhost/desktop-runtime-v1.json"),
+            Path::new("/opt/codexplus"),
+            Path::new("/run/user/1000/codexplus/desktop-runtime-v1.json"),
             None,
         );
         let value = |name: &str| {
@@ -2528,12 +2528,12 @@ mod tests {
         );
         assert_eq!(
             value(LAUNCHER_EXECUTABLE_ENV),
-            Some(&OsString::from("/opt/codexhost"))
+            Some(&OsString::from("/opt/codexplus"))
         );
         assert_eq!(
             value(RUNTIME_DESCRIPTOR_PATH_ENV),
             Some(&OsString::from(
-                "/run/user/1000/codexhost/desktop-runtime-v1.json"
+                "/run/user/1000/codexplus/desktop-runtime-v1.json"
             ))
         );
         assert_eq!(
@@ -2566,7 +2566,7 @@ mod tests {
         );
         let error = delegation_node(&missing, Some(OsString::from("node")))
             .expect_err("a relative Host Node is rejected");
-        assert!(error.contains("CODEXHOST_CLI_NODE_PATH"), "{error}");
+        assert!(error.contains("CODEXPLUS_CLI_NODE_PATH"), "{error}");
         assert!(delegation_node(&missing, None).is_err());
     }
 
@@ -2577,7 +2577,7 @@ mod tests {
             .join("npm-runtime-fixture");
         let node_path = fixture_root.join("node");
         let cli_path = fixture_root.join("npm/bin/npm-cli.js");
-        let package_root = fixture_root.join("@codexhost/cli-platform");
+        let package_root = fixture_root.join("@codexplus/cli-platform");
         let forwarded = npm_update_runtime_environment([
             (
                 OsString::from(NPM_NODE_PATH_ENV),
@@ -2589,7 +2589,7 @@ mod tests {
             ),
             (
                 OsString::from(NPM_LAUNCHER_PATH_ENV),
-                OsString::from("codexhost.js"),
+                OsString::from("codexplus.js"),
             ),
             (
                 OsString::from(NPM_PACKAGE_ROOT_ENV),
@@ -2622,14 +2622,14 @@ mod tests {
         let environment = desktop_environment(
             &resolved_options(),
             &runtime_control(),
-            Path::new("/opt/codexhost"),
-            Path::new("/run/user/1000/codexhost/desktop-runtime-v1.json"),
-            Some(OsString::from("/home/codex/.codexhost")),
+            Path::new("/opt/codexplus"),
+            Path::new("/run/user/1000/codexplus/desktop-runtime-v1.json"),
+            Some(OsString::from("/home/codex/.codexplus")),
         );
 
         assert!(environment.contains(&(
-            OsString::from("CODEXHOST_DATA_DIR"),
-            OsString::from("/home/codex/.codexhost"),
+            OsString::from("CODEXPLUS_DATA_DIR"),
+            OsString::from("/home/codex/.codexplus"),
         )));
     }
 
@@ -2639,7 +2639,7 @@ mod tests {
         let environment = desktop_environment(
             &resolved_options(),
             &runtime_control(),
-            Path::new(r"C:\\codexhost.exe"),
+            Path::new(r"C:\\codexplus.exe"),
             Path::new(r"C:\\runtime\\desktop-runtime-v1.json"),
             None,
         );
@@ -2658,9 +2658,9 @@ mod tests {
 
     #[test]
     fn desktop_environment_preserves_explicit_native_home_and_profile() {
-        const MARKER: &str = "CODEXHOST_TEST_DESKTOP_PATH_OVERRIDES";
+        const MARKER: &str = "CODEXPLUS_TEST_DESKTOP_PATH_OVERRIDES";
         if std::env::var_os(MARKER).is_none() {
-            let root = std::env::temp_dir().join("codexhost-desktop-path-fixture");
+            let root = std::env::temp_dir().join("codexplus-desktop-path-fixture");
             let output = Command::new(std::env::current_exe().expect("test executable"))
                 .args([
                     "--exact",
@@ -2672,7 +2672,7 @@ mod tests {
                 .env("ZDOTDIR", root.join("shell"))
                 .env("CODEX_HOME", root.join("codex"))
                 .env("CODEX_ELECTRON_USER_DATA_PATH", root.join("electron"))
-                .env("CODEXHOST_DEV_VERSION", "0.12.0")
+                .env("CODEXPLUS_DEV_VERSION", "0.12.0")
                 .env("OPENAI_API_KEY", "synthetic-not-forwarded")
                 .env_remove(super::REMOTE_SSH_MANAGED_ENV)
                 .output()
@@ -2688,7 +2688,7 @@ mod tests {
         let environment = desktop_environment(
             &resolved_options(),
             &runtime_control(),
-            Path::new("/synthetic/codexhost"),
+            Path::new("/synthetic/codexplus"),
             Path::new("/synthetic/runtime.json"),
             None,
         );
@@ -2697,7 +2697,7 @@ mod tests {
             "ZDOTDIR",
             "CODEX_HOME",
             "CODEX_ELECTRON_USER_DATA_PATH",
-            "CODEXHOST_DEV_VERSION",
+            "CODEXPLUS_DEV_VERSION",
         ] {
             assert!(
                 environment.contains(&(
@@ -2723,7 +2723,7 @@ mod tests {
                 OsString::from("wayland"),
             ),
             (
-                OsString::from("CODEXHOST_DISABLE_WAYLAND"),
+                OsString::from("CODEXPLUS_DISABLE_WAYLAND"),
                 OsString::from(""),
             ),
             (OsString::from("DISPLAY"), OsString::from(":0")),
@@ -2747,7 +2747,7 @@ mod tests {
 
     #[test]
     fn managed_desktop_data_directory_rejects_a_remote_profile_value() {
-        let remote_data = Some(OsString::from("/home/codex/.codexhost/remote/data"));
+        let remote_data = Some(OsString::from("/home/codex/.codexplus/remote/data"));
 
         assert_eq!(
             managed_desktop_data_directory(remote_data.clone(), Some(OsString::from("1"))),
@@ -2798,14 +2798,14 @@ mod tests {
     #[test]
     fn production_controller_normalizes_a_verbatim_node_entrypoint() {
         let options = ResolvedLaunchOptions {
-            desktop_controller: PathBuf::from(r"\\?\C:\Program Files\codexhost\controller.mjs"),
+            desktop_controller: PathBuf::from(r"\\?\C:\Program Files\codexplus\controller.mjs"),
             ..resolved_options()
         };
         let command = desktop_controller_command(&options, &runtime_control(), &[]);
 
         assert_eq!(
             command.get_args().nth(1),
-            Some(OsStr::new(r"C:\Program Files\codexhost\controller.mjs")),
+            Some(OsStr::new(r"C:\Program Files\codexplus\controller.mjs")),
         );
     }
 
@@ -2821,8 +2821,8 @@ mod tests {
             desktop_environment(
                 &options,
                 &runtime_control(),
-                Path::new(r"C:\codexhost.exe"),
-                Path::new(r"C:\Users\Codex\AppData\Local\codexhost\desktop-runtime-v1.json"),
+                Path::new(r"C:\codexplus.exe"),
+                Path::new(r"C:\Users\Codex\AppData\Local\codexplus\desktop-runtime-v1.json"),
                 None,
             )
             .into_iter()

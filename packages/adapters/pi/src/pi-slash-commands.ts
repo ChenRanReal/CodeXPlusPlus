@@ -1,5 +1,5 @@
-import { liveHarnessCommandPrompt, mergeLiveHarnessCommands } from "@codexhost/harness-adapter";
-import type { HarnessCommandCatalog } from "@codexhost/shared-contracts";
+import { liveHarnessCommandPrompt, mergeLiveHarnessCommands } from "@codexplus/harness-adapter";
+import type { HarnessCommandCatalog } from "@codexplus/shared-contracts";
 
 /** Entry of Pi's RPC `get_commands` response. */
 export interface PiNativeCommand {

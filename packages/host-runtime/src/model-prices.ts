@@ -4,8 +4,8 @@ import path from "node:path";
 
 import { bundledModelPrices } from "./model-prices.generated.js";
 import { suggestModelPrices } from "./model-price-suggestions.js";
-import type { ModelPrice } from "@codexhost/session-runtime/usage-metering";
-export { cacheWrite1hPrice, type ModelPrice } from "@codexhost/session-runtime/usage-metering";
+import type { ModelPrice } from "@codexplus/session-runtime/usage-metering";
+export { cacheWrite1hPrice, type ModelPrice } from "@codexplus/session-runtime/usage-metering";
 
 /**
  * USD per million Tokens: [input, output, cacheRead, cacheWrite, canonical]. Cache prices are
@@ -373,8 +373,8 @@ export interface ModelPriceCatalogOptions {
 }
 
 export function defaultModelPriceDirectory(environment: NodeJS.ProcessEnv): string {
-  const dataDirectory = environment.CODEXHOST_DATA_DIR;
-  return dataDirectory ? path.resolve(dataDirectory) : path.join(os.homedir(), ".codexhost");
+  const dataDirectory = environment.CODEXPLUS_DATA_DIR;
+  return dataDirectory ? path.resolve(dataDirectory) : path.join(os.homedir(), ".codexplus");
 }
 
 /**

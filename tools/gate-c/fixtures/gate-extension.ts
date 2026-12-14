@@ -65,7 +65,7 @@ export default function gateExtension(pi) {
   pi.registerTool({
     name: "gate_question",
     label: "Gate Question",
-    description: "Ask one controlled question for the codexhost Gate C scenario",
+    description: "Ask one controlled question for the codexplus Gate C scenario",
     parameters: Type.Object({}),
     async execute(_toolCallId, _params, signal, _onUpdate, ctx) {
       const value = await ctx.ui.select("Gate tool question", ["continue", "stop"], {
@@ -81,7 +81,7 @@ export default function gateExtension(pi) {
   pi.registerTool({
     name: "gate_long_tool",
     label: "Gate Long Tool",
-    description: "Wait until cancelled for the codexhost Gate C scenario",
+    description: "Wait until cancelled for the codexplus Gate C scenario",
     parameters: Type.Object({}),
     async execute(_toolCallId, _params, signal, onUpdate) {
       onUpdate?.({ content: [{ type: "text", text: "synthetic progress" }], details: {} });
@@ -99,7 +99,7 @@ export default function gateExtension(pi) {
   pi.registerTool({
     name: "gate_custom",
     label: "Gate Custom",
-    description: "Emit deterministic cumulative updates for the codexhost Gate C scenario",
+    description: "Emit deterministic cumulative updates for the codexplus Gate C scenario",
     parameters: Type.Object({}),
     async execute(_toolCallId, _params, _signal, onUpdate) {
       onUpdate?.({ content: [{ type: "text", text: "phase 1" }], details: { phase: 1 } });
@@ -117,7 +117,7 @@ export default function gateExtension(pi) {
   pi.registerTool({
     name: "gate_failure",
     label: "Gate Failure",
-    description: "Fail deterministically for the codexhost Gate C scenario",
+    description: "Fail deterministically for the codexplus Gate C scenario",
     parameters: Type.Object({}),
     async execute() {
       throw new Error("synthetic gate tool failure");

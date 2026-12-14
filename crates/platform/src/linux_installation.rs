@@ -209,7 +209,7 @@ mod tests {
     }
 
     fn fixture(brand: &str, flavor: &str) -> std::path::PathBuf {
-        let root = temporary_directory("codexhost-linux-installation");
+        let root = temporary_directory("codexplus-linux-installation");
         fs::create_dir_all(root.join("resources")).expect("create resources");
         fs::write(root.join("ChatGPT"), native_elf()).expect("write Desktop");
         fs::write(root.join("codex-launcher"), b"launcher").expect("write Desktop launcher");

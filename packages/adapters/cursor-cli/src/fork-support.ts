@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { nativeCheckpointRefSchema } from "@codexhost/shared-contracts";
+import { nativeCheckpointRefSchema } from "@codexplus/shared-contracts";
 
 /** The native interactive command needs a PTY. Windows has no supported runner here. */
 export function cursorForkAvailable(): boolean {

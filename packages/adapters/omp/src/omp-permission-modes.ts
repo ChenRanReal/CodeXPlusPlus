@@ -3,7 +3,7 @@ import {
   harnessPermissionModeIdSchema,
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export type OmpPermissionMode = "always-ask" | "write" | "yolo";
 

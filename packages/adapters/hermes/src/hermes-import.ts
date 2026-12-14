@@ -1,9 +1,9 @@
-import type { HarnessSessionImportSource } from "@codexhost/harness-adapter";
+import type { HarnessSessionImportSource } from "@codexplus/harness-adapter";
 import {
   harnessSessionImportCandidateSchema,
   nativeSessionRefSchema,
   type HarnessSessionImportCandidate,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { readHermesSessions, type HermesSessionListOptions } from "./gateway-session-list.js";
 
 /** Native SessionDB timestamps are epoch seconds; never invent cwd or activity. */

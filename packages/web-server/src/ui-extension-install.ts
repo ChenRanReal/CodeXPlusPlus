@@ -6,8 +6,8 @@ import {
   commandInvocation,
   resolveHarnessExecutable,
   withNodeRuntimeOnPath,
-} from "@codexhost/harness-discovery";
-import { webUiExtensionRegistrySchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-discovery";
+import { webUiExtensionRegistrySchema } from "@codexplus/shared-contracts";
 import semver from "semver";
 import { parseInstallSpec } from "./dsh-install-spec.ts";
 
@@ -106,7 +106,7 @@ export async function installExtensionPackage(
   const selectedRegistry = webUiExtensionRegistrySchema.parse(registry);
   await writeFile(
     join(directory, "package.json"),
-    JSON.stringify({ private: true, name: "codexhost-ui-extension", version: "0.0.0" }),
+    JSON.stringify({ private: true, name: "codexplus-ui-extension", version: "0.0.0" }),
   );
   // Git dependencies can spawn another npm process; keep scripts disabled there as well.
   const environment = withNodeRuntimeOnPath(process.env);

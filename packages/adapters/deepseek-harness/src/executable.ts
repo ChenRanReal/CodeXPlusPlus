@@ -8,7 +8,7 @@ import {
   resolveHarnessExecutable,
   VERSION_MANAGER_ROOTS,
   withNodeRuntimeOnPath,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 function environmentValue(environment: NodeJS.ProcessEnv, name: string): string | undefined {
   return Object.entries(environment).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
@@ -62,8 +62,8 @@ export function deepSeekEnvironment(
 
 export function deepSeekNpxVersionFile(environment: NodeJS.ProcessEnv): string {
   const dataDirectory =
-    environment.CODEXHOST_DATA_DIR ??
-    path.join(environment.HOME ?? environment.USERPROFILE ?? homedir(), ".codexhost");
+    environment.CODEXPLUS_DATA_DIR ??
+    path.join(environment.HOME ?? environment.USERPROFILE ?? homedir(), ".codexplus");
   return path.join(dataDirectory, "deepseek-npx-version");
 }
 

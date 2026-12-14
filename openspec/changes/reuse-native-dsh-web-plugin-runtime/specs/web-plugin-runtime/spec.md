@@ -1,6 +1,6 @@
 ## Purpose
 
-使安装在 codexhost Web 数据目录的可信 DSH Web 扩展能够以原包完成客户端展示及其配套服务端功能，在源码和发行运行中保持一致，并保留 codexhost 核心功能归属、明确的依赖诊断和禁用恢复能力。
+使安装在 codexplus Web 数据目录的可信 DSH Web 扩展能够以原包完成客户端展示及其配套服务端功能，在源码和发行运行中保持一致，并保留 codexplus 核心功能归属、明确的依赖诊断和禁用恢复能力。
 
 ## ADDED Requirements
 
@@ -84,7 +84,7 @@
 - **WHEN** 用户在仓库外启动发行包并启用与源码模式相同的扩展
 - **THEN** 该扩展的服务端、客户端和包内资源可用，共享依赖可解析，缺失依赖仍得到明确诊断
 
-### Requirement: 保留 codexhost 核心功能
+### Requirement: 保留 codexplus 核心功能
 
 Web 扩展装配 MUST NOT 改变 Harness 执行、Thread 存储、现有认证与核心接口的所有权，不得修改用户的原生 DSH profile。启用已验收扩展后，聊天、Harness 选择、会话管理、文件访问、终端及设置 SHALL 保持原有功能；兼容声明须区分原包已验证行为与未验证能力。
 

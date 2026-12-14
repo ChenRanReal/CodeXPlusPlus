@@ -1,7 +1,7 @@
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import { promisify } from "node:util";
 import { crc32, inflateRaw, inflateRawSync } from "node:zlib";
-import { DESKTOP_EXTENSION_ZIP_MAX_BYTES } from "@codexhost/shared-contracts";
+import { DESKTOP_EXTENSION_ZIP_MAX_BYTES } from "@codexplus/shared-contracts";
 const MAX_UNPACKED_BYTES = 256 * 1024 * 1024;
 const MAX_ENTRIES = 10_000;
 const EXPANSION_RATIO = 200;

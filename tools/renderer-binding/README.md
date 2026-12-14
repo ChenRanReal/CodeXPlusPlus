@@ -28,13 +28,13 @@ thread/start → carrier + selected Harness + anonymous create ordinal + purpose
 turn/start   → matched ordinal + selected Harness + purpose
 ```
 
-The probe does not persist Prompt text, input values, Transcript, full DOM, Model values, request IDs, Thread IDs, RPC payloads, URL query/hash values, or screenshots. Reports and logs are written under ignored `.codexhost/` directories.
+The probe does not persist Prompt text, input values, Transcript, full DOM, Model values, request IDs, Thread IDs, RPC payloads, URL query/hash values, or screenshots. Reports and logs are written under ignored `.codexplus/` directories.
 
 ## Current Result
 
 The public DOM/preload surface still has no stable Agent-to-create binding. The supported build instead uses three version-locked structural policies:
 
-1. The Renderer Adapter uniquely locates a new-Thread draft Composer's optimistic Model atom and writes the internal `codexhost/pi-native` transport token only for external Thread creation. Existing conversation targets never write that atom.
+1. The Renderer Adapter uniquely locates a new-Thread draft Composer's optimistic Model atom and writes the internal `codexplus/pi-native` transport token only for external Thread creation. Existing conversation targets never write that atom.
 2. The draft prewarm policy recovers the owned current request bridge through CDP, routes `thread/start` and `prewarmThreadStart`, and exposes `prewarmedThreadManager.discardAllPrewarmedThreads()` as a no-argument Renderer clear operation.
 3. The main-process title policy locates `ThreadMetadataGenerationService.generateTitle`; Pi uses the Desktop's local fallback instead of creating an official Codex ephemeral title Thread.
 
@@ -51,7 +51,7 @@ Pi title        → official generation skipped; fallback name updated locally
 Codex title     → official ephemeral create and Turn preserved
 New task        → codex / draft
 Submission      → final Agent locked across default → conversation replacement
-Persistence     → codexhost/pi-native absent from Codex configuration
+Persistence     → codexplus/pi-native absent from Codex configuration
 ```
 
 Structure mismatch, ambiguous Composer association, missing title ownership, or unsupported assets fail closed. Renderer inspection has a bounded timeout across reloads, and Probe injection waits for metadata-service ownership before marking the primary Renderer ready.

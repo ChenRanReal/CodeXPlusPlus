@@ -6,7 +6,7 @@ TBD - created by archiving change implement-github-release-update-flow. Update P
 ## Requirements
 
 ### Requirement: Host discovers one stable GitHub Release
-The update capability SHALL discover the latest stable codexhost version only from `https://api.github.com/repos/BytePioneer-AI/codex-host/releases/latest`, SHALL compare its `v`-prefixed tag with the packaged current SemVer, and SHALL keep check failure non-blocking for normal application launch. It MUST NOT require a custom manifest, checksum sidecar, codexhost server, login, or embedded GitHub credential.
+The update capability SHALL discover the latest stable codexplus version only from `https://api.github.com/repos/BytePioneer-AI/codex-host/releases/latest`, SHALL compare its `v`-prefixed tag with the packaged current SemVer, and SHALL keep check failure non-blocking for normal application launch. It MUST NOT require a custom manifest, checksum sidecar, codexplus server, login, or embedded GitHub credential.
 
 #### Scenario: New stable Release exists
 - **WHEN** GitHub returns a non-draft, non-prerelease Release with a valid newer `v<semver>` tag
@@ -14,13 +14,13 @@ The update capability SHALL discover the latest stable codexhost version only fr
 
 #### Scenario: GitHub is unavailable
 - **WHEN** an automatic update check times out, is rate-limited, or returns malformed data
-- **THEN** codexhost SHALL continue its normal managed Desktop behavior and expose a bounded retryable check failure
+- **THEN** codexplus SHALL continue its normal managed Desktop behavior and expose a bounded retryable check failure
 
 ### Requirement: Host selects only the packaged target asset
 Host SHALL derive the expected installer asset name from the packaged distribution target and the discovered version. It SHALL accept only that exact Release asset's HTTPS download URL, positive bounded size, and lowercase GitHub `sha256:` digest as installation input. Renderer MUST NOT provide or override a URL, digest, path, package, target, or version.
 
 #### Scenario: Matching asset is complete
-- **WHEN** the current installer target is `windows-x64` and the Release contains exactly one valid `codexhost-<version>-windows-x64.exe` asset
+- **WHEN** the current installer target is `windows-x64` and the Release contains exactly one valid `codexplus-<version>-windows-x64.exe` asset
 - **THEN** Host SHALL prepare that asset using its GitHub size and SHA-256 digest
 
 #### Scenario: Asset digest is unavailable

@@ -65,9 +65,9 @@ for (const name of plugins) {
   if (!watch) console.log(`CodeX++ web: client plugins ${completedPlugins}/${plugins.length}`);
 }
 const settingsPage = resolve(root, "../../packages/renderer-extension/dist/web-settings.js");
-const settingsTarget = resolve(output, "apps/web/dist/codexhost-settings.js");
+const settingsTarget = resolve(output, "apps/web/dist/codexplus-settings.js");
 if (!watch) {
-  console.log("codexhost web: building browser shell");
+  console.log("codexplus web: building browser shell");
   await buildShell({
     root: resolve(root, "apps/web"),
     build: {
@@ -86,7 +86,7 @@ if (!watch) {
     build: { outDir: resolve(output, "apps/web/dist"), watch: {}, emptyOutDir: false },
   });
   copyFileSync(settingsPage, settingsTarget);
-  console.log("codexhost web: watching client plugins and the browser shell");
+  console.log("codexplus web: watching client plugins and the browser shell");
   const stop = async (): Promise<void> => {
     if ("close" in shell) await shell.close();
     for (const bundle of bundles) await bundle[Symbol.asyncDispose]();

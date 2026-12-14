@@ -16,7 +16,7 @@ import {
   sidebarBrowserFramesChannel,
   type SidebarBrowserDirectClientMessage,
   type SidebarBrowserDirectServerMessage,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 import type { CredentialConnections } from "./auth.ts";
 import { SidebarBrowserIceSummary } from "./sidebar-browser-ice-summary.ts";
 import type { DataDir } from "./store.ts";
@@ -26,7 +26,7 @@ export function sidebarDirectStunUrls(override: string | undefined): readonly st
   if (override === "") return [];
   const urls = override.split(",").map((url) => url.trim());
   if (!urls.every(isSidebarBrowserStunUrl))
-    throw new Error("CODEXHOST_WEB_STUN_URLS only accepts stun: addresses");
+    throw new Error("CODEXPLUS_WEB_STUN_URLS only accepts stun: addresses");
   return urls;
 }
 

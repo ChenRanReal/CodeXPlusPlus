@@ -2,10 +2,10 @@ import type {
   HarnessOutput,
   HostThreadSnapshot,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { harnessIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { harnessIdSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -122,7 +122,7 @@ describe("External Side Chats", () => {
     const fixture = createFixture();
     let restarted: Fixture | undefined;
     try {
-      const sourceId = await startExternalThread(fixture, "codexhost/pi-native", 1, {
+      const sourceId = await startExternalThread(fixture, "codexplus/pi-native", 1, {
         historyMode: "paginated",
       });
       await completePiTurn(fixture, sourceId, 2);
@@ -199,7 +199,7 @@ describe("External Side Chats", () => {
   it("does not replay an inherited plan when a Side Chat resumes", async () => {
     const fixture = createFixture();
     try {
-      const sourceId = await startExternalThread(fixture, "codexhost/pi-native", 1, {
+      const sourceId = await startExternalThread(fixture, "codexplus/pi-native", 1, {
         historyMode: "paginated",
       });
       const turnId = await startPiTurn(fixture, sourceId, 2);
@@ -242,7 +242,7 @@ describe("External Side Chats", () => {
   it("opens a Side Chat while the source's first Turn runs, with no inherited history", async () => {
     const fixture = createFixture();
     try {
-      const sourceId = await startExternalThread(fixture, "codexhost/pi-native", 1, {
+      const sourceId = await startExternalThread(fixture, "codexplus/pi-native", 1, {
         historyMode: "paginated",
       });
       const sourceTurnId = await startPiTurn(fixture, sourceId, 2);
@@ -297,7 +297,7 @@ describe("External Side Chats", () => {
       externalAdapters: new Map([["pi", rollbackCapableAdapter()]]),
     });
     try {
-      const sourceId = await startExternalThread(fixture, "codexhost/pi-native", 1, {
+      const sourceId = await startExternalThread(fixture, "codexplus/pi-native", 1, {
         historyMode: "paginated",
       });
       await completePiTurn(fixture, sourceId, 2);
@@ -332,7 +332,7 @@ describe("External Side Chats", () => {
         attachToSource: true,
       });
       expect(legacy.error).toMatchObject({ code: -32602 });
-      const ephemeralId = await startExternalThread(fixture, "codexhost/pi-native", 11, {
+      const ephemeralId = await startExternalThread(fixture, "codexplus/pi-native", 11, {
         historyMode: "paginated",
         ephemeral: true,
       });
@@ -342,7 +342,7 @@ describe("External Side Chats", () => {
       });
       expect(ephemeral.error).toMatchObject({ code: -32602 });
 
-      const sourceId = await startExternalThread(fixture, "codexhost/pi-native", 4, {
+      const sourceId = await startExternalThread(fixture, "codexplus/pi-native", 4, {
         historyMode: "paginated",
       });
       await completePiTurn(fixture, sourceId, 5, 2);
@@ -359,7 +359,7 @@ describe("External Side Chats", () => {
         createRequestId: "unfinished-side-chat",
         harnessId: harnessIdSchema.parse("pi"),
         cwd: "/synthetic",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         ephemeral: false,
         historyMode: "paginated",
         attachedToThreadId: hostThreadIdSchema.parse(sourceId),

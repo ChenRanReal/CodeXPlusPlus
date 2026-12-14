@@ -3,7 +3,7 @@ import { it } from "node:test";
 import { remoteWorkspaceGroups } from "../src/remote-workspaces.ts";
 import { RemoteSessions, remoteSessionId } from "../src/remote-sessions.ts";
 import { RemoteProjectDraft } from "../src/remote-project-draft.ts";
-import { type RemoteSessionOperation } from "@codexhost/shared-contracts";
+import { type RemoteSessionOperation } from "@codexplus/shared-contracts";
 import { Workspaces } from "../src/workspaces.ts";
 import { DataDir } from "../src/store.ts";
 import { EventHub, RpcRegistry, StreamRegistry } from "../src/transport.ts";
@@ -338,7 +338,7 @@ it("creates on the registered owner, publishes the real ID, and retains the unli
   host.online = false;
   assert.equal((await create()).ok, false);
   assert.equal(writes.length, 2);
-  assert.match(JSON.stringify(writes[0]), /codexhost\/plugin-v1@/);
+  assert.match(JSON.stringify(writes[0]), /codexplus\/plugin-v1@/);
   assert.deepEqual(writes[1], {
     kind: "prompt",
     hostId,

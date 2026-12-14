@@ -2,7 +2,7 @@ import type {
   HarnessPermissionMode,
   HarnessPermissionModeCatalog,
   HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { IconNode } from "lucide";
 import createElement from "lucide/dist/esm/createElement.mjs";
 import Check from "lucide/dist/esm/icons/check.mjs";
@@ -152,7 +152,7 @@ function positionMenu(control: RendererPermissionModePickerControl): void {
 export function syncRendererPermissionModeTriggerClass(
   control: RendererPermissionModePickerControl,
 ): void {
-  // Do not copy Codex's private Composer classes into codexhost controls.
+  // Do not copy Codex's private Composer classes into codexplus controls.
   // Codex can rename or remove those between Desktop releases; our own
   // `TRIGGER_CHIP_CLASS` chrome (see renderer-trigger-chip-style.ts) does not.
   control.trigger.className = TRIGGER_CHIP_CLASS;
@@ -169,7 +169,7 @@ export function mountRendererPermissionModePicker(
   ensureRendererTriggerChipStyle(document);
 
   const root = document.createElement("div");
-  root.setAttribute("data-codexhost-permission-mode-control", composerId);
+  root.setAttribute("data-codexplus-permission-mode-control", composerId);
   root.className = "relative min-w-0";
   root.style.display = "none";
   applyRendererTriggerChipSqueezeRoot(root, rendererPermissionModeTriggerMaxWidth());
@@ -187,12 +187,12 @@ export function mountRendererPermissionModePicker(
   applyRendererTriggerChipSqueezeTrigger(trigger);
 
   const shield = document.createElement("span");
-  shield.dataset.codexhostPermissionShield = "";
+  shield.dataset.codexplusPermissionShield = "";
   shield.className = "inline-flex shrink-0 items-center";
   shield.append(icon(Shield, 15));
 
   const label = document.createElement("span");
-  label.dataset.codexhostPermissionLabel = "";
+  label.dataset.codexplusPermissionLabel = "";
   label.className = "truncate";
   label.style.flex = "1 1 auto";
   label.style.minWidth = "0";
@@ -201,18 +201,18 @@ export function mountRendererPermissionModePicker(
   label.style.whiteSpace = "nowrap";
 
   const chevron = document.createElement("span");
-  chevron.dataset.codexhostPermissionChevron = "";
+  chevron.dataset.codexplusPermissionChevron = "";
   chevron.className = "inline-flex shrink-0 items-center";
   chevron.style.color = "var(--color-text-tertiary, #8f8f8f)";
   chevron.append(icon(ChevronDown, 14));
   const lockMark = document.createElement("span");
-  lockMark.dataset.codexhostPermissionLock = "";
+  lockMark.dataset.codexplusPermissionLock = "";
   lockMark.className = "inline-flex shrink-0 items-center";
   lockMark.style.color = "var(--color-text-tertiary, #8f8f8f)";
   lockMark.hidden = true;
   lockMark.append(icon(Lock, 14));
   const errorMark = document.createElement("span");
-  errorMark.dataset.codexhostPermissionError = "";
+  errorMark.dataset.codexplusPermissionError = "";
   errorMark.className = "inline-flex shrink-0 items-center";
   errorMark.style.color = "var(--color-text-danger, #c2413b)";
   errorMark.hidden = true;

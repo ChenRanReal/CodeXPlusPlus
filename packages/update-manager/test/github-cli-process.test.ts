@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import type * as ChildProcessModule from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchLatestGitHubReleaseWithGitHubCli } from "@codexhost/update-manager";
+import { fetchLatestGitHubReleaseWithGitHubCli } from "@codexplus/update-manager";
 
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof ChildProcessModule>()),

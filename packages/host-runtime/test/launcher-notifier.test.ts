@@ -21,15 +21,15 @@ function childThatExits(code?: number): ChildProcess {
 
 describe("Launcher OS notifier", () => {
   it("sends a JSON notification payload to the native Launcher with scrubbed environment", async () => {
-    const launcher = path.resolve("fixture-codexhost");
+    const launcher = path.resolve("fixture-codexplus");
     const child = childThatExits(0);
     let input = "";
     child.stdin?.on("data", (chunk) => (input += chunk.toString()));
     const spawnLauncher = vi.fn<SpawnLauncher>(() => child);
     const notify = createLauncherNotifier(
       {
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        CODEXHOST_CONTROL_NONCE: "secret",
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        CODEXPLUS_CONTROL_NONCE: "secret",
         CODEX_CLI_PATH: "secret",
         SystemRoot: String.raw`C:\Windows`,
       },
@@ -51,16 +51,16 @@ describe("Launcher OS notifier", () => {
   });
 
   it("stays disabled for remote hosts or relative launcher paths and rejects empty text", async () => {
-    const launcher = path.resolve("fixture-codexhost");
+    const launcher = path.resolve("fixture-codexplus");
     expect(
       createLauncherNotifier({
-        CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-        CODEXHOST_REMOTE_SSH_MANAGED: "1",
+        CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+        CODEXPLUS_REMOTE_SSH_MANAGED: "1",
       }),
     ).toBeUndefined();
-    expect(createLauncherNotifier({ CODEXHOST_LAUNCHER_EXECUTABLE: "relative" })).toBeUndefined();
+    expect(createLauncherNotifier({ CODEXPLUS_LAUNCHER_EXECUTABLE: "relative" })).toBeUndefined();
     const notify = createLauncherNotifier(
-      { CODEXHOST_LAUNCHER_EXECUTABLE: launcher },
+      { CODEXPLUS_LAUNCHER_EXECUTABLE: launcher },
       vi.fn(() => childThatExits(0)),
     );
     await expect(notify?.({ title: " ", body: "ok" })).rejects.toThrow("non-empty");

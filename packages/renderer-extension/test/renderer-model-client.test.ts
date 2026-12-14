@@ -11,7 +11,7 @@ import {
   hostTurnIdSchema,
   type HarnessInstallationParams,
   type ThreadUsageInspection,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -253,7 +253,7 @@ describe("Renderer fixed Model request client", () => {
     await expect(client?.inspectCodexAccountUsage?.({ accountId: "account-b" })).resolves.toEqual(
       result,
     );
-    expect(sendRequest).toHaveBeenCalledExactlyOnceWith("codexhost/account/usage/inspect", {
+    expect(sendRequest).toHaveBeenCalledExactlyOnceWith("codexplus/account/usage/inspect", {
       accountId: "account-b",
     });
   });
@@ -354,7 +354,7 @@ describe("Renderer fixed Model request client", () => {
     expect(sendRequest.mock.calls).toEqual([
       [HARNESS_ACCOUNT_SOURCES_METHOD, {}],
       [HARNESS_ACCOUNT_INSPECT_METHOD, { harnessId: "sample-agent", refresh: true }],
-      ["codexhost/harness/accounts/list", { refresh: true }],
+      ["codexplus/harness/accounts/list", { refresh: true }],
     ]);
     sendRequest.mockResolvedValueOnce({
       harnessId: "sample-agent",
@@ -400,7 +400,7 @@ describe("Renderer fixed Model request client", () => {
     const client = createRendererModelClient([{ addNotificationCallback: vi.fn(), sendRequest }]);
     if (!client?.openWeb) throw new Error("Synthetic Model client cannot open Web");
     await expect(client.openWeb()).resolves.toEqual({});
-    expect(sendRequest).toHaveBeenCalledWith("codexhost/web/open", {});
+    expect(sendRequest).toHaveBeenCalledWith("codexplus/web/open", {});
     await expect(client.openWeb()).rejects.toThrow();
     await expect(client.openWeb()).rejects.toThrow("Host unavailable");
   });
@@ -413,7 +413,7 @@ describe("Renderer fixed Model request client", () => {
     const client = createRendererModelClient([{ addNotificationCallback: vi.fn(), sendRequest }]);
     if (!client?.openConsole) throw new Error("Synthetic Model client cannot open the console");
     await expect(client.openConsole()).resolves.toEqual({ url: "http://127.0.0.1:4399/" });
-    expect(sendRequest).toHaveBeenCalledWith("codexhost/console/open", {});
+    expect(sendRequest).toHaveBeenCalledWith("codexplus/console/open", {});
     await expect(client.openConsole()).rejects.toThrow();
   });
 
@@ -432,7 +432,7 @@ describe("Renderer fixed Model request client", () => {
       .mockResolvedValueOnce({
         owner: "external",
         harnessId: "pi",
-        transportModelId: "codexhost/pi-native",
+        transportModelId: "codexplus/pi-native",
         effectiveModel: model,
         effectiveThinkingOptionId: high,
         availableThinkingOptions: thinkingOptions,
@@ -714,9 +714,9 @@ describe("Renderer fixed Model request client", () => {
       await client.importHarnessSession({ harnessId: piHarnessId, nativeSessionId: "native-1" }),
     ).toEqual({ threadId: "thread-1" });
     expect(sendRequest.mock.calls).toEqual([
-      ["codexhost/harness/session-import/sources", {}],
-      ["codexhost/harness/session-import/list", { harnessId: "pi" }],
-      ["codexhost/harness/session-import/import", { harnessId: "pi", nativeSessionId: "native-1" }],
+      ["codexplus/harness/session-import/sources", {}],
+      ["codexplus/harness/session-import/list", { harnessId: "pi" }],
+      ["codexplus/harness/session-import/import", { harnessId: "pi", nativeSessionId: "native-1" }],
     ]);
     for (const extra of [{ cwd: "C:\\injected" }, { locator: { sessionFile: "/injected" } }]) {
       await expect(
@@ -791,7 +791,7 @@ describe("Renderer fixed Model request client", () => {
         limit: 20,
       }),
     ).rejects.toBe(failure);
-    expect(sendRequest).toHaveBeenCalledWith("codexhost/harness/session-import/list", {
+    expect(sendRequest).toHaveBeenCalledWith("codexplus/harness/session-import/list", {
       harnessId: "pi",
       query: "needle",
       offset: 40,
@@ -821,7 +821,7 @@ describe("Renderer fixed Model request client", () => {
   });
 
   it("re-reads account quota when a Turn completes without a dispatched Usage notification", async () => {
-    // Codex Desktop drops `codexhost/thread/usage/updated` before renderer
+    // Codex Desktop drops `codexplus/thread/usage/updated` before renderer
     // callbacks, and `thread/tokenUsage/updated` needs Context usage, so a
     // completed reply must still refresh the quota pill on its own.
     let notify: ((notification: unknown) => void) | undefined;
@@ -955,7 +955,7 @@ describe("Renderer fixed Model request client", () => {
     const sendRequest = vi.fn(async () => ({
       owner: "external",
       harnessId: "pi",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       locked: true,
       nativeSessionRef: { nativeSessionId: "private" },
     }));

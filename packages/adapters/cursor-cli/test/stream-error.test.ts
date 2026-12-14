@@ -1,7 +1,7 @@
 // Adapted from liki-0814/codex-host commit 43eefce5 (LGPL-3.0).
 import { describe, expect, it } from "vitest";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { CursorTurnOutput, cursorSnapshot } from "../src/projection.js";
 import {
   holdCursorWritableIterablePrefix,

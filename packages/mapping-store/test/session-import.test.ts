@@ -6,7 +6,7 @@ import {
   harnessIdSchema,
   hostThreadIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { MappingStore, type CreateProvisionalThreadInput } from "../src/index.js";
@@ -27,7 +27,7 @@ const input: CreateProvisionalThreadInput = {
   importSourceRef: sourceRef,
   cwd: "/synthetic",
   title: "Imported Session",
-  transportModelId: "codexhost/pi",
+  transportModelId: "codexplus/pi",
   ephemeral: false,
   historyMode: "paginated",
 };

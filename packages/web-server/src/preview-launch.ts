@@ -81,14 +81,14 @@ export function previewLaunch(
     Object.entries(environment).filter(([key]) => {
       const name = key.toUpperCase();
       // A deliberate Host setting, not inherited routing: the isolated Host must listen elsewhere.
-      if (name === "CODEXHOST_EXTERNAL_CLIENT_PORT") return true;
+      if (name === "CODEXPLUS_EXTERNAL_CLIENT_PORT") return true;
       return (
-        !name.startsWith("CODEXHOST_") &&
+        !name.startsWith("CODEXPLUS_") &&
         !["CODEX_CLI_PATH", "NODE_OPTIONS", "NODE_PATH"].includes(name)
       );
     }),
   );
-  const publicUrl = options["public-url"] ?? environment.CODEXHOST_WEB_PUBLIC_URL;
+  const publicUrl = options["public-url"] ?? environment.CODEXPLUS_WEB_PUBLIC_URL;
   return {
     env,
     args: [
@@ -122,7 +122,7 @@ export function previewLaunch(
           ),
       ),
       "--workspace",
-      resolve(options.workspace ?? join(homedir(), "codexhost-web-preview-workspace")),
+      resolve(options.workspace ?? join(homedir(), "codexplus-web-preview-workspace")),
       ...(options["dev-web-ui"] ? ["--dev-web-ui", resolve(options["dev-web-ui"])] : []),
       ...(options["safe-mode"] ? ["--safe-mode"] : []),
     ],

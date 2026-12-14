@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 function fakeExecutable(name = "kiro-cli"): { directory: string; executable: string } {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "codexhost-kiro-adapter-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "codexplus-kiro-adapter-"));
   directories.push(directory);
   const binaryName = process.platform === "win32" ? `${name}.exe` : name;
   const executable = path.join(directory, binaryName);
@@ -30,7 +30,7 @@ describe("kiro command discovery and invocation", () => {
   it("defines discovery spec with expected id, command, and env override", () => {
     expect(kiroDiscoverySpec.id).toBe("kiro-cli");
     expect(kiroDiscoverySpec.command).toBe("kiro-cli");
-    expect(kiroDiscoverySpec.commandEnvironmentVariable).toBe("CODEXHOST_KIRO_COMMAND");
+    expect(kiroDiscoverySpec.commandEnvironmentVariable).toBe("CODEXPLUS_KIRO_COMMAND");
     expect(kiroDiscoverySpec.installRoots?.windows).toContain("${LOCALAPPDATA}/Kiro-Cli");
     expect(kiroDiscoverySpec.installRoots?.windows).toContain("~/.kiro/bin");
     expect(kiroDiscoverySpec.installRoots?.posix).toContain("~/.kiro/bin");
@@ -64,7 +64,7 @@ describe("kiro command discovery and invocation", () => {
     const { executable } = fakeExecutable("env-kiro");
     const resolved = resolveKiroExecutable({
       environment: {
-        CODEXHOST_KIRO_COMMAND: executable,
+        CODEXPLUS_KIRO_COMMAND: executable,
       },
       platform: process.platform,
     });

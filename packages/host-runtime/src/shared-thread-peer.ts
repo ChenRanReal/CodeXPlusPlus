@@ -6,8 +6,8 @@ import {
   writeJsonFrame,
   type JsonObject,
   type JsonRpcId,
-} from "@codexhost/protocol-core";
-import { harnessInstallationRequestTimeoutMs } from "@codexhost/shared-contracts";
+} from "@codexplus/protocol-core";
+import { harnessInstallationRequestTimeoutMs } from "@codexplus/shared-contracts";
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 120_000;
 

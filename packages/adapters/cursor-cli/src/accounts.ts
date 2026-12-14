@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { homedir } from "node:os";
 import path from "node:path";
 
-import type { HarnessDirectoryAccount } from "@codexhost/harness-adapter";
+import type { HarnessDirectoryAccount } from "@codexplus/harness-adapter";
 
 interface StoredCursorApiKeyAccount {
   readonly id: string;
@@ -200,7 +200,7 @@ export class CursorAccountStore {
 }
 
 export function cursorDataDirectory(environment: NodeJS.ProcessEnv): string {
-  return environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexhost");
+  return environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexplus");
 }

@@ -14,7 +14,7 @@ It rides directly on Codex Desktop's official Remote Control channel:
 
 ## Prerequisites
 
-- Install the **same CodeX++ version** on both computers, and **launch Codex Desktop via `codexhost` on both sides**.
+- Install the **same CodeX++ version** on both computers, and **launch Codex Desktop via `codexplus` on both sides**.
 - Sign in to the ChatGPT account required by official Remote Control on both machines.
 - Install and sign in to your target external agents (Claude Code, Pi, Grok, etc.) on the Windows PC.
 
@@ -27,7 +27,7 @@ It rides directly on Codex Desktop's official Remote Control channel:
 ## Troubleshooting
 
 - **Test a native Codex prompt first**: If a plain Codex prompt fails too, the official Remote Control session is disconnected—re-pair the two machines first.
-- **Check how Windows launched Codex**: Codex Desktop on the Windows PC must be started through **`codexhost`**. Opening vanilla Codex Desktop directly does not load external agent support—quit completely and relaunch via `codexhost`.
-- **Keep versions matched**: If you see an unknown-method error, run `codexhost update` on both computers and reconnect.
+- **Check how Windows launched Codex**: Codex Desktop on the Windows PC must be started through **`codexplus`**. Opening vanilla Codex Desktop directly does not load external agent support—quit completely and relaunch via `codexplus`.
+- **Keep versions matched**: If you see an unknown-method error, run `codexplus update` on both computers and reconnect.
 
 See [remote-control-host.md](https://github.com/BytePioneer-AI/codex-host/blob/main/docs/platforms/remote/remote-control-host.md) for details.

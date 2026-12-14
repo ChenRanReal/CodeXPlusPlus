@@ -5,7 +5,7 @@ TBD - created by archiving change implement-claude-code-question-interaction-sli
 ## Requirements
 ### Requirement: Claude Adapter exposes native AskUserQuestion as a Host Question
 
-The Claude Code Adapter SHALL enable Claude Code's native `AskUserQuestion` Tool and SHALL map only validated native invocations of that Tool into `HostQuestionInteraction`. It SHALL NOT register a codexhost Question Tool or classify ordinary Tool permission callbacks as Question; validated ordinary Tool callbacks SHALL use the separate Claude Approval capability.
+The Claude Code Adapter SHALL enable Claude Code's native `AskUserQuestion` Tool and SHALL map only validated native invocations of that Tool into `HostQuestionInteraction`. It SHALL NOT register a codexplus Question Tool or classify ordinary Tool permission callbacks as Question; validated ordinary Tool callbacks SHALL use the separate Claude Approval capability.
 
 #### Scenario: Claude asks one choice Question
 
@@ -101,9 +101,9 @@ This slice SHALL expose only Claude Code's native `AskUserQuestion` as a Host Qu
 #### Scenario: Claude SDK Query starts
 
 - **WHEN** the Adapter creates its SDK Query
-- **THEN** the Query SHALL omit a codexhost Tool override and inherit Claude Code's native Tool set
+- **THEN** the Query SHALL omit a codexplus Tool override and inherit Claude Code's native Tool set
 - **AND** the Query SHALL use the existing permission mode and `canUseTool` callback for native Question and bounded Approval routing
-- **AND** no codexhost-owned Tool, `onUserDialog`, or `onElicitation` capability SHALL be registered
+- **AND** no codexplus-owned Tool, `onUserDialog`, or `onElicitation` capability SHALL be registered
 
 #### Scenario: Question data crosses package boundaries
 

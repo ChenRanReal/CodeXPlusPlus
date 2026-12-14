@@ -3,7 +3,7 @@ use std::error::Error;
 use std::ffi::OsString;
 
 pub(crate) fn launcher_proxy_environment() -> Vec<(OsString, OsString)> {
-    codexhost_platform::proxy_environment()
+    codexplus_platform::proxy_environment()
 }
 
 /// Private launcher-to-Node bridge; proxy credentials must not be logged by the caller.

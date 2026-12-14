@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { DelegationControlRegistry } from "../src/delegation-control-registry.js";
 import {
   createFixture,
@@ -32,20 +32,20 @@ it.each(["automatic", "manual", "steer"])(
       const input = [{ type: "text", text: "thread://target?hostId=queued-host" }];
       const first = await request(10, "turn/start", {
         input,
-        codexhostSourceHostId: "previous-host",
+        codexplusSourceHostId: "previous-host",
       });
       const firstTurnId = String((first.turn as JsonObject).id);
       const added = await request(11, "thread/queue/add", {
         input,
         clientUserMessageId: "queued-message",
-        codexhostSourceHostId: "queued-host",
+        codexplusSourceHostId: "queued-host",
       });
       const queued = added.queuedSubmission as JsonObject & { id: string };
       expect(Object.keys(queued).sort()).toEqual(["clientUserMessageId", "id", "input"]);
       await request(12, "thread/queue/update", {
         input,
         queuedSubmissionId: queued.id,
-        codexhostSourceHostId: "editing-host",
+        codexplusSourceHostId: "editing-host",
       });
       expect(await request(13, "thread/queue/list", {})).toEqual({
         data: [queued],
@@ -57,7 +57,7 @@ it.each(["automatic", "manual", "steer"])(
           expectedTurnId: firstTurnId,
           input,
           clientUserMessageId: "queued-message",
-          codexhostSourceHostId: "steering-host",
+          codexplusSourceHostId: "steering-host",
         });
       } else if (mode === "manual") {
         await request(14, "turn/interrupt", { turnId: firstTurnId });
@@ -67,7 +67,7 @@ it.each(["automatic", "manual", "steer"])(
       if (mode === "manual")
         await request(15, "thread/queue/start", {
           queuedSubmissionId: queued.id,
-          codexhostSourceHostId: "resuming-host",
+          codexplusSourceHostId: "resuming-host",
         });
       await vi.waitFor(() =>
         expect(

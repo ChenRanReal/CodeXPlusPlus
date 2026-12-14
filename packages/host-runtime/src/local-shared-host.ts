@@ -5,7 +5,7 @@ import {
   ensureHostService,
   discoverHostClientChannel,
   type HostServiceLaunch,
-} from "@codexhost/desktop-control";
+} from "@codexplus/desktop-control";
 import { WebSocket, createWebSocketStream } from "ws";
 import { StreamThreadPeer, type SharedThreadPeer } from "./shared-thread-peer.js";
 import { isDesktopContextVariable } from "./desktop-context-environment.js";
@@ -21,7 +21,7 @@ export function sharedHostLauncherPath(
   environment: NodeJS.ProcessEnv,
   platform: NodeJS.Platform = process.platform,
 ): string {
-  if (environment.CODEXHOST_LAUNCHER_EXECUTABLE) return environment.CODEXHOST_LAUNCHER_EXECUTABLE;
+  if (environment.CODEXPLUS_LAUNCHER_EXECUTABLE) return environment.CODEXPLUS_LAUNCHER_EXECUTABLE;
   const paths = platform === "win32" ? path.win32 : path.posix;
   const root = paths.dirname(paths.dirname(runtime));
   if (
@@ -29,9 +29,9 @@ export function sharedHostLauncherPath(
     paths.basename(root) === "Resources" &&
     paths.basename(paths.dirname(root)) === "Contents"
   ) {
-    return paths.join(paths.dirname(root), "MacOS", "codexhost");
+    return paths.join(paths.dirname(root), "MacOS", "codexplus");
   }
-  return paths.join(root, "bin", platform === "win32" ? "codexhost.exe" : "codexhost");
+  return paths.join(root, "bin", platform === "win32" ? "codexplus.exe" : "codexplus");
 }
 
 /** Old manifests can inherit an empty variable before remote install refreshes them. */
@@ -39,8 +39,8 @@ export function sharedHostDataDirectory(
   environment: NodeJS.ProcessEnv,
   home = environment.HOME ?? environment.USERPROFILE ?? homedir(),
 ): string {
-  const configured = environment.CODEXHOST_SHARED_DATA_DIR;
-  if (!configured?.trim()) return path.resolve(home, ".codexhost");
+  const configured = environment.CODEXPLUS_SHARED_DATA_DIR;
+  if (!configured?.trim()) return path.resolve(home, ".codexplus");
   if (!path.isAbsolute(configured))
     throw new Error("Shared Host data directory must be an absolute path");
   return path.resolve(configured);
@@ -74,7 +74,7 @@ async function connectStream(
   const socket = new WebSocket(`ws://127.0.0.1:${descriptor.port}${endpoint}`, {
     headers: {
       authorization: `Bearer ${descriptor.token}`,
-      ...(context ? { "x-codexhost-desktop-context": context } : {}),
+      ...(context ? { "x-codexplus-desktop-context": context } : {}),
     },
     // Match native stdio/history capabilities, including responses over 128 MiB.
     handshakeTimeout: 5000,
@@ -126,7 +126,7 @@ export async function runLocalDesktopBridge(
   stockCodex: string,
   arguments_: string[],
 ): Promise<number> {
-  const launcher = environment.CODEXHOST_LAUNCHER_EXECUTABLE;
+  const launcher = environment.CODEXPLUS_LAUNCHER_EXECUTABLE;
   if (!launcher || !path.isAbsolute(launcher))
     throw new Error("Independent Host requires the native Launcher");
   const mcp =
@@ -146,7 +146,7 @@ export async function runLocalDesktopBridge(
         runtime,
         stockCodex,
         dataDirectory: path.resolve(
-          environment.CODEXHOST_DATA_DIR ?? path.join(homedir(), ".codexhost"),
+          environment.CODEXPLUS_DATA_DIR ?? path.join(homedir(), ".codexplus"),
         ),
         ...(environment.CODEX_HOME ? { codexHome: environment.CODEX_HOME } : {}),
       },

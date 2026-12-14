@@ -2,7 +2,7 @@ import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
   type HarnessCommandDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export const KIRO_COMMANDS: HarnessCommandDescriptor[] = [
   {

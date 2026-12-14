@@ -26,7 +26,7 @@ async function repository({
   notes = "Release 1.2.3\n\nFix history recovery.",
   annotated = true,
 } = {}) {
-  const root = await mkdtemp(path.join(tmpdir(), "codexhost-release-guard-"));
+  const root = await mkdtemp(path.join(tmpdir(), "codexplus-release-guard-"));
   roots.push(root);
   async function git(...args) {
     const { stdout } = await exec(
@@ -48,13 +48,13 @@ async function repository({
   }
   await git("init", "--initial-branch=main");
   await git("config", "core.hooksPath", path.join(root, "no-hooks"));
-  await writeFile(path.join(root, "package.json"), JSON.stringify({ name: "codexhost", version }));
+  await writeFile(path.join(root, "package.json"), JSON.stringify({ name: "codexplus", version }));
   await writeFile(
     path.join(root, "package-lock.json"),
     JSON.stringify({
-      name: "codexhost",
+      name: "codexplus",
       version: lockVersion,
-      packages: { "": { name: "codexhost", version: lockVersion } },
+      packages: { "": { name: "codexplus", version: lockVersion } },
     }),
   );
   await writeFile(
@@ -159,7 +159,7 @@ describe("release source and metadata", () => {
     const before = await f.git("rev-parse", "HEAD");
     await writeFile(
       path.join(f.root, "package.json"),
-      JSON.stringify({ name: "codexhost", version: "9.9.9", scripts: { prepare: "exit 1" } }),
+      JSON.stringify({ name: "codexplus", version: "9.9.9", scripts: { prepare: "exit 1" } }),
     );
     expect((await readReleaseMetadata(f)).version).toBe("1.2.3");
     expect(await f.git("rev-parse", "HEAD")).toBe(before);

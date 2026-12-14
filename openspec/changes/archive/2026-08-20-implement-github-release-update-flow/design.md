@@ -1,8 +1,8 @@
 ## Context
 
-The current worktree already contains a Node `@codexhost/update-manager`, a native temporary Updater, strict status/request files, distribution metadata, and npm/Inno/DMG installation implementations. Production release artifacts contain the helper and metadata, but no runtime module discovers a Release, resolves the installed layout, invokes the manager, or closes the managed Desktop after the helper starts. The Renderer settings shell already supplies a browser-only page registry and cancellable page scope, while its host request manager already exposes only reviewed method-specific operations.
+The current worktree already contains a Node `@codexplus/update-manager`, a native temporary Updater, strict status/request files, distribution metadata, and npm/Inno/DMG installation implementations. Production release artifacts contain the helper and metadata, but no runtime module discovers a Release, resolves the installed layout, invokes the manager, or closes the managed Desktop after the helper starts. The Renderer settings shell already supplies a browser-only page registry and cancellable page scope, while its host request manager already exposes only reviewed method-specific operations.
 
-The current PRD still calls the update mechanism undecided. This change makes the already chosen GitHub-only stable update path explicit: public GitHub Releases are the only catalog and artifact source, npm remains the npm installation source, and no codexhost service or additional release metadata file is added.
+The current PRD still calls the update mechanism undecided. This change makes the already chosen GitHub-only stable update path explicit: public GitHub Releases are the only catalog and artifact source, npm remains the npm installation source, and no codexplus service or additional release metadata file is added.
 
 ## Goals / Non-Goals
 
@@ -17,7 +17,7 @@ The current PRD still calls the update mechanism undecided. This change makes th
 
 **Non-Goals:**
 
-- Custom `update.json`, `checksums.txt`, a codexhost update server, rollout percentages, prerelease channels, or telemetry.
+- Custom `update.json`, `checksums.txt`, a codexplus update server, rollout percentages, prerelease channels, or telemetry.
 - Developer ID, notarization, Authenticode, automatic privilege escalation, or bypassing platform policy.
 - Updating Codex Desktop, Pi, Claude Code, Harness configuration, or user data.
 - Renderer-supplied URLs, versions, digests, commands, paths, package names, or generic Host methods.
@@ -29,7 +29,7 @@ The current PRD still calls the update mechanism undecided. This change makes th
 
 Add a narrow GitHub client for `GET https://api.github.com/repos/BytePioneer-AI/codex-host/releases/latest`. It strictly accepts one stable non-draft release, a `v<semver>` tag, a bounded plain-text Release body, the release-notes URL, and bounded assets. The selected installer asset name is derived exactly from version and packaged target. Its GitHub `size` and lowercase `sha256:` digest become `ArtifactSource`; missing or malformed digest fails automatic preparation.
 
-The manager also reads strict packaged `codexhost-distribution.json`, derives installer paths relative to the production Host bundle, accepts npm-only absolute paths supplied by the packaged npm launcher, and discovers the newest valid local status under one platform state directory. It does not accept a repository name or arbitrary asset pattern from Renderer.
+The manager also reads strict packaged `codexplus-distribution.json`, derives installer paths relative to the production Host bundle, accepts npm-only absolute paths supplied by the packaged npm launcher, and discovers the newest valid local status under one platform state directory. It does not accept a repository name or arbitrary asset pattern from Renderer.
 
 Alternative: add a custom static manifest. Rejected because GitHub already returns the stable version, notes, assets, size, URL, and digest required by the current manager.
 

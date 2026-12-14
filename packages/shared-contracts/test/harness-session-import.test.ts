@@ -11,7 +11,7 @@ import {
   harnessSessionListResultSchema,
   harnessSessionImportParamsSchema,
   harnessSessionImportResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const candidate = {
   nativeSessionId: "pi-native",

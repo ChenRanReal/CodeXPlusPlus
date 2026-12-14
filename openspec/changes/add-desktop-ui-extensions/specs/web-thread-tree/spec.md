@@ -4,7 +4,7 @@
 
 ### Requirement: 树关系只用于整理视图
 
-显示父 Thread 只决定侧栏中的位置。它 MUST NOT 改变 Thread 的 Harness 归属、执行、路由、输入能力、标题或委派状态，也 MUST NOT 改变置顶或归档行为。codexhost 主干 MUST NOT 改变 Codex Desktop 侧栏；只有用户主动启用的 Desktop 界面扩展可以改变其呈现，禁用后侧栏恢复原样。
+显示父 Thread 只决定侧栏中的位置。它 MUST NOT 改变 Thread 的 Harness 归属、执行、路由、输入能力、标题或委派状态，也 MUST NOT 改变置顶或归档行为。codexplus 主干 MUST NOT 改变 Codex Desktop 侧栏；只有用户主动启用的 Desktop 界面扩展可以改变其呈现，禁用后侧栏恢复原样。
 
 #### Scenario: 子 Thread 仍可直接使用
 

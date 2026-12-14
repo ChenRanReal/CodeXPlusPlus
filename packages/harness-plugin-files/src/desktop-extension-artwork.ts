@@ -4,7 +4,7 @@ import {
   DESKTOP_EXTENSION_ICON_MAX_BYTES,
   DESKTOP_EXTENSION_SCREENSHOT_MAX_BYTES,
   desktopExtensionScreenshotMimeType,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { assertPrivateExtensionEntry, extensionFileMissing } from "./host-extension-io.js";
 import { pluginResourcePath, readPluginFile } from "./plugin-files.js";
 

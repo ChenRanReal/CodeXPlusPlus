@@ -9,8 +9,8 @@ import {
   type HarnessSessionCapabilities,
   type HostTurnId,
   type ThreadSteerDelivery,
-} from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+} from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import type {
   HarnessResult,
   HarnessSession,
@@ -21,7 +21,7 @@ import type {
   TurnOutcome,
   TurnSteerAccepted,
   TurnSteerCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 import { rewriteDelegationMentionText } from "./delegation-mention-rewrite.js";
 import { isExternalCommandCandidate } from "./external-command-routing.js";

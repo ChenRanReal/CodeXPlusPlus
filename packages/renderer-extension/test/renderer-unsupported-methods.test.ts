@@ -4,7 +4,7 @@ import {
   harnessModelRefSchema,
   type HarnessInspection,
   type CodexAccountListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   createRendererModelClient,

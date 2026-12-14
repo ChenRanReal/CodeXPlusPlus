@@ -1,4 +1,4 @@
-import type { LiveHarnessCommand } from "@codexhost/harness-adapter";
+import type { LiveHarnessCommand } from "@codexplus/harness-adapter";
 
 /** Entry of OMP's RPC `available_commands_update` event. */
 export interface OmpAvailableCommand {

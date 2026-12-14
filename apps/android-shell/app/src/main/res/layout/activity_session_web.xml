@@ -91,7 +91,7 @@
                     android:layout_height="32dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_codexhost_mark" />
+                    android:src="@drawable/ic_codexplus_mark" />
             </FrameLayout>
 
             <com.google.android.material.progressindicator.CircularProgressIndicator
@@ -137,7 +137,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/retryButton"
-                    style="@style/Widget.Codexhost.Button.Primary"
+                    style="@style/Widget.Codexplus.Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/retry"
@@ -145,7 +145,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/switchCoverButton"
-                    style="@style/Widget.Codexhost.Button.Secondary"
+                    style="@style/Widget.Codexplus.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"

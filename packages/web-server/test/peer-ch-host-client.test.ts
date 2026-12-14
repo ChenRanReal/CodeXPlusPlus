@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import { it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { HostClientUpdate } from "@codexhost/desktop-control";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
 import { PeerChHostClient } from "../src/peer-ch-host-client.ts";
 import { PeerHostClient } from "../src/peer-host-client.ts";
 
@@ -50,7 +50,7 @@ it("round-trips rpc, snapshot, respond, projects, and pins over /api/ch/v1/*", a
             thread: {
               id: String(body.threadId),
               cwd: "/remote/app",
-              modelProvider: "codexhost",
+              modelProvider: "codexplus",
               createdAt: 100,
               updatedAt: 200,
               status: { type: "idle" },
@@ -69,11 +69,11 @@ it("round-trips rpc, snapshot, respond, projects, and pins over /api/ch/v1/*", a
       return;
     }
     if (url.pathname === "/api/ch/v1/rpc") {
-      if (body.method === "codexhost/thread/pins/list") {
+      if (body.method === "codexplus/thread/pins/list") {
         res.end(JSON.stringify({ result: { threadIds: ["t-1", "t-1", "t-2"] } }));
         return;
       }
-      if (body.method === "codexhost/thread/tree/read") {
+      if (body.method === "codexplus/thread/tree/read") {
         res.end(JSON.stringify({ result: { parents: { "t-2": "t-1" } } }));
         return;
       }
@@ -107,7 +107,7 @@ it("round-trips rpc, snapshot, respond, projects, and pins over /api/ch/v1/*", a
   await peer.probe();
 
   const tree = await host.request<{ parents: Record<string, string> }>(
-    "codexhost/thread/tree/read",
+    "codexplus/thread/tree/read",
     {},
   );
   assert.deepEqual(tree, { parents: { "t-2": "t-1" } });

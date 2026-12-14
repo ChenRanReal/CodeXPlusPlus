@@ -1,8 +1,8 @@
-# 历史主题：Codex Desktop 与 codexhost 原生安装发现
+# 历史主题：Codex Desktop 与 codexplus 原生安装发现
 
 > **已归档。** 这些记录解释早期分析覆盖了什么，不是当前 Harness CLI 发现说明。
 
-原始临时分析的一部分调查了 Codex Desktop/codexhost 本体在各平台的安装位置。这属于原生应用发现和 Launcher/平台集成问题，不属于 `@codexhost/harness-discovery` 的职责。
+原始临时分析的一部分调查了 Codex Desktop/codexplus 本体在各平台的安装位置。这属于原生应用发现和 Launcher/平台集成问题，不属于 `@codexplus/harness-discovery` 的职责。
 
 ## 当时记录的主题
 
@@ -10,8 +10,8 @@
 
 早期分析关注：
 
-- `CODEXHOST_PROBE_*` Gate A 覆盖参数；
-- `CODEXHOST_INSTALL_ROOT` 便携式或解包 MSIX 覆盖；
+- `CODEXPLUS_PROBE_*` Gate A 覆盖参数；
+- `CODEXPLUS_INSTALL_ROOT` 便携式或解包 MSIX 覆盖；
 - Windows PackageManager/AppX 包发现；
 - WindowsApps 安装根目录；
 - `%LOCALAPPDATA%\OpenAI\Codex\bin\` 中的 Codex CLI 缓存；
@@ -40,11 +40,11 @@
 
 上述能力回答的是：
 
-> codexhost 如何定位和验证它所托管或扩展的 Codex Desktop 原生应用？
+> codexplus 如何定位和验证它所托管或扩展的 Codex Desktop 原生应用？
 
-`@codexhost/harness-discovery` 回答的是：
+`@codexplus/harness-discovery` 回答的是：
 
-> 已运行的 codexhost 如何找到外部 Harness CLI，例如 `claude`、`pi`、`omp` 或 `grok`？
+> 已运行的 codexplus 如何找到外部 Harness CLI，例如 `claude`、`pi`、`omp` 或 `grok`？
 
 两者所有权不同：
 

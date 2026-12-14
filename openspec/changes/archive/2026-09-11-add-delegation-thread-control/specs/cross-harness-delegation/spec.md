@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: 调用方可向已有可写 Thread 发送后续消息
-系统 SHALL 提供 `codexhost thread send <thread> --message <text>`，在用户明确指定的普通可写 Thread 中启动新的 Turn 并立即返回。该操作 SHALL 同时支持外部 Harness Thread 与原生 Codex Thread，并接受裸 Thread ID 或 `codex://threads/<id>`。
+系统 SHALL 提供 `codexplus thread send <thread> --message <text>`，在用户明确指定的普通可写 Thread 中启动新的 Turn 并立即返回。该操作 SHALL 同时支持外部 Harness Thread 与原生 Codex Thread，并接受裸 Thread ID 或 `codex://threads/<id>`。
 
 #### Scenario: 向已完成的委派 Thread 发送第二轮消息
 - **WHEN** 调用方对没有活跃 Turn 的委派子 Thread 执行 `thread send`
@@ -20,7 +20,7 @@
 - **AND** MUST NOT 排队、取消旧 Turn 或启动并发 Turn
 
 ### Requirement: 调用方可取消已有 Thread 的当前 Turn
-系统 SHALL 提供 `codexhost thread cancel <thread>`，请求取消目标 Thread 当前活跃 Turn，同时保留 Thread、既有消息和持久化映射。该操作 SHALL 同时支持外部 Harness Thread 与原生 Codex Thread。
+系统 SHALL 提供 `codexplus thread cancel <thread>`，请求取消目标 Thread 当前活跃 Turn，同时保留 Thread、既有消息和持久化映射。该操作 SHALL 同时支持外部 Harness Thread 与原生 Codex Thread。
 
 #### Scenario: 取消外部 Harness Turn
 - **WHEN** 外部 Harness Thread 有活跃 Turn 且调用方执行 `thread cancel`

@@ -20,7 +20,7 @@ describe("native RPC steering readiness", () => {
     };
     const fakeWindow: Record<string, unknown> = {
       document: fakeDocument,
-      __codexhostHostRoutingV1: {
+      __codexplusHostRoutingV1: {
         forComposer: () => route,
         forHost: () => route,
         knownHostIds: () => ["local"],
@@ -47,11 +47,11 @@ describe("native RPC steering readiness", () => {
         state: "ready",
         reason: "native-steering-policy-unavailable",
       });
-      fakeWindow.__codexhostRpcSteeringV1 = { controller: {} };
-      listeners.get("codexhost:draft-prewarm-policy-changed")?.();
+      fakeWindow.__codexplusRpcSteeringV1 = { controller: {} };
+      listeners.get("codexplus:draft-prewarm-policy-changed")?.();
       expect(adapter.status).toMatchObject({ state: "ready", reason: "ready" });
-      delete fakeWindow.__codexhostRpcSteeringV1;
-      listeners.get("codexhost:draft-prewarm-policy-changed")?.();
+      delete fakeWindow.__codexplusRpcSteeringV1;
+      listeners.get("codexplus:draft-prewarm-policy-changed")?.();
       expect(adapter.status).toMatchObject({
         state: "ready",
         reason: "native-steering-policy-unavailable",

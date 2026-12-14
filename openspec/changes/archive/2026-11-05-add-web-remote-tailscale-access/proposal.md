@@ -9,7 +9,7 @@ Tailscale Serve 入口需要正确处理 HTTPS Cookie、客户端地址和登录
 - 连接设备页只读显示 Tailscale 状态：未安装、未运行、未登录、未开启 HTTPS、未转发、已转发到别处、已转发到当前 Web，并给出下一步提示。未转发时显示可复制的开启命令。
 - 检测到 Serve 正转发到当前 Web 时，自动信任回环地址上的转发头；Serve 撤销后恢复不信任。
 - 启动输出增加 Serve 地址；经 Funnel 公开到互联网的地址单独标明。
-- 新增 `--public-url` 和 `CODEXHOST_WEB_PUBLIC_URL`，配置的地址排在最前，用于链接和二维码。
+- 新增 `--public-url` 和 `CODEXPLUS_WEB_PUBLIC_URL`，配置的地址排在最前，用于链接和二维码。
 - 手机端增加“电脑离线”状态，与“网络断开”“正在重连”“Host 不可用”分开。
 - 新增远程访问文档，覆盖 Serve、Funnel、frp、Cloudflare Tunnel 和 nginx。
 

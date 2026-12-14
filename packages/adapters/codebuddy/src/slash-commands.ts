@@ -2,11 +2,11 @@ import {
   isExcludedLiveCommand,
   type HarnessCommandInvocation,
   type HarnessResult,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   CODEBUDDY_RUNTIME_PROFILE,
   failure,

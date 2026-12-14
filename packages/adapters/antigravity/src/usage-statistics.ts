@@ -7,13 +7,13 @@ import type {
   HarnessUsageEntry,
   HarnessUsageSource,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   HarnessUsageSourceChangedError,
   jsonlRecords,
   nativeTimeMs,
   withUsageSession,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 
 import { hasImplicitZeroCacheWrite, normalizeAntigravityUsageModel } from "./acp-usage.js";
 import { nativeBrainRoot } from "./fork.js";

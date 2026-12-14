@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { NativeThreadTitles } from "../src/native-thread-title.js";
 import type { NativeClientReply } from "../src/native-client-channel.js";
 

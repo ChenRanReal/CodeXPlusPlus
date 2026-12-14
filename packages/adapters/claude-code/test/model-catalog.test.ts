@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { harnessModelRefSchema, harnessThinkingOptionIdSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema, harnessThinkingOptionIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -484,7 +484,7 @@ describe("Claude Code modelPicker.settings merge", () => {
   });
 
   it("reads user settings through CLAUDE_CONFIG_DIR and ignores malformed files", async () => {
-    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-claude-settings-"));
+    const configDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-claude-settings-"));
     try {
       expect(
         await readClaudeUserModelPicker({ CLAUDE_CONFIG_DIR: configDirectory }),

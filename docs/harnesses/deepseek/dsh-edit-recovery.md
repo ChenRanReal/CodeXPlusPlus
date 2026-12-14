@@ -1,6 +1,6 @@
 # DSH 消息修订、恢复与原生停止确认
 
-Adapter 只支持写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`；已在 `0.1.7-rc.1`、`0.1.7-rc.2`、`0.2.0-rc.1`、`0.2.0-rc.2`、`0.2.1-rc.1`、`0.2.1-rc.2`、`0.2.1-rc.3`、`0.2.1-rc.4`、`0.2.1-rc.5`、`0.2.2-rc.1` 和 `0.2.2-rc.2` 上验证，通过 codexhost 托管、认证的 Web Remote 创建、恢复和 Fork 原生 Session。更低版本在启动托管 Web 前以 `unsupported` 拒绝并提示升级；不低于门槛的其他规范 SemVer 版本按 V4 尝试，仍须通过原生协议校验。V0/V3 profile 与 Legacy 协议均已移除，证据与边界见[版本验证记录](dsh-version-validation.md)。
+Adapter 只支持写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`；已在 `0.1.7-rc.1`、`0.1.7-rc.2`、`0.2.0-rc.1`、`0.2.0-rc.2`、`0.2.1-rc.1`、`0.2.1-rc.2`、`0.2.1-rc.3`、`0.2.1-rc.4`、`0.2.1-rc.5`、`0.2.2-rc.1` 和 `0.2.2-rc.2` 上验证，通过 codexplus 托管、认证的 Web Remote 创建、恢复和 Fork 原生 Session。更低版本在启动托管 Web 前以 `unsupported` 拒绝并提示升级；不低于门槛的其他规范 SemVer 版本按 V4 尝试，仍须通过原生协议校验。V0/V3 profile 与 Legacy 协议均已移除，证据与边界见[版本验证记录](dsh-version-validation.md)。
 
 修订上一条消息使用原生历史操作，仅回滚最后一个回合；Fork 根据原生 seed 标记和已验证的历史前缀确认继承关系，不改写源会话。恢复通过公开历史 API 读取，保持 Native Session ID 和原生配置语义。
 
@@ -10,7 +10,7 @@ Adapter 只支持写 Session Format V4 的 DSH，最低版本为 `0.1.7-rc.1`；
 | Checkpoint | `v4-turn-end:<seq>`，locator 为创建它的精确 CLI 版本 |
 | Fork 种子 | 原生前缀截至所选 `turn/end`，随后只有一条 `{ inherited: true }` 的 `session/end-seed`；切点位于回合结束处，不带 `forked` synthetic closer，之后也不能出现新的 `turn/start` |
 
-DSH 在打开旧 Session 时自行迁移到 V4；codexhost 不迁移原生文件，也不保证新日志可以由旧版 DSH 打开。Session Ref 没有 locator（V0 时期）或带任意合法 SemVer locator（V3/V4 时期）时都可以尝试恢复，历史仍须通过 V4 校验。迁移可能重编号 seq，因此 Fork 只接受 `v4-turn-end:` 前缀且 locator 与当前 CLI 版本完全一致的 checkpoint；`turn-end:`、`v3-turn-end:` 或其他版本创建的 checkpoint 在修改原生会话前拒绝。回滚最后一个回合始终从当前原生历史重新计算 checkpoint，不受此限制。
+DSH 在打开旧 Session 时自行迁移到 V4；codexplus 不迁移原生文件，也不保证新日志可以由旧版 DSH 打开。Session Ref 没有 locator（V0 时期）或带任意合法 SemVer locator（V3/V4 时期）时都可以尝试恢复，历史仍须通过 V4 校验。迁移可能重编号 seq，因此 Fork 只接受 `v4-turn-end:` 前缀且 locator 与当前 CLI 版本完全一致的 checkpoint；`turn-end:`、`v3-turn-end:` 或其他版本创建的 checkpoint 在修改原生会话前拒绝。回滚最后一个回合始终从当前原生历史重新计算 checkpoint，不受此限制。
 
 原生 Fork 可能继承下一回合的待处理输入。Adapter 在接纳新子会话前，仅通过原生队列接口移除可证明来自继承前缀的待办，再读取确认，避免冷恢复重新执行已经回滚的输入；来源不明或无法确认时明确失败。
 
@@ -40,4 +40,4 @@ DSH 会给没有结果的工具调用补写 `tool/result`：崩溃后恢复，�
 
 ## 真实 CLI Gate
 
-提供基于本地 SSE 模型、隔离临时数据和真实 CLI 的生命周期 Gate：`tools/gate-dsh/lifecycle.real.test.mjs`。通过 `CODEXHOST_DSH_REAL_COMMAND` 指定原生命令，缺少命令时明确跳过。Gate 覆盖流式输出、取消、空/保留历史编辑、冷恢复、默认配置保持、源历史不变和活动关闭；不覆盖原生 Fork、工具调用恢复和限时提问，这些由定向测试与单独的真实 CLI 探测验证。四个已验证版本的平台、命令、耗时和未验证边界见[版本验证记录](dsh-version-validation.md)。不把默认配置验证推广为任意非默认配置，也不证明独立第三方客户端或任意后台工具进程的退出。
+提供基于本地 SSE 模型、隔离临时数据和真实 CLI 的生命周期 Gate：`tools/gate-dsh/lifecycle.real.test.mjs`。通过 `CODEXPLUS_DSH_REAL_COMMAND` 指定原生命令，缺少命令时明确跳过。Gate 覆盖流式输出、取消、空/保留历史编辑、冷恢复、默认配置保持、源历史不变和活动关闭；不覆盖原生 Fork、工具调用恢复和限时提问，这些由定向测试与单独的真实 CLI 探测验证。四个已验证版本的平台、命令、耗时和未验证边界见[版本验证记录](dsh-version-validation.md)。不把默认配置验证推广为任意非默认配置，也不证明独立第三方客户端或任意后台工具进程的退出。

@@ -609,7 +609,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "codexhost-platform"
+name = "codexplus-platform"
 version = "0.26.1"
 dependencies = [
  "libproc",
@@ -626,10 +626,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "codexhost-shell"
+name = "codexplus-shell"
 version = "0.26.1"
 dependencies = [
- "codexhost-platform",
+ "codexplus-platform",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HostCommandExecutionItem, HostFileChangeItem } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, hostTurnIdSchema, type JsonObject } from "@codexhost/shared-contracts";
+import type { HostCommandExecutionItem, HostFileChangeItem } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, hostTurnIdSchema, type JsonObject } from "@codexplus/shared-contracts";
 
 import { CodexTurnProjector } from "../src/index.js";
 

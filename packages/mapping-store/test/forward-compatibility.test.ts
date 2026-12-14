@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import os from "node:os";
 import path from "node:path";
 
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -29,7 +29,7 @@ const record = {
   cwd: "/synthetic",
   title: "Future Thread",
   archived: false,
-  transportModelId: "codexhost/pi-native",
+  transportModelId: "codexplus/pi-native",
   ephemeral: false,
   historyMode: "paginated",
   turnMappings: [],
@@ -42,7 +42,7 @@ const extensions = {
 };
 
 async function seed(): Promise<string> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-mapping-compatibility-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-mapping-compatibility-"));
   directories.push(directory);
   await mkdir(path.join(directory, "threads"));
   await writeFile(path.join(directory, "threads", `${threadId}.json`), JSON.stringify(record));

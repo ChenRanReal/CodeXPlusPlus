@@ -22,7 +22,7 @@ Pi Adapter 在现有 `inspect()` 获取 Model 目录的同一临时 RPC 进程�
 
 ## 请求与状态
 
-小型扩展随 Pi Adapter Bundle 交付。启动原生 Pi 时，将内容寻址资源写到 `${CODEXHOST_DATA_DIR:-~/.codexhost}/extensions/pi-codex-fast/<digest>.mjs` 并通过 `--extension` 加载，不改 Pi 全局设置，也无需用户单独安装。默认关闭时不注册替代 Provider 或改变请求。
+小型扩展随 Pi Adapter Bundle 交付。启动原生 Pi 时，将内容寻址资源写到 `${CODEXPLUS_DATA_DIR:-~/.codexplus}/extensions/pi-codex-fast/<digest>.mjs` 并通过 `--extension` 加载，不改 Pi 全局设置，也无需用户单独安装。默认关闭时不注册替代 Provider 或改变请求。
 
 开启时扩展包装当前 Provider 已有的 `stream` / `streamSimple`，保留其认证、模型和其他原生方法，仅对启用的目标 Model 加入原生 `serviceTier: "priority"`，并通过 `onPayload` 确保最终请求体含 `service_tier: "priority"`：Pi 的 `streamSimple` 会丢弃前者，但保留 payload 钩子。包装会等待并保留原有钩子的修改、替换结果和错误，再确保 priority 字段；关闭时原样传递调用选项，不添加该参数。各 Pi 进程独立持有开关；切换 Model 前关闭，切换 Thinking 保持开关。设置通过扩展命令执行，并等待带随机 nonce 的原生通知确认，不能把普通 Prompt 回执当作成功，也不重启 Pi 模拟 Fast。命令发送后发生错误或缺少确认时，将会话标记为故障并关闭原生进程，禁止继续发送；不能假定报错意味着请求策略未改变。运行中选择先完成 Thinking 能力查询，再切换 Fast 并立即公布已确认状态，避免后续查询失败留下未公布的 priority。
 

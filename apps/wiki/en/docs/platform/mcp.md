@@ -12,7 +12,7 @@ CodeX++ serves Streamable HTTP MCP at `http://127.0.0.1:4398/mcp`. Once connecte
 External MCP clients require a named client token (lowercase letters, digits, and `-`):
 
 ```bash
-codexhost client add claude-desktop
+codexplus client add claude-desktop
 ```
 
 This prints a `chc_...` token once—copy and save it right away.
@@ -20,18 +20,18 @@ This prints a `chc_...` token once—copy and save it right away.
 Manage existing tokens:
 
 ```bash
-codexhost client list                  # List registered clients
-codexhost client remove claude-desktop # Revoke a client token
+codexplus client list                  # List registered clients
+codexplus client remove claude-desktop # Revoke a client token
 ```
 
 ## 2. Configure your MCP client
 
-Keep Codex Desktop or `codexhost web` running in the background, and replace `<your-token>` below with your `chc_...` token.
+Keep Codex Desktop or `codexplus web` running in the background, and replace `<your-token>` below with your `chc_...` token.
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http codexhost http://127.0.0.1:4398/mcp \
+claude mcp add --transport http codexplus http://127.0.0.1:4398/mcp \
   --header "Authorization: Bearer <your-token>"
 ```
 
@@ -42,17 +42,17 @@ Do not add `127.0.0.1` under Claude's cloud Custom Connectors (remote servers ca
 ```json
 {
   "mcpServers": {
-    "codexhost": {
+    "codexplus": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
         "http://127.0.0.1:4398/mcp",
         "--header",
-        "Authorization:${CODEXHOST_AUTH}"
+        "Authorization:${CODEXPLUS_AUTH}"
       ],
       "env": {
-        "CODEXHOST_AUTH": "Bearer <your-token>"
+        "CODEXPLUS_AUTH": "Bearer <your-token>"
       }
     }
   }

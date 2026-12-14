@@ -1,6 +1,6 @@
 # External Harness multi-select questions
 
-External Harness interactions containing at least one choice field with `multiple: true` use a shared codexhost card above the active chat Composer. The complete interaction stays together: any accompanying single-choice and non-secret text fields are answered in the same card. Other interactions, including single-choice questions with Other, plain text questions, and tool approvals, retain the existing native Desktop projection. Official Codex traffic is unchanged.
+External Harness interactions containing at least one choice field with `multiple: true` use a shared codexplus card above the active chat Composer. The complete interaction stays together: any accompanying single-choice and non-secret text fields are answered in the same card. Other interactions, including single-choice questions with Other, plain text questions, and tool approvals, retain the existing native Desktop projection. Official Codex traffic is unchanged.
 
 ## Ownership and answers
 
@@ -8,8 +8,8 @@ Adapters keep emitting the existing `HostQuestionInteraction` contract. No Harne
 
 The Host retains shared cards in the same pending-question lifecycle as native questions. Synthetic tool items and their completion remain projected into Desktop, but a shared group is never also sent as `item/tool/requestUserInput`.
 
-- `codexhost/thread/questions/list` takes `{ threadId }` and returns `{ questions }` for the loaded external Thread's active Turn only. It does not resume sessions, start work, or query the official app-server. Unknown/official Threads return an empty list.
-- `codexhost/thread/question/respond` takes `{ threadId, turnId, interactionId, answers, cancelled? }`. The Host checks the live owner, active Turn, pending interaction and expiry, then validates required answers, declared values, cardinality and duplicate values before calling `interaction.respond`.
+- `codexplus/thread/questions/list` takes `{ threadId }` and returns `{ questions }` for the loaded external Thread's active Turn only. It does not resume sessions, start work, or query the official app-server. Unknown/official Threads return an empty list.
+- `codexplus/thread/question/respond` takes `{ threadId, turnId, interactionId, answers, cancelled? }`. The Host checks the live owner, active Turn, pending interaction and expiry, then validates required answers, declared values, cardinality and duplicate values before calling `interaction.respond`.
 - Cancellation must contain no answers. A rejected validation leaves the card pending. Answer delivery uses the existing per-Thread request queue, so it cannot overlap a queued interruption; unrelated Threads remain responsive. Duplicate submissions are rejected after the first delivery. Successful delivery retires the question; ambiguous Adapter exceptions retire it rather than allowing a second write.
 - Native withdrawal, Turn completion, Session cleanup and existing Host `expiresAt` handling retire pending cards. Late/replayed responses are rejected. A guessed native response ID cannot answer a shared card.
 - Existing shared-Thread routing carries these methods to the Session owner; multiple GUI viewers do not create multiple native questions or permit duplicate answers.

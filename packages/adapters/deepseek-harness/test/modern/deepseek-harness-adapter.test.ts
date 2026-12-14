@@ -1,9 +1,9 @@
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
 import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { nativeCheckpointRefSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { nativeCheckpointRefSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 
 import {
   ModernDeepSeekHarnessAdapter,
@@ -2276,7 +2276,7 @@ describe("Modern DeepSeek Harness Adapter", () => {
       ok: false,
       error: {
         message:
-          "DeepSeek Harness created the Fork child, but codexhost did not adopt it because post-Fork verification failed",
+          "DeepSeek Harness created the Fork child, but codexplus did not adopt it because post-Fork verification failed",
         retryable: false,
       },
     });
@@ -2378,7 +2378,7 @@ describe("Modern DeepSeek Harness Adapter", () => {
         },
         code: "nativeFailure",
         message:
-          "DeepSeek Harness created the Fork child, but codexhost did not adopt it after workspace attachment failed",
+          "DeepSeek Harness created the Fork child, but codexplus did not adopt it after workspace attachment failed",
         forbidden: [
           "private",
           "fork-secret",
@@ -2406,7 +2406,7 @@ describe("Modern DeepSeek Harness Adapter", () => {
         },
         code: "unavailable",
         message:
-          "DeepSeek Harness created the Fork child, but codexhost did not adopt it because post-Fork verification failed",
+          "DeepSeek Harness created the Fork child, but codexplus did not adopt it because post-Fork verification failed",
         forbidden: ["private-child", "content.txt", "child-token"],
         orphanSafe: true,
       },
@@ -2423,7 +2423,7 @@ describe("Modern DeepSeek Harness Adapter", () => {
         },
         code: "unavailable",
         message:
-          "DeepSeek Harness created the Fork child, but codexhost did not adopt it because post-Fork verification failed",
+          "DeepSeek Harness created the Fork child, but codexplus did not adopt it because post-Fork verification failed",
         forbidden: ["private-source", "journal.jsonl", "source-token"],
         orphanSafe: true,
       },

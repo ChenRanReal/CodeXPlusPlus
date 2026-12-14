@@ -2,23 +2,23 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { HostFileChangeItem } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
+import type { HostFileChangeItem } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
 import {
   CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID,
   decodeExternalTransportSelection,
   encodeExternalTransportSelection,
   type ExternalHarnessId,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   harnessIdSchema,
   hostItemIdSchema,
   hostThreadIdSchema,
   hostTurnIdSchema,
   jsonObjectSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   method,
@@ -145,7 +145,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it("projects a failed terminal when live Turn identity persistence fails", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-write-failure-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-write-failure-"));
     let failTurnCommit = false;
     const mappingStore = new MappingStore({
       directory,
@@ -180,7 +180,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it("closes and hides a derived runtime when Fork commit fails", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-fork-failure-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-fork-failure-"));
     let failForkCommit = false;
     const mappingStore = new MappingStore({
       directory,
@@ -212,7 +212,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it("keeps the temporary derived Session authoritative when rollback commit fails", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-rollback-failure-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-rollback-failure-"));
     let failRollbackCommit = false;
     const mappingStore = new MappingStore({
       directory,
@@ -345,7 +345,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     writeRequest(fixture.desktopInput, {
       id: 4,
       method: "thread/name/set",
-      params: { threadId, name: "Automatic title", codexhostAutoTitle: "generated" },
+      params: { threadId, name: "Automatic title", codexplusAutoTitle: "generated" },
     });
     await expect(fixture.collector.waitFor((message) => requestId(message, 4))).resolves.toEqual({
       id: 4,
@@ -378,7 +378,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
           writeRequest(fixture.desktopInput, {
             id: 5,
             method: "thread/name/set",
-            params: { threadId, name: "First prompt", codexhostAutoTitle: "fallback" },
+            params: { threadId, name: "First prompt", codexplusAutoTitle: "fallback" },
           });
           await fixture.collector.waitFor(
             (message) =>
@@ -407,7 +407,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
           session.emitEvent({ type: "session.title.changed", title: nativeTitle });
           session.emitEvent({ type: "session.state.changed", state: session.initialState });
           await vi.waitFor(() =>
-            expect(changes).toContain("codexhost/thread/configuration/updated"),
+            expect(changes).toContain("codexplus/thread/configuration/updated"),
           );
           expect(changes.includes("thread/name/updated")).toBe(!renamed);
           const expectedTitle = renamed ? userTitle : nativeTitle;
@@ -1402,7 +1402,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
       CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID,
       10,
     );
-    const piThreadId = await startExternalThread(fixture, "codexhost/pi-native", 11);
+    const piThreadId = await startExternalThread(fixture, "codexplus/pi-native", 11);
     expect(claudeThreadId).not.toBe(piThreadId);
     expect(claudeAdapter.sessions).toHaveLength(1);
     expect(piAdapter.sessions).toHaveLength(1);
@@ -1471,7 +1471,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 22,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: jsonObjectSchema.parse({ threadId: firstThreadId, model: firstModel }),
     });
     await expect(
@@ -1485,7 +1485,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 23,
-      method: "codexhost/thread/inspect",
+      method: "codexplus/thread/inspect",
       params: { threadId: firstThreadId },
     });
     await expect(
@@ -1547,7 +1547,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 21,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: jsonObjectSchema.parse({ threadId, model }),
     });
 
@@ -1566,7 +1566,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     claudeSession.capabilities.configuration.selectThinkingOption = false;
     writeRequest(fixture.desktopInput, {
       id: 22,
-      method: "codexhost/thread/thinking/select",
+      method: "codexplus/thread/thinking/select",
       params: { threadId, thinkingOptionId: off },
     });
     await expect(
@@ -1601,15 +1601,15 @@ describe("AppServerHost HarnessAdapter projection", () => {
     await stopFixture(fixture);
   });
 
-  it("passes only the delegation Runtime whitelist from codexhost internal controls", async () => {
+  it("passes only the delegation Runtime whitelist from codexplus internal controls", async () => {
     const fixture = createFixture({
       environment: {
         VISIBLE_TO_OFFICIAL: "yes",
-        CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-        CODEXHOST_RUNTIME_TOKEN: "runtime-token",
-        CODEXHOST_CLI_PATH: "/opt/codexhost/bin/codexhost",
-        CODEXHOST_DATA_DIR: "/synthetic/codexhost-data",
-        CODEXHOST_CLAUDE_COMMAND: "/synthetic/claude",
+        CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+        CODEXPLUS_RUNTIME_TOKEN: "runtime-token",
+        CODEXPLUS_CLI_PATH: "/opt/codexplus/bin/codexplus",
+        CODEXPLUS_DATA_DIR: "/synthetic/codexplus-data",
+        CODEXPLUS_CLAUDE_COMMAND: "/synthetic/claude",
       },
     });
 
@@ -1621,9 +1621,9 @@ describe("AppServerHost HarnessAdapter projection", () => {
         expect.objectContaining({
           env: expect.objectContaining({
             VISIBLE_TO_OFFICIAL: "yes",
-            CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-            CODEXHOST_RUNTIME_TOKEN: "runtime-token",
-            CODEXHOST_CLI_PATH: "/opt/codexhost/bin/codexhost",
+            CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+            CODEXPLUS_RUNTIME_TOKEN: "runtime-token",
+            CODEXPLUS_CLI_PATH: "/opt/codexplus/bin/codexplus",
           }),
         }),
       );
@@ -1635,10 +1635,10 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const fixture = createFixture({
       environment: {
         VISIBLE_TO_OFFICIAL: "yes",
-        CODEXHOST_DATA_DIR: "/synthetic/codexhost-data",
-        CODEXHOST_ENABLE_CLAUDE_CODE: "1",
-        CODEXHOST_CLAUDE_COMMAND: "/synthetic/claude",
-        CODEXHOST_PI_COMMAND: "/synthetic/pi",
+        CODEXPLUS_DATA_DIR: "/synthetic/codexplus-data",
+        CODEXPLUS_ENABLE_CLAUDE_CODE: "1",
+        CODEXPLUS_CLAUDE_COMMAND: "/synthetic/claude",
+        CODEXPLUS_PI_COMMAND: "/synthetic/pi",
       },
     });
 
@@ -1805,7 +1805,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     if (!claudeSession) throw new Error("Fake Claude Session was not opened");
     // Claude Code declares this; the Pi fake does not.
     claudeSession.capabilities.persistentPlan = true;
-    const piThreadId = await startExternalThread(fixture, "codexhost/pi-native", 3);
+    const piThreadId = await startExternalThread(fixture, "codexplus/pi-native", 3);
     await runTodoTurn(piThreadId, 4, 1);
     const reopenedAt = fixture.collector.messages.length;
 
@@ -1822,7 +1822,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
       });
       const response = await fixture.collector.waitFor((message) => requestId(message, id));
       expect(response).not.toHaveProperty("error");
-      expect(JSON.stringify(response)).not.toContain("codexhostPlan");
+      expect(JSON.stringify(response)).not.toContain("codexplusPlan");
     }
     // A marker request orders the stream after every reopen's notifications.
     writeRequest(fixture.desktopInput, {

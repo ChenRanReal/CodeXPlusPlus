@@ -2,12 +2,12 @@ import type { AvailableCommand } from "@agentclientprotocol/sdk";
 import {
   harnessCommandDescriptorSchema,
   type HarnessCommandCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   isExcludedLiveCommand,
   type HarnessCommandInvocation,
   type HarnessResult,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 /** Cursor rewrites its own CLI configuration file. */
 const CURSOR_EXCLUSIONS = { names: ["update-cli-config"] };

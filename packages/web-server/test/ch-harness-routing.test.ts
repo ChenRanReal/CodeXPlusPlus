@@ -17,7 +17,7 @@ for (const failure of ["wrong-harness", "inspection-unavailable"] as const) {
     const request = host.request.bind(host);
     host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
       const result = await request<T>(method, params);
-      if (method !== "codexhost/thread/inspect") return result;
+      if (method !== "codexplus/thread/inspect") return result;
       if (failure === "inspection-unavailable")
         throw new RpcError("host/offline", "Cannot confirm the created Thread's Harness.");
       return { ...result, harnessId: "claude-code" };
@@ -53,7 +53,7 @@ for (const failure of ["wrong-harness", "inspection-unavailable"] as const) {
     assert.equal(host.requests.filter(({ method }) => method === "turn/start").length, 0);
     assert.equal(host.threads.size, 1, "Do not delete or recreate a possibly allocated Session");
     assert.equal(
-      emitted.mock.calls.some(({ arguments: args }) => args[0] === "codexhost/session-bound"),
+      emitted.mock.calls.some(({ arguments: args }) => args[0] === "codexplus/session-bound"),
       false,
       "Do not navigate the browser to an unconfirmed Harness",
     );

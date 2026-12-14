@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import {
   DEFAULT_HARNESS_AUTO_UPDATE_SETTINGS,
   harnessAutoUpdateCompletedSchema,
@@ -11,7 +11,7 @@ import {
   type HarnessAutoUpdateCompleted,
   type HarnessAutoUpdateSettings,
   type HarnessInstallationTask,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { HarnessInstallationTasks } from "./harness-installation-tasks.js";
 
 function readLastRun(text: string): number | null {

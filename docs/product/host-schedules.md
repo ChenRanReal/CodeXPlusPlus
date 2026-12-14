@@ -30,7 +30,7 @@ Codex++ 设置里的「自动任务」由 Host 保存和触发。它不写入 Co
 
 续跑**不切换账号、不改 Harness、不改模型**，会话保持用户原本的选择；自动换号属于其他能力范围。续跑只针对自动任务观察到的失败，手动会话与工作流的额度回退仍走各自原有逻辑。
 
-本地委派控制服务提供 `/v1/resume/list`（返回 `{resumes}`）与 `/v1/resume/cancel`（入参 `{threadId}`，返回 `{cancelled}`）；对应 CLI 是 `codexhost resume list` 和 `codexhost resume cancel <thread>`，用于查看排队情况或在人工接续会话后取消排队。外部客户端监听不暴露这两个路由。
+本地委派控制服务提供 `/v1/resume/list`（返回 `{resumes}`）与 `/v1/resume/cancel`（入参 `{threadId}`，返回 `{cancelled}`）；对应 CLI 是 `codexplus resume list` 和 `codexplus resume cancel <thread>`，用于查看排队情况或在人工接续会话后取消排队。外部客户端监听不暴露这两个路由。
 
 ## 国际化与多语言交付
 

@@ -6,7 +6,7 @@ import {
   executableExtensions,
   pathDirectories,
   type CommandInvocation,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { findPiCliEntry } from "./command.js";
 
 export function isWindowsUncDirectory(directory: string): boolean {

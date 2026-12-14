@@ -125,7 +125,7 @@ describe("Antigravity read-only Session import", () => {
   });
 
   it("skips hooks workspaces and prefers the first real local directory", async () => {
-    const hooks = path.join(home, ".codexhost", "antigravity-history", "hooks", "session");
+    const hooks = path.join(home, ".codexplus", "antigravity-history", "hooks", "session");
     await mkdir(hooks, { recursive: true });
     await conversation({ workspace_uris: JSON.stringify([pathToFileURL(hooks).href]) });
     const id = await conversation({

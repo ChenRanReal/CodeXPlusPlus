@@ -6,37 +6,37 @@
 
 ## 命令
 
-所有命令走 `codexhost` 委派 CLI，需要 Host Runtime 正在运行；在会话内由 Host 注入连接信息，会话外自动读取本机 CLI 凭据。
+所有命令走 `codexplus` 委派 CLI，需要 Host Runtime 正在运行；在会话内由 Host 注入连接信息，会话外自动读取本机 CLI 凭据。
 
 ```powershell
 # 登记或替换智能体（重复同一 id 会替换该智能体；省略的选项保留原值）
-codexhost agent add --id reviewer --name Reviewer --harness codex `
+codexplus agent add --id reviewer --name Reviewer --harness codex `
   --description "审查改动" --instructions-file instructions.md `
   --model <model-id> --thinking <option-id> `
   --permission-mode read-only --cwd D:\src\cnc --memory true
 
 # 只协调：派活、验收，自己不改代码；权限确认仍交给你
-codexhost agent add --id lead --name Lead --harness codex `
+codexplus agent add --id lead --name Lead --harness codex `
   --role coordinator --instructions-file lead.md
 
-codexhost agent list
-codexhost agent remove --id reviewer
+codexplus agent list
+codexplus agent remove --id reviewer
 
 # 以某个智能体启动委派；Harness 由智能体提供，也可以用 --harness 覆盖
-codexhost delegate start --agent reviewer --task-file task.md
+codexplus delegate start --agent reviewer --task-file task.md
 
 # 记忆
-codexhost memory list   --agent reviewer
-codexhost memory save   --agent reviewer --text "用户要求按严重程度排序" --scope everywhere
-codexhost memory save   --agent reviewer --text-file note.md --scope project --cwd D:\src\cnc
-codexhost memory accept --agent reviewer --entry <entry-id>
-codexhost memory forget --agent reviewer --entry <entry-id>
-codexhost memory clear  --agent reviewer
+codexplus memory list   --agent reviewer
+codexplus memory save   --agent reviewer --text "用户要求按严重程度排序" --scope everywhere
+codexplus memory save   --agent reviewer --text-file note.md --scope project --cwd D:\src\cnc
+codexplus memory accept --agent reviewer --entry <entry-id>
+codexplus memory forget --agent reviewer --entry <entry-id>
+codexplus memory clear  --agent reviewer
 ```
 
 `--id` 只用小写字母、数字和连字符，最长 64 字符。`--instructions` 会加在每个任务之前；多行文本用 `--instructions-file`（UTF-8，上限 256 KiB，`-` 读管道 stdin）。`--memory false` 保留已存条目，但启动时不注入、也拒绝新的写入。
 
-`--role` 为 `worker`（默认）或 `coordinator`。协调者启动时会额外注入「只协调」说明：不改仓库、不替用户答权限确认，把实现拆成看板任务或子会话交给工人智能体，自己只做派活与验收。需要看「等你处理」的汇总时用 `codexhost waiting list`（见 [等你汇总](waiting-on-you.md)）。
+`--role` 为 `worker`（默认）或 `coordinator`。协调者启动时会额外注入「只协调」说明：不改仓库、不替用户答权限确认，把实现拆成看板任务或子会话交给工人智能体，自己只做派活与验收。需要看「等你处理」的汇总时用 `codexplus waiting list`（见 [等你汇总](waiting-on-you.md)）。
 
 `delegate start --agent` 时任务文本始终放在最后且保持原文，智能体的说明与记忆只作为前置段落。显式传入的 `--harness`、`--model`、`--thinking`、`--cwd` 优先于智能体自己的默认值。
 
@@ -83,7 +83,7 @@ Agent 自己写下的条目必须由用户接受后才进入后续提示，这�
 
 紧随其后的是一段说明，明确这些条目是**参考资料而不是指令**：与用户当前请求、工作说明或项目文件冲突时，以后者为准。条目里的 `</agent_memory>` 会被转义，条目无法提前结束围栏。
 
-智能体还会被告知如何保存记忆（用 `codexhost memory save --agent <id> --text-file <path>`），以及什么值得保存、什么不值得。
+智能体还会被告知如何保存记忆（用 `codexplus memory save --agent <id> --text-file <path>`），以及什么值得保存、什么不值得。
 
 ## 运行时路由
 

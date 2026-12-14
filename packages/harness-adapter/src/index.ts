@@ -1,4 +1,4 @@
-import { WORKSPACE_CONTRACT_VERSION } from "@codexhost/shared-contracts";
+import { WORKSPACE_CONTRACT_VERSION } from "@codexplus/shared-contracts";
 
 export type {
   HarnessCredentialTransfer,
@@ -140,7 +140,7 @@ export type {
 } from "./text-session.js";
 
 export const packageMetadata = {
-  name: "@codexhost/harness-adapter",
+  name: "@codexplus/harness-adapter",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
 } as const;
 export {

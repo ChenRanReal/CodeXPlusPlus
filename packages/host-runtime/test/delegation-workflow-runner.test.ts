@@ -9,7 +9,7 @@ import {
   harnessInspectionSchema,
   taskBoardCardSchema,
   taskBoardSnapshotSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { TaskBoardService } from "../src/task-board.js";
 import { describe, expect, it } from "vitest";
 
@@ -175,7 +175,7 @@ describe("delegation workflow helpers", () => {
 
 describe("DelegationWorkflowService", () => {
   it("records scoped chat tasks once, runs in an isolated checkout, and returns failed verification to implementation", async () => {
-    const scratch = await mkdtemp(path.join(os.tmpdir(), "codexhost-task-board-"));
+    const scratch = await mkdtemp(path.join(os.tmpdir(), "codexplus-task-board-"));
     const root = path.join(scratch, "project");
     await mkdir(root);
     const git = (...args: string[]) =>
@@ -517,7 +517,7 @@ describe("DelegationWorkflowService", () => {
   });
 
   it("supports fromStage skip, needsInput pause/resume, and FileDelegationWorkflowStore persistence", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "codexhost-workflow-test-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "codexplus-workflow-test-"));
     const api = new FakeDelegationApi();
     const service1 = new DelegationWorkflowService(api, new FileDelegationWorkflowStore(dir), {
       pollIntervalMs: 15,

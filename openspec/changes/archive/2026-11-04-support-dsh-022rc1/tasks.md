@@ -2,7 +2,7 @@
 
 ## 1. 协议对接
 
-- [x] 1.1 按固定 tag 审计 `dsh-v0.2.1-rc.2` → `dsh-v0.2.1-rc.5`（19 个提交）与 `dsh-v0.2.1-rc.5` → `dsh-v0.2.2-rc.1`（2623 个提交）中 codexhost 使用的对接点，并逐条比对 `docs/persistence-schema.json`。验证：rc.3 至 rc.5 没有持久化或 Remote 变化；`0.2.2-rc.1` 只有四条共用消息来源的根变化，Remote 变化逐项写入验证记录。
+- [x] 1.1 按固定 tag 审计 `dsh-v0.2.1-rc.2` → `dsh-v0.2.1-rc.5`（19 个提交）与 `dsh-v0.2.1-rc.5` → `dsh-v0.2.2-rc.1`（2623 个提交）中 codexplus 使用的对接点，并逐条比对 `docs/persistence-schema.json`。验证：rc.3 至 rc.5 没有持久化或 Remote 变化；`0.2.2-rc.1` 只有四条共用消息来源的根变化，Remote 变化逐项写入验证记录。
 - [x] 1.2 control 流接受多键投影帧。验证：`control-store.test.ts` 正反例；改动前正例失败；真实 CLI 新建会话。
 - [x] 1.3 分页接受回显截止点的页面，follow 请求恢复 Agent。验证：`journal.test.ts`、`v4-journal.test.ts`、Adapter 测试；真实 CLI 110 个回合冷恢复与崩溃恢复。
 - [x] 1.4 Fork 接纳没有来源字段的子会话。验证：Adapter 测试；真实 CLI Fork 与生命周期 Gate 的回滚。

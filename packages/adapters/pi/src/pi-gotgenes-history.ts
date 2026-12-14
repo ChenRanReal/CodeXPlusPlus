@@ -1,4 +1,4 @@
-import type { HarnessResult, HostThreadSnapshot } from "@codexhost/harness-adapter";
+import type { HarnessResult, HostThreadSnapshot } from "@codexplus/harness-adapter";
 import { activePiEntries, type PiSessionHistory } from "./pi-history.js";
 import {
   gotgenesId,

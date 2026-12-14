@@ -9,11 +9,11 @@ import type {
   HostQuestionResponse,
   HostThreadSnapshot,
   HostUsage,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessThinkingOptionIdSchema,
   type HarnessThinkingOption,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   HermesTransportError,
   type HermesOpenResult,
@@ -324,7 +324,7 @@ export class HermesGatewaySessionTransport implements HermesSessionTransport {
       throw new Error("Hermes gateway Session revision is not known yet");
     const result = await this.transport.request("session.mutate", {
       session_id: this.sessionId,
-      request_id: `codexhost-model-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      request_id: `codexplus-model-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       expected_revision: revision,
       expected_generation: generation,
       operation: "model",
@@ -468,7 +468,7 @@ export class HermesGatewaySessionTransport implements HermesSessionTransport {
         const submitted = await this.transport.request("prompt.submit", {
           session_id: this.sessionId,
           text,
-          submission_id: `codexhost-turn-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          submission_id: `codexplus-turn-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           clarify_batch: true,
           ...(guidance ? { api_text: `${guidance}\n\n${text}` } : {}),
         });

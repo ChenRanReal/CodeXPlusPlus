@@ -9,7 +9,7 @@ import type { RelayTls } from "./tls.ts";
 import {
   defaultCertificateDirectory,
   type ExternalAccount,
-} from "@codexhost/remote-relay/protocol";
+} from "@codexplus/remote-relay/protocol";
 import { CertificateTransport, type CertificateRelay } from "./certificate-transport.ts";
 import { createAlpnCertificate } from "./alpn-certificate.ts";
 
@@ -43,7 +43,7 @@ export function classifyFailure(problem?: AcmeProblem, invalidAuthorization = fa
 }
 
 export function acmeDirectory(directory?: string): string {
-  return process.env.CODEXHOST_RELAY_ACME_DIRECTORY ?? directory ?? defaultCertificateDirectory;
+  return process.env.CODEXPLUS_RELAY_ACME_DIRECTORY ?? directory ?? defaultCertificateDirectory;
 }
 
 function retryAfter(header: string | undefined): number | undefined {

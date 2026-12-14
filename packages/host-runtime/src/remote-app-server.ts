@@ -391,7 +391,7 @@ export function createRemoteAppServerWebSocketListener(input: {
   });
   const webSockets = new WebSocketServer({ server, maxPayload: 128 * 1024 * 1024 });
   webSockets.on("error", (error) => {
-    input.diagnosticOutput.write(`codexhost remote WebSocket server: ${error.message}\n`);
+    input.diagnosticOutput.write(`codexplus remote WebSocket server: ${error.message}\n`);
   });
   const sessions = new Set<Promise<unknown>>();
   const sessionClosers = new Set<() => void>();

@@ -7,7 +7,7 @@
  * must stub); implementation-internal entry points (history staging, wire-frame
  * dispatch) stay on the class, invisible out here.
  */
-import type { WebToolOutputReference } from "@codexhost/shared-contracts";
+import type { WebToolOutputReference } from "@codexplus/shared-contracts";
 import type {
   AttachmentIdType,
   FileAttachmentRef,

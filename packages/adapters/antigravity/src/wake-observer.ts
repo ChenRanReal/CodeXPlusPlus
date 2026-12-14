@@ -1,4 +1,4 @@
-import type { HostTurnSnapshot } from "@codexhost/harness-adapter";
+import type { HostTurnSnapshot } from "@codexplus/harness-adapter";
 import { projectReplayedEventsToTurns } from "./acp-projection.js";
 import { readNativeHistory } from "./native-replay.js";
 

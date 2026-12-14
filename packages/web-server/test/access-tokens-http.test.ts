@@ -77,7 +77,7 @@ async function start(
   args: string[] = [],
   environment?: NodeJS.ProcessEnv,
 ): Promise<{ base: URL; data: string; access(): Promise<AccessState> }> {
-  const data = mkdtempSync(join(tmpdir(), "codexhost-auth-http-"));
+  const data = mkdtempSync(join(tmpdir(), "codexplus-auth-http-"));
   const url = await startServer(
     t,
     resolve(import.meta.dirname, ".."),
@@ -93,7 +93,7 @@ async function start(
     data,
     access: async () => {
       const result = resultOf(
-        await rpcCall(base, "codexhost/accessTokenGet", {}, bearer(LOCAL_TOKEN)),
+        await rpcCall(base, "codexplus/accessTokenGet", {}, bearer(LOCAL_TOKEN)),
       );
       assert.equal(result.ok, true, JSON.stringify(result));
       return result.value as unknown as AccessState;
@@ -203,7 +203,7 @@ it("signs in with links, cookies, and bearer tokens, keeping the access token ou
   // Signing out clears this browser's cookie and leaves the token itself valid.
   const signedOut = await send(base, "/api/auth/logout", { method: "POST", headers: remote });
   assert.equal(signedOut.status, 200);
-  assert.match(String(signedOut.headers["set-cookie"]), /codexhost_token=; .*Max-Age=0/u);
+  assert.match(String(signedOut.headers["set-cookie"]), /codexplus_token=; .*Max-Age=0/u);
   assert.equal((await send(base, "/api/auth/status", { headers: bearer(secret) })).status, 200);
   const crossOriginSignOut = await send(base, "/api/auth/logout", {
     method: "POST",
@@ -213,11 +213,11 @@ it("signs in with links, cookies, and bearer tokens, keeping the access token ou
   assert.equal(crossOriginSignOut.headers["set-cookie"], undefined);
 
   // A cookie that stopped being valid is cleared so it is not counted again.
-  const expired = await send(base, "/", { headers: { cookie: "codexhost_token=gone" } });
+  const expired = await send(base, "/", { headers: { cookie: "codexplus_token=gone" } });
   assert.equal(expired.status, 401);
-  assert.match(String(expired.headers["set-cookie"]), /codexhost_token=; .*Max-Age=0/u);
+  assert.match(String(expired.headers["set-cookie"]), /codexplus_token=; .*Max-Age=0/u);
   assert.equal(
-    (await send(base, "/assets/missing.js", { headers: { cookie: "codexhost_token=gone" } }))
+    (await send(base, "/assets/missing.js", { headers: { cookie: "codexplus_token=gone" } }))
       .headers["set-cookie"],
     undefined,
   );
@@ -227,7 +227,7 @@ it("allows remote token reads and rotates the caller cookie on remote regenerati
   const { base, access } = await start(t);
   const { secret } = await access();
   const get = (headers: Record<string, string>) =>
-    rpcCall(base, "codexhost/accessTokenGet", {}, headers);
+    rpcCall(base, "codexplus/accessTokenGet", {}, headers);
 
   for (const headers of [
     { ...bearer(secret), host: "phone.example" },
@@ -254,11 +254,11 @@ it("allows remote token reads and rotates the caller cookie on remote regenerati
   });
   assert.equal(remoteLogin.status, 200);
   const remoteCookie = String(remoteLogin.headers["set-cookie"]).split(";")[0] ?? "";
-  assert.match(remoteCookie, /^codexhost_token=/u);
+  assert.match(remoteCookie, /^codexplus_token=/u);
 
   const viaCookie = await rpcCall(
     base,
-    "codexhost/accessTokenRegenerate",
+    "codexplus/accessTokenRegenerate",
     {},
     {
       host: "phone.example",
@@ -268,7 +268,7 @@ it("allows remote token reads and rotates the caller cookie on remote regenerati
   const second = (resultOf(viaCookie).value as unknown as AccessState).secret;
   assert.notEqual(second, secret);
   const rotatedHeader = String(viaCookie.headers["set-cookie"] ?? "");
-  assert.match(rotatedHeader, /^codexhost_token=/u);
+  assert.match(rotatedHeader, /^codexplus_token=/u);
   const rotatedCookie = rotatedHeader.split(";")[0] ?? "";
   assert.notEqual(rotatedCookie, remoteCookie);
   assert.equal(
@@ -293,7 +293,7 @@ it("allows remote token reads and rotates the caller cookie on remote regenerati
   // Bearer callers get the new token in JSON without a cookie, and the old Bearer fails immediately.
   const viaBearer = await rpcCall(
     base,
-    "codexhost/accessTokenRegenerate",
+    "codexplus/accessTokenRegenerate",
     {},
     { ...bearer(second), host: "phone.example" },
   );
@@ -332,7 +332,7 @@ it("gives network addresses without any token only when listening on the network
     );
     assert.equal(
       (
-        resultOf(await rpcCall(lan, "codexhost/accessTokenGet", {}, bearer(secret))).value as
+        resultOf(await rpcCall(lan, "codexplus/accessTokenGet", {}, bearer(secret))).value as
           AccessState | undefined
       )?.secret,
       secret,
@@ -370,7 +370,7 @@ it("trusts forwarding headers only from a configured proxy", async (t) => {
     body: JSON.stringify({ token: named.secret }),
   });
   assert.equal(login.status, 200);
-  assert.match(String(login.headers["set-cookie"]), /^__Host-codexhost_token=.*; Secure$/u);
+  assert.match(String(login.headers["set-cookie"]), /^__Host-codexplus_token=.*; Secure$/u);
   const secureCookie = String(login.headers["set-cookie"]).split(";")[0] as string;
   assert.equal(
     (await send(proxied.base, "/api/auth/status", { headers: { ...forged, cookie: secureCookie } }))
@@ -380,7 +380,7 @@ it("trusts forwarding headers only from a configured proxy", async (t) => {
   assert.equal(
     (
       await send(proxied.base, "/api/auth/status", {
-        headers: { ...forged, cookie: `codexhost_token=${named.secret}` },
+        headers: { ...forged, cookie: `codexplus_token=${named.secret}` },
       })
     ).status,
     401,
@@ -413,7 +413,7 @@ it("trusts forwarding headers only from a configured proxy", async (t) => {
       resultOf(
         await rpcCall(
           proxied.base,
-          "codexhost/accessTokenGet",
+          "codexplus/accessTokenGet",
           {},
           { ...bearer(named.secret), "x-forwarded-for": "198.51.100.1" },
         ),
@@ -461,7 +461,7 @@ it(
     await access();
     const signedIn = await login({ ...forwarded, origin: "https://phone.example" });
     assert.equal(signedIn.status, 200);
-    assert.match(String(signedIn.headers["set-cookie"]), /^__Host-codexhost_token=.*; Secure$/u);
+    assert.match(String(signedIn.headers["set-cookie"]), /^__Host-codexplus_token=.*; Secure$/u);
     for (const headers of [forwarded, { ...forwarded, host: base.host }]) {
       assert.deepEqual(
         JSON.parse(
@@ -481,7 +481,7 @@ it(
       assert.equal(
         (
           resultOf(
-            await rpcCall(base, "codexhost/accessTokenGet", {}, { ...bearer(secret), ...headers }),
+            await rpcCall(base, "codexplus/accessTokenGet", {}, { ...bearer(secret), ...headers }),
           ).value as unknown as AccessState
         ).secret,
         secret,
@@ -510,7 +510,7 @@ it(
 it("limits failed tokens by address without affecting signed-in devices", async (t) => {
   const { base, access } = await start(t);
   const { secret } = await access();
-  const wrong = { cookie: "codexhost_token=wrong" };
+  const wrong = { cookie: "codexplus_token=wrong" };
   // Public assets neither count nor get limited.
   for (let request = 0; request < 12; request += 1) {
     assert.equal((await send(base, "/manifest.webmanifest", { headers: wrong })).status, 200);
@@ -621,13 +621,13 @@ it("refuses management and keeps push subscriptions working with authentication 
   );
   const base = new URL(url);
   assert.equal(
-    resultOf(await rpcCall(base, "codexhost/accessTokenGet", {}, {})).error?.code,
+    resultOf(await rpcCall(base, "codexplus/accessTokenGet", {}, {})).error?.code,
     "auth/disabled",
   );
   const subscribed = resultOf(
     await rpcCall(
       base,
-      "codexhost/pushSubscribe",
+      "codexplus/pushSubscribe",
       { subscription: { endpoint: "https://push.test/a", keys: { p256dh: "p", auth: "a" } } },
       {},
     ),
@@ -638,7 +638,7 @@ it("refuses management and keeps push subscriptions working with authentication 
 
 it("serves only raster images from local files", async (t) => {
   const { base } = await start(t);
-  const directory = mkdtempSync(join(tmpdir(), "codexhost-auth-files-"));
+  const directory = mkdtempSync(join(tmpdir(), "codexplus-auth-files-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const png = join(directory, "image.png");
   writeFileSync(png, Buffer.from(PNG, "base64"));

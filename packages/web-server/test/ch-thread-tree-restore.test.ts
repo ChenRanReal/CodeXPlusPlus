@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import type { CatalogPage } from "../src/ch-session-page.ts";
 import { DataDir } from "../src/store.ts";
@@ -23,11 +23,11 @@ function fixture(t: TestContext) {
   const archivePages = [["native-parent", "native-unrelated"], ["native-child"]];
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/thread/tree/read") {
+    if (method === "codexplus/thread/tree/read") {
       host.requests.push({ method, params: structuredClone(params) });
       return { parents: { ...parents } } as T;
     }
-    if (method === "codexhost/thread/catalog/read") {
+    if (method === "codexplus/thread/catalog/read") {
       host.requests.push({ method, params: structuredClone(params) });
       const cursor = params.officialCursor as CatalogPage["officialCursor"];
       const index = cursor?.archived === undefined ? 0 : Number(cursor.archived);
@@ -87,7 +87,7 @@ function fixture(t: TestContext) {
   const confirmations = () =>
     host.requests.filter(
       (entry) =>
-        entry.method === "codexhost/thread/catalog/read" && entry.params.includeArchived === true,
+        entry.method === "codexplus/thread/catalog/read" && entry.params.includeArchived === true,
     );
   return { host, parents, dispatch, load, writes, confirmations, workspaces };
 }
@@ -138,7 +138,7 @@ for (const failure of ["offline", "repeated cursor"] as const) {
       "request",
       async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
         const secondPage =
-          method === "codexhost/thread/catalog/read" &&
+          method === "codexplus/thread/catalog/read" &&
           (params.officialCursor as CatalogPage["officialCursor"])?.archived === "1";
         if (secondPage && failure === "offline") {
           f.host.requests.push({ method, params: structuredClone(params) });

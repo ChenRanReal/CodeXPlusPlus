@@ -1,10 +1,10 @@
 ## Why
 
-The product baseline requires a codexhost configuration entry inside Codex Desktop, but the current Renderer Extension only mounts Composer-scoped Agent and Model controls. A stable settings shell is needed before Model Gateway, Provider, Route, OAuth, API Key, and local-model features can add UI without each feature inventing another modal, navigation system, or unrestricted request path.
+The product baseline requires a codexplus configuration entry inside Codex Desktop, but the current Renderer Extension only mounts Composer-scoped Agent and Model controls. A stable settings shell is needed before Model Gateway, Provider, Route, OAuth, API Key, and local-model features can add UI without each feature inventing another modal, navigation system, or unrestricted request path.
 
 ## What Changes
 
-- Add one browser-only, icon-only codexhost settings trigger to the verified Codex application header and open one window-scoped modal settings shell.
+- Add one browser-only, icon-only codexplus settings trigger to the verified Codex application header and open one window-scoped modal settings shell.
 - Add isolated, responsive settings styling and accessible dialog, navigation, focus, keyboard, and disposal behavior without depending on Codex private React components.
 - Add a typed page registry and settings client port so later capabilities can contribute pages and explicit asynchronous operations without changing the shell or exposing a generic Host request method.
 - Provide honest baseline Overview, Routes, Providers, Credentials, Local Models, and Gateway sections that remain unavailable until their owning Runtime capabilities are implemented.

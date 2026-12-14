@@ -1,4 +1,4 @@
-import type { HarnessSessionUsageObservation } from "@codexhost/harness-adapter/plugin";
+import type { HarnessSessionUsageObservation } from "@codexplus/harness-adapter/plugin";
 import { object } from "./counters.js";
 
 type TimingObservation = Pick<

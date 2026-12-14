@@ -5,7 +5,7 @@ import {
   voiceTranscribeParamsSchema,
   type VoiceStatusResult,
   type VoiceTranscribeResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { readCodexCredentialFile } from "./account/codex-credential-export.js";
 
 const CODEX_VOICE_CLIENT = {

@@ -9,13 +9,13 @@ import {
   desktopExtensionStatusSchema,
   type DesktopExtensionStatus,
   type HostExtensionListItem,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   desktopExtensionsStatusPath,
   discoverHostExtensions,
   hostExtensionsRoot,
   readHostExtensionAsset,
-} from "@codexhost/harness-plugin-files";
+} from "@codexplus/harness-plugin-files";
 import { linkRendererExtensionModule } from "./renderer-extension-module.js";
 
 export interface ExtensionRenderer {
@@ -50,7 +50,7 @@ interface Target {
   surfaceApplications: Map<string, Application>;
 }
 
-const HOST = "window.__codexhostDesktopExtensionsV1";
+const HOST = "window.__codexplusDesktopExtensionsV1";
 const STATUS = `({extensions: ${HOST}?.status() ?? null, surfaces: ${HOST}?.modules?.status() ?? null})`;
 const RESCAN_MS = 30_000;
 const POLL_MS = 5_000;
@@ -82,7 +82,7 @@ async function application(dataDir: string, item: Installed): Promise<Applicatio
     // Parse individually without running code, so one syntax error cannot
     // prevent parsing unrelated extensions in the full new-document script.
     new Script(`({defineScript: ${factory}})`, {
-      filename: `codexhost-extension://${id}/desktop.js`,
+      filename: `codexplus-extension://${id}/desktop.js`,
     });
     expression = `{...${reference}, defineScript: ${factory},${style === undefined ? "" : `style: ${JSON.stringify(style)},`}}`;
   } catch (cause) {

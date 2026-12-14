@@ -4,7 +4,7 @@ import {
   HARNESS_INSTALLATION_STATUS_METHOD,
   harnessIdSchema,
   type HarnessInstallationTask,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { createRendererModelClient } from "../src/renderer-model-client.js";
 import { runRendererInstallation } from "../src/renderer-installation-client.js";

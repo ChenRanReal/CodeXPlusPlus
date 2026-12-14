@@ -7,8 +7,8 @@ import type {
   HostItemSnapshot,
   HostSubagentStatus,
   HostThreadSnapshot,
-} from "@codexhost/harness-adapter";
-import { hostItemIdSchema, nativeTurnRefSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostItemIdSchema, nativeTurnRefSchema } from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 import { nativeBrainDirPath } from "./fork.js";

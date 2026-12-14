@@ -5,7 +5,7 @@ import path from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
-import { UPDATE_RUNTIME_ENV } from "@codexhost/update-manager";
+import { UPDATE_RUNTIME_ENV } from "@codexplus/update-manager";
 
 import { AppServerHost, officialEnvironment } from "./app-server-host.js";
 import { prepareLocalCodex } from "./native-account-host.js";
@@ -28,7 +28,7 @@ import {
 } from "./delegation-workflow-store.js";
 import {
   ExternalClientRegistry,
-  codexhostDataDirectory,
+  codexplusDataDirectory,
   defaultExternalClientsPath,
 } from "./external-clients.js";
 import { ClientEventLog, eventRetentionDays } from "./external-client-events.js";
@@ -44,7 +44,7 @@ import { UsageLimitResumeService } from "./usage-limit-resume.js";
 import { ScheduledSendService } from "./scheduled-sends.js";
 import { ThreadReviewService } from "./thread-review.js";
 import { WaitingSummaryService } from "./waiting-summary.js";
-import type { HarnessPermissionModeId } from "@codexhost/shared-contracts";
+import type { HarnessPermissionModeId } from "@codexplus/shared-contracts";
 import { FileThreadRefsStore } from "./thread-refs.js";
 import {
   externalClientDescriptorPath,
@@ -87,6 +87,7 @@ import { remoteOfficialAppServerSocketPath } from "./remote-official-app-server.
 import { startConsoleControlServer } from "./console-control-server.js";
 import { consoleEntrypoint, createHostConsoleOpener } from "./console-opener.js";
 import { createHostRestarter } from "./host-restarter.js";
+import { createHostAppLogin } from "./app-login.js";
 import { createHostWebOpener } from "./web-opener.js";
 import { createHostUpdateCoordinator, type HostUpdateCoordinator } from "./update-coordinator.js";
 import { HostReleaseAnnouncement } from "./release-announcement.js";
@@ -99,8 +100,8 @@ import {
   sharedHostDataDirectory,
 } from "./local-shared-host.js";
 
-const STOCK_CODEX_PATH_ENV = "CODEXHOST_STOCK_CODEX_PATH";
-export const MANAGED_REMOTE_APP_SERVER_PROCESS_TITLE = "codexhost remote app-server listener";
+const STOCK_CODEX_PATH_ENV = "CODEXPLUS_STOCK_CODEX_PATH";
+export const MANAGED_REMOTE_APP_SERVER_PROCESS_TITLE = "codexplus remote app-server listener";
 
 export function createRemoteOfficialAppServerPlan(
   arguments_: readonly string[],
@@ -141,7 +142,7 @@ export function resolveHostRuntimePaths(input: {
   const packaged = input.hostRuntimeUrl ? fileURLToPath(input.hostRuntimeUrl) : undefined;
   return {
     packaged,
-    maintenance: packaged ?? input.environment.CODEXHOST_HOST_RUNTIME_PATH,
+    maintenance: packaged ?? input.environment.CODEXPLUS_HOST_RUNTIME_PATH,
   };
 }
 
@@ -163,7 +164,7 @@ export function createRemoteSharedExternalBridge(
       });
     },
     delegateCreates: true,
-    diagnose: (error) => process.stderr.write(`codexhost shared external Host: ${String(error)}\n`),
+    diagnose: (error) => process.stderr.write(`codexplus shared external Host: ${String(error)}\n`),
   });
 }
 
@@ -188,7 +189,7 @@ export function delegationCliEnvironment(
     const candidate = path.resolve(
       path.dirname(hostRuntimePath),
       "../bin",
-      process.platform === "win32" ? "codexhost.exe" : "codexhost",
+      process.platform === "win32" ? "codexplus.exe" : "codexplus",
     );
     try {
       if (statSync(candidate).isFile()) packagedCli = candidate;
@@ -224,10 +225,10 @@ export async function prepareDelegationRuntime(input: {
 }): Promise<number> {
   const diagnoseWatch = (error: unknown) =>
     process.stderr.write(
-      `codexhost delegation watch: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+      `codexplus delegation watch: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
     );
   const events = new ClientEventLog({
-    directory: path.join(codexhostDataDirectory(input.environment), "client-events"),
+    directory: path.join(codexplusDataDirectory(input.environment), "client-events"),
     retentionDays: eventRetentionDays(input.environment),
   });
   const registry = new DelegationControlRegistry({
@@ -238,7 +239,7 @@ export async function prepareDelegationRuntime(input: {
       diagnoseWatch,
     ),
     refs: new FileThreadRefsStore(
-      path.join(codexhostDataDirectory(input.environment), "thread-refs"),
+      path.join(codexplusDataDirectory(input.environment), "thread-refs"),
     ),
     clientEvents: events,
   });
@@ -251,14 +252,14 @@ export async function prepareDelegationRuntime(input: {
     { diagnose: diagnoseWatch },
   );
   workflows.taskBoard = new TaskBoardService(
-    path.join(codexhostDataDirectory(input.environment), "task-board.json"),
+    path.join(codexplusDataDirectory(input.environment), "task-board.json"),
     workflows,
     registry,
   );
   const token = randomBytes(32).toString("hex");
   const inventory = new HostInventory(input.environment);
   const usageLimitResume = new UsageLimitResumeService({
-    file: path.join(codexhostDataDirectory(input.environment), "usage-limit-resumes.json"),
+    file: path.join(codexplusDataDirectory(input.environment), "usage-limit-resumes.json"),
     read: async (threadId) => {
       try {
         const snapshot = await registry.read({ threadId, view: "result" });
@@ -288,7 +289,7 @@ export async function prepareDelegationRuntime(input: {
   };
   const threadSend = (threadId: string, text: string) => registry.send({ threadId, message: text });
   const sources = new SourceService({
-    store: new SourceStore(path.join(codexhostDataDirectory(input.environment), "sources.json")),
+    store: new SourceStore(path.join(codexplusDataDirectory(input.environment), "sources.json")),
     start: (request) =>
       registry.start({
         harnessId: request.harnessId,
@@ -304,14 +305,14 @@ export async function prepareDelegationRuntime(input: {
     cancel: (threadId) => registry.cancel({ threadId }),
     diagnose: (error) =>
       process.stderr.write(
-        `codexhost sources: ${error instanceof Error ? error.message : String(error)}\n`,
+        `codexplus sources: ${error instanceof Error ? error.message : String(error)}\n`,
       ),
   });
   const agents = new AgentService({
-    store: new AgentStore(path.join(codexhostDataDirectory(input.environment), "agents.json")),
+    store: new AgentStore(path.join(codexplusDataDirectory(input.environment), "agents.json")),
   });
   const scheduledSends = new ScheduledSendService({
-    file: path.join(codexhostDataDirectory(input.environment), "scheduled-sends.json"),
+    file: path.join(codexplusDataDirectory(input.environment), "scheduled-sends.json"),
     read: threadRead,
     send: threadSend,
     diagnose: diagnoseWatch,
@@ -324,7 +325,7 @@ export async function prepareDelegationRuntime(input: {
     schedules: scheduledSends,
   });
   const sessionTodos = new SessionTodos(
-    path.join(codexhostDataDirectory(input.environment), "session-todos.json"),
+    path.join(codexplusDataDirectory(input.environment), "session-todos.json"),
     (threadId) => registry.sessionTodoThread(threadId),
   );
   const server = await startDelegationControlServer({
@@ -350,11 +351,11 @@ export async function prepareDelegationRuntime(input: {
   ).then(
     (started) => {
       if (started)
-        process.stderr.write(`codexhost external clients: listening on ${started.endpoint}\n`);
+        process.stderr.write(`codexplus external clients: listening on ${started.endpoint}\n`);
       return started;
     },
     (error: unknown) => {
-      process.stderr.write(`codexhost external clients: ${String(error)}\n`);
+      process.stderr.write(`codexplus external clients: ${String(error)}\n`);
       return undefined;
     },
   );
@@ -369,13 +370,13 @@ export async function prepareDelegationRuntime(input: {
       for (const result of results) {
         if (result.status === "conflict") {
           process.stderr.write(
-            `codexhost delegation Skill conflict: preserving user-managed file at ${result.path}\n`,
+            `codexplus delegation Skill conflict: preserving user-managed file at ${result.path}\n`,
           );
         }
       }
     })
     .catch((error) => {
-      process.stderr.write(`codexhost delegation Skill installation failed: ${String(error)}\n`);
+      process.stderr.write(`codexplus delegation Skill installation failed: ${String(error)}\n`);
     });
   try {
     return await input.createHost(
@@ -424,7 +425,7 @@ async function startExternalClients(
     },
     descriptorPath: externalClientDescriptorPath(environment),
     cliCredentials: { path: cliCredentialsPath(environment), token: cliToken },
-    diagnose: (message) => process.stderr.write(`codexhost external clients: ${message}\n`),
+    diagnose: (message) => process.stderr.write(`codexplus external clients: ${message}\n`),
   });
 }
 
@@ -440,7 +441,7 @@ async function runWithConsoleControl(
   const control = enabled
     ? await startConsoleControlServer({ target: host, environment }).catch((error: unknown) => {
         process.stderr.write(
-          `codexhost Host Runtime: console channel unavailable: ${error instanceof Error ? error.message : String(error)}\n`,
+          `codexplus Host Runtime: console channel unavailable: ${error instanceof Error ? error.message : String(error)}\n`,
         );
         return undefined;
       })
@@ -448,7 +449,7 @@ async function runWithConsoleControl(
   const clients = enabled
     ? await startClientChannelServer({ target: host, environment }).catch((error: unknown) => {
         process.stderr.write(
-          `codexhost Host Runtime: client channel unavailable: ${error instanceof Error ? error.message : String(error)}\n`,
+          `codexplus Host Runtime: client channel unavailable: ${error instanceof Error ? error.message : String(error)}\n`,
         );
         return undefined;
       })
@@ -472,8 +473,8 @@ export async function runHostRuntime(input: {
     resolveHostRuntimePaths(input);
   if (
     maintenanceRuntimePath &&
-    input.environment.CODEXHOST_LAUNCHER_EXECUTABLE &&
-    input.environment.CODEXHOST_REMOTE_SSH_MANAGED !== "1" &&
+    input.environment.CODEXPLUS_LAUNCHER_EXECUTABLE &&
+    input.environment.CODEXPLUS_REMOTE_SSH_MANAGED !== "1" &&
     !isRemoteUnixListenerInvocation(input.arguments)
   ) {
     return runLocalDesktopBridge(
@@ -493,13 +494,13 @@ export async function runHostRuntime(input: {
   // One price table per runtime; it refreshes in the background and never blocks startup.
   const modelPrices = new ModelPriceCatalog({
     directory: defaultModelPriceDirectory(input.environment),
-    diagnose: (message) => process.stderr.write(`codexhost Host Runtime: ${message}\n`),
+    diagnose: (message) => process.stderr.write(`codexplus Host Runtime: ${message}\n`),
   });
   void modelPrices.start();
   const usageStatistics = new UsageStatistics({
     directory: path.join(defaultModelPriceDirectory(input.environment), "usage-statistics"),
     prices: modelPrices,
-    diagnose: (message) => process.stderr.write(`codexhost Host Runtime: ${message}\n`),
+    diagnose: (message) => process.stderr.write(`codexplus Host Runtime: ${message}\n`),
   });
   const updateCoordinator =
     input.updateCoordinator ??
@@ -515,12 +516,12 @@ export async function runHostRuntime(input: {
   const announcementOptions = releaseAnnouncement ? { releaseAnnouncement } : {};
   // Only a Launcher-started local Host can open the console on this machine.
   // The development entry does not pass its URL; the Launcher still exports the path.
-  const consoleHostRuntimePath = hostRuntimePath ?? input.environment.CODEXHOST_HOST_RUNTIME_PATH;
+  const consoleHostRuntimePath = hostRuntimePath ?? input.environment.CODEXPLUS_HOST_RUNTIME_PATH;
   const consoleEntry =
     consoleHostRuntimePath &&
     path.isAbsolute(consoleHostRuntimePath) &&
-    input.environment.CODEXHOST_LAUNCHER_EXECUTABLE &&
-    input.environment.CODEXHOST_REMOTE_SSH_MANAGED !== "1"
+    input.environment.CODEXPLUS_LAUNCHER_EXECUTABLE &&
+    input.environment.CODEXPLUS_REMOTE_SSH_MANAGED !== "1"
       ? consoleEntrypoint(consoleHostRuntimePath)
       : null;
   const consoleOpener = consoleEntry
@@ -530,6 +531,7 @@ export async function runHostRuntime(input: {
   if (!isRemoteUnixListenerInvocation(input.arguments)) {
     const webOpener = createHostWebOpener(input.environment);
     const hostRestarter = createHostRestarter(input.environment);
+    const appLogin = createHostAppLogin(input.environment);
     const remoteControlPlan = createRemoteControlAppServerPlan({
       arguments: input.arguments,
       environment: input.environment,
@@ -570,7 +572,7 @@ export async function runHostRuntime(input: {
                       connect: () => connectSharedThreads(delegationEnvironment),
                       delegateCreates: false,
                       diagnose: (error) =>
-                        process.stderr.write(`codexhost shared Threads: ${String(error)}\n`),
+                        process.stderr.write(`codexplus shared Threads: ${String(error)}\n`),
                     }),
                   }
                 : {}),
@@ -587,6 +589,7 @@ export async function runHostRuntime(input: {
               ...(consoleOpener ? { consoleOpener } : {}),
               ...(webOpener ? { webOpener } : {}),
               ...(hostRestarter ? { hostRestarter } : {}),
+              ...(appLogin ? { appLogin } : {}),
             });
             return await runWithConsoleControl(
               host,
@@ -768,7 +771,7 @@ export async function runHostRuntime(input: {
               connect: async () => sharedOwner.connect(),
               delegateCreates: true,
               diagnose: (error) =>
-                diagnosticOutput.write(`codexhost shared Threads: ${String(error)}\n`),
+                diagnosticOutput.write(`codexplus shared Threads: ${String(error)}\n`),
             }),
             stockCodexPath,
             arguments: [],
@@ -800,7 +803,7 @@ export async function runHostRuntime(input: {
       const supervisor = watchRemoteListenerSupervisor({
         onLost: (reason) => {
           supervisorLost = true;
-          process.stderr.write(`codexhost: remote listener ${reason}; closing\n`);
+          process.stderr.write(`codexplus: remote listener ${reason}; closing\n`);
           stop();
         },
         // Shim always spawns this listener as its child, so an init parent at

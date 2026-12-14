@@ -1,4 +1,4 @@
-import type { UsageStatisticsResult, UsageStatisticsTotals } from "@codexhost/shared-contracts";
+import type { UsageStatisticsResult, UsageStatisticsTotals } from "@codexplus/shared-contracts";
 import { cost } from "./format.js";
 
 /** USD is primary; native credits remain separate, source-labelled display lines. */

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copies the launcher icon into the macOS packaging workspace so Windows and
-// macOS packages use the same reviewed codexhost artwork.
+// macOS packages use the same reviewed codexplus artwork.
 // Usage: node assets.mjs --output <directory>
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -10,11 +10,11 @@ import { pathToFileURL } from "node:url";
 
 const ICON_SOURCE = path.resolve(
   import.meta.dirname,
-  "../../../crates/launcher/assets/codexhost.ico",
+  "../../../crates/launcher/assets/codexplus.ico",
 );
 const PNG_SOURCE = path.resolve(
   import.meta.dirname,
-  "../../../crates/launcher/assets/codexhost.png",
+  "../../../crates/launcher/assets/codexplus.png",
 );
 
 export function readIcon() {
@@ -57,7 +57,7 @@ function parseArguments(args) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const output = parseArguments(process.argv.slice(2));
   await mkdir(output, { recursive: true });
-  await writeFile(path.join(output, "codexhost.ico"), await readFile(ICON_SOURCE));
-  await writeFile(path.join(output, "codexhost-icon.png"), await readFile(PNG_SOURCE));
-  console.log(`icon=${path.join(output, "codexhost.ico")}`);
+  await writeFile(path.join(output, "codexplus.ico"), await readFile(ICON_SOURCE));
+  await writeFile(path.join(output, "codexplus-icon.png"), await readFile(PNG_SOURCE));
+  console.log(`icon=${path.join(output, "codexplus.ico")}`);
 }

@@ -1,14 +1,14 @@
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
 import {
   nativeCheckpointRefSchema,
   nativeTurnRefSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type {
   HistoricalTurnOutcome,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { ZCODE_ID, encodeModel, modelCatalog, sessionState } from "./models.js";
 import { projectPart } from "./projection.js";
 import {

@@ -1,6 +1,6 @@
 ## Why
 
-codexhost 已完成公开 MVP 开发前的产品与技术设计，但仓库尚无可构建、可测试的工程骨架，无法开始 P0 技术 Gate。现在需要先建立可复现的 npm/Cargo Workspace、固定工具链和跨平台质量检查，为后续 Probe、Shim、Protocol Core 与 Adapter 实现提供稳定基础。
+codexplus 已完成公开 MVP 开发前的产品与技术设计，但仓库尚无可构建、可测试的工程骨架，无法开始 P0 技术 Gate。现在需要先建立可复现的 npm/Cargo Workspace、固定工具链和跨平台质量检查，为后续 Probe、Shim、Protocol Core 与 Adapter 实现提供稳定基础。
 
 ## What Changes
 
@@ -16,7 +16,7 @@ codexhost 已完成公开 MVP 开发前的产品与技术设计，但仓库尚�
 
 ### New Capabilities
 
-- `engineering-workspace`: 定义 codexhost 工程骨架、固定工具链、模块边界、统一质量命令和跨平台 CI 的可复现要求。
+- `engineering-workspace`: 定义 codexplus 工程骨架、固定工具链、模块边界、统一质量命令和跨平台 CI 的可复现要求。
 
 ### Modified Capabilities
 

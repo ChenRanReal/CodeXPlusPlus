@@ -45,8 +45,8 @@ import {
   type TurnStartCommand,
   type TurnSteerAccepted,
   type TurnSteerCommand,
-} from "@codexhost/harness-adapter";
-import { LocalMediaMarkdownStream } from "@codexhost/harness-adapter/local-media-markdown";
+} from "@codexplus/harness-adapter";
+import { LocalMediaMarkdownStream } from "@codexplus/harness-adapter/local-media-markdown";
 import {
   harnessIdSchema,
   hostInteractionIdSchema,
@@ -58,7 +58,7 @@ import {
   type HostInteractionId,
   type HostTurnId,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { deepSeekHarnessCommandCatalog, parseDeepSeekHarnessCommand } from "../harness-commands.js";
 import { isRecord, parseArguments, projectToolResult, structuredDiffs } from "../projection.js";

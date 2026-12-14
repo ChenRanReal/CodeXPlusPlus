@@ -1,6 +1,6 @@
 ## Context
 
-codexhost 当前已经有 `launcher`、`shim` 和 `platform` Rust crate，但只包含链接关系测试。产品方案要求 Launcher 在不修改官方 Codex Desktop 安装的前提下设置 `CODEX_CLI_PATH`，由 Shim 接收 Desktop 的调用并透明转发到官方 Codex CLI。当前 Windows 环境已安装 Codex Desktop `26.721.4979.0`、Codex CLI `0.145.0` 和 Pi `0.82.0`，但 AppX 激活、单实例复用、环境继承、实际 argv、stdio 半关闭和进程退出行为仍未通过本仓代码验证。
+codexplus 当前已经有 `launcher`、`shim` 和 `platform` Rust crate，但只包含链接关系测试。产品方案要求 Launcher 在不修改官方 Codex Desktop 安装的前提下设置 `CODEX_CLI_PATH`，由 Shim 接收 Desktop 的调用并透明转发到官方 Codex CLI。当前 Windows 环境已安装 Codex Desktop `26.721.4979.0`、Codex CLI `0.145.0` 和 Pi `0.82.0`，但 AppX 激活、单实例复用、环境继承、实际 argv、stdio 半关闭和进程退出行为仍未通过本仓代码验证。
 
 本变更是 Windows Gate A，不是生产 Protocol Core。它必须同时产出可重复 Probe、最小透明代理和可审查证据；仅记录调用而不验证转发不足以关闭 Gate，直接加入 JSON-RPC 转换或 Pi 路由又会扩大到后续 change。
 

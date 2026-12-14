@@ -5,8 +5,8 @@ import type {
   HostQuestionResponse,
   HostThreadSnapshot,
   HostUsage,
-} from "@codexhost/harness-adapter";
-import type { HarnessThinkingOption } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HarnessThinkingOption } from "@codexplus/shared-contracts";
 
 export type HermesTransportFaultKind =
   "notInstalled" | "authenticationRequired" | "unavailable" | "protocolError" | "processExited";

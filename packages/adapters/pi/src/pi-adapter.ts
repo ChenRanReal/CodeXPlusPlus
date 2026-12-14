@@ -2,7 +2,7 @@ import {
   configureSubagentEvent,
   configureSubagentSnapshot,
   type SubagentConfiguration,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { createPiUsageStatistics } from "./pi-usage-statistics.js";
 import { fetchPiAccounts } from "./account-balance.js";
 import { createPiCredentialImports } from "./pi-credential-imports.js";
@@ -61,7 +61,7 @@ import {
   type TurnSteerAccepted,
   type TurnSteerCommand,
   type TurnStartCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
@@ -83,7 +83,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { piMessageItemId, type PiMessageIdentity } from "./pi-message-item-id.js";
 import { resolvePiInspectCwd } from "./command.js";
@@ -108,7 +108,7 @@ import { readGotgenesChild } from "./pi-gotgenes-history.js";
 import { restorePiSubagents } from "./pi-subagent-history.js";
 import { rollbackPiLastTurn } from "./pi-last-turn-rollback.js";
 import { PiSessionImportIndex } from "./pi-session-import.js";
-import { SessionImportScope } from "@codexhost/harness-adapter/session-import";
+import { SessionImportScope } from "@codexplus/harness-adapter/session-import";
 import {
   PiRpcFaultError,
   PiRpcBusyError,

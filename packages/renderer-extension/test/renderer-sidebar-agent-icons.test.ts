@@ -5,7 +5,7 @@ import {
   type HostThreadId,
   type ThreadOwnershipListParams,
   type ThreadOwnershipListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RendererAgent } from "../src/agent-selection-state.js";
@@ -761,7 +761,7 @@ describe("Renderer sidebar Agent ownership", () => {
         vi
           .fn()
           .mockRejectedValue(
-            new RendererMethodUnavailableError("codexhost/thread/ownership/list", { code: -32601 }),
+            new RendererMethodUnavailableError("codexplus/thread/ownership/list", { code: -32601 }),
           ),
       );
       const control = installRendererSidebarAgentIcons({ getClient: () => client, dom });

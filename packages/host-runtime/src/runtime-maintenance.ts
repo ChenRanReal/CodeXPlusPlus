@@ -19,11 +19,11 @@ import {
   compareSemanticVersions,
   defaultUpdateStateDirectory,
   readRuntimeMetadata,
-} from "@codexhost/update-manager";
-import { runtimeStatusSchema, type RuntimeStatus } from "@codexhost/shared-contracts";
+} from "@codexplus/update-manager";
+import { runtimeStatusSchema, type RuntimeStatus } from "@codexplus/shared-contracts";
 
 import { runRemoteSshSetup } from "./remote-ssh-setup.js";
-import type { RemoteSshSetupParams, RemoteSshSetupResult } from "@codexhost/shared-contracts";
+import type { RemoteSshSetupParams, RemoteSshSetupResult } from "@codexplus/shared-contracts";
 
 type Update = RuntimeStatus["update"];
 const UPDATER_START_TIMEOUT_MS = 5_000;
@@ -86,7 +86,7 @@ export class RuntimeMaintenance {
     this.#running = installation(options.runtimePath, options.environment);
     const home = options.environment.HOME ?? homedir();
     this.#statusPath = path.join(
-      options.environment.CODEXHOST_DATA_DIR ?? path.join(home, ".codexhost", "remote", "data"),
+      options.environment.CODEXPLUS_DATA_DIR ?? path.join(home, ".codexplus", "remote", "data"),
       "remote-update.json",
     );
     this.#cancelPath = path.join(path.dirname(this.#statusPath), "remote-update.cancel");
@@ -159,8 +159,8 @@ export class RuntimeMaintenance {
       return null;
     };
     const npm = await firstFile([
-      ...(this.options.environment.CODEXHOST_NPM_CLI_PATH
-        ? [this.options.environment.CODEXHOST_NPM_CLI_PATH]
+      ...(this.options.environment.CODEXPLUS_NPM_CLI_PATH
+        ? [this.options.environment.CODEXPLUS_NPM_CLI_PATH]
         : []),
       path.resolve(path.dirname(node), "../lib/node_modules/npm/bin/npm-cli.js"),
       ...(this.options.environment.PATH ?? "")
@@ -169,10 +169,10 @@ export class RuntimeMaintenance {
         .map((directory) => path.join(directory, "npm")),
     ]);
     const launcher = await firstFile([
-      path.resolve(root, "../cli/bin/codexhost.js"),
-      path.resolve(root, "../../../bin/codexhost.js"),
+      path.resolve(root, "../cli/bin/codexplus.js"),
+      path.resolve(root, "../../../bin/codexplus.js"),
     ]);
-    const updater = path.join(root, "libexec/codexhost-updater");
+    const updater = path.join(root, "libexec/codexplus-updater");
     if (!npm || path.basename(npm) !== "npm-cli.js" || !launcher) return null;
     try {
       await access(updater);
@@ -305,7 +305,7 @@ export class RuntimeMaintenance {
     const directory = path.dirname(this.#statusPath);
     await mkdir(directory, { recursive: true, mode: 0o700 });
     const work = await mkdtemp(path.join(directory, "update-remote-"));
-    const helper = path.join(work, "codexhost-updater");
+    const helper = path.join(work, "codexplus-updater");
     await copyFile(resources.updater, helper);
     await chmod(helper, 0o700);
     const request = path.join(work, "request.json");

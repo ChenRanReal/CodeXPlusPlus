@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import type { HarnessExecutionPolicy } from "@codexhost/harness-adapter";
-import { harnessIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
-import type { NativeSessionRef } from "@codexhost/shared-contracts";
+import type { HarnessExecutionPolicy } from "@codexplus/harness-adapter";
+import { harnessIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
+import type { NativeSessionRef } from "@codexplus/shared-contracts";
 
 const cursorHarnessId = harnessIdSchema.parse("cursor-cli");
 

@@ -4,8 +4,8 @@ import type {
   HostSubagentDelegationItem,
   HostSubagentState,
   HostThreadSnapshot,
-} from "@codexhost/harness-adapter";
-import type { NativeSessionRef, HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { NativeSessionRef, HostTurnId } from "@codexplus/shared-contracts";
 import { CODEBUDDY_RUNTIME_PROFILE, record, text, type CodeBuddyRuntimeProfile } from "./common.js";
 import { contentText } from "./projection.js";
 import { codeBuddyChildId, codeBuddyDelegation } from "./subagent-tool.js";

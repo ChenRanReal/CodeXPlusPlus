@@ -14,7 +14,7 @@ it("left-aligns access details with token-free network addresses", () => {
     ],
     qrCode: "██ ██\n█  ██\n",
   });
-  assert.equal(output.includes("codexhost web:"), false);
+  assert.equal(output.includes("codexplus web:"), false);
   assert.ok(output.includes("\nNetwork access\n"));
   assert.ok(output.includes("\nTailscale:     http://100.89.178.38:4400/\n"));
   assert.ok(output.includes("\nLAN:           http://192.168.1.2:4400/\n"));
@@ -94,7 +94,7 @@ it(
     assert.equal(response.status, 200);
     assert.ok(Date.now() - started < 2_000, "HTTP does not wait for Tailscale detection");
     const output = await printed.promise;
-    assert.equal(output.split("\n")[0], `codexhost web: ${base}`);
+    assert.equal(output.split("\n")[0], `codexplus web: ${base}`);
     assert.match(output, /Public:\s+https:\/\/code.example.com\//u);
   },
 );

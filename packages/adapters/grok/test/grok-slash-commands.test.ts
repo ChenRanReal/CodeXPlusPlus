@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeLiveHarnessCommands } from "@codexhost/harness-adapter";
+import { mergeLiveHarnessCommands } from "@codexplus/harness-adapter";
 
 import {
   GROK_LIVE_COMMAND_ID_PREFIX,

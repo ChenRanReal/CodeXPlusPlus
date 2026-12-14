@@ -4,12 +4,12 @@ import {
   harnessCommandCatalogSchema,
   harnessCommandDescriptorSchema,
   type HarnessCommandCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   isExcludedLiveCommand,
   type HarnessCommandInvocation,
   type HarnessResult,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 // Additional Hermes aliases and stateful/native-UI commands. Unknown plugin
 // commands still run through native slash.exec, not a Host implementation.

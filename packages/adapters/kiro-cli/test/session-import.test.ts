@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node
 import os from "node:os";
 import path from "node:path";
 
-import { harnessSessionImportCandidateSchema } from "@codexhost/shared-contracts";
+import { harnessSessionImportCandidateSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { KiroAdapter } from "../src/kiro-adapter.js";
@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-kiro-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-kiro-import-")));
   roots.push(root);
   const home = path.join(root, "kiro");
   const cwd = path.join(root, "project");

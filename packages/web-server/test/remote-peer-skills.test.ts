@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import type { HostClientUpdate } from "@codexhost/desktop-control";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
 import { PeerChHostClient, type PeerChTransport } from "../src/peer-ch-host-client.ts";
 import { PeerThreadSource } from "../src/peer-thread-source.ts";
 import { RemoteSessions, remoteSessionId } from "../src/remote-sessions.ts";
@@ -17,7 +17,7 @@ function makeRow(id: string, overrides: Partial<ChThread> = {}): ChThread {
   return {
     id,
     cwd: "/remote/project",
-    modelProvider: "codexhost",
+    modelProvider: "codexplus",
     createdAt: 100,
     updatedAt: 200,
     status: { type: "idle" },
@@ -72,10 +72,10 @@ function createFixture(options: {
   const sshHostId = "remote-ssh:dev-box";
   const epoch = "epoch-skills-1";
   const peerRows = options.peerRows ?? [
-    makeRow("ext-thread", { modelProvider: "codexhost" }),
+    makeRow("ext-thread", { modelProvider: "codexplus" }),
     makeRow("codex-thread", { modelProvider: "openai" }),
-    makeRow("subagent-thread", { modelProvider: "codexhost", parentThreadId: "ext-thread" }),
-    makeRow("readonly-thread", { modelProvider: "codexhost", canAcceptDirectInput: false }),
+    makeRow("subagent-thread", { modelProvider: "codexplus", parentThreadId: "ext-thread" }),
+    makeRow("readonly-thread", { modelProvider: "codexplus", canAcceptDirectInput: false }),
   ];
   const peerOwnership = options.peerOwnership ?? [
     { threadId: "ext-thread", owner: "external", harnessId: "claude-code" },
@@ -84,7 +84,7 @@ function createFixture(options: {
     { threadId: "readonly-thread", owner: "external", harnessId: "claude-code" },
   ];
   const rcRow = makeRow("rc-thread", { modelProvider: "openai" });
-  const sshRow = makeRow("ssh-thread", { modelProvider: "codexhost" });
+  const sshRow = makeRow("ssh-thread", { modelProvider: "codexplus" });
 
   let peerOnline = true;
   const listeners = new Set<(update: HostClientUpdate) => void>();
@@ -119,7 +119,7 @@ function createFixture(options: {
         const custom = options.onPeerRpc(method, params);
         if (custom !== undefined) return custom as T;
       }
-      if (method === "codexhost/thread/catalog/read") {
+      if (method === "codexplus/thread/catalog/read") {
         return {
           threads: peerRows,
           ownership: peerOwnership,
@@ -127,8 +127,8 @@ function createFixture(options: {
           archivedThreadIds: [],
         } as T;
       }
-      if (method === "codexhost/thread/tree/read") return { parents: {} } as T;
-      if (method === "codexhost/harness/plugins/list") {
+      if (method === "codexplus/thread/tree/read") return { parents: {} } as T;
+      if (method === "codexplus/harness/plugins/list") {
         return {
           plugins: [
             {
@@ -140,7 +140,7 @@ function createFixture(options: {
           ],
         } as T;
       }
-      if (method === "codexhost/harness/inspect") {
+      if (method === "codexplus/harness/inspect") {
         const harnessId = String(params.harnessId ?? "");
         if (harnessId === "codex") return makeHarnessInspection("gpt-5.4") as T;
         if (harnessId === "claude-code") return makeHarnessInspection("claude-sonnet-4-6") as T;
@@ -241,16 +241,16 @@ function createFixture(options: {
     localCalls.push("session/projections");
     return {};
   });
-  rpc.register("codexhost/skills/list", () => {
-    localCalls.push("codexhost/skills/list");
+  rpc.register("codexplus/skills/list", () => {
+    localCalls.push("codexplus/skills/list");
     return { revision: 1, complete: true, skills: [] };
   });
-  rpc.register("codexhost/threadCommands", () => {
-    localCalls.push("codexhost/threadCommands");
+  rpc.register("codexplus/threadCommands", () => {
+    localCalls.push("codexplus/threadCommands");
     return { commands: [] };
   });
-  rpc.register("codexhost/executeThreadCommand", () => {
-    localCalls.push("codexhost/executeThreadCommand");
+  rpc.register("codexplus/executeThreadCommand", () => {
+    localCalls.push("codexplus/executeThreadCommand");
     return { accepted: true };
   });
   remote.install(rpc, streams);
@@ -282,7 +282,7 @@ function createFixture(options: {
   };
 }
 
-it("forwards codexhost/skills/list for remote peer external threads and drafts with schema validation", async (t) => {
+it("forwards codexplus/skills/list for remote peer external threads and drafts with schema validation", async (t) => {
   const peerSkills = {
     revision: 3,
     complete: true,
@@ -298,7 +298,7 @@ it("forwards codexhost/skills/list for remote peer external threads and drafts w
   };
   const fx = createFixture({
     onPeerRpc(method) {
-      if (method === "codexhost/skills/list") return peerSkills;
+      if (method === "codexplus/skills/list") return peerSkills;
       return undefined;
     },
   });
@@ -325,18 +325,18 @@ it("forwards codexhost/skills/list for remote peer external threads and drafts w
   assert.equal(byId.get(remoteSessionId(fx.sshHostId, "ssh-thread"))?.nativeDiscovery, false);
 
   // External peer thread forwards { threadId }.
-  const threadSkills = await fx.rpc.dispatch("codexhost/skills/list", {
+  const threadSkills = await fx.rpc.dispatch("codexplus/skills/list", {
     args: { sessionId: remoteSessionId(fx.peerHostId, "ext-thread") },
   });
   assert.equal(threadSkills.ok, true);
   assert.deepEqual(threadSkills.value, peerSkills);
   assert.deepEqual(
-    fx.peerCalls.filter((call) => call.method === "codexhost/skills/list"),
-    [{ method: "codexhost/skills/list", params: { threadId: "ext-thread" } }],
+    fx.peerCalls.filter((call) => call.method === "codexplus/skills/list"),
+    [{ method: "codexplus/skills/list", params: { threadId: "ext-thread" } }],
   );
 
   // Codex peer thread returns skills/unavailable without forwarding.
-  const codexSkills = await fx.rpc.dispatch("codexhost/skills/list", {
+  const codexSkills = await fx.rpc.dispatch("codexplus/skills/list", {
     args: { sessionId: remoteSessionId(fx.peerHostId, "codex-thread") },
   });
   assert.equal(codexSkills.ok, false);
@@ -344,7 +344,7 @@ it("forwards codexhost/skills/list for remote peer external threads and drafts w
 
   // Subagent and read-only peer threads return skills/unavailable.
   for (const threadId of ["subagent-thread", "readonly-thread"]) {
-    const blocked = await fx.rpc.dispatch("codexhost/skills/list", {
+    const blocked = await fx.rpc.dispatch("codexplus/skills/list", {
       args: { sessionId: remoteSessionId(fx.peerHostId, threadId) },
     });
     assert.equal(blocked.ok, false);
@@ -368,13 +368,13 @@ it("forwards codexhost/skills/list for remote peer external threads and drafts w
   });
   assert.equal(selectedExt.ok, true);
 
-  const draftSkills = await fx.rpc.dispatch("codexhost/skills/list", {
+  const draftSkills = await fx.rpc.dispatch("codexplus/skills/list", {
     args: { sessionId: draftId },
   });
   assert.equal(draftSkills.ok, true);
   assert.deepEqual(draftSkills.value, peerSkills);
-  assert.deepEqual(fx.peerCalls.filter((call) => call.method === "codexhost/skills/list").at(-1), {
-    method: "codexhost/skills/list",
+  assert.deepEqual(fx.peerCalls.filter((call) => call.method === "codexplus/skills/list").at(-1), {
+    method: "codexplus/skills/list",
     params: { cwd: "/remote/project" },
   });
 
@@ -383,7 +383,7 @@ it("forwards codexhost/skills/list for remote peer external threads and drafts w
     args: { request: { sessionId: draftId, provider: "codex", model: "gpt-5.4" } },
   });
   assert.equal(selectedCodex.ok, true);
-  const codexDraftSkills = await fx.rpc.dispatch("codexhost/skills/list", {
+  const codexDraftSkills = await fx.rpc.dispatch("codexplus/skills/list", {
     args: { sessionId: draftId },
   });
   assert.equal(codexDraftSkills.ok, false);
@@ -391,7 +391,7 @@ it("forwards codexhost/skills/list for remote peer external threads and drafts w
   assert.deepEqual(fx.localCalls, []);
 });
 
-it("forwards codexhost/threadCommands for peer threads and Codex drafts while skipping non-Codex drafts and blocking execute", async (t) => {
+it("forwards codexplus/threadCommands for peer threads and Codex drafts while skipping non-Codex drafts and blocking execute", async (t) => {
   const threadCatalog = {
     source: "live",
     commands: [
@@ -425,26 +425,26 @@ it("forwards codexhost/threadCommands for peer threads and Codex drafts while sk
   };
   const fx = createFixture({
     onPeerRpc(method) {
-      if (method === "codexhost/thread/commands/inspect") return threadCatalog;
-      if (method === "codexhost/harness/commands/inspect") return draftCatalog;
+      if (method === "codexplus/thread/commands/inspect") return threadCatalog;
+      if (method === "codexplus/harness/commands/inspect") return draftCatalog;
       return undefined;
     },
   });
   t.after(() => fx.close());
   await fx.remote.refresh();
 
-  // Submitted peer Codex thread forwards codexhost/thread/commands/inspect.
-  const threadResult = await fx.rpc.dispatch("codexhost/threadCommands", {
+  // Submitted peer Codex thread forwards codexplus/thread/commands/inspect.
+  const threadResult = await fx.rpc.dispatch("codexplus/threadCommands", {
     args: { request: { sessionId: remoteSessionId(fx.peerHostId, "codex-thread") } },
   });
   assert.equal(threadResult.ok, true);
   assert.deepEqual(threadResult.value, threadCatalog);
   assert.deepEqual(
-    fx.peerCalls.filter((call) => call.method === "codexhost/thread/commands/inspect"),
-    [{ method: "codexhost/thread/commands/inspect", params: { threadId: "codex-thread" } }],
+    fx.peerCalls.filter((call) => call.method === "codexplus/thread/commands/inspect"),
+    [{ method: "codexplus/thread/commands/inspect", params: { threadId: "codex-thread" } }],
   );
 
-  // Remote draft: non-Codex draft must NOT call codexhost/harness/commands/inspect.
+  // Remote draft: non-Codex draft must NOT call codexplus/harness/commands/inspect.
   const created = await fx.rpc.dispatch("session/create", {
     args: {
       request: {
@@ -459,30 +459,30 @@ it("forwards codexhost/threadCommands for peer threads and Codex drafts while sk
   await fx.rpc.dispatch("session/selectModel", {
     args: { request: { sessionId: draftId, provider: "claude-code", model: "claude-sonnet-4-6" } },
   });
-  const nonCodexDraftResult = await fx.rpc.dispatch("codexhost/threadCommands", {
+  const nonCodexDraftResult = await fx.rpc.dispatch("codexplus/threadCommands", {
     args: { request: { sessionId: draftId } },
   });
   assert.equal(nonCodexDraftResult.ok, true);
   assert.deepEqual(nonCodexDraftResult.value, { commands: [] });
   assert.equal(
-    fx.peerCalls.some((call) => call.method === "codexhost/harness/commands/inspect"),
+    fx.peerCalls.some((call) => call.method === "codexplus/harness/commands/inspect"),
     false,
   );
 
-  // Switching draft to Codex forwards codexhost/harness/commands/inspect with { harnessId: "codex", cwd }.
+  // Switching draft to Codex forwards codexplus/harness/commands/inspect with { harnessId: "codex", cwd }.
   await fx.rpc.dispatch("session/selectModel", {
     args: { request: { sessionId: draftId, provider: "codex", model: "gpt-5.4" } },
   });
-  const codexDraftResult = await fx.rpc.dispatch("codexhost/threadCommands", {
+  const codexDraftResult = await fx.rpc.dispatch("codexplus/threadCommands", {
     args: { request: { sessionId: draftId } },
   });
   assert.equal(codexDraftResult.ok, true);
   assert.deepEqual(codexDraftResult.value, draftCatalog);
   assert.deepEqual(
-    fx.peerCalls.filter((call) => call.method === "codexhost/harness/commands/inspect"),
+    fx.peerCalls.filter((call) => call.method === "codexplus/harness/commands/inspect"),
     [
       {
-        method: "codexhost/harness/commands/inspect",
+        method: "codexplus/harness/commands/inspect",
         params: { harnessId: "codex", cwd: "/remote/project" },
       },
     ],
@@ -490,7 +490,7 @@ it("forwards codexhost/threadCommands for peer threads and Codex drafts while sk
 
   // Direct execution remains rejected on remote peer sessions and drafts.
   for (const sessionId of [remoteSessionId(fx.peerHostId, "codex-thread"), draftId]) {
-    const execResult = await fx.rpc.dispatch("codexhost/executeThreadCommand", {
+    const execResult = await fx.rpc.dispatch("codexplus/executeThreadCommand", {
       args: { request: { sessionId, commandId: "cmd:compact" } },
     });
     assert.equal(execResult.ok, false);
@@ -509,13 +509,13 @@ it("rejects SSH and remote-control sessions without falling back to the Hub", as
     [fx.sshHostId, "ssh-thread", "ssh-proj"],
   ] as const) {
     const threadSessionId = remoteSessionId(hostId, threadId);
-    const skillsRes = await fx.rpc.dispatch("codexhost/skills/list", {
+    const skillsRes = await fx.rpc.dispatch("codexplus/skills/list", {
       args: { sessionId: threadSessionId },
     });
     assert.equal(skillsRes.ok, false);
     assert.equal(skillsRes.error.code, "skills/unavailable");
 
-    const commandsRes = await fx.rpc.dispatch("codexhost/threadCommands", {
+    const commandsRes = await fx.rpc.dispatch("codexplus/threadCommands", {
       args: { request: { sessionId: threadSessionId } },
     });
     assert.equal(commandsRes.ok, false);
@@ -531,13 +531,13 @@ it("rejects SSH and remote-control sessions without falling back to the Hub", as
     assert.equal(draftRes.ok, true);
     const draftId = (draftRes.value as { sessionId: string }).sessionId;
 
-    const draftSkillsRes = await fx.rpc.dispatch("codexhost/skills/list", {
+    const draftSkillsRes = await fx.rpc.dispatch("codexplus/skills/list", {
       args: { sessionId: draftId },
     });
     assert.equal(draftSkillsRes.ok, false);
     assert.equal(draftSkillsRes.error.code, "skills/unavailable");
 
-    const draftCommandsRes = await fx.rpc.dispatch("codexhost/threadCommands", {
+    const draftCommandsRes = await fx.rpc.dispatch("codexplus/threadCommands", {
       args: { request: { sessionId: draftId } },
     });
     assert.equal(draftCommandsRes.ok, false);
@@ -553,7 +553,7 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
   let harnessCommandsSupported = false;
   const fx = createFixture({
     onPeerRpc(method) {
-      if (method === "codexhost/skills/list") {
+      if (method === "codexplus/skills/list") {
         if (!skillsSupported) {
           throw new RpcError("remote/request-failed", "Method not found", { hostCode: -32601 });
         }
@@ -570,7 +570,7 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
           ],
         };
       }
-      if (method === "codexhost/thread/commands/inspect") {
+      if (method === "codexplus/thread/commands/inspect") {
         if (!threadCommandsSupported) {
           throw new RpcError("remote/request-failed", "Method not found", { hostCode: -32601 });
         }
@@ -587,7 +587,7 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
           ],
         };
       }
-      if (method === "codexhost/harness/commands/inspect") {
+      if (method === "codexplus/harness/commands/inspect") {
         if (!harnessCommandsSupported) {
           throw new RpcError("remote/request-failed", "Method not found", { hostCode: -32601 });
         }
@@ -626,19 +626,19 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
   });
 
   // First calls get -32601 and degrade cleanly.
-  const degradedSkills1 = await fx.rpc.dispatch("codexhost/skills/list", {
+  const degradedSkills1 = await fx.rpc.dispatch("codexplus/skills/list", {
     args: { sessionId: extId },
   });
   assert.equal(degradedSkills1.ok, true);
   assert.deepEqual(degradedSkills1.value, { revision: 0, complete: true, skills: [] });
 
-  const degradedCmds1 = await fx.rpc.dispatch("codexhost/threadCommands", {
+  const degradedCmds1 = await fx.rpc.dispatch("codexplus/threadCommands", {
     args: { request: { sessionId: codexId } },
   });
   assert.equal(degradedCmds1.ok, true);
   assert.deepEqual(degradedCmds1.value, { commands: [] });
 
-  const degradedDraftCmds1 = await fx.rpc.dispatch("codexhost/threadCommands", {
+  const degradedDraftCmds1 = await fx.rpc.dispatch("codexplus/threadCommands", {
     args: { request: { sessionId: draftId } },
   });
   assert.equal(degradedDraftCmds1.ok, true);
@@ -646,12 +646,12 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
 
   // Second calls in the same connection use the remembered degradation without re-hitting Peer.
   const countBefore = fx.peerCalls.length;
-  await fx.rpc.dispatch("codexhost/skills/list", { args: { sessionId: extId } });
-  await fx.rpc.dispatch("codexhost/threadCommands", { args: { request: { sessionId: codexId } } });
-  await fx.rpc.dispatch("codexhost/threadCommands", { args: { request: { sessionId: draftId } } });
+  await fx.rpc.dispatch("codexplus/skills/list", { args: { sessionId: extId } });
+  await fx.rpc.dispatch("codexplus/threadCommands", { args: { request: { sessionId: codexId } } });
+  await fx.rpc.dispatch("codexplus/threadCommands", { args: { request: { sessionId: draftId } } });
   assert.equal(fx.peerCalls.length, countBefore);
 
-  // Peer reconnects with hello -> resets method-unavailable cache and emits codexhost/skills/changed.
+  // Peer reconnects with hello -> resets method-unavailable cache and emits codexplus/skills/changed.
   skillsSupported = true;
   threadCommandsSupported = true;
   harnessCommandsSupported = true;
@@ -663,11 +663,11 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
     reset: false,
   });
   assert.equal(
-    fx.emittedEvents.slice(eventsBefore).some((item) => item.event === "codexhost/skills/changed"),
+    fx.emittedEvents.slice(eventsBefore).some((item) => item.event === "codexplus/skills/changed"),
     true,
   );
 
-  const recoveredSkills = await fx.rpc.dispatch("codexhost/skills/list", {
+  const recoveredSkills = await fx.rpc.dispatch("codexplus/skills/list", {
     args: { sessionId: extId },
   });
   assert.equal(recoveredSkills.ok, true);
@@ -676,7 +676,7 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
     "recovered-skill",
   );
 
-  const recoveredCmds = await fx.rpc.dispatch("codexhost/threadCommands", {
+  const recoveredCmds = await fx.rpc.dispatch("codexplus/threadCommands", {
     args: { request: { sessionId: codexId } },
   });
   assert.equal(recoveredCmds.ok, true);
@@ -685,7 +685,7 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
     "skill:recovered",
   );
 
-  const recoveredDraftCmds = await fx.rpc.dispatch("codexhost/threadCommands", {
+  const recoveredDraftCmds = await fx.rpc.dispatch("codexplus/threadCommands", {
     args: { request: { sessionId: draftId } },
   });
   assert.equal(recoveredDraftCmds.ok, true);
@@ -707,13 +707,13 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
     "disconnected",
   );
 
-  const offlineSkills = await fx.rpc.dispatch("codexhost/skills/list", {
+  const offlineSkills = await fx.rpc.dispatch("codexplus/skills/list", {
     args: { sessionId: extId },
   });
   assert.equal(offlineSkills.ok, false);
   assert.equal(offlineSkills.error.code, "remote/offline");
 
-  const offlineDraftCmds = await fx.rpc.dispatch("codexhost/threadCommands", {
+  const offlineDraftCmds = await fx.rpc.dispatch("codexplus/threadCommands", {
     args: { request: { sessionId: draftId } },
   });
   assert.equal(offlineDraftCmds.ok, false);
@@ -721,7 +721,7 @@ it("degrades gracefully on legacy peer -32601, remembers per connection, resets 
   assert.deepEqual(fx.localCalls, []);
 });
 
-it("bridges peer skills-changed realtime events to Hub codexhost/skills/changed", async (t) => {
+it("bridges peer skills-changed realtime events to Hub codexplus/skills/changed", async (t) => {
   const fx = createFixture({});
   t.after(() => fx.close());
 
@@ -733,7 +733,7 @@ it("bridges peer skills-changed realtime events to Hub codexhost/skills/changed"
   });
   const emitted = fx.emittedEvents
     .slice(before)
-    .filter((item) => item.event === "codexhost/skills/changed");
+    .filter((item) => item.event === "codexplus/skills/changed");
   assert.equal(emitted.length, 1);
   assert.deepEqual(emitted[0]?.args, []);
 });

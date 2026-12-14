@@ -29,4 +29,4 @@
 
 ## Impact
 
-影响 `packages/web-server`、`packages/shared-contracts`、`apps/web-ui/packages/client/ui-codexhost`，扩展现有 `codexhost/relaySet` 和访问状态契约；不新增依赖，不修改 Relay 协议、Host 生命周期或会话历史。
+影响 `packages/web-server`、`packages/shared-contracts`、`apps/web-ui/packages/client/ui-codexplus`，扩展现有 `codexplus/relaySet` 和访问状态契约；不新增依赖，不修改 Relay 协议、Host 生命周期或会话历史。

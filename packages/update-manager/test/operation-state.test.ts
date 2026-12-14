@@ -11,7 +11,7 @@ import {
   discoverRecentCompletedUpdateStatus,
   isUpdateOperationActive,
   recoverUpdateOperationLock,
-} from "@codexhost/update-manager";
+} from "@codexplus/update-manager";
 
 const roots: string[] = [];
 afterEach(async () => Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true }))));
@@ -43,7 +43,7 @@ async function status(
 
 describe("update operation state", () => {
   it("transfers the prepared operation to the updater without releasing its lock", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-update-transfer-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-update-transfer-"));
     roots.push(root);
     const operation = await acquireUpdateOperationLock(root);
     if (!operation) throw new Error("Missing operation lock");
@@ -61,7 +61,7 @@ describe("update operation state", () => {
     await operation.release();
   });
   it("recovers a crashed remote updater lock but preserves a live remote updater", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-update-remote-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-update-remote-"));
     roots.push(root);
     const lock = path.join(root, "active-update-v1.lock");
     await writeFile(
@@ -79,7 +79,7 @@ describe("update operation state", () => {
   });
 
   it("discovers the latest valid status and ignores malformed state", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-update-state-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-update-state-"));
     roots.push(root);
     await status(root, "update-old", "succeeded", 10);
     const latest = await status(root, "update-new", "failed", 20);
@@ -102,7 +102,7 @@ describe("update operation state", () => {
   ] as const)(
     "restores the recent completed status with optional output: $phase/$age/$output",
     async ({ phase, age, output, restore }) => {
-      const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-recent-update-"));
+      const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-recent-update-"));
       roots.push(root);
       const now = 1_800_000_000;
       const clock = vi.spyOn(Date, "now").mockReturnValue(now * 1000);
@@ -120,7 +120,7 @@ describe("update operation state", () => {
   );
 
   it("does not resurrect an older output when the latest update has none", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-recent-update-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-recent-update-"));
     roots.push(root);
     const now = Math.floor(Date.now() / 1000);
     await status(root, "update-old", "failed", now - 10, "old failure output\n");
@@ -131,7 +131,7 @@ describe("update operation state", () => {
   });
 
   it("reports whether a live operation lock exists", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-update-active-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-update-active-"));
     roots.push(root);
     await expect(isUpdateOperationActive(root)).resolves.toBe(false);
     const lock = await acquireUpdateOperationLock(root);
@@ -142,7 +142,7 @@ describe("update operation state", () => {
   });
 
   it("allows only one atomic operation lock and recovers it after terminal status", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-update-lock-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-update-lock-"));
     roots.push(root);
     const first = await acquireUpdateOperationLock(root);
     if (!first) throw new Error("first update operation lock was not acquired");
@@ -156,7 +156,7 @@ describe("update operation state", () => {
   });
 
   it("recovers a nonterminal operation after its transferred owner exits", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-update-dead-owner-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-update-dead-owner-"));
     roots.push(root);
     const statusPath = await status(root, "update-dead", "prepared", 20);
     await writeFile(
@@ -171,7 +171,7 @@ describe("update operation state", () => {
   });
 
   it("cleans only old terminal operation directories", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-update-clean-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-update-clean-"));
     roots.push(root);
     await status(root, "update-old", "succeeded", 10);
     await status(root, "update-active", "prepared", 10);

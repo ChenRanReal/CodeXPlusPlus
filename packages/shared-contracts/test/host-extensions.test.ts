@@ -112,7 +112,7 @@ it("validates widget catalog targets", () => {
     author: "Sample Author",
     repository: "https://example.org/sample",
     sha256: "a".repeat(64),
-    format: "codexhost",
+    format: "codexplus",
     targets: ["desktop", "web"],
     apis: { widget: 1 },
     downloadUrl: "https://example.org/sample.zip",
@@ -155,9 +155,9 @@ it("registers the entire RPC namespace and its invalidation event on the client 
     expect(hostExtensionsRpcSchemas[method]).toHaveProperty("params");
     expect(hostExtensionsRpcSchemas[method]).toHaveProperty("result");
   }
-  expect(isHostExtensionManagementMethod("codexhost/extensions/unknown")).toBe(false);
+  expect(isHostExtensionManagementMethod("codexplus/extensions/unknown")).toBe(false);
   expect(
-    CLIENT_CHANNEL_METHODS.some((method) => method.startsWith("codexhost/desktop/extensions/")),
+    CLIENT_CHANNEL_METHODS.some((method) => method.startsWith("codexplus/desktop/extensions/")),
   ).toBe(false);
   const event = {
     type: "extensions-changed",

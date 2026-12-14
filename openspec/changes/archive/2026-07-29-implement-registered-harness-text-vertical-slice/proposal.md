@@ -4,7 +4,7 @@ Claude Code的真实Agent SDK语义已经通过Gate，但当前Host和Renderer�
 
 ## What Changes
 
-- 新增`@codexhost/adapter-claude-code`，使用官方Agent SDK和用户安装的Claude Code实现惰性create、流式text turn、active turn cancel、Session Fault和有界close。
+- 新增`@codexplus/adapter-claude-code`，使用官方Agent SDK和用户安装的Claude Code实现惰性create、流式text turn、active turn cancel、Session Fault和有界close。
 - 将Protocol Core的单一Pi transport token解码扩展为有限的已注册外部Harness路由，同时保持官方Codex Model透明转发。
 - 将Host Runtime的`PiThread/#piAdapter`组合层泛化为外部Harness注册表和统一Thread所有权；Pi和Claude Code均通过相同HarnessAdapter接口、响应Gate和Codex UI Projector运行。
 - 扩展Renderer Agent状态和版本Adapter，使受控开发Gate可以显式启用Claude Code并写入其transport token；默认构建和默认Probe仍只展示Codex/Pi。

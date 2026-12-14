@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
 
-import { webUiExtensionsStateSchema } from "@codexhost/shared-contracts";
+import { webUiExtensionsStateSchema } from "@codexplus/shared-contracts";
 
 import type { RequestAuth } from "../src/auth.ts";
 import { DataDir } from "../src/store.ts";
@@ -15,13 +15,13 @@ import { WebUiExtensions } from "../src/ui-extensions.ts";
 
 const PACKAGE = "@test/dsh-rpc-theme";
 const SPEC = `${PACKAGE}@1.0.0`;
-const PREFIX = "codexhost/uiExtensions/";
+const PREFIX = "codexplus/uiExtensions/";
 const REGISTRY = "ui-extensions/installed.json";
 const LOCAL: RequestAuth = { credential: "local", local: true, release: () => undefined };
 const REMOTE: RequestAuth = { credential: "named-token", local: false, release: () => undefined };
 
 function fixture(t: TestContext) {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-ui-extension-rpc-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-ui-extension-rpc-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const data = new DataDir(root);
   let installCalls = 0;

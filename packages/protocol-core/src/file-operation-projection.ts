@@ -1,5 +1,5 @@
-import type { HostItem, HostItemOutcome } from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/shared-contracts";
+import type { HostItem, HostItemOutcome } from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/shared-contracts";
 
 export function isFileMutatingTool(toolName: string): boolean {
   return [

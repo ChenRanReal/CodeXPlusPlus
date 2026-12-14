@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { harnessPermissionModeIdSchema } from "@codexhost/shared-contracts";
+import { harnessPermissionModeIdSchema } from "@codexplus/shared-contracts";
 
 import { KIRO_COMMANDS, KIRO_COMMAND_CATALOG, formatKiroCommandResult } from "../src/commands.js";
 import {

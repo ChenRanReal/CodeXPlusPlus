@@ -1,7 +1,7 @@
 import {
   DEFAULT_HARNESS_DISPLAY_ORDER,
   type HarnessDisplayEntries,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ExternalRendererAgent, RendererAgent } from "./agent-selection-state.js";
 
 /** Display-only grouping; never affects installation or availability. */
@@ -32,7 +32,7 @@ export interface AgentGroupPreferenceStore {
   setSyncStatus(status: AgentGroupSyncStatus): void;
   setWriter(writer: ((entries: HarnessDisplayEntries) => void) | null): void;
 }
-export const AGENT_GROUP_PREFERENCE_STORAGE_KEY = "codexhost.agentGroupPreference.v1";
+export const AGENT_GROUP_PREFERENCE_STORAGE_KEY = "codexplus.agentGroupPreference.v1";
 
 // Display preference only: this list never registers or synthesizes plugins.
 const defaultRank = new Map(DEFAULT_HARNESS_DISPLAY_ORDER.map((id, index) => [id, index]));

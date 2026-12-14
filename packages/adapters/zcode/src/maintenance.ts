@@ -4,7 +4,7 @@ import {
   installDesktopHarness,
   resolveAppBundleUninstaller,
   resolveNsisUninstaller,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { portableZcodeApp, resolveInstallation } from "./installation.js";
 
 /** Installs the official desktop app that ships the ZCode CLI. */

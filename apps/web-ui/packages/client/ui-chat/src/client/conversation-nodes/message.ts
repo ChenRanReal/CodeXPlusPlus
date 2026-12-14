@@ -6,8 +6,8 @@ import type {
   UserMessageNode,
 } from "@deepseek-ai/dsh-client-ui-conversation/client";
 import { isAppendSurfaceEvent, isReplacementSurfaceEvent } from "@deepseek-ai/dsh-session/surface";
-import { responseAnnotationsOf } from "@codexhost/shared-contracts";
-import type { ResponseAnnotation } from "@codexhost/shared-contracts";
+import { responseAnnotationsOf } from "@codexplus/shared-contracts";
+import type { ResponseAnnotation } from "@codexplus/shared-contracts";
 import type { InboxState } from "./inbox.ts";
 import { chatNode } from "./common.ts";
 import { contextForm, contextProducer } from "./event-projection.ts";

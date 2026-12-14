@@ -5,7 +5,7 @@ import type {
   HarnessResult,
   HarnessSessionImportCapability,
   HarnessSessionImportSource,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   SessionImportChangedError,
   SessionImportScope,
@@ -14,8 +14,8 @@ import {
   readStableFiles,
   sessionImportCandidate,
   sessionImportTitle,
-} from "@codexhost/harness-adapter/session-import";
-import type { HarnessSessionImportCandidate } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter/session-import";
+import type { HarnessSessionImportCandidate } from "@codexplus/shared-contracts";
 
 import {
   createKimiNativeSessionRef,

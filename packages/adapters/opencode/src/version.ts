@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { commandInvocation } from "@codexhost/harness-discovery";
+import { commandInvocation } from "@codexplus/harness-discovery";
 import { resolveOpenCodeExecutable } from "./command.js";
 import type { OpenCodeServerOptions } from "./server-connection.js";
 

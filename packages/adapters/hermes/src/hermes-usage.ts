@@ -1,4 +1,4 @@
-import type { HostUsage } from "@codexhost/harness-adapter";
+import type { HostUsage } from "@codexplus/harness-adapter";
 import { gatewayRecord } from "./gateway-transport.js";
 
 /** Only fields actually published by Hermes; account text and credits are not USD. */

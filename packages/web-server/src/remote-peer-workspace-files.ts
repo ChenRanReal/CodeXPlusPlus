@@ -3,7 +3,7 @@ import { once } from "node:events";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { basename } from "node:path";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
-import { REMOTE_PEER_HOST_ID_PREFIX } from "@codexhost/shared-contracts";
+import { REMOTE_PEER_HOST_ID_PREFIX } from "@codexplus/shared-contracts";
 import type { PeerHostClient } from "./peer-host-client.ts";
 import {
   MAX_PEER_SEARCH_QUERY_LENGTH,

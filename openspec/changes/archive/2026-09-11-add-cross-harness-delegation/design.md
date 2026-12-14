@@ -8,7 +8,7 @@ Host Runtime 已经具备实现跨 Harness 委派所需的几乎全部零件，�
 - `thread-list-aggregator` / `external-thread-list` 已有 cwd、limit、cursor、排序、归档等过滤能力。
 - 适配器拉起 Harness 进程时 `env` 完全可控（例如 `sdk-transport.ts` 的 `withNodeRuntimeOnPath`）。
 - `official-request-broker.ts` 已经提供「Host 向官方 App Server 发带外请求」的机制：内部前缀 ID 的响应在 `app-server-host.ts` 的官方输出循环中被拦截消费而不回送 Desktop，现已用于 `thread/list` 与限流刷新。原生 Codex 作为委派目标可直接复用它。
-- `officialEnvironment()` 目前主动剥离全部 codexhost 内部环境变量后再传给官方 App Server。
+- `officialEnvironment()` 目前主动剥离全部 codexplus 内部环境变量后再传给官方 App Server。
 
 ## Goals / Non-Goals
 
@@ -29,18 +29,18 @@ Host Runtime 已经具备实现跨 Harness 委派所需的几乎全部零件，�
 
 ### 发起方统一通过薄 Agent Skill 发现委派能力
 
-codexhost 维护一份权威 Skill 模板，并在用户级目录安装两份内容完全一致的副本：
+codexplus 维护一份权威 Skill 模板，并在用户级目录安装两份内容完全一致的副本：
 
 ```text
-~/.agents/skills/codexhost-delegation/SKILL.md
-~/.claude/skills/codexhost-delegation/SKILL.md
+~/.agents/skills/codexplus-delegation/SKILL.md
+~/.claude/skills/codexplus-delegation/SKILL.md
 ```
 
 `~/.agents/skills` 覆盖读取共享 Agent Skills 根目录的发起方；Claude Code 不读取该根目录，因此使用其原生的 `~/.claude/skills` 目录。只有两个固定目的地时，直接维护副本比引入 symlink、Windows junction、断链修复与卸载顺序更简单。两份文件不得因 Harness 而分叉。
 
-Skill 是 discovery stub，而不是 CLI 手册。它只说明：用户明确要求委派或使用有效 `@<harnessId>` 时，可通过 codexhost 创建归属目标 Harness 的独立会话；执行前必须运行 `codexhost delegate --help` 获取当前版本的完整命令与规则；不得凭记忆猜测参数、标识、等待或结果回流行为；用户只是在讨论 Harness 时应忽略。命令、参数、错误码和结果回流语义只由随二进制提供的帮助负责。
+Skill 是 discovery stub，而不是 CLI 手册。它只说明：用户明确要求委派或使用有效 `@<harnessId>` 时，可通过 codexplus 创建归属目标 Harness 的独立会话；执行前必须运行 `codexplus delegate --help` 获取当前版本的完整命令与规则；不得凭记忆猜测参数、标识、等待或结果回流行为；用户只是在讨论 Harness 时应忽略。命令、参数、错误码和结果回流语义只由随二进制提供的帮助负责。
 
-首次安装及后续 codexhost 更新时，安装器都检查两处文件的受管版本与内容摘要。缺失或低于当前内置版本的受管副本通过同目录 staging 文件和原子替换更新；当前且摘要一致的副本保持不变。若目标文件存在但不再匹配 codexhost 上次记录的受管摘要，视为用户修改或非受管冲突，不得静默覆盖。安装完成后应验证两个目标文件均存在、版本与内容一致。
+首次安装及后续 codexplus 更新时，安装器都检查两处文件的受管版本与内容摘要。缺失或低于当前内置版本的受管副本通过同目录 staging 文件和原子替换更新；当前且摘要一致的副本保持不变。若目标文件存在但不再匹配 codexplus 上次记录的受管摘要，视为用户修改或非受管冲突，不得静默覆盖。安装完成后应验证两个目标文件均存在、版本与内容一致。
 
 Host 不再扫描用户 Turn 来决定是否追加提示，也不向任何 Harness 注入委派说明。这样外部 Harness Transcript 不会保存额外提示，原生 Codex 官方历史也不会被污染；同时保留原生 Codex 请求的原始转发语义。调用方 Thread 身份仍由 CLI 显式参数或 Host 提供的运行时上下文解析，与 Skill 安装位置无关。
 
@@ -48,7 +48,7 @@ Skill 只服务发起方的能力发现。被委派方由 Host 直接创建 Sess
 
 ### CLI 不做 Runtime 发现，连接参数由 Host 提供
 
-Host 向它拉起的 Harness 进程提供 `CODEXHOST_CLI_PATH`、`CODEXHOST_RUNTIME_ENDPOINT`、`CODEXHOST_RUNTIME_TOKEN`、`CODEXHOST_THREAD_ID`；并把前三项通过显式白名单放行给官方 App Server，使原生 Codex 的工具调用继承后也能连回同一 Runtime。`officialEnvironment()` 的剥离行为对白名单之外的变量保持不变，避免把内部路径与更新状态暴露给官方进程。
+Host 向它拉起的 Harness 进程提供 `CODEXPLUS_CLI_PATH`、`CODEXPLUS_RUNTIME_ENDPOINT`、`CODEXPLUS_RUNTIME_TOKEN`、`CODEXPLUS_THREAD_ID`；并把前三项通过显式白名单放行给官方 App Server，使原生 Codex 的工具调用继承后也能连回同一 Runtime。`officialEnvironment()` 的剥离行为对白名单之外的变量保持不变，避免把内部路径与更新状态暴露给官方进程。
 
 由此 CLI 不需要在多个 Runtime 之间消歧或校验实例身份。连接参数不完整时失败并明确报错，不回退到 PATH 猜测——猜测正是 npm 版与安装包版串线的来源。
 
@@ -102,10 +102,10 @@ Subagent 子 Thread 语义是「同一 Harness 内的只读附属品」，`exter
 首版命令面固定为：
 
 ```text
-codexhost delegate start --harness <harnessId> --task <text> [--parent-thread <thread>] [--request-id <id>]
-codexhost thread read <thread> [--view result|messages] [--cursor <cursor>] [--limit <n>]
-codexhost thread wait <thread> [--timeout-ms <n>] [--view result|messages] [--cursor <cursor>] [--limit <n>]
-codexhost thread list [--cwd <path>] [--parent <thread>] [--limit <n>] [--cursor <cursor>] [--sort created-asc|created-desc|updated-asc|updated-desc|recency-asc|recency-desc]
+codexplus delegate start --harness <harnessId> --task <text> [--parent-thread <thread>] [--request-id <id>]
+codexplus thread read <thread> [--view result|messages] [--cursor <cursor>] [--limit <n>]
+codexplus thread wait <thread> [--timeout-ms <n>] [--view result|messages] [--cursor <cursor>] [--limit <n>]
+codexplus thread list [--cwd <path>] [--parent <thread>] [--limit <n>] [--cursor <cursor>] [--sort created-asc|created-desc|updated-asc|updated-desc|recency-asc|recency-desc]
 ```
 
 `read` 与 `wait` 默认 `--view result`；cursor 和 limit 只控制 `messages`。`list` 默认当前调用方 cwd、25 条、`created-desc`，并沿用当前聚合列表的 100 条上限。裸 Thread ID 与 `codex://threads/<id>` 在所有接受 Thread 标识的位置等价。
@@ -115,7 +115,7 @@ codexhost thread list [--cwd <path>] [--parent <thread>] [--limit <n>] [--cursor
 
 ## Risks / Trade-offs
 
-- [Agent 可能未加载或未遵循 Skill] → 两处安装覆盖共享 Agent Skills 与 Claude Code 原生目录；Skill 保持短小、触发描述明确，并以 `codexhost delegate --help` 作为唯一权威入口。
+- [Agent 可能未加载或未遵循 Skill] → 两处安装覆盖共享 Agent Skills 与 Claude Code 原生目录；Skill 保持短小、触发描述明确，并以 `codexplus delegate --help` 作为唯一权威入口。
 - [两份副本可能漂移] → 两份均从同一内置模板生成，安装与更新时比较受管版本和内容摘要，并验证最终内容一致。
 - [用户修改了受管 Skill] → 不静默覆盖摘要不匹配的现有文件，报告冲突并保留用户内容。
 - [CLI 可操控用户提供的任意外部 Thread] → 授权模型是「用户显式给出标识即为授权」；列举能力默认限定在调用方 cwd 与自身委派血缘，避免模型发现并操控未被告知的会话。

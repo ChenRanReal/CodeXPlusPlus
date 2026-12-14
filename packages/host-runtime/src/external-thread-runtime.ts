@@ -11,8 +11,8 @@ import type {
   HostUsage,
   OpenSessionInput,
   TurnCompletedEvent,
-} from "@codexhost/harness-adapter";
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
+} from "@codexplus/harness-adapter";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   decodeExternalTransportSelection,
   encodeExternalTransportSelection,
@@ -23,8 +23,8 @@ import {
   type ExternalThreadRpcError,
   type JsonObject,
   type TodoPlan,
-} from "@codexhost/protocol-core";
-import { HARNESS_STARTUP_INSTRUCTIONS_ENV, HarnessOutputChannel } from "@codexhost/harness-adapter";
+} from "@codexplus/protocol-core";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV, HarnessOutputChannel } from "@codexplus/harness-adapter";
 import {
   hostTurnIdSchema,
   sameHarnessModelRef,
@@ -35,7 +35,7 @@ import {
   type HostInteractionId,
   type HostTurnId,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   externalThreadValue,
@@ -58,7 +58,7 @@ import {
   ExternalRestoreCircuitBreaker,
   type ExternalRestoreCircuitBreakerOptions,
 } from "./external-restore-circuit-breaker.js";
-import { UsageMeter } from "@codexhost/session-runtime/usage-metering";
+import { UsageMeter } from "@codexplus/session-runtime/usage-metering";
 import { StoredHistorySession } from "./stored-history-session.js";
 
 export interface TurnProjectionGate {

@@ -17,7 +17,7 @@ if (!values.output || !values.platform || !values.architecture) {
   throw new Error("Expected --output <app-directory> --platform <platform> --architecture <arch>");
 }
 const root = resolve(import.meta.dirname, "../../..");
-const browserBuild = mkdtempSync(join(tmpdir(), "codexhost-release-browser-"));
+const browserBuild = mkdtempSync(join(tmpdir(), "codexplus-release-browser-"));
 try {
   execFileSync(
     process.execPath,

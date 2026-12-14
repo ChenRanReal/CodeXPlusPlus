@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- 新增 `codexhost thread watch <thread> [--notify <thread>] [--timeout-ms <n>]` 与 `codexhost thread watches`：调用方显式注册一次性通知，被观察 Thread 停下或 watch 到期时，Host 通过普通 `send` 在被通知 Thread 中启动一个新 Turn，报告执行状态与链接。
+- 新增 `codexplus thread watch <thread> [--notify <thread>] [--timeout-ms <n>]` 与 `codexplus thread watches`：调用方显式注册一次性通知，被观察 Thread 停下或 watch 到期时，Host 通过普通 `send` 在被通知 Thread 中启动一个新 Turn，报告执行状态与链接。
 - `delegate start` 新增 `--watch true|false` 与 `--watch-timeout-ms <n>`，以委派已解析的父 Thread 作为被通知方；watch 注册失败不影响委派本身。
 - 修改“委派创建与结果观察解耦且不主动注入父 Session”：Host 仍不得因子任务终态自行唤醒父 Agent，唯一例外是调用方显式注册的 watch。
 - 明确首版限制：watch 只存在于 Host Runtime 内存，重启丢失；不能取消；用户 Stop 被通知 Thread 不会撤销已注册的 watch。

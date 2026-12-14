@@ -4,8 +4,8 @@
 
 ## What Changes
 
-- 新增 `codexhost harness inspect <harness>`，通过统一控制面返回目标 Harness 的可用 Model、默认 Model、Thinking 选项及配置能力。
-- 扩展 `codexhost delegate start`，支持可选 `--model <opaque-ref>` 与 `--thinking <option-id>`。
+- 新增 `codexplus harness inspect <harness>`，通过统一控制面返回目标 Harness 的可用 Model、默认 Model、Thinking 选项及配置能力。
+- 扩展 `codexplus delegate start`，支持可选 `--model <opaque-ref>` 与 `--thinking <option-id>`。
 - 外部 Harness 统一通过 `HarnessAdapter.inspect()` 发现配置，并通过 `HarnessAdapter.open({model, thinkingOptionId})` 创建 Session。
 - 原生 Codex 通过官方 `model/list` 发现 Model，并在 `thread/start` 中传递显式 Model 与 Thinking/Effort。
 - 未指定 Model 或 Thinking 时不人为填充选择值，继续由目标 Harness 或原生 Codex 使用其当前默认配置。

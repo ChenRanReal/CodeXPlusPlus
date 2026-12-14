@@ -9,7 +9,7 @@ const { values } = parseArgs({
     "control-host": { type: "string" },
     cert: { type: "string" },
     key: { type: "string" },
-    "data-dir": { type: "string", default: process.env.CODEXHOST_RELAY_DATA_DIR ?? "./data" },
+    "data-dir": { type: "string", default: process.env.CODEXPLUS_RELAY_DATA_DIR ?? "./data" },
     port: { type: "string", default: "443" },
     rate: { type: "string" },
     "daily-quota": { type: "string" },

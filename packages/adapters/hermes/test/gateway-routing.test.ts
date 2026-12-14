@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HermesAdapter } from "../src/hermes-adapter.js";
 import * as nativeSessions from "../src/gateway-session-list.js";
 import { HermesGatewayTransport } from "../src/gateway-transport.js";
-import { harnessModelRefSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { harnessModelRefSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import * as gatewayOpen from "../src/gateway-open.js";
 import * as inventory from "../src/hermes-inventory.js";
 import { HermesGatewayHistory } from "../src/gateway-history.js";
@@ -391,7 +391,7 @@ describe("Hermes Gateway-only chat routing", () => {
     const input = {
       kind: "create" as const,
       cwd: process.cwd(),
-      environment: { CODEXHOST_THREAD_ID: "thread-id", THREAD_CONFIG: "native" },
+      environment: { CODEXPLUS_THREAD_ID: "thread-id", THREAD_CONFIG: "native" },
     };
     try {
       expect(await adapter.open(input)).toEqual({ ok: true, value: session });
@@ -399,7 +399,7 @@ describe("Hermes Gateway-only chat routing", () => {
       const transport = open.mock.calls[0]?.[1];
       expect(transport?.environment).toEqual({
         BASE: "installation",
-        CODEXHOST_THREAD_ID: "thread-id",
+        CODEXPLUS_THREAD_ID: "thread-id",
         THREAD_CONFIG: "native",
       });
       expect(imports).not.toHaveBeenCalled();

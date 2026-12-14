@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -368,7 +368,7 @@ describe("Grok history Fork mapping", () => {
 
 describe("Grok history local media Markdown", () => {
   it("rewrites session-relative video images onto absolute paths", async () => {
-    const sessionDirectory = await mkdtemp(path.join(os.tmpdir(), "codexhost-grok-media-"));
+    const sessionDirectory = await mkdtemp(path.join(os.tmpdir(), "codexplus-grok-media-"));
     const videoPath = path.join(sessionDirectory, "videos", "1.mp4");
     try {
       await mkdir(path.dirname(videoPath), { recursive: true });

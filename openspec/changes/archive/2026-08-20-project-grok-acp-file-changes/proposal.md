@@ -1,6 +1,6 @@
 ## Why
 
-Grok Build already emits Tool-owned ACP Diff Content, but GrokAdapter currently ignores it and exposes successful edits only as generic Tool executions. codexhost can project reliable Grok file changes into the existing Codex Diff UI without Git inspection, filesystem comparison, or Renderer-specific code.
+Grok Build already emits Tool-owned ACP Diff Content, but GrokAdapter currently ignores it and exposes successful edits only as generic Tool executions. codexplus can project reliable Grok file changes into the existing Codex Diff UI without Git inspection, filesystem comparison, or Renderer-specific code.
 
 ## What Changes
 

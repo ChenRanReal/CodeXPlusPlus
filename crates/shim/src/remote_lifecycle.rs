@@ -6,7 +6,7 @@ use std::process::Command;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use codexhost_platform::{
+use codexplus_platform::{
     ProcessSnapshot, process_snapshot, process_snapshots, terminate_process_instance,
 };
 
@@ -199,7 +199,7 @@ fn has_default_listener(arguments: &[String]) -> bool {
 }
 
 fn is_managed_remote_listener_service(arguments: &[String]) -> bool {
-    arguments == ["codexhost remote app-server listener"]
+    arguments == ["codexplus remote app-server listener"]
         || arguments == ["codex app-server desktop-ssh-websocket-v0.sock"]
 }
 
@@ -299,7 +299,7 @@ pub fn existing_listener_is_reusable(
         ),
         _ => {
             return Err(
-                "CODEXHOST_HOST_NODE_PATH and CODEXHOST_HOST_RUNTIME_PATH must be configured together"
+                "CODEXPLUS_HOST_NODE_PATH and CODEXPLUS_HOST_RUNTIME_PATH must be configured together"
                     .into(),
             );
         }
@@ -406,7 +406,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn looks_for_socket_owners_under_the_resolved_path_too() {
-        let root = std::env::temp_dir().join(format!("codexhost-socket-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("codexplus-socket-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let root = root.canonicalize().unwrap();
         let target = root.join("bound");
@@ -448,7 +448,7 @@ mod tests {
             "unix:///tmp/custom.sock",
         ])));
         assert!(is_managed_remote_listener_service(&arguments(&[
-            "codexhost remote app-server listener",
+            "codexplus remote app-server listener",
         ])));
         assert!(is_managed_remote_listener_service(&arguments(&[
             "codex app-server desktop-ssh-websocket-v0.sock",

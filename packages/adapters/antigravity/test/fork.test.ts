@@ -4,8 +4,8 @@ import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:f
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { HarnessSession, ResumeSessionInput } from "@codexhost/harness-adapter";
-import { harnessIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import type { HarnessSession, ResumeSessionInput } from "@codexplus/harness-adapter";
+import { harnessIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   forkAntigravitySession,
@@ -121,7 +121,7 @@ describe("native SQLite Fork", () => {
           sourceRef: f.sourceRef,
           checkpoint: { ...f.sourceRef, checkpointId: `turn-${index}` },
           cwd: "/another/workspace",
-          environment: { CODEXHOST_THREAD_ID: "derived" },
+          environment: { CODEXPLUS_THREAD_ID: "derived" },
         },
       });
       expect(result.ok).toBe(true);
@@ -132,7 +132,7 @@ describe("native SQLite Fork", () => {
       expect(opened).toMatchObject({
         kind: "resume",
         cwd: "/another/workspace",
-        environment: { CODEXHOST_THREAD_ID: "derived" },
+        environment: { CODEXPLUS_THREAD_ID: "derived" },
         nativeRef: { locator: { executionPolicy: "unattended-full-access" } },
       });
       const derivedFile = nativeConversationDbPath(id, f.home);

@@ -11,7 +11,7 @@ const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="7"/></svg>';
 
 function fixture(t: TestContext) {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-extension-meta-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-extension-meta-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const directory = join(root, "node_modules", NAME);
   const file = (name: string, text: string) => {

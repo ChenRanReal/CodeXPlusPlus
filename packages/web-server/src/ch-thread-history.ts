@@ -1,6 +1,6 @@
 /** Native CH pagination feeding a disposable, backwards-extensible Web journal. */
 import type { ChHostClient } from "./ch-host-client.ts";
-import type { ClientThreadSnapshot } from "@codexhost/shared-contracts";
+import type { ClientThreadSnapshot } from "@codexplus/shared-contracts";
 import { ChThreadView, type ChThread, type ChTurn } from "./ch-thread-view.ts";
 import { threadListTitle } from "./ch-thread-title.ts";
 import { ChCommandPresentation } from "./ch-command-presentation.ts";
@@ -182,7 +182,7 @@ export class ChThreadHistory extends ChThreadView {
       ) {
         Object.assign(this.thread, { ...thread, turns: this.thread.turns });
         this.log.setProjection("title", threadListTitle(thread));
-        this.log.setProjection("codexhostImportSource", thread.codexhostImportSource ?? null);
+        this.log.setProjection("codexplusImportSource", thread.codexplusImportSource ?? null);
         this.commands.update(undefined, this.thread.turns);
         return;
       }

@@ -1,4 +1,4 @@
-import type { JsonValue } from "@codexhost/shared-contracts";
+import type { JsonValue } from "@codexplus/shared-contracts";
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

@@ -2023,7 +2023,7 @@ function WorkspaceBrowserContent({
         ? effectiveHostScopeFilter.selectedHost
         : undefined;
     window.dispatchEvent(
-      new CustomEvent("codexhost:open-add-remote-workspace", {
+      new CustomEvent("codexplus:open-add-remote-workspace", {
         detail: selectedRemoteHostId !== undefined ? { hostId: selectedRemoteHostId } : {},
       }),
     );

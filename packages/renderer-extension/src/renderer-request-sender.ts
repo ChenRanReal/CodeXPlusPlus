@@ -57,7 +57,7 @@ export function createRendererRequestSender(
     try {
       return await (options === undefined ? send(method, params) : send(method, params, options));
     } catch (error) {
-      if (!method.startsWith("codexhost/") || !isUnsupportedMethod(error, method)) throw error;
+      if (!method.startsWith("codexplus/") || !isUnsupportedMethod(error, method)) throw error;
       const unavailable = new RendererMethodUnavailableError(method, error);
       unsupported.set(method, unavailable);
       throw unavailable;

@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node
 import os from "node:os";
 import path from "node:path";
 
-import { harnessSessionImportCandidateSchema } from "@codexhost/shared-contracts";
+import { harnessSessionImportCandidateSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { CodeBuddyAdapter } from "../src/codebuddy-adapter.js";
@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 async function fixture(profile: CodeBuddyRuntimeProfile = CODEBUDDY_RUNTIME_PROFILE) {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-codebuddy-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-codebuddy-import-")));
   roots.push(root);
   const config = path.join(root, "config");
   const cwd = path.join(root, "project");

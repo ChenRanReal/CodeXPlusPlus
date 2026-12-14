@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: 设置壳提供双端共用的委派设置页
-codexhost 设置壳 SHALL 提供一个在 Codex Desktop 与独立 Web 设置中共用的「多 Agent 协作」页面（id 为 `delegation`），用于展示多 Agent 委派回流示意图、`#` 唤起示例，以及为本机已就绪的 Harness 配置被委派时的默认模型与思考强度。
+codexplus 设置壳 SHALL 提供一个在 Codex Desktop 与独立 Web 设置中共用的「多 Agent 协作」页面（id 为 `delegation`），用于展示多 Agent 委派回流示意图、`#` 唤起示例，以及为本机已就绪的 Harness 配置被委派时的默认模型与思考强度。
 
 #### Scenario: 首屏仅展示本机已就绪的可配置 Agent 且不触发全量模型探测
 - **WHEN** 用户打开「多 Agent 协作」设置页

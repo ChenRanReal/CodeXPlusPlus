@@ -56,14 +56,14 @@ describe.skipIf(process.platform === "win32")("remote Host WebSocket probe", () 
         await mkdir(path.dirname(listenerPath), { recursive: true });
         await writeFile(
           stockCodexPath,
-          '#!/bin/sh\nexec "$CODEXHOST_TEST_NODE" "$CODEXHOST_TEST_PROXY" "$@"\n',
+          '#!/bin/sh\nexec "$CODEXPLUS_TEST_NODE" "$CODEXPLUS_TEST_PROXY" "$@"\n',
           { mode: 0o755 },
         );
         await writeFile(
           proxyScript,
           `import net from "node:net";
 import { writeFileSync } from "node:fs";
-writeFileSync(process.env.CODEXHOST_TEST_PROXY_ARGUMENTS, JSON.stringify(process.argv.slice(2)));
+writeFileSync(process.env.CODEXPLUS_TEST_PROXY_ARGUMENTS, JSON.stringify(process.argv.slice(2)));
 const socket = net.createConnection(process.argv[process.argv.indexOf("--sock") + 1]);
 process.stdin.pipe(socket);
 socket.pipe(process.stdout);
@@ -98,9 +98,9 @@ socket.on("error", (error) => {
           inspectRemoteHost({
             environment: {
               CODEX_HOME: codexHome,
-              CODEXHOST_TEST_NODE: process.execPath,
-              CODEXHOST_TEST_PROXY: proxyScript,
-              CODEXHOST_TEST_PROXY_ARGUMENTS: proxyArguments,
+              CODEXPLUS_TEST_NODE: process.execPath,
+              CODEXPLUS_TEST_PROXY: proxyScript,
+              CODEXPLUS_TEST_PROXY_ARGUMENTS: proxyArguments,
             },
           }),
         ).resolves.toMatchObject({

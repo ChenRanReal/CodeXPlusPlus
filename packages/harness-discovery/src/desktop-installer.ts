@@ -19,8 +19,8 @@ export async function runWindowsInstaller(
   }
   const command = [
     "$ErrorActionPreference = 'Stop'",
-    "$argsFromHost = ConvertFrom-Json $env:CODEXHOST_INSTALLER_ARGS",
-    "$child = Start-Process -FilePath $env:CODEXHOST_INSTALLER_PATH -ArgumentList $argsFromHost -Verb RunAs -Wait -PassThru -WindowStyle Hidden",
+    "$argsFromHost = ConvertFrom-Json $env:CODEXPLUS_INSTALLER_ARGS",
+    "$child = Start-Process -FilePath $env:CODEXPLUS_INSTALLER_PATH -ArgumentList $argsFromHost -Verb RunAs -Wait -PassThru -WindowStyle Hidden",
     "exit $child.ExitCode",
   ].join("\n");
   await runInstallationCommand(
@@ -28,8 +28,8 @@ export async function runWindowsInstaller(
     ["-NoProfile", "-NonInteractive", "-Command", command],
     {
       ...environment,
-      CODEXHOST_INSTALLER_PATH: executable,
-      CODEXHOST_INSTALLER_ARGS: JSON.stringify(args),
+      CODEXPLUS_INSTALLER_PATH: executable,
+      CODEXPLUS_INSTALLER_ARGS: JSON.stringify(args),
     },
     300_000,
     cwd,
@@ -44,7 +44,7 @@ export async function installDesktopHarness(
 ): Promise<void> {
   if (url.protocol !== "https:" || url.username || url.password)
     throw new Error("Desktop installer requires a credential-free HTTPS URL");
-  const temporary = await mkdtemp(path.join(tmpdir(), "codexhost-desktop-installer-"));
+  const temporary = await mkdtemp(path.join(tmpdir(), "codexplus-desktop-installer-"));
   try {
     const extension = path.extname(url.pathname);
     const installer = path.join(temporary, `installer${extension}`);
@@ -61,7 +61,7 @@ export async function installDesktopHarness(
 
     const parent = path.dirname(application.destination);
     await mkdir(parent, { recursive: true });
-    const stage = await mkdtemp(path.join(parent, ".codexhost-desktop-install-"));
+    const stage = await mkdtemp(path.join(parent, ".codexplus-desktop-install-"));
     const stagedApp = path.join(stage, application.name);
     try {
       if (process.platform === "darwin" && extension === ".dmg") {

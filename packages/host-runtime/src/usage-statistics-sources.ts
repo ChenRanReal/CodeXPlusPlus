@@ -3,11 +3,11 @@ import type {
   HarnessUsageEntry,
   HarnessUsageSource,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   HarnessUsageSourceChangedError,
   parseHarnessUsageEntry,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 
 type SourceRead = { source: HarnessUsageSource } & (
   { entries: readonly HarnessUsageEntry[] } | { error: unknown } | { removed: true }

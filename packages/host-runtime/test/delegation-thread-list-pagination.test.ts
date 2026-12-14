@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 
-import { MappingStore } from "@codexhost/mapping-store";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { MappingStore } from "@codexplus/mapping-store";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { describe, expect, it } from "vitest";
 
 import { OfficialRuntimeScope } from "../src/codex-runtime/official-runtime-scope.js";
@@ -73,7 +73,7 @@ async function fixture(
   sources: { rows: NativeRow[] }[],
   options: { sharedBackend?: boolean; catalog?: boolean } = {},
 ) {
-  const directory = mkdtempSync(path.join(tmpdir(), "codexhost-list-paging-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "codexplus-list-paging-"));
   const store = new MappingStore({ directory });
   await store.initialize();
   const requests: JsonObject[] = [];

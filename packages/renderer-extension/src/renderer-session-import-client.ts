@@ -9,7 +9,7 @@ import {
   type HarnessSessionListResult,
   type HarnessSessionImportParams,
   type HarnessSessionImportResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface RendererSessionImportClient {
   /** Host captured when this import client was created. Legacy clients default to local. */
@@ -44,13 +44,13 @@ export function createRendererSessionImportClient(
   return {
     async listSessionImportSources() {
       return harnessSessionImportSourcesResultSchema.parse(
-        await request("codexhost/harness/session-import/sources", {}),
+        await request("codexplus/harness/session-import/sources", {}),
       );
     },
     async listHarnessSessions(input) {
       const params = harnessSessionListParamsSchema.parse(input);
       return harnessSessionListResultSchema.parse(
-        await request("codexhost/harness/session-import/list", params),
+        await request("codexplus/harness/session-import/list", params),
       );
     },
     async importHarnessSession(input) {
@@ -58,7 +58,7 @@ export function createRendererSessionImportClient(
       const key = JSON.stringify([params.harnessId, params.nativeSessionId]);
       const existing = pending.get(key);
       if (existing) return existing;
-      const operation = request("codexhost/harness/session-import/import", params)
+      const operation = request("codexplus/harness/session-import/import", params)
         .then((value) => harnessSessionImportResultSchema.parse(value))
         .finally(() => {
           if (pending.get(key) === operation) pending.delete(key);

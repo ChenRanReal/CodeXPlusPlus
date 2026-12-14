@@ -1,6 +1,6 @@
 # Herdr Core 终端后台调研与候选接入方案
 
-> **状态：暂缓实施。** 本文仅保存背景、证据、候选设计和验证门槛，不表示已决定迁移，也不表示 codexhost 已支持 Herdr Core。本次记录不包含原型开发、安装、打包、服务启动或运行中终端迁移。
+> **状态：暂缓实施。** 本文仅保存背景、证据、候选设计和验证门槛，不表示已决定迁移，也不表示 codexplus 已支持 Herdr Core。本次记录不包含原型开发、安装、打包、服务启动或运行中终端迁移。
 >
 > 调研日期：2026-11-01。现有终端实现以提交 `33e2b28f2` 为核对基线；Herdr、Herdr Core 和 Herdr App 的源码基线见第 12 节。上游协议、产品发布状态和网站文案可能变化，恢复评估时需要重新核对。
 
@@ -14,8 +14,8 @@
 
 - Herdr Core 提供独立终端服务及公开客户端协议，有实际接入路径，值得作为减少 PTY 和终端后台维护的候选。
 - Alma 的公开产品说明证实了“Herdr 管终端，另一个客户端提供聊天和终端界面”的产品切分，但没有提供可直接复用的 Alma Herdr 客户端源码。
-- 当前 Core attach 协议没有与 codexhost 现有逐次输入确认等价的能力；不能把输出流控或写入 socket 成功解释为输入已被后台接受。
-- codexhost 现有 Host 监管器会清理受管子进程树。若要让终端跨 Host 重启存活，Core 不能只是挂在该进程树里的普通子进程。
+- 当前 Core attach 协议没有与 codexplus 现有逐次输入确认等价的能力；不能把输出流控或写入 socket 成功解释为输入已被后台接受。
+- codexplus 现有 Host 监管器会清理受管子进程树。若要让终端跨 Host 重启存活，Core 不能只是挂在该进程树里的普通子进程。
 - 是否确实减少维护成本，取决于协议适配、进程监管、打包和故障恢复的验证结果，不能仅凭项目知名度或原生客户端的演示认定。
 
 **当前决定只有“先不实施，保留研究材料”。以下推荐默认值、包边界和生命周期行为均是候选，不是已生效的契约。**
@@ -49,7 +49,7 @@ Herdr Core 的主要评估目标是第三层：降低终端后台维护成本，
 
 “终端继续运行”以相应后台和进程仍然存活为前提；不能据此承诺电脑重启后恢复原进程或自动恢复 Harness 的原生任务。
 
-## 3. codexhost 当前实现
+## 3. codexplus 当前实现
 
 ### 3.1 当前不是从零实现终端引擎
 
@@ -230,7 +230,7 @@ Shell / command processes
 Native launcher manages Core lifecycle independently of Web/Host cleanup.
 ```
 
-“独立”指 Core 和 holder 的存活不依赖某个 Web 或 Host Node 进程，不意味着脱离 codexhost 管理、无法停止或可以越过认证。
+“独立”指 Core 和 holder 的存活不依赖某个 Web 或 Host Node 进程，不意味着脱离 codexplus 管理、无法停止或可以越过认证。
 
 ### 7.2 最小职责划分
 
@@ -241,7 +241,7 @@ Native launcher manages Core lifecycle independently of Web/Host cleanup.
 | 聚焦的 Core 客户端模块 | JSON-RPC、framed 通道、背压、事件和错误解码 | 通用终端引擎插件框架、旧 Herdr 双协议兼容 |
 | Web Gateway | 现有登录认证、浏览器连接、经过授权的终端请求与输出转发 | 直接持有并公开 Core 的全量 API、成为进程所有者 |
 | Web UI | xterm.js 渲染、手机输入、模式选择、草稿和错误展示 | 进程管理、服务端工作目录裁决 |
-| Herdr Core | PTY、Shell、屏幕与历史、holder 及其原生恢复 | codexhost Thread 权限、Harness SDK 语义 |
+| Herdr Core | PTY、Shell、屏幕与历史、holder 及其原生恢复 | codexplus Thread 权限、Harness SDK 语义 |
 
 具体模块路径在原型通过后确定。优先遵守现有公共导出与包边界，不为了两个临时后台实现建立永久通用插件层。Herdr Core 是终端基础设施，不注册成 Harness、Model 或 Provider。
 
@@ -249,7 +249,7 @@ Native launcher manages Core lifecycle independently of Web/Host cleanup.
 
 ### 7.3 专用实例与最小权限
 
-推荐每个明确的 Host 数据目录使用一套 codexhost 专用 Core 状态、配置和本地 endpoint：
+推荐每个明确的 Host 数据目录使用一套 codexplus 专用 Core 状态、配置和本地 endpoint：
 
 - 不自动发现和接管用户日常运行的 Herdr/Core。
 - 不仅设置 `HC_SESSION`。上游说明配置和 templates 可跨 session 共享，还应明确隔离配置、状态与 endpoint，并清理继承的相关环境变量。
@@ -266,7 +266,7 @@ Core 以运行用户权限执行。Unix 目录权限或 Windows pipe ACL 是本�
 候选关联是：
 
 ```text
-codexhost local Session / terminal identity
+codexplus local Session / terminal identity
     <--> Core identity / terminal address
 ```
 
@@ -284,7 +284,7 @@ codexhost local Session / terminal identity
 
 候选产品行为保持单写者：同一终端只有一个可写连接，其余只读。仲裁放在 Host，并在每次输入、resize、focus 或 display 更新时验证当前归属和控制权。
 
-这项规则由 codexhost 提供，不描述为 Core 自带的独占锁。旧连接积压的输入和尺寸消息也必须在接管后失效。Host 重启期间不允许旧连接凭缓存状态继续写入；恢复后重新确认连接身份和控制权。
+这项规则由 codexplus 提供，不描述为 Core 自带的独占锁。旧连接积压的输入和尺寸消息也必须在接管后失效。Host 重启期间不允许旧连接凭缓存状态继续写入；恢复后重新确认连接身份和控制权。
 
 ### 8.3 候选生命周期表
 
@@ -295,7 +295,7 @@ codexhost local Session / terminal identity
 | Web 重启 | Core 与终端继续运行 | 当前实现不具备此保证，是拟议变化 |
 | Host 重启 | Core 与终端继续运行，Host 恢复管理连接 | 必须脱离当前 Host 监管器的清理树 |
 | 显式关闭终端标签 | 结束对应终端，并处理失败重试 | 保留当前关闭含义，不静默改成 detach |
-| 显式停止全部 codexhost 服务 | 结束专用 Core 和终端 | 纳入 `npm stop` 的可验证服务识别与清理，不碰用户其他 Core |
+| 显式停止全部 codexplus 服务 | 结束专用 Core 和终端 | 纳入 `npm stop` 的可验证服务识别与清理，不碰用户其他 Core |
 | Core 计划更新／重启 | 使用原生计划重启与接管语义 | `server.restart` 与 `server.stop` 不同，不能混用 |
 | Core 异常退出 | 重连后报告真实进程与屏幕状态 | 部分状态可能为 `inexact`，不保证历史完整 |
 | 电脑重启或程序确实丢失 | 明确显示丢失／结束，不自动重跑原命令 | 候选首版默认 `keep: false` |
@@ -320,13 +320,13 @@ Core 的 `keep` 会在适用的丢失情况下补建 Shell，不是恢复原程�
 
 ### 9.2 发行包内置，而非运行时随意安装
 
-如果原型通过，推荐随 codexhost 发行包携带固定的 Core 可执行文件：
+如果原型通过，推荐随 codexplus 发行包携带固定的 Core 可执行文件：
 
 - 按目标 OS/CPU 校验产物，核对下载来源、哈希、签名条件和许可文件。
 - 不在用户第一次打开终端时执行未经管理的在线安装脚本。
 - 不借用用户 PATH 中版本未知的 `hc` 作为生产默认值。
 - 升级前校验协议 generation、方法与能力；发现不兼容时明确拒绝，不自动重置状态目录。
-- 由 codexhost 发行节奏管理版本，不让 Core 自更新绕过已验证组合。
+- 由 codexplus 发行节奏管理版本，不让 Core 自更新绕过已验证组合。
 - 上游说明校验和依赖发布服务与 HTTPS，不能把“有 SHA-256”表述为独立签名验证。
 
 构建工具链包含 Rust、Zig 等依赖；是否使用可验证的预构建产物或自行构建、各平台包体积和构建成本均未实测。

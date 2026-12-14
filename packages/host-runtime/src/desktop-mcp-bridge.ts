@@ -15,8 +15,8 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { JSONRPCMessage, RequestId } from "@modelcontextprotocol/sdk/types.js";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { readLfFrames } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { readLfFrames } from "@codexplus/protocol-core";
 import {
   DesktopMcpConfigTransform,
   desktopStdioConfig,
@@ -66,7 +66,7 @@ class DesktopMcpSession {
       command: process.execPath,
       args: [
         profile.runtimePath,
-        "--codexhost-desktop-mcp-server",
+        "--codexplus-desktop-mcp-server",
         profile.command,
         ...profile.args,
       ],
@@ -378,7 +378,7 @@ export async function createDesktopMcpBridge(options: {
       command: process.execPath,
       args: [
         options.runtimePath,
-        "--codexhost-desktop-mcp-client",
+        "--codexplus-desktop-mcp-client",
         `${address}/${profile.id}`,
         `Bearer ${profile.token}`,
       ],

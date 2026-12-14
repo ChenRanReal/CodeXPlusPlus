@@ -1,10 +1,10 @@
-import type { HostAgentMessageItem, HostTurnSnapshot } from "@codexhost/harness-adapter";
+import type { HostAgentMessageItem, HostTurnSnapshot } from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
   nativeTurnRefSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";

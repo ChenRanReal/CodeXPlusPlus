@@ -23,9 +23,9 @@ import { jsonObjectSchema, jsonValueSchema } from "./json-value.js";
 
 export const HOST_EXTENSION_ZIP_MAX_BYTES = DESKTOP_EXTENSION_ZIP_MAX_BYTES;
 export const HOST_EXTENSION_CATALOG_URL =
-  "https://raw.githubusercontent.com/BytePioneer-AI/codexhost-extensions-registry/main/catalog.v2.json";
+  "https://raw.githubusercontent.com/BytePioneer-AI/codexplus-extensions-registry/main/catalog.v2.json";
 export const HOST_EXTENSION_CATALOG_MIRROR_URL =
-  "https://cdn.jsdelivr.net/gh/BytePioneer-AI/codexhost-extensions-registry@main/catalog.v2.json";
+  "https://cdn.jsdelivr.net/gh/BytePioneer-AI/codexplus-extensions-registry@main/catalog.v2.json";
 export const HOST_EXTENSION_UPLOAD_PATH = "/api/extensions/upload";
 
 export const hostExtensionRevisionSchema = z.int().nonnegative();
@@ -43,7 +43,7 @@ export const hostExtensionCatalogEntrySchema = z
   .object({
     ...catalogMetadata,
     id: hostExtensionIdSchema,
-    format: z.literal("codexhost"),
+    format: z.literal("codexplus"),
     targets: z
       .array(hostExtensionTargetSchema)
       .min(1)
@@ -225,19 +225,19 @@ export type HostExtensionRuntimeEntry = z.infer<typeof hostExtensionRuntimeEntry
 export type HostExtensionsSnapshotResult = z.infer<typeof hostExtensionsSnapshotResultSchema>;
 
 export const HOST_EXTENSIONS_RPC = {
-  list: "codexhost/extensions/list",
-  snapshot: "codexhost/extensions/snapshot",
-  catalog: "codexhost/extensions/catalog",
-  install: "codexhost/extensions/install",
-  update: "codexhost/extensions/update",
-  enable: "codexhost/extensions/enable",
-  disable: "codexhost/extensions/disable",
-  uninstall: "codexhost/extensions/uninstall",
-  recover: "codexhost/extensions/recover",
-  asset: "codexhost/extensions/asset",
-  settingsGet: "codexhost/extensions/settings/get",
-  settingsSet: "codexhost/extensions/settings/set",
-  backendInvoke: "codexhost/extensions/backend/invoke",
+  list: "codexplus/extensions/list",
+  snapshot: "codexplus/extensions/snapshot",
+  catalog: "codexplus/extensions/catalog",
+  install: "codexplus/extensions/install",
+  update: "codexplus/extensions/update",
+  enable: "codexplus/extensions/enable",
+  disable: "codexplus/extensions/disable",
+  uninstall: "codexplus/extensions/uninstall",
+  recover: "codexplus/extensions/recover",
+  asset: "codexplus/extensions/asset",
+  settingsGet: "codexplus/extensions/settings/get",
+  settingsSet: "codexplus/extensions/settings/set",
+  backendInvoke: "codexplus/extensions/backend/invoke",
 } as const;
 export const HOST_EXTENSION_MANAGEMENT_METHODS = Object.freeze(Object.values(HOST_EXTENSIONS_RPC));
 export type HostExtensionManagementMethod = (typeof HOST_EXTENSION_MANAGEMENT_METHODS)[number];

@@ -1,6 +1,6 @@
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
-import { harnessThinkingOptionIdSchema, jsonValueSchema } from "@codexhost/shared-contracts";
+import { harnessThinkingOptionIdSchema, jsonValueSchema } from "@codexplus/shared-contracts";
 import type { PiNativeModelRef } from "./pi-model-catalog.js";
 import { randomUUID } from "node:crypto";
 import { link, open, rm } from "node:fs/promises";
@@ -54,7 +54,7 @@ export async function persistEmptyPiSession(input: {
     cwd,
     parentSession: sourceSessionFile,
   };
-  const temporary = path.join(path.dirname(destination), `.codexhost-${randomUUID()}.tmp`);
+  const temporary = path.join(path.dirname(destination), `.codexplus-${randomUUID()}.tmp`);
   try {
     const file = await open(temporary, "wx", 0o600);
     try {

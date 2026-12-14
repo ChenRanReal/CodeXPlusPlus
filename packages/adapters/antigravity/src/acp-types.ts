@@ -6,7 +6,7 @@ import type {
   RequestPermissionRequest,
   RequestPermissionResponse,
 } from "@agentclientprotocol/sdk";
-import type { HarnessErrorCode } from "@codexhost/harness-adapter";
+import type { HarnessErrorCode } from "@codexplus/harness-adapter";
 
 export const ANTIGRAVITY_HARNESS_ID = "antigravity" as const;
 export const ANTIGRAVITY_MIN_ACP_VERSION = "1.5.8";

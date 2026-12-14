@@ -136,7 +136,7 @@ export async function runModelCatalogScenario({ repositoryRoot }) {
   } catch (error) {
     const message = error instanceof Error ? error.message.toLowerCase() : "";
     if (error?.code === "CLAUDE_NOT_FOUND") {
-      return blockedResult("installation", "Install Claude Code or set CODEXHOST_CLAUDE_COMMAND");
+      return blockedResult("installation", "Install Claude Code or set CODEXPLUS_CLAUDE_COMMAND");
     }
     if (message.includes("auth") || message.includes("not logged in")) {
       return blockedResult("authentication", "Restore Claude Code authentication and rerun");

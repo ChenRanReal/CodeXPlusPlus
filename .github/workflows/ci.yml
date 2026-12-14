@@ -165,7 +165,7 @@ jobs:
       - name: Test TypeScript (cross-platform)
         if: runner.os != 'Linux'
         env:
-          CODEXHOST_TEST_SCOPE: platform
+          CODEXPLUS_TEST_SCOPE: platform
         run: >
           npm run build:typescript &&
           npx vitest run --config tests/vitest.config.js
@@ -182,15 +182,15 @@ jobs:
       - name: Test Unix Desktop Controller recovery
         if: runner.os != 'Windows'
         run: |
-          export CODEXHOST_TEST_CONTROLLER_BUNDLE="$RUNNER_TEMP/desktop-controller.mjs"
-          npm run build:release -w @codexhost/desktop-control -- --output "$CODEXHOST_TEST_CONTROLLER_BUNDLE"
-          cargo test -p codexhost-launcher --locked --bin codexhost -- recovers_release_controller --ignored
+          export CODEXPLUS_TEST_CONTROLLER_BUNDLE="$RUNNER_TEMP/desktop-controller.mjs"
+          npm run build:release -w @codexplus/desktop-control -- --output "$CODEXPLUS_TEST_CONTROLLER_BUNDLE"
+          cargo test -p codexplus-launcher --locked --bin codexplus -- recovers_release_controller --ignored
 
       # Rust formatting is already covered by the Linux x64 formatting step.
       - name: Check Rust
         run: >
           cargo clippy --workspace --all-targets --locked
-          --features codexhost-shim/test-utils,codexhost-gate-a-native/gate-tools
+          --features codexplus-shim/test-utils,codexplus-gate-a-native/gate-tools
           -- -D warnings && npm run test:rust
 
       - name: Setup cargo-zigbuild
@@ -247,7 +247,7 @@ jobs:
       - name: Check Rust
         run: >
           cargo clippy --workspace --all-targets --locked
-          --features codexhost-shim/test-utils,codexhost-gate-a-native/gate-tools
+          --features codexplus-shim/test-utils,codexplus-gate-a-native/gate-tools
           -- -D warnings && npm run test:rust
 
       - name: Setup cargo-zigbuild

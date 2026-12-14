@@ -23,18 +23,18 @@ it("never sends the local credential to a non-loopback URL or a redirect", async
       "http://127.0.0.1/not-root?token=fixture",
     ]) {
       await ready(url);
-      await expect(webConnectionRequest(root, "codexhost/accessTokenGet", {})).rejects.toThrow(
+      await expect(webConnectionRequest(root, "codexplus/accessTokenGet", {})).rejects.toThrow(
         "Web 未运行",
       );
     }
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("missing address");
     await ready(`http://127.0.0.1:${address.port}/?token=fixture`);
-    await expect(webConnectionRequest(root, "codexhost/accessTokenGet", {})).rejects.toThrow(
+    await expect(webConnectionRequest(root, "codexplus/accessTokenGet", {})).rejects.toThrow(
       "Web 连接已断开",
     );
     await ready(`http://127.0.0.1:${address.port}/?token=fixture`, -1);
-    await expect(webConnectionRequest(root, "codexhost/accessTokenGet", {})).rejects.toThrow(
+    await expect(webConnectionRequest(root, "codexplus/accessTokenGet", {})).rejects.toThrow(
       "Web 未运行",
     );
   } finally {

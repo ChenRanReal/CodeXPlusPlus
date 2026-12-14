@@ -3,8 +3,8 @@ import type {
   HarnessResult,
   TurnStartAccepted,
   TurnStartCommand,
-} from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/protocol-core";
+} from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/protocol-core";
 
 import {
   JsonLineCollector,
@@ -33,7 +33,7 @@ describe("External Thread follow-up queue", () => {
         threadId,
         input: text("new follow-up"),
         clientUserMessageId: "new-message",
-        codexhostQueueStartIfEmpty: true,
+        codexplusQueueStartIfEmpty: true,
       });
       expect(added).toHaveProperty("result.queuedSubmission.clientUserMessageId", "new-message");
       await vi.waitFor(() =>
@@ -59,7 +59,7 @@ describe("External Thread follow-up queue", () => {
         const threadId = await startPiThread(fixture);
         await expect(
           fixture.host.handleClientRequest("thread/read", { threadId, includeTurns: false }),
-        ).resolves.toHaveProperty("result.thread.codexhostSupportsStrictSteer", true);
+        ).resolves.toHaveProperty("result.thread.codexplusSupportsStrictSteer", true);
         const session = fixture.adapter.sessions[0];
         if (!session) throw new Error("Fake Session was not opened");
         if (outcome === "rejects")
@@ -81,7 +81,7 @@ describe("External Thread follow-up queue", () => {
           threadId,
           input: text("selected message"),
           clientUserMessageId: "selected",
-          codexhostQueueStartIfEmpty: true,
+          codexplusQueueStartIfEmpty: true,
         });
         await starting.promise;
         await fixture.host.handleClientRequest("thread/queue/add", {
@@ -145,7 +145,7 @@ describe("External Thread follow-up queue", () => {
         threadId,
         input: text("later follow-up"),
         clientUserMessageId: "later-message",
-        codexhostQueueStartIfEmpty: true,
+        codexplusQueueStartIfEmpty: true,
       });
       const queue = (await fixture.host.clientSnapshot(threadId)).queue;
       expect(queue?.items.map((item) => item.clientUserMessageId)).toEqual([
@@ -311,7 +311,7 @@ describe("External Thread follow-up queue", () => {
             ...(submissionMethod === "turn/start"
               ? {
                   additionalContext: {
-                    codexhost_external_steering: {
+                    codexplus_external_steering: {
                       kind: "application",
                       value: JSON.stringify({
                         expectedTurnId: turnId,
@@ -321,7 +321,7 @@ describe("External Thread follow-up queue", () => {
                     },
                   },
                 }
-              : { expectedTurnId: turnId, codexhostSteerDelivery: "newTurn" }),
+              : { expectedTurnId: turnId, codexplusSteerDelivery: "newTurn" }),
           },
         });
         await vi.waitFor(() =>
@@ -392,7 +392,7 @@ describe("External Thread follow-up queue", () => {
             input: text("keep input"),
             clientUserMessageId: "message",
             additionalContext: {
-              codexhost_external_steering: {
+              codexplus_external_steering: {
                 kind: "application",
                 value: invalid === "json" ? "invalid-json" : JSON.stringify(marker),
               },
@@ -478,7 +478,7 @@ describe("External Thread follow-up queue", () => {
           expectedTurnId: turnId,
           input: text("uncertain input"),
           clientUserMessageId: "uncertain",
-          codexhostSteerDelivery: "activeTurn",
+          codexplusSteerDelivery: "activeTurn",
         },
       });
       await expect(
@@ -632,7 +632,7 @@ describe("External Thread follow-up queue", () => {
             expectedTurnId: turnId,
             input: text("replacement"),
             clientUserMessageId: "message",
-            codexhostSteerDelivery: "newTurn",
+            codexplusSteerDelivery: "newTurn",
           },
         });
         await expect(
@@ -648,7 +648,7 @@ describe("External Thread follow-up queue", () => {
           expect.objectContaining({
             type: "changed",
             threadId,
-            method: "codexhost/thread/queue/updated",
+            method: "codexplus/thread/queue/updated",
           }),
         );
         expect(fixture.collector.messages.slice(messageCount)).toContainEqual({

@@ -1,6 +1,6 @@
 # Web 远程访问
 
-用手机或其他设备访问这台电脑上的 codexhost Web。
+用手机或其他设备访问这台电脑上的 codexplus Web。
 
 使用前提：电脑开机并保持联网，Web 正在运行。关闭 Web 后手机无法访问，但共享 Host 上的任务不会停止。
 
@@ -25,15 +25,15 @@
 
 | 操作 | 安装包或 npm | 源码开发 |
 | --- | --- | --- |
-| 启动 | `codexhost web`（后台运行，终端可关闭） | `npm start web`（前台运行） |
+| 启动 | `codexplus web`（后台运行，终端可关闭） | `npm start web`（前台运行） |
 | 默认监听 | `127.0.0.1:4400`（仅本机） | `0.0.0.0`（对外） |
-| 查看状态 | `codexhost status` | — |
-| 登录后自动启动 | `codexhost autostart on`，关闭用 `off` | — |
-| 停止 | `codexhost stop` | 在独立终端运行 `npm stop` |
+| 查看状态 | `codexplus status` | — |
+| 登录后自动启动 | `codexplus autostart on`，关闭用 `off` | — |
+| 停止 | `codexplus stop` | 在独立终端运行 `npm stop` |
 
 安装包的完整命令路径见[独立 Web 应用](standalone-web.md#安装版后台-web)。
 
-- `codexhost stop` 会停止 codexhost 管理的独立桌面壳、GUI、Web、Host、远程服务、Broker 和 Console，并中断任务；不删除会话，也不修改自启和 Serve 配置。
+- `codexplus stop` 会停止 codexplus 管理的独立桌面壳、GUI、Web、Host、远程服务、Broker 和 Console，并中断任务；不删除会话，也不修改自启和 Serve 配置。
 - `npm stop` 也会停止已识别的后台 Web。
 - 后台 Web 占用端口时，`npm start web` 启动失败且不结束后台 Web，可改用 `npm start web -- --port 4401`。
 
@@ -54,7 +54,7 @@
 1. 点击“启用并显示二维码”。Web 会保存全网卡 HTTP 监听并重启，Web 终端会断开，Host 任务不受影响。
 2. 等待二维码出现后扫码。之后再进入页面会直接显示。
 
-也可以用命令开启，配置同样会保存：`codexhost web --host 0.0.0.0`。
+也可以用命令开启，配置同样会保存：`codexplus web --host 0.0.0.0`。
 
 > **HTTP 不加密。** 内容以明文传输，只在你信任的网络中使用。
 
@@ -79,12 +79,12 @@ tailscale serve --bg http://127.0.0.1:4400
 
 macOS 只安装了 App 时，命令位于 `/Applications/Tailscale.app/Contents/MacOS/Tailscale`。Web 会先查找 `tailscale`，找不到再尝试这个路径。
 
-> **转发配置不会随 Web 退出。** `--bg` 配置在 Web 退出、`codexhost stop` 和更新后都保留，之后占用同一端口的其他程序也会被转发。不再需要时用下面的“停止设备访问”关闭，或在 Tailscale 中管理。
+> **转发配置不会随 Web 退出。** `--bg` 配置在 Web 退出、`codexplus stop` 和更新后都保留，之后占用同一端口的其他程序也会被转发。不再需要时用下面的“停止设备访问”关闭，或在 Tailscale 中管理。
 
 **常见问题：**
 
 - **443 根路径已被占用：** 页面显示当前目标，不提供启用按钮，因为上面的命令会替换现有转发。请先在 Tailscale 中调整。
-- **监听具体网卡：** 启动输出不含 `?token=` 自动本机登录链接，Serve 也无法转发。如需自动本机登录或 Serve 转发，请监听回环或通配地址，后台 Web 可用 `codexhost web --host 127.0.0.1` 保存，源码用 `npm start web -- --host 127.0.0.1`。
+- **监听具体网卡：** 启动输出不含 `?token=` 自动本机登录链接，Serve 也无法转发。如需自动本机登录或 Serve 转发，请监听回环或通配地址，后台 Web 可用 `codexplus web --host 127.0.0.1` 保存，源码用 `npm start web -- --host 127.0.0.1`。
 
 ### Tailscale IP
 
@@ -102,7 +102,7 @@ Web 本身走 HTTP，由 Tailscale 网络加密传输。能开启 HTTPS 时优�
 - 中转默认关闭，选择卡片只预览；点击“启用中转”才注册和申请证书，启用状态保存在 `service.json` 的 `relayEnabled`，当前类型为 `relayKind`。同一时间只启用一个中转，当前卡片显示“当前使用”；切换类型或控制地址前必须先关闭，不会自动断开另一中转。页面保存与启停即时生效，不重启 Web 或 Host；“停止设备访问”也会关闭中转。`--no-auth` 时不会连接，也不能开启。
 - 官方还未取得地址时，启用按钮前显示地址名（可选）。中转要求时才需要邀请码：默认不显示邀请码输入框和内测加群提示，仅在官方中转以 `invite` 原因拒绝后显示，填写后可再次启用。地址名接受 4–20 位小写字母和数字；留空由中转分配。点击启用时，两项保存为 `relayRegistrations[控制地址].name`、`relayRegistrations[控制地址].invite`，每次官方注册时提交；空项不发送对应头。官方按先到先得分配名字，同一身份沿用原名，不支持改名。自建卡片不显示邀请码，注册时只提交地址名，不发送官方邀请码。自建 CLI 在 `/data/names.json` 持久保存名称与电脑身份的绑定，名称被占用时拒绝；名称留空使用公钥派生 ID。
 - 注册信息、证书文件和签发记录按控制地址分别保存；更换当前中转类型或有效控制地址不删除，切回来直接复用，只清除内存额度提示。不同控制地址不共用地址和证书，即使新服务分配相同的域名。身份密钥、ACME 账户和证书私钥不变。只关闭后重开同一中转不清除分配地址与证书。
-- 开发兼容入口 `codexhost web --relay <控制地址>` 仅预填或覆盖自建地址 `relayHost`，保留 `localhost:端口`；`--relay ""` 清除自建地址。它不改变官方卡片的固定地址，也不覆盖显式保存的 `relayKind`。旧配置没有 `relayKind` 时，`relayHost` 为 `relay.chost.dev`（或未配置）按官方类型读取，其他地址按自建类型读取；识别旧官方配置不会清除分配地址、证书或注册字段，无需手动重新注册。CLI 变更仍按启动选项重启 Web；中转开启时拒绝改址，须先在页面关闭。普通用户无需命令行。
+- 开发兼容入口 `codexplus web --relay <控制地址>` 仅预填或覆盖自建地址 `relayHost`，保留 `localhost:端口`；`--relay ""` 清除自建地址。它不改变官方卡片的固定地址，也不覆盖显式保存的 `relayKind`。旧配置没有 `relayKind` 时，`relayHost` 为 `relay.chost.dev`（或未配置）按官方类型读取，其他地址按自建类型读取；识别旧官方配置不会清除分配地址、证书或注册字段，无需手动重新注册。CLI 变更仍按启动选项重启 Web；中转开启时拒绝改址，须先在页面关闭。普通用户无需命令行。
 - 注册成功后保存 `relayRegistrations[控制地址].hostname`；官方已有地址时，选中官方卡片即不再显示地址名和邀请码输入框，不受当前中转类型影响。关闭后重新启用、切回该中转、Web 重启和更新都沿用已取得地址。名字和邀请码不会因普通开关操作丢失。`service.json` 含邀请码，请勿分享。
 - 状态按手机能否访问显示：关闭、准备中（连接、注册和首次申请证书，通常一分钟内完成，页面自动刷新）、已开启（附地址）、暂时无法使用（附自动重试时间）、需要处理（证书申请暂停，附证书机构的说明）和已停止。证书有效期与后台续期不显示。也可手动“刷新状态”；只有已开启的地址参与二维码选择。
 - 注册被拒时按原因处理：`4410` 自动关闭中转，显示“邀请码无效或已被使用”；`4411` 自动关闭，显示“这个名字已被占用，请换一个”；`4412` 自动关闭，显示“此电脑已被停止使用该中转”。关闭开关保存到 `service.json`，不自动重连；收到 `4410` 或 `4411` 还会清除当前控制地址的 `relayRegistrations[控制地址].hostname`，重新显示地址名输入框；仅 `4410`（`invite`）拒绝时还显示邀请码输入框和内测加群提示，以便填写后再次启用。原因只保留在当前 Web 进程内，直到下次启用。拒绝原因显示在输入框上方，用户修改后可重新启用。`4413` 不关闭开关，显示“中转已满，正在自动重试”，沿用断线退避。
@@ -113,7 +113,7 @@ Web 本身走 HTTP，由 Tailscale 网络加密传输。能开启 HTTPS 时优�
 - 运营方切换证书机构后，中转通知在线电脑，连接不中断。电脑作废进行中的申请并按新证书机构重新判断：仍可用且未到续期时间的证书继续使用，否则立即申请，新证书机构不沿用旧的退避和暂停。账户私钥和证书私钥不因切换而更换。
 - 可用证书必须覆盖当前主机名、处于有效期内、与证书私钥匹配并能构造 TLS 上下文。注册成功和注册期间每小时检查，在实际有效期的 2/3 处续期。续期失败不影响仍可用的旧证书，到期则撤下。没有可用证书时保持注册，只应答本轮证书验证，关闭普通手机连接。
 - 失败按 10 分钟、1 小时、6 小时、之后 24 小时的基准退避，每次再加 0–10% 的延迟，并遵守证书机构的 `Retry-After`。等待时间保存在 `certificate-state.json`，重启或断线重连不会提前重试。连续两次验证失败或 CAA 拒绝时暂停；请根据页面的证书机构说明修复后关闭中转再重新启用。重新打开会清除本地失败计数与暂停，但仍遵守 `Retry-After`；Web 重启只解除暂停。
-- `CODEXHOST_RELAY_ACME_DIRECTORY` 优先于中转下发的证书机构，并直连该目录，例如使用 staging 或本地测试 CA。更换目录后沿用账户私钥，旧目录的失败记录不适用；不会因此替换仍可用且未到续期时间的证书。staging 证书不被真实手机信任，切到生产前需要移除 staging 证书和失败记录。
+- `CODEXPLUS_RELAY_ACME_DIRECTORY` 优先于中转下发的证书机构，并直连该目录，例如使用 staging 或本地测试 CA。更换目录后沿用账户私钥，旧目录的失败记录不适用；不会因此替换仍可用且未到续期时间的证书。staging 证书不被真实手机信任，切到生产前需要移除 staging 证书和失败记录。
 - **证书透明日志会公开中转地址。** 不要把地址当作秘密；访问安全依赖令牌。实现采用 TLS-ALPN-01，不做 DNS-01；证书机构由中转运营方选择，电脑不自动改用其他证书机构。
 - 控制连接出站默认为 WSS 443。`HTTPS_PROXY`（或 `https_proxy`）为 `http://` 代理时使用 CONNECT，仍校验控制地址的 TLS 证书；控制连接暂不支持 `NO_PROXY`、SOCKS 和代理认证。证书请求经中转时同样先经该代理 CONNECT 到控制地址；直连证书机构时使用 axios 的 `HTTPS_PROXY` / `NO_PROXY` 支持，HTTPS 目标走 CONNECT。
 - 连接尝试（含 DNS、CONNECT、TLS、升级及注册）限时 30 秒；60 秒未收到 WebSocket ping 则断开重连。退避从 1 秒倍增到 60 秒，每次随机取上限的 50%–100%；注册稳定 60 秒后重置退避。被替换、签名被拒、版本不支持时停止，不自动争抢身份；处理原因后关闭再打开开关或重启 Web。
@@ -132,7 +132,7 @@ Web 本身走 HTTP，由 Tailscale 网络加密传输。能开启 HTTPS 时优�
 | `--public-url https://code.example.com` | 让链接和二维码使用这个地址 | 只影响地址显示，不会自动信任代理 |
 | `--trusted-proxy 127.0.0.1` | 指定**直接连接 Web 的代理 IP** | 不要填浏览器、域名或上游 CDN 的地址 |
 
-`codexhost web` 会把这些参数保存到 Web 数据目录的 `service.json`，后续启动沿用。配置后，页面在“其他连接方式”中显示“公开地址”，并优先选中它。
+`codexplus web` 会把这些参数保存到 Web 数据目录的 `service.json`，后续启动沿用。配置后，页面在“其他连接方式”中显示“公开地址”，并优先选中它。
 
 ### Cloudflare Tunnel
 
@@ -142,8 +142,8 @@ Web 本身走 HTTP，由 Tailscale 网络加密传输。能开启 HTTPS 时优�
 
 ```sh
 cloudflared tunnel login
-cloudflared tunnel create codexhost
-cloudflared tunnel route dns codexhost code.example.com
+cloudflared tunnel create codexplus
+cloudflared tunnel route dns codexplus code.example.com
 ```
 
 **2. 写入 `cloudflared` 配置：**
@@ -162,9 +162,9 @@ ingress:
 **3. 启动 Tunnel 和 Web：**
 
 ```sh
-cloudflared tunnel --config /path/to/config.yml run codexhost
+cloudflared tunnel --config /path/to/config.yml run codexplus
 
-codexhost web --host 127.0.0.1 --port 4400 \
+codexplus web --host 127.0.0.1 --port 4400 \
   --public-url https://code.example.com --trusted-proxy 127.0.0.1
 ```
 
@@ -220,11 +220,11 @@ server {
 启动 Web：
 
 ```sh
-codexhost web --host 127.0.0.1 --port 4400 \
+codexplus web --host 127.0.0.1 --port 4400 \
   --public-url https://code.example.com --trusted-proxy 127.0.0.1
 ```
 
-源码 packed 目录可将 `codexhost web` 换成 `node preview.mjs`，参数只对该次前台运行生效。
+源码 packed 目录可将 `codexplus web` 换成 `node preview.mjs`，参数只对该次前台运行生效。
 
 入口能被谁访问取决于 DNS、防火墙和监听网络；公网 nginx 的登录页任何人都能打开。如果 nginx 在其他机器上，`--trusted-proxy` 要改成它的直连 IP，并单独保护 nginx 到 Web 的传输。
 
@@ -250,7 +250,7 @@ auth.token = "replace-with-a-private-frp-token"
 transport.tls.enable = true
 
 [[proxies]]
-name = "codexhost-web"
+name = "codexplus-web"
 type = "tcp"
 localIP = "127.0.0.1"
 localPort = 8443
@@ -326,7 +326,7 @@ Serve 生效期间，其他回环代理也会被信任，不要把它当成隧�
 
 ### 卸载前清理
 
-1. **停止服务：** Windows 卸载程序会停止服务、关闭自启并提醒 Serve 配置保留，覆盖安装不关闭自启。macOS 删除应用或 npm 用户执行 `npm uninstall -g @codexhost/cli` 前，先运行 `codexhost stop` 和 `codexhost autostart off`。回退到不支持后台 Web 的旧版前也要这样做。
+1. **停止服务：** Windows 卸载程序会停止服务、关闭后台自启和 CodeX++ 开机启动，并提醒 Serve 配置保留，覆盖安装不关闭自启。macOS 删除应用或 npm 用户执行 `npm uninstall -g @codexplus/cli` 前，先运行 `codexplus stop`、`codexplus autostart off` 和 `codexplus autostart app-off`。回退到不支持后台 Web 的旧版前也要这样做。
 2. **移除 Serve：** 它不会随卸载撤销。Web 运行时可以用“停止设备访问”；否则先确认根路径仍指向此 Web，再移除：
 
    ```sh
@@ -370,14 +370,14 @@ Web 的 HTTP/1.1 空闲保持时间为 120 秒，本机、局域网、Tailscale�
 ### 地址规则
 
 - **`--public-url`：** 只接受 `http`、`https` 的根地址（可带端口和结尾 `/`），不允许用户信息、路径、查询或片段，无效值使启动失败。HTTP 可用，但以明文传输。它只用于链接和二维码，不会成为可信代理、同源白名单或本机访问。
-- **参数来源：** 后台 Web 读取保存的设置，不沿用 Web 环境变量。源码入口 `npm start web -- --public-url ...`、`node preview.mjs --public-url ...` 和直接入口 `node app/server.mjs --public-url ...` 支持参数或 `CODEXHOST_WEB_PUBLIC_URL`，命令行优先；preview 在清理环境前把环境变量转成参数。`--trusted-proxy` 接受逗号分隔的多个 IP；直接入口也接受 `CODEXHOST_WEB_TRUSTED_PROXIES`，preview 使用命令行参数。
+- **参数来源：** 后台 Web 读取保存的设置，不沿用 Web 环境变量。源码入口 `npm start web -- --public-url ...`、`node preview.mjs --public-url ...` 和直接入口 `node app/server.mjs --public-url ...` 支持参数或 `CODEXPLUS_WEB_PUBLIC_URL`，命令行优先；preview 在清理环境前把环境变量转成参数。`--trusted-proxy` 接受逗号分隔的多个 IP；直接入口也接受 `CODEXPLUS_WEB_TRUSTED_PROXIES`，preview 使用命令行参数。
 - **页面默认选择：** 公开地址、已启用的官方或自建中转（准备中也选中对应卡片以显示状态）、Funnel、Serve HTTPS、Tailscale IP、局域网、虚拟网卡。没有可用入口时优先预览局域网候选地址，否则显示 HTTPS 设置。同一方式有多个地址时提供下拉选择。
 - **终端地址顺序：** 公开地址、启动输出时已连接的中转地址、Funnel、Serve HTTPS、Tailscale IP、局域网；只有没有其他地址时才显示虚拟网卡。
 - **候选地址：** 后台 Web 首次只监听本机，`directCandidates` 提供网卡候选地址供预览，与已配置入口 `networkUrls` 分开。
 
 ### 启动输出
 
-`codexhost web` 输出本机登录链接和后台运行提示。前台 preview 输出 `codexhost web: http://.../?token=...` 后检测 Tailscale，最多等待 3 秒，失败不阻止启动或其他地址使用。前台终端二维码不含访问令牌，登录二维码在连接设备页查看。
+`codexplus web` 输出本机登录链接和后台运行提示。前台 preview 输出 `codexplus web: http://.../?token=...` 后检测 Tailscale，最多等待 3 秒，失败不阻止启动或其他地址使用。前台终端二维码不含访问令牌，登录二维码在连接设备页查看。
 
 ### Tailscale 检测与信任
 
@@ -391,7 +391,7 @@ Web 的 HTTP/1.1 空闲保持时间为 120 秒，本机、局域网、Tailscale�
 
 ### 浏览器隔离
 
-所有入口的页面带 `Content-Security-Policy: frame-ancestors 'self'`，拒绝跨来源嵌入。HTTPS 登录使用 `__Host-codexhost_token`，属性为 Secure、HttpOnly、SameSite=Lax、Path=/，不设置 Domain；HTTP 使用 `codexhost_token`。读取时只认对应协议的名字，不兼容旧 HTTPS Cookie，升级后 HTTPS 入口需重新登录一次。
+所有入口的页面带 `Content-Security-Policy: frame-ancestors 'self'`，拒绝跨来源嵌入。HTTPS 登录使用 `__Host-codexplus_token`，属性为 Secure、HttpOnly、SameSite=Lax、Path=/，不设置 Domain；HTTP 使用 `codexplus_token`。读取时只认对应协议的名字，不兼容旧 HTTPS Cookie，升级后 HTTPS 入口需重新登录一次。
 
 ### 重连探测
 

@@ -1,6 +1,6 @@
 ## Why
 
-Harnesses increasingly expose delegated Subagent work, but codexhost currently flattens that work into ordinary Tool and Assistant events. This both prevents reuse of Codex Desktop's native multi-Agent presentation and, for Claude Code, allows nested Assistant streams to corrupt the Root Agent response lifecycle.
+Harnesses increasingly expose delegated Subagent work, but codexplus currently flattens that work into ordinary Tool and Assistant events. This both prevents reuse of Codex Desktop's native multi-Agent presentation and, for Claude Code, allows nested Assistant streams to corrupt the Root Agent response lifecycle.
 
 ## What Changes
 

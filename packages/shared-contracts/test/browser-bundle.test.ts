@@ -15,10 +15,10 @@ describe("shared-contracts browser bundle", () => {
       write: false,
       stdin: {
         contents: [
-          'import { codexhostErrorSchema, deepSeekModernSessionImportParamsSchema, deepSeekModernSessionListResultSchema, harnessCommandDescriptorSchema, harnessInspectionSchema, harnessSessionImportCandidateSchema, harnessThinkingOptionSchema, hostThreadIdSchema, jsonRpcEnvelopeSchema, nativeSessionRefSchema, threadModelSelectParamsSchema, threadThinkingSelectParamsSchema } from "@codexhost/shared-contracts";',
-          "export const schemas = { codexhostErrorSchema, deepSeekModernSessionImportParamsSchema, deepSeekModernSessionListResultSchema, harnessCommandDescriptorSchema, harnessInspectionSchema, harnessSessionImportCandidateSchema, harnessThinkingOptionSchema, hostThreadIdSchema, jsonRpcEnvelopeSchema, nativeSessionRefSchema, threadModelSelectParamsSchema, threadThinkingSelectParamsSchema };",
-          'export { decodeHarnessPluginRoute, encodeHarnessPluginRoute, harnessPluginManifestSchema, harnessPluginListResultSchema } from "@codexhost/shared-contracts";',
-          'export { decodeSidebarBrowserFrameHeader, encodeSidebarBrowserFrameHeader, parseSidebarBrowserClientMessage } from "@codexhost/shared-contracts/sidebar-browser";',
+          'import { codexplusErrorSchema, deepSeekModernSessionImportParamsSchema, deepSeekModernSessionListResultSchema, harnessCommandDescriptorSchema, harnessInspectionSchema, harnessSessionImportCandidateSchema, harnessThinkingOptionSchema, hostThreadIdSchema, jsonRpcEnvelopeSchema, nativeSessionRefSchema, threadModelSelectParamsSchema, threadThinkingSelectParamsSchema } from "@codexplus/shared-contracts";',
+          "export const schemas = { codexplusErrorSchema, deepSeekModernSessionImportParamsSchema, deepSeekModernSessionListResultSchema, harnessCommandDescriptorSchema, harnessInspectionSchema, harnessSessionImportCandidateSchema, harnessThinkingOptionSchema, hostThreadIdSchema, jsonRpcEnvelopeSchema, nativeSessionRefSchema, threadModelSelectParamsSchema, threadThinkingSelectParamsSchema };",
+          'export { decodeHarnessPluginRoute, encodeHarnessPluginRoute, harnessPluginManifestSchema, harnessPluginListResultSchema } from "@codexplus/shared-contracts";',
+          'export { decodeSidebarBrowserFrameHeader, encodeSidebarBrowserFrameHeader, parseSidebarBrowserClientMessage } from "@codexplus/shared-contracts/sidebar-browser";',
         ].join("\n"),
         loader: "ts",
         resolveDir: resolve(import.meta.dirname, "../../.."),

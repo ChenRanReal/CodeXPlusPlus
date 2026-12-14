@@ -79,15 +79,15 @@ export function createDraftPrewarmPolicyBridge(
   const knownOfficialThreadIds = new Set<string>();
   const threadOwnershipResolutions = new Map<string, Promise<"external" | "codex">>();
   const createBridgeProcessHandle = (): string =>
-    `codexhost-${
+    `codexplus-${
       typeof crypto?.randomUUID === "function"
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(16).slice(2)}`
     }`;
   let bridgeProcessHandle = createBridgeProcessHandle();
-  const bridgeReadyMethod = "codexhost/remote-control-bridge/ready";
+  const bridgeReadyMethod = "codexplus/remote-control-bridge/ready";
   const bridgeRequests = new Map<unknown, { method: string; parameters: unknown }>();
-  const bridgeServerRequestIdPrefix = "codexhost/remote-control-bridge/server-request/";
+  const bridgeServerRequestIdPrefix = "codexplus/remote-control-bridge/server-request/";
   const bridgeServerRequests = new Map<string, unknown>();
   let nextBridgeServerRequestOrdinal = 1;
   let outputDecoders = {
@@ -104,7 +104,7 @@ export function createDraftPrewarmPolicyBridge(
   let writeTail = Promise.resolve();
 
   const transportError = (message: string, cause?: unknown): Error => {
-    const error = new Error(`codexhost Remote Control bridge: ${message}`);
+    const error = new Error(`codexplus Remote Control bridge: ${message}`);
     if (cause !== undefined) Object.assign(error, { cause });
     return error;
   };
@@ -164,7 +164,7 @@ export function createDraftPrewarmPolicyBridge(
   };
   const rememberExternalThread = (value: unknown): void => {
     if (!isRecord(value) || typeof value.id !== "string") return;
-    if (value.modelProvider === "codexhost" || value.cliVersion === "codexhost") {
+    if (value.modelProvider === "codexplus" || value.cliVersion === "codexplus") {
       knownExternalThreadIds.add(value.id);
       knownOfficialThreadIds.delete(value.id);
     }
@@ -187,7 +187,7 @@ export function createDraftPrewarmPolicyBridge(
       return;
     }
     if (
-      request.method === "codexhost/thread/inspect" &&
+      request.method === "codexplus/thread/inspect" &&
       isRecord(request.parameters) &&
       typeof request.parameters.threadId === "string"
     ) {
@@ -327,16 +327,16 @@ export function createDraftPrewarmPolicyBridge(
     // opaque UTF-16LE argument across the Remote Control process boundary.
     const powershellScript =
       "$ErrorActionPreference = 'Stop'; " +
-      "$descriptorPath = Join-Path $env:LOCALAPPDATA 'codexhost\\remote-control-bridge-v1.json'; " +
+      "$descriptorPath = Join-Path $env:LOCALAPPDATA 'codexplus\\remote-control-bridge-v1.json'; " +
       "$descriptor = Get-Content -LiteralPath $descriptorPath -Raw | ConvertFrom-Json; " +
-      "if ($descriptor.schemaVersion -ne 1) { throw 'Unsupported codexhost Remote Control descriptor' }; " +
+      "if ($descriptor.schemaVersion -ne 1) { throw 'Unsupported codexplus Remote Control descriptor' }; " +
       "$nodePath = [string]$descriptor.nodePath; " +
       "$runtimePath = [string]$descriptor.runtimePath; " +
-      "if (-not [System.IO.Path]::IsPathRooted($nodePath) -or -not [System.IO.Path]::IsPathRooted($runtimePath)) { throw 'Invalid codexhost Remote Control runtime path' }; " +
+      "if (-not [System.IO.Path]::IsPathRooted($nodePath) -or -not [System.IO.Path]::IsPathRooted($runtimePath)) { throw 'Invalid codexplus Remote Control runtime path' }; " +
       "$owner = Get-Process -Id ([int]$descriptor.ownerPid) -ErrorAction SilentlyContinue; " +
       "if ($null -eq $owner) { throw 'CodeX++ Remote Control runtime is not running' }; " +
-      "$env:CODEXHOST_REMOTE_CONTROL_BRIDGE_PIPE = [string]$descriptor.pipePath; " +
-      "& $nodePath $runtimePath '--codexhost-remote-control-bridge'; " +
+      "$env:CODEXPLUS_REMOTE_CONTROL_BRIDGE_PIPE = [string]$descriptor.pipePath; " +
+      "& $nodePath $runtimePath '--codexplus-remote-control-bridge'; " +
       "exit $LASTEXITCODE";
     const command = [
       "powershell.exe",
@@ -386,8 +386,8 @@ export function createDraftPrewarmPolicyBridge(
   const initializeBridgeProtocol = (): Promise<unknown> => {
     const initialization = enqueueBridgeRequest("initialize", {
       clientInfo: {
-        name: "codexhost_remote_control_bridge",
-        title: "codexhost Remote Control bridge",
+        name: "codexplus_remote_control_bridge",
+        title: "codexplus Remote Control bridge",
         version: "1",
       },
       capabilities: {
@@ -436,7 +436,7 @@ export function createDraftPrewarmPolicyBridge(
     const resolution = initializeBridge()
       .then(
         () =>
-          enqueueBridgeRequest("codexhost/thread/ownership/list", {
+          enqueueBridgeRequest("codexplus/thread/ownership/list", {
             threadIds: [threadId],
           }) as Promise<unknown>,
       )
@@ -471,7 +471,7 @@ export function createDraftPrewarmPolicyBridge(
     return resolution;
   };
   const shouldResolveThreadOwnership = (method: string, parameters: unknown): string | null => {
-    if (!isRemoteControlHost || method.startsWith("codexhost/") || !isThreadScopedMethod(method)) {
+    if (!isRemoteControlHost || method.startsWith("codexplus/") || !isThreadScopedMethod(method)) {
       return null;
     }
     const threadId = threadIdFromParameters(parameters);
@@ -482,13 +482,13 @@ export function createDraftPrewarmPolicyBridge(
   };
   const shouldUseBridge = (method: string, parameters: unknown): boolean => {
     if (!isRemoteControlHost) return false;
-    if (method.startsWith("codexhost/")) return true;
+    if (method.startsWith("codexplus/")) return true;
     if (method === "thread/list") return true;
     if (method === "thread/start") {
       return (
         isRecord(parameters) &&
         typeof parameters.model === "string" &&
-        parameters.model.startsWith("codexhost/")
+        parameters.model.startsWith("codexplus/")
       );
     }
     const threadId = threadIdFromParameters(parameters);
@@ -510,10 +510,10 @@ export function createDraftPrewarmPolicyBridge(
         thread.id !== threadId ||
         typeof thread.modelProvider !== "string" ||
         !thread.modelProvider ||
-        thread.modelProvider === "codexhost" ||
+        thread.modelProvider === "codexplus" ||
         typeof thread.cliVersion !== "string" ||
         !thread.cliVersion ||
-        thread.cliVersion === "codexhost"
+        thread.cliVersion === "codexplus"
       ) {
         knownOfficialThreadIds.delete(threadId);
         throw transportError("Native Thread response cannot establish Codex ownership");
@@ -525,7 +525,7 @@ export function createDraftPrewarmPolicyBridge(
     if (
       method === "turn/start" ||
       method === "thread/resume" ||
-      method === "codexhost/thread/command/execute"
+      method === "codexplus/thread/command/execute"
     ) {
       if (threadId) externalPrewarms.delete(threadId);
     }
@@ -537,7 +537,7 @@ export function createDraftPrewarmPolicyBridge(
       options === undefined
         ? originalSend.call(bridge, method, parameters)
         : originalSend.call(bridge, method, parameters, options);
-    if (isRemoteControlHost && method === "codexhost/thread/inspect" && threadId) {
+    if (isRemoteControlHost && method === "codexplus/thread/inspect" && threadId) {
       if (knownOfficialThreadIds.has(threadId)) return inspectKnownOfficialThread(threadId);
       return sendBridged().catch((error) => {
         if (!isUnsupportedPosixBridgeSpawn(error)) throw error;
@@ -582,17 +582,17 @@ export function createDraftPrewarmPolicyBridge(
     if (!isRecord(parameters) || parameters.ephemeral === true) return;
     const cwd = parameters.cwd;
     if (typeof cwd !== "string" || cwd.length === 0) return;
-    const drafts = isRecord(target.__codexhostDraftWorkspacesV1)
-      ? target.__codexhostDraftWorkspacesV1
+    const drafts = isRecord(target.__codexplusDraftWorkspacesV1)
+      ? target.__codexplusDraftWorkspacesV1
       : {};
     drafts[hostId] = cwd;
-    Object.defineProperty(target, "__codexhostDraftWorkspacesV1", {
+    Object.defineProperty(target, "__codexplusDraftWorkspacesV1", {
       configurable: true,
       value: drafts,
     });
     if (typeof target.dispatchEvent === "function" && typeof CustomEvent === "function") {
       target.dispatchEvent(
-        new CustomEvent("codexhost:draft-workspace", { detail: { hostId, cwd } }),
+        new CustomEvent("codexplus:draft-workspace", { detail: { hostId, cwd } }),
       );
     }
   };
@@ -601,7 +601,7 @@ export function createDraftPrewarmPolicyBridge(
     // Host atomically refuses cleanup after a user operation has adopted the Thread.
     // Cleanup failure must not turn a configuration change into a failed submission.
     try {
-      void Promise.resolve(routedSend("codexhost/thread/prewarm/discard", { threadId })).catch(
+      void Promise.resolve(routedSend("codexplus/thread/prewarm/discard", { threadId })).catch(
         () => undefined,
       );
     } catch {
@@ -617,8 +617,8 @@ export function createDraftPrewarmPolicyBridge(
       isRecord(parameters) &&
       parameters.ephemeral !== true &&
       typeof parameters.model === "string" &&
-      parameters.model.startsWith("codexhost/");
-    const routedParameters = external ? { ...parameters, codexhostPrewarm: true } : parameters;
+      parameters.model.startsWith("codexplus/");
+    const routedParameters = external ? { ...parameters, codexplusPrewarm: true } : parameters;
     const generation = prewarmGeneration;
     publishDraftWorkspace(routedParameters);
     const pending = shouldUseBridge("thread/start", routedParameters)
@@ -728,8 +728,8 @@ export function createDraftPrewarmPolicyBridge(
     ): boolean {
       if (disposed || (isCurrentManager && !isCurrentManager()))
         throw new Error("Renderer request manager is retired");
-      if (model !== null && (typeof model !== "string" || !model.startsWith("codexhost/"))) {
-        throw new Error("Draft route Model must be a codexhost transport carrier");
+      if (model !== null && (typeof model !== "string" || !model.startsWith("codexplus/"))) {
+        throw new Error("Draft route Model must be a codexplus transport carrier");
       }
       restoreConsumption?.selectDraft(draftId, model, creationModes);
       if (selectedModel === model) return false;

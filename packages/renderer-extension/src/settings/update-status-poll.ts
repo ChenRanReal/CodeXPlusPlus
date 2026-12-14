@@ -1,4 +1,4 @@
-import type { UpdateStatus, UpdateStatusResult } from "@codexhost/shared-contracts";
+import type { UpdateStatus, UpdateStatusResult } from "@codexplus/shared-contracts";
 import type { RendererSettingsPageMountContext } from "./core.js";
 import {
   RENDERER_UPDATE_REQUEST_TIMEOUT_MS,

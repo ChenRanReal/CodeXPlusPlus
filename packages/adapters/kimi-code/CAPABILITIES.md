@@ -47,7 +47,7 @@
 | C2 | 手动安装指引 | 必做 | P1 | 支持 | manifest.json | /packages/host-runtime/test/installed-harness-plugins.test.ts | |
 | C3 | 版本检查与更新 | 必做 | P1 | 支持 | src/installation.ts、src/plugin.ts | test/installation.test.ts | |
 | C4 | 首次安装 | 可选 | P2 | 支持 | src/plugin.ts | createHarnessInstaller 原生安装脚本 | |
-| C5 | 自定义启动路径 | 条件必做 | P1 | 受限 | src/command.ts、src/plugin.ts | CODEXHOST_KIMI_COMMAND 环境覆盖 | Manifest 未声明 launchCommand |
+| C5 | 自定义启动路径 | 条件必做 | P1 | 受限 | src/command.ts、src/plugin.ts | CODEXPLUS_KIMI_COMMAND 环境覆盖 | Manifest 未声明 launchCommand |
 | C6 | 会话导入 | 可选 | P2 | 支持 | src/session-import.ts | test/session-import.test.ts | |
 | C7 | 全局用量统计 | 可选 | P2 | 待验证 | src/kimi-adapter.ts | 未提供 usageStatistics | |
 | C8 | 账号额度 | 可选 | P2 | 受限 | src/account-identity.ts、src/kimi-adapter.ts | test/account-identity.test.ts | inspectAccount；未提供会话 credits 接口 |

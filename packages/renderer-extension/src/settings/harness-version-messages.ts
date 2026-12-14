@@ -1,4 +1,4 @@
-import { localizeHarnessText, type HarnessInstallationState } from "@codexhost/shared-contracts";
+import { localizeHarnessText, type HarnessInstallationState } from "@codexplus/shared-contracts";
 
 export interface HarnessVersionMessages {
   readonly locale: string;

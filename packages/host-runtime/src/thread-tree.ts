@@ -1,8 +1,8 @@
-import type { JsonObject, JsonRpcRequest } from "@codexhost/protocol-core";
+import type { JsonObject, JsonRpcRequest } from "@codexplus/protocol-core";
 import {
   clientThreadTreeReadParamsSchema,
   type ClientThreadTree,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ExternalThreadRepository } from "./external-thread-repository.js";
 import { rpcEnvelope, errorMessage } from "./desktop-rpc.js";
 import { originClientName } from "./external-client-origin.js";

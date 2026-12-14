@@ -125,7 +125,7 @@ dialog.release-announcement-dialog:focus {
   border-radius: 999px;
 }
 
-.release-announcement__version-badge .codexhost-settings-icon {
+.release-announcement__version-badge .codexplus-settings-icon {
   flex: none;
   color: var(--settings-muted);
 }

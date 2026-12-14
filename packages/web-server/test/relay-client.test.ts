@@ -7,7 +7,7 @@ import type { Duplex } from "node:stream";
 import { it, type TestContext } from "node:test";
 import { createRequire } from "node:module";
 import type { WebSocket } from "ws";
-import { deriveId } from "@codexhost/remote-relay/protocol";
+import { deriveId } from "@codexplus/remote-relay/protocol";
 import { connectRelay } from "../src/remote-relay/client.ts";
 import { relayIdentity } from "../src/remote-relay/identity.ts";
 import { credentials, delay, relayData, startRelay, until } from "./support/relay.ts";
@@ -136,7 +136,7 @@ it("reconnects after Relay stops sending ping", async (t) => {
   await until(() => a.registrations.length === 1);
   await delay(200);
   assert.equal(a.registrations.length, 1);
-  const relayWs = createRequire(import.meta.resolve("@codexhost/remote-relay"))("ws");
+  const relayWs = createRequire(import.meta.resolve("@codexplus/remote-relay"))("ws");
   t.mock.method(relayWs.WebSocket.prototype, "ping", function (this: WebSocket) {
     this.emit("pong");
   });

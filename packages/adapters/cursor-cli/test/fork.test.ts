@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { forkCursorSession } from "../src/fork.js";
 import type * as forkSupport from "../src/fork-support.js";
 import type * as Sqlite from "node:sqlite";

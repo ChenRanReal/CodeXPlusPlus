@@ -47,8 +47,8 @@ import {
   type ThinkingSelectCompleted,
   type PermissionModeSelectCommand,
   type PermissionModeSelectCompleted,
-} from "@codexhost/harness-adapter";
-import { commandInvocation } from "@codexhost/harness-discovery";
+} from "@codexplus/harness-adapter";
+import { commandInvocation } from "@codexplus/harness-discovery";
 import {
   catalogModelForRef,
   harnessIdSchema,
@@ -64,7 +64,7 @@ import {
   type HostTurnId,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { AntigravityAcpTransport } from "./acp-transport.js";
 import {
   ANTIGRAVITY_MIN_ACP_VERSION,
@@ -112,13 +112,16 @@ import {
   decodeAntigravityPermissionModeId,
 } from "./permission-modes.js";
 import {
+  AntigravityQuotaCommandMissingError,
   AntigravityQuotaNetworkError,
   AntigravityQuotaNetworkGate,
   ANTIGRAVITY_QUOTA_NETWORK_RETRY_MS,
   fetchAntigravityQuota,
+  isAntigravityQuotaCommandMissing,
   isAntigravityQuotaNetworkFailure,
   probeAntigravityQuotaNetwork,
   projectAntigravityQuota,
+  readAntigravityQuotaOutput,
   type AntigravityQuotaReading,
   type AntigravityQuotaSnapshot,
 } from "./quota.js";
@@ -214,6 +217,10 @@ function runCli(
     );
   });
 }
+function quotaProbeIsPrint(args: readonly string[]): boolean {
+  return args.some((arg) => arg === "--print" || arg.startsWith("--print=") || arg === "-p");
+}
+
 function runQuotaCli(
   executable: string,
   args: readonly string[],
@@ -224,12 +231,15 @@ function runQuotaCli(
 ): Promise<string> {
   if (signal.aborted) return Promise.reject(signal.reason ?? new Error("Aborted"));
   const invocation = commandInvocation(executable, [...args], environment);
+  const printProbe = quotaProbeIsPrint(args);
   return new Promise((resolve, reject) => {
     const child = spawn(invocation.command, invocation.arguments, {
       cwd,
       env: {
         ...environment,
-        GLOG_stderrthreshold: environment.GLOG_stderrthreshold || "WARNING",
+        // Print mode records "triggering interactive OAuth" at INFO, then opens a browser.
+        GLOG_stderrthreshold: environment.GLOG_stderrthreshold || (printProbe ? "INFO" : "WARNING"),
+        ...(printProbe && !environment.GLOG_alsologtostderr ? { GLOG_alsologtostderr: "1" } : {}),
       },
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
@@ -238,12 +248,15 @@ function runQuotaCli(
     let stdout = "";
     let stderr = "";
     let settled = false;
+    let failedDeadline = false;
     const maxBytes = 4 * 1024 * 1024;
     const finish = (done: () => void) => {
       if (settled) return;
       settled = true;
       done();
     };
+    const combined = () => `${stderr}\n${stdout}`;
+    const detail = () => combined().trim().slice(-2_000);
     const onAbort = () => {
       clearTimeout(timer);
       child.kill("SIGKILL");
@@ -261,23 +274,47 @@ function runQuotaCli(
       });
     };
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const rejectNetwork = () => {
+    const stopTimer = () => {
       if (timer) clearTimeout(timer);
       signal.removeEventListener("abort", onAbort);
-      child.kill("SIGKILL");
-      finish(() => reject(new AntigravityQuotaNetworkError(stderr.trim().slice(-2_000))));
     };
-    timer = setTimeout(() => {
+    const rejectNetwork = () => {
+      stopTimer();
       child.kill("SIGKILL");
-      if (isAntigravityQuotaNetworkFailure(stderr) && !stdout.includes('"command_result"'))
-        rejectNetwork();
-      else finish(() => reject(new Error("Antigravity quota command timed out")));
-    }, timeout);
+      finish(() => reject(new AntigravityQuotaNetworkError(detail())));
+    };
+    const rejectMissing = () => {
+      stopTimer();
+      child.kill("SIGKILL");
+      finish(() => reject(new AntigravityQuotaCommandMissingError(detail())));
+    };
+    const resolvePayload = () => {
+      stopTimer();
+      child.unref();
+      finish(() => resolve(stdout));
+    };
+    // No usage payload before the deadline means the CLI is stuck refreshing a
+    // token. That path opens a browser login without a reliable stderr line.
+    const rejectDeadline = () => {
+      failedDeadline = true;
+      child.kill("SIGKILL");
+      if (settled) return;
+      if (readAntigravityQuotaOutput(stdout)) resolvePayload();
+      else rejectNetwork();
+    };
+    timer = setTimeout(rejectDeadline, timeout);
     timer.unref?.();
     signal.addEventListener("abort", onAbort, { once: true });
+    const note = () => {
+      if (settled) return;
+      if (readAntigravityQuotaOutput(stdout)) {
+        resolvePayload();
+        return;
+      }
+      if (isAntigravityQuotaNetworkFailure(combined())) rejectNetwork();
+    };
     child.on("error", (error) => {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", onAbort);
+      stopTimer();
       finish(() => reject(error));
     });
     child.stderr.setEncoding("utf8");
@@ -285,8 +322,7 @@ function runQuotaCli(
       if (settled) return;
       stderr += chunk;
       if (stderr.length > 32_000) stderr = stderr.slice(-32_000);
-      if (isAntigravityQuotaNetworkFailure(stderr) && !stdout.includes('"command_result"'))
-        rejectNetwork();
+      note();
     });
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk: string) => {
@@ -294,27 +330,17 @@ function runQuotaCli(
       stdout += chunk;
       if (Buffer.byteLength(stdout, "utf8") > maxBytes) {
         child.kill("SIGKILL");
-        clearTimeout(timer);
-        signal.removeEventListener("abort", onAbort);
+        stopTimer();
         finish(() => reject(new Error("Antigravity quota output exceeded 4 MiB")));
         return;
       }
-      if (stdout.includes("\n") && stdout.includes('"command_result"')) {
-        for (const line of stdout.split(/\r?\n/u).slice(0, -1)) {
-          if (line.includes('"command_result"')) {
-            signal.removeEventListener("abort", onAbort);
-            child.unref();
-            finish(() => resolve(stdout));
-            return;
-          }
-        }
-      }
+      note();
     });
     child.on("close", (code) => {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", onAbort);
-      if (stdout.includes('"command_result"')) finish(() => resolve(stdout));
-      else if (isAntigravityQuotaNetworkFailure(stderr)) rejectNetwork();
+      stopTimer();
+      if (readAntigravityQuotaOutput(stdout)) finish(() => resolve(stdout));
+      else if (failedDeadline || isAntigravityQuotaNetworkFailure(combined())) rejectNetwork();
+      else if (isAntigravityQuotaCommandMissing(combined())) rejectMissing();
       else if (code === 0) finish(() => resolve(stdout));
       else finish(() => reject(new Error(`Antigravity quota exited with code ${code ?? "null"}`)));
     });

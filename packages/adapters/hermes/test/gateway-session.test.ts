@@ -3,8 +3,8 @@ import type {
   HarnessOutput,
   HostQuestionResponse,
   HostQuestionInteraction,
-} from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { HermesGatewayTransport, type GatewayRecord } from "../src/gateway-transport.js";
 import { HermesGatewaySessionTransport } from "../src/gateway-session-transport.js";
 import { HermesSession } from "../src/hermes-session.js";

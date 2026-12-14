@@ -4,10 +4,10 @@ import os from "node:os";
 import path from "node:path";
 
 import { expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { BrokeredHarnessAdapter, startHarnessBrokerServer } from "@codexhost/harness-broker";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { BrokeredHarnessAdapter, startHarnessBrokerServer } from "@codexplus/harness-broker";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   createFixture,
   requestId,
@@ -40,7 +40,7 @@ it("uses a generic Adapter's current steer capability through the Broker and Hos
     const inspect = async (id: number) => {
       writeRequest(f.desktopInput, {
         id,
-        method: "codexhost/thread/steering/inspect",
+        method: "codexplus/thread/steering/inspect",
         params: { threadId, text: "adjust" },
       });
       return f.collector.waitFor((message) => requestId(message, id));
@@ -55,7 +55,7 @@ it("uses a generic Adapter's current steer capability through the Broker and Hos
         threadId,
         expectedTurnId: turnId,
         clientUserMessageId: "broker-message",
-        codexhostSteerDelivery: "activeTurn",
+        codexplusSteerDelivery: "activeTurn",
         input: [{ type: "text", text: "adjust" }],
       },
     });
@@ -83,7 +83,7 @@ it("uses a generic Adapter's current steer capability through the Broker and Hos
       params: {
         threadId,
         expectedTurnId: turnId,
-        codexhostSteerDelivery: "activeTurn",
+        codexplusSteerDelivery: "activeTurn",
         input: [{ type: "text", text: "stale preflight" }],
       },
     });

@@ -8,13 +8,13 @@ import {
   type HarnessOutput,
   type HarnessSession,
   type HostCommand,
-} from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
+} from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
 import {
   harnessIdSchema,
   hostTurnIdSchema,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { BrokeredHarnessAdapter, startHarnessBrokerServer } from "../src/index.js";
 
 function required<T>(value: T | undefined): T {

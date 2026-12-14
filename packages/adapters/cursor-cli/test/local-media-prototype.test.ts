@@ -1,11 +1,11 @@
 import type { SessionNotification } from "@agentclientprotocol/sdk";
-import type { HostAgentMessageItem, HostEvent } from "@codexhost/harness-adapter";
+import type { HostAgentMessageItem, HostEvent } from "@codexplus/harness-adapter";
 import {
   CodexTurnProjector,
   projectHistoricalTurn,
   type ProjectableHostEvent,
-} from "@codexhost/protocol-core";
-import { hostItemIdSchema, hostTurnIdSchema, type JsonObject } from "@codexhost/shared-contracts";
+} from "@codexplus/protocol-core";
+import { hostItemIdSchema, hostTurnIdSchema, type JsonObject } from "@codexplus/shared-contracts";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { THREAD_ARCHIVE_CONFIRM_METHOD } from "@codexhost/shared-contracts";
+import { THREAD_ARCHIVE_CONFIRM_METHOD } from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { DataDir } from "../src/store.ts";
 import {
@@ -180,13 +180,13 @@ it("loads archives only on explicit requests and preserves their rows when anoth
   assert.equal(bench.sessions["rows"].has("archived"), true);
   assert.deepEqual(
     bench.host.requests
-      .filter((r) => r.method === "codexhost/thread/catalog/read")
+      .filter((r) => r.method === "codexplus/thread/catalog/read")
       .map((r) => r.params.includeArchived),
     [false, true, false],
   );
   assert.ok(
     !bench.host.requests.some(
-      (r) => r.method === "thread/list" || r.method === "codexhost/thread/ownership/list",
+      (r) => r.method === "thread/list" || r.method === "codexplus/thread/ownership/list",
     ),
   );
 });
@@ -247,7 +247,7 @@ it("retains the confirmed archive set on failed reads/writes and never replays a
   let failWrite = true;
   let writes = 0;
   bench.host.request = async (method, params) => {
-    if (method === "codexhost/thread/catalog/read" && failRead)
+    if (method === "codexplus/thread/catalog/read" && failRead)
       throw new RpcError("host/offline", "offline read");
     if (method === "thread/archive") {
       writes++;
@@ -308,7 +308,7 @@ it("converges Web archive state when native archive rejects an already-archived 
   );
   assert.ok(
     host.requests
-      .filter((r) => r.method === "codexhost/thread/catalog/read")
+      .filter((r) => r.method === "codexplus/thread/catalog/read")
       .every((r) => r.params.includeArchived === false),
   );
 });
@@ -347,7 +347,7 @@ it("confirms archive membership without consulting mixed catalog pages", async (
   );
   assert.ok(
     host.requests
-      .filter((r) => r.method === "codexhost/thread/catalog/read")
+      .filter((r) => r.method === "codexplus/thread/catalog/read")
       .every((r) => r.params.includeArchived === false),
   );
 });
@@ -521,7 +521,7 @@ it("invalidates confirmation at public unarchive entry before its tree read comp
   const request = bench.host.request.bind(bench.host);
   let held = false;
   bench.host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/thread/tree/read" && !held) {
+    if (method === "codexplus/thread/tree/read" && !held) {
       held = true;
       entered.resolve(undefined);
       await release.promise;
@@ -613,7 +613,7 @@ for (const archived of [true, false]) {
     let held = false;
     host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
       const result = await request<T>(method, params);
-      if (method === "codexhost/thread/inspect" && params.threadId === id && !held) {
+      if (method === "codexplus/thread/inspect" && params.threadId === id && !held) {
         held = true;
         entered.resolve(undefined);
         await release.promise;
@@ -821,7 +821,7 @@ it("follows an in-flight unarchived refresh with an archive-inclusive read when 
   const request = bench.host.request.bind(bench.host);
   let blocked = false;
   bench.host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/thread/catalog/read" && !blocked) {
+    if (method === "codexplus/thread/catalog/read" && !blocked) {
       blocked = true;
       entered.resolve(undefined);
       await release.promise;
@@ -842,7 +842,7 @@ it("follows an in-flight unarchived refresh with an archive-inclusive read when 
   assert.deepEqual(shown?.items.map((row) => row.sessionId).sort(), ["active", "archived"]);
   assert.deepEqual(
     bench.host.requests
-      .filter((r) => r.method === "codexhost/thread/catalog/read")
+      .filter((r) => r.method === "codexplus/thread/catalog/read")
       .map((r) => r.params.includeArchived),
     [false, true],
   );
@@ -867,7 +867,7 @@ it("opens an archived Thread by ID without enumerating archives or adding it to 
   );
   assert.ok(
     host.requests
-      .filter((r) => r.method === "codexhost/thread/catalog/read")
+      .filter((r) => r.method === "codexplus/thread/catalog/read")
       .every((r) => r.params.includeArchived === false),
   );
 });

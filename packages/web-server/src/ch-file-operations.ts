@@ -2,9 +2,9 @@ import type { ChItem, ChTurn } from "./ch-thread-view.ts";
 
 /** Use original calls for the transcript, never cumulative summary revisions. */
 export function conversationItems(turn: ChTurn): ChItem[] {
-  if (turn.codexhostFileOperations === undefined) return turn.items;
+  if (turn.codexplusFileOperations === undefined) return turn.items;
   const before = new Map<string | null, ChItem[]>();
-  for (const operation of turn.codexhostFileOperations) {
+  for (const operation of turn.codexplusFileOperations) {
     const group = before.get(operation.beforeItemId) ?? [];
     group.push(operation.item);
     before.set(operation.beforeItemId, group);

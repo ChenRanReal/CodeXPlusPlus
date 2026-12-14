@@ -2,12 +2,12 @@
 
 ## 1. 背景
 
-codexhost 当前已经接入两个非 Codex Harness：
+codexplus 当前已经接入两个非 Codex Harness：
 
 - Pi：通过 Pi 官方 RPC Mode 接入。
 - Claude Code：通过 Claude Agent SDK / CLI 接入。
 
-两者最终都实现 codexhost 的 `HarnessAdapter` 接口，将各自的原生 Session、Turn、工具、权限和历史语义投影到 Codex Desktop。
+两者最终都实现 codexplus 的 `HarnessAdapter` 接口，将各自的原生 Session、Turn、工具、权限和历史语义投影到 Codex Desktop。
 
 现在需要判断 Grok CLI 是否能够以相同方式作为独立 Harness 接入，以及应该使用 Grok 专用接口还是 ACP（Agent Client Protocol）。
 
@@ -15,7 +15,7 @@ codexhost 当前已经接入两个非 Codex Harness：
 
 ## 2. 核心结论
 
-Grok CLI 可以接入 codexhost，推荐采用：
+Grok CLI 可以接入 codexplus，推荐采用：
 
 > 标准 ACP 负责核心实时执行，Grok ACP 扩展负责可探测增强，Grok 原生 Session 文件只读补充历史事实。
 
@@ -28,7 +28,7 @@ Grok 与 ACP 不是平行关系。准确关系是：
 ```text
 Host Runtime
     |
-    | codexhost 领域语义
+    | codexplus 领域语义
     v
 HarnessAdapter
     |
@@ -47,7 +47,7 @@ ACP Client / Transport
 grok agent --no-leader stdio
 ```
 
-ACP 不替代 `HarnessAdapter`。ACP 是 GrokAdapter 内部的通信协议；`HarnessAdapter` 仍是 Host Runtime 唯一依赖的 codexhost 领域接口。
+ACP 不替代 `HarnessAdapter`。ACP 是 GrokAdapter 内部的通信协议；`HarnessAdapter` 仍是 Host Runtime 唯一依赖的 codexplus 领域接口。
 
 ## 3. 为什么不能直接用 ACP 替代 HarnessAdapter
 
@@ -55,7 +55,7 @@ ACP 和 `HarnessAdapter` 解决的问题不同：
 
 | 层 | 责任 |
 | --- | --- |
-| `HarnessAdapter` | 统一 codexhost 的 Thread、Turn、Item、Approval、Usage、Fork 和 Checkpoint 语义 |
+| `HarnessAdapter` | 统一 codexplus 的 Thread、Turn、Item、Approval、Usage、Fork 和 Checkpoint 语义 |
 | ACP | 统一 Client 与 Agent Harness 之间的 Session、Prompt、Streaming、Tool、Permission 和 Cancel 通信 |
 
 例如，Grok 发出的 ACP `tool_call` / `tool_call_update` 不能直接交给 Host Runtime，需要由 GrokAdapter 转换成：
@@ -64,7 +64,7 @@ ACP 和 `HarnessAdapter` 解决的问题不同：
 - `HostToolExecutionItem`（通用 Tool，带参数和可读结果文本）
 - `HostFileChangeItem`（仅当存在可靠 Diff）
 
-ACP `session/request_permission` 也需要转换为 `HostApprovalInteraction`，ACP `PromptResponse.stopReason` 需要转换为 codexhost 的 `TurnOutcome`。
+ACP `session/request_permission` 也需要转换为 `HostApprovalInteraction`，ACP `PromptResponse.stopReason` 需要转换为 codexplus 的 `TurnOutcome`。
 
 因此 ACP 类型和 Grok 扩展字段不应泄漏到 `host-runtime`、`protocol-core` 或 Renderer。
 
@@ -95,7 +95,7 @@ Grok 还提供 WebSocket Server：
 grok agent serve --bind 127.0.0.1:2419 --secret <token>
 ```
 
-codexhost 是本机进程集成，推荐 stdio，不需要端口、Secret 或本地网络服务，并且进程生命周期和故障隔离更明确。
+codexplus 是本机进程集成，推荐 stdio，不需要端口、Secret 或本地网络服务，并且进程生命周期和故障隔离更明确。
 
 ### 4.2 ACP SDK
 
@@ -151,7 +151,7 @@ rewind_points.jsonl
 signals.json
 ```
 
-Grok 文档将 `updates.jsonl` 定义为恢复会话的权威内容日志。codexhost 可以只读这些文件，用于历史快照、稳定 Turn 映射和 Usage 兜底。
+Grok 文档将 `updates.jsonl` 定义为恢复会话的权威内容日志。codexplus 可以只读这些文件，用于历史快照、稳定 Turn 映射和 Usage 兜底。
 
 不得直接修改这些文件来实现 Fork、Rollback 或 Session 配置。所有写操作必须通过 Grok RPC/CLI 完成，Native Session 的所有权仍属于 Grok Harness。
 
@@ -169,7 +169,7 @@ Grok 文档将 `updates.jsonl` 定义为恢复会话的权威内容日志。code
 
 xAI Model API、OpenAI-compatible API 或 `@ai-sdk/xai` 属于 Model/Provider 调用，不包含 Grok CLI 的 Agent Loop、工具、权限和原生 Session。使用这些接口会变成重新实现一个 Harness，而不是接入 Grok CLI，因此不适合本任务。
 
-## 5. ACP 能力与 codexhost 能力对照
+## 5. ACP 能力与 codexplus 能力对照
 
 | 能力 | Codex | Pi | Claude Code | 标准 ACP | Grok ACP / 原生增强 |
 | --- | --- | --- | --- | --- | --- |
@@ -225,7 +225,7 @@ ACP 标准只有一套，但每个 Harness：
 | Approval | 支持 | 支持 |
 | Fork | 自定义扩展 | 不支持 |
 
-codexhost 必须进行能力协商，再将协商结果转换为 `HarnessSessionCapabilities`。Host Runtime 不需要知道能力来自标准 ACP、Grok 扩展还是原生历史文件。
+codexplus 必须进行能力协商，再将协商结果转换为 `HarnessSessionCapabilities`。Host Runtime 不需要知道能力来自标准 ACP、Grok 扩展还是原生历史文件。
 
 ## 7. 推荐架构
 
@@ -254,7 +254,7 @@ packages/adapters/grok/
 | `command.ts` | 查找 Grok 可执行文件，构造环境和启动参数 |
 | `acp-client.ts` | ACP SDK 连接和 JSON-RPC 生命周期 |
 | `acp-transport.ts` | 标准 Session、Prompt、Cancel、Tool、Permission 流程 |
-| `grok-adapter.ts` | 实现 codexhost `HarnessAdapter` |
+| `grok-adapter.ts` | 实现 codexplus `HarnessAdapter` |
 | `grok-capabilities.ts` | 汇总 ACP 和 Grok 扩展能力，生成最终 capability |
 | `grok-extensions.ts` | 封装实际使用的 `x.ai/*` RPC 和 Schema |
 | `grok-history.ts` | 只读 Grok Session，投影 `HostThreadSnapshot` |
@@ -351,7 +351,7 @@ const capabilities = {
 
 Grok 通过同一条 ACP JSON-RPC 提供 `_x.ai/session/fork`，参数使用 camelCase。本机 `grok 1.0.5` 已验证该扩展支持完整历史和 `targetPromptIndex` 部分历史 Fork。这不是标准 ACP `session/fork`，也不是 `ext_method` 信封。
 
-codexhost 的映射是：
+codexplus 的映射是：
 
 ```text
 指定 Host Turn
@@ -400,7 +400,7 @@ GrokAdapter 只接受成功终态 `status: "completed"` 携带的 Diff Content�
 
 `oldText: null` 是唯一可靠的新增文件信号；空字符串仍按更新处理。ACP v1 没有无歧义的删除文件表示，因此不推断 `delete`。`x.ai/git/diffs` 和 `diff_review` 属于工作区或审阅状态，不作为具体 Tool/Turn 的 File Change 证据。
 
-恢复历史时使用同一成功终态规则重建 `HostFileChangeItem`，codexhost 不另行持久化 Diff。
+恢复历史时使用同一成功终态规则重建 `HostFileChangeItem`，codexplus 不另行持久化 Diff。
 
 ## 11. 推荐的首版范围
 
@@ -425,13 +425,13 @@ GrokAdapter 只接受成功终态 `status: "completed"` 携带的 Diff Content�
 ### 暂不支持
 
 - 任意历史 Turn Fork
-- codexhost 语义的 Rollback Last Turn
+- codexplus 语义的 Rollback Last Turn
 - ACP 无法无歧义表达的删除文件 Diff
 - 依赖未文档化 RPC 的功能
 - 直接修改 Grok Session 文件
 - 远程 WebSocket Grok Agent
 
-## 12. 需要修改的 codexhost 模块
+## 12. 需要修改的 codexplus 模块
 
 ### 新增
 
@@ -448,7 +448,7 @@ packages/adapters/grok/
 ### protocol-core
 
 - 将 `grok` 加入 `ExternalHarnessId`。
-- 增加 `codexhost/grok-native` Transport Model ID。
+- 增加 `codexplus/grok-native` Transport Model ID。
 - 增加 Grok Model/Thinking/Permission 配置的编码和解码。
 
 ### renderer-extension
@@ -505,7 +505,7 @@ packages/adapters/grok/
 Grok CLI 接入应满足以下原则：
 
 - Grok 是独立 Harness，不能被建模为 Pi Model 或 Claude Provider。
-- `GrokAdapter` 实现 codexhost `HarnessAdapter`。
+- `GrokAdapter` 实现 codexplus `HarnessAdapter`。
 - ACP 位于 `GrokAdapter` 内部，是其主要通信协议。
 - 标准 ACP 承担核心实时链路。
 - Grok 扩展只用于可探测、可降级的增强能力。
@@ -513,4 +513,4 @@ Grok CLI 接入应满足以下原则：
 - 只从成功终态 ACP Diff Content 投影可归因 File Change，不推断 Fork、Rollback 或删除语义。
 - 接入第二个 ACP Harness 后再抽取共享 `AcpAdapterCore`。
 
-该结构既保留 codexhost 的统一领域语义，也能复用 ACP 的标准实时能力，同时避免把不同 ACP Harness 错误地当成能力完全相同的实现。
+该结构既保留 codexplus 的统一领域语义，也能复用 ACP 的标准实时能力，同时避免把不同 ACP Harness 错误地当成能力完全相同的实现。

@@ -1,13 +1,13 @@
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 import { normalizeStoredModelRef } from "./stored-model-ref.js";
-import type { RoutedHarnessId } from "@codexhost/protocol-core";
+import type { RoutedHarnessId } from "@codexplus/protocol-core";
 import {
   catalogModelForRef,
   sameHarnessModelRef,
   type HarnessDelegationDefault,
   type HarnessModelRef,
   type HarnessThinkingOptionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { formatDelegationModel } from "./delegation-model-argument.js";
 import { DelegationControlError, type HarnessInspectResult } from "./delegation-types.js";

@@ -32,7 +32,7 @@ export class ControlCertificate {
     private readonly tls: Server,
     private readonly hostname: string,
     private readonly dataDir: string,
-    private readonly directory = process.env.CODEXHOST_RELAY_ACME_DIRECTORY ??
+    private readonly directory = process.env.CODEXPLUS_RELAY_ACME_DIRECTORY ??
       acme.directory.letsencrypt.production,
   ) {
     mkdirSync(dataDir, { recursive: true, mode: 0o700 });

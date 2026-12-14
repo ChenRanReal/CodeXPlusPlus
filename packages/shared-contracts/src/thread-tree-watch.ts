@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { harnessIdSchema, hostThreadIdSchema } from "./ids.js";
 
-export const THREAD_TREE_WATCH_METHOD = "codexhost/thread/tree/watch";
-export const THREAD_TREE_UNWATCH_METHOD = "codexhost/thread/tree/unwatch";
-export const THREAD_TREE_SNAPSHOT_METHOD = "codexhost/thread/tree/snapshot";
+export const THREAD_TREE_WATCH_METHOD = "codexplus/thread/tree/watch";
+export const THREAD_TREE_UNWATCH_METHOD = "codexplus/thread/tree/unwatch";
+export const THREAD_TREE_SNAPSHOT_METHOD = "codexplus/thread/tree/snapshot";
 export const THREAD_TREE_MAX_NODES = 5000;
 
 export const threadTreeStatusSchema = z.enum(["running", "waiting", "idle", "unknown"]);

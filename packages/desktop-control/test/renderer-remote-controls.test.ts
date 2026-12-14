@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { remoteConnectionsExpression } from "../src/remote-connections-control.js";
-import { remoteSessionOperationSchema } from "@codexhost/shared-contracts";
+import { remoteSessionOperationSchema } from "@codexplus/shared-contracts";
 import {
   rendererRemoteSession,
   type RemoteSessionTarget,
@@ -19,7 +19,7 @@ function fixture() {
       return {
         thread: {
           id: "same",
-          modelProvider: "codexhost",
+          modelProvider: "codexplus",
           historyMode: "paginated",
           cwd: "/remote",
         },
@@ -36,10 +36,10 @@ function fixture() {
         ],
         nextCursor: params.cursor ? null : "next",
       };
-    if (method === "codexhost/thread/inspect") return owner;
-    if (method === "codexhost/harness/inspect")
+    if (method === "codexplus/thread/inspect") return owner;
+    if (method === "codexplus/harness/inspect")
       return { status: "ready", models: { models: [{ id: "fable" }] } };
-    if (method === "codexhost/harness/plugins/list")
+    if (method === "codexplus/harness/plugins/list")
       return { plugins: [{ id: "claude-code", name: "Claude Code" }] };
     return {};
   });
@@ -49,7 +49,7 @@ function fixture() {
     ["remote-control:other", { manager: { sendRequest: vi.fn() } }],
   ]);
   const target: RemoteSessionTarget = {
-    __codexhostHostRoutingV1: {
+    __codexplusHostRoutingV1: {
       knownHostIds: () => [...routes.keys()],
       forHost: (id) => routes.get(id) ?? null,
     },
@@ -88,10 +88,10 @@ it("reads native Codex controls and forwards model changes to the owning Host", 
           ...headerSettings,
         },
       };
-    if (method === "codexhost/thread/inspect") return { owner: "codex", locked: true };
-    if (method === "codexhost/harness/inspect") return { status: "ready", catalog: { models: [] } };
-    if (method === "codexhost/harness/plugins/list") return { plugins: [] };
-    if (method === "codexhost/thread/model/select") return { effectiveModel: { id: "selected" } };
+    if (method === "codexplus/thread/inspect") return { owner: "codex", locked: true };
+    if (method === "codexplus/harness/inspect") return { status: "ready", catalog: { models: [] } };
+    if (method === "codexplus/harness/plugins/list") return { plugins: [] };
+    if (method === "codexplus/thread/model/select") return { effectiveModel: { id: "selected" } };
     return {};
   });
   const result = await f.read();
@@ -99,7 +99,7 @@ it("reads native Codex controls and forwards model changes to the owning Host", 
     nativeSettings: { model: "gpt-6-astra", serviceTier: "priority", reasoningEffort: "high" },
     configuration: { owner: "codex" },
   });
-  expect(f.send).toHaveBeenCalledWith("codexhost/harness/inspect", {
+  expect(f.send).toHaveBeenCalledWith("codexplus/harness/inspect", {
     harnessId: "codex",
     cwd: "/mac",
   });
@@ -110,12 +110,12 @@ it("reads native Codex controls and forwards model changes to the owning Host", 
     epoch: result.epoch,
     modelId: "selected",
   });
-  expect(f.send).toHaveBeenCalledWith("codexhost/thread/model/select", {
+  expect(f.send).toHaveBeenCalledWith("codexplus/thread/model/select", {
     threadId: "same",
     model: { id: "selected" },
   });
   expect(
-    f.send.mock.calls.filter(([method]) => method === "codexhost/thread/model/select"),
+    f.send.mock.calls.filter(([method]) => method === "codexplus/thread/model/select"),
   ).toHaveLength(1);
   for (const fields of [
     { serviceTier: "default", reasoningEffort: "low" },
@@ -140,7 +140,7 @@ it("reads full paginated history and remote identity without using the legacy fu
     expect.objectContaining({ itemsView: "full", cursor: "next", sortDirection: "asc" }),
   );
   await f.read();
-  expect(f.send.mock.calls.filter(([m]) => m === "codexhost/harness/inspect")).toHaveLength(1);
+  expect(f.send.mock.calls.filter(([m]) => m === "codexplus/harness/inspect")).toHaveLength(1);
 });
 it("reads only the newest Turn status before interrupt and rejects a replaced route", async () => {
   const f = fixture();
@@ -230,12 +230,12 @@ it("keeps history available when optional inspection fails without polling unava
   const original = f.send.getMockImplementation();
   if (!original) throw new Error("Missing mock implementation");
   f.send.mockImplementation((method, params) => {
-    if (method === "codexhost/harness/inspect") throw Error("unavailable");
+    if (method === "codexplus/harness/inspect") throw Error("unavailable");
     return original(method, params);
   });
   expect((await f.read()).result.thread.turns).toHaveLength(2);
   expect((await f.read()).result.thread.turns).toHaveLength(2);
-  expect(f.send.mock.calls.filter(([m]) => m === "codexhost/harness/inspect")).toHaveLength(1);
+  expect(f.send.mock.calls.filter(([m]) => m === "codexplus/harness/inspect")).toHaveLength(1);
 });
 it.each(["rejected", "unavailable"])(
   "retries %s discovery with capped backoff and keeps successful discovery cached",
@@ -247,7 +247,7 @@ it.each(["rejected", "unavailable"])(
       if (!original) throw new Error("Missing mock implementation");
       let available = false;
       f.send.mockImplementation((method, params) => {
-        if (method === "codexhost/harness/inspect" && !available) {
+        if (method === "codexplus/harness/inspect" && !available) {
           if (failure === "rejected") throw Error("temporarily unavailable");
           return Promise.resolve({ status: "unavailable" });
         }
@@ -260,7 +260,7 @@ it.each(["rejected", "unavailable"])(
         attempts++;
         now.mockReturnValue(time + 1_500);
         await f.read();
-        expect(f.send.mock.calls.filter(([m]) => m === "codexhost/harness/inspect")).toHaveLength(
+        expect(f.send.mock.calls.filter(([m]) => m === "codexplus/harness/inspect")).toHaveLength(
           attempts,
         );
       }
@@ -269,7 +269,7 @@ it.each(["rejected", "unavailable"])(
       expect((await f.read()).harness?.name).toBe("Claude Code");
       now.mockReturnValue(1_000_000);
       await f.read();
-      expect(f.send.mock.calls.filter(([m]) => m === "codexhost/harness/inspect")).toHaveLength(7);
+      expect(f.send.mock.calls.filter(([m]) => m === "codexplus/harness/inspect")).toHaveLength(7);
     } finally {
       now.mockRestore();
     }
@@ -281,7 +281,7 @@ it("does not share discovery backoff or configuration epochs with a replacement 
   if (!original) throw new Error("Missing mock implementation");
   let unavailable = true;
   f.send.mockImplementation((method, params) => {
-    if (method === "codexhost/harness/inspect" && unavailable) throw Error("unavailable");
+    if (method === "codexplus/harness/inspect" && unavailable) throw Error("unavailable");
     return original(method, params);
   });
   const old = await f.read();
@@ -299,8 +299,8 @@ it("does not share discovery backoff or configuration epochs with a replacement 
       modelId: "another",
     }),
   ).rejects.toThrow("changed");
-  expect(f.send.mock.calls.filter(([m]) => m === "codexhost/harness/inspect")).toHaveLength(2);
-  expect(f.send.mock.calls.some(([m]) => m === "codexhost/thread/model/select")).toBe(false);
+  expect(f.send.mock.calls.filter(([m]) => m === "codexplus/harness/inspect")).toHaveLength(2);
+  expect(f.send.mock.calls.some(([m]) => m === "codexplus/thread/model/select")).toBe(false);
 });
 it("rejects a route replaced while awaiting a native configuration reply without replay", async () => {
   const f = fixture();
@@ -308,7 +308,7 @@ it("rejects a route replaced while awaiting a native configuration reply without
   const original = f.send.getMockImplementation();
   if (!original) throw new Error("Missing mock implementation");
   f.send.mockImplementation((method, params) => {
-    if (method === "codexhost/thread/model/select") {
+    if (method === "codexplus/thread/model/select") {
       f.routes.set("remote-ssh-discovered:mac", { manager: { sendRequest: vi.fn() } });
       return Promise.resolve({ effectiveModel: { id: "another" } });
     }
@@ -323,7 +323,7 @@ it("rejects a route replaced while awaiting a native configuration reply without
       modelId: "another",
     }),
   ).rejects.toThrow("changed");
-  expect(f.send.mock.calls.filter(([m]) => m === "codexhost/thread/model/select")).toHaveLength(1);
+  expect(f.send.mock.calls.filter(([m]) => m === "codexplus/thread/model/select")).toHaveLength(1);
 });
 it("selects only the scoped remote model, invalidates discovery and never replays lost writes", async () => {
   const f = fixture();
@@ -331,7 +331,7 @@ it("selects only the scoped remote model, invalidates discovery and never replay
   const original = f.send.getMockImplementation();
   if (!original) throw new Error("Missing mock implementation");
   f.send.mockImplementation(async (method, params) => {
-    if (method === "codexhost/thread/model/select") throw Error("lost reply");
+    if (method === "codexplus/thread/model/select") throw Error("lost reply");
     return original(method, params);
   });
   await expect(
@@ -343,14 +343,14 @@ it("selects only the scoped remote model, invalidates discovery and never replay
       modelId: "another",
     }),
   ).rejects.toThrow("lost reply");
-  expect(f.send).toHaveBeenCalledWith("codexhost/thread/model/select", {
+  expect(f.send).toHaveBeenCalledWith("codexplus/thread/model/select", {
     threadId: "same",
     model: { id: "another" },
   });
-  expect(f.send.mock.calls.filter(([m]) => m === "codexhost/thread/model/select")).toHaveLength(1);
+  expect(f.send.mock.calls.filter(([m]) => m === "codexplus/thread/model/select")).toHaveLength(1);
   expect(f.routes.get("remote-control:other")?.manager.sendRequest).not.toHaveBeenCalled();
   await f.read();
-  expect(f.send.mock.calls.filter(([m]) => m === "codexhost/harness/inspect")).toHaveLength(2);
+  expect(f.send.mock.calls.filter(([m]) => m === "codexplus/harness/inspect")).toHaveLength(2);
 });
 it("rejects a route replaced during discovery before sending a configuration mutation", async () => {
   const f = fixture();
@@ -368,7 +368,7 @@ it("rejects a route replaced during discovery before sending a configuration mut
       permissionModeId: "default",
     }),
   ).rejects.toThrow("changed");
-  expect(f.send.mock.calls.some(([m]) => m === "codexhost/thread/permission-mode/select")).toBe(
+  expect(f.send.mock.calls.some(([m]) => m === "codexplus/thread/permission-mode/select")).toBe(
     false,
   );
 });
@@ -412,7 +412,7 @@ it("runs the paginated read and settings write through the serialized Controller
     thinkingOptionId: "medium",
   });
   expect(selected.error).toBeUndefined();
-  expect(f.send).toHaveBeenCalledWith("codexhost/thread/thinking/select", {
+  expect(f.send).toHaveBeenCalledWith("codexplus/thread/thinking/select", {
     threadId: "same",
     thinkingOptionId: "medium",
   });
@@ -444,14 +444,14 @@ it("checks route identity after the final page before returning history", async 
     return result;
   });
   await expect(f.read()).rejects.toThrow("changed");
-  expect(f.send.mock.calls.some(([method]) => method === "codexhost/thread/inspect")).toBe(false);
+  expect(f.send.mock.calls.some(([method]) => method === "codexplus/thread/inspect")).toBe(false);
 });
 
 it("does not dispatch legacy history or metadata after a header read replaces the route", async () => {
   const f = fixture();
   f.send.mockImplementation(async () => {
     f.routes.set("remote-ssh-discovered:mac", { manager: { sendRequest: vi.fn() } });
-    return { thread: { historyMode: "legacy", modelProvider: "codexhost" } };
+    return { thread: { historyMode: "legacy", modelProvider: "codexplus" } };
   });
   await expect(f.read()).rejects.toThrow("changed");
   expect(f.send.mock.calls.map(([method]) => method)).toEqual(["thread/read"]);
@@ -462,10 +462,10 @@ it("does not discover Harnesses after ownership inspection replaces the route", 
   if (!original) throw new Error("Missing mock implementation");
   f.send.mockImplementation(async (method, params) => {
     const result = await original(method, params);
-    if (method === "codexhost/thread/inspect")
+    if (method === "codexplus/thread/inspect")
       f.routes.set("remote-ssh-discovered:mac", { manager: { sendRequest: vi.fn() } });
     return result;
   });
   await expect(f.read()).rejects.toThrow("changed");
-  expect(f.send.mock.calls.some(([method]) => method === "codexhost/harness/inspect")).toBe(false);
+  expect(f.send.mock.calls.some(([method]) => method === "codexplus/harness/inspect")).toBe(false);
 });

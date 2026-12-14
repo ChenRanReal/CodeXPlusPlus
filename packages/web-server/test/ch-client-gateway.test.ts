@@ -12,7 +12,7 @@ import {
   HOST_EXTENSION_ASSETS_PREFIX,
   HOST_EXTENSION_UPLOAD_PATH,
   clientChannelEventSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { FakeChChannel, startFakeChChannel } from "./support/ch-channel.ts";
 import { startFakeChDebugger } from "./support/ch-host.ts";
 import { startServer } from "./support/server.ts";
@@ -54,7 +54,7 @@ it(
       ["--import", "tsx", "src/main.ts"],
       [
         "--session-source",
-        "codexhost",
+        "codexplus",
         "--ch-cdp",
         cdp.endpoint,
         "--ch-control-directory",

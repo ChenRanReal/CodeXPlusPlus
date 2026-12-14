@@ -7,7 +7,7 @@ import type {
   HarnessDailyCheckinResult,
   HarnessId,
   HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { createRendererAgentIcon } from "../renderer-agent-icon.js";
 import { codexAccountDisplayName } from "../renderer-codex-account-options.js";
@@ -24,7 +24,7 @@ import {
 import type { RendererSettingsMessages } from "./localization.js";
 
 export const HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT =
-  "codexhost:harness-account-directory-changed";
+  "codexplus:harness-account-directory-changed";
 
 export function dispatchHarnessAccountDirectoryChanged(): void {
   if (typeof window === "undefined") return;

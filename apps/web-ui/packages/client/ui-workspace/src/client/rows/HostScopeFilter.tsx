@@ -15,7 +15,7 @@ import {
   useAnchoredPosition,
   useDismissOnOutsidePointer,
 } from "@deepseek-ai/dsh-client-ui-primitives";
-import { resolveRemotePeerColor } from "@codexhost/shared-contracts";
+import { resolveRemotePeerColor } from "@codexplus/shared-contracts";
 import type { WorkspaceView } from "@deepseek-ai/dsh-api-workspace-controller/client";
 import type { WorkspaceBrowserProps } from "../contract/slots.ts";
 import {
@@ -34,8 +34,8 @@ import {
 } from "./host-scope-filter.ts";
 import css from "./HostScopeFilter.module.css";
 
-const ADD_REMOTE_WORKSPACE_EVENT = "codexhost:open-add-remote-workspace";
-const OPEN_REMOTE_PEERS_SETTINGS_EVENT = "codexhost:open-remote-peers-settings";
+const ADD_REMOTE_WORKSPACE_EVENT = "codexplus:open-add-remote-workspace";
+const OPEN_REMOTE_PEERS_SETTINGS_EVENT = "codexplus:open-remote-peers-settings";
 
 type Translate = WorkspaceBrowserProps["t"];
 

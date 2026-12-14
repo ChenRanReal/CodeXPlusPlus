@@ -16,17 +16,17 @@ import type {
   HarnessUsageEntry,
   HarnessUsageSource,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { HarnessUsageSourceChangedError } from "@codexhost/harness-adapter/usage-statistics";
-import { createUsageStatisticsAdapter } from "@codexhost/adapter-codex-usage/plugin";
+} from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { HarnessUsageSourceChangedError } from "@codexplus/harness-adapter/usage-statistics";
+import { createUsageStatisticsAdapter } from "@codexplus/adapter-codex-usage/plugin";
 import {
   harnessIdSchema,
   hostThreadIdSchema,
   nativeSessionRefSchema,
   USAGE_STATISTICS_METHOD,
   usageStatisticsResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { ModelPriceCatalog } from "../src/model-prices.js";
 import { UsageStatistics, usageEntryCostUsd } from "../src/usage-statistics.js";
@@ -828,7 +828,7 @@ it("uses persisted Desktop titles by Harness/native identity and reflects rename
       harnessId: harnessIdSchema.parse("pi"),
       cwd: "/project",
       title: "理解项目背景",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "paginated",
     });

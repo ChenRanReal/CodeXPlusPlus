@@ -215,7 +215,7 @@ export interface SessionSearchItem {
 }
 
 /** Maximum number of Sessions returned by one search. */
-export type SessionToolOutputRequest = import("@codexhost/shared-contracts").WebToolOutputReference;
+export type SessionToolOutputRequest = import("@codexplus/shared-contracts").WebToolOutputReference;
 export interface SessionToolOutputValue {
   readonly text: string;
 }

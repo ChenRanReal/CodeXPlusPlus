@@ -3,7 +3,7 @@ import type {
   HarnessSessionImportCandidate,
   HarnessSessionImportSourcesResult,
   HostThreadId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   RendererSessionImportUnavailableError,

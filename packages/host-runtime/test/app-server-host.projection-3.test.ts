@@ -2,16 +2,16 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessResult, HarnessSession, OpenSessionInput } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
+import type { HarnessResult, HarnessSession, OpenSessionInput } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
 import {
   CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID,
   decodeExternalTransportSelection,
   encodeExternalTransportSelection,
   type ExternalHarnessId,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 import {
   encodeHarnessPluginRoute,
   harnessCommandDescriptorSchema,
@@ -23,7 +23,7 @@ import {
   hostThreadIdSchema,
   jsonObjectSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   method,
@@ -58,7 +58,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 33,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: jsonObjectSchema.parse({ threadId, model }),
     });
     await expect(
@@ -73,7 +73,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it("updates or clears persisted Thinking when selecting a Model and fails if saving rejects", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-model-thinking-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-model-thinking-"));
     let failSave = false;
     const mappingStore = new MappingStore({
       directory,
@@ -130,7 +130,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 71,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: { threadId, model: { id: "low-only-model" } },
     });
     await expect(
@@ -150,7 +150,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 72,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: { threadId, model: { id: "no-thinking-model" } },
     });
     await expect(
@@ -170,7 +170,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     failSave = true;
     writeRequest(fixture.desktopInput, {
       id: 73,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: { threadId, model: { id: "thinking-model" } },
     });
     await expect(
@@ -189,7 +189,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     failSave = false;
     writeRequest(fixture.desktopInput, {
       id: 74,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: { threadId, model: { id: "thinking-model" } },
     });
     await expect(
@@ -209,7 +209,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     failSave = true;
     await expect(
-      fixture.host.handleClientRequest("codexhost/thread/thinking/select", {
+      fixture.host.handleClientRequest("codexplus/thread/thinking/select", {
         threadId,
         thinkingOptionId: "xhigh",
       }),
@@ -262,7 +262,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 37,
-      method: "codexhost/thread/permission-mode/select",
+      method: "codexplus/thread/permission-mode/select",
       params: { threadId, permissionModeId: auto },
     });
     await expect(
@@ -289,7 +289,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     });
     writeRequest(fixture.desktopInput, {
       id: 38,
-      method: "codexhost/thread/permission-mode/select",
+      method: "codexplus/thread/permission-mode/select",
       params: {
         threadId,
         permissionModeId: harnessPermissionModeIdSchema.parse("bypassPermissions"),
@@ -340,7 +340,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 51,
-      method: "codexhost/thread/permission-mode/select",
+      method: "codexplus/thread/permission-mode/select",
       params: { threadId, permissionModeId: alwaysApprove },
     });
     await expect(
@@ -367,7 +367,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 34,
-      method: "codexhost/thread/thinking/select",
+      method: "codexplus/thread/thinking/select",
       params: { threadId, thinkingOptionId: off },
     });
     await expect(
@@ -406,7 +406,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 32,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: jsonObjectSchema.parse({ threadId, model }),
     });
     await expect(
@@ -418,7 +418,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     if (!off) throw new Error("Fake catalog has no Off Thinking option");
     writeRequest(fixture.desktopInput, {
       id: 36,
-      method: "codexhost/thread/thinking/select",
+      method: "codexplus/thread/thinking/select",
       params: { threadId, thinkingOptionId: off },
     });
     await expect(
@@ -471,7 +471,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     writeRequest(fixture.desktopInput, {
       id: 34,
       method: "thread/start",
-      params: { model: "codexhost/pi-native@provider/model", cwd: "/synthetic" },
+      params: { model: "codexplus/pi-native@provider/model", cwd: "/synthetic" },
     });
     await expect(
       fixture.collector.waitFor((message) => requestId(message, 34)),
@@ -570,7 +570,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const open = vi.spyOn(fixture.adapter, "open");
     writeRequest(fixture.desktopInput, {
       id: 1,
-      method: "codexhost/harness/commands/inspect",
+      method: "codexplus/harness/commands/inspect",
       params: { harnessId: "pi" },
     });
     await expect(
@@ -586,7 +586,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     ] as const) {
       writeRequest(fixture.desktopInput, {
         id,
-        method: "codexhost/harness/commands/inspect",
+        method: "codexplus/harness/commands/inspect",
         params,
       });
       await expect(
@@ -596,7 +596,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     Object.assign(fixture.adapter, { commandCatalog: { commands: [{ id: "invalid" }] } });
     writeRequest(fixture.desktopInput, {
       id: 4,
-      method: "codexhost/harness/commands/inspect",
+      method: "codexplus/harness/commands/inspect",
       params: { harnessId: "pi" },
     });
     await expect(
@@ -640,7 +640,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 2,
-      method: "codexhost/thread/command/execute",
+      method: "codexplus/thread/command/execute",
       params: { threadId, commandId: "fake.compact", turnId },
     });
 
@@ -697,13 +697,13 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 2,
-      method: "codexhost/thread/command/execute",
+      method: "codexplus/thread/command/execute",
       params: { threadId, commandId: "fake.compact" },
     });
     await vi.waitFor(() => expect(list).toHaveBeenCalledOnce());
     writeRequest(fixture.desktopInput, {
       id: 3,
-      method: "codexhost/thread/command/execute",
+      method: "codexplus/thread/command/execute",
       params: { threadId, commandId: "fake.compact" },
     });
     await expect(
@@ -720,7 +720,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 4,
-      method: "codexhost/thread/command/execute",
+      method: "codexplus/thread/command/execute",
       params: { threadId, commandId: "fake.compact" },
     });
     await expect(
@@ -983,11 +983,11 @@ describe("AppServerHost HarnessAdapter projection", () => {
     await expect(
       fixture.collector.waitFor(
         (message) =>
-          method(message, "codexhost/thread/usage/updated") &&
+          method(message, "codexplus/thread/usage/updated") &&
           messageParams(message).threadId === threadId,
       ),
     ).resolves.toEqual({
-      method: "codexhost/thread/usage/updated",
+      method: "codexplus/thread/usage/updated",
       params: { threadId },
     });
     expect(
@@ -1106,7 +1106,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
         ["claude-code", claudeAdapter],
       ]),
     });
-    const piThreadId = await startExternalThread(fixture, "codexhost/pi-native", 10);
+    const piThreadId = await startExternalThread(fixture, "codexplus/pi-native", 10);
     const claudeThreadId = await startExternalThread(
       fixture,
       CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID,
@@ -1154,7 +1154,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
         ["claude-code", claudeAdapter],
       ]),
     });
-    const piThreadId = await startExternalThread(fixture, "codexhost/pi-native", 60);
+    const piThreadId = await startExternalThread(fixture, "codexplus/pi-native", 60);
     const claudeThreadId = await startExternalThread(
       fixture,
       CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID,
@@ -1163,7 +1163,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 62,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId: claudeThreadId, refresh: "exact" },
     });
     await fixture.collector.waitFor((message) => requestId(message, 62));
@@ -1172,7 +1172,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 63,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId: piThreadId, refresh: "newer" },
     });
     await expect(
@@ -1219,7 +1219,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 72,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId: claudeThreadId, refresh: "exact" },
     });
     await expect(fixture.collector.waitFor((message) => requestId(message, 72))).resolves.toEqual({
@@ -1244,7 +1244,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 73,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId: "official-thread", refresh: "exact" },
     });
     await expect(
@@ -1255,7 +1255,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
   it("meters External Usage from request records instead of native cost", async () => {
     const fixture = createFixture();
-    const threadId = await startExternalThread(fixture, "codexhost/pi-native", 80);
+    const threadId = await startExternalThread(fixture, "codexplus/pi-native", 80);
     const session = fixture.adapter.sessions[0];
     if (!session) throw new Error("Fake Pi Session was not opened");
     session.publishUsage({ totalCostUsd: 99, inputTokens: 3_000 });
@@ -1279,7 +1279,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const notifications = () =>
       fixture.collector.messages.filter(
         (message) =>
-          method(message, "codexhost/thread/usage/updated") &&
+          method(message, "codexplus/thread/usage/updated") &&
           messageParams(message).threadId === threadId,
       ).length;
     const beforeOutput = notifications();
@@ -1313,7 +1313,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 82,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId },
     });
     const response = (await fixture.collector.waitFor((message) => requestId(message, 82))) as {
@@ -1336,14 +1336,14 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
   it("drops metering state when the Session is replaced", async () => {
     const fixture = createFixture();
-    const threadId = await startExternalThread(fixture, "codexhost/pi-native", 90);
+    const threadId = await startExternalThread(fixture, "codexplus/pi-native", 90);
     const session = fixture.adapter.sessions[0];
     if (!session) throw new Error("Fake Pi Session was not opened");
     session.emitEvent({ type: "usage.history", complete: false });
     session.publishUsage({ totalCostUsd: 4, outputTokens: 7 });
     writeRequest(fixture.desktopInput, {
       id: 91,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId },
     });
     await expect(fixture.collector.waitFor((message) => requestId(message, 91))).resolves.toEqual({
@@ -1374,7 +1374,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const auto = harnessPermissionModeIdSchema.parse("auto");
     writeRequest(fixture.desktopInput, {
       id: 20,
-      method: "codexhost/thread/permission-mode/select",
+      method: "codexplus/thread/permission-mode/select",
       params: { threadId: sourceThreadId, permissionModeId: auto },
     });
     await fixture.collector.waitFor((message) => requestId(message, 20));
@@ -1566,7 +1566,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 10,
-      method: "codexhost/thread/fork",
+      method: "codexplus/thread/fork",
       params: { threadId: sourceThreadId, lastTurnId: firstTurnId },
     });
     const response = await fixture.collector.waitFor((message) => requestId(message, 10));
@@ -1692,19 +1692,19 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 40,
-      method: "codexhost/thread/model/select",
+      method: "codexplus/thread/model/select",
       params: jsonObjectSchema.parse({ threadId, model }),
     });
     await fixture.collector.waitFor((message) => requestId(message, 40));
     writeRequest(fixture.desktopInput, {
       id: 41,
-      method: "codexhost/thread/thinking/select",
+      method: "codexplus/thread/thinking/select",
       params: { threadId, thinkingOptionId },
     });
     await fixture.collector.waitFor((message) => requestId(message, 41));
     writeRequest(fixture.desktopInput, {
       id: 42,
-      method: "codexhost/thread/permission-mode/select",
+      method: "codexplus/thread/permission-mode/select",
       params: { threadId, permissionModeId },
     });
     await fixture.collector.waitFor((message) => requestId(message, 42));
@@ -1737,7 +1737,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
     const fixture = createFixture({ externalAdapters: new Map([["pi", adapter]]) });
     const officialWrite = vi.fn();
     fixture.official.stdin.on("data", officialWrite);
-    const threadId = await startExternalThread(fixture, "codexhost/pi-native", 1, {
+    const threadId = await startExternalThread(fixture, "codexplus/pi-native", 1, {
       historyMode: "paginated",
     });
     const firstTurnId = await completePiTurn(fixture, threadId, 2);
@@ -1768,7 +1768,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   it("rejects a stale paginated Revert boundary without changing history", async () => {
     const adapter = rollbackCapableAdapter();
     const fixture = createFixture({ externalAdapters: new Map([["pi", adapter]]) });
-    const threadId = await startExternalThread(fixture, "codexhost/pi-native", 1, {
+    const threadId = await startExternalThread(fixture, "codexplus/pi-native", 1, {
       historyMode: "paginated",
     });
     await completePiTurn(fixture, threadId, 2);
@@ -1846,7 +1846,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it("keeps the current Session authoritative when last-Turn persistence fails", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-last-turn-failure-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-last-turn-failure-"));
     let failRollbackCommit = false;
     const mappingStore = new MappingStore({
       directory,
@@ -2040,7 +2040,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it("reads and updates persisted external metadata without restoring history", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-metadata-test-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-metadata-test-"));
     const adapter = new FakeHarnessAdapter(harnessIdSchema.parse("pi"));
     const opened = await adapter.open({ kind: "create", cwd: "/persisted" });
     if (!opened.ok || !opened.value.initialState.nativeRef) {
@@ -2057,7 +2057,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
       harnessId: adapter.harnessId,
       cwd: "/persisted",
       title: "Before",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "paginated",
     });
@@ -2107,7 +2107,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
   });
 
   it("restores Store-owned external read, resume, and Fork on demand", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "codexhost-host-restart-test-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "codexplus-host-restart-test-"));
     const adapter = new FakeHarnessAdapter(
       harnessIdSchema.parse("pi"),
       undefined,
@@ -2155,7 +2155,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
       harnessId: adapter.harnessId,
       cwd: "/persisted",
       title: "Persisted Pi",
-      transportModelId: "codexhost/pi-native",
+      transportModelId: "codexplus/pi-native",
       ephemeral: false,
       historyMode: "legacy",
     });
@@ -2219,7 +2219,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 64,
-      method: "codexhost/thread/usage/inspect",
+      method: "codexplus/thread/usage/inspect",
       params: { threadId },
     });
     await expect(
@@ -2237,7 +2237,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
 
     writeRequest(fixture.desktopInput, {
       id: 63,
-      method: "codexhost/thread/inspect",
+      method: "codexplus/thread/inspect",
       params: { threadId },
     });
     await expect(

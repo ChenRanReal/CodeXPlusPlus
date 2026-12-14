@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Codexhost" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Codexplus" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/canvas_bg</item>
         <item name="colorPrimary">@color/brand_emerald</item>
         <item name="colorOnPrimary">#FFFFFF</item>
@@ -17,20 +17,20 @@
         <item name="colorOutline">@color/border_strong</item>
         <item name="colorOutlineVariant">@color/border_hairline</item>
         <item name="colorError">@color/error_red</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Codexhost.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Codexplus.AlertDialog</item>
     </style>
 
-    <style name="ShapeAppearance.Codexhost.Dialog" parent="ShapeAppearance.Material3.LargeComponent">
+    <style name="ShapeAppearance.Codexplus.Dialog" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerSize">20dp</item>
     </style>
 
-    <style name="ThemeOverlay.Codexhost.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+    <style name="ThemeOverlay.Codexplus.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorSurface">@color/surface_card</item>
         <item name="colorSurfaceContainerHigh">@color/surface_card</item>
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Codexhost.Dialog</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Codexplus.Dialog</item>
     </style>
 
-    <style name="Widget.Codexhost.Button.Primary" parent="Widget.Material3.Button">
+    <style name="Widget.Codexplus.Button.Primary" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/btn_primary_bg</item>
         <item name="android:textColor">@color/btn_primary_fg</item>
         <item name="iconTint">@color/btn_primary_fg</item>
@@ -44,7 +44,7 @@
         <item name="android:letterSpacing">0.01</item>
     </style>
 
-    <style name="Widget.Codexhost.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+    <style name="Widget.Codexplus.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
         <item name="backgroundTint">@color/surface_card</item>
         <item name="strokeColor">@color/border_strong</item>
         <item name="strokeWidth">1dp</item>
@@ -58,7 +58,7 @@
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="Widget.Codexhost.Button.IconTonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+    <style name="Widget.Codexplus.Button.IconTonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
         <item name="backgroundTint">@color/surface_subtle</item>
         <item name="iconTint">@color/text_primary</item>
         <item name="iconSize">20dp</item>
@@ -66,7 +66,7 @@
         <item name="android:insetBottom">0dp</item>
     </style>
 
-    <style name="Widget.Codexhost.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+    <style name="Widget.Codexplus.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxCornerRadiusTopStart">12dp</item>
         <item name="boxCornerRadiusTopEnd">12dp</item>
         <item name="boxCornerRadiusBottomStart">12dp</item>

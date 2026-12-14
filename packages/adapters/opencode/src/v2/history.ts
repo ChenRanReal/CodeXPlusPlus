@@ -11,12 +11,12 @@ import type {
   HostThreadSnapshot,
   HostTurnSnapshot,
   HostItemOutcome,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   nativeTurnRefSchema,
   nativeCheckpointRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { encodeOpenCodeModelRef, type OpenCodeModelIndex } from "../model-catalog.js";
 import { failure, harnessId } from "./state.js";
 
@@ -102,7 +102,7 @@ export function projectHistory(
   index?: OpenCodeModelIndex,
 ): HostThreadSnapshot {
   if (session.revert)
-    throw new Error("Clear the staged OpenCode v2 revert before using this Session in codexhost");
+    throw new Error("Clear the staged OpenCode v2 revert before using this Session in codexplus");
   const turns: HostTurnSnapshot[] = [];
   let turn: HostTurnSnapshot | undefined;
   for (const message of messages) {

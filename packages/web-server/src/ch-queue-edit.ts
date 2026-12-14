@@ -1,6 +1,6 @@
 /** Queued message projection cache and atomic take-for-edit orchestration over Shared Host queues. */
 import { createHash } from "node:crypto";
-import type { ClientThreadSnapshot } from "@codexhost/shared-contracts";
+import type { ClientThreadSnapshot } from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { ChFileInputs } from "./ch-file-inputs.ts";
 import { editableQueuedInput } from "./native-user-input.ts";

@@ -1,17 +1,17 @@
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 
 import {
   createHarnessInstaller,
   resolveBinaryUninstaller,
   userInstallationPaths,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 import { AntigravityAccountStore, antigravityDataDirectory } from "./accounts.js";
 import { AntigravityAdapter } from "./antigravity-adapter.js";
 import { createAntigravityInstallation } from "./installation.js";
 import { resolveAntigravityExecutable } from "./command.js";
 
-export const ANTIGRAVITY_COMMAND_ENV = "CODEXHOST_ANTIGRAVITY_COMMAND";
+export const ANTIGRAVITY_COMMAND_ENV = "CODEXPLUS_ANTIGRAVITY_COMMAND";
 /** agy's documented switch for its background self-updater. */
 export const ANTIGRAVITY_DISABLE_AUTO_UPDATE_ENV = "AGY_CLI_DISABLE_AUTO_UPDATE";
 

@@ -15,7 +15,7 @@ export function mountReportActions(
     {
       className: "settings-command-button settings-command-button--secondary",
       href: "/api/diagnostics/export",
-      download: "codexhost-diagnostics.json",
+      download: "codexplus-diagnostics.json",
     },
     createRendererSettingsIcon("download", 14),
     messages.exportDiagnostics,

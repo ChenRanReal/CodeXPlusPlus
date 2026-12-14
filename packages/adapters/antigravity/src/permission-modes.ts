@@ -3,7 +3,7 @@ import {
   harnessPermissionModeIdSchema,
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export const ANTIGRAVITY_ACP_SESSION_MODES = ["default", "accept-edits", "auto", "plan"] as const;
 

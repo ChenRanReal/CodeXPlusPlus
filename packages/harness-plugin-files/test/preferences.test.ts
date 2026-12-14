@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { harnessPreferencePatchSchema } from "@codexhost/shared-contracts";
+import { harnessPreferencePatchSchema } from "@codexplus/shared-contracts";
 import { HarnessPreferencesStore } from "../src/preferences.js";
 
 describe("shared Harness preferences", () => {

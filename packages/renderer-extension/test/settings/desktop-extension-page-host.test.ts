@@ -5,7 +5,7 @@ import {
   type HostExtensionPageApi,
   type HostExtensionsListResult,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installDesktopExtensionHost } from "../../src/desktop-extension-host.js";
 import { moduleEntry } from "../fixtures/desktop-extension-modules.js";
@@ -59,7 +59,7 @@ function makePageItem(overrides: Partial<HostExtensionValidItem> = {}): HostExte
 }
 
 afterEach(() => {
-  delete window.__codexhostDesktopExtensionsV1;
+  delete window.__codexplusDesktopExtensionsV1;
   vi.restoreAllMocks();
   document.body.replaceChildren();
 });
@@ -182,7 +182,7 @@ describe("Desktop standalone extension page host", () => {
     expect(api.locale).toBe("zh-CN");
     expect(api.signal.aborted).toBe(false);
 
-    // assets.url returns data: URL fetched via codexhost/extensions/asset.
+    // assets.url returns data: URL fetched via codexplus/extensions/asset.
     await expect(api.assets.url("assets/icon.png")).resolves.toBe(
       "data:image/png;base64,iVBORw0KGgo=",
     );
@@ -199,7 +199,7 @@ describe("Desktop standalone extension page host", () => {
     controller.notifySettingsChanged("notes-board", { theme: "midnight" }, 5);
     expect(onStorageChange).toHaveBeenLastCalledWith({ theme: "midnight" });
 
-    // backend.invoke delegates to codexhost/extensions/backend/invoke when manifest.backend exists.
+    // backend.invoke delegates to codexplus/extensions/backend/invoke when manifest.backend exists.
     await expect(api.backend.invoke("notes.list", { limit: 10 })).resolves.toEqual({
       ok: true,
       method: "notes.list",

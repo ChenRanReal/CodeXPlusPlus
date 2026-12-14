@@ -99,7 +99,7 @@ export async function acmeServer(
   await once(server, "listening");
   url = `https://localhost:${(server.address() as { port: number }).port}`;
   environment(t, {
-    CODEXHOST_RELAY_ACME_DIRECTORY: `${url}/dir`,
+    CODEXPLUS_RELAY_ACME_DIRECTORY: `${url}/dir`,
     HTTPS_PROXY: "",
     https_proxy: "",
     ALL_PROXY: "",

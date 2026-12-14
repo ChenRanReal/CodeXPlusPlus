@@ -1,10 +1,10 @@
 import type {
-  CodexhostError,
+  CodexplusError,
   HarnessInstallationParams,
   HarnessInstallationState,
   HarnessLaunchSettings,
   HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   getSharedAgentGroupPreferenceStore,
@@ -39,14 +39,14 @@ import type { RendererAgentAccountClient } from "./external-agent-accounts.js";
 import { createRendererSettingsIcon } from "./icons.js";
 import type { RendererSettingsMessages } from "./localization.js";
 
-export const CODEXHOST_GITHUB_ISSUES_NEW_URL =
+export const CODEXPLUS_GITHUB_ISSUES_NEW_URL =
   "https://github.com/BytePioneer-AI/codex-host/issues/new";
 
 export interface RendererConnectionAgentSnapshot {
   readonly agent: ExternalRendererAgent;
   readonly plugin?: HarnessPluginDescriptor;
   readonly availability: RendererAgentAvailability;
-  readonly error: CodexhostError | null;
+  readonly error: CodexplusError | null;
   readonly webUiAvailable?: true;
 }
 
@@ -91,7 +91,7 @@ function diagnosticText(
 ): string {
   const error = item.error;
   return [
-    "codexhost connection diagnostics",
+    "codexplus connection diagnostics",
     `host: ${hostId}`,
     `agent: ${item.name}`,
     `status: ${item.availability}`,
@@ -437,7 +437,7 @@ function renderConnectionInspector(
     actions.className = "settings-connection-error-actions";
     const issue = document.createElement("a");
     issue.className = "settings-command-button settings-command-button--secondary";
-    issue.href = CODEXHOST_GITHUB_ISSUES_NEW_URL;
+    issue.href = CODEXPLUS_GITHUB_ISSUES_NEW_URL;
     issue.target = "_blank";
     issue.rel = "noopener noreferrer";
     issue.append(messages.connectionOpenIssue, createRendererSettingsIcon("external-link", 14));
@@ -723,7 +723,7 @@ export function createConnectionsSettingsPage(
         diagnostics,
       );
 
-      const panelId = "codexhost-settings-connection-host-panel";
+      const panelId = "codexplus-settings-connection-host-panel";
       const empty = document.createElement("div");
       empty.className = "settings-empty";
       empty.textContent = messages.connectionNoRuntime;

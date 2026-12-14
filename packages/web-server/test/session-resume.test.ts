@@ -78,12 +78,12 @@ it("restores non-durable assistant and tool baselines even at an unchanged durab
   log.startAttempt(0, 0);
   const snapshot = open(log);
   log.chunk({ type: "text-delta", text: "while away" });
-  log.setProjection("codexhostToolOutput", { tool: "latest live output" });
+  log.setProjection("codexplusToolOutput", { tool: "latest live output" });
   const resumed = open(log, snapshot);
   assert.deepEqual(resumed.records, []);
   assert.equal(resumed.assistantStream.activeAttempt?.nextIndex, 1);
   assert.equal(resumed.assistantStream.revision, 2);
-  assert.deepEqual(resumed.projections.values.codexhostToolOutput, { tool: "latest live output" });
+  assert.deepEqual(resumed.projections.values.codexplusToolOutput, { tool: "latest live output" });
   log.endAttempt(undefined);
   assert.equal(open(log, snapshot).assistantStream.activeAttempt, undefined);
 });

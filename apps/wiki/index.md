@@ -65,9 +65,9 @@ features:
 ::: code-group
 
 ```bash [npm]
-npm install -g @codexhost/cli
-codexhost          # 启动桌面端（无 Desktop 时自动打开 Web 端）
-codexhost web      # 启动后台 Web 端并打开 127.0.0.1:4400
+npm install -g @codexplus/cli
+codexplus          # 启动桌面端（无 Desktop 时自动打开 Web 端）
+codexplus web      # 启动后台 Web 端并打开 127.0.0.1:4400
 ```
 
 ```powershell [WinGet]
@@ -75,9 +75,9 @@ codexhost web      # 启动后台 Web 端并打开 127.0.0.1:4400
 ```
 
 ```bash [常用命令]
-codexhost status   # 查看后台服务与版本状态
-codexhost console  # 打开本地诊断与设置控制台 (:4399)
-codexhost stop     # 停止全部后台服务
+codexplus status   # 查看后台服务与版本状态
+codexplus console  # 打开本地诊断与设置控制台 (:4399)
+codexplus stop     # 停止全部后台服务
 ```
 
 :::

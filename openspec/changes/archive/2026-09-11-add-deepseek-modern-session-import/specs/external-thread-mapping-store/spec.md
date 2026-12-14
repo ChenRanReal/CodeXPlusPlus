@@ -18,7 +18,7 @@ Host SHALL persist an explicitly imported DSH Modern Session only through the ex
 
 #### Scenario: Process exits before ready commit
 
-- **WHEN** codexhost terminates after provisional creation but before committing a Native Session Ref
+- **WHEN** codexplus terminates after provisional creation but before committing a Native Session Ref
 - **THEN** existing Mapping Store initialization recovery SHALL remove that incomplete record
 - **AND** no DSH Native data SHALL be modified as compensation
 

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { harnessCommandMentionPath } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { harnessCommandMentionPath } from "@codexplus/shared-contracts";
 import {
   nativeThreadCommands,
   nativeThreadSkillInput,
@@ -99,7 +99,7 @@ async function officialFixture() {
   const send = (method: string, params: JsonObject = {}) =>
     fixture.host.handleClientRequest(method, { threadId: "official", ...params });
   const sendDraft = (params: JsonObject) =>
-    fixture.host.handleClientRequest("codexhost/harness/commands/inspect", {
+    fixture.host.handleClientRequest("codexplus/harness/commands/inspect", {
       harnessId: "codex",
       ...params,
     });
@@ -129,25 +129,25 @@ it("lists workspace Skills for a Codex draft with no Thread, without reading or 
 
 it("loads a partial native catalog through the client route and retains compact/review when skills/list fails", async () => {
   const { calls, failures, send } = await officialFixture();
-  const loaded = await send("codexhost/thread/commands/inspect");
+  const loaded = await send("codexplus/thread/commands/inspect");
   expect(loaded).toMatchObject({ result: nativeThreadCommands(skills) });
   expect(calls).toContainEqual({ method: "skills/list", params: { cwds: ["/workspace"] } });
   failures.set("skills/list", "Skills service failed");
-  expect(await send("codexhost/thread/commands/inspect")).toMatchObject({
+  expect(await send("codexplus/thread/commands/inspect")).toMatchObject({
     result: {
       commands: [{ id: "compact" }, { id: "review" }],
       warnings: ["Codex Skills unavailable: Skills service failed"],
     },
   });
   expect(calls.some(({ method }) => ["thread/resume", "turn/start"].includes(method))).toBe(false);
-  expect(await send("codexhost/thread/command/execute", { commandId: "compact" })).toEqual({
+  expect(await send("codexplus/thread/command/execute", { commandId: "compact" })).toEqual({
     result: { accepted: true },
   });
 });
 
 it("uses official compact/review methods, returns real Turn IDs and preserves native refusal without a prompt fallback", async () => {
   const { calls, failures, send } = await officialFixture();
-  expect(await send("codexhost/thread/command/execute", { commandId: "compact" })).toEqual({
+  expect(await send("codexplus/thread/command/execute", { commandId: "compact" })).toEqual({
     result: { accepted: true },
   });
   expect(await send("turn/start", { input: [{ type: "text", text: "/review" }] })).toEqual({
@@ -178,12 +178,12 @@ it("uses official compact/review methods, returns real Turn IDs and preserves na
     },
   ]);
   failures.set("review/start", "No repository");
-  expect(await send("codexhost/thread/command/execute", { commandId: "review" })).toEqual({
+  expect(await send("codexplus/thread/command/execute", { commandId: "review" })).toEqual({
     error: { code: -32600, message: "No repository" },
   });
   failures.set("thread/resume", "thread official already has an active writer");
   const count = calls.length;
-  expect(await send("codexhost/thread/command/execute", { commandId: "compact" })).toHaveProperty(
+  expect(await send("codexplus/thread/command/execute", { commandId: "compact" })).toHaveProperty(
     "error.message",
     "thread official already has an active writer",
   );

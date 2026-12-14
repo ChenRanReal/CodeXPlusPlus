@@ -1,6 +1,6 @@
 # Devin CLI Harness
 
-Devin runs as an independent Harness through codexhost's public Harness plugin
+Devin runs as an independent Harness through codexplus's public Harness plugin
 contract. The adapter lives in `packages/adapters/devin/` and is loaded through
 the dynamic plugin Loader like every other plugin; Host Runtime, Protocol Core
 and Renderer do not import it. See the [capability inventory](../../../packages/adapters/devin/CAPABILITIES.md)
@@ -11,8 +11,8 @@ for implementation evidence and outstanding validation.
 The adapter launches `devin acp` and uses the official ACP SDK over stdio. This
 preserves Devin's own stored authentication (`devin auth login`), native tools
 and permission requests. Devin-specific translation remains inside
-`@codexhost/adapter-devin`. For the explicit ACP authentication handshake, the
-plugin reads `CODEXHOST_DEVIN_API_KEY`, then `DEVIN_API_KEY`, or the
+`@codexplus/adapter-devin`. For the explicit ACP authentication handshake, the
+plugin reads `CODEXPLUS_DEVIN_API_KEY`, then `DEVIN_API_KEY`, or the
 `windsurf_api_key` field in Devin's `credentials.toml` under
 `${XDG_DATA_HOME:-~/.local/share}/devin`. It passes that key to the local Devin
 process without copying it to Host storage or implicitly opening browser login.
@@ -53,7 +53,7 @@ catalog (385 entries when tested) and the permission modes `accept-edits`,
 - Read-only snapshots reconstructed from the native `session/load` replay, with
   strict native turn identity checks (see below).
 - Command resolution uses the shared `harness-discovery` mechanism;
-  `CODEXHOST_DEVIN_COMMAND` selects an explicit executable. No polling timers,
+  `CODEXPLUS_DEVIN_COMMAND` selects an explicit executable. No polling timers,
   provider substitution or Codex fallback.
 - Native session import through `session/list` on a sessionless probe
   connection (no user Session is created). Listing and resolution follow every

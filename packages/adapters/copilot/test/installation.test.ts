@@ -40,7 +40,7 @@ describe("Copilot installation ownership", () => {
       await symlink(path.join(pkg, "npm-loader.js"), path.join(bin, "copilot"));
       await writeFile(
         path.join(bin, "npm"),
-        '#!/usr/bin/env node\nconst fs=require("node:fs"),path=require("node:path");const args=process.argv.slice(2);fs.appendFileSync(process.env.CODEXHOST_COPILOT_TEST_NPM_LOG,JSON.stringify(args)+"\\n");const prefix=args[args.indexOf("--prefix")+1];const file=path.join(prefix,"lib/node_modules/@github/copilot/package.json");const data=JSON.parse(fs.readFileSync(file,"utf8"));data.version="1.0.2";fs.writeFileSync(file,JSON.stringify(data));\n',
+        '#!/usr/bin/env node\nconst fs=require("node:fs"),path=require("node:path");const args=process.argv.slice(2);fs.appendFileSync(process.env.CODEXPLUS_COPILOT_TEST_NPM_LOG,JSON.stringify(args)+"\\n");const prefix=args[args.indexOf("--prefix")+1];const file=path.join(prefix,"lib/node_modules/@github/copilot/package.json");const data=JSON.parse(fs.readFileSync(file,"utf8"));data.version="1.0.2";fs.writeFileSync(file,JSON.stringify(data));\n',
       );
       await chmod(path.join(bin, "npm"), 0o755);
       const fetch = vi
@@ -52,8 +52,8 @@ describe("Copilot installation ownership", () => {
         const installation = createCopilotInstallation({
           ...process.env,
           PATH: bin + path.delimiter + path.dirname(process.execPath),
-          CODEXHOST_COPILOT_COMMAND: path.join(bin, "copilot"),
-          CODEXHOST_COPILOT_TEST_NPM_LOG: log,
+          CODEXPLUS_COPILOT_COMMAND: path.join(bin, "copilot"),
+          CODEXPLUS_COPILOT_TEST_NPM_LOG: log,
         });
         expect(await installation("check")).toMatchObject({
           currentVersion: "1.0.0",

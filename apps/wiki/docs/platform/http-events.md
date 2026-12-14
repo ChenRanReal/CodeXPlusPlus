@@ -5,15 +5,15 @@ description: 通过 4398 端口 HTTP 接口控制 Agent 会话，并通过 SSE �
 
 # HTTP API
 
-当桌面端或 `codexhost web` 正在运行时，CodeX++ 默认在 `http://127.0.0.1:4398` 开启 HTTP API，适合在飞书 / Telegram / Slack 机器人、Webhook 或自研后端服务中直接调用。
+当桌面端或 `codexplus web` 正在运行时，CodeX++ 默认在 `http://127.0.0.1:4398` 开启 HTTP API，适合在飞书 / Telegram / Slack 机器人、Webhook 或自研后端服务中直接调用。
 
 ## 1. 注册客户端令牌
 
 ```bash
-codexhost client add my-bot
+codexplus client add my-bot
 ```
 
-复制输出的 `chc_...` 令牌（仅显示一次；可用 `codexhost client remove my-bot` 吊销）。所有请求均需携带：
+复制输出的 `chc_...` 令牌（仅显示一次；可用 `codexplus client remove my-bot` 吊销）。所有请求均需携带：
 
 ```http
 Authorization: Bearer chc_你的令牌
@@ -84,8 +84,8 @@ curl -X POST http://127.0.0.1:4398/v1/events/poll \
 ### CLI 直接读取
 
 ```bash
-CODEXHOST_CLIENT_TOKEN=chc_你的令牌 codexhost events --after <上次游标>
-CODEXHOST_CLIENT_TOKEN=chc_你的令牌 codexhost events --follow true
+CODEXPLUS_CLIENT_TOKEN=chc_你的令牌 codexplus events --after <上次游标>
+CODEXPLUS_CLIENT_TOKEN=chc_你的令牌 codexplus events --follow true
 ```
 
 ::: info 说明

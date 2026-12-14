@@ -17,14 +17,14 @@ import {
   harnessThinkingOptionIdSchema,
   hostTurnIdSchema,
   type HostInteractionId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type {
   HarnessOutput,
   HostApprovalInteraction,
   HostQuestionInteraction,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
-import { projectCodexQuestionRequest } from "@codexhost/protocol-core";
+import { projectCodexQuestionRequest } from "@codexplus/protocol-core";
 import { KimiSession } from "../src/kimi-session.js";
 import { createKimiNativeTurnRef } from "../src/history.js";
 import type { KimiAcpTransportLike } from "../src/kimi-adapter.js";

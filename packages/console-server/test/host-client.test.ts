@@ -25,7 +25,7 @@ async function descriptor(
 }
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-hosts-"));
+  directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-hosts-"));
   await mkdir(directory, { recursive: true });
 });
 
@@ -60,14 +60,14 @@ describe("console Host client", () => {
           updateAppDirectory: appDirectory,
         });
         if (kind === "matching") {
-          await expect(client.request("codexhost/update/status", {})).resolves.toEqual({
+          await expect(client.request("codexplus/update/status", {})).resolves.toEqual({
             result: { status: null },
           });
           expect(requests).toBe(1);
         } else {
-          await expect(client.request("codexhost/update/start", {})).rejects.toThrow(
+          await expect(client.request("codexplus/update/start", {})).rejects.toThrow(
             kind === "other"
-              ? "different codexhost installation"
+              ? "different codexplus installation"
               : "does not identify its installation",
           );
           expect(requests).toBe(0);
@@ -96,7 +96,7 @@ describe("console Host client", () => {
     try {
       const token = await descriptor(14, (server.address() as AddressInfo).port, 1);
       const client = createConsoleHostClient(directory, { isAlive: () => true });
-      await expect(client.request("codexhost/account/list", {})).resolves.toEqual({
+      await expect(client.request("codexplus/account/list", {})).resolves.toEqual({
         result: { ok: true },
       });
       expect(authorization).toBe(`Bearer ${token}`);
@@ -108,6 +108,6 @@ describe("console Host client", () => {
   it("reports no Host when none published a channel", async () => {
     const client = createConsoleHostClient(path.join(directory, "missing"));
     expect(await client.available()).toBe(false);
-    await expect(client.request("codexhost/account/list", {})).rejects.toThrow("not running");
+    await expect(client.request("codexplus/account/list", {})).rejects.toThrow("not running");
   });
 });

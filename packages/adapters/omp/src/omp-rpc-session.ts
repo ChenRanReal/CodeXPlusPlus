@@ -1,16 +1,16 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 
-import { parseHostUsage, sanitizeDiagnosticTail, type HostUsage } from "@codexhost/harness-adapter";
+import { parseHostUsage, sanitizeDiagnosticTail, type HostUsage } from "@codexplus/harness-adapter";
 import {
   harnessThinkingOptionIdSchema,
   jsonValueSchema,
   type HarnessThinkingOptionId,
   type JsonObject,
   type JsonValue,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { parseOmpAvailableCommands, type OmpAvailableCommand } from "./omp-slash-commands.js";
 import { resolveOmpExecutable, withNodeRuntimeOnPath } from "./command.js";
@@ -987,7 +987,7 @@ export class OmpRpcSession {
     }
     if (this.#activeTurn) throw new Error("Omp RPC Session already has an active Turn");
     if (text.length === 0) throw new Error("Omp text Turn must not be empty");
-    const promptId = `codexhost-${randomUUID()}`;
+    const promptId = `codexplus-${randomUUID()}`;
 
     const settled = new Promise<OmpTurnResult>((resolve, reject) => {
       this.#activeTurn = {
@@ -2084,7 +2084,7 @@ export class OmpRpcSession {
   #send(
     type: string,
     payload: Record<string, unknown>,
-    id = `codexhost-${randomUUID()}`,
+    id = `codexplus-${randomUUID()}`,
     onResponse?: () => void,
   ): Promise<Record<string, unknown>> {
     const child = this.#child;

@@ -2,9 +2,9 @@ import type {
   HarnessAdapter,
   HarnessInspection,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter, FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { StoredThreadRecordV1 } from "@codexhost/mapping-store";
+} from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter, FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   harnessIdSchema,
   encodeHarnessPluginRoute,
@@ -15,8 +15,8 @@ import {
   hostThreadIdSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
-import { encodeExternalTransportSelection, type ExternalHarnessId } from "@codexhost/protocol-core";
+} from "@codexplus/shared-contracts";
+import { encodeExternalTransportSelection, type ExternalHarnessId } from "@codexplus/protocol-core";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ExternalThreadRepository } from "../src/external-thread-repository.js";
@@ -41,7 +41,7 @@ function record(): StoredThreadRecordV1 {
     cwd: "/synthetic",
     title: "Pi Thread",
     archived: false,
-    transportModelId: "codexhost/pi-native",
+    transportModelId: "codexplus/pi-native",
     ephemeral: false,
     historyMode: "legacy",
     turnMappings: [],
@@ -234,8 +234,8 @@ describe("ExternalThreadRuntime register", () => {
             thinkingOptionId: harnessThinkingOptionIdSchema.parse("low"),
           })
         : storedModel === "legacy"
-          ? "codexhost/omp-native@legacy-model@low"
-          : "codexhost/omp-native@retired-model@low";
+          ? "codexplus/omp-native@legacy-model@low"
+          : "codexplus/omp-native@retired-model@low";
       let stored: StoredThreadRecordV1 = {
         ...record(),
         harnessId: ompHarnessId,
@@ -577,9 +577,9 @@ describe("ExternalThreadRuntime register", () => {
       const runtime = new ExternalThreadRuntime({
         adapters: new Map([["grok", restoringAdapter]]),
         environment: {
-          CODEXHOST_CLI_PATH: "/opt/codexhost",
-          CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-          CODEXHOST_RUNTIME_TOKEN: "token",
+          CODEXPLUS_CLI_PATH: "/opt/codexplus",
+          CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+          CODEXPLUS_RUNTIME_TOKEN: "token",
         },
         repository,
         consumeOutputs: async () => undefined,
@@ -600,10 +600,10 @@ describe("ExternalThreadRuntime register", () => {
         expect.objectContaining({
           permissionModeId: storedMode,
           environment: expect.objectContaining({
-            CODEXHOST_CLI_PATH: "/opt/codexhost",
-            CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-            CODEXHOST_RUNTIME_TOKEN: "token",
-            CODEXHOST_THREAD_ID: hostThreadId,
+            CODEXPLUS_CLI_PATH: "/opt/codexplus",
+            CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+            CODEXPLUS_RUNTIME_TOKEN: "token",
+            CODEXPLUS_THREAD_ID: hostThreadId,
           }),
         }),
       );

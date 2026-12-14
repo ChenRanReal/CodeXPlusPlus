@@ -3,7 +3,7 @@ import type {
   UpdateStartResult,
   UpdateStatus,
   UpdateStatusResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   acquireUpdateOperationLock,
   cleanupTerminalUpdateState,
@@ -20,10 +20,10 @@ import {
   selectInstallerReleaseArtifact,
   type BackgroundUpdateManager,
   type BackgroundUpdateStatus,
-  type CodexhostLatestRelease,
+  type CodexplusLatestRelease,
   type InstalledUpdateContext,
   type NpmReleaseAvailability,
-} from "@codexhost/update-manager";
+} from "@codexplus/update-manager";
 
 const ERROR_MAX_LENGTH = 500;
 
@@ -39,7 +39,7 @@ export interface CreateHostUpdateCoordinatorOptions {
   platform?: NodeJS.Platform;
   architecture?: string;
   manager?: BackgroundUpdateManager;
-  fetchLatest?(signal?: AbortSignal): Promise<CodexhostLatestRelease>;
+  fetchLatest?(signal?: AbortSignal): Promise<CodexplusLatestRelease>;
   npmRelease?: NpmReleaseAvailability;
 }
 
@@ -79,7 +79,7 @@ export function createHostUpdateCoordinator(
     });
     return contextPromise;
   };
-  const fetchLatest: (signal?: AbortSignal) => Promise<CodexhostLatestRelease> =
+  const fetchLatest: (signal?: AbortSignal) => Promise<CodexplusLatestRelease> =
     options.fetchLatest ??
     (async (signal?: AbortSignal) => {
       const timeoutSignal = AbortSignal.timeout(15_000);
@@ -91,7 +91,7 @@ export function createHostUpdateCoordinator(
       });
       return authenticated ?? fetchLatestGitHubRelease({ signal: requestSignal });
     });
-  let candidate: CodexhostLatestRelease | null = null;
+  let candidate: CodexplusLatestRelease | null = null;
 
   let currentStatusPath: string | null = null;
 
@@ -115,7 +115,7 @@ export function createHostUpdateCoordinator(
    */
   async function installable(
     context: InstalledUpdateContext,
-    release: CodexhostLatestRelease,
+    release: CodexplusLatestRelease,
   ): Promise<{ available: boolean; error: string | null }> {
     if (context.installation.kind === "npm") {
       const npm = context.installation.options;

@@ -18,7 +18,7 @@
 ## 4. Host Update Composition
 
 - [x] 4.1 Compose Release discovery, installed context, Update Manager, operation serialization, and status recovery in one Host-owned update coordinator.
-- [x] 4.2 Route only fixed `codexhost/update/check`, `codexhost/update/start`, and `codexhost/update/status` requests and reject malformed or privileged input.
+- [x] 4.2 Route only fixed `codexplus/update/check`, `codexplus/update/start`, and `codexplus/update/status` requests and reject malformed or privileged input.
 - [x] 4.3 Add Host tests for no update, installable update, missing digest, duplicate start, macOS Helper hand-off, status recovery, and GitHub failure.
 
 ## 5. Renderer Update Experience

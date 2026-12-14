@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define the small, explicit contract for Harness-specific commands exposed through codexhost.
+Define the small, explicit contract for Harness-specific commands exposed through codexplus.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ A Harness Adapter MUST publish a command catalog containing stable command IDs, 
 
 - **WHEN** a reviewed command is absent, has an incompatible input descriptor, or the native catalog contains invalid fields, duplicate names, or invalid descriptions
 - **THEN** an absent or incompatible command is omitted, while a malformed catalog fails with a protocol error and exposes no partial result
-- **AND** codexhost MUST NOT substitute a fixed catalog
+- **AND** codexplus MUST NOT substitute a fixed catalog
 
 #### Scenario: DeepSeek control and future commands remain excluded
 
@@ -91,7 +91,7 @@ The Adapter MUST translate a registered command into the Harness-native operatio
 
 - **WHEN** a reviewed DeepSeek command is executed
 - **THEN** the Adapter rechecks the current Session catalog and calls native `commands/execute` with the exact command line and cancellation signal
-- **AND** codexhost does not reproduce the command's state changes or send it as a normal Prompt
+- **AND** codexplus does not reproduce the command's state changes or send it as a normal Prompt
 
 ### Requirement: Command UI and lifecycle follow Host contracts
 
@@ -111,13 +111,13 @@ A command MAY be discovered by the Renderer through the Host command catalog. Th
 #### Scenario: Manual compaction is projected without a user Turn
 
 - **WHEN** Pi, Grok, Claude Code, or DeepSeek emits native compaction start and end events for its compact command
-- **THEN** codexhost projects the standard context-compaction UI lifecycle
+- **THEN** codexplus projects the standard context-compaction UI lifecycle
 - **AND** the temporary command Turn is not added to ordinary Thread history
 
 #### Scenario: DeepSeek command result text uses existing projection
 
 - **WHEN** DeepSeek `/goal` or `/plan` returns native success or error text
-- **THEN** codexhost projects the text through the existing Command Execution Item and completes the temporary Turn with the native outcome
+- **THEN** codexplus projects the text through the existing Command Execution Item and completes the temporary Turn with the native outcome
 - **AND** native log-only command lifecycle records do not become ordinary conversation Turns
 
 ### Requirement: Commands remain isolated by Harness ownership

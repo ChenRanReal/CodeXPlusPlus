@@ -1,4 +1,4 @@
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { committedReactAncestors } from "./renderer-react-ownership.js";
 
 export const NATIVE_SCHEDULE_SIDEBAR_ROW_SELECTOR =

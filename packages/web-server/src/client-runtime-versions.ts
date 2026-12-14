@@ -6,7 +6,7 @@ import { satisfies, valid, validRange } from "semver";
 import {
   WEB_RUNTIME_ALIASES,
   WEB_RUNTIME_PACKAGES,
-} from "@codexhost/dsh-web-backend/plugin-resolution";
+} from "@codexplus/dsh-web-backend/plugin-resolution";
 
 export const CLIENT_RUNTIME_VERSIONS_FILE = "client-runtime-versions.json";
 

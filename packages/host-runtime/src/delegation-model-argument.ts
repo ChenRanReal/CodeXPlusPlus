@@ -3,7 +3,7 @@ import {
   harnessModelRefSchema,
   type HarnessModelCatalog,
   type HarnessModelRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { DelegationControlError } from "./delegation-types.js";
 

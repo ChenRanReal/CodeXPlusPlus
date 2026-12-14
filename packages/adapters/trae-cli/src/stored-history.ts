@@ -1,8 +1,8 @@
 import { readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 
-import type { HarnessResult, HostThreadSnapshot, StoredHistory } from "@codexhost/harness-adapter";
-import type { ReadStoredHistoryInput } from "@codexhost/harness-adapter";
-import { harnessSessionCapabilitiesSchema } from "@codexhost/shared-contracts";
+import type { HarnessResult, HostThreadSnapshot, StoredHistory } from "@codexplus/harness-adapter";
+import type { ReadStoredHistoryInput } from "@codexplus/harness-adapter";
+import { harnessSessionCapabilitiesSchema } from "@codexplus/shared-contracts";
 
 import { adoptedTraeHome } from "./accounts.js";
 import { traeAvailabilityCapabilities } from "./models.js";
@@ -26,7 +26,7 @@ export async function rememberTraeSnapshot(
     capabilities,
   });
   if (body.length > MAX_SNAPSHOT_BYTES) return;
-  const target = file.replace(/\.jsonl$/iu, ".codexhost-snapshot.json");
+  const target = file.replace(/\.jsonl$/iu, ".codexplus-snapshot.json");
   const temporary = `${target}.${process.pid}.tmp`;
   try {
     await writeFile(temporary, body);
@@ -47,7 +47,7 @@ export async function readTraeStoredHistory(
     if (!file) return rejected("TRAE stored history is unavailable");
     const info = await stat(file);
     const parsed: unknown = JSON.parse(
-      await readFile(file.replace(/\.jsonl$/iu, ".codexhost-snapshot.json"), "utf8"),
+      await readFile(file.replace(/\.jsonl$/iu, ".codexplus-snapshot.json"), "utf8"),
     );
     const record =
       parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : undefined;

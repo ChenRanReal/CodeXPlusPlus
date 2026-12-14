@@ -3,7 +3,7 @@ import {
   harnessCommandDescriptorSchema,
   type HarnessCommandCatalog,
   type HarnessCommandDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /**
  * Native commands that do not belong in Codex Desktop, by name. They replace or

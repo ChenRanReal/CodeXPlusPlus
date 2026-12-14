@@ -65,13 +65,13 @@ test.each(["sidebar", "composer", "conversation", "usage-analytics", "memory-kno
 
 test("preserves optional details, author, repository, and screenshot paths", () => {
   const metadata = {
-    author: "codexhost",
+    author: "codexplus",
     repository: "https://github.com/BytePioneer-AI/codex-host",
     details: { en: "First paragraph.\n\nSecond paragraph.", "zh-CN": "第一段。\n\n第二段。" },
     screenshots: ["images/sidebar.png", "images/status.JPG", "details.jpeg", "preview.webp"],
   };
   expect(
-    parseDesktopExtensionManifest({ ...manifest, ...metadata, author: " codexhost " }),
+    parseDesktopExtensionManifest({ ...manifest, ...metadata, author: " codexplus " }),
   ).toEqual({
     state: "valid",
     manifest: { ...manifest, ...metadata },

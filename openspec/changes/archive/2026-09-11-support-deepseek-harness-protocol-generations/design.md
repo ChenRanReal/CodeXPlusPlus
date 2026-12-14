@@ -64,7 +64,7 @@ selection 失败不得永久缓存，显式 refresh 可以在安装、Host 启�
 
 为了保留既有 Legacy endpoint 行为，显式/默认 loopback endpoint 只有在完整 exact rc.2 envelope、schema 和全部必需 Legacy 能力探测通过时才能作为 rc.2 wire Host 附着；这不把未知 release 加入支持矩阵，也不能接受部分兼容。若本机能解析到已知不支持的 DSH，可执行版本诊断优先展示给用户。
 
-Modern 不走上述行为附着：Legacy probe 收到 401/403 时，selector 只对同一个已校验目标 loopback root 发起一次无凭据、禁止重定向、有超时和逐字节上限的 `GET /`。仅当 status、headers 和 body 精确匹配 Modern DSH 的未认证根页面指纹时，Adapter 才返回 `authenticationRequired`、`retryable: false`、`stage: wire-handshake` 和 `diagnostic: externalModernWeb`；双语消息只说明该端点没有可供当前 codexhost 实例使用的凭据，并提示关闭该 DSH Web 后重新诊断，不推断它由用户、另一个 CH 还是遗留进程启动。其他 401/403 保留通用认证错误和 `HTTP_401`/`HTTP_403` diagnostic，不误报为 Modern DSH。首版不交换外部凭据，这样 token 的进程来源与 ChildProcess 所有权保持一致。selector 不扫描其他端口；其他端口上的 DSH 不影响 CH，除非用户将其显式配置为目标 endpoint。
+Modern 不走上述行为附着：Legacy probe 收到 401/403 时，selector 只对同一个已校验目标 loopback root 发起一次无凭据、禁止重定向、有超时和逐字节上限的 `GET /`。仅当 status、headers 和 body 精确匹配 Modern DSH 的未认证根页面指纹时，Adapter 才返回 `authenticationRequired`、`retryable: false`、`stage: wire-handshake` 和 `diagnostic: externalModernWeb`；双语消息只说明该端点没有可供当前 codexplus 实例使用的凭据，并提示关闭该 DSH Web 后重新诊断，不推断它由用户、另一个 CH 还是遗留进程启动。其他 401/403 保留通用认证错误和 `HTTP_401`/`HTTP_403` diagnostic，不误报为 Modern DSH。首版不交换外部凭据，这样 token 的进程来源与 ChildProcess 所有权保持一致。selector 不扫描其他端口；其他端口上的 DSH 不影响 CH，除非用户将其显式配置为目标 endpoint。
 
 #### alpha.5 协议等价证据
 
@@ -90,7 +90,7 @@ selector 按以下顺序工作：
 
 selector 不杀死未知进程、不覆盖监听器、不把 Legacy probe 失败解释成 Modern 成功。每次失败的 selection 都清理自己创建的 ChildProcess、socket、timer 和监听器后才允许重试。
 
-selector 只检查配置的 loopback endpoint，缺省为 `http://127.0.0.1:3080/`，不扫描其他本地端口。未通过 `CODEXHOST_DEEPSEEK_HARNESS_ENDPOINT` 明确配置的外部 DSH 不能被安全地发现或归属；端口扫描也不能证明进程身份、版本或 DSH home 所有权。
+selector 只检查配置的 loopback endpoint，缺省为 `http://127.0.0.1:3080/`，不扫描其他本地端口。未通过 `CODEXPLUS_DEEPSEEK_HARNESS_ENDPOINT` 明确配置的外部 DSH 不能被安全地发现或归属；端口扫描也不能证明进程身份、版本或 DSH home 所有权。
 
 exact rc.2 的 compiled artifact Gate 证明旧 Web 会先开始监听，再完成 ApiProxy route 挂载。因此，只有在 CH 已验证 exact rc.2 executable 并启动、拥有该 ChildProcess 后，managed readiness loop 才能在同一 deadline 内重试临时 `HTTP 404`；预先存在 endpoint 的任何 404 仍是协议不兼容，必须失败关闭且不能触发竞争进程。
 
@@ -108,7 +108,7 @@ Modern connection 启动 `dsh web --no-open --host 127.0.0.1 --port 0`，持续�
 - Adapter 只停止自己启动且仍是同一 ChildProcess 的 Host；外部 Host 永不停止；
 - readiness、认证或后续连接失败都执行有界 TERM→KILL teardown，并持续排空 stdout/stderr。
 
-连接将同一 ChildProcess readiness 行验证的 bootstrap URL 只持久保留在 Adapter/Host 内存。公开 inspection 仅暴露无凭据的 `webUi.open=true` 能力；本地设置页点击专用 Host action 后，Host 通过 stdin 将 URL 交给通用 native loopback URL opener，再由操作系统打开浏览器，让 DSH 签发 HttpOnly cookie 并重定向到干净 `/`。DSH 的 exact token grammar 仍只属于 Adapter；Rust 只验证通用 HTTP(S)、loopback、显式端口、根路径及无 userinfo/fragment。Windows 使用系统 `ShellExecuteW` 的 `open` verb，不把 URL 交给会回退打开文件夹的 `explorer.exe`；launcher helper 同时移除继承的 `CODEXHOST_*` 与 `CODEX_CLI_PATH`。Renderer、RPC 响应、诊断和复制内容都不能获得 URL/token；操作系统 opener 的瞬时 URL 参数属于同机同用户可信平台交接，不承诺抵御已能观察同用户进程的本地恶意程序。Legacy、外部 DSH、远程 Host、已关闭进程或 stale action 不显示或拒绝该入口；失败动作立即清除 Renderer capability 并触发复检。只要同一 owned process 仍有效，重复点击可重复执行认证跳转；Adapter close 必须同步清除 URL，native opener 最迟 10 秒返回或被终止。
+连接将同一 ChildProcess readiness 行验证的 bootstrap URL 只持久保留在 Adapter/Host 内存。公开 inspection 仅暴露无凭据的 `webUi.open=true` 能力；本地设置页点击专用 Host action 后，Host 通过 stdin 将 URL 交给通用 native loopback URL opener，再由操作系统打开浏览器，让 DSH 签发 HttpOnly cookie 并重定向到干净 `/`。DSH 的 exact token grammar 仍只属于 Adapter；Rust 只验证通用 HTTP(S)、loopback、显式端口、根路径及无 userinfo/fragment。Windows 使用系统 `ShellExecuteW` 的 `open` verb，不把 URL 交给会回退打开文件夹的 `explorer.exe`；launcher helper 同时移除继承的 `CODEXPLUS_*` 与 `CODEX_CLI_PATH`。Renderer、RPC 响应、诊断和复制内容都不能获得 URL/token；操作系统 opener 的瞬时 URL 参数属于同机同用户可信平台交接，不承诺抵御已能观察同用户进程的本地恶意程序。Legacy、外部 DSH、远程 Host、已关闭进程或 stale action 不显示或拒绝该入口；失败动作立即清除 Renderer capability 并触发复检。只要同一 owned process 仍有效，重复点击可重复执行认证跳转；Adapter close 必须同步清除 URL，native opener 最迟 10 秒返回或被终止。
 
 ### 5. 所有 Modern 信任边界都有有限工作量
 

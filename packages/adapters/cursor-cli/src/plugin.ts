@@ -1,13 +1,13 @@
-import { createHarnessInstaller } from "@codexhost/harness-discovery";
+import { createHarnessInstaller } from "@codexplus/harness-discovery";
 import { CURSOR_COMMAND_CATALOG } from "./slash-commands.js";
 import { createCursorInstallation } from "./installation.js";
 import { resolveCursorUninstaller } from "./uninstall.js";
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 import { CursorAccountStore, cursorDataDirectory } from "./accounts.js";
 import { CursorAdapter } from "./adapter.js";
 import { CursorNotInstalledError, resolveCursorExecutable } from "./command.js";
-import { BrokeredHarnessAdapter } from "@codexhost/harness-broker";
-import type { HarnessAdapter } from "@codexhost/harness-adapter";
+import { BrokeredHarnessAdapter } from "@codexplus/harness-broker";
+import type { HarnessAdapter } from "@codexplus/harness-adapter";
 
 export function createHarnessAdapter(context: HarnessPluginContext): HarnessAdapter {
   const environment = { ...context.environment };

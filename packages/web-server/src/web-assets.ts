@@ -13,8 +13,8 @@ import {
   type ClientAssets,
   type ClientSource,
   type ClientGraph,
-} from "@codexhost/dsh-web-backend/client-assets";
-import { readWebPluginBundle } from "@codexhost/dsh-web-backend/plugin-bundles";
+} from "@codexplus/dsh-web-backend/client-assets";
+import { readWebPluginBundle } from "@codexplus/dsh-web-backend/plugin-bundles";
 import {
   copyFileSync,
   existsSync,
@@ -147,7 +147,7 @@ const THEME_SCRIPT = `(() => {
   let preference = "system"
   let fontSize = 14
   try {
-    const saved = JSON.parse(localStorage.getItem('codexhost.web.preferences.v1:ui-theme') || 'null')
+    const saved = JSON.parse(localStorage.getItem('codexplus.web.preferences.v1:ui-theme') || 'null')
     if (['light', 'dark', 'system'].includes(saved?.user?.preference)) preference = saved.user.preference
     if (Number.isInteger(saved?.user?.fontSize) && saved.user.fontSize >= 10 && saved.user.fontSize <= 22) fontSize = saved.user.fontSize
   } catch {}

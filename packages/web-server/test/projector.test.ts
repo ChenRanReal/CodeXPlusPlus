@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 function newLog(): SessionLog {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-projector-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-projector-"));
   dirs.push(root);
   return new SessionLog(
     { version: 4, id: "session-test", createdAt: 0, isSeeded: false },

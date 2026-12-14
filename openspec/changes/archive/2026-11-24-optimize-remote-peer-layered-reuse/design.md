@@ -3,7 +3,7 @@
 ## Context
 
 - Hub 侧现状：`PeerHostManager` 为每个 Peer 建一个 `PeerHostClient`，它订阅远端 `/api/ch/v1/events`（只用来触发整机目录刷新），并把 `RemoteSessionOperation` 翻译成 `/api/ch/v1/rpc|snapshot|respond`。`RemoteSessions` 是所有 `web-remote:` 会话的门面（Desktop 远程与 Peer 共用），用 `readRemoteHistory` 整段读取、`followRemoteHistory` 1.5 秒轮询、`ChThreadView` 投影；`summary()` 固定 `attachmentInput: { enabled: false }`。
-- 直连现状：`ChSessions` 组合 `ChHostClient` + `ChRealtime` + `ChThreadHistory` + `ChHarnessCatalog` + `ChThreadTree` + `readSessionPage`（`codexhost/thread/catalog/read`）。这些类只依赖 `ChHostClient` 接口。
+- 直连现状：`ChSessions` 组合 `ChHostClient` + `ChRealtime` + `ChThreadHistory` + `ChHarnessCatalog` + `ChThreadTree` + `readSessionPage`（`codexplus/thread/catalog/read`）。这些类只依赖 `ChHostClient` 接口。
 - 远端附件现状：`ChSessions.uploadFile` → `ChFileInputs.upload`（归属校验）→ `WebFiles.upload`，凭证按 sessionId 绑定 1 小时；`session/prompt` 用 `ChFileInputs.prepare` 解析凭证；`WebFiles.bind(from, to)` 迁移凭证归属。
 - 前端：`threadTreeParentOf` 对 `remoteHost` 一律返回 null；`SessionHarnessIcon`/`HarnessSelect` 固定 `/harness-icons/<id>`；`ChatView` 对远程会话不解析图片路径。
 
@@ -92,7 +92,7 @@ export class PeerThreadSource {
 }
 ```
 
-- `listThreads`：循环 `readSessionPage(includeArchived=false)` 直到 `nextCatalogCursor` 为 null，最多 100 页，游标不前进报 `remote/read-failed`；并行 `tree.refresh()`，再 `tree.supplement` 补齐祖先。远端拒绝 `codexhost/thread/catalog/read`（`hostCode === -32601` 或 `host/method-unavailable`）时回退到 `thread/list` 分页（行为同现状，`ownershipAvailable=false`）；`tree/read` 失败时 `parents = {}`。
+- `listThreads`：循环 `readSessionPage(includeArchived=false)` 直到 `nextCatalogCursor` 为 null，最多 100 页，游标不前进报 `remote/read-failed`；并行 `tree.refresh()`，再 `tree.supplement` 补齐祖先。远端拒绝 `codexplus/thread/catalog/read`（`hostCode === -32601` 或 `host/method-unavailable`）时回退到 `thread/list` 分页（行为同现状，`ownershipAvailable=false`）；`tree/read` 失败时 `parents = {}`。
 - `history`：`new ChThreadHistory(host, { ...row, id: sessionId, cwd: "" }, harnessId, listener, origin, projector?.projectInput, projector?.projectImage, { hostThreadId: threadId })`。
 - `PeerHostManager` 在 `install` 时为每个启用的 client 创建 source，`close`/重装时关闭；新增 `client(hostId)` 与 `source(hostId)` 访问器（`hostId` 非 `remote-peer:` 返回 undefined）。
 
@@ -106,7 +106,7 @@ export class PeerThreadSource {
 - 列表：Peer 主机用 `source.listThreads()` 取代 `invoke({ kind: "list" })`；保留新建 Thread 未入目录时的 `createdEpoch` 保留逻辑。
 - 摘要（Peer 条目）：`harnessIdentity = { id, name: await source.catalog.name(id) }`（不再带 base64 `icon`）；`threadTreeParent = parent ? remoteSessionId(hostId, parent) : null`（仅当 parent 与子同属该 Peer）；`ownershipAvailable=false` 时沿用现有归属推断且不输出 `threadTreeParent`。
 - 读取与跟随：`read(id)` 对 Peer 条目调用 `source.history(...).refresh(force)`，视图存入 `entry.view`；队列与待处理审批取自 `view.ownerSnapshot`（`queue`、`interactions` 映射为 `{ ...request, id: requestId }` 后进入现有 `interactions()`），不再调用 `queue`/`read` 操作；`session/follow` 对 Peer 条目改为 `source.follow(threadId)` + `view.log.follow(...)`，`sink.onClose` 时释放；`session/page` 走 `ChThreadHistory.olderPage`。Desktop 远程仍走 `followRemoteHistory`。
-- 控制：`entry.controls` 由 `parseRemoteControls({ configuration: <codexhost/thread/inspect，每个视图读取一次、configure 后与 epoch 变化时失效>, nativeSettings: snapshot.configuration.native, inspection: await source.catalog.inspect(harnessId, row.cwd), harness: <catalog.list() 中的描述，不含 icon> })` 构造，继续由 `applyRemoteControls`、`remoteModelCatalog`、`selectRemoteModel` 消费。
+- 控制：`entry.controls` 由 `parseRemoteControls({ configuration: <codexplus/thread/inspect，每个视图读取一次、configure 后与 epoch 变化时失效>, nativeSettings: snapshot.configuration.native, inspection: await source.catalog.inspect(harnessId, row.cwd), harness: <catalog.list() 中的描述，不含 icon> })` 构造，继续由 `applyRemoteControls`、`remoteModelCatalog`、`selectRemoteModel` 消费。
 - 草稿：`RemoteProjectDraft.catalog` 改为接收加载函数 `catalog(load: () => Promise<Catalog>)`；Peer 草稿传 `() => source.catalog.models()`，Desktop 远程草稿传现有 `loadCatalog(target, call)`。
 - 归档：Peer 条目的 archive/unarchive 用 `source.tree.archive(threadId, archived, archivedIds, (child) => invoke({ kind: "archive", ... }))` 级联。
 - `PeerHostClient.call` 删除改造后无调用方的分支（预期 `list`、`read`、`projectHarnesses`、`inspectHarness`，以 grep 为准）。

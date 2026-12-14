@@ -5,7 +5,7 @@ import {
   subdirectoryNames,
   targetPath,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export const WORKBUDDY_MACOS_ELECTRON = "/Applications/WorkBuddy AI.app/Contents/MacOS/Electron";
 export const WORKBUDDY_MACOS_CLI =

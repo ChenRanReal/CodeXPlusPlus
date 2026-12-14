@@ -3,7 +3,7 @@ use crate::runtime_instance::write_descriptor;
 use std::net::TcpListener;
 use std::process::{Command, Stdio};
 
-const FIXTURE: &str = "CODEXHOST_LIFECYCLE_FIXTURE";
+const FIXTURE: &str = "CODEXPLUS_LIFECYCLE_FIXTURE";
 
 struct Temp(PathBuf);
 impl Temp {
@@ -79,7 +79,7 @@ fn refuses_unverified_live_generations_and_cleans_ended_ones() {
         (
             Path::new("/old/data"),
             reused.executable.as_path(),
-            "different CODEXHOST_DATA_DIR",
+            "different CODEXPLUS_DATA_DIR",
         ),
         (
             &temp.0,
@@ -115,7 +115,7 @@ fn launcher_fixture() {
     let Some(root) = std::env::var_os(FIXTURE).map(PathBuf::from) else {
         return;
     };
-    let bundle = std::env::var_os("CODEXHOST_TEST_CONTROLLER_BUNDLE").unwrap();
+    let bundle = std::env::var_os("CODEXPLUS_TEST_CONTROLLER_BUNDLE").unwrap();
     let legacy = root.join("legacy").exists();
     let managed = root.join("managed").exists();
     let path = root.join("runtime.json");
@@ -147,14 +147,14 @@ fn launcher_fixture() {
             &descriptor.nonce,
         ])
         .env(
-            "CODEXHOST_CONTROLLER_LIFECYCLE",
+            "CODEXPLUS_CONTROLLER_LIFECYCLE",
             if legacy { "0" } else { "1" },
         )
-        .env("CODEXHOST_DATA_DIR", &root)
+        .env("CODEXPLUS_DATA_DIR", &root)
         .env("HOME", &root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped());
-    let mut child = codexhost_platform::spawn_supervised(&mut command).unwrap();
+    let mut child = codexplus_platform::spawn_supervised(&mut command).unwrap();
     // Intentionally no Desktop executable is started. Only the orphaned Node is real.
     if !legacy {
         let controller = snapshot(child.id());
@@ -251,7 +251,7 @@ fn recovers_release_controller() {
 #[test]
 fn matches_replaced_linux_executable_only_when_unlinked() {
     let temp = Temp::new();
-    let expected = temp.0.join("codexhost");
+    let expected = temp.0.join("codexplus");
     fs::write(&expected, b"new").unwrap();
     let deleted = PathBuf::from(format!("{} (deleted)", expected.display()));
     assert_eq!(
@@ -260,7 +260,7 @@ fn matches_replaced_linux_executable_only_when_unlinked() {
     );
     #[cfg(target_os = "linux")]
     assert!(same_executable(&expected, &deleted));
-    let other = temp.0.join("other-codexhost (deleted)");
+    let other = temp.0.join("other-codexplus (deleted)");
     assert_ne!(
         stripped_deleted_executable(&other).as_deref(),
         Some(expected.as_path())

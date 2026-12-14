@@ -69,7 +69,7 @@ export function findCodexUsageBannerElements(owner: unknown): HTMLElement[] {
   return budget.remaining > 0 ? found : [];
 }
 
-const HIDDEN_ATTRIBUTE = "data-codexhost-usage-banner-hidden";
+const HIDDEN_ATTRIBUTE = "data-codexplus-usage-banner-hidden";
 
 export interface RendererCodexUsageBanner {
   /** Hide the banners currently inside `owner`; restore any no longer there. */

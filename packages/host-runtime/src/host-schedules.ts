@@ -14,7 +14,7 @@ import {
   type HostScheduleResult,
   type HostScheduleTask,
   type ClientThreadSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { replaceFile } from "./atomic-replace.js";
 import { rewriteDelegationMentionText } from "./delegation-mention-rewrite.js";
@@ -81,7 +81,7 @@ export function observeHostScheduleRun(
       ? soleTurn
       : undefined) ??
     (!attempt.turnId && !attempt.promptDigest ? soleTurn : undefined);
-  if (!turn || turn.codexhostTurnOutcome?.status === "unknown") return { status: "unknown" };
+  if (!turn || turn.codexplusTurnOutcome?.status === "unknown") return { status: "unknown" };
   switch (turn.status) {
     case "inProgress":
     case "running":

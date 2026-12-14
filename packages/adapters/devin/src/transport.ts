@@ -131,7 +131,7 @@ export class DevinTransport {
         this.#connection.initialize({
           protocolVersion: 1,
           clientCapabilities: { _meta: { "cognition.ai/revert": true } },
-          clientInfo: { name: "codexhost", version: "0.9.0" },
+          clientInfo: { name: "codexplus", version: "0.9.0" },
         }),
       );
       if (

@@ -3,7 +3,7 @@ import {
   IDLE_RELEASE_TIMEOUT_MINUTES_MIN,
   idleReleaseSettingsSchema,
   type IdleReleaseSettings,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   IDLE_RELEASE_CHANGE_EVENT,
   IDLE_RELEASE_STATUS_EVENT,

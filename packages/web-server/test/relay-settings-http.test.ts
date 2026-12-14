@@ -4,7 +4,7 @@ import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { it, type TestContext } from "node:test";
-import type { WebAccessState, WebRelayState } from "@codexhost/shared-contracts";
+import type { WebAccessState, WebRelayState } from "@codexplus/shared-contracts";
 import { readServiceOptions, saveServiceOptions } from "../src/background-service.ts";
 import { relayIdentity } from "../src/remote-relay/identity.ts";
 import { DataDir } from "../src/store.ts";
@@ -77,7 +77,7 @@ it("saves the switch without restarting, allows authenticated remote changes, an
   saveServiceOptions(data, { relay: "localhost:4498" });
   assert.equal(readServiceOptions(data).relayHost, "localhost:4498");
   const { call } = await server(t, data);
-  const access = (await call<WebAccessState>("codexhost/accessTokenGet")).value;
+  const access = (await call<WebAccessState>("codexplus/accessTokenGet")).value;
   assert.deepEqual(access.relay, {
     state: { status: "off" },
     kind: "self-hosted",
@@ -87,39 +87,39 @@ it("saves the switch without restarting, allows authenticated remote changes, an
   });
   for (const headers of [{ host: "phone.example" }, { "x-forwarded-for": "127.0.0.1" }]) {
     const auth = { authorization: `Bearer ${access.secret}`, ...headers };
-    const enabled = await call("codexhost/relaySet", { enabled: true }, auth);
+    const enabled = await call("codexplus/relaySet", { enabled: true }, auth);
     assert.equal(enabled.error, undefined);
     assert.equal(enabled.value.status, "connecting");
     assert.equal(readServiceOptions(data).relayEnabled, true);
-    const disabled = await call("codexhost/relaySet", { enabled: false }, auth);
+    const disabled = await call("codexplus/relaySet", { enabled: false }, auth);
     assert.equal(disabled.error, undefined);
     assert.equal(disabled.value.status, "off");
     assert.equal(readServiceOptions(data).relayEnabled, false);
   }
-  assert.equal((await call("codexhost/relaySet", { enabled: true })).value.status, "connecting");
+  assert.equal((await call("codexplus/relaySet", { enabled: true })).value.status, "connecting");
   assert.equal(readServiceOptions(data).relayEnabled, true);
   assert.ok(existsSync(data.path("remote-relay/identity.pem")));
   for (const args of [
     { enabled: true, kind: "official" },
     { enabled: false, kind: "self-hosted", host: "new.example.com" },
   ]) {
-    assert.equal((await call("codexhost/relaySet", args)).error.code, "relay/enabled");
+    assert.equal((await call("codexplus/relaySet", args)).error.code, "relay/enabled");
     assert.equal(readServiceOptions(data).relayEnabled, true);
     assert.equal(readServiceOptions(data).relayHost, "localhost:4498");
   }
-  assert.equal((await call("codexhost/relaySet", { enabled: false })).value.status, "off");
+  assert.equal((await call("codexplus/relaySet", { enabled: false })).value.status, "off");
   assert.equal(
-    (await call<WebAccessState>("codexhost/accessTokenGet")).value.secret,
+    (await call<WebAccessState>("codexplus/accessTokenGet")).value.secret,
     access.secret,
   );
   saveServiceOptions(data, { relay: "" });
   const cleared = await server(t, data);
   assert.equal(
-    (await cleared.call<WebAccessState>("codexhost/accessTokenGet")).value.relay?.customHost,
+    (await cleared.call<WebAccessState>("codexplus/accessTokenGet")).value.relay?.customHost,
     undefined,
   );
   assert.equal(
-    (await cleared.call("codexhost/relaySet", { enabled: true })).error.code,
+    (await cleared.call("codexplus/relaySet", { enabled: true })).error.code,
     "relay/not-configured",
   );
 });
@@ -140,10 +140,10 @@ it("validates address names per relay kind and never sends invitations to a self
   saveServiceOptions(data, { relay: `localhost:${relay.port}` });
   const { call } = await server(t, data, true, {
     NODE_EXTRA_CA_CERTS: certPath,
-    CODEXHOST_RELAY_ACME_DIRECTORY: ca.directory,
+    CODEXPLUS_RELAY_ACME_DIRECTORY: ca.directory,
   });
   for (const name of ["abc", "ALICE", "a-bc", "a".repeat(21)]) {
-    const result = await call("codexhost/relaySet", {
+    const result = await call("codexplus/relaySet", {
       enabled: true,
       kind: "official",
       name,
@@ -153,10 +153,10 @@ it("validates address names per relay kind and never sends invitations to a self
     assert.equal(readServiceOptions(data).relayEnabled, false);
   }
   for (const name of ["a.b", "-name", "name-", "a".repeat(64)]) {
-    const result = await call("codexhost/relaySet", { enabled: true, kind: "self-hosted", name });
+    const result = await call("codexplus/relaySet", { enabled: true, kind: "self-hosted", name });
     assert.ok(result.error);
   }
-  await call("codexhost/relaySet", {
+  await call("codexplus/relaySet", {
     enabled: true,
     kind: "self-hosted",
     name: "my-computer",
@@ -169,10 +169,10 @@ it("validates address names per relay kind and never sends invitations to a self
   assert.equal(requests[0]?.name, "my-computer");
   assert.equal(requests[0]?.invite, undefined);
   assert.equal(
-    (await call<WebAccessState>("codexhost/accessTokenGet")).value.relay?.customHostname,
+    (await call<WebAccessState>("codexplus/accessTokenGet")).value.relay?.customHostname,
     "alice.relay.test",
   );
-  await call("codexhost/relaySet", { enabled: false });
+  await call("codexplus/relaySet", { enabled: false });
   assert.equal(readServiceOptions(data).relayRegistrations[host]?.name, "my-computer");
   assert.equal(readServiceOptions(data).relayRegistrations[host]?.invite, undefined);
 });
@@ -182,14 +182,14 @@ it("does not create an identity or connect with --no-auth even when enabled", as
   data.writeJson("service.json", { relayHost: "localhost:4498", relayEnabled: true });
   const { call } = await server(t, data, false);
   for (const enabled of [true, false])
-    assert.equal((await call("codexhost/relaySet", { enabled })).error.code, "auth/disabled");
+    assert.equal((await call("codexplus/relaySet", { enabled })).error.code, "auth/disabled");
   assert.equal(existsSync(data.path("remote-relay/identity.pem")), false);
 });
 
 it("defaults to official and saves validated self-hosted settings live through the local RPC", async (t) => {
   const data = fixture(t);
   const { call } = await server(t, data);
-  const initial = (await call<WebAccessState>("codexhost/accessTokenGet")).value;
+  const initial = (await call<WebAccessState>("codexplus/accessTokenGet")).value;
   assert.equal(initial.relay?.kind, "official");
   assert.equal(initial.relay?.officialHost, "relay.chost.dev");
   assert.equal(initial.relay?.enabled, false);
@@ -204,12 +204,12 @@ it("defaults to official and saves validated self-hosted settings live through t
     "a_b.example.com",
     "relay.example.com ",
   ]) {
-    const result = await call("codexhost/relaySet", { enabled: false, kind: "self-hosted", host });
+    const result = await call("codexplus/relaySet", { enabled: false, kind: "self-hosted", host });
     assert.ok(result.error, host);
     assert.equal(readServiceOptions(data).relayHost, undefined);
   }
   const remote = await call(
-    "codexhost/relaySet",
+    "codexplus/relaySet",
     { enabled: false, kind: "self-hosted", host: "RELAY.example.com" },
     { host: "phone.example", authorization: `Bearer ${initial.secret}` },
   );
@@ -217,13 +217,13 @@ it("defaults to official and saves validated self-hosted settings live through t
   assert.equal(remote.value.status, "off");
   assert.equal(readServiceOptions(data).relayHost, "relay.example.com");
   assert.equal(
-    (await call<WebAccessState>("codexhost/accessTokenGet")).value.secret,
+    (await call<WebAccessState>("codexplus/accessTokenGet")).value.secret,
     initial.secret,
   );
-  await call("codexhost/relaySet", { enabled: false, kind: "official" });
+  await call("codexplus/relaySet", { enabled: false, kind: "official" });
   assert.equal(readServiceOptions(data).relayHost, "relay.example.com");
   assert.equal(
-    (await call<WebAccessState>("codexhost/accessTokenGet")).value.relay?.kind,
+    (await call<WebAccessState>("codexplus/accessTokenGet")).value.relay?.kind,
     "official",
   );
 });

@@ -1,4 +1,4 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import type { RequestPermissionRequest, RequestPermissionResponse } from "@agentclientprotocol/sdk";
 import type {
   HostApprovalAction,
@@ -12,14 +12,14 @@ import type {
   HostTextQuestion,
   HostToolExecutionItem,
   HostToolOutput,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostInteractionIdSchema,
   hostItemIdSchema,
   type HostItemId,
   type HostTurnId,
   type JsonValue,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

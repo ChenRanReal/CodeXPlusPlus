@@ -2,7 +2,7 @@
 
 ### Requirement: Local DSH Web profile is the runtime source of truth
 
-The DeepSeek Harness Adapter SHALL use a managed authenticated loopback Web Remote started from the user's local DSH Web profile, and SHALL start it only for executables at or above `0.1.7-rc.1`. The verified list SHALL contain only versions whose native lifecycle Gates pass, currently `0.1.7-rc.1`, `0.1.7-rc.2`, `0.2.0-rc.1`, and `0.2.0-rc.2`; other normative SemVer versions at or above the minimum MUST pass the V4 native protocol checks before being reported ready. codexhost MUST NOT substitute a private Cordis composition, credentials provider, Skill catalog, or Native Session store, and MUST NOT attach through the retired Legacy Host protocol.
+The DeepSeek Harness Adapter SHALL use a managed authenticated loopback Web Remote started from the user's local DSH Web profile, and SHALL start it only for executables at or above `0.1.7-rc.1`. The verified list SHALL contain only versions whose native lifecycle Gates pass, currently `0.1.7-rc.1`, `0.1.7-rc.2`, `0.2.0-rc.1`, and `0.2.0-rc.2`; other normative SemVer versions at or above the minimum MUST pass the V4 native protocol checks before being reported ready. codexplus MUST NOT substitute a private Cordis composition, credentials provider, Skill catalog, or Native Session store, and MUST NOT attach through the retired Legacy Host protocol.
 
 #### Scenario: Supported DSH Web is already running externally
 - **WHEN** the configured loopback endpoint exposes the recognized unauthenticated DSH Web fingerprint
@@ -11,12 +11,12 @@ The DeepSeek Harness Adapter SHALL use a managed authenticated loopback Web Remo
 
 #### Scenario: DSH Web is not running
 - **WHEN** a local command reporting a normative SemVer version at or above `0.1.7-rc.1` is available
-- **THEN** codexhost SHALL start `web --no-open --host 127.0.0.1 --port 0`, authenticate its managed Web and wait a bounded time
+- **THEN** codexplus SHALL start `web --no-open --host 127.0.0.1 --port 0`, authenticate its managed Web and wait a bounded time
 - **AND** it SHALL validate the V4 native protocol before reporting ready
 
 #### Scenario: Installed DSH is older than the V4 line
 - **WHEN** the local command reports a normative SemVer version below `0.1.7-rc.1`
-- **THEN** codexhost SHALL NOT start DSH Web and SHALL report `unsupported` with the minimum version and an upgrade command
+- **THEN** codexplus SHALL NOT start DSH Web and SHALL report `unsupported` with the minimum version and an upgrade command
 - **AND** it MUST NOT upgrade the CLI or modify native Sessions
 
 #### Scenario: Endpoint belongs to another service
@@ -69,14 +69,14 @@ The Adapter SHALL discover the selectable Permission Mode catalog from the proce
 #### Scenario: Native permission state cannot be confirmed
 - **WHEN** the catalog, command capability, projection, or post-selection readback is missing, malformed, or inconsistent
 - **THEN** the affected inspection, open, read, or selection SHALL fail closed
-- **AND** codexhost SHALL NOT report the requested mode optimistically
+- **AND** codexplus SHALL NOT report the requested mode optimistically
 
 ### Requirement: Native turn operations remain truthful
 The Adapter SHALL map native prompt, cancellation, text, Reasoning, Tool, structured Diff, Usage, and terminal events to existing Harness contracts. It SHALL fail explicitly when the local Host rejects an operation or emits an unsupported interactive request.
 
 #### Scenario: Full-profile tool executes
 - **WHEN** the active local DSH profile invokes any registered tool and emits its standard Tool events
-- **THEN** codexhost SHALL project the Tool lifecycle generically
+- **THEN** codexplus SHALL project the Tool lifecycle generically
 - **AND** the tool's availability and behavior SHALL remain owned by DSH
 
 #### Scenario: Active turn requests an unsupported interaction
@@ -108,5 +108,5 @@ The Adapter SHALL map native prompt, cancellation, text, Reasoning, Tool, struct
 - **AND** it SHALL NOT accept a late answer across Turns or recreate the question when the Session resumes
 
 #### Scenario: Native cancellation is accepted
-- **WHEN** codexhost cancels an active DeepSeek Turn and the Host accepts `session.cancel`
+- **WHEN** codexplus cancels an active DeepSeek Turn and the Host accepts `session.cancel`
 - **THEN** the Adapter SHALL accept cancellation and complete the Turn exactly once from authoritative native state

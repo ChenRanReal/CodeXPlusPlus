@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { nativeSessionRefSchema, nativeTurnRefSchema } from "@codexhost/shared-contracts";
+import { nativeSessionRefSchema, nativeTurnRefSchema } from "@codexplus/shared-contracts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AntigravityAdapter } from "../src/antigravity-adapter.js";
 import { readDerivationBoundaries } from "../src/fork.js";

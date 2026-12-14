@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { JsonObject, RoutedHarnessId } from "@codexhost/protocol-core";
+import type { JsonObject, RoutedHarnessId } from "@codexplus/protocol-core";
 
 import { defaultDelegationWatchDirectory } from "./delegation-watch-store.js";
 import { DelegationControlError } from "./delegation-types.js";

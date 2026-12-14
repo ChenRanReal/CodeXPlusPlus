@@ -2,7 +2,7 @@ import {
   webUiExtensionInstallSchema,
   webUiExtensionEnabledSchema,
   webUiExtensionRemoveSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { RpcError, type RpcRegistry, type RpcContext } from "./transport.ts";
 import type { WebUiExtensions } from "./ui-extensions.ts";
 
@@ -27,23 +27,23 @@ export function registerUiExtensionRpc(rpc: RpcRegistry, extensions: WebUiExtens
       );
     }
   };
-  rpc.register("codexhost/uiExtensions/list", (_args, context) => {
+  rpc.register("codexplus/uiExtensions/list", (_args, context) => {
     authenticated(context);
     return extensions.state();
   });
-  rpc.register("codexhost/uiExtensions/install", (args, context) =>
+  rpc.register("codexplus/uiExtensions/install", (args, context) =>
     mutate(context, () => {
       const { spec, registry } = webUiExtensionInstallSchema.parse(args);
       return extensions.install(spec, registry);
     }),
   );
-  rpc.register("codexhost/uiExtensions/setEnabled", (args, context) =>
+  rpc.register("codexplus/uiExtensions/setEnabled", (args, context) =>
     mutate(context, () => {
       const { id, enabled } = webUiExtensionEnabledSchema.parse(args);
       return extensions.setEnabled(id, enabled);
     }),
   );
-  rpc.register("codexhost/uiExtensions/remove", (args, context) =>
+  rpc.register("codexplus/uiExtensions/remove", (args, context) =>
     mutate(context, () => extensions.remove(webUiExtensionRemoveSchema.parse(args).id)),
   );
 }

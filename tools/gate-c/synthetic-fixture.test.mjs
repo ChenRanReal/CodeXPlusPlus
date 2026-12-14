@@ -24,7 +24,7 @@ describe("Gate C local evidence and synthetic fixture", () => {
   });
 
   it("writes the explicit fixture in repository Prettier format", async () => {
-    const parent = path.join(repositoryRoot, ".codexhost");
+    const parent = path.join(repositoryRoot, ".codexplus");
     fs.mkdirSync(parent, { recursive: true });
     const directory = fs.mkdtempSync(path.join(parent, "gate-c-fixture-test-"));
     try {

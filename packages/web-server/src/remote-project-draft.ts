@@ -8,7 +8,7 @@ import {
   harnessModelRefKey,
   harnessPluginRouteSchema,
   type RemoteSessionOperation,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { groupOf } from "./harnesses.ts";
 import { type ModelSelection } from "./ch-harness-catalog.ts";
 import { defaultProjections } from "./session-log.ts";

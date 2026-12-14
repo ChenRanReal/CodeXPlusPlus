@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { open, readFile, rm, type FileHandle } from "node:fs/promises";
 
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 import { replaceFile } from "./atomic-replace.js";
@@ -12,7 +12,7 @@ import { replaceFile } from "./atomic-replace.js";
  *
  * Official Threads keep their section and order in the official app-server. External
  * Threads have no official record, so the Host keeps their placement here. The file is
- * separate from Thread records on purpose: an older codexhost ignores it instead of
+ * separate from Thread records on purpose: an older codexplus ignores it instead of
  * quarantining Thread records that carry an unknown field.
  */
 

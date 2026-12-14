@@ -1,4 +1,4 @@
-import { harnessInspectionSchema } from "@codexhost/shared-contracts";
+import { harnessInspectionSchema } from "@codexplus/shared-contracts";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { Inspection } from "../src/harnesses.ts";

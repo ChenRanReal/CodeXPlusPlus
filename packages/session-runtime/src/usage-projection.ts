@@ -1,4 +1,4 @@
-import type { ThreadUsageInspection, ThreadUsageSnapshot } from "@codexhost/shared-contracts";
+import type { ThreadUsageInspection, ThreadUsageSnapshot } from "@codexplus/shared-contracts";
 
 import type { SessionLog } from "./session-log.js";
 
@@ -46,7 +46,7 @@ export function projectTokenUsage(usage: InputUsage | null) {
 export function applyUsageProjections(log: SessionLog, value: ThreadUsageInspection): void {
   const { usage, accountCredits } = value;
   log.setProjection(
-    "codexhostUsage",
+    "codexplusUsage",
     usage !== null || accountCredits !== undefined
       ? { usage, ...(accountCredits === undefined ? {} : { accountCredits }) }
       : null,

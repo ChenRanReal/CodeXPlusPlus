@@ -1,4 +1,4 @@
-import type { ThreadUsageSnapshot } from "@codexhost/shared-contracts";
+import type { ThreadUsageSnapshot } from "@codexplus/shared-contracts";
 import createElement from "lucide/dist/esm/createElement.mjs";
 import Activity from "lucide/dist/esm/icons/activity.mjs";
 
@@ -315,7 +315,7 @@ function addDetailRow(parent: HTMLElement, label: string, value: string): void {
 function addGroupHeading(parent: HTMLElement, label: string): void {
   const heading = document.createElement("div");
   heading.textContent = label;
-  heading.dataset.codexhostUsageGroup = "";
+  heading.dataset.codexplusUsageGroup = "";
   heading.style.fontSize = "11px";
   heading.style.fontWeight = "600";
   heading.style.letterSpacing = "0.02em";
@@ -535,7 +535,7 @@ export function mountRendererUsageControl(
   const messages = rendererUsageMessages(locale);
 
   const root = document.createElement("div");
-  root.dataset.codexhostUsageControl = composerId;
+  root.dataset.codexplusUsageControl = composerId;
   root.className = "relative min-w-0";
   root.style.display = "none";
   root.style.alignItems = "center";
@@ -570,13 +570,13 @@ export function mountRendererUsageControl(
   trigger.style.letterSpacing = "0";
 
   const icon = document.createElement("span");
-  icon.dataset.codexhostUsageIcon = "";
+  icon.dataset.codexplusUsageIcon = "";
   icon.style.display = "none";
   icon.style.alignItems = "center";
   icon.append(createElement(Activity, { width: 16, height: 16, "aria-hidden": "true" }));
 
   const label = document.createElement("span");
-  label.dataset.codexhostUsageLabel = "";
+  label.dataset.codexplusUsageLabel = "";
   label.style.display = "inline-block";
   label.style.maxWidth = "100%";
   label.style.overflow = "hidden";

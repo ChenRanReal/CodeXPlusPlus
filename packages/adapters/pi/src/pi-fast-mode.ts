@@ -5,8 +5,8 @@ import path from "node:path";
 
 import type { PiNativeModel } from "./pi-model-catalog.js";
 
-export const PI_FAST_COMMAND = "codexhost-fast-mode";
-export const PI_FAST_ACK = "codexhost-fast-mode:";
+export const PI_FAST_COMMAND = "codexplus-fast-mode";
+export const PI_FAST_ACK = "codexplus-fast-mode:";
 
 /** Loaded explicitly by Host, never installed in Pi's global settings. Off is inert. */
 export const PI_FAST_EXTENSION = `export default function(pi) {
@@ -60,8 +60,8 @@ export const PI_FAST_EXTENSION = `export default function(pi) {
 export async function ensurePiFastExtension(environment: NodeJS.ProcessEnv): Promise<string> {
   const digest = createHash("sha256").update(PI_FAST_EXTENSION).digest("hex").slice(0, 16);
   const dataDirectory =
-    environment.CODEXHOST_DATA_DIR ??
-    path.join(environment.HOME ?? environment.USERPROFILE ?? homedir(), ".codexhost");
+    environment.CODEXPLUS_DATA_DIR ??
+    path.join(environment.HOME ?? environment.USERPROFILE ?? homedir(), ".codexplus");
   const directory = path.resolve(dataDirectory, "extensions", "pi-codex-fast");
   const file = path.join(directory, `${digest}.mjs`);
   if ((await readFile(file, "utf8").catch(() => "")) === PI_FAST_EXTENSION) return file;

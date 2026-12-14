@@ -73,7 +73,7 @@ function stubApi(start: (input: DelegationStartInput) => Promise<{ threadId: str
 
 describe("source control routes", () => {
   it("runs the add -> poll -> inbox -> writeback chain without exposing the token", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "codexhost-sources-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "codexplus-sources-"));
     const calls: GithubCall[] = [];
     const started: DelegationStartInput[] = [];
     const api = stubApi(async (input) => {
@@ -285,7 +285,7 @@ describe("source CLI commands", () => {
   });
 
   it("sends a review body from --body-file and rejects unknown options", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "codexhost-source-cli-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "codexplus-source-cli-"));
     const file = path.join(directory, "analysis.md");
     await writeFile(file, "Cause: null dereference\n");
     const seen: Array<{ path: string; body: unknown }> = [];

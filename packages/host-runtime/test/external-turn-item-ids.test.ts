@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { REASONING_TRANSCRIPT_COMMAND } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { REASONING_TRANSCRIPT_COMMAND } from "@codexplus/shared-contracts";
 
 import { reconcileExternalTurnItemIds } from "../src/external-turn-item-ids.js";
 
@@ -44,7 +44,7 @@ describe("external Turn Item ID reconciliation", () => {
       ),
       status: "interrupted",
       durationMs: 71,
-      codexhostFileOperations: [
+      codexplusFileOperations: [
         { beforeItemId: "native-r-summary", item: { id: "native-edit", type: "fileChange" } },
       ],
     };
@@ -61,7 +61,7 @@ describe("external Turn Item ID reconciliation", () => {
           { ...transcript("live-r", "working"), status: "completed", durationMs: 37 },
           { ...answer("live-a", "done\n"), phase: "final_answer" },
         ],
-        codexhostFileOperations: [
+        codexplusFileOperations: [
           { beforeItemId: "live-r-summary", item: { id: "native-edit", type: "fileChange" } },
         ],
       },
@@ -170,11 +170,11 @@ describe("external Turn Item ID reconciliation", () => {
   it("uses native text for media-projected answers without changing their rewritten text", () => {
     const live = {
       ...answer("live-a", "![plot](live-url)"),
-      codexhostNativeText: "![plot](plot.png)",
+      codexplusNativeText: "![plot](plot.png)",
     };
     const native = {
       ...answer("native-a", "![plot](history-url)"),
-      codexhostNativeText: "![plot](plot.png)\n",
+      codexplusNativeText: "![plot](plot.png)\n",
     };
     expect(reconcile([live], [native])).toEqual([{ ...native, id: "live-a" }]);
     expect(reconcile([answer("live-a", live.text)], [native])).toEqual([native]);

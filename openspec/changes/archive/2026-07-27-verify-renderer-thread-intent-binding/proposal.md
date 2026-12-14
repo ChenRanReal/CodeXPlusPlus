@@ -1,6 +1,6 @@
 ## Why
 
-codexhost 需要先证明一个最小且真实的事实：用户在 Codex UI 为当前新会话选择 Harness 后，Renderer 能把该选择写入本次真实创建 Request，Host 能据此决定请求继续进入官方 Codex，还是改由本地 Pi 处理。此前 Gate B 把多 Composer 并发、完整草稿状态机、公共契约提升和发布级证据都作为前置条件，超过了关闭这一技术事实所需的范围。
+codexplus 需要先证明一个最小且真实的事实：用户在 Codex UI 为当前新会话选择 Harness 后，Renderer 能把该选择写入本次真实创建 Request，Host 能据此决定请求继续进入官方 Codex，还是改由本地 Pi 处理。此前 Gate B 把多 Composer 并发、完整草稿状态机、公共契约提升和发布级证据都作为前置条件，超过了关闭这一技术事实所需的范围。
 
 ## What Changes
 

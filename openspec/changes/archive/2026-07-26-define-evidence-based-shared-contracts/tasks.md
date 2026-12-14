@@ -1,6 +1,6 @@
 ## 1. 证据与公共模块边界
 
-- [x] 1.1 复核已提交 Gate A app-server Fixture、Gate C 结论文档和 HarnessAdapter/持久化设计，只记录本变更采用的 Envelope、ID、Native Ref 和错误结构事实，不读取 `.codexhost/gate-c/`或用户本地数据
+- [x] 1.1 复核已提交 Gate A app-server Fixture、Gate C 结论文档和 HarnessAdapter/持久化设计，只记录本变更采用的 Envelope、ID、Native Ref 和错误结构事实，不读取 `.codexplus/gate-c/`或用户本地数据
 - [x] 1.2 在 `packages/shared-contracts/src/`建立 `json-value.ts`、`ids.ts`、`json-rpc.ts`、`native-refs.ts`和 `errors.ts`职责边界，并通过根 `index.ts`提供 additive 公共导出
 - [x] 1.3 保持现有 `WORKSPACE_CONTRACT_VERSION`和 `./version`导出不变，确认本变更未增加 package subpath、Runtime dependency或其他内部 package 依赖
 
@@ -25,7 +25,7 @@
 
 - [x] 4.1 实现 strict `NativeSessionRef`、`NativeTurnRef`和 `NativeCheckpointRef` V1 Schema，包含 Harness/Session归属、专属 Key、可选 JSON locator和 `formatVersion: 1`
 - [x] 4.2 增加三类 Ref 正反例，覆盖 opaque locator、Turn/Checkpoint类型隔离、未知版本、空白身份、V1 未声明顶层字段和不可序列化 locator
-- [x] 4.3 实现 strict `CodexhostError`基础 Schema，固定 code、message、retryable和可选 diagnostic结构，但不加入 HarnessAdapter、Mapping Store、Bridge或 Protocol Core领域 code enum
+- [x] 4.3 实现 strict `CodexplusError`基础 Schema，固定 code、message、retryable和可选 diagnostic结构，但不加入 HarnessAdapter、Mapping Store、Bridge或 Protocol Core领域 code enum
 - [x] 4.4 增加错误结构正反例和领域 Schema 可在不修改公共结构的前提下收窄 code 的测试
 - [x] 4.5 审计 Native Ref和错误 Fixture不包含 Transcript、Prompt、Tool输出、Diff、凭据、完整本地 locator或其他真实用户数据
 

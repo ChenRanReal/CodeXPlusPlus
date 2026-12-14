@@ -46,28 +46,28 @@ fn script(request: &Request) -> Result<String, Box<dyn Error>> {
     // The login shell has loaded the user's version manager. Existing installations keep
     // their recorded runtime ahead of that default, provided the executable still exists.
     // The version gate follows the published npm engines: >=22.19.0 <23.0.0 || >=24.0.0.
-    let node = r#"if [ -n "${CODEXHOST_HOST_NODE_PATH:-}" ] && [ -x "$CODEXHOST_HOST_NODE_PATH" ]; then PATH="$(dirname "$CODEXHOST_HOST_NODE_PATH"):$PATH"; export PATH; fi;
+    let node = r#"if [ -n "${CODEXPLUS_HOST_NODE_PATH:-}" ] && [ -x "$CODEXPLUS_HOST_NODE_PATH" ]; then PATH="$(dirname "$CODEXPLUS_HOST_NODE_PATH"):$PATH"; export PATH; fi;
 command -v node >/dev/null 2>&1 || exit 45;
 node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major >= 24 || (major === 22 && minor >= 19) ? 0 : 1)' >/dev/null 2>&1 || exit 55;
 "#;
     // With a damaged installation SSH sessions fall through to stock Codex, which then owns the
     // control socket. There is no managed service to stop in that case; starting replaces it.
-    let stock = "codexhost remote status 2>/dev/null | grep -q '\"protocol\": \"stock-codex\"'";
+    let stock = "codexplus remote status 2>/dev/null | grep -q '\"protocol\": \"stock-codex\"'";
     // The desktop reconnects while the service starts, and on a slow computer the two can replace
     // each other's listener for a while, outlasting the start command's own wait. What matters
     // is that a managed service ends up running, so look again before reporting a failed start.
-    let started = "{ sleep 20; codexhost remote status 2>/dev/null | grep -q '\"protocol\": \"codexhost\"'; } || { sleep 20; codexhost remote status 2>/dev/null | grep -q '\"protocol\": \"codexhost\"'; }";
+    let started = "{ sleep 20; codexplus remote status 2>/dev/null | grep -q '\"protocol\": \"codexplus\"'; } || { sleep 20; codexplus remote status 2>/dev/null | grep -q '\"protocol\": \"codexplus\"'; }";
     // One installation at a time. A dropped connection can kill the script before it releases
     // the lock, and nothing else would ever remove it, so a lock older than any run can last
     // (runs are limited to five minutes) is taken over.
-    let lock = "mkdir -p \"$HOME/.codexhost\"; L=\"$HOME/.codexhost/ssh-setup.lock\"; mkdir \"$L\" 2>/dev/null || { [ -n \"$(find \"$L\" -maxdepth 0 -mmin +15 2>/dev/null)\" ] && rmdir \"$L\" 2>/dev/null && mkdir \"$L\" 2>/dev/null; } || exit 49; trap 'rmdir \"$L\"' EXIT; ";
-    let probe = "if [ -f \"$HOME/.codexhost/remote/manifest.json\" ]; then printf '\\n__CODEXHOST_SSH_STATE__=installed\\n'; else printf '\\n__CODEXHOST_SSH_STATE__=not-installed\\n'; fi";
+    let lock = "mkdir -p \"$HOME/.codexplus\"; L=\"$HOME/.codexplus/ssh-setup.lock\"; mkdir \"$L\" 2>/dev/null || { [ -n \"$(find \"$L\" -maxdepth 0 -mmin +15 2>/dev/null)\" ] && rmdir \"$L\" 2>/dev/null && mkdir \"$L\" 2>/dev/null; } || exit 49; trap 'rmdir \"$L\"' EXIT; ";
+    let probe = "if [ -f \"$HOME/.codexplus/remote/manifest.json\" ]; then printf '\\n__CODEXPLUS_SSH_STATE__=installed\\n'; else printf '\\n__CODEXPLUS_SSH_STATE__=not-installed\\n'; fi";
     match request.action.as_str() {
         "inspect" => Ok(probe.into()),
         "install" => {
             let version = release_version(request)?;
             Ok(format!(
-                "{node}set -e; {lock}[ ! -f \"$HOME/.codexhost/remote/manifest.json\" ] || exit 43; case $(uname -s) in Darwin|Linux) ;; *) exit 44;; esac; command -v npm >/dev/null 2>&1 || exit 56; command -v codex >/dev/null 2>&1 || exit 57; npm install -g @codexhost/cli@{version} >/dev/null 2>&1 || exit 46; codexhost remote install >/dev/null 2>&1 || exit 47; codexhost remote start >/dev/null 2>&1 || {started} || exit 48; printf '\\n__CODEXHOST_SSH_STATE__=installed\\n'"
+                "{node}set -e; {lock}[ ! -f \"$HOME/.codexplus/remote/manifest.json\" ] || exit 43; case $(uname -s) in Darwin|Linux) ;; *) exit 44;; esac; command -v npm >/dev/null 2>&1 || exit 56; command -v codex >/dev/null 2>&1 || exit 57; npm install -g @codexplus/cli@{version} >/dev/null 2>&1 || exit 46; codexplus remote install >/dev/null 2>&1 || exit 47; codexplus remote start >/dev/null 2>&1 || {started} || exit 48; printf '\\n__CODEXPLUS_SSH_STATE__=installed\\n'"
             ))
         }
         // For services too old to update themselves. A newer CLI refuses to stop an installation
@@ -76,7 +76,7 @@ node -e 'const [major, minor] = process.versions.node.split(".").map(Number); pr
         "update" => {
             let version = release_version(request)?;
             Ok(format!(
-                "{node}set -e; {lock}[ -f \"$HOME/.codexhost/remote/manifest.json\" ] || exit 52; command -v npm >/dev/null 2>&1 || exit 56; npm view @codexhost/cli@{version} version --fetch-retries=0 --fetch-timeout=30000 >/dev/null 2>&1 || exit 53; if command -v codexhost >/dev/null; then codexhost remote stop >/dev/null 2>&1 || true; fi; npm install -g @codexhost/cli@{version} >/dev/null 2>&1 || {{ codexhost remote start >/dev/null 2>&1 || true; exit 46; }}; command -v codexhost >/dev/null || exit 54; codexhost remote install >/dev/null 2>&1 || exit 47; codexhost remote stop >/dev/null 2>&1 || {stock} || exit 50; codexhost remote start >/dev/null 2>&1 || {started} || exit 48; printf '\\n__CODEXHOST_SSH_STATE__=installed\\n'"
+                "{node}set -e; {lock}[ -f \"$HOME/.codexplus/remote/manifest.json\" ] || exit 52; command -v npm >/dev/null 2>&1 || exit 56; npm view @codexplus/cli@{version} version --fetch-retries=0 --fetch-timeout=30000 >/dev/null 2>&1 || exit 53; if command -v codexplus >/dev/null; then codexplus remote stop >/dev/null 2>&1 || true; fi; npm install -g @codexplus/cli@{version} >/dev/null 2>&1 || {{ codexplus remote start >/dev/null 2>&1 || true; exit 46; }}; command -v codexplus >/dev/null || exit 54; codexplus remote install >/dev/null 2>&1 || exit 47; codexplus remote stop >/dev/null 2>&1 || {stock} || exit 50; codexplus remote start >/dev/null 2>&1 || {started} || exit 48; printf '\\n__CODEXPLUS_SSH_STATE__=installed\\n'"
             ))
         }
         // A damaged installation is exactly what the CLI refuses to stop, so the first stop is
@@ -89,30 +89,30 @@ node -e 'const [major, minor] = process.versions.node.split(".").map(Number); pr
             // Host directory is otherwise recovered only from the profile environment, which a
             // damaged installation may have lost; without it the reinstalled SSH Host would
             // silently bridge to a different shared owner. A malformed value fails closed.
-            let opt_ins = r#"CH_OPT_INS=$(node -e 'const fs = require("node:fs"), path = require("node:path"); try { const manifest = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); const session = manifest.executionSession; if (session !== undefined && session !== "ssh" && session !== "desktop") process.exit(1); const shared = manifest.sharedDataDirectory; if (shared !== undefined && (typeof shared !== "string" || !path.isAbsolute(shared) || /[\0\n\r]/.test(shared))) process.exit(1); process.stdout.write([session === "desktop" ? "desktop" : "", shared === undefined ? "" : shared].join("\n")); } catch (error) { if (error.code !== "ENOENT") process.exit(1); }' "$HOME/.codexhost/remote/manifest.json" 2>/dev/null) || exit 47; CH_SESSION=$(printf '%s\n' "$CH_OPT_INS" | sed -n 1p); CH_SHARED=$(printf '%s\n' "$CH_OPT_INS" | sed -n 2p); "#;
+            let opt_ins = r#"CH_OPT_INS=$(node -e 'const fs = require("node:fs"), path = require("node:path"); try { const manifest = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); const session = manifest.executionSession; if (session !== undefined && session !== "ssh" && session !== "desktop") process.exit(1); const shared = manifest.sharedDataDirectory; if (shared !== undefined && (typeof shared !== "string" || !path.isAbsolute(shared) || /[\0\n\r]/.test(shared))) process.exit(1); process.stdout.write([session === "desktop" ? "desktop" : "", shared === undefined ? "" : shared].join("\n")); } catch (error) { if (error.code !== "ENOENT") process.exit(1); }' "$HOME/.codexplus/remote/manifest.json" 2>/dev/null) || exit 47; CH_SESSION=$(printf '%s\n' "$CH_OPT_INS" | sed -n 1p); CH_SHARED=$(printf '%s\n' "$CH_OPT_INS" | sed -n 2p); "#;
             Ok(format!(
-                "{node}set -e; command -v codexhost >/dev/null 2>&1 || exit 58; {lock}{opt_ins}set -- remote install; [ \"$CH_SESSION\" != desktop ] || set -- \"$@\" --session desktop; [ -z \"$CH_SHARED\" ] || set -- \"$@\" --shared-data \"$CH_SHARED\"; codexhost remote stop >/dev/null 2>&1 || true; codexhost remote uninstall >/dev/null 2>&1 || exit 51; codexhost \"$@\" >/dev/null 2>&1 || exit 47; codexhost remote stop >/dev/null 2>&1 || {stock} || exit 50; codexhost remote start >/dev/null 2>&1 || {started} || exit 48; printf '\\n__CODEXHOST_SSH_STATE__=installed\\n'"
+                "{node}set -e; command -v codexplus >/dev/null 2>&1 || exit 58; {lock}{opt_ins}set -- remote install; [ \"$CH_SESSION\" != desktop ] || set -- \"$@\" --session desktop; [ -z \"$CH_SHARED\" ] || set -- \"$@\" --shared-data \"$CH_SHARED\"; codexplus remote stop >/dev/null 2>&1 || true; codexplus remote uninstall >/dev/null 2>&1 || exit 51; codexplus \"$@\" >/dev/null 2>&1 || exit 47; codexplus remote stop >/dev/null 2>&1 || {stock} || exit 50; codexplus remote start >/dev/null 2>&1 || {started} || exit 48; printf '\\n__CODEXPLUS_SSH_STATE__=installed\\n'"
             ))
         }
         "uninstall" => {
             let package_check = if request.uninstall_package {
                 r#"command -v npm >/dev/null 2>&1 || exit 56;
 NPM_ROOT=$(npm root --global 2>/dev/null) || exit 59;
-CLI=$(command -v codexhost) || exit 58;
-node -e 'const fs = require("node:fs"), path = require("node:path"); try { const expected = path.join(process.argv[1], "@codexhost/cli/bin/codexhost.js"); process.exit(fs.realpathSync(expected) === fs.realpathSync(process.argv[2]) ? 0 : 1); } catch { process.exit(1); }' "$NPM_ROOT" "$CLI" >/dev/null 2>&1 || exit 59;
+CLI=$(command -v codexplus) || exit 58;
+node -e 'const fs = require("node:fs"), path = require("node:path"); try { const expected = path.join(process.argv[1], "@codexplus/cli/bin/codexplus.js"); process.exit(fs.realpathSync(expected) === fs.realpathSync(process.argv[2]) ? 0 : 1); } catch { process.exit(1); }' "$NPM_ROOT" "$CLI" >/dev/null 2>&1 || exit 59;
 "#
             } else {
                 ""
             };
             let package_remove = if request.uninstall_package {
-                "npm uninstall --global @codexhost/cli >/dev/null 2>&1 || exit 60; [ ! -e \"$NPM_ROOT/@codexhost/cli/package.json\" ] || exit 60;"
+                "npm uninstall --global @codexplus/cli >/dev/null 2>&1 || exit 60; [ ! -e \"$NPM_ROOT/@codexplus/cli/package.json\" ] || exit 60;"
             } else {
                 ""
             };
             // Keep the npm package until its CLI has stopped the service and removed the
             // managed entrypoint/profile (and the macOS broker). No user data is deleted.
             Ok(format!(
-                "{node}set -e; {lock}command -v codexhost >/dev/null 2>&1 || exit 58; {package_check}if [ -f \"$HOME/.codexhost/remote/manifest.json\" ]; then codexhost remote stop >/dev/null 2>&1 || {{ {stock}; }} || exit 50; fi; codexhost remote uninstall >/dev/null 2>&1 || exit 51; [ ! -f \"$HOME/.codexhost/remote/manifest.json\" ] || exit 51; {package_remove}printf '\\n__CODEXHOST_SSH_STATE__=not-installed\\n'"
+                "{node}set -e; {lock}command -v codexplus >/dev/null 2>&1 || exit 58; {package_check}if [ -f \"$HOME/.codexplus/remote/manifest.json\" ]; then codexplus remote stop >/dev/null 2>&1 || {{ {stock}; }} || exit 50; fi; codexplus remote uninstall >/dev/null 2>&1 || exit 51; [ ! -f \"$HOME/.codexplus/remote/manifest.json\" ] || exit 51; {package_remove}printf '\\n__CODEXPLUS_SSH_STATE__=not-installed\\n'"
             ))
         }
         _ => Err("Unknown SSH action".into()),
@@ -149,11 +149,11 @@ fn remote_command(request: &Request, script: &str) -> String {
     }
     // Load the same interactive login environment as native Codex SSH, then execute the
     // fixed operation in sh so fish/csh syntax and user aliases cannot change the payload.
-    let login = r#"CODEXHOST_SSH_SCRIPT="$1"; export CODEXHOST_SSH_SCRIPT;
+    let login = r#"CODEXPLUS_SSH_SCRIPT="$1"; export CODEXPLUS_SSH_SCRIPT;
 case "${SHELL##*/}" in
-csh|tcsh) exec "$SHELL" -i -c 'set loginsh=1; if ( -r /etc/csh.login ) source /etc/csh.login; if ( -r ~/.login ) source ~/.login; exec /bin/sh -c "$CODEXHOST_SSH_SCRIPT"' ;;
-nu) exec "$SHELL" -l -i -c 'exec /bin/sh -c $env.CODEXHOST_SSH_SCRIPT' ;;
-*) exec "${SHELL:-/bin/sh}" -l -i -c 'exec /bin/sh -c "$CODEXHOST_SSH_SCRIPT"' ;;
+csh|tcsh) exec "$SHELL" -i -c 'set loginsh=1; if ( -r /etc/csh.login ) source /etc/csh.login; if ( -r ~/.login ) source ~/.login; exec /bin/sh -c "$CODEXPLUS_SSH_SCRIPT"' ;;
+nu) exec "$SHELL" -l -i -c 'exec /bin/sh -c $env.CODEXPLUS_SSH_SCRIPT' ;;
+*) exec "${SHELL:-/bin/sh}" -l -i -c 'exec /bin/sh -c "$CODEXPLUS_SSH_SCRIPT"' ;;
 esac"#;
     format!(
         "exec /bin/sh -c {} sh {}",
@@ -184,8 +184,8 @@ fn response_state(output: &[u8]) -> Result<&str, Box<dyn Error>> {
         .rsplit('\n')
         .next()
     {
-        Some("__CODEXHOST_SSH_STATE__=installed") => Ok("installed"),
-        Some("__CODEXHOST_SSH_STATE__=not-installed") => Ok("not-installed"),
+        Some("__CODEXPLUS_SSH_STATE__=installed") => Ok("installed"),
+        Some("__CODEXPLUS_SSH_STATE__=not-installed") => Ok("not-installed"),
         _ => Err("Unexpected SSH inspection response".into()),
     }
 }
@@ -223,14 +223,14 @@ pub fn apply() -> Result<(), Box<dyn Error>> {
             Some(43) => "Remote service is already installed. Connect and use its update button",
             Some(52) => "Remote service is not installed. Use Install and connect instead",
             Some(53) => "This release is not published on npm, or the remote computer cannot reach the registry",
-            Some(54) => "codexhost was installed but is not on the remote PATH. Update this remote manually",
+            Some(54) => "codexplus was installed but is not on the remote PATH. Update this remote manually",
             Some(44) => "Only Mac and Linux remote computers are supported",
             Some(45) => "Node.js was not detected over SSH. Install it on the remote computer or add it to the login shell PATH, then retry",
             Some(56) => "npm was not detected over SSH. Install it on the remote computer or add it to the login shell PATH, then retry",
             Some(57) => "Codex CLI was not detected over SSH. Install the command-line tool on the remote computer or add it to the login shell PATH, then retry. Codex Desktop is not required",
-            Some(58) => "codexhost was not detected over SSH. Install it on the remote computer or add it to the login shell PATH, then retry",
-            Some(59) => "The active codexhost does not match the global npm installation. Uninstall only the remote service, or remove the package manually on the remote computer",
-            Some(60) => "The remote service was uninstalled, but removing the codexhost package failed. Check npm permissions on the remote computer and retry",
+            Some(58) => "codexplus was not detected over SSH. Install it on the remote computer or add it to the login shell PATH, then retry",
+            Some(59) => "The active codexplus does not match the global npm installation. Uninstall only the remote service, or remove the package manually on the remote computer",
+            Some(60) => "The remote service was uninstalled, but removing the codexplus package failed. Check npm permissions on the remote computer and retry",
             Some(55) => "Remote Node.js is unsupported. Select Node.js 22.19 or later, except 23.x",
             Some(46) => "npm installation failed. Check network access and global installation permissions",
             Some(47) => "Remote service configuration failed. Check Codex CLI and the remote desktop login",

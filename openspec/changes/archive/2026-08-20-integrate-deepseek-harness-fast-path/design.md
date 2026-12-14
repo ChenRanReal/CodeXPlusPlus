@@ -1,6 +1,6 @@
 ## Context
 
-codexhost 已有 `HarnessAdapter`、通用 external Thread runtime 和 Codex UI projector。DSH 官方 SDK runtime 通过 stdio newline-delimited JSON-RPC 提供 `initialize`、`session/prompt`、`shutdown`，并推送完整 `session.event`；本次约定运行时额外提供最小 `session/cancel`。当前 wire 不支持历史读取和恢复。
+codexplus 已有 `HarnessAdapter`、通用 external Thread runtime 和 Codex UI projector。DSH 官方 SDK runtime 通过 stdio newline-delimited JSON-RPC 提供 `initialize`、`session/prompt`、`shutdown`，并推送完整 `session.event`；本次约定运行时额外提供最小 `session/cancel`。当前 wire 不支持历史读取和恢复。
 
 ## Goals / Non-Goals
 
@@ -18,14 +18,14 @@ codexhost 已有 `HarnessAdapter`、通用 external Thread runtime 和 Codex UI 
 
 ## Decisions
 
-1. 新建 `@codexhost/adapter-deepseek-harness`，实现现有 `HarnessAdapter`。Host Runtime 不识别 DSH event name。
+1. 新建 `@codexplus/adapter-deepseek-harness`，实现现有 `HarnessAdapter`。Host Runtime 不识别 DSH event name。
 2. 每个 live Session 启动一个 runtime 子进程。`initialize` 的 cwd/provider/model 是进程级配置，因此该模型最直接，且 Session close 可以关闭整个进程。
-3. Adapter 内实现最小 JSON-RPC transport 和局部运行时校验，不将 DSH RC 类型引入共享契约或浏览器包。运行时挂载官方 `dsh-credentials-local` provider，按 DSH 的 `$DSH_HOME/.credentials.yaml` 规则复用 Web Models 页面写入的凭据；codexhost 不读取、复制或投影凭据值。
+3. Adapter 内实现最小 JSON-RPC transport 和局部运行时校验，不将 DSH RC 类型引入共享契约或浏览器包。运行时挂载官方 `dsh-credentials-local` provider，按 DSH 的 `$DSH_HOME/.credentials.yaml` 规则复用 Web Models 页面写入的凭据；codexplus 不读取、复制或投影凭据值。
 4. 首版 `open(create)` 生成 Native Session ID；其他 open kind 返回 `unsupported`。Snapshot 只反映当前进程内已观察到的 Turn，重启恢复不宣称可用。
 5. `assistant/chunk` 映射文本/Reasoning增量，`tool/call`/`tool/result` 映射工具生命周期。只有 `tool/result.meta.diffs` 通过严格 shape 校验后映射为 File Change；否则保持 generic Tool。
 6. `turn.cancel` 调用约定的 `session/cancel` RPC。运行时不支持时返回明确失败，不能用 UI 假取消。Session close 仍可使用 shutdown 和进程终止完成资源回收。
 7. Provider 固定为 `deepseek-official`。Model 由 transport Model carrier 在 Session 创建时传入；Thinking 首版不单独暴露选择器。
-8. Renderer 将 DeepSeek Harness 作为第三个外部 Agent，使用 `codexhost/deepseek-harness-native` transport token。保持现有 Agent 选择状态结构，避免本次扩展成通用插件系统。
+8. Renderer 将 DeepSeek Harness 作为第三个外部 Agent，使用 `codexplus/deepseek-harness-native` transport token。保持现有 Agent 选择状态结构，避免本次扩展成通用插件系统。
 
 ## Risks / Trade-offs
 

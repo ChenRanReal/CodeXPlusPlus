@@ -3,8 +3,8 @@
 ## Context
 
 - 现有 Web 认证协议（`packages/web-server/src/auth.ts` 与 `request-trust.ts`）：
-  - 电脑端连接二维码（`apps/web-ui/packages/client/ui-codexhost/src/client/ConnectionCard.tsx`）生成的链接格式为 `<origin>#token=<secret>`。
-  - `POST /api/auth/login` 接受 JSON `{"token": "<secret>"}`；`RequestTrust.sameOrigin` 允许无 `Origin` 请求头或同源请求头访问，验证通过后返回 `200 {"ok": true}` 并通过 `Set-Cookie` 下发 `codexhost_token`（或 HTTPS 下 `__Host-codexhost_token`）；无效令牌返回 `401 {"error": {"code": "auth/invalid-token"}}`，触发限流返回 `429`。
+  - 电脑端连接二维码（`apps/web-ui/packages/client/ui-codexplus/src/client/ConnectionCard.tsx`）生成的链接格式为 `<origin>#token=<secret>`。
+  - `POST /api/auth/login` 接受 JSON `{"token": "<secret>"}`；`RequestTrust.sameOrigin` 允许无 `Origin` 请求头或同源请求头访问，验证通过后返回 `200 {"ok": true}` 并通过 `Set-Cookie` 下发 `codexplus_token`（或 HTTPS 下 `__Host-codexplus_token`）；无效令牌返回 `401 {"error": {"code": "auth/invalid-token"}}`，触发限流返回 `429`。
 - 移动端渲染与扩展：`packages/web-server/src/web-assets.ts` 运行时动态下发前端资源与用户启用的 Web UI 扩展。
 
 ## Decisions

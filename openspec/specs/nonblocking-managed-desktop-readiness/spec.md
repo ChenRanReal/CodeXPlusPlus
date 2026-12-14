@@ -10,22 +10,22 @@ The Desktop Controller SHALL treat initial Title Policy, Agent routing, Draft ro
 #### Scenario: Initial Agent routing structure is unavailable
 - **WHEN** the initial Renderer installation cannot bind a supported Composer Model controller or Agent routing target
 - **THEN** the Controller SHALL keep the managed process chain running and publish non-blocking managed readiness
-- **AND** the Launcher SHALL enter codexhost without displaying `agent-routing-structure-unavailable`
+- **AND** the Launcher SHALL enter codexplus without displaying `agent-routing-structure-unavailable`
 
 #### Scenario: Initial Draft routing structure is unavailable
 - **WHEN** the initial Renderer installation cannot install the owned Draft Prewarm Policy
 - **THEN** the Controller SHALL retain that failure only as a recoverable installation state
-- **AND** the Launcher SHALL enter codexhost without displaying `draft-routing-structure-unavailable`
+- **AND** the Launcher SHALL enter codexplus without displaying `draft-routing-structure-unavailable`
 
 #### Scenario: Initial title structure is unavailable
 - **WHEN** the initial Renderer installation cannot establish Title Policy ownership
 - **THEN** the Controller SHALL retain that failure only as a recoverable installation state
-- **AND** the Launcher SHALL enter codexhost without displaying `title-isolation-structure-unavailable`
+- **AND** the Launcher SHALL enter codexplus without displaying `title-isolation-structure-unavailable`
 
 #### Scenario: Initial inspection process fails
 - **WHEN** Renderer Bundle reading, Inspector execution, or another installation operation fails before a Session is available
 - **THEN** the Controller SHALL retain that failure only as a recoverable installation state
-- **AND** the Launcher SHALL enter codexhost without displaying `compatibility-detection` or `inspection-failed`
+- **AND** the Launcher SHALL enter codexplus without displaying `compatibility-detection` or `inspection-failed`
 
 ### Requirement: Controller SHALL recover Renderer integration in the background
 The Controller SHALL serialize complete direct Renderer CDP Session installation and use. While no valid Session exists, it SHALL retry installation with bounded exponential backoff from 30 seconds to 5 minutes. After a Session becomes ready it SHALL reset that backoff and validate the existing target and binding; a later target, connection, draft-policy, or readiness failure SHALL close and clear that Session and return to complete target discovery and installation retry without terminating the managed Desktop. A failed installation MUST NOT leave or publish an installed Session object.

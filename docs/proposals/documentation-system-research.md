@@ -38,7 +38,7 @@
 
 这些样本同时包含开源项目与商业工具。此处比较官方文档组织方式，不把商业工具描述为开源项目，也不把页面有搜索框等同于搜索效果已经验证。
 
-| 产品 | 官方可观察模式 | 对 codexhost 的具体启发 |
+| 产品 | 官方可观察模式 | 对 codexplus 的具体启发 |
 | --- | --- | --- |
 | Cursor | 首页先给理解代码、规划、修复、审查等任务入口，深入后按 Agent、Customize、CLI、SDK、团队管理等领域分组 | 首页突出任务；Rules、Skills、MCP 等扩展概念建立共同入口，避免每个术语成为一级导航。[官方文档](https://cursor.com/docs) |
 | Claude Code | 入门、核心概念、工作流、配置、参考、SDK 分层；不同使用环境有各自入口；扩展总览解释 CLAUDE.md、Skills、Subagents、Hooks、MCP 的用途和选择条件 | Desktop、Web、远程共享概念说明，分别提供操作路径；用“何时选什么”的比较页解释相近概念。[概述](https://code.claude.com/docs/en/overview)、[扩展选择指南](https://code.claude.com/docs/en/features-overview) |
@@ -47,7 +47,7 @@
 | Linear | 用户文档按需求接收、规划、Issues/Cycles、评审、自动化等工作过程组织；开发文档单独组织 GraphQL、认证、Agents、SDK | 用户导航围绕“连接、会话、委派、远程、排障”，不暴露 `protocol-core`、`mapping-store` 等源码目录。[Docs](https://linear.app/docs)、[Developers](https://linear.app/developers) |
 | VS Code | 使用文档与 Extension API 分入口；扩展开发再细分上手、能力、指南、测试发布、参考；贡献规范维护结构化目录与页面元数据 | 复杂工具需要按受众提供局部目录；页面拥有稳定身份，功能生命周期可以集中校验。[Docs](https://code.visualstudio.com/docs)、[API](https://code.visualstudio.com/api)、[贡献规范](https://raw.githubusercontent.com/microsoft/vscode-docs/main/CONTRIBUTING.md) |
 
-VS Code 的贡献规范列出 `ContentId`、`DateApproved`、`MetaDescription`、`Keywords`，并用 `feature-lifecycle.json` 管理预览、实验和弃用状态。这说明结构化元数据可以承担身份和状态管理，正文仍负责解释具体限制。codexhost 可以借鉴这一分工，不必复制其字段数量或内部发布流程。[官方贡献规范](https://raw.githubusercontent.com/microsoft/vscode-docs/main/CONTRIBUTING.md)
+VS Code 的贡献规范列出 `ContentId`、`DateApproved`、`MetaDescription`、`Keywords`，并用 `feature-lifecycle.json` 管理预览、实验和弃用状态。这说明结构化元数据可以承担身份和状态管理，正文仍负责解释具体限制。codexplus 可以借鉴这一分工，不必复制其字段数量或内部发布流程。[官方贡献规范](https://raw.githubusercontent.com/microsoft/vscode-docs/main/CONTRIBUTING.md)
 
 技术栈归属必须按源码范围陈述：OpenCode 官方 `packages/web/astro.config.mjs` 使用 Starlight，但该包导航对应 V1，不能据此推断当前 V2 主站也使用相同实现。Raycast Developers 标注 GitBook，也不能外推到 Raycast Manual。本文不推测 Cursor、Claude Code、Linear 的底层建站实现。[OpenCode 官方配置](https://raw.githubusercontent.com/anomalyco/opencode/dev/packages/web/astro.config.mjs)、[Raycast Developers](https://developers.raycast.com/)
 
@@ -251,7 +251,7 @@ API 参考只发布明确公共的 exports 与 Schema。TypeDoc 或 Schema 转�
 
 首期只维护稳定发布文档和明确标识的开发版预览。稳定站由发布 tag 的源构建；开发版来自 `main`。历史小版本保留发行说明和重要迁移页，不为每个 patch 复制全站。
 
-codexhost 特别需要区分三个维度：产品版本、原生 Harness/CLI 版本、Codex Desktop 兼容版本。前者决定站点发布快照，后两者放在能力与兼容性记录里；不要为每个组合建立完整文档站。
+codexplus 特别需要区分三个维度：产品版本、原生 Harness/CLI 版本、Codex Desktop 兼容版本。前者决定站点发布快照，后两者放在能力与兼容性记录里；不要为每个组合建立完整文档站。
 
 ## 7. 分阶段实施与验收
 

@@ -2,15 +2,15 @@ import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { PiAdapter } from "@codexhost/adapter-pi";
-import type { HarnessAdapter, HarnessSessionImportSource } from "@codexhost/harness-adapter";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { MappingStore } from "@codexhost/mapping-store";
+import { PiAdapter } from "@codexplus/adapter-pi";
+import type { HarnessAdapter, HarnessSessionImportSource } from "@codexplus/harness-adapter";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { MappingStore } from "@codexplus/mapping-store";
 import {
   harnessIdSchema,
   jsonRpcRequestSchema,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ExternalThreadRepository } from "../src/external-thread-repository.js";
@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexhost-generic-import-")));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "codexplus-generic-import-")));
   cleanup.push(() => rm(root, { recursive: true, force: true }));
   const cwd = path.join(root, "project");
   const sessions = path.join(root, "sessions");
@@ -175,7 +175,7 @@ describe("Generic native Session import", () => {
     });
     const request = (method: string, params: JsonObject) =>
       rpc.handle(jsonRpcRequestSchema.parse({ id: 1, method, params }));
-    expect(await request("codexhost/harness/session-import/sources", {})).toMatchObject({
+    expect(await request("codexplus/harness/session-import/sources", {})).toMatchObject({
       body: {
         result: {
           harnesses: [
@@ -185,19 +185,19 @@ describe("Generic native Session import", () => {
         },
       },
     });
-    const listed = await request("codexhost/harness/session-import/list", { harnessId: "pi" });
+    const listed = await request("codexplus/harness/session-import/list", { harnessId: "pi" });
     expect(listed).toMatchObject({ body: { result: { candidates: [{ running: null }] } } });
     expect(JSON.stringify(listed)).not.toContain("sessionFile");
     const [pi, generic, legacy] = await Promise.all([
-      request("codexhost/harness/session-import/import", {
+      request("codexplus/harness/session-import/import", {
         harnessId: "pi",
         nativeSessionId: "same-native-id",
       }),
-      request("codexhost/harness/session-import/import", {
+      request("codexplus/harness/session-import/import", {
         harnessId: "deepseek-harness",
         nativeSessionId: "same-native-id",
       }),
-      request("codexhost/deepseek/modern-session/import", { nativeSessionId: "same-native-id" }),
+      request("codexplus/deepseek/modern-session/import", { nativeSessionId: "same-native-id" }),
     ]);
     expect(generic.body).toEqual(legacy.body);
     expect(pi.body).not.toEqual(generic.body);
@@ -212,14 +212,14 @@ describe("Generic native Session import", () => {
       },
       { harnessId: "pi", nativeSessionId: "same-native-id", cwd: "/untrusted" },
     ])
-      expect(await request("codexhost/harness/session-import/import", params)).toMatchObject({
+      expect(await request("codexplus/harness/session-import/import", params)).toMatchObject({
         body: { error: { code: -32602 } },
       });
     expect(
-      await request("codexhost/harness/session-import/list", { harnessId: "unknown-plugin" }),
+      await request("codexplus/harness/session-import/list", { harnessId: "unknown-plugin" }),
     ).toMatchObject({ body: { error: { code: -32077 } } });
     expect(
-      await request("codexhost/harness/session-import/list", { harnessId: "discovery-only" }),
+      await request("codexplus/harness/session-import/list", { harnessId: "discovery-only" }),
     ).toMatchObject({ body: { error: { code: -32076 } } });
   });
 

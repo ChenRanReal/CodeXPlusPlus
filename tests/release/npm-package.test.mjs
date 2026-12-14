@@ -51,7 +51,7 @@ const launcherStdout =
   "Shared Host stopped; interrupted 2 running task(s)\nstartup:" + "x".repeat(1024 * 1024);
 
 async function temporaryDirectory() {
-  return mkdtemp(path.join(os.tmpdir(), "codexhost-npm-package-"));
+  return mkdtemp(path.join(os.tmpdir(), "codexplus-npm-package-"));
 }
 
 async function createNpmPackageFixture(root, target) {
@@ -112,22 +112,22 @@ async function createHomebrewNodeLayout(root) {
   return { brewPrefix, cellarNode, prefixNpm, libexecNpm };
 }
 
-async function createGlobalCodexhostInstall(prefix) {
+async function createGlobalCodexplusInstall(prefix) {
   const platformPackage =
     process.platform === "win32"
-      ? `@codexhost/cli-win32-${process.arch}`
-      : `@codexhost/cli-darwin-${process.arch}`;
+      ? `@codexplus/cli-win32-${process.arch}`
+      : `@codexplus/cli-darwin-${process.arch}`;
   const packageRoot = path.join(prefix, "lib", "node_modules", platformPackage);
   const launcherPath = path.join(
     prefix,
     "lib",
     "node_modules",
-    "@codexhost",
+    "@codexplus",
     "cli",
     "bin",
-    "codexhost.js",
+    "codexplus.js",
   );
-  const userBin = path.join(prefix, "bin", "codexhost");
+  const userBin = path.join(prefix, "bin", "codexplus");
   await writeExecutable(launcherPath, createNpmBinLauncherSource({ version: "0.1.5" }));
   await mkdir(path.dirname(userBin), { recursive: true });
   await symlink(path.relative(path.dirname(userBin), launcherPath), userBin);
@@ -138,8 +138,8 @@ async function createGlobalCodexhostInstall(prefix) {
   );
   const executableSuffix = process.platform === "win32" ? ".exe" : "";
   for (const relative of [
-    path.join("bin", `codexhost${executableSuffix}`),
-    path.join("libexec", `codexhost-shim${executableSuffix}`),
+    path.join("bin", `codexplus${executableSuffix}`),
+    path.join("libexec", `codexplus-shim${executableSuffix}`),
     path.join("app", "host-runtime.mjs"),
     path.join("app", "desktop-controller.mjs"),
     path.join("app", "renderer-extension.js"),
@@ -149,7 +149,7 @@ async function createGlobalCodexhostInstall(prefix) {
   return { launcherPath, userBin, packageRoot };
 }
 
-function spawnCodexhost(nodePath, launcherPath, args, extraEnv = {}) {
+function spawnCodexplus(nodePath, launcherPath, args, extraEnv = {}) {
   const environment = { ...process.env, ...extraEnv };
   delete environment.npm_execpath;
   delete environment.HOMEBREW_PREFIX;
@@ -170,7 +170,7 @@ async function createNpmMetaPackageFixture(root) {
         absolute,
         `${JSON.stringify(createNpmMetaPackageManifest({ version: "0.1.0" }), null, 2)}\n`,
       );
-    } else if (relative === "bin/codexhost.js") {
+    } else if (relative === "bin/codexplus.js") {
       await writeFile(absolute, createNpmBinLauncherSource({ version: "0.1.0" }));
     } else {
       await writeFile(absolute, `npm-meta-package:${relative}\n`);
@@ -179,8 +179,8 @@ async function createNpmMetaPackageFixture(root) {
 }
 
 async function createLauncherLifecycleFixture(root, platform) {
-  const launcherPath = path.join(root, "node_modules", "@codexhost", "cli", "bin", "codexhost.js");
-  const platformPackage = `@codexhost/cli-${platform}-x64`;
+  const launcherPath = path.join(root, "node_modules", "@codexplus", "cli", "bin", "codexplus.js");
+  const platformPackage = `@codexplus/cli-${platform}-x64`;
   const platformRoot = path.join(root, "node_modules", ...platformPackage.split("/"));
   const executableSuffix = platform === "win32" ? ".exe" : "";
   const npmCliPath = path.join(root, "npm-cli.js");
@@ -193,8 +193,8 @@ async function createLauncherLifecycleFixture(root, platform) {
     `${JSON.stringify({ name: platformPackage, version: "0.1.0" })}\n`,
   );
   for (const relative of [
-    path.join("bin", `codexhost${executableSuffix}`),
-    path.join("libexec", `codexhost-shim${executableSuffix}`),
+    path.join("bin", `codexplus${executableSuffix}`),
+    path.join("libexec", `codexplus-shim${executableSuffix}`),
     path.join("app", "host-runtime.mjs"),
     path.join("app", "desktop-controller.mjs"),
     path.join("app", "renderer-extension.js"),
@@ -211,13 +211,13 @@ import { PassThrough } from "node:stream";
 
 Object.defineProperty(process, "platform", {
   configurable: true,
-  value: process.env.CODEXHOST_TEST_PLATFORM,
+  value: process.env.CODEXPLUS_TEST_PLATFORM,
 });
 Object.defineProperty(process, "arch", {
   configurable: true,
   value: "x64",
 });
-if (process.env.CODEXHOST_TEST_TTY === "1") {
+if (process.env.CODEXPLUS_TEST_TTY === "1") {
   Object.defineProperty(process.stdout, "isTTY", {
     configurable: true,
     value: true,
@@ -249,13 +249,13 @@ async function runLauncherLifecycle(
       await createLauncherLifecycleFixture(root, platform);
     await writeFile(
       path.join(platformRoot, "package.json"),
-      JSON.stringify({ name: `@codexhost/cli-${platform}-x64`, version: platformVersion }),
+      JSON.stringify({ name: `@codexplus/cli-${platform}-x64`, version: platformVersion }),
     );
     const environment = {
       ...process.env,
-      CODEXHOST_STARTUP_TRACE: "1",
-      CODEXHOST_TEST_PLATFORM: platform,
-      CODEXHOST_TEST_TTY: tty ? "1" : "0",
+      CODEXPLUS_STARTUP_TRACE: "1",
+      CODEXPLUS_TEST_PLATFORM: platform,
+      CODEXPLUS_TEST_TTY: tty ? "1" : "0",
       LC_ALL: locale,
       npm_execpath: npmCliPath,
     };
@@ -289,16 +289,16 @@ import { EventEmitter } from "node:events";
 import { syncBuiltinESMExports } from "node:module";
 import { PassThrough } from "node:stream";
 
-Object.defineProperty(process, "platform", { configurable: true, value: process.env.CODEXHOST_TEST_PLATFORM });
+Object.defineProperty(process, "platform", { configurable: true, value: process.env.CODEXPLUS_TEST_PLATFORM });
 Object.defineProperty(process, "arch", { configurable: true, value: "x64" });
-const exitCodes = JSON.parse(process.env.CODEXHOST_TEST_EXIT_CODES);
+const exitCodes = JSON.parse(process.env.CODEXPLUS_TEST_EXIT_CODES);
 let call = 0;
 childProcess.spawn = (command, args, options) => {
-  appendFileSync(process.env.CODEXHOST_TEST_CALLS, JSON.stringify({
+  appendFileSync(process.env.CODEXPLUS_TEST_CALLS, JSON.stringify({
     command,
     args,
-    npmNodePath: options?.env?.CODEXHOST_NPM_NODE_PATH,
-    npmWrapperPath: options?.env?.CODEXHOST_NPM_LAUNCHER_PATH,
+    npmNodePath: options?.env?.CODEXPLUS_NPM_NODE_PATH,
+    npmWrapperPath: options?.env?.CODEXPLUS_NPM_LAUNCHER_PATH,
     stdoutFd: Array.isArray(options?.stdio) ? options.stdio[1]?.fd : null,
   }) + "\\n");
   const child = new EventEmitter();
@@ -317,9 +317,9 @@ syncBuiltinESMExports();
         encoding: "utf8",
         env: {
           ...process.env,
-          CODEXHOST_TEST_PLATFORM: platform,
-          CODEXHOST_TEST_CALLS: callsPath,
-          CODEXHOST_TEST_EXIT_CODES: JSON.stringify(exitCodes),
+          CODEXPLUS_TEST_PLATFORM: platform,
+          CODEXPLUS_TEST_CALLS: callsPath,
+          CODEXPLUS_TEST_EXIT_CODES: JSON.stringify(exitCodes),
           npm_execpath: npmCliPath,
         },
         timeout: 2_000,
@@ -388,10 +388,10 @@ describe("npm package release", () => {
       "Desktop shell release build",
     ]);
     const rust = commands.find((command) => command.label === "Rust release build");
-    expect(rust.args).toContain("codexhost-launcher");
-    expect(rust.args).toContain("codexhost-shim");
-    expect(rust.args).toContain("codexhost-updater");
-    expect(rust.args).not.toContain("codexhost-platform");
+    expect(rust.args).toContain("codexplus-launcher");
+    expect(rust.args).toContain("codexplus-shim");
+    expect(rust.args).toContain("codexplus-updater");
+    expect(rust.args).not.toContain("codexplus-platform");
     const shell = commands.find((command) => command.label === "Desktop shell release build");
     expect(shell.args).toContain("apps/desktop-shell/src-tauri/Cargo.toml");
     expect(shell.args).toContain("aarch64-apple-darwin");
@@ -408,7 +408,7 @@ describe("npm package release", () => {
       expect(rust.command).toBe("cargo");
       expect(rust.args[0]).toBe("zigbuild");
       expect(rust.args).toContain(rustTarget);
-      expect(rust.args).toContain("codexhost-updater");
+      expect(rust.args).toContain("codexplus-updater");
     }
     const macos = npmReleaseBuildCommands(releaseTarget("macos-arm64")).find(
       (command) => command.label === "Rust release build",
@@ -476,7 +476,7 @@ describe("npm package release", () => {
   it("publishes a scoped platform package with platform constraints", () => {
     const target = releaseTarget("macos-arm64");
     const manifest = createNpmPackageManifest({ version: "0.1.0", target });
-    expect(manifest.name).toBe("@codexhost/cli-darwin-arm64");
+    expect(manifest.name).toBe("@codexplus/cli-darwin-arm64");
     expect(npmPlatformPackageName(target)).toBe(manifest.name);
     expect(manifest.private).toBeUndefined();
     expect(manifest.bin).toBeUndefined();
@@ -531,7 +531,7 @@ describe("npm package release", () => {
     ["25.2.1", 0],
   ])("gates the npm wrapper on Node.js %s", async (nodeVersion, status) => {
     const root = await temporaryDirectory();
-    const launcherPath = path.join(root, "codexhost.mjs");
+    const launcherPath = path.join(root, "codexplus.mjs");
     const preloadPath = path.join(root, "node-version-preload.mjs");
     try {
       await writeFile(launcherPath, createNpmBinLauncherSource({ version: "1.2.3" }));
@@ -550,7 +550,7 @@ describe("npm package release", () => {
       } else {
         expect(result.stdout).toBe("");
         expect(result.stderr).toBe(
-          `codexhost: Node.js ${nodeVersion} is not supported; ${NPM_PACKAGE_NAME} requires ${NPM_NODE_REQUIREMENT}.\n`,
+          `codexplus: Node.js ${nodeVersion} is not supported; ${NPM_PACKAGE_NAME} requires ${NPM_NODE_REQUIREMENT}.\n`,
         );
       }
     } finally {
@@ -561,7 +561,7 @@ describe("npm package release", () => {
   it("publishes one meta package with exact optional platform dependencies", () => {
     const manifest = createNpmMetaPackageManifest({ version: "0.1.0" });
     expect(manifest.name).toBe(NPM_PACKAGE_NAME);
-    expect(manifest.bin.codexhost).toBe("bin/codexhost.js");
+    expect(manifest.bin.codexplus).toBe("bin/codexplus.js");
     expect(manifest.os).toBeUndefined();
     expect(manifest.cpu).toBeUndefined();
     expect(manifest.optionalDependencies).toEqual(
@@ -579,11 +579,11 @@ describe("npm package release", () => {
     expect(source.match(/\n {2}printStarPrompt\(\);/gu)).toHaveLength(1);
   });
 
-  it("routes bare codexhost to the default launcher chooser and injects resources for explicit launch", () => {
+  it("routes bare codexplus to the default launcher chooser and injects resources for explicit launch", () => {
     const source = createNpmBinLauncherSource({ version: "0.1.0" });
-    expect(source).toContain('"darwin-arm64": "@codexhost/cli-darwin-arm64"');
-    expect(source).toContain('"linux-x64": "@codexhost/cli-linux-x64"');
-    expect(source).toContain('"linux-arm64": "@codexhost/cli-linux-arm64"');
+    expect(source).toContain('"darwin-arm64": "@codexplus/cli-darwin-arm64"');
+    expect(source).toContain('"linux-x64": "@codexplus/cli-linux-x64"');
+    expect(source).toContain('"linux-arm64": "@codexplus/cli-linux-arm64"');
     expect(source).toContain("require.resolve");
     expect(source).toContain("--omit=optional");
     expect(source).toContain("launchArguments = []");
@@ -613,9 +613,9 @@ describe("npm package release", () => {
     expect(source).toContain('userArguments[0] === "user_todo_check"');
     expect(source).toContain('userArguments[0] === "console"');
     expect(source).toContain('[consoleServer, userArguments[0] === "update" ? "update" : "open"]');
-    expect(source).toContain('"--codexhost-delegation-cli"');
-    expect(source).toContain("CODEXHOST_CLI_PATH");
-    expect(source).toContain('"--codexhost-remote"');
+    expect(source).toContain('"--codexplus-delegation-cli"');
+    expect(source).toContain("CODEXPLUS_CLI_PATH");
+    expect(source).toContain('"--codexplus-remote"');
     expect(source).toContain('"--host-runtime", hostRuntime');
     expect(source).toContain('stdio: ["ignore", "pipe", "inherit"]');
     expect(source).toContain('const readyMarker = "ready\\n"');
@@ -660,7 +660,7 @@ describe("npm package release", () => {
       expect(calls).toHaveLength(1);
       expect(calls[0].args).toEqual(["autostart", action]);
       expect(calls[0].npmNodePath).toBe(process.execPath);
-      expect(calls[0].npmWrapperPath).toMatch(/bin[/\\\\]codexhost\.js$/u);
+      expect(calls[0].npmWrapperPath).toMatch(/bin[/\\\\]codexplus\.js$/u);
     },
   );
 
@@ -677,7 +677,7 @@ describe("npm package release", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].args).toEqual([
       expect.stringMatching(/host-runtime\.mjs$/u),
-      "--codexhost-delegation-cli",
+      "--codexplus-delegation-cli",
       ...args,
     ]);
   });
@@ -821,12 +821,12 @@ describe("npm package release", () => {
       expect(calls).toHaveLength(1);
       expect(calls[0].args).toEqual([
         expect.stringMatching(/host-runtime\.mjs$/u),
-        "--codexhost-remote",
+        "--codexplus-remote",
         "help",
         "--node",
         process.execPath,
         "--shim",
-        expect.stringMatching(/codexhost-shim$/u),
+        expect.stringMatching(/codexplus-shim$/u),
         "--host-runtime",
         expect.stringMatching(/host-runtime\.mjs$/u),
       ]);
@@ -869,11 +869,11 @@ describe("npm package release", () => {
       createNpmReadme({ version: "0.1.0", target: releaseTarget("windows-x64") }),
     ]) {
       for (const command of [
-        "codexhost web",
-        "codexhost status",
-        "codexhost autostart on",
-        "codexhost autostart off",
-        "codexhost stop",
+        "codexplus web",
+        "codexplus status",
+        "codexplus autostart on",
+        "codexplus autostart off",
+        "codexplus stop",
         `npm uninstall -g ${NPM_PACKAGE_NAME}`,
         "tailscale serve status",
         "tailscale serve --https=443 --set-path=/ off",
@@ -909,10 +909,10 @@ describe("npm package release", () => {
         const result = await runLauncherLifecycle(platform, { platformVersion });
         expect(result.status, result.stderr).toBe(1);
         expect(result.stderr).toContain("platform package version mismatch");
-        expect(result.stderr).toContain(`@codexhost/cli-${platform}-x64`);
+        expect(result.stderr).toContain(`@codexplus/cli-${platform}-x64`);
         expect(result.stderr).toContain("expected 0.1.0");
         expect(result.stderr).toContain(
-          `npm install -g @codexhost/cli@0.1.0 @codexhost/cli-${platform}-x64@0.1.0`,
+          `npm install -g @codexplus/cli@0.1.0 @codexplus/cli-${platform}-x64@0.1.0`,
         );
         expect(result.stderr).not.toContain("received Launcher ready");
         expect(result.stdout).not.toContain("startup:");
@@ -968,10 +968,10 @@ describe("npm package release", () => {
   it("does not forward remote SSH bootstrap variables into a local Desktop launch", () => {
     const source = createNpmBinLauncherSource({ version: "0.1.0" });
     expect(source).toContain('import { homedir } from "node:os"');
-    expect(source).toContain('if (updateEnvironment.CODEXHOST_REMOTE_SSH_MANAGED === "1")');
+    expect(source).toContain('if (updateEnvironment.CODEXPLUS_REMOTE_SSH_MANAGED === "1")');
     expect(source).toContain("delete updateEnvironment[name]");
     expect(source).toContain(
-      'updateEnvironment.CODEXHOST_DATA_DIR = path.join(homedir(), ".codexhost")',
+      'updateEnvironment.CODEXPLUS_DATA_DIR = path.join(homedir(), ".codexplus")',
     );
     const listStart = source.indexOf("const remoteSshBootstrapEnvironment = [");
     const listEnd = source.indexOf("];", listStart);
@@ -980,16 +980,16 @@ describe("npm package release", () => {
     const sanitizationSource = source.slice(listStart, listEnd);
     for (const name of [
       "CODEX_INSTALL_DIR",
-      "CODEXHOST_DATA_DIR",
-      "CODEXHOST_DEFAULT_AGENT",
-      "CODEXHOST_HOST_NODE_PATH",
-      "CODEXHOST_HOST_RUNTIME_PATH",
-      "CODEXHOST_REMOTE_SSH_MANAGED",
-      "CODEXHOST_STOCK_CODEX_PATH",
+      "CODEXPLUS_DATA_DIR",
+      "CODEXPLUS_DEFAULT_AGENT",
+      "CODEXPLUS_HOST_NODE_PATH",
+      "CODEXPLUS_HOST_RUNTIME_PATH",
+      "CODEXPLUS_REMOTE_SSH_MANAGED",
+      "CODEXPLUS_STOCK_CODEX_PATH",
     ]) {
       expect(sanitizationSource).toContain(JSON.stringify(name));
     }
-    expect(sanitizationSource).not.toContain("CODEXHOST_CLAUDE_COMMAND");
+    expect(sanitizationSource).not.toContain("CODEXPLUS_CLAUDE_COMMAND");
   });
 
   it.runIf(process.platform === "darwin")(
@@ -998,8 +998,8 @@ describe("npm package release", () => {
       const root = await temporaryDirectory();
       try {
         const { brewPrefix, cellarNode } = await createHomebrewNodeLayout(root);
-        const { userBin } = await createGlobalCodexhostInstall(brewPrefix);
-        const result = spawnCodexhost(cellarNode, userBin, ["--help"]);
+        const { userBin } = await createGlobalCodexplusInstall(brewPrefix);
+        const result = spawnCodexplus(cellarNode, userBin, ["--help"]);
         expect(result.status).toBe(0);
         expect(result.stderr).toBe("");
         expect(result.stdout).toContain("usage:");
@@ -1015,18 +1015,18 @@ describe("npm package release", () => {
       const root = await temporaryDirectory();
       try {
         const { brewPrefix, cellarNode } = await createHomebrewNodeLayout(root);
-        const { userBin, packageRoot } = await createGlobalCodexhostInstall(brewPrefix);
-        const missing = spawnCodexhost(cellarNode, userBin, ["console"]);
+        const { userBin, packageRoot } = await createGlobalCodexplusInstall(brewPrefix);
+        const missing = spawnCodexplus(cellarNode, userBin, ["console"]);
         expect(missing.status).toBe(1);
         expect(missing.stderr).toContain("missing console");
 
         await writeFile(
           path.join(packageRoot, "app", "console-server.mjs"),
-          "console.log(JSON.stringify({ args: process.argv.slice(2), launcher: process.env.CODEXHOST_LAUNCHER_EXECUTABLE, packageRoot: process.env.CODEXHOST_NPM_PACKAGE_ROOT }));\n",
+          "console.log(JSON.stringify({ args: process.argv.slice(2), launcher: process.env.CODEXPLUS_LAUNCHER_EXECUTABLE, packageRoot: process.env.CODEXPLUS_NPM_PACKAGE_ROOT }));\n",
         );
         // Recovery must not depend on the resources used to launch Desktop.
         for (const relative of [
-          "libexec/codexhost-shim",
+          "libexec/codexplus-shim",
           "app/host-runtime.mjs",
           "app/desktop-controller.mjs",
           "app/renderer-extension.js",
@@ -1034,26 +1034,26 @@ describe("npm package release", () => {
           await rm(path.join(packageRoot, relative));
         }
         await writeExecutable(
-          path.join(packageRoot, "bin", "codexhost"),
+          path.join(packageRoot, "bin", "codexplus"),
           '#!/bin/sh\necho "early-launcher-reached" >&2\nexit 23\n',
         );
-        const launch = spawnCodexhost(cellarNode, userBin, []);
+        const launch = spawnCodexplus(cellarNode, userBin, []);
         expect(launch.status).toBe(23);
         expect(launch.stderr).toContain("early-launcher-reached");
-        const result = spawnCodexhost(cellarNode, userBin, ["console"]);
+        const result = spawnCodexplus(cellarNode, userBin, ["console"]);
         expect(result.status).toBe(0);
         const reported = JSON.parse(result.stdout);
         expect(reported.args).toEqual(["open"]);
         const realPackageRoot = await realpath(packageRoot);
-        expect(reported.launcher).toBe(path.join(realPackageRoot, "bin", "codexhost"));
+        expect(reported.launcher).toBe(path.join(realPackageRoot, "bin", "codexplus"));
         expect(reported.packageRoot).toBe(realPackageRoot);
-        expect(spawnCodexhost(cellarNode, userBin, ["console", "extra"]).status).toBe(1);
-        const update = spawnCodexhost(cellarNode, userBin, ["update"]);
+        expect(spawnCodexplus(cellarNode, userBin, ["console", "extra"]).status).toBe(1);
+        const update = spawnCodexplus(cellarNode, userBin, ["update"]);
         expect(update.status).toBe(0);
         expect(JSON.parse(update.stdout)).toEqual({ ...reported, args: ["update"] });
-        expect(spawnCodexhost(cellarNode, userBin, ["update", "extra"]).status).toBe(1);
+        expect(spawnCodexplus(cellarNode, userBin, ["update", "extra"]).status).toBe(1);
         await writeFile(path.join(packageRoot, "app", "console-server.mjs"), "process.exit(7);\n");
-        expect(spawnCodexhost(cellarNode, userBin, ["update"]).status).toBe(7);
+        expect(spawnCodexplus(cellarNode, userBin, ["update"]).status).toBe(7);
       } finally {
         await rm(root, { recursive: true, force: true });
       }
@@ -1062,7 +1062,7 @@ describe("npm package release", () => {
 
   it.each(["--version", "-v"])("prints the npm package version for %s", async (option) => {
     const root = await temporaryDirectory();
-    const launcherPath = path.join(root, "codexhost.mjs");
+    const launcherPath = path.join(root, "codexplus.mjs");
     try {
       await writeFile(launcherPath, createNpmBinLauncherSource({ version: "1.2.3" }));
       const result = spawnSync(process.execPath, [launcherPath, option], {
@@ -1090,25 +1090,25 @@ describe("npm package release", () => {
       expect(paths).toEqual(expectedNpmPackagePaths(target));
       expect(paths).toContain("licenses/OpenCode-SDK-LICENSE.txt");
       expect(paths).not.toContain("runtime/node");
-      expect(paths).toContain("bin/codexhost");
-      expect(paths).toContain("libexec/codexhost-shim");
+      expect(paths).toContain("bin/codexplus");
+      expect(paths).toContain("libexec/codexplus-shim");
       expect(paths).toContain("libexec/CodexHost.app/Contents/Info.plist");
       expect(paths).toContain("libexec/CodexHost.app/Contents/MacOS/CodexHost");
       expect(paths).toContain("libexec/CodexHost.app/Contents/PkgInfo");
       expect(paths).toContain("libexec/CodexHost.app/Contents/Resources/AppIcon.icns");
-      expect(paths).not.toContain("libexec/codexhost-shell");
+      expect(paths).not.toContain("libexec/codexplus-shell");
       expect(expectedNpmPackagePaths(releaseTarget("windows-x64"))).toContain(
-        "libexec/codexhost-node-repl.exe",
+        "libexec/codexplus-node-repl.exe",
       );
       expect(expectedNpmPackagePaths(releaseTarget("windows-x64"))).toContain(
-        "libexec/codexhost-shell.exe",
+        "libexec/codexplus-shell.exe",
       );
       expect(expectedNpmPackagePaths(releaseTarget("linux-x64"))).not.toContain(
-        "libexec/codexhost-shell",
+        "libexec/codexplus-shell",
       );
-      expect(paths).not.toContain("libexec/codexhost-node-repl");
-      expect(paths).toContain("libexec/codexhost-updater");
-      expect(paths).toContain("app/codexhost-distribution.json");
+      expect(paths).not.toContain("libexec/codexplus-node-repl");
+      expect(paths).toContain("libexec/codexplus-updater");
+      expect(paths).toContain("app/codexplus-distribution.json");
       await mkdir(path.join(root, "runtime"), { recursive: true });
       await writeFile(path.join(root, "runtime/node"), "unexpected");
       await expect(
@@ -1133,7 +1133,7 @@ describe("npm package release", () => {
 
   it.each([
     "runtime/node",
-    "/opt/codexhost/runtime/node",
+    "/opt/codexplus/runtime/node",
     "runtime/node.exe",
     String.raw`runtime\node.exe`,
     String.raw`runtime\\node.exe`,
@@ -1168,19 +1168,19 @@ describe("npm package release", () => {
     }
   });
 
-  it("keeps all published package names under the codexhost npm org", async () => {
+  it("keeps all published package names under the codexplus npm org", async () => {
     const source = await readFile(
       path.resolve(import.meta.dirname, "../../scripts/release/prepare-npm.mjs"),
       "utf8",
     );
-    expect(NPM_PACKAGE_NAME).toBe("@codexhost/cli");
+    expect(NPM_PACKAGE_NAME).toBe("@codexplus/cli");
     expect(Object.values(NPM_PLATFORM_PACKAGE_NAMES)).toEqual([
-      "@codexhost/cli-darwin-arm64",
-      "@codexhost/cli-darwin-x64",
-      "@codexhost/cli-win32-x64",
-      "@codexhost/cli-win32-arm64",
-      "@codexhost/cli-linux-x64",
-      "@codexhost/cli-linux-arm64",
+      "@codexplus/cli-darwin-arm64",
+      "@codexplus/cli-darwin-x64",
+      "@codexplus/cli-win32-x64",
+      "@codexplus/cli-win32-arm64",
+      "@codexplus/cli-linux-x64",
+      "@codexplus/cli-linux-arm64",
     ]);
     expect(source).toContain("publishConfig");
     expect(source).toContain('access: "public"');
@@ -1188,16 +1188,16 @@ describe("npm package release", () => {
 
   it("names npm tarballs with the release target so four matrix jobs do not collide", () => {
     expect(npmTarballFileName({ version: "0.1.0", target: releaseTarget("macos-arm64") })).toBe(
-      "codexhost-cli-0.1.0-macos-arm64.tgz",
+      "codexplus-cli-0.1.0-macos-arm64.tgz",
     );
     expect(npmTarballFileName({ version: "0.1.0", target: releaseTarget("windows-x64") })).toBe(
-      "codexhost-cli-0.1.0-windows-x64.tgz",
+      "codexplus-cli-0.1.0-windows-x64.tgz",
     );
     expect(npmTarballFileName({ version: "0.1.0", target: releaseTarget("linux-x64") })).toBe(
-      "codexhost-cli-0.1.0-linux-x64.tgz",
+      "codexplus-cli-0.1.0-linux-x64.tgz",
     );
     expect(npmTarballFileName({ version: "0.1.0", target: releaseTarget("linux-arm64") })).toBe(
-      "codexhost-cli-0.1.0-linux-arm64.tgz",
+      "codexplus-cli-0.1.0-linux-arm64.tgz",
     );
   });
 });

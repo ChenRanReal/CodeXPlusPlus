@@ -7,7 +7,7 @@ import {
   type HostExtensionSettings,
   type HostExtensionsRpcParams,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { HostExtensionInstallConflict, readHostExtension } from "./host-extension-files.js";
 import {
   hostExtensionDataDirectory,

@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { EventEmitter } from "node:events";
 
-import { createBackgroundUpdateManager } from "@codexhost/update-manager";
-import type * as UpdateManager from "@codexhost/update-manager";
+import { createBackgroundUpdateManager } from "@codexplus/update-manager";
+import type * as UpdateManager from "@codexplus/update-manager";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createConsoleUpdates, type ConsoleUpdateTarget } from "../src/updates.js";
@@ -15,7 +15,7 @@ const npmRegistry = vi.hoisted(() => ({
   installable: vi.fn(async (): Promise<boolean> => true),
   prefetch: vi.fn(async (): Promise<void> => {}),
 }));
-vi.mock("@codexhost/update-manager", async (importOriginal) => {
+vi.mock("@codexplus/update-manager", async (importOriginal) => {
   const original = await importOriginal<typeof UpdateManager>();
   return {
     ...original,
@@ -33,7 +33,7 @@ vi.mock("@codexhost/update-manager", async (importOriginal) => {
 let root: string;
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-updates-"));
+  root = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-updates-"));
 });
 
 afterEach(async () => {
@@ -55,24 +55,24 @@ async function npmLayout(platform: NodeJS.Platform = process.platform) {
   const updater = path.join(
     packageRoot,
     "libexec",
-    platform === "win32" ? "codexhost-updater.exe" : "codexhost-updater",
+    platform === "win32" ? "codexplus-updater.exe" : "codexplus-updater",
   );
   await writeFile(updater, "updater");
   const npmCli = path.join(root, "npm-cli.js");
-  const wrapper = path.join(root, "codexhost.js");
+  const wrapper = path.join(root, "codexplus.js");
   await writeFile(npmCli, "");
   await writeFile(wrapper, "");
   const target: ConsoleUpdateTarget = {
     distribution: { schemaVersion: 1, version: "1.0.0", distribution: "npm", target: "linux-x64" },
     appDirectory,
     runtimeDescriptorPath: path.join(root, "runtime", "desktop-runtime-v1.json"),
-    codexhostRunning: false,
+    codexplusRunning: false,
   };
   const environment = {
-    CODEXHOST_NPM_NODE_PATH: process.execPath,
-    CODEXHOST_NPM_CLI_PATH: npmCli,
-    CODEXHOST_NPM_LAUNCHER_PATH: wrapper,
-    CODEXHOST_NPM_PACKAGE_ROOT: packageRoot,
+    CODEXPLUS_NPM_NODE_PATH: process.execPath,
+    CODEXPLUS_NPM_CLI_PATH: npmCli,
+    CODEXPLUS_NPM_LAUNCHER_PATH: wrapper,
+    CODEXPLUS_NPM_PACKAGE_ROOT: packageRoot,
   };
   return { target, environment };
 }
@@ -112,9 +112,9 @@ describe("console updates", () => {
       error: null,
     });
     expect(npmRegistry.installable).toHaveBeenCalledWith({
-      nodePath: environment.CODEXHOST_NPM_NODE_PATH,
-      npmCliPath: environment.CODEXHOST_NPM_CLI_PATH,
-      packageRoot: environment.CODEXHOST_NPM_PACKAGE_ROOT,
+      nodePath: environment.CODEXPLUS_NPM_NODE_PATH,
+      npmCliPath: environment.CODEXPLUS_NPM_CLI_PATH,
+      packageRoot: environment.CODEXPLUS_NPM_PACKAGE_ROOT,
       version: "1.1.0",
     });
   });
@@ -232,7 +232,7 @@ describe("console updates", () => {
 
   it("shows the current preparation failure and replaces it when retrying", async () => {
     const { target, environment } = await npmLayout("linux");
-    await rm(environment.CODEXHOST_NPM_CLI_PATH);
+    await rm(environment.CODEXPLUS_NPM_CLI_PATH);
     const onHandedOff = vi.fn();
     const spawnUpdater = vi.fn<(executable: string, requestPath: string) => never>(
       (_executable, requestPath) => {
@@ -261,7 +261,7 @@ describe("console updates", () => {
     await expect(updates.start(target)).rejects.toThrow();
     expect(onHandedOff).not.toHaveBeenCalled();
     await expect(updates.status()).resolves.toMatchObject({ status: { phase: "failed" } });
-    await writeFile(environment.CODEXHOST_NPM_CLI_PATH, "");
+    await writeFile(environment.CODEXPLUS_NPM_CLI_PATH, "");
     await expect(updates.start(target)).resolves.toMatchObject({
       status: { phase: "waiting-for-exit" },
     });
@@ -296,7 +296,7 @@ describe("console updates", () => {
     await expect(updates.status()).resolves.toMatchObject({ status: { phase: "failed" } });
   });
 
-  it("refuses to update while codexhost is running", async () => {
+  it("refuses to update while codexplus is running", async () => {
     const { target, environment } = await npmLayout();
     const updates = createConsoleUpdates({
       onHandedOff: vi.fn(),
@@ -304,7 +304,7 @@ describe("console updates", () => {
       stateDirectory: path.join(root, "state"),
       fetchLatest: async () => release,
     });
-    await expect(updates.start({ ...target, codexhostRunning: true })).rejects.toMatchObject({
+    await expect(updates.start({ ...target, codexplusRunning: true })).rejects.toMatchObject({
       code: "codex-running",
     });
   });
@@ -326,10 +326,10 @@ describe("console updates", () => {
   it("reports the source launch version without enabling packaged updates", async () => {
     await writeFile(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "codexhost", version: "0.12.0" }),
+      JSON.stringify({ name: "codexplus", version: "0.12.0" }),
     );
     const updates = createConsoleUpdates({
-      environment: { CODEXHOST_DEV_VERSION: "0.11.0" },
+      environment: { CODEXPLUS_DEV_VERSION: "0.11.0" },
       onHandedOff: vi.fn(),
     });
     await expect(
@@ -337,7 +337,7 @@ describe("console updates", () => {
         distribution: null,
         appDirectory: path.join(root, "packages/console-server/dist"),
         runtimeDescriptorPath: null,
-        codexhostRunning: false,
+        codexplusRunning: false,
       }),
     ).resolves.toMatchObject({
       currentVersion: "0.11.0",

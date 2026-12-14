@@ -7,7 +7,7 @@ import {
   THREAD_ARCHIVE_CONFIRM_METHOD,
   THREAD_STEER_STRICT_TARGET_FIELD,
   decodeHarnessPluginRoute,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { DataDir } from "../src/store.ts";
 import { Workspaces, projectRootTitles } from "../src/workspaces.ts";
 import { EventHub, RpcRegistry, StreamRegistry, type StreamHandler } from "../src/transport.ts";
@@ -81,12 +81,12 @@ it("shares canonical CH identity and cwd without a Web index/history or physical
   assert.equal(created.cwd, root);
   assert.equal(created.turns.length, 1);
   const lifecycle = emitted.mock.calls.map((call) => call.arguments);
-  const bound = lifecycle.findIndex(([event]) => event === "codexhost/session-bound");
+  const bound = lifecycle.findIndex(([event]) => event === "codexplus/session-bound");
   const removed = lifecycle.findIndex(
     ([event, id]) => event === "api-session/removed" && id === draft.sessionId,
   );
   assert.ok(bound >= 0 && removed > bound, "remove the draft only after canonical navigation");
-  assert.deepEqual(lifecycle[bound], ["codexhost/session-bound", draft.sessionId, created.id]);
+  assert.deepEqual(lifecycle[bound], ["codexplus/session-bound", draft.sessionId, created.id]);
   assert.ok(!lifecycle.some(([event, id]) => event === "api-session/removed" && id === created.id));
   const start = host.requests.find((req) => req.method === "thread/start");
   assert.ok(start);
@@ -106,7 +106,7 @@ it("uses the first prompt when Web's external Thread title generator returns nul
       const title = Promise.withResolvers<string | null>();
       const request = host.request.bind(host);
       host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-        if (method === "codexhost/thread/title/generate") return (await title.promise) as T;
+        if (method === "codexplus/thread/title/generate") return (await title.promise) as T;
         if (method === "thread/start") {
           const result = await request<{ thread: { id: string; name: string } }>(method, params);
           const row = host.threads.get(result.thread.id);
@@ -172,9 +172,9 @@ it("propagates native section membership and summaries to browsers that did not 
   const members = [{ ...older, archived: false }];
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/thread/sections/list")
+    if (method === "codexplus/thread/sections/list")
       return { sections: [{ id: "research", name: "Research", threads: members }] } as T;
-    if (method === "codexhost/thread/catalog/read") {
+    if (method === "codexplus/thread/catalog/read") {
       const continuation = params.officialCursor !== undefined;
       const rows = continuation ? [pageMember, pageOrdinary] : [ordinary];
       return {
@@ -299,7 +299,7 @@ it("places Desktop's section projects as their root Workspaces in Desktop order"
   };
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> =>
-    method === "codexhost/thread/sections/list"
+    method === "codexplus/thread/sections/list"
       ? ({
           sections: [
             { id: "papers", name: "Papers", threads: [] },
@@ -446,8 +446,8 @@ it("resolves an existing unbound draft summary without native reads, then follow
   assert.deepEqual(
     host.requests.map((req) => ({ method: req.method, threadId: req.params.threadId })),
     [
-      { method: "codexhost/thread/tree/read", threadId: undefined },
-      { method: "codexhost/thread/inspect", threadId: canonical },
+      { method: "codexplus/thread/tree/read", threadId: undefined },
+      { method: "codexplus/thread/inspect", threadId: canonical },
       { method: "thread/read", threadId: canonical },
     ],
   );
@@ -460,7 +460,7 @@ it("projects imported branch provenance in both list rows and opened history", a
   const host = new FakeChHost();
   const branch = host.add("imported-branch", root);
   const source = { harnessId: "pi", nativeSessionId: "native-source" };
-  branch.codexhostImportSource = source;
+  branch.codexplusImportSource = source;
   host.add("original-session", root);
   const sessions = new ChSessions(
     host,
@@ -479,12 +479,12 @@ it("projects imported branch provenance in both list rows and opened history", a
     }>;
   };
   assert.deepEqual(
-    items.find((item) => item.sessionId === branch.id)?.projections.values.codexhostImportSource,
+    items.find((item) => item.sessionId === branch.id)?.projections.values.codexplusImportSource,
     source,
   );
   assert.equal(
     items.find((item) => item.sessionId === "original-session")?.projections.values
-      .codexhostImportSource,
+      .codexplusImportSource,
     null,
   );
   assert.equal(
@@ -496,7 +496,7 @@ it("projects imported branch provenance in both list rows and opened history", a
   });
   assert.ok(opened.ok);
   assert.deepEqual(
-    (opened.value as { values: Record<string, unknown> }).values.codexhostImportSource,
+    (opened.value as { values: Record<string, unknown> }).values.codexplusImportSource,
     source,
   );
 });
@@ -623,7 +623,7 @@ it("binds local Web steer to the displayed Turn and a supporting external Host",
           threadId: thread.id,
           expectedTurnId: "current-turn",
           clientUserMessageId: "message",
-          codexhostSteerStrictTarget: true,
+          codexplusSteerStrictTarget: true,
           input: [{ type: "text", text: "keep this message", text_elements: [] }],
         },
       },
@@ -666,7 +666,7 @@ it("reuses idle history and does not wait for Harness configuration", async (t) 
   });
   t.after(() => release());
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/harness/inspect") await configuration;
+    if (method === "codexplus/harness/inspect") await configuration;
     return request<T>(method, params);
   };
   const sessions = new ChSessions(
@@ -1224,7 +1224,7 @@ it("archive and undo with single scope affect only the confirmed Thread", async 
   const futureChild = host.add("future-child", root);
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> =>
-    method === "codexhost/thread/tree/read"
+    method === "codexplus/thread/tree/read"
       ? ({ parents: { [child.id]: parent.id, [futureChild.id]: parent.id } } as T)
       : request<T>(method, params);
   const sessions = new ChSessions(
@@ -1320,7 +1320,7 @@ it("keeps a Thread created during an in-flight catalog read for its first histor
   let holding = true;
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
     const result = await request<T>(method, params);
-    if (method === "codexhost/thread/catalog/read" && holding) await listHeld;
+    if (method === "codexplus/thread/catalog/read" && holding) await listHeld;
     return result;
   };
   host.projects = async () => {

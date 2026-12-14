@@ -224,13 +224,13 @@ jobs:
       - name: Upload packaged artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: codexhost-${{ matrix.target }}
+          name: codexplus-${{ matrix.target }}
           path: |
-            build/release/${{ needs.prepare.outputs.version }}/${{ matrix.target }}/codexhost-*.dmg
-            build/release/${{ needs.prepare.outputs.version }}/${{ matrix.target }}/codexhost-*.exe
-            build/release/${{ needs.prepare.outputs.version }}/${{ matrix.target }}/codexhost-*.tar.gz
-            build/npm/${{ needs.prepare.outputs.version }}/${{ matrix.target }}/codexhost-cli-*-${{ matrix.target }}.tgz
-            build/npm/${{ needs.prepare.outputs.version }}/meta/codexhost-cli-${{ needs.prepare.outputs.version }}.tgz
+            build/release/${{ needs.prepare.outputs.version }}/${{ matrix.target }}/codexplus-*.dmg
+            build/release/${{ needs.prepare.outputs.version }}/${{ matrix.target }}/codexplus-*.exe
+            build/release/${{ needs.prepare.outputs.version }}/${{ matrix.target }}/codexplus-*.tar.gz
+            build/npm/${{ needs.prepare.outputs.version }}/${{ matrix.target }}/codexplus-cli-*-${{ matrix.target }}.tgz
+            build/npm/${{ needs.prepare.outputs.version }}/meta/codexplus-cli-${{ needs.prepare.outputs.version }}.tgz
           if-no-files-found: error
           retention-days: 7
 
@@ -270,7 +270,7 @@ jobs:
       - name: Download npm artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: codexhost-*
+          pattern: codexplus-*
           path: build/npm-publish
           merge-multiple: true
 
@@ -352,17 +352,17 @@ jobs:
             echo "ANDROID_KEYSTORE_BASE64 secret is required for release APK signing" >&2
             exit 1
           fi
-          KEYSTORE_FILE="${RUNNER_TEMP}/codexhost-release.jks"
+          KEYSTORE_FILE="${RUNNER_TEMP}/codexplus-release.jks"
           trap 'rm -f "$KEYSTORE_FILE"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
           ANDROID_KEYSTORE_FILE="$KEYSTORE_FILE" ./gradlew testDebugUnitTest assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "codexhost-${VERSION}-android.apk"
+          cp app/build/outputs/apk/release/app-release.apk "codexplus-${VERSION}-android.apk"
 
       - name: Upload Android release APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: codexhost-android-apk
-          path: apps/android-shell/codexhost-${{ needs.prepare.outputs.version }}-android.apk
+          name: codexplus-android-apk
+          path: apps/android-shell/codexplus-${{ needs.prepare.outputs.version }}-android.apk
           if-no-files-found: error
 
   publish-release:
@@ -397,7 +397,7 @@ jobs:
       - name: Download packaged artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: codexhost-*
+          pattern: codexplus-*
           path: release-assets
           merge-multiple: true
 
@@ -438,13 +438,13 @@ jobs:
         run: |
           set -euo pipefail
           expected=(
-            "codexhost-${VERSION}-macos-arm64.dmg"
-            "codexhost-${VERSION}-macos-x64.dmg"
-            "codexhost-${VERSION}-windows-x64.exe"
-            "codexhost-${VERSION}-windows-arm64.exe"
-            "codexhost-${VERSION}-linux-x64.tar.gz"
-            "codexhost-${VERSION}-linux-arm64.tar.gz"
-            "codexhost-${VERSION}-android.apk"
+            "codexplus-${VERSION}-macos-arm64.dmg"
+            "codexplus-${VERSION}-macos-x64.dmg"
+            "codexplus-${VERSION}-windows-x64.exe"
+            "codexplus-${VERSION}-windows-arm64.exe"
+            "codexplus-${VERSION}-linux-x64.tar.gz"
+            "codexplus-${VERSION}-linux-arm64.tar.gz"
+            "codexplus-${VERSION}-android.apk"
           )
           files=()
           for name in "${expected[@]}"; do
@@ -470,7 +470,7 @@ jobs:
             flags=(
               --repo "${{ github.repository }}"
               --verify-tag
-              --title "codexhost ${VERSION}"
+              --title "codexplus ${VERSION}"
               --notes-file release-metadata/release-notes.md
             )
             if [[ "$PRERELEASE" == "true" ]]; then

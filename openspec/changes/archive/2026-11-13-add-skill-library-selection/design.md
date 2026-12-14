@@ -28,8 +28,8 @@ Web 与 Desktop 都需要同一份结果，Desktop Renderer 只能经 Host 方�
 
 ### Host 接口
 
-- 查询：`codexhost/skills/list`，参数为 `threadId` 或 `cwd`（都缺省时只返回全局），结果含 `revision`、`complete`、`skills[]`（`name`、可选 `description`、`path`、`scope: "project" | "global"`、`source` 展示标签）与可选 `warnings`。
-- 通知：`codexhost/skills/changed`，携带变化的工作区（全局变化不带）；收到后由打开着的菜单重新查询。
+- 查询：`codexplus/skills/list`，参数为 `threadId` 或 `cwd`（都缺省时只返回全局），结果含 `revision`、`complete`、`skills[]`（`name`、可选 `description`、`path`、`scope: "project" | "global"`、`source` 展示标签）与可选 `warnings`。
+- 通知：`codexplus/skills/changed`，携带变化的工作区（全局变化不带）；收到后由打开着的菜单重新查询。
 - 契约放在 `shared-contracts`，保持浏览器安全。
 
 ### 刷新参数（首版起点，实现时以实测调整）

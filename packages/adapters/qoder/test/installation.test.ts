@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ run: vi.fn(), resolve: vi.fn() }));
-vi.mock("@codexhost/harness-discovery", async (original) => ({
+vi.mock("@codexplus/harness-discovery", async (original) => ({
   ...(await original<object>()),
   runInstallationCommand: mocks.run,
 }));
@@ -21,7 +21,7 @@ describe("Qoder native version maintenance", () => {
       version = "1.1.0";
       return "ok";
     });
-    const environment = { CODEXHOST_QODERCN_COMMAND: "/chosen/qoderclicn" };
+    const environment = { CODEXPLUS_QODERCN_COMMAND: "/chosen/qoderclicn" };
     await expect(
       createQoderInstallation(environment, "/chosen/qoderclicn", "cn")("update"),
     ).resolves.toMatchObject({ currentVersion: "1.1.0" });

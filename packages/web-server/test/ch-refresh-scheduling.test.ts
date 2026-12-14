@@ -39,7 +39,7 @@ async function setup(t: TestContext, host: FakeChHost = new FakeChChannel()) {
   await tick(100);
   host.requests.length = 0;
   const directoryReads = () =>
-    host.requests.filter((r) => r.method === "codexhost/thread/catalog/read");
+    host.requests.filter((r) => r.method === "codexplus/thread/catalog/read");
   return { host, row, workspaces, sessions, rpc, events, tick, list, directoryReads, root };
 }
 
@@ -51,7 +51,7 @@ it("keeps project and pin synchronization without rescanning the event catalog e
   await b.tick(10_000);
   assert.equal(b.directoryReads().length, 0);
   assert.equal(
-    b.host.requests.some((r) => r.method === "codexhost/thread/ownership/list"),
+    b.host.requests.some((r) => r.method === "codexplus/thread/ownership/list"),
     false,
   );
   assert.equal(b.workspaces.ownerOf("thread")?.path, join(b.root, "b"));

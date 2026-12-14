@@ -11,7 +11,8 @@ pub(super) use super::windows_run_command as render;
 use crate::PlatformError;
 
 const KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-const NAME: PCWSTR = w!("codexhost");
+const NAME: PCWSTR = w!("codexplus");
+const APP_NAME: PCWSTR = w!("codexplus-app");
 
 fn check(result: WIN32_ERROR) -> Result<(), PlatformError> {
     result
@@ -20,13 +21,21 @@ fn check(result: WIN32_ERROR) -> Result<(), PlatformError> {
 }
 
 pub(super) fn read() -> Result<Option<String>, PlatformError> {
+    read_value(NAME)
+}
+
+pub(super) fn read_app() -> Result<Option<String>, PlatformError> {
+    read_value(APP_NAME)
+}
+
+fn read_value(name: PCWSTR) -> Result<Option<String>, PlatformError> {
     let mut size = 0;
     // Query size before allocating the REG_SZ buffer; neither call creates a key.
     let result = unsafe {
         RegGetValueW(
             HKEY_CURRENT_USER,
             KEY,
-            NAME,
+            name,
             RRF_RT_REG_SZ,
             None,
             None,
@@ -42,7 +51,7 @@ pub(super) fn read() -> Result<Option<String>, PlatformError> {
         check(RegGetValueW(
             HKEY_CURRENT_USER,
             KEY,
-            NAME,
+            name,
             RRF_RT_REG_SZ,
             None,
             Some(buffer.as_mut_ptr().cast()),
@@ -80,7 +89,17 @@ pub(super) fn validate(content: &str) -> Result<(), PlatformError> {
     validate_arguments(&decoded)
 }
 
+pub(super) use super::windows_run_command as render_app;
+
 pub(super) fn write(command: &str) -> Result<(), PlatformError> {
+    write_value(NAME, command)
+}
+
+pub(super) fn write_app(command: &str) -> Result<(), PlatformError> {
+    write_value(APP_NAME, command)
+}
+
+fn write_value(name: PCWSTR, command: &str) -> Result<(), PlatformError> {
     let data = command
         .encode_utf16()
         .chain(std::iter::once(0))
@@ -92,7 +111,7 @@ pub(super) fn write(command: &str) -> Result<(), PlatformError> {
         let result = RegSetKeyValueW(
             key,
             PCWSTR::null(),
-            NAME,
+            name,
             REG_SZ.0,
             Some(data.as_ptr().cast()),
             (data.len() * 2) as u32,
@@ -103,7 +122,15 @@ pub(super) fn write(command: &str) -> Result<(), PlatformError> {
 }
 
 pub(super) fn remove() -> Result<(), PlatformError> {
-    let result = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, KEY, NAME) };
+    remove_value(NAME)
+}
+
+pub(super) fn remove_app() -> Result<(), PlatformError> {
+    remove_value(APP_NAME)
+}
+
+fn remove_value(name: PCWSTR) -> Result<(), PlatformError> {
+    let result = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, KEY, name) };
     if result == ERROR_FILE_NOT_FOUND {
         Ok(())
     } else {

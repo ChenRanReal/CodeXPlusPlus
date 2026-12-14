@@ -1,4 +1,4 @@
-import type { HostClientUpdate } from "@codexhost/desktop-control";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
 import type { ChHostClient } from "./ch-host-client.ts";
 
 const DEFAULT_DEBOUNCE_MS = 100;
@@ -16,7 +16,7 @@ function isUrgentThreadChange(method: string): boolean {
     method === "serverRequest/resolved" ||
     method === "mcpServer/elicitation/request" ||
     method === "item/tool/requestUserInput" ||
-    method === "codexhost/thread/questions/updated" ||
+    method === "codexplus/thread/questions/updated" ||
     method === "nativeInteractionError" ||
     method.endsWith("/requestApproval")
   );
@@ -85,7 +85,7 @@ export class ChRealtime {
       this.schedule("", DEFAULT_DEBOUNCE_MS);
     } else if (event.type === "changed") {
       if (
-        event.method === "codexhost/thread/usage/updated" ||
+        event.method === "codexplus/thread/usage/updated" ||
         event.method === "thread/tokenUsage/updated"
       ) {
         if (this.online && this.watched.has(event.threadId)) this.callbacks.usage(event.threadId);
@@ -103,8 +103,8 @@ export class ChRealtime {
         event.method.startsWith("thread/") ||
         event.method === "turn/started" ||
         event.method === "turn/completed" ||
-        event.method === "codexhost/thread/pins/changed" ||
-        event.method === "codexhost/thread/tree/changed"
+        event.method === "codexplus/thread/pins/changed" ||
+        event.method === "codexplus/thread/tree/changed"
       ) {
         this.catalogReason = "changed";
         this.schedule("", DEFAULT_DEBOUNCE_MS);

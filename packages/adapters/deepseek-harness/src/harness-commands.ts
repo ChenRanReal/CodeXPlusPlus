@@ -1,8 +1,8 @@
-import { type HarnessCommandInvocation, type HarnessResult } from "@codexhost/harness-adapter";
+import { type HarnessCommandInvocation, type HarnessResult } from "@codexplus/harness-adapter";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface DeepSeekCommandDescriptor {
   readonly name: string;

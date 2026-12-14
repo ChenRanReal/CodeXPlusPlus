@@ -15,7 +15,7 @@ it(
   "copies current checkout artifacts without an installed Desktop plugin input",
   { timeout: 60_000 },
   async (t) => {
-    const root = mkdtempSync(join(tmpdir(), "codexhost-source-pack-"));
+    const root = mkdtempSync(join(tmpdir(), "codexplus-source-pack-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const output = join(root, "web");
     // No --adapters override: this exercises the same default as build:web.
@@ -44,9 +44,9 @@ it(
     });
     assert.match(
       readFileSync(join(output, "app/host-runtime.mjs"), "utf8"),
-      /--codexhost-shared-host/u,
+      /--codexplus-shared-host/u,
     );
-    const executable = process.platform === "win32" ? "codexhost.exe" : "codexhost";
+    const executable = process.platform === "win32" ? "codexplus.exe" : "codexplus";
     assert.deepEqual(
       readFileSync(join(output, "native", executable)),
       readFileSync(join(repoRoot, "target/debug", executable)),

@@ -40,7 +40,7 @@ impl Options {
                 }
                 _ => {
                     return Err(
-                        "Usage: codexhost-shell [--onboarding] [--data-dir <absolute path>]".into(),
+                        "Usage: codexplus-shell [--onboarding] [--data-dir <absolute path>]".into(),
                     );
                 }
             }
@@ -54,7 +54,7 @@ impl Options {
             .or_else(|| {
                 home.map(PathBuf::from)
                     .filter(|path| path.is_absolute())
-                    .map(|path| path.join(".codexhost"))
+                    .map(|path| path.join(".codexplus"))
             })
             .ok_or("Cannot locate the CodeX++ data directory")?;
         Ok(Self {
@@ -66,7 +66,7 @@ impl Options {
     pub fn from_env() -> Result<Self, String> {
         Self::parse(
             env::args_os().skip(1),
-            env::var_os("CODEXHOST_DATA_DIR"),
+            env::var_os("CODEXPLUS_DATA_DIR"),
             env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }),
         )
     }
@@ -92,9 +92,9 @@ fn is_same_executable(candidate: &Path, shell: &Path) -> bool {
 
 fn find_launcher(shell: &Path, override_path: Option<PathBuf>) -> Option<PathBuf> {
     let name = if cfg!(windows) {
-        "codexhost.exe"
+        "codexplus.exe"
     } else {
-        "codexhost"
+        "codexplus"
     };
     let directory = shell.parent()?;
     std::iter::once(override_path)
@@ -134,7 +134,7 @@ impl Launcher {
         Self {
             executable: find_launcher(
                 shell,
-                env::var_os("CODEXHOST_LAUNCHER_EXECUTABLE").map(PathBuf::from),
+                env::var_os("CODEXPLUS_LAUNCHER_EXECUTABLE").map(PathBuf::from),
             ),
             data_dir,
             command_lock: Mutex::new(()),
@@ -155,12 +155,12 @@ impl Launcher {
             return Err("CodeX++ is shutting down".into());
         }
         let executable = self.executable.as_ref().ok_or(
-            "CodexHost launcher not found. Reinstall CodexHost or set CODEXHOST_LAUNCHER_EXECUTABLE.",
+            "CodexHost launcher not found. Reinstall CodexHost or set CODEXPLUS_LAUNCHER_EXECUTABLE.",
         )?;
         let mut command = Command::new(executable);
         command
             .args(args)
-            .env("CODEXHOST_DATA_DIR", &self.data_dir)
+            .env("CODEXPLUS_DATA_DIR", &self.data_dir)
             .stdin(Stdio::null())
             .stderr(Stdio::null());
         Ok(command)
@@ -185,8 +185,8 @@ impl Launcher {
     fn is_secondary_console_error(line: &str) -> bool {
         matches!(
             line,
-            "codexhost launcher: codexhost console could not be started"
-                | "codexhost launcher: codexhost console returned no address"
+            "codexplus launcher: codexplus console could not be started"
+                | "codexplus launcher: codexplus console returned no address"
         )
     }
 
@@ -196,8 +196,8 @@ impl Launcher {
             !line.is_empty()
                 && !line.starts_with("(node:")
                 && !line.starts_with("(Use `node --trace-warnings")
-                && !line.starts_with("codexhost console:")
-                && !line.starts_with("codexhost web:")
+                && !line.starts_with("codexplus console:")
+                && !line.starts_with("codexplus web:")
         });
         let mut last = None;
         let mut last_primary = None;
@@ -209,8 +209,8 @@ impl Launcher {
         }
         let line = last_primary.or(last)?;
         let cleaned = line
-            .strip_prefix("codexhost launcher:")
-            .or_else(|| line.strip_prefix("codexhost:"))
+            .strip_prefix("codexplus launcher:")
+            .or_else(|| line.strip_prefix("codexplus:"))
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .unwrap_or(line);
@@ -248,10 +248,13 @@ impl Launcher {
                 Stdio::null()
             })
             .stderr(Stdio::piped());
-        codexhost_platform::configure_background_command(&mut command);
-        let output = command
-            .output()
-            .map_err(|error| format!("Cannot start the CodeX++ {} operation: {error}", args.join(" ")))?;
+        codexplus_platform::configure_background_command(&mut command);
+        let output = command.output().map_err(|error| {
+            format!(
+                "Cannot start the CodeX++ {} operation: {error}",
+                args.join(" ")
+            )
+        })?;
         Self::check_exit_with_stderr(args, output.status, &output.stderr)?;
         Ok(output.stdout)
     }
@@ -286,7 +289,7 @@ impl Launcher {
         let args = ["launch"];
         let mut command = self.command(&args)?;
         command.stdout(Stdio::piped()).stderr(Stdio::piped());
-        codexhost_platform::configure_detached_service_command(&mut command)
+        codexplus_platform::configure_detached_service_command(&mut command)
             .map_err(|error| format!("Cannot detach the CodeX++ launcher: {error}"))?;
         let mut child = command
             .spawn()
@@ -423,7 +426,7 @@ mod tests {
         assert_eq!(parse(vec![], Some(&env)).unwrap().data_dir, env);
         assert_eq!(
             parse(vec![], Some(Path::new("relative"))).unwrap().data_dir,
-            home.join(".codexhost")
+            home.join(".codexplus")
         );
         for args in [
             vec!["--data-dir"],
@@ -442,7 +445,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let root = tempfile::tempdir().unwrap();
-        let executable = root.path().join("codexhost");
+        let executable = root.path().join("codexplus");
         fs::write(
             &executable,
             r#"#!/bin/sh
@@ -451,9 +454,9 @@ case "$1" in
     launch)
         printf 'ready\n'
         sleep 5
-        : > "$CODEXHOST_DATA_DIR/supervisor-exited"
+        : > "$CODEXPLUS_DATA_DIR/supervisor-exited"
         ;;
-    console) test ! -e "$CODEXHOST_DATA_DIR/supervisor-exited" ;;
+    console) test ! -e "$CODEXPLUS_DATA_DIR/supervisor-exited" ;;
     *) exit 1 ;;
 esac
 "#,
@@ -476,19 +479,19 @@ esac
     fn finds_launcher_in_payload_and_mac_app_layouts() {
         let root = tempfile::tempdir().unwrap();
         let name = if cfg!(windows) {
-            "codexhost.exe"
+            "codexplus.exe"
         } else {
-            "codexhost"
+            "codexplus"
         };
         for (shell, launcher) in [
-            ("install/bin/codexhost-shell", "install/bin"),
-            ("install/libexec/codexhost-shell", "install/bin"),
+            ("install/bin/codexplus-shell", "install/bin"),
+            ("install/libexec/codexplus-shell", "install/bin"),
             (
                 "install/libexec/CodexHost.app/Contents/MacOS/CodexHost",
                 "install/bin",
             ),
             (
-                "bundle.app/Contents/Resources/libexec/codexhost-shell",
+                "bundle.app/Contents/Resources/libexec/codexplus-shell",
                 "bundle.app/Contents/MacOS",
             ),
             (
@@ -518,14 +521,14 @@ esac
         use std::os::unix::fs::PermissionsExt;
 
         let root = tempfile::tempdir().unwrap();
-        let executable = root.path().join("codexhost");
+        let executable = root.path().join("codexplus");
         fs::write(
             &executable,
             r#"#!/bin/sh
-echo "codexhost launcher: cannot activate Codex Desktop AppX package: Access is denied." >&2
+echo "codexplus launcher: cannot activate Codex Desktop AppX package: Access is denied." >&2
 echo "" >&2
-echo "codexhost console: http://127.0.0.1:49435/?token=secret" >&2
-echo "codexhost web: http://127.0.0.1:49433/?token=secret" >&2
+echo "codexplus console: http://127.0.0.1:49435/?token=secret" >&2
+echo "codexplus web: http://127.0.0.1:49433/?token=secret" >&2
 exit 1
 "#,
         )
@@ -545,22 +548,22 @@ exit 1
 
     #[test]
     fn summarizes_launcher_stderr_without_node_warnings_or_tokens() {
-        let stderr = b"(node:123) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental\n(Use `node --trace-warnings ...` to show where the warning was created)\ncodexhost launcher: Web port 4400 is in use; see http://127.0.0.1:4400/?token=secret123&x=1\n";
+        let stderr = b"(node:123) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental\n(Use `node --trace-warnings ...` to show where the warning was created)\ncodexplus launcher: Web port 4400 is in use; see http://127.0.0.1:4400/?token=secret123&x=1\n";
         assert_eq!(
             Launcher::summarize_stderr(stderr).as_deref(),
             Some("Web port 4400 is in use; see http://127.0.0.1:4400/?token=[redacted]&x=1")
         );
-        let with_post_failure_console = b"codexhost launcher: cannot install the temporary AppX environment\ncodexhost launcher: codexhost console could not be started\ncodexhost console: http://127.0.0.1:49435/?token=secret\ncodexhost web: http://127.0.0.1:49433/?token=secret\n";
+        let with_post_failure_console = b"codexplus launcher: cannot install the temporary AppX environment\ncodexplus launcher: codexplus console could not be started\ncodexplus console: http://127.0.0.1:49435/?token=secret\ncodexplus web: http://127.0.0.1:49433/?token=secret\n";
         assert_eq!(
             Launcher::summarize_stderr(with_post_failure_console).as_deref(),
             Some("cannot install the temporary AppX environment")
         );
         assert_eq!(
             Launcher::summarize_stderr(
-                b"codexhost launcher: codexhost console could not be started\n"
+                b"codexplus launcher: codexplus console could not be started\n"
             )
             .as_deref(),
-            Some("codexhost console could not be started")
+            Some("codexplus console could not be started")
         );
         assert_eq!(
             Launcher::summarize_stderr(

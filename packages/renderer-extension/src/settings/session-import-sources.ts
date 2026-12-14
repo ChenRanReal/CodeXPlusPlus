@@ -1,4 +1,4 @@
-import type { HarnessSessionImportSourcesResult } from "@codexhost/shared-contracts";
+import type { HarnessSessionImportSourcesResult } from "@codexplus/shared-contracts";
 import type { RendererSessionImportClient } from "../renderer-session-import-client.js";
 import type { RendererConnectionDiagnostics } from "./connections-page.js";
 

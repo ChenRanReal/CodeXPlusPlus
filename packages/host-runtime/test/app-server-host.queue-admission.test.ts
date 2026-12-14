@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 
 import {
   createFixture,
@@ -42,7 +42,7 @@ it("automatically advances after a definite native refusal, which is safe to rep
         expectedTurnId: turnId,
         input: text("safe retry"),
         clientUserMessageId: "safe",
-        codexhostSteerDelivery: "activeTurn",
+        codexplusSteerDelivery: "activeTurn",
       },
     });
     await expect(
@@ -81,7 +81,7 @@ it("retains an unknown send-now entry for deletion without automatically resendi
     const item = (added.result as { queuedSubmission: { id: string } }).queuedSubmission;
     execute.mockRejectedValueOnce(new Error("Native input outcome is unknown"));
     expect(
-      await fixture.host.handleClientRequest("codexhost/thread/queue/send-now", {
+      await fixture.host.handleClientRequest("codexplus/thread/queue/send-now", {
         threadId,
         itemId: item.id,
       }),
@@ -148,7 +148,7 @@ it.each(["completed", "interrupted"] as const)(
           expectedTurnId: originalTurnId,
           input: text("uncertain input"),
           clientUserMessageId: "uncertain",
-          codexhostSteerDelivery: "activeTurn",
+          codexplusSteerDelivery: "activeTurn",
         }),
       ).toMatchObject({ error: { code: -32074 } });
       expect((await fixture.host.clientSnapshot(threadId)).queue).toMatchObject({

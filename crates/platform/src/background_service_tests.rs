@@ -10,9 +10,9 @@ use std::{env, fs, thread};
 fn detached_service_releases_callers_capture_pipes() {
     const TEST: &str = "background::service_tests::detached_service_releases_callers_capture_pipes";
     let executable = env::current_exe().unwrap();
-    let role = env::var("CODEXHOST_PIPE_TEST_ROLE").unwrap_or_default();
+    let role = env::var("CODEXPLUS_PIPE_TEST_ROLE").unwrap_or_default();
     if !role.is_empty() {
-        let root = std::path::PathBuf::from(env::var_os("CODEXHOST_PIPE_TEST_ROOT").unwrap());
+        let root = std::path::PathBuf::from(env::var_os("CODEXPLUS_PIPE_TEST_ROOT").unwrap());
         if role == "service" {
             fs::write(root.join("ready"), std::process::id().to_string()).unwrap();
             while !root.join("stop").exists() {
@@ -28,7 +28,7 @@ fn detached_service_releases_callers_capture_pipes() {
         let mut command = Command::new(&executable);
         command
             .args(["--exact", TEST, "--nocapture"])
-            .env("CODEXHOST_PIPE_TEST_ROLE", "service")
+            .env("CODEXPLUS_PIPE_TEST_ROLE", "service")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -46,13 +46,13 @@ fn detached_service_releases_callers_capture_pipes() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let root = env::temp_dir().join(format!("codexhost-pipes-{}-{nonce}", std::process::id()));
+    let root = env::temp_dir().join(format!("codexplus-pipes-{}-{nonce}", std::process::id()));
     fs::create_dir_all(&root).unwrap();
     let mut command = Command::new(&executable);
     command
         .args(["--exact", TEST, "--nocapture"])
-        .env("CODEXHOST_PIPE_TEST_ROLE", "caller")
-        .env("CODEXHOST_PIPE_TEST_ROOT", &root)
+        .env("CODEXPLUS_PIPE_TEST_ROLE", "caller")
+        .env("CODEXPLUS_PIPE_TEST_ROOT", &root)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

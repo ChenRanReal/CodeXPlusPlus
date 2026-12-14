@@ -24,7 +24,7 @@ The production settings registry SHALL expose one Updates page backed only by a 
 
 #### Scenario: Startup check finds a newer Release
 - **WHEN** the fixed background check reports `updateAvailable: true`
-- **THEN** the application header SHALL show one compact update shortcut beside the codexhost settings trigger
+- **THEN** the application header SHALL show one compact update shortcut beside the codexplus settings trigger
 - **AND** activating the shortcut SHALL open the Updates page directly
 - **AND** the shortcut SHALL remain hidden when no update is available or discovery fails
 

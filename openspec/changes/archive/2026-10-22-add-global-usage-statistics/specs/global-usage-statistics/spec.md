@@ -102,7 +102,7 @@ Codex 统计插件读取 rollout 时 MUST 优先使用原生明确请求记录�
 #### Scenario: 选择远程 Host
 
 - **WHEN** Desktop 设置页的用量统计选择一台已连接的远程 Host
-- **THEN** 页面 MUST 通过该 Host 的连接请求 `codexhost/usage/statistics/get` 与该 Host 的价格表
+- **THEN** 页面 MUST 通过该 Host 的连接请求 `codexplus/usage/statistics/get` 与该 Host 的价格表
 - **AND** 页面 MUST 显示该机器的统计，MUST NOT 混入本机或其他机器的数字
 
 #### Scenario: 远端 Host 与 Desktop 时区不同

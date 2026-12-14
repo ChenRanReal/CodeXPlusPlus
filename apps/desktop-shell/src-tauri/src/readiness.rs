@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
-use codexhost_platform::{process_identity, process_instance, process_snapshot};
+use codexplus_platform::{process_identity, process_instance, process_snapshot};
 use serde::{Deserialize, Serialize};
 use url::{Host, Url};
 

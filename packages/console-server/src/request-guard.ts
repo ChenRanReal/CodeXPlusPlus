@@ -4,7 +4,7 @@
  */
 
 /** Header the page sends with every change. Browsers cannot add it cross-origin without CORS. */
-export const CONSOLE_REQUEST_HEADER = "x-codexhost-console";
+export const CONSOLE_REQUEST_HEADER = "x-codexplus-console";
 
 /** Only the console's own loopback authorities are accepted (DNS-rebinding defense). */
 export function allowedHost(host: string | undefined, port: number): boolean {

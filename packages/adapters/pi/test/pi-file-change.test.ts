@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 
-import type { JsonObject } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 
 import { piToolFileChanges } from "../src/pi-file-change.js";

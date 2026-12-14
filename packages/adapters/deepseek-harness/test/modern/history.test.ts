@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { LocalMediaMarkdownStream } from "@codexhost/harness-adapter/local-media-markdown";
+import { LocalMediaMarkdownStream } from "@codexplus/harness-adapter/local-media-markdown";
 import {
   matchesModernForkHistory,
   modernMediaRoots,
@@ -250,7 +250,7 @@ describe("DeepSeek Harness Modern history projection", () => {
   });
 
   it("makes local media in agent text absolute, following working-directory changes", async () => {
-    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexhost-dsh-history-media-"));
+    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexplus-dsh-history-media-"));
     const shots = path.join(workspace, "shots");
     try {
       await mkdir(shots);

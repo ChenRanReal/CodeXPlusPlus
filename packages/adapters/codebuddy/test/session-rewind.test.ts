@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import type { CodeBuddyClient, CodeBuddyClientFactory } from "../src/acp-client.js";
 import { CodeBuddyAdapter } from "../src/codebuddy-adapter.js";
 import { pendingNativeHistoryRewind } from "../src/history.js";

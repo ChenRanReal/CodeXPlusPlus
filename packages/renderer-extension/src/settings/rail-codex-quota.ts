@@ -1,7 +1,7 @@
 import {
   formatAccountCreditsResetCountdown,
   type AccountCreditsSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   formatRendererCreditsReset,

@@ -5,7 +5,7 @@ Shared Contracts SHALL export browser-safe strict Runtime Schemas for a fixed Th
 
 #### Scenario: Renderer validates a bounded ownership batch
 - **WHEN** Renderer submits unique valid Host Thread IDs and receives one strict ownership entry for each ID
-- **THEN** the public Runtime Schemas SHALL accept the params and result without importing Node.js, Electron, a Harness SDK, or another codexhost package
+- **THEN** the public Runtime Schemas SHALL accept the params and result without importing Node.js, Electron, a Harness SDK, or another codexplus package
 
 #### Scenario: Ownership request is unbounded or ambiguous
 - **WHEN** params are empty, contain more than 100 IDs, contain duplicate IDs, or include an undeclared field

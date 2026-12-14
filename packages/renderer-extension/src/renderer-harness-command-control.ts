@@ -1,4 +1,4 @@
-import type { HarnessCommandCatalog, HarnessCommandDescriptor } from "@codexhost/shared-contracts";
+import type { HarnessCommandCatalog, HarnessCommandDescriptor } from "@codexplus/shared-contracts";
 
 import { rendererHarnessMessages } from "./renderer-harness-localization.js";
 import type { RendererSettingsLocale } from "./settings/localization.js";
@@ -11,7 +11,7 @@ import type { RendererSettingsLocale } from "./settings/localization.js";
  * the feature stays discoverable, and the control keeps the Harness command
  * catalog that the `#` menu reads.
  */
-const CONTROL_ATTRIBUTE = "data-codexhost-harness-command-control";
+const CONTROL_ATTRIBUTE = "data-codexplus-harness-command-control";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const COMMAND_ICON_PATHS = [
   "M409.6 377.6h204.8a32 32 0 0 1 32 32v204.8a32 32 0 0 1-32 32H409.6a32 32 0 0 1-32-32V409.6a32 32 0 0 1 32-32z m172.8 64h-140.8v140.8h140.8z",

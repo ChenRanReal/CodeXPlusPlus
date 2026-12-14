@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/adapter-codebuddy",
+  "name": "@codexplus/adapter-codebuddy",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -23,10 +23,10 @@
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "1.3.0",
-    "@codexhost/harness-adapter": "0.0.0",
-    "@codexhost/harness-discovery": "0.0.0",
-    "@codexhost/shared-contracts": "0.0.0",
+    "@codexplus/harness-adapter": "0.0.0",
+    "@codexplus/harness-discovery": "0.0.0",
+    "@codexplus/shared-contracts": "0.0.0",
     "diff": "8.0.2",
-    "@codexhost/harness-broker": "0.0.0"
+    "@codexplus/harness-broker": "0.0.0"
   }
 }

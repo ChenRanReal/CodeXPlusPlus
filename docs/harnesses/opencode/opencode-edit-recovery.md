@@ -11,4 +11,4 @@
 
 真实 CLI 验证通过显式命令运行隔离 Gate；不同原生版本、Windows、远端共享服务或第三方客户端的并发行为需分别验证。
 
-运行定向原生验证：先 `npm run build:typescript`，再设置 `CODEXHOST_OPENCODE_REAL_COMMAND` 为待测 CLI 路径，运行 `packages/adapters/opencode/test/opencode-adapter.rollback.real.test.ts` 和 `tools/gate-opencode/cancel.real.test.mjs` 对应的 Vitest 用例。它们不接入真实模型账号。
+运行定向原生验证：先 `npm run build:typescript`，再设置 `CODEXPLUS_OPENCODE_REAL_COMMAND` 为待测 CLI 路径，运行 `packages/adapters/opencode/test/opencode-adapter.rollback.real.test.ts` 和 `tools/gate-opencode/cancel.real.test.mjs` 对应的 Vitest 用例。它们不接入真实模型账号。

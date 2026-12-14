@@ -46,7 +46,7 @@ it("forks the latest completed CH Turn in the same cwd and publishes the canonic
   const original = structuredClone(source);
   const child = await call<{ sessionId: string }>("session/fork", { sessionId: "source" });
   assert.equal(child.sessionId, "fork-1");
-  assert.deepEqual(host.requests.find((r) => r.method === "codexhost/thread/fork")?.params, {
+  assert.deepEqual(host.requests.find((r) => r.method === "codexplus/thread/fork")?.params, {
     threadId: "source",
     lastTurnId: "native-11",
   });
@@ -80,7 +80,7 @@ it("maps exact and prepended Web boundaries to native IDs without retargeting as
   await call("session/fork", { sessionId: "source", atSeq: oldEnd });
   await call("session/fork", { sessionId: "source", atSeq: tailEnd });
   assert.deepEqual(
-    host.requests.filter((r) => r.method === "codexhost/thread/fork").map((r) => r.params),
+    host.requests.filter((r) => r.method === "codexplus/thread/fork").map((r) => r.params),
     [
       { threadId: "source", lastTurnId: "native-2" },
       { threadId: "source", lastTurnId: "native-8" },
@@ -105,7 +105,7 @@ it("rejects stale, non-terminal, invalid and unsupported cuts without creating a
   assert.ok(!unsupported.ok);
   assert.equal(unsupported.error.code, "session/fork-unavailable");
   assert.equal(
-    host.requests.some((r) => r.method === "codexhost/thread/fork"),
+    host.requests.some((r) => r.method === "codexplus/thread/fork"),
     false,
   );
 });
@@ -119,7 +119,7 @@ it("rejects unsent drafts and empty or active-only histories", async (t) => {
   source.status.type = "active";
   assert.equal((await fork()).ok, false);
   assert.equal(
-    host.requests.some((r) => r.method === "codexhost/thread/fork"),
+    host.requests.some((r) => r.method === "codexplus/thread/fork"),
     false,
   );
 });
@@ -130,7 +130,7 @@ it("does not retry a rejected/unknown native fork or hide its reason", async (t)
   const result = await fork();
   assert.ok(!result.ok);
   assert.match(result.error.message, /fork outcome unknown/);
-  assert.equal(host.requests.filter((r) => r.method === "codexhost/thread/fork").length, 1);
+  assert.equal(host.requests.filter((r) => r.method === "codexplus/thread/fork").length, 1);
 });
 
 it("returns a confirmed fork even when the subsequent catalog refresh fails", async (t) => {
@@ -139,14 +139,14 @@ it("returns a confirmed fork even when the subsequent catalog refresh fails", as
   const request = host.request.bind(host);
   let created = false;
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (created && method === "codexhost/thread/catalog/read")
+    if (created && method === "codexplus/thread/catalog/read")
       throw new Error("Catalog unavailable");
     const result = await request<T>(method, params);
-    if (method === "codexhost/thread/fork") created = true;
+    if (method === "codexplus/thread/fork") created = true;
     return result;
   };
   assert.deepEqual(await call("session/fork", { sessionId: "source" }), { sessionId: "fork-1" });
-  assert.equal(host.requests.filter((r) => r.method === "codexhost/thread/fork").length, 1);
+  assert.equal(host.requests.filter((r) => r.method === "codexplus/thread/fork").length, 1);
 });
 
 it("forks native Codex at the latest or paginated exact boundary and continues the child", async (t) => {
@@ -196,7 +196,7 @@ it("forks native Codex at the latest or paginated exact boundary and continues t
   );
   assert.deepEqual(source, original);
   assert.equal(
-    host.requests.some((r) => r.method === "codexhost/thread/fork" || r.method === "thread/start"),
+    host.requests.some((r) => r.method === "codexplus/thread/fork" || r.method === "thread/start"),
     false,
   );
   assert.equal(existsSync(source.cwd), false);
@@ -208,7 +208,7 @@ it("supports read-only Desktop inspection but honors an explicit native fork cap
   const request = host.request.bind(host);
   let supported = true;
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method === "codexhost/thread/inspect")
+    if (method === "codexplus/thread/inspect")
       return {
         owner: "codex",
         locked: true,
@@ -236,7 +236,7 @@ it("does not retry an unknown native Codex fork outcome or fall back to an exter
   assert.match(result.error.message, /fork outcome unknown/);
   assert.equal(host.requests.filter((r) => r.method === "thread/fork").length, 1);
   assert.equal(
-    host.requests.some((r) => r.method === "codexhost/thread/fork"),
+    host.requests.some((r) => r.method === "codexplus/thread/fork"),
     false,
   );
 });
@@ -247,7 +247,7 @@ it("returns a confirmed native Codex fork even when catalog refresh fails", asyn
   const request = host.request.bind(host);
   let created = false;
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (created && method === "codexhost/thread/catalog/read")
+    if (created && method === "codexplus/thread/catalog/read")
       throw new Error("Catalog unavailable");
     const result = await request<T>(method, params);
     if (method === "thread/fork") created = true;
@@ -285,7 +285,7 @@ it("rejects a retired rendering window rather than forking a stale coordinate", 
   view.retire();
   await assert.rejects(forkChThread(host, view, seq), /superseded/);
   assert.equal(
-    host.requests.some((r) => r.method === "codexhost/thread/fork"),
+    host.requests.some((r) => r.method === "codexplus/thread/fork"),
     false,
   );
 });

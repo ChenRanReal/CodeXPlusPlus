@@ -8,7 +8,7 @@
  * one replaces `#query` with Codex Desktop's native `agentMention` chip, so
  * deletion, cursor movement, serialization and history rendering stay native.
  * The chip is inserted through Desktop's Composer controller when available;
- * otherwise the Markdown carrier `[@Label](subagent://codexhost.<id>)` is
+ * otherwise the Markdown carrier `[@Label](subagent://codexplus.<id>)` is
  * pasted for Desktop to restore. When Desktop keeps it as text (plain-text
  * editor setting), the Host still rewrites the literal carrier the same way.
  */
@@ -21,7 +21,7 @@ import {
   formatWorkflowMentionLink,
   harnessCommandMentionPath,
   workflowMentionPath,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type {
   HarnessCommandDescriptor,
@@ -29,7 +29,7 @@ import type {
   HarnessModelCatalog,
   HarnessPluginDescriptor,
   LibrarySkill,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererAgent } from "./agent-selection-state.js";
 import {
@@ -52,10 +52,10 @@ import { rendererSettingsMessages, type RendererSettingsLocale } from "./setting
 import { HASH_BOUNDARY, insideMarkdownCode } from "./renderer-reference-trigger.js";
 import { createSkillIcon, skillMention } from "./renderer-skill-reference.js";
 
-const MENU_ATTRIBUTE = "data-codexhost-delegation-mention-menu";
-const STYLE_ATTRIBUTE = "data-codexhost-delegation-mention-style";
+const MENU_ATTRIBUTE = "data-codexplus-delegation-mention-menu";
+const STYLE_ATTRIBUTE = "data-codexplus-delegation-mention-style";
 const MENU_MAX_HEIGHT = 320;
-const SOURCE_TAG = "codexhost";
+const SOURCE_TAG = "codexplus";
 // Class lists mirror Desktop's composer suggestion menu (measured from the
 // native `@` menu), so density, colors and light/dark theming follow Desktop.
 const MENU_CLASS =
@@ -507,7 +507,7 @@ export function installRendererDelegationMention(
     label.textContent = title;
     const source = ownerDocument.createElement("span");
     source.className = "shrink-0 text-sm text-codex-description";
-    source.setAttribute("data-codexhost-source", "");
+    source.setAttribute("data-codexplus-source", "");
     source.textContent = SOURCE_TAG;
     header.append(label, source);
     return header;
@@ -639,7 +639,7 @@ export function installRendererDelegationMention(
         rows.push(sectionHeader(commandsTitle(locale)));
       }
       const hint = ownerDocument.createElement("div");
-      hint.setAttribute("data-codexhost-command-notice", "");
+      hint.setAttribute("data-codexplus-command-notice", "");
       hint.className = "px-row-x py-1.5 text-sm text-codex-description";
       hint.textContent = notice;
       rows.push(hint);

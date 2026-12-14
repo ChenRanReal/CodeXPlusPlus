@@ -3,7 +3,7 @@
  * its pixels and send input over one authenticated WebSocket. `localhost` in such a tab is that
  * machine, and the stream needs no origin beyond the one serving CodexHost.
  *
- * Kept free of runtime dependencies and exported as `@codexhost/shared-contracts/sidebar-browser`
+ * Kept free of runtime dependencies and exported as `@codexplus/shared-contracts/sidebar-browser`
  * so the browser bundle does not inline the full contract package.
  */
 export const SIDEBAR_BROWSER_PATH = "/api/sidebar-browser";

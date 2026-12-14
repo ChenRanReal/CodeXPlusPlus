@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { DelegationControlError } from "./delegation-types.js";
-import { codexhostDataDirectory } from "./external-clients.js";
+import { codexplusDataDirectory } from "./external-clients.js";
 import { discoverProjects, type ProjectScan } from "./project-inventory.js";
 
 const CACHE_MS = 60_000;
@@ -113,7 +113,7 @@ export class HostInventory {
   constructor(environment: NodeJS.ProcessEnv) {
     this.#environment = environment;
     this.#home = environment.HOME ?? environment.USERPROFILE ?? os.homedir();
-    this.#settingsPath = path.join(codexhostDataDirectory(environment), "host-inventory.json");
+    this.#settingsPath = path.join(codexplusDataDirectory(environment), "host-inventory.json");
   }
 
   async #settings(): Promise<InventorySettings> {

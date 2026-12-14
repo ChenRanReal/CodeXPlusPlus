@@ -5,18 +5,18 @@ import type {
   HarnessResult,
   HarnessSessionImportCapability,
   HarnessSessionImportSource,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   SessionImportScope,
   isStorageAccessError,
   sessionImportCandidate,
   sessionImportTitle,
-} from "@codexhost/harness-adapter/session-import";
+} from "@codexplus/harness-adapter/session-import";
 import {
   nativeSessionRefSchema,
   type HarnessId,
   type HarnessSessionImportCandidate,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { GetSessionInfoOptions, SDKSessionInfo } from "./qoder-sdk-types.js";
 

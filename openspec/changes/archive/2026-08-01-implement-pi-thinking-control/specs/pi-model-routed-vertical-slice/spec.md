@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: 选中的 Pi transport Model 保留 Harness 所有权
-显式选择的 Pi 配置 carrier SHALL 与 `codexhost/pi-native` 一样路由到 Pi Harness，SHALL 只携带不透明的规范化 Model 和可选 Thinking 请求，且不得被视为 Codex Model、Pi Provider、Account、Billing Source、权限路由或上游 reasoning 参数。
+显式选择的 Pi 配置 carrier SHALL 与 `codexplus/pi-native` 一样路由到 Pi Harness，SHALL 只携带不透明的规范化 Model 和可选 Thinking 请求，且不得被视为 Codex Model、Pi Provider、Account、Billing Source、权限路由或上游 reasoning 参数。
 
 #### Scenario: 新 Pi Thread 携带显式配置
 - **WHEN** `thread/start.params.model` 包含有效的 Pi Model/Thinking carrier
@@ -19,7 +19,7 @@ Pi Model/Thinking Catalog、创建时应用和 Idle Session 选择 SHALL 只通�
 #### Scenario: 草稿选定配置在首次 Turn 时被 Pi 回退
 - **WHEN** Pi 接受 carrier 中的 Thinking 请求并在内部选择不同实际档位
 - **THEN** PiAdapter SHALL 使用 Pi Session 状态继续首 Turn，并在 `turn.started` 前发布实际状态
-- **AND** codexhost 不得计算或发送自行推导的替代档位
+- **AND** codexplus 不得计算或发送自行推导的替代档位
 
 #### Scenario: 草稿选定 Model 不可用
 - **WHEN** Pi 拒绝或无法确认 carrier 中的 Model

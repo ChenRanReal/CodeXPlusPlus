@@ -11,5 +11,5 @@
 
 ## 2. 文档与端到端验收
 
-- [x] 2.1 更新 `docs/architecture/thread-watch.md`、`codexhost delegate --help` 中的 watch 说明和随附的委派 Skill 文本。验证：帮助快照测试更新，文档不再出现“重启后丢失”。
-- [ ] 2.2 真实 Desktop 验收：委派一个长任务并 `--watch true`，在子 Thread 运行中退出并重启 codexhost，子 Thread 完成后父 Thread 被唤醒一次；再验证停机期间子 Thread 已完成的情形。记录平台与版本。
+- [x] 2.1 更新 `docs/architecture/thread-watch.md`、`codexplus delegate --help` 中的 watch 说明和随附的委派 Skill 文本。验证：帮助快照测试更新，文档不再出现“重启后丢失”。
+- [ ] 2.2 真实 Desktop 验收：委派一个长任务并 `--watch true`，在子 Thread 运行中退出并重启 codexplus，子 Thread 完成后父 Thread 被唤醒一次；再验证停机期间子 Thread 已完成的情形。记录平台与版本。

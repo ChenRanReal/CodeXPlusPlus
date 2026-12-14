@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { link, lstat, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { externalTurnInputText, MissingExternalImagePathsError } from "./external-turn-input.js";
 
 const extensions: Readonly<Record<string, string>> = {
@@ -53,7 +53,7 @@ export async function materializeExternalImages(
     return { bytes, name: `${createHash("sha256").update(bytes).digest("hex")}.${extension}` };
   });
   const home = environment.CODEX_HOME ?? path.join(environment.HOME ?? os.homedir(), ".codex");
-  const directory = path.resolve(home, "attachments", "codexhost-inline");
+  const directory = path.resolve(home, "attachments", "codexplus-inline");
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const paths: string[] = [];
   for (const file of files) {

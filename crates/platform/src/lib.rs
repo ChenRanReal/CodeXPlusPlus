@@ -11,10 +11,12 @@ mod autostart;
 mod background;
 #[cfg(not(target_os = "windows"))]
 mod background;
+mod codex_login;
 pub use autostart::{
-    AutostartCommand, AutostartStatus, autostart_status, disable_autostart, enable_autostart,
-    refresh_autostart,
+    AutostartCommand, AutostartStatus, app_login_status, autostart_status, disable_app_login,
+    disable_autostart, enable_app_login, enable_autostart, refresh_app_login, refresh_autostart,
 };
+pub use codex_login::{OFFICIAL_CODEX_LOGIN_CONFLICT, official_codex_login_enabled};
 mod desktop_launch;
 mod desktop_notification;
 mod desktop_screenshot;
@@ -77,7 +79,7 @@ mod windows_ui;
 pub use background::{configure_detached_service_command, detach_from_terminal};
 pub use desktop_launch::{
     DesktopProcess, launch_desktop, launch_stock_desktop, open_external_url,
-    open_latest_codexhost_release, reveal_file,
+    open_latest_codexplus_release, reveal_file,
 };
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 pub use desktop_launch::{DesktopSession, launch_desktop_session};
@@ -148,25 +150,25 @@ pub use windows_ui::{
     RunningDesktopChoice, hide_console_window, prompt_running_desktop, show_error_dialog,
 };
 
-pub const CRATE_NAME: &str = "codexhost-platform";
+pub const CRATE_NAME: &str = "codexplus-platform";
 #[cfg(target_os = "windows")]
-pub const APPX_RESUME_ARGUMENT: &str = "--codexhost-resume-appx-thread";
+pub const APPX_RESUME_ARGUMENT: &str = "--codexplus-resume-appx-thread";
 pub const CODEX_CLI_PATH_ENV: &str = "CODEX_CLI_PATH";
-pub const STOCK_CODEX_PATH_ENV: &str = "CODEXHOST_STOCK_CODEX_PATH";
-pub const PROBE_PACKAGE_NAME_ENV: &str = "CODEXHOST_PROBE_PACKAGE_NAME";
-pub const PROBE_PACKAGE_FAMILY_ENV: &str = "CODEXHOST_PROBE_PACKAGE_FAMILY";
-pub const PROBE_PACKAGE_FULL_NAME_ENV: &str = "CODEXHOST_PROBE_PACKAGE_FULL_NAME";
-pub const PROBE_APP_USER_MODEL_ID_ENV: &str = "CODEXHOST_PROBE_APP_USER_MODEL_ID";
-pub const PROBE_DESKTOP_VERSION_ENV: &str = "CODEXHOST_PROBE_DESKTOP_VERSION";
-pub const PROBE_INSTALL_ROOT_ENV: &str = "CODEXHOST_PROBE_INSTALL_ROOT";
+pub const STOCK_CODEX_PATH_ENV: &str = "CODEXPLUS_STOCK_CODEX_PATH";
+pub const PROBE_PACKAGE_NAME_ENV: &str = "CODEXPLUS_PROBE_PACKAGE_NAME";
+pub const PROBE_PACKAGE_FAMILY_ENV: &str = "CODEXPLUS_PROBE_PACKAGE_FAMILY";
+pub const PROBE_PACKAGE_FULL_NAME_ENV: &str = "CODEXPLUS_PROBE_PACKAGE_FULL_NAME";
+pub const PROBE_APP_USER_MODEL_ID_ENV: &str = "CODEXPLUS_PROBE_APP_USER_MODEL_ID";
+pub const PROBE_DESKTOP_VERSION_ENV: &str = "CODEXPLUS_PROBE_DESKTOP_VERSION";
+pub const PROBE_INSTALL_ROOT_ENV: &str = "CODEXPLUS_PROBE_INSTALL_ROOT";
 /// Points at a portable/unpacked Codex Desktop installation root.
 ///
-/// Unlike the `CODEXHOST_PROBE_*` Gate A overrides, which must be supplied as a
+/// Unlike the `CODEXPLUS_PROBE_*` Gate A overrides, which must be supplied as a
 /// complete set, this one stands alone: it names either the package directory
 /// that holds `app/ChatGPT.exe` or the `app` directory that directly holds
 /// `ChatGPT.exe`, so installations with no registered AppX package can still
 /// be discovered.
-pub const CUSTOM_INSTALL_ROOT_ENV: &str = "CODEXHOST_INSTALL_ROOT";
+pub const CUSTOM_INSTALL_ROOT_ENV: &str = "CODEXPLUS_INSTALL_ROOT";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DesktopLaunchMode {
@@ -245,7 +247,7 @@ impl Display for PlatformError {
             Self::Unsupported(message) => write!(formatter, "{message}"),
             Self::NotFound(message) => write!(formatter, "{message}"),
             Self::UnmanagedDesktopConflict => formatter.write_str(
-                "Codex Desktop is already running outside codexhost; completely quit it before starting codexhost",
+                "Codex Desktop is already running outside codexplus; completely quit it before starting codexplus",
             ),
             Self::Invalid(message) => write!(formatter, "{message}"),
             Self::ProcessInspection {
@@ -387,14 +389,14 @@ mod tests {
     use super::{CRATE_NAME, PlatformError, temporary_directory, validate_proxy_target};
 
     fn temporary_file(name: &str) -> std::path::PathBuf {
-        let path = temporary_directory("codexhost-platform").join(name);
+        let path = temporary_directory("codexplus-platform").join(name);
         fs::write(&path, b"test").expect("create temp file");
         path
     }
 
     #[test]
     fn exposes_the_platform_crate_identity() {
-        assert_eq!(CRATE_NAME, "codexhost-platform");
+        assert_eq!(CRATE_NAME, "codexplus-platform");
     }
 
     #[test]

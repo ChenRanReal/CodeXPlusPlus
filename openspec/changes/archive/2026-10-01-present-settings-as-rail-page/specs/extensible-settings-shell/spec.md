@@ -31,13 +31,13 @@ The settings shell SHALL render inside an owned Shadow Root with owned CSS and b
 #### Scenario: Native selection while settings is shown
 - **WHEN** the settings page is open
 - **THEN** the native rail destination highlight SHALL be hidden with scoped CSS without editing native `data-selected` or `aria-current`
-- **AND** the codexhost rail trigger SHALL show the selected treatment and expose `aria-current="page"`
+- **AND** the codexplus rail trigger SHALL show the selected treatment and expose `aria-current="page"`
 - **AND** closing SHALL remove the scoped CSS and the trigger selection
 - **AND** if Codex changes how it draws the rail highlight, settings SHALL remain functional with the native highlight visible
 
 #### Scenario: Codex visual implementation changes
 - **WHEN** a later Codex release renames or removes private settings classes, tokens, routes, or components
-- **THEN** the codexhost settings shell SHALL continue to render from its owned DOM and CSS
+- **THEN** the codexplus settings shell SHALL continue to render from its owned DOM and CSS
 - **AND** no production selector or import SHALL depend on those private settings implementation details
 - **AND** navigation rail placement and highlight handling SHALL remain limited to the verified rail boundary described above
 

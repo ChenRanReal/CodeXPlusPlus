@@ -2,8 +2,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { MappingStore } from "@codexhost/mapping-store";
-import { harnessIdSchema, hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { MappingStore } from "@codexplus/mapping-store";
+import { harnessIdSchema, hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { ExternalThreadRepository } from "../src/external-thread-repository.js";
 import { ThreadTree } from "../src/thread-tree.js";
 
@@ -48,7 +48,7 @@ it("reads historical multilevel delegation without altering --parent results", a
   });
   expect(await store.listDelegations(id("b"))).toEqual(delegatedToB);
   expect(
-    await tree.handle({ id: 1, method: "codexhost/thread/tree/read", params: {} }),
+    await tree.handle({ id: 1, method: "codexplus/thread/tree/read", params: {} }),
   ).toMatchObject({
     result: { parents: { b: "a", external: "b" } },
   });
@@ -87,6 +87,6 @@ it("promotes a pinned child with its descendants and restores delegation on unpi
 it("rejects invalid read parameters", async () => {
   const { tree } = await fixture();
   expect(
-    await tree.handle({ id: 1, method: "codexhost/thread/tree/read", params: { extra: true } }),
+    await tree.handle({ id: 1, method: "codexplus/thread/tree/read", params: { extra: true } }),
   ).toMatchObject({ error: { data: { code: "INVALID_ARGUMENT" } } });
 });

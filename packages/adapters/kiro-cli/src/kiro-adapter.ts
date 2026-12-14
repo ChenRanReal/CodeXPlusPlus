@@ -3,12 +3,12 @@ import type {
   HarnessSubagentCapability,
   HostEvent,
   HostSubagentDelegationItem,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   configureSubagentEvent,
   configureSubagentSnapshot,
   type SubagentConfiguration,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 
@@ -51,7 +51,7 @@ import type {
   TurnOutcome,
   TurnStartAccepted,
   TurnStartCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   unsupportedSteer,
   HarnessOutputChannel as OutputChannel,
@@ -59,7 +59,7 @@ import {
   mergeLiveHarnessCommands,
   validateHostApprovalResponse,
   validateHostQuestionResponse,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   type HarnessCommandCatalog,
   harnessIdSchema,
@@ -73,7 +73,7 @@ import {
   type HostInteractionId,
   type HostTurnId,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   KiroAcpTransport,

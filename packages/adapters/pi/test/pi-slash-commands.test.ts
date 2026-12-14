@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { harnessCommandCatalogSchema } from "@codexhost/shared-contracts";
+import { harnessCommandCatalogSchema } from "@codexplus/shared-contracts";
 
 import {
   parsePiNativeCommands,

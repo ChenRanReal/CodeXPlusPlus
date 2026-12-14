@@ -37,13 +37,13 @@ const home = "/home/developer";
 const socketPath = path.join(home, ".codex", "app-server-control", "app-server-control.sock");
 const manifest: RemoteHostManifestV1 = {
   format: 1,
-  wrapperPath: "/home/developer/.codexhost/remote/bin/codex",
+  wrapperPath: "/home/developer/.codexplus/remote/bin/codex",
   profilePath: "/home/developer/.bashrc",
   stockCodexPath: "/opt/codex/bin/codex",
   nodePath: "/opt/node/bin/node",
-  shimPath: "/opt/codexhost/bin/codexhost-shim",
-  hostRuntimePath: "/opt/codexhost/app/host-runtime.mjs",
-  dataDirectory: "/home/developer/.codexhost/remote/data",
+  shimPath: "/opt/codexplus/bin/codexplus-shim",
+  hostRuntimePath: "/opt/codexplus/app/host-runtime.mjs",
+  dataDirectory: "/home/developer/.codexplus/remote/data",
 };
 const readyInstallation: RemoteHostInstallationStatus = {
   state: "ready",
@@ -73,17 +73,17 @@ describe("remote Host lifecycle", () => {
       restore = setRemoteHostLifecycleDependenciesForTest({
         inspectInstallation: vi.fn().mockResolvedValue({ ...readyInstallation, executionSession }),
         probeProtocol: vi.fn().mockResolvedValue(runtime("stopped")),
-        waitForRuntime: vi.fn().mockResolvedValue(runtime("running", "codexhost")),
+        waitForRuntime: vi.fn().mockResolvedValue(runtime("running", "codexplus")),
       });
       await startRemoteHost({
         platform: "darwin",
-        environment: { HOME: home, CODEXHOST_REMOTE_EXECUTION_SESSION: "stale" },
+        environment: { HOME: home, CODEXPLUS_REMOTE_EXECUTION_SESSION: "stale" },
       });
       expect(spawn).toHaveBeenCalledWith(
         manifest.wrapperPath,
         expect.any(Array),
         expect.objectContaining({
-          env: expect.objectContaining({ CODEXHOST_REMOTE_EXECUTION_SESSION: executionSession }),
+          env: expect.objectContaining({ CODEXPLUS_REMOTE_EXECUTION_SESSION: executionSession }),
         }),
       );
     },
@@ -172,14 +172,14 @@ describe("remote Host lifecycle", () => {
         { id: 1, error: { code: -32090, message: "Application updates are unavailable" } },
         socketPath,
       ),
-    ).toEqual({ state: "running", socketPath, protocol: "codexhost" });
+    ).toEqual({ state: "running", socketPath, protocol: "codexplus" });
     expect(
       classifyRemoteHostProbeResponse(
         {
           id: 1,
           error: {
             code: -32600,
-            message: "Invalid request: unknown variant `codexhost/update/status`",
+            message: "Invalid request: unknown variant `codexplus/update/status`",
           },
         },
         socketPath,
@@ -217,7 +217,7 @@ describe("remote Host lifecycle", () => {
           timeoutMs: 2_000,
           timeoutMessage: "timed out",
         }),
-      ).resolves.toEqual({ state: "running", socketPath, protocol: "codexhost" });
+      ).resolves.toEqual({ state: "running", socketPath, protocol: "codexplus" });
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }
@@ -240,7 +240,7 @@ describe("remote Host lifecycle", () => {
     const terminate = vi.fn();
     restore = setRemoteHostLifecycleDependenciesForTest({
       inspectInstallation: vi.fn().mockResolvedValue(readyInstallation),
-      probeProtocol: vi.fn().mockResolvedValue(runtime("running", "codexhost")),
+      probeProtocol: vi.fn().mockResolvedValue(runtime("running", "codexplus")),
       launch,
       runTerminator: terminate,
     });
@@ -258,7 +258,7 @@ describe("remote Host lifecycle", () => {
       const environment = {
         HOME: home,
         PATH: "/user/bin",
-        ...(command ? { CODEXHOST_CLAUDE_COMMAND: command } : {}),
+        ...(command ? { CODEXPLUS_CLAUDE_COMMAND: command } : {}),
       };
       restore = setRemoteHostLifecycleDependenciesForTest({
         inspectInstallation: vi.fn().mockResolvedValue({
@@ -266,7 +266,7 @@ describe("remote Host lifecycle", () => {
           claudeCommand: "/old/claude",
         }),
         probeProtocol: vi.fn().mockResolvedValue(runtime("stopped")),
-        waitForRuntime: vi.fn().mockResolvedValue(runtime("running", "codexhost")),
+        waitForRuntime: vi.fn().mockResolvedValue(runtime("running", "codexplus")),
       });
 
       await expect(startRemoteHost({ platform: "linux", environment })).resolves.toMatchObject({
@@ -285,7 +285,7 @@ describe("remote Host lifecycle", () => {
           }),
         }),
       );
-      expect(vi.mocked(spawn).mock.calls[0]?.[2]?.env?.CODEXHOST_CLAUDE_COMMAND).toBe(command);
+      expect(vi.mocked(spawn).mock.calls[0]?.[2]?.env?.CODEXPLUS_CLAUDE_COMMAND).toBe(command);
     },
   );
 
@@ -302,7 +302,7 @@ describe("remote Host lifecycle", () => {
       }),
       waitForRuntime: vi.fn(async () => {
         operations.push("ready");
-        return runtime("running", "codexhost");
+        return runtime("running", "codexplus");
       }),
     });
 
@@ -346,7 +346,7 @@ describe("remote Host lifecycle", () => {
     const terminate = vi.fn();
     restore = setRemoteHostLifecycleDependenciesForTest({
       inspectInstallation: vi.fn().mockResolvedValue(readyInstallation),
-      probeProtocol: vi.fn().mockResolvedValue(runtime("running", "codexhost")),
+      probeProtocol: vi.fn().mockResolvedValue(runtime("running", "codexplus")),
       runTerminator: terminate,
       socketExists: vi.fn().mockResolvedValue(false),
     });
@@ -369,7 +369,7 @@ describe("remote Host lifecycle", () => {
       const inspect = vi.fn().mockResolvedValue(readyInstallation);
       restore = setRemoteHostLifecycleDependenciesForTest({
         inspectInstallation: inspect,
-        probeProtocol: vi.fn().mockResolvedValue(runtime(state, "codexhost")),
+        probeProtocol: vi.fn().mockResolvedValue(runtime(state, "codexplus")),
         runTerminator: terminate,
         socketExists: vi.fn().mockResolvedValue(false),
       });
@@ -396,7 +396,7 @@ describe("remote Host lifecycle", () => {
 
   it("allows stopping an outdated installation but still refuses to start it", async () => {
     const terminate = vi.fn();
-    const probe = vi.fn().mockResolvedValue(runtime("running", "codexhost"));
+    const probe = vi.fn().mockResolvedValue(runtime("running", "codexplus"));
     const launch = vi.fn();
     restore = setRemoteHostLifecycleDependenciesForTest({
       inspectInstallation: vi.fn().mockResolvedValue({
@@ -435,7 +435,7 @@ describe("remote Host lifecycle", () => {
         state: "degraded",
         issues: ["shell profile does not configure the managed native entrypoint"],
       }),
-      probeProtocol: vi.fn().mockResolvedValue(runtime("running", "codexhost")),
+      probeProtocol: vi.fn().mockResolvedValue(runtime("running", "codexplus")),
       runTerminator: terminate,
     });
 
@@ -457,7 +457,7 @@ describe("remote Host lifecycle", () => {
 
       await expect(
         stopRemoteHost({ platform: "linux", environment: { HOME: home } }),
-      ).rejects.toThrow("not owned by codexhost");
+      ).rejects.toThrow("not owned by codexplus");
       expect(terminate).not.toHaveBeenCalled();
     },
   );
@@ -469,14 +469,14 @@ it("passes the persisted shared directory to a fresh SSH listener without replac
       .fn()
       .mockResolvedValue({ ...readyInstallation, sharedDataDirectory: "/custom/shared-host" }),
     probeProtocol: vi.fn().mockResolvedValue(runtime("stopped")),
-    waitForRuntime: vi.fn().mockResolvedValue(runtime("running", "codexhost")),
+    waitForRuntime: vi.fn().mockResolvedValue(runtime("running", "codexplus")),
   });
   await startRemoteHost({
     platform: "linux",
-    environment: { HOME: home, CODEXHOST_SHARED_DATA_DIR: "/stale/inherited" },
+    environment: { HOME: home, CODEXPLUS_SHARED_DATA_DIR: "/stale/inherited" },
   });
   expect(vi.mocked(spawn).mock.calls[0]?.[2]?.env).toMatchObject({
-    CODEXHOST_SHARED_DATA_DIR: "/custom/shared-host",
-    CODEXHOST_DATA_DIR: manifest.dataDirectory,
+    CODEXPLUS_SHARED_DATA_DIR: "/custom/shared-host",
+    CODEXPLUS_DATA_DIR: manifest.dataDirectory,
   });
 });

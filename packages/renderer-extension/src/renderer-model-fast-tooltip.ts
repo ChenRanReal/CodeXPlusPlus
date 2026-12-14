@@ -7,7 +7,7 @@ export function mountRendererModelFastTooltip(button: HTMLButtonElement) {
   const document = button.ownerDocument;
   const view = document.defaultView ?? window;
   const popover = document.createElement("div");
-  popover.id = `codexhost-fast-tooltip-${++nextTooltipId}`;
+  popover.id = `codexplus-fast-tooltip-${++nextTooltipId}`;
   popover.setAttribute("role", "tooltip");
   popover.setAttribute("popover", "manual");
   popover.hidden = true;

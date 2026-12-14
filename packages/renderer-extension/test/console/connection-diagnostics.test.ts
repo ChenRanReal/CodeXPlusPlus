@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 
 import { createConsoleConnectionDiagnostics } from "../../src/console/connection-diagnostics.js";
 import type { RendererModelClient } from "../../src/renderer-model-client.js";

@@ -1,4 +1,4 @@
-import type { HostQuestionInteraction, HostQuestionResponse } from "@codexhost/harness-adapter";
+import type { HostQuestionInteraction, HostQuestionResponse } from "@codexplus/harness-adapter";
 
 import type { ClaudeInteractionResponse, ClaudePlanApprovalRequest } from "./transport.js";
 

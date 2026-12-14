@@ -6,7 +6,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import * as c from "@codexhost/shared-contracts";
+import * as c from "@codexplus/shared-contracts";
 import { ChFileInputs } from "../src/ch-file-inputs.ts";
 import { serveFileUpload } from "../src/ch-file-upload-http.ts";
 import type { ChThread } from "../src/ch-thread-view.ts";
@@ -218,7 +218,7 @@ async function startRealPeerServer(options: MockPeerHarnessOptions) {
             .end(JSON.stringify({ result }));
         };
         switch (body.method) {
-          case "codexhost/thread/catalog/read": {
+          case "codexplus/thread/catalog/read": {
             const list = [...threads.values()];
             sendResult({
               threads: list.map((t) => ({ ...t, turns: [] })),
@@ -232,16 +232,16 @@ async function startRealPeerServer(options: MockPeerHarnessOptions) {
             });
             return;
           }
-          case "codexhost/thread/tree/read":
+          case "codexplus/thread/tree/read":
             sendResult({ edges: [] });
             return;
-          case "codexhost/harness/plugins/list":
+          case "codexplus/harness/plugins/list":
             sendResult({ plugins: [] });
             return;
-          case "codexhost/harness/list":
+          case "codexplus/harness/list":
             sendResult({ harnesses: [] });
             return;
-          case "codexhost/harness/inspect":
+          case "codexplus/harness/inspect":
             sendResult({
               status: "ready",
               capabilities: {
@@ -263,14 +263,14 @@ async function startRealPeerServer(options: MockPeerHarnessOptions) {
               },
             });
             return;
-          case "codexhost/thread/inspect":
+          case "codexplus/thread/inspect":
             sendResult({
               owner: "codex",
               locked: true,
               effectiveModel: { id: "gpt-5" },
             });
             return;
-          case "codexhost/thread/usage/inspect":
+          case "codexplus/thread/usage/inspect":
             sendResult({
               threadId: String(body.params.threadId ?? ""),
               usage: {},
@@ -732,7 +732,7 @@ it("executes end-to-end Peer attachment upload, prompt, draft retry, preview, le
   const boundEvents: Array<[string, string]> = [];
   const originalEmit = hubEvents.emit.bind(hubEvents);
   hubEvents.emit = (event: string, ...args: unknown[]) => {
-    if (event === "codexhost/session-bound") {
+    if (event === "codexplus/session-bound") {
       boundEvents.push([String(args[0]), String(args[1])]);
     }
     originalEmit(event, ...args);

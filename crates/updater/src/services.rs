@@ -2,7 +2,7 @@
 use std::error::Error;
 use std::process::Command;
 
-use codexhost_platform::configure_background_command;
+use codexplus_platform::configure_background_command;
 
 use crate::request::UpdateRequest;
 
@@ -16,7 +16,7 @@ fn stop_command(request: &UpdateRequest) -> Command {
         command
             .arg("--data")
             .arg(data)
-            .env("CODEXHOST_DATA_DIR", data);
+            .env("CODEXPLUS_DATA_DIR", data);
     }
     configure_background_command(&mut command);
     command
@@ -45,8 +45,8 @@ mod tests {
 
     #[test]
     fn locates_the_old_launcher_and_node_from_each_existing_installation_request() {
-        let root = std::env::temp_dir().join("codexhost-update-command");
-        let executable = format!("codexhost{}", env::consts::EXE_SUFFIX);
+        let root = std::env::temp_dir().join("codexplus-update-command");
+        let executable = format!("codexplus{}", env::consts::EXE_SUFFIX);
         for (installation, launcher, node) in [
             (
                 json!({"kind":"npm", "node_path":root.join("npm-node"), "npm_cli_path":root.join("npm.js"), "npm_launcher_path":root.join("wrapper.js"), "npm_package_root":root.join("package")}),

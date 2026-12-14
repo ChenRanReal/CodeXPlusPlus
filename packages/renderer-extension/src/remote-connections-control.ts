@@ -1,10 +1,10 @@
-import { REMOTE_THREAD_READ_TIMEOUT_MS } from "@codexhost/shared-contracts";
+import { REMOTE_THREAD_READ_TIMEOUT_MS } from "@codexplus/shared-contracts";
 import type {
   DelegationReadParams,
   RemoteSshSetupParams,
   RemoteSshSetupResult,
   RuntimeStatus,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createCodexSshClient,
   type CodexSshClient,
@@ -79,13 +79,13 @@ export function createRemoteConnectionsControl(
       if (!hostId || hostId === "local") throw new Error("Choose an explicit remote Host");
       const client = getClient(hostId);
       if (!client?.readDelegationThread)
-        throw new Error("Remote Thread reading is unavailable; update codexhost and reconnect");
+        throw new Error("Remote Thread reading is unavailable; update codexplus and reconnect");
       return bounded(client.readDelegationThread(input), REMOTE_THREAD_READ_TIMEOUT_MS);
     },
     async setup(connection, action, version, uninstallPackage) {
       const client = getClient("local");
       if (!client?.setupSsh)
-        throw new Error("SSH installation is unavailable; update local codexhost and restart");
+        throw new Error("SSH installation is unavailable; update local codexplus and restart");
       return client.setupSsh({
         hostname: connection.sshAlias ?? connection.sshHost,
         port: connection.sshPort,
@@ -99,7 +99,7 @@ export function createRemoteConnectionsControl(
       const client = getClient(hostId);
       if (!client?.runtimeStatus)
         throw new Error(
-          "Version management is unavailable; update codexhost on this host and reconnect",
+          "Version management is unavailable; update codexplus on this host and reconnect",
         );
       return bounded(client.runtimeStatus());
     },

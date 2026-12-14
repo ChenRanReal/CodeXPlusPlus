@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use codexhost_platform::{
+use codexplus_platform::{
     ProcessIdentity, configure_background_command, process_identity, process_snapshot,
 };
 use serde::{Deserialize, de::DeserializeOwned};
@@ -91,10 +91,10 @@ fn verify_available_services(request: &UpdateRequest) -> Result<(), Box<dyn Erro
     let data = request
         .data_directory
         .clone()
-        .or_else(|| std::env::var_os("CODEXHOST_DATA_DIR").map(PathBuf::from))
+        .or_else(|| std::env::var_os("CODEXPLUS_DATA_DIR").map(PathBuf::from))
         .or_else(|| {
             std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
-                .map(|home| PathBuf::from(home).join(".codexhost"))
+                .map(|home| PathBuf::from(home).join(".codexplus"))
         });
     if let Some(data) = data {
         let app = request.installation.resources_root().join("app");
@@ -240,7 +240,7 @@ fn command(request: &UpdateRequest) -> Command {
                 command
             }
             Installation::WindowsInstaller(windows) => {
-                Command::new(windows.install_root.join("bin/codexhost-start.exe"))
+                Command::new(windows.install_root.join("bin/codexplus-start.exe"))
             }
             Installation::MacosDmg(macos) => {
                 let mut command = Command::new("/usr/bin/open");
@@ -251,14 +251,14 @@ fn command(request: &UpdateRequest) -> Command {
         }
     };
     if let Some(data) = &request.data_directory {
-        command.env("CODEXHOST_DATA_DIR", data);
+        command.env("CODEXPLUS_DATA_DIR", data);
     }
     if let Installation::Npm(npm) = &request.installation {
         command
-            .env("CODEXHOST_NPM_NODE_PATH", &npm.node_path)
-            .env("CODEXHOST_NPM_CLI_PATH", &npm.npm_cli_path)
-            .env("CODEXHOST_NPM_LAUNCHER_PATH", &npm.npm_launcher_path)
-            .env("CODEXHOST_NPM_PACKAGE_ROOT", &npm.npm_package_root);
+            .env("CODEXPLUS_NPM_NODE_PATH", &npm.node_path)
+            .env("CODEXPLUS_NPM_CLI_PATH", &npm.npm_cli_path)
+            .env("CODEXPLUS_NPM_LAUNCHER_PATH", &npm.npm_launcher_path)
+            .env("CODEXPLUS_NPM_PACKAGE_ROOT", &npm.npm_package_root);
     }
     configure_background_command(&mut command);
     command
@@ -275,13 +275,13 @@ pub(crate) fn restore(
     verify_available_services(request)?;
     let mut child = command(request).spawn()?;
     let require_web = request.restart_target == RestartTarget::Web
-        || std::env::var_os("CODEXHOST_WEB_SERVICE").as_deref() != Some(std::ffi::OsStr::new("0"));
+        || std::env::var_os("CODEXPLUS_WEB_SERVICE").as_deref() != Some(std::ffi::OsStr::new("0"));
     let started = Instant::now();
     while started.elapsed() < RELAUNCH_TIMEOUT {
         if let Some(status) = child.try_wait()?
             && !status.success()
         {
-            return Err(format!("codexhost restart exited with {status}").into());
+            return Err(format!("codexplus restart exited with {status}").into());
         }
         if (request.restart_target == RestartTarget::Web || desktop_ready(request)?)
             && services_ready(
@@ -296,7 +296,7 @@ pub(crate) fn restore(
         }
         thread::sleep(Duration::from_millis(100));
     }
-    Err("codexhost services did not become ready after restart".into())
+    Err("codexplus services did not become ready after restart".into())
 }
 
 #[cfg(test)]
@@ -334,7 +334,7 @@ mod tests {
 
     #[test]
     fn restart_commands_preserve_target_environment_and_legacy_entrypoint() {
-        let root = std::env::temp_dir().join("codexhost-restart-command");
+        let root = std::env::temp_dir().join("codexplus-restart-command");
         let mut request: UpdateRequest = serde_json::from_value(serde_json::json!({
             "schema_version": 1, "version": "1.2.3", "wait_pid": 1,
             "wait_executable": root.join("node"), "runtime_descriptor_path": root.join("desktop.json"),
@@ -359,14 +359,14 @@ mod tests {
         assert!(
             command
                 .get_envs()
-                .any(|(key, value)| key == "CODEXHOST_DATA_DIR"
+                .any(|(key, value)| key == "CODEXPLUS_DATA_DIR"
                     && value == Some(root.join("data").as_os_str()))
         );
         for key in [
-            "CODEXHOST_NPM_NODE_PATH",
-            "CODEXHOST_NPM_CLI_PATH",
-            "CODEXHOST_NPM_LAUNCHER_PATH",
-            "CODEXHOST_NPM_PACKAGE_ROOT",
+            "CODEXPLUS_NPM_NODE_PATH",
+            "CODEXPLUS_NPM_CLI_PATH",
+            "CODEXPLUS_NPM_LAUNCHER_PATH",
+            "CODEXPLUS_NPM_PACKAGE_ROOT",
         ] {
             assert!(
                 command
@@ -390,7 +390,7 @@ mod tests {
             "schema_version": 1, "version": "1.2.3", "wait_pid": 1,
             "wait_executable": root.join("node"), "runtime_descriptor_path": root.join("desktop.json"),
             "status_path": root.join("status.json"), "data_directory": root.join("data"),
-            "installation": {"kind":"macos-dmg", "dmg_path":root.join("a.dmg"), "artifact_sha256":"0".repeat(64), "app_path":root.join("codexhost.app")}
+            "installation": {"kind":"macos-dmg", "dmg_path":root.join("a.dmg"), "artifact_sha256":"0".repeat(64), "app_path":root.join("codexplus.app")}
         })).unwrap();
         assert_eq!(
             super::command(&packaged).get_args().collect::<Vec<_>>(),
@@ -407,7 +407,7 @@ mod tests {
 
     #[test]
     fn web_readiness_requires_both_live_services_at_the_target_version() {
-        let root = std::env::temp_dir().join(format!("codexhost-ready-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("codexplus-ready-{}", std::process::id()));
         let data = root.join("data");
         fs::create_dir_all(&data).unwrap();
         let request: UpdateRequest = serde_json::from_value(serde_json::json!({
@@ -466,7 +466,7 @@ mod tests {
     #[test]
     fn recovery_refuses_live_services_from_another_installation() {
         let root =
-            std::env::temp_dir().join(format!("codexhost-recovery-owner-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-recovery-owner-{}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
         let live = process_snapshot(std::process::id()).unwrap();
         let request: UpdateRequest = serde_json::from_value(serde_json::json!({

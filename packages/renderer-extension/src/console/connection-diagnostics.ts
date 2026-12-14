@@ -1,10 +1,10 @@
 import {
   createHarnessDiscovery,
   harnessIdSchema,
-  type CodexhostError,
+  type CodexplusError,
   type HarnessInstallationParams,
   type HarnessPluginDescriptor,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RendererAgentAvailability } from "../agent-selection-state.js";
 import type { RendererModelClient } from "../renderer-model-client.js";
 import type {
@@ -19,7 +19,7 @@ export function createConsoleConnectionDiagnostics(
   let plugins: readonly HarnessPluginDescriptor[] = [];
   let directoryError: string | undefined;
   const availability = new Map<string, RendererAgentAvailability>();
-  const errors = new Map<string, CodexhostError | null>();
+  const errors = new Map<string, CodexplusError | null>();
   const webUi = new Map<string, boolean>();
   const listeners = new Set<() => void>();
   let pending: { promise: Promise<void>; refresh: boolean; credentialAccess?: "retry" } | null =

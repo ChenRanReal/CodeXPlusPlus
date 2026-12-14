@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { harnessCommandCatalogSchema } from "@codexhost/shared-contracts";
+import { harnessCommandCatalogSchema } from "@codexplus/shared-contracts";
 import { ChSessions } from "../src/ch-sessions.ts";
 import { DataDir } from "../src/store.ts";
 import { Workspaces } from "../src/workspaces.ts";
@@ -27,9 +27,9 @@ function fixture(t: TestContext) {
   sessions.register(rpc, new StreamRegistry());
   sessions.registerCommands(rpc);
   const dispatch = (method: string, request: object) => rpc.dispatch(method, { args: { request } });
-  const inspect = (sessionId = thread.id) => dispatch("codexhost/threadCommands", { sessionId });
+  const inspect = (sessionId = thread.id) => dispatch("codexplus/threadCommands", { sessionId });
   const execute = (commandId = "fake.compact", sessionId = thread.id) =>
-    dispatch("codexhost/executeThreadCommand", { sessionId, commandId });
+    dispatch("codexplus/executeThreadCommand", { sessionId, commandId });
   return { host, thread, state, sessions, dispatch, inspect, execute };
 }
 it("preserves live/static/unspecified catalogs and native metadata without creating or resuming sessions", async (t) => {
@@ -41,7 +41,7 @@ it("preserves live/static/unspecified catalogs and native metadata without creat
   }
   assert.ok(
     host.requests.every((r) =>
-      ["codexhost/thread/inspect", "thread/read", "codexhost/thread/commands/inspect"].includes(
+      ["codexplus/thread/inspect", "thread/read", "codexplus/thread/commands/inspect"].includes(
         r.method,
       ),
     ),
@@ -58,7 +58,7 @@ it("lists a Codex draft's workspace Skills before its first message, without cre
   assert.deepEqual(await inspect(draft), { ok: true, value: state.draftCatalog });
   assert.deepEqual(host.requests, [
     {
-      method: "codexhost/harness/commands/inspect",
+      method: "codexplus/harness/commands/inspect",
       params: { harnessId: "codex", cwd: thread.cwd },
     },
   ]);
@@ -81,7 +81,7 @@ it("allows official ownership but rejects unbound drafts, read-only children and
   thread.canAcceptDirectInput = true;
   const request = host.request.bind(host);
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> =>
-    method === "codexhost/thread/inspect"
+    method === "codexplus/thread/inspect"
       ? ({
           owner: "codex",
           locked: false,
@@ -103,7 +103,7 @@ it("executes by stable ID with no arguments, and rejects unknown/text commands a
     value: { accepted: true, turnId: "native-command-turn" },
   });
   assert.deepEqual(
-    host.requests.find((r) => r.method === "codexhost/thread/command/execute")?.params,
+    host.requests.find((r) => r.method === "codexplus/thread/command/execute")?.params,
     { threadId: thread.id, commandId: "fake.compact" },
   );
   assert.equal((await execute("fake.skill")).ok, false);
@@ -111,7 +111,7 @@ it("executes by stable ID with no arguments, and rejects unknown/text commands a
   thread.status.type = "active";
   assert.equal((await execute()).ok, false);
   assert.equal(
-    host.requests.filter((r) => r.method === "codexhost/thread/command/execute").length,
+    host.requests.filter((r) => r.method === "codexplus/thread/command/execute").length,
     1,
   );
 });
@@ -128,7 +128,7 @@ it("preserves partial catalog warnings and admits native Codex default review wi
   assert.deepEqual(await inspect(), { ok: true, value: state.catalog });
   assert.equal((await execute("review")).ok, true);
   assert.deepEqual(
-    host.requests.find((r) => r.method === "codexhost/thread/command/execute")?.params,
+    host.requests.find((r) => r.method === "codexplus/thread/command/execute")?.params,
     { threadId: thread.id, commandId: "review" },
   );
   assert.equal(
@@ -154,7 +154,7 @@ it("fences duplicate requests, preserves Host errors and never retries an unknow
   gate.resolve(undefined);
   assert.match(JSON.stringify(await first), /outcome unknown/);
   assert.equal(
-    host.requests.filter((r) => r.method === "codexhost/thread/command/execute").length,
+    host.requests.filter((r) => r.method === "codexplus/thread/command/execute").length,
     1,
   );
 });

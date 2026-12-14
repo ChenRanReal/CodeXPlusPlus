@@ -1,7 +1,7 @@
 import type { SessionNotification } from "@agentclientprotocol/sdk";
-import type { HostEvent, HostItemOutcome } from "@codexhost/harness-adapter";
-import { CodexTurnProjector, projectHistoricalTurn } from "@codexhost/protocol-core";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent, HostItemOutcome } from "@codexplus/harness-adapter";
+import { CodexTurnProjector, projectHistoricalTurn } from "@codexplus/protocol-core";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { describe, expect, it } from "vitest";
 import { CursorTurnOutput, cursorSnapshot } from "../src/projection.js";
 

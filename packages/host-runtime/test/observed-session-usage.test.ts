@@ -6,7 +6,7 @@ import type {
   HarnessSessionUsageCapability,
   HarnessSessionUsageHistory,
   HarnessSessionUsageObservation,
-} from "@codexhost/harness-adapter/plugin";
+} from "@codexplus/harness-adapter/plugin";
 import { ModelPriceCatalog } from "../src/model-prices.js";
 import { UsageMeasurementsStore } from "../src/usage-measurements-store.js";
 import { ObservedSessionUsage } from "../src/observed-session-usage.js";

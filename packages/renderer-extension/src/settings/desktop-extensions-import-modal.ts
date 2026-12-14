@@ -2,7 +2,7 @@ import {
   HOST_EXTENSION_ZIP_MAX_BYTES,
   hostExtensionInstallSourceSchema,
   type HostExtensionInstallSource,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   arrayBufferToBase64,
   createEl,

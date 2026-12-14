@@ -40,8 +40,8 @@ describe("automatic local CLI credentials", () => {
   const servers: ExternalClientServer[] = [];
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-local-cli-"));
-    environment = { CODEXHOST_DATA_DIR: directory };
+    directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-local-cli-"));
+    environment = { CODEXPLUS_DATA_DIR: directory };
   });
   afterEach(async () => {
     await Promise.all(servers.splice(0).map((server) => server.close()));
@@ -141,23 +141,23 @@ describe("automatic local CLI credentials", () => {
     const tokenFile = path.join(directory, "bot-token");
     await writeFile(tokenFile, registered.token, { mode: 0o600 });
     expect(
-      await resolveRuntimeConnection({ ...environment, CODEXHOST_CLIENT_TOKEN_FILE: tokenFile }),
+      await resolveRuntimeConnection({ ...environment, CODEXPLUS_CLIENT_TOKEN_FILE: tokenFile }),
     ).toMatchObject({ token: registered.token, kind: "client" });
     expect(
-      await resolveRuntimeConnection({ ...environment, CODEXHOST_CLIENT_TOKEN: registered.token }),
+      await resolveRuntimeConnection({ ...environment, CODEXPLUS_CLIENT_TOKEN: registered.token }),
     ).toMatchObject({ token: registered.token, kind: "client" });
     expect(
       await resolveRuntimeConnection({
         ...environment,
-        CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:1",
-        CODEXHOST_RUNTIME_TOKEN: "internal",
+        CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:1",
+        CODEXPLUS_RUNTIME_TOKEN: "internal",
       }),
     ).toEqual({ endpoint: "http://127.0.0.1:1", token: "internal", kind: "host" });
     await expect(
-      resolveRuntimeConnection({ ...environment, CODEXHOST_RUNTIME_TOKEN: "partial" }),
+      resolveRuntimeConnection({ ...environment, CODEXPLUS_RUNTIME_TOKEN: "partial" }),
     ).rejects.toMatchObject({ code: "RUNTIME_UNREACHABLE" });
     expect(
-      (await cli(["harness", "list"], { ...environment, CODEXHOST_CLIENT_TOKEN: "chc_invalid" }))
+      (await cli(["harness", "list"], { ...environment, CODEXPLUS_CLIENT_TOKEN: "chc_invalid" }))
         .code,
     ).toBe(1);
   });

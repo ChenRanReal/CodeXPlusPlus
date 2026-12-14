@@ -1,13 +1,13 @@
 # extensible-settings-shell Specification
 
 ## Purpose
-Define the browser-safe, window-scoped codexhost settings shell, validated page extension contract, application-header trigger, lifecycle isolation, responsive presentation, and honest unavailable-state boundary for future runtime settings.
+Define the browser-safe, window-scoped codexplus settings shell, validated page extension contract, application-header trigger, lifecycle isolation, responsive presentation, and honest unavailable-state boundary for future runtime settings.
 ## Requirements
-### Requirement: Codex Renderer exposes one codexhost settings shell
-The Renderer Extension SHALL install one window-scoped codexhost settings shell and one owned settings trigger as the first control in the verified Codex application-header right-side action group. The trigger SHALL mount immediately before that native action group so native header controls keep their own positions and owned controls extend away from them. The trigger SHALL remain present when the header renders no native action group for a blank Thread, mounting in the structurally verified right-side action position instead. The shell and trigger SHALL remain independent of Composer, Thread, Harness, Model, Thinking, and submission state.
+### Requirement: Codex Renderer exposes one codexplus settings shell
+The Renderer Extension SHALL install one window-scoped codexplus settings shell and one owned settings trigger as the first control in the verified Codex application-header right-side action group. The trigger SHALL mount immediately before that native action group so native header controls keep their own positions and owned controls extend away from them. The trigger SHALL remain present when the header renders no native action group for a blank Thread, mounting in the structurally verified right-side action position instead. The shell and trigger SHALL remain independent of Composer, Thread, Harness, Model, Thinking, and submission state.
 
 #### Scenario: User opens settings from the application header
-- **WHEN** the user activates the owned codexhost icon in the Codex application header
+- **WHEN** the user activates the owned codexplus icon in the Codex application header
 - **THEN** the window-scoped settings dialog SHALL open on its default Connections page
 - **AND** Agent, Model, Composer phase, and native create state SHALL remain unchanged
 
@@ -78,13 +78,13 @@ The settings shell SHALL render inside an owned Shadow Root with owned CSS and b
 #### Scenario: Native selection while settings is shown
 - **WHEN** the settings page is open
 - **THEN** the native rail destination highlight SHALL be hidden with scoped CSS without editing native `data-selected` or `aria-current`
-- **AND** the codexhost rail trigger SHALL show the selected treatment and expose `aria-current="page"`
+- **AND** the codexplus rail trigger SHALL show the selected treatment and expose `aria-current="page"`
 - **AND** closing SHALL remove the scoped CSS and the trigger selection
 - **AND** if Codex changes how it draws the rail highlight, settings SHALL remain functional with the native highlight visible
 
 #### Scenario: Codex visual implementation changes
 - **WHEN** a later Codex release renames or removes private settings classes, tokens, routes, or components
-- **THEN** the codexhost settings shell SHALL continue to render from its owned DOM and CSS
+- **THEN** the codexplus settings shell SHALL continue to render from its owned DOM and CSS
 - **AND** no production selector or import SHALL depend on those private settings implementation details
 - **AND** navigation rail placement and highlight handling SHALL remain limited to the verified rail boundary described above
 
@@ -250,7 +250,7 @@ The production settings registry SHALL expose one Updates page backed only by a 
 
 #### Scenario: Startup check finds a newer Release
 - **WHEN** the fixed background check reports `updateAvailable: true`
-- **THEN** the application header SHALL show one compact update shortcut beside the codexhost settings trigger
+- **THEN** the application header SHALL show one compact update shortcut beside the codexplus settings trigger
 - **AND** activating the shortcut SHALL open the Updates page directly
 - **AND** the shortcut SHALL remain hidden when no update is available or discovery fails
 
@@ -273,7 +273,7 @@ The production settings registry SHALL expose one Updates page backed only by a 
 - **THEN** the page scope SHALL abort and late results SHALL NOT mutate another page
 
 ### Requirement: 设置壳提供双端共用的委派设置页
-codexhost 设置壳 SHALL 提供一个在 Codex Desktop 与独立 Web 设置中共用的「多 Agent 协作」页面（id 为 `delegation`），用于展示多 Agent 委派回流示意图、`#` 唤起示例，以及为本机已就绪的 Harness 配置被委派时的默认模型与思考强度。
+codexplus 设置壳 SHALL 提供一个在 Codex Desktop 与独立 Web 设置中共用的「多 Agent 协作」页面（id 为 `delegation`），用于展示多 Agent 委派回流示意图、`#` 唤起示例，以及为本机已就绪的 Harness 配置被委派时的默认模型与思考强度。
 
 #### Scenario: 首屏仅展示本机已就绪的可配置 Agent 且不触发全量模型探测
 - **WHEN** 用户打开「多 Agent 协作」设置页

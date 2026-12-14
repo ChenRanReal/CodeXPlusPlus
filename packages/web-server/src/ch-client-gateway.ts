@@ -5,7 +5,7 @@ import {
   clientSnapshotRequestSchema,
   CLIENT_REQUEST_LIMIT_BYTES,
   isHostExtensionManagementMethod,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import { compressResponse } from "./compression.ts";
 import { RpcError } from "./transport.ts";

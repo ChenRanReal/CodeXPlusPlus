@@ -7,7 +7,7 @@ import {
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoveryDependencies,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export class KiroExecutableError extends Error {
   readonly code = "KIRO_NOT_FOUND";
@@ -16,7 +16,7 @@ export class KiroExecutableError extends Error {
 export const kiroDiscoverySpec: HarnessDiscoverySpec = {
   id: "kiro-cli",
   command: "kiro-cli",
-  commandEnvironmentVariable: "CODEXHOST_KIRO_COMMAND",
+  commandEnvironmentVariable: "CODEXPLUS_KIRO_COMMAND",
   installRoots: {
     posix: [
       "~/.local/bin",

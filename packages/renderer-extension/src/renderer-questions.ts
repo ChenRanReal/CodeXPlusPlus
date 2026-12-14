@@ -4,7 +4,7 @@ import {
   THREAD_QUESTION_RESPOND_METHOD,
   threadQuestionsResultSchema,
   threadQuestionRespondResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { createQuestionCard } from "./renderer-question-card.js";
 import { isUnsupportedMethod, type RendererRequestOptions } from "./renderer-request-sender.js";
 

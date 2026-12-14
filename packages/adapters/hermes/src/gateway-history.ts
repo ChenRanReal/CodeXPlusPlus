@@ -4,8 +4,8 @@ import type {
   HostItemSnapshot,
   HostThreadSnapshot,
   HostTurnSnapshot,
-} from "@codexhost/harness-adapter";
-import { sessionImportTitle } from "@codexhost/harness-adapter/session-import";
+} from "@codexplus/harness-adapter";
+import { sessionImportTitle } from "@codexplus/harness-adapter/session-import";
 import {
   hostItemIdSchema,
   nativeCheckpointRefSchema,
@@ -14,7 +14,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type JsonValue,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { GATEWAY_HISTORY_SCRIPT } from "./gateway-history-script.js";
 import { hermesPythonCommand, type HermesPythonRuntime } from "./hermes-runtime.js";
 

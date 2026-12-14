@@ -55,8 +55,8 @@ function fixture(options: { foreign?: boolean; ambiguous?: boolean } = {}) {
   if (options.ambiguous) snapshots.push(makeController().collectAppStateSnapshot);
   const install = vi.fn(() => true);
   const window: Record<string, unknown> = {
-    __codexhostHostRoutingV1: { forHost: () => ({ manager: { kind: "main-process-rpc" } }) },
-    __codexhostInstallRpcSteeringV1: install,
+    __codexplusHostRoutingV1: { forHost: () => ({ manager: { kind: "main-process-rpc" } }) },
+    __codexplusInstallRpcSteeringV1: install,
   };
   const globals = { window, document };
   const command = vi.fn(
@@ -148,8 +148,8 @@ describe("native RPC steering owner discovery", () => {
   });
   it("keeps a wrapper that still owns forHost and reinstalls one a later install displaced", async () => {
     const f = fixture();
-    const release = vi.fn(() => delete f.window.__codexhostRpcSteeringV1);
-    f.window.__codexhostRpcSteeringV1 = {
+    const release = vi.fn(() => delete f.window.__codexplusRpcSteeringV1);
+    f.window.__codexplusRpcSteeringV1 = {
       controller: f.controller,
       forHost: f.controller.forHost,
       release,
@@ -161,7 +161,7 @@ describe("native RPC steering owner discovery", () => {
     f.controller.forHost = () => undefined;
     await expect(installRendererRpcSteeringDirect(f.client)).resolves.toBe(true);
     expect(release).toHaveBeenCalledOnce();
-    expect(f.window.__codexhostRpcSteeringV1).toBeUndefined();
+    expect(f.window.__codexplusRpcSteeringV1).toBeUndefined();
     expect(f.install).toHaveBeenCalledExactlyOnceWith(f.controller);
   });
   it("treats a page that cannot be evaluated as not installed", async () => {

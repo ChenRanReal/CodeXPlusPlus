@@ -2,14 +2,14 @@ import {
   harnessPermissionModeIdSchema,
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   rendererHarnessPreferences,
   writeRendererHarnessPreferences,
 } from "./renderer-harness-preferences.js";
-import { installedHarnessPluginIdSchema } from "@codexhost/shared-contracts";
+import { installedHarnessPluginIdSchema } from "@codexplus/shared-contracts";
 
-export const CLAUDE_PERMISSION_MODE_PREFERENCE_KEY = "codexhost.claude-code.permission-mode.v1";
+export const CLAUDE_PERMISSION_MODE_PREFERENCE_KEY = "codexplus.claude-code.permission-mode.v1";
 
 export interface PermissionModePreferenceStorage {
   getItem(key: string): string | null;

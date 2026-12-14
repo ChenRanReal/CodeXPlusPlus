@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import type { JsonObject, JsonValue } from "@codexhost/protocol-core";
+import type { JsonObject, JsonValue } from "@codexplus/protocol-core";
 import {
   clientThreadSnapshotSchema,
   jsonValueSchema,
   type ClientInteraction,
   type ClientSnapshotOptions,
   type ClientThreadSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { ClientChannelEvents } from "./client-channel-events.js";
 import { ClientChannelRequestError } from "./client-channel-error.js";
@@ -54,7 +54,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isJsonObject = (value: unknown): value is JsonObject => isRecord(value);
 
 const requestKey = (id: string | number): string => JSON.stringify([typeof id, id]);
-const NATIVE_REQUEST_PREFIX = "codexhost:native-interaction:";
+const NATIVE_REQUEST_PREFIX = "codexplus:native-interaction:";
 
 function stringValue(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
@@ -438,7 +438,7 @@ export class NativeClientChannel {
       if (value.method === "turn/started") this.#interactionErrors.delete(threadId);
       this.#host.events.changed(threadId, value.method);
       if (asyncQuestionsChanged)
-        this.#host.events.changed(threadId, "codexhost/thread/questions/updated");
+        this.#host.events.changed(threadId, "codexplus/thread/questions/updated");
     }
     if (value.method === "serverRequest/resolved") {
       const requestId = params.requestId;
@@ -539,7 +539,7 @@ export class NativeClientChannel {
       },
     });
     const threadId = threadIdFromParams(params);
-    if (method === "codexhost/thread/queue/send-now") {
+    if (method === "codexplus/thread/queue/send-now") {
       if (!threadId || typeof params.itemId !== "string" || !params.itemId)
         return { error: { code: -32602, message: "threadId and itemId are required" } };
       return sendNativeQueuedMessage(
@@ -551,7 +551,7 @@ export class NativeClientChannel {
         params.itemId,
       );
     }
-    if (method === "codexhost/thread/inspect") {
+    if (method === "codexplus/thread/inspect") {
       if (!threadId) return { error: { code: -32602, message: "threadId is required" } };
       if (!this.#configuration.has(threadId)) {
         await this.#request("thread/resume", { threadId, excludeTurns: true });
@@ -738,7 +738,7 @@ export class NativeClientChannel {
                 }),
         );
       } finally {
-        this.#host.events.changed(threadId, "codexhost/thread/questions/updated");
+        this.#host.events.changed(threadId, "codexplus/thread/questions/updated");
       }
     }
     if (typeof requestId === "string" && this.#unconfirmedResponses.has(requestId))

@@ -3,8 +3,8 @@ import type {
   HarnessResult,
   HarnessSessionImportCandidate,
   HarnessSessionImportCapability,
-} from "@codexhost/harness-adapter";
-import type { HarnessId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HarnessId } from "@codexplus/shared-contracts";
 
 import { HARNESS_BROKER_SESSION_IMPORT_PAGE_SIZE } from "./protocol.js";
 import { brokerSessionImportPageSchema, brokerSessionImportSourceSchema } from "./validation.js";

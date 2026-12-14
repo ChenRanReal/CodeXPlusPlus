@@ -1,5 +1,5 @@
-import { parseHostUsage, type HostUsage } from "@codexhost/harness-adapter";
-import type { HarnessSessionUsageObservation } from "@codexhost/harness-adapter/plugin";
+import { parseHostUsage, type HostUsage } from "@codexplus/harness-adapter";
+import type { HarnessSessionUsageObservation } from "@codexplus/harness-adapter/plugin";
 import { object } from "./counters.js";
 
 const integer = (value: unknown): number | undefined =>

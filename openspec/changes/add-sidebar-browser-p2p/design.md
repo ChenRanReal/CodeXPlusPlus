@@ -82,7 +82,7 @@
 
 ### D6. 退避状态存储
 
-- 位置：手机浏览器 `localStorage` 的单个键 `codexhost.direct.v1`，所有读写包在 `try/catch` 中，不可用时退回页面内存。
+- 位置：手机浏览器 `localStorage` 的单个键 `codexplus.direct.v1`，所有读写包在 `try/catch` 中，不可用时退回页面内存。
 - 结构：`{ [target]: { boot, networks: { [network]: { failures, until } } } }`；每个 `target` 最多保留最近 32 个网络，超出按最早淘汰。
 - `network`：本次正式协商用的 `RTCPeerConnection` 收到的**第一个** STUN 反射候选的公网地址（IPv4 取完整地址，IPv6 取 /64 前缀）取哈希；2 秒内没有反射候选或收集已结束仍没有时为固定值 `none`。不另建探测连接：客户端创建连接并 `setLocalDescription` 后先缓存 offer 与本地候选，拿到 `network` 即判断冷却；处于冷却则关闭该连接，不发 offer，只发 `direct-skipped`；否则发出 offer 与已缓存候选，之后继续逐个 trickle。只等第一个反射候选，不等收集完成。同一网络偶尔得到不同出口地址时只会多尝试，不影响功能。
 - 冷却：第 n 次连续失败后为 `[10 min, 1 h, 6 h, 24 h][min(n, 4) - 1]`。
@@ -102,7 +102,7 @@
 ### D9. 内置 STUN 与开发覆盖
 
 - 默认列表位于浏览器安全的共享契约中，电脑经 `direct-hello` 下发给手机，两端使用同一份。
-- 开发覆盖：环境变量 `CODEXHOST_WEB_STUN_URLS`（逗号分隔）。只接受 `stun:` 地址，含其他协议时 Web 启动失败；设为空字符串表示关闭直连（`offered` 一律为 `false`，见 D13）。不写入用户文档、设置或启动参数。
+- 开发覆盖：环境变量 `CODEXPLUS_WEB_STUN_URLS`（逗号分隔）。只接受 `stun:` 地址，含其他协议时 Web 启动失败；设为空字符串表示关闭直连（`offered` 一律为 `false`，见 D13）。不写入用户文档、设置或启动参数。
 - 两端 `iceServers` 只含 STUN，不存在中继候选；观测中候选对类型为 `relay` 视为缺陷。
 
 ### D10. 观测
@@ -142,7 +142,7 @@
 电脑在信令连接的升级请求上判定，只认电脑自己能确认的事实，按顺序取第一条命中的结果：
 
 1. 本机访问（`isLocalConnection`）→ `false`。
-2. 连接来自 codexhost Relay 隧道（`trust.relaySockets` 中有该 socket）→ `true`。
+2. 连接来自 codexplus Relay 隧道（`trust.relaySockets` 中有该 socket）→ `true`。
 3. 直连对端是显式配置的可信代理（`--trusted-proxy` 中的地址，如另一台机器上的 nginx）→ `true`，不论代理自身是否在私有网段。
 4. 直连对端是回环地址（隧道或代理终点在本机：`cloudflared`、frpc、本机 nginx、Tailscale Serve / Funnel）：
    - `x-forwarded-for` 末项属于 Tailscale 地址（`100.64.0.0/10` 或 `fd7a:115c:a1e0::/48`）→ `false`，这是经 Tailscale Serve 的 tailnet 内访问。不依赖 `trust.trustLoopback` 是否已刷新，Serve 刚开启时同样不尝试、不查询 STUN；
@@ -166,7 +166,7 @@
 
 ## Migration
 
-- 无持久化格式迁移：电脑只新增 `target` ID 文件；手机只新增 `codexhost.direct.v1` 键。
+- 无持久化格式迁移：电脑只新增 `target` ID 文件；手机只新增 `codexplus.direct.v1` 键。
 - 旧页面不发信令，行为与现在相同；新页面连旧 Web 时信令连接收不到 `direct-hello`，客户端不尝试直连。客户端与 Web 服务端须配套更新，与现有侧栏浏览器协议的约束一致。
 - 回滚：移除直连后所有流量回到现有连接；手机上的残留键无副作用。
 

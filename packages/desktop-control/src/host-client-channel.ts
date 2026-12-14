@@ -12,7 +12,7 @@ import {
   type ClientChannelResponse,
   type ClientSnapshotOptions,
   type ClientThreadSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export type HostClientUpdate = ClientChannelEvent | { type: "connection"; online: boolean };
 export async function discoverHostClientChannel(

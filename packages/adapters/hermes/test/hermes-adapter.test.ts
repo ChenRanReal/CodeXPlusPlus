@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { HarnessOutput, HostThreadSnapshot } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HostThreadSnapshot } from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type {
   HermesSessionTransport,

@@ -40,12 +40,12 @@
 | B13 | 会话用量 | 原生有则必做 | P1 | 支持 | src/models.ts、src/session.ts | prompt 结果里的 `usage` 和上下文窗口 | |
 | B14 | 请求级计量 | 原生有则必做 | P2 | 待验证 | src/session.ts | 只发布会话用量，未发 `usage.request` | |
 | B15 | 接收委派 | 必做（验证项） | P1 | 受限 | src/adapter.ts | 可写会话和 `bypass_permissions` 有测试；没有真实模型委派验收 | |
-| B16 | 向下委派 | 原生有则必做 | P2 | 待验证 | — | 未验证 TRAE 能否发现 codexhost CLI | |
+| B16 | 向下委派 | 原生有则必做 | P2 | 待验证 | — | 未验证 TRAE 能否发现 codexplus CLI | |
 | C1 | 展示元数据 | 必做 | P1 | 支持 | manifest.json、assets/icon.svg | 名称、图标、文档链接 | |
 | C2 | 手动安装指引 | 必做 | P1 | 支持 | manifest.json | 官方 v2 安装脚本和个人登录命令 | |
 | C3 | 版本检查与更新 | 必做 | P1 | 支持 | src/installation.ts | `traecli --version`、`traecli update`、官方 latest.json | 发布源解析失败时不可自动更新 |
 | C4 | 首次安装 | 可选 | P2 | 支持 | src/plugin.ts | 官方 install_v2 脚本 | |
-| C5 | 自定义启动路径 | 条件必做 | P1 | 不适用 | src/command.ts | CLI 安装到 PATH；`CODEXHOST_TRAE_COMMAND` 只作显式覆盖 | |
+| C5 | 自定义启动路径 | 条件必做 | P1 | 不适用 | src/command.ts | CLI 安装到 PATH；`CODEXPLUS_TRAE_COMMAND` 只作显式覆盖 | |
 | C6 | 会话导入 | 可选 | P2 | 不支持 | — | 未提供 `sessionImport` | |
 | C7 | 全局用量统计 | 可选 | P2 | 不支持 | — | 未接入本机历史用量 | |
 | C8 | 账号额度 / 多账号 | 可选 | P2 | 支持个人余额、到期积分、多账号及自选每日签到 | src/accounts.ts、src/account-entitlements.ts、src/account-credits.ts、src/daily-checkin.ts | CN 个人用量和签到接口；test/accounts.test.ts | 各账号使用独立 `TRAE_HOME`，签到默认关闭 |
@@ -68,7 +68,7 @@
 
 - `tsconfig.json`：加入适配器工程引用。
 - `scripts/release/harness-plugins.json`：预装清单。
-- `packages/host-runtime/test/installed-harness-plugins.test.ts`：加载名单和 `CODEXHOST_TRAE_COMMAND`。
+- `packages/host-runtime/test/installed-harness-plugins.test.ts`：加载名单和 `CODEXPLUS_TRAE_COMMAND`。
 - `docs/index.md`、`docs/harnesses/capability-boundaries.md`、`docs/harnesses/trae/trae-cli-harness-integration.md`。
 - `shared-contracts` 与账号设置页支持仅剩余积分的快照和官方到期明细链接。账号目录使用快照的账号 ID 关联查询结果。
 

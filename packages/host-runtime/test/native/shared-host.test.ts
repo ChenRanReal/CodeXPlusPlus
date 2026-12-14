@@ -8,8 +8,8 @@ import { createServer } from "node:net";
 import { pathToFileURL } from "node:url";
 import { it } from "node:test";
 import { build } from "esbuild";
-import { HostClientChannel, discoverHostClientChannel } from "@codexhost/desktop-control";
-import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexhost/shared-contracts";
+import { HostClientChannel, discoverHostClientChannel } from "@codexplus/desktop-control";
+import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexplus/shared-contracts";
 import { connectLocalSharedHost } from "../../src/local-shared-host.js";
 import { watchWindowsProcess } from "./windows-process-watcher.js";
 
@@ -18,7 +18,7 @@ const repository = path.resolve(import.meta.dirname, "../../../..");
 const launcher = path.join(
   repository,
   "target/debug",
-  process.platform === "win32" ? "codexhost.exe" : "codexhost",
+  process.platform === "win32" ? "codexplus.exe" : "codexplus",
 );
 const runtime = path.join(repository, "packages/host-runtime/dist/main.js");
 async function until(check: () => Promise<boolean>) {
@@ -34,8 +34,8 @@ for (const first of ["Web", "Desktop", "CLI"])
     `${first}-first startup reuses the running Host, survives client exit, and cleans up on stop`,
     { timeout: 90_000 },
     async (t) => {
-      const root = await mkdtemp(path.join(tmpdir(), "codexhost-independent-"));
-      const data = path.join(root, first === "CLI" ? ".codexhost" : "data"),
+      const root = await mkdtemp(path.join(tmpdir(), "codexplus-independent-"));
+      const data = path.join(root, first === "CLI" ? ".codexplus" : "data"),
         plugins = path.join(root, "plugins"),
         codexHome = path.join(root, "codex");
       await mkdir(path.join(plugins, "fixture"), { recursive: true });
@@ -77,7 +77,7 @@ for (const first of ["Web", "Desktop", "CLI"])
         ...Object.fromEntries(
           Object.entries(process.env).filter(
             ([key]) =>
-              !key.toUpperCase().startsWith("CODEXHOST_") &&
+              !key.toUpperCase().startsWith("CODEXPLUS_") &&
               !["NODE_OPTIONS", "NODE_PATH", "NODE_USE_ENV_PROXY", "CODEX_THREAD_ID"].includes(
                 key.toUpperCase(),
               ),
@@ -86,7 +86,7 @@ for (const first of ["Web", "Desktop", "CLI"])
         HOME: root,
         USERPROFILE: root,
         LOCALAPPDATA: path.join(root, "local-app-data"),
-        CODEXHOST_EXTERNAL_CLIENT_PORT: String(port),
+        CODEXPLUS_EXTERNAL_CLIENT_PORT: String(port),
       };
       const args = [
         "--node",
@@ -152,7 +152,7 @@ for (const first of ["Web", "Desktop", "CLI"])
       const cli = async (arguments_: string[]) =>
         JSON.parse(
           (
-            await exec(process.execPath, [runtime, "--codexhost-delegation-cli", ...arguments_], {
+            await exec(process.execPath, [runtime, "--codexplus-delegation-cli", ...arguments_], {
               env,
               timeout: 15_000,
             })
@@ -266,7 +266,7 @@ for (const first of ["Web", "Desktop", "CLI"])
           "projectless-thread-ids": [],
         }),
       );
-      assert.deepEqual(await reopened.request("codexhost/workspace/read", {}), {
+      assert.deepEqual(await reopened.request("codexplus/workspace/read", {}), {
         projects: [{ id: "p", name: "Existing Project", rootPaths: [root] }],
         assignments: { [id]: "p" },
         projectless: [],

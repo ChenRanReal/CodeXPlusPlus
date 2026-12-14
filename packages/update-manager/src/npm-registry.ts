@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
 
-const CLI_PACKAGE = "@codexhost/cli";
+const CLI_PACKAGE = "@codexplus/cli";
 const VIEW_TIMEOUT_MS = 30_000;
 const PREFETCH_TIMEOUT_MS = 10 * 60_000;
 /** A registry that lacks a version is asked again after this long; mirrors sync within hours. */
@@ -31,9 +31,9 @@ export type NpmCommandRunner = (
 /** The packages an npm update installs: the CLI and the platform package this installation runs. */
 export function npmReleasePackages(packageRoot: string, version: string): string[] {
   const name = path.basename(packageRoot);
-  if (path.basename(path.dirname(packageRoot)) !== "@codexhost" || !/^cli-[a-z0-9-]+$/u.test(name))
+  if (path.basename(path.dirname(packageRoot)) !== "@codexplus" || !/^cli-[a-z0-9-]+$/u.test(name))
     throw new Error(`Unknown platform package path: ${packageRoot}`);
-  return [`${CLI_PACKAGE}@${version}`, `@codexhost/${name}@${version}`];
+  return [`${CLI_PACKAGE}@${version}`, `@codexplus/${name}@${version}`];
 }
 
 export const runNpmCommand: NpmCommandRunner = (target, arguments_, timeoutMs) =>
@@ -107,7 +107,7 @@ export async function prefetchNpmRelease(
   );
   if (result.code === 0) return;
   if (missingFromRegistry(result))
-    throw new Error(`npm registry does not have codexhost ${target.version} yet; retry later`);
+    throw new Error(`npm registry does not have codexplus ${target.version} yet; retry later`);
   throw new Error(`npm could not download the update: ${firstErrorLine(result)}`);
 }
 

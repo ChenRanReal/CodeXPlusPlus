@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
-import { CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID } from "@codexhost/protocol-core";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+import { CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID } from "@codexplus/protocol-core";
 import {
   createFixture,
   startExternalThread,
@@ -34,7 +34,7 @@ describe("unsent external drafts", () => {
         1,
         {
           historyMode: "paginated",
-          codexhostPrewarm: true,
+          codexplusPrewarm: true,
         },
       );
       writeRequest(fixture.desktopInput, {

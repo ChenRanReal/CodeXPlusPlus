@@ -2,7 +2,7 @@
  * One Session's DSH-shaped event journal.
  *
  * The DSH Web client consumes an append-only, densely sequenced event log plus process-local
- * assistant presentation frames. This class owns that journal for one codexhost Session:
+ * assistant presentation frames. This class owns that journal for one codexplus Session:
  * persistence (JSONL), live follower fan-out, the assistant-stream revision counter, and the
  * projection values the client reads from control, follow, and list rows.
  */
@@ -56,7 +56,7 @@ export function defaultProjections(): Record<string, unknown> {
   return {
     title: null,
     goal: null,
-    codexhostUsage: null,
+    codexplusUsage: null,
     tokenUsage: {
       uncachedInputTokens: 0,
       outputTokens: 0,

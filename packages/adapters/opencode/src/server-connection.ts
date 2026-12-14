@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { createOpencodeClient, type OpencodeClient } from "@opencode-ai/sdk/v2/client";
 
-import { sanitizeDiagnosticTail } from "@codexhost/harness-adapter";
+import { sanitizeDiagnosticTail } from "@codexplus/harness-adapter";
 
 import {
   OpenCodeExecutableError,
@@ -51,7 +51,7 @@ export interface OpenCodeServerDependencies {
 const DEFAULT_STARTUP_TIMEOUT_MS = 20_000;
 const DEFAULT_CLOSE_TIMEOUT_MS = 3_000;
 const STARTUP_ATTEMPTS = 3;
-const SERVER_USERNAME = "codexhost";
+const SERVER_USERNAME = "codexplus";
 
 function freeLoopbackPort(): Promise<number> {
   return new Promise<number>((resolve, reject) => {

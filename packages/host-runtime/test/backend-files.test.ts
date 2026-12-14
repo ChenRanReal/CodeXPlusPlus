@@ -12,7 +12,7 @@ import {
 it.skipIf(process.platform === "win32")(
   "distinguishes an atomically replaced symlink target from a deleted target",
   async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "codexhost-runtime-files-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "codexplus-runtime-files-"));
     try {
       const executable = path.join(directory, "codex");
       const target = path.join(directory, "target");

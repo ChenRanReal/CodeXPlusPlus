@@ -13,7 +13,7 @@ export async function readRuntimeMetadata(
   const directory = path.dirname(entryPath);
   try {
     return parseDistributionMetadata(
-      JSON.parse(await readFile(path.join(directory, "codexhost-distribution.json"), "utf8")),
+      JSON.parse(await readFile(path.join(directory, "codexplus-distribution.json"), "utf8")),
     );
   } catch (error) {
     if (
@@ -24,12 +24,12 @@ export async function readRuntimeMetadata(
     const workspace = JSON.parse(
       await readFile(path.resolve(directory, "../../../package.json"), "utf8"),
     ) as { name?: unknown; version?: unknown };
-    if (workspace.name !== "codexhost" || typeof workspace.version !== "string") throw error;
+    if (workspace.name !== "codexplus" || typeof workspace.version !== "string") throw error;
     const workspaceVersion = requireSemanticVersion(workspace.version);
     const version =
-      environment.CODEXHOST_DEV_VERSION === undefined
+      environment.CODEXPLUS_DEV_VERSION === undefined
         ? `${workspaceVersion}-dev`
-        : requireSemanticVersion(environment.CODEXHOST_DEV_VERSION);
+        : requireSemanticVersion(environment.CODEXPLUS_DEV_VERSION);
     return { version, distribution: "development" };
   }
 }

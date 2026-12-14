@@ -36,7 +36,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@codexhost/shared-contracts": "*",
+    "@codexplus/shared-contracts": "*",
     "@deepseek-ai/dsh-typert-protocol": "*",
     "@deepseek-ai/dsh-client-store": "*",
     "@deepseek-ai/dsh-session": "*",

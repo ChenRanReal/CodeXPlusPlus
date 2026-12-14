@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 
-import type { HostTextInput } from "@codexhost/harness-adapter";
-import type { InjectedTurnPrefix, StoredThreadRecordV1 } from "@codexhost/mapping-store";
+import type { HostTextInput } from "@codexplus/harness-adapter";
+import type { InjectedTurnPrefix, StoredThreadRecordV1 } from "@codexplus/mapping-store";
 import {
   decodeThreadInjectItemsRequest,
   type ExternalThreadRpcError,
   type JsonObject,
   type JsonRpcRequest,
-} from "@codexhost/protocol-core";
-import type { HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/protocol-core";
+import type { HostTurnId } from "@codexplus/shared-contracts";
 
 import { errorMessage } from "./desktop-rpc.js";
 import type { ExternalThreadRepository } from "./external-thread-repository.js";

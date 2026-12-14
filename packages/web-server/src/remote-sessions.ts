@@ -5,7 +5,7 @@ import {
   type RemoteDraftCatalog,
 } from "./remote-project-draft.ts";
 import { remoteApprovalPresentation } from "./remote-approval.ts";
-import { requestRemoteSession, RemoteSessionError } from "@codexhost/desktop-control";
+import { requestRemoteSession, RemoteSessionError } from "@codexplus/desktop-control";
 import { z } from "zod";
 import {
   harnessConfigurationStateSchema,
@@ -26,7 +26,7 @@ import {
   type RemotePeerPromptParams,
   type RemoteSessionOperation,
   type SkillsListResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { ChThreadHistory } from "./ch-thread-history.ts";
 import { threadListTitle } from "./ch-thread-title.ts";
 import { tryGenerateThreadTitle } from "./ch-thread-titles.ts";
@@ -305,7 +305,7 @@ export class RemoteSessions {
   }
   private handlePeerSkillsChanged(): void {
     if (this.closed) return;
-    this.events.emit("codexhost/skills/changed");
+    this.events.emit("codexplus/skills/changed");
   }
   private handlePeerConnection(hostId: string, online: boolean): void {
     if (this.closed || online) return;
@@ -558,7 +558,7 @@ export class RemoteSessions {
         throw new RpcError("remote/read-failed", "Remote peer did not return a valid response.");
       throw new RpcError(
         "remote/offline",
-        "Desktop remote connection is unavailable. Reconnect in Codex Desktop and refresh. If Desktop cannot be discovered, configure CODEXHOST_DESKTOP_RUNTIME_DESCRIPTOR with its private descriptor path.",
+        "Desktop remote connection is unavailable. Reconnect in Codex Desktop and refresh. If Desktop cannot be discovered, configure CODEXPLUS_DESKTOP_RUNTIME_DESCRIPTOR with its private descriptor path.",
       );
     }
   }
@@ -696,7 +696,7 @@ export class RemoteSessions {
     } catch {
       if (!this.discoveryUnavailable)
         console.warn(
-          "[remote-sessions] Desktop discovery unavailable. Start CodeX++ Desktop; if Web uses a different environment, set CODEXHOST_DESKTOP_RUNTIME_DESCRIPTOR to its private desktop-runtime-v1.json path.",
+          "[remote-sessions] Desktop discovery unavailable. Start CodeX++ Desktop; if Web uses a different environment, set CODEXPLUS_DESKTOP_RUNTIME_DESCRIPTOR to its private desktop-runtime-v1.json path.",
         );
       this.discoveryUnavailable = true;
       for (const entry of this.entries.values()) this.offline(entry);
@@ -1312,7 +1312,7 @@ export class RemoteSessions {
       try {
         this.syncGroups();
         this.events.emit("api-session/added", this.summary(id, entry));
-        this.events.emit("codexhost/session-bound", draft.id, id);
+        this.events.emit("codexplus/session-bound", draft.id, id);
         this.events.emit("api-session/removed", draft.id);
         if (usePeerAttachments && peerPromptContent !== undefined) {
           await this.attachments.prompt(this.peerEndpoint(host.hostId), {
@@ -1344,7 +1344,7 @@ export class RemoteSessions {
             : (legacyPrompt?.text ?? "");
         const external =
           (operation.kind === "startSelected" && operation.harnessId !== "codex") ||
-          thread.modelProvider === "codexhost";
+          thread.modelProvider === "codexplus";
         this.titleRequests.add(id);
         void tryGenerateThreadTitle(
           peerSource.host,
@@ -1455,7 +1455,7 @@ export class RemoteSessions {
       entry.row.canAcceptDirectInput !== false;
     const harnessIdentity =
       remoteHarnessIdentity(entry) ??
-      (entry.row.modelProvider !== "codexhost" ? { id: "codex", name: "Codex" } : undefined);
+      (entry.row.modelProvider !== "codexplus" ? { id: "codex", name: "Codex" } : undefined);
     const host = this.hosts.get(entry.identity.hostId);
     return {
       sessionId: id,
@@ -1730,7 +1730,7 @@ export class RemoteSessions {
 
         if (needsInspect) {
           const configuration = await source.host
-            .request("codexhost/thread/inspect", { threadId: current.identity.threadId })
+            .request("codexplus/thread/inspect", { threadId: current.identity.threadId })
             .catch(() => undefined);
           const parsedConfig = threadInspectionSchema.safeParse(configuration);
           const harnessId = parsedConfig.success
@@ -1738,7 +1738,7 @@ export class RemoteSessions {
               ? "codex"
               : parsedConfig.data.harnessId
             : (current.peerHarnessIdentity?.id ??
-              (current.row.modelProvider !== "codexhost" ? "codex" : undefined));
+              (current.row.modelProvider !== "codexplus" ? "codex" : undefined));
           const [inspection, plugins] = harnessId
             ? await Promise.all([
                 source.catalog.inspect(harnessId, current.row.cwd).catch(() => undefined),
@@ -2161,7 +2161,7 @@ export class RemoteSessions {
           "Remote sessions cannot open files on the Hub host.",
         );
       }
-      if (method === "codexhost/executeThreadCommand") {
+      if (method === "codexplus/executeThreadCommand") {
         throw new RpcError(
           "remote/unsupported",
           "Direct command execution is unavailable for remote Threads.",
@@ -2182,9 +2182,9 @@ export class RemoteSessions {
             return draft.catalog(this.draftCatalogLoader(draft));
           case "session/projections":
             return this.draftSummary(draft).projections;
-          case "codexhost/skills/list":
+          case "codexplus/skills/list":
             return this.listDraftSkills(draft);
-          case "codexhost/threadCommands":
+          case "codexplus/threadCommands":
             return this.inspectDraftCommands(draft);
           case "session/selectModel": {
             await draft.select(input, this.draftCatalogLoader(draft));
@@ -2347,10 +2347,10 @@ export class RemoteSessions {
     id: string,
     request: Record<string, unknown>,
   ): Promise<unknown> {
-    if (method === "codexhost/skills/list") {
+    if (method === "codexplus/skills/list") {
       return this.listThreadSkills(id);
     }
-    if (method === "codexhost/threadCommands") {
+    if (method === "codexplus/threadCommands") {
       return this.inspectThreadCommands(id);
     }
     if (method === "session/attachment") {

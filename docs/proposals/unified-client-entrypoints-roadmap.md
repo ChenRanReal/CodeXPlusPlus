@@ -10,7 +10,7 @@
 
 ### 1.1 四层入口碎片化与用户心智负担
 
-随能力演进，codexhost 面向终端用户的交互表面已分化为四个独立入口（见 [独立 Web 应用](../product/standalone-web.md)、[codexhost 控制台](../operations/codexhost-console.md)、[Web 远程访问](../product/web-remote-access.md)）：
+随能力演进，codexplus 面向终端用户的交互表面已分化为四个独立入口（见 [独立 Web 应用](../product/standalone-web.md)、[codexplus 控制台](../operations/codexplus-console.md)、[Web 远程访问](../product/web-remote-access.md)）：
 
 | 入口 | 端口 / 载体 | 当前职责与行为 | 用户困惑点 |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
    - 本地会话导入引导前往会话 Web（Console 明确提示不在自身提供重复入口）；
    - 启动故障排障与禁用损坏扩展在 Console (`:4399`)；
    - SSH 远程主机配置依赖 Codex Desktop 进程运行；
-   - 完全停止后台服务、查看运行状态仍需在终端执行 `codexhost stop` / `codexhost status`。
+   - 完全停止后台服务、查看运行状态仍需在终端执行 `codexplus stop` / `codexplus status`。
 2. **内部架构概念暴露到界面层**：用户被迫在界面与使用引导中区分 `Host`、`Desktop`、`Web`、`Console`、`Launcher`、`Relay` 与 `Tailscale` 等工程概念，而不是只面对“一个本机应用 + 一个手机端”。
 
 ### 1.3 为什么桌面端不能拆分为两个独立安装包
@@ -48,7 +48,7 @@
 收口目标为**“用户只需认识一个产品、每台设备对应一个主入口”**：
 
 ```text
-电脑端：单一安装包（codexhost）
+电脑端：单一安装包（codexplus）
   ├── 唯一共享后台：AppServerHost + web-server + 预装 Harness 插件
   ├── 系统托盘常驻总控：窗口唤起 / 模式切换 / 手机扫码 / 检查更新 / 诊断入口 / 完全退出
   ├── 主界面形态 A（自有桌面窗口）：系统 WebView 薄壳加载本机 web-server（低内存、不依赖官方客户端）
@@ -65,11 +65,11 @@
 
 | 设备 / 场景 | 目标主入口 | 定位与边界 |
 | --- | --- | --- |
-| **桌面电脑（日常使用）** | 单一 `codexhost` 安装包（托盘 + 默认窗口） | 由用户首次选择或后续随时切换默认窗口形态（自有桌面窗口 / Codex Desktop 增强版） |
+| **桌面电脑（日常使用）** | 单一 `codexplus` 安装包（托盘 + 默认窗口） | 由用户首次选择或后续随时切换默认窗口形态（自有桌面窗口 / Codex Desktop 增强版） |
 | **本地排障（主窗口不可用时）** | 本地 Console (`127.0.0.1:4399`) | 保留“不依赖主界面或 Codex Desktop 即可诊断启动阶段并执行更新”的独立救生舱职责（延续 [独立 Web 控制台方案](独立%20Web%20控制台方案.md) 设计底线） |
-| **Android 手机** | `codexhost` Android 轻量 APK 壳 | 原生多主机管理、扫码配对、安全区键盘贴合与受控 WebView；电脑端提供下载二维码 |
+| **Android 手机** | `codexplus` Android 轻量 APK 壳 | 原生多主机管理、扫码配对、安全区键盘贴合与受控 WebView；电脑端提供下载二维码 |
 | **iOS 手机** | Safari PWA（添加到主屏幕） | 规避 iOS 开发者年费、漫长审核周期及 WebView 远程控制壳过审风险；已实测独立窗口下可规避标签页键盘错位（见 [iOS 软键盘贴合说明](../product/web-ios-keyboard-composer-alignment.md)）并支持 Web Push |
-| **无桌面环境 / 临时浏览器** | `codexhost web` 输出的访问链接 | 保持零安装远程/SSH 终端访问能力 |
+| **无桌面环境 / 临时浏览器** | `codexplus web` 输出的访问链接 | 保持零安装远程/SSH 终端访问能力 |
 
 ---
 
@@ -77,7 +77,7 @@
 
 ### 3.1 首次启动探测与一次性默认选择
 
-桌面启动流程复用现有 `codexhost_platform::discover_codex_desktop` 探测能力（[crates/launcher/src/main.rs](../../crates/launcher/src/main.rs)）：
+桌面启动流程复用现有 `codexplus_platform::discover_codex_desktop` 探测能力（[crates/launcher/src/main.rs](../../crates/launcher/src/main.rs)）：
 
 1. **未安装官方 Codex Desktop（含 Linux 等不支持环境）**：不弹出任何模式选择提示，直接拉起后台服务并打开**自有桌面窗口**。
 2. **已安装官方 Codex Desktop**：仅在首次启动（尚未记录默认偏好时）弹出一次轻量二选一引导：
@@ -87,7 +87,7 @@
 
 ### 3.2 偏好配置持久化草案
 
-在 `$CODEXHOST_DATA_DIR`（默认 `~/.codexhost`）下新增独立启动偏好文件 `launch-preferences-v1.json`（Unix 权限 `0600`，写入采用临时文件同步加原子替换）：
+在 `$CODEXPLUS_DATA_DIR`（默认 `~/.codexplus`）下新增独立启动偏好文件 `launch-preferences-v1.json`（Unix 权限 `0600`，写入采用临时文件同步加原子替换）：
 
 ```json
 {
@@ -114,11 +114,11 @@
 - **维护与生命周期**：
   - `诊断与日志`（按需启动/打开 Console `:4399`）
   - `检查更新`
-  - `完全退出 CodexHost`（停止托管的窗口、Web、Shared Host 与 Broker，替代普通用户记忆和执行 `codexhost stop`）
+  - `完全退出 CodexHost`（停止托管的窗口、Web、Shared Host 与 Broker，替代普通用户记忆和执行 `codexplus stop`）
 
 ### 3.4 Console (`:4399`) 退居幕后的规则
 
-延续 [codexhost 控制台](../operations/codexhost-console.md) 已有能力，仅调整自动弹窗策略与入口权重：
+延续 [codexplus 控制台](../operations/codexplus-console.md) 已有能力，仅调整自动弹窗策略与入口权重：
 
 - **正常启动静默**：无论是打开自有桌面窗口还是 Codex Desktop，启动成功时不再默认打开系统浏览器跳转到 `:4399`。
 - **失败自动救援**：当 Launcher 启动、Host 就绪或 Codex Desktop 注入持续失败时，自动打开 Console 总览页给出分阶段诊断和修复/更新入口。
@@ -130,12 +130,12 @@
 
 | 命令 | 规划行为 |
 | --- | --- |
-| `codexhost` | 图形桌面环境下按 `launch-preferences-v1.json` 启动默认窗口（无偏好且无官方安装时直接开自有桌面壳）；无图形环境或 SSH 会话保持原有回退至 `web` 的行为 |
-| `codexhost app`（新增） | 显式确保后台就绪并打开自有桌面窗口，不启动官方 Codex Desktop |
-| `codexhost launch` | 保持原有语义，显式以官方 Codex Desktop 注入模式启动 |
-| `codexhost web` | 保持不变：确保后台与 Web 服务就绪，输出访问链接并在桌面环境下打开浏览器 |
-| `codexhost console` | 保持不变：按需启动并打开本地诊断控制台 `:4399` |
-| `codexhost status` / `stop` / `update` / `autostart` | 保持不变；其中 `stop` 需将自有桌面壳及托盘进程纳入停止范围 |
+| `codexplus` | 图形桌面环境下按 `launch-preferences-v1.json` 启动默认窗口（无偏好且无官方安装时直接开自有桌面壳）；无图形环境或 SSH 会话保持原有回退至 `web` 的行为 |
+| `codexplus app`（新增） | 显式确保后台就绪并打开自有桌面窗口，不启动官方 Codex Desktop |
+| `codexplus launch` | 保持原有语义，显式以官方 Codex Desktop 注入模式启动 |
+| `codexplus web` | 保持不变：确保后台与 Web 服务就绪，输出访问链接并在桌面环境下打开浏览器 |
+| `codexplus console` | 保持不变：按需启动并打开本地诊断控制台 `:4399` |
+| `codexplus status` / `stop` / `update` / `autostart` | 保持不变；其中 `stop` 需将自有桌面壳及托盘进程纳入停止范围 |
 
 ---
 
@@ -165,19 +165,19 @@
 结合仓库当前发布脚本与安装器，接入自有桌面壳必须同时解决以下工程边界：
 
 1. **macOS 激活策略与代码签名**：
-   - 当前 [scripts/release/macos/package.sh](../../scripts/release/macos/package.sh) 在 `codexhost.app/Contents/Info.plist` 中固定设置了 `<key>LSUIElement</key><true/>`，导致应用无 Dock 图标。
+   - 当前 [scripts/release/macos/package.sh](../../scripts/release/macos/package.sh) 在 `codexplus.app/Contents/Info.plist` 中固定设置了 `<key>LSUIElement</key><true/>`，导致应用无 Dock 图标。
    - 引入自有桌面窗口与常驻托盘后，需要支持**动态切换应用激活策略**：仅托盘后台驻留时保持无 Dock 图标的 Accessory 模式；打开自有桌面窗口时切换为 Regular 模式以显示 Dock 图标与标准窗口菜单，关闭窗口时退回 Accessory。
    - 所有新增原生二进制必须纳入同一 `.app` Bundle 签名链路并通过 `codesign --verify --deep --strict`。
 2. **Windows 安装器与覆盖安装防护**：
-   - [crates/launcher/src/start_menu.rs](../../crates/launcher/src/start_menu.rs) 中的 `codexhost-start.exe` 负责以 `windows_subsystem = "windows"` 无控制台闪烁启动。桌面入口继续经其统一路由。
-   - [scripts/release/windows/Installer.iss](../../scripts/release/windows/Installer.iss) 的 `PrepareToInstall` 会调用 `codexhost-updater.exe prepare-install` 终止运行中的旧安装进程。桌面壳与托盘进程必须纳入 `prepare-install` 与 `stop-for-update` 清理范围，防止覆盖安装或应用内升级因可执行文件/WebView2 句柄被占用而失败。
+   - [crates/launcher/src/start_menu.rs](../../crates/launcher/src/start_menu.rs) 中的 `codexplus-start.exe` 负责以 `windows_subsystem = "windows"` 无控制台闪烁启动。桌面入口继续经其统一路由。
+   - [scripts/release/windows/Installer.iss](../../scripts/release/windows/Installer.iss) 的 `PrepareToInstall` 会调用 `codexplus-updater.exe prepare-install` 终止运行中的旧安装进程。桌面壳与托盘进程必须纳入 `prepare-install` 与 `stop-for-update` 清理范围，防止覆盖安装或应用内升级因可执行文件/WebView2 句柄被占用而失败。
    - 明确 Windows WebView2 运行时缺失时的友好引导（现代 Windows 10/11 多已预装，缺失时提示离线/引导安装而非静默崩溃）。
 3. **停止、重启与 Web 热配置切换**：
-   - `codexhost stop` 须覆盖桌面壳窗口与托盘常驻进程；
-   - `codexhost-updater` 在完成升级后的服务恢复阶段（见 [crates/updater/src/main.rs](../../crates/updater/src/main.rs)），应记录更新前正在运行的界面模式（自有窗口 / Codex Desktop / 双开 / 纯 Web）并按原样恢复；
+   - `codexplus stop` 须覆盖桌面壳窗口与托盘常驻进程；
+   - `codexplus-updater` 在完成升级后的服务恢复阶段（见 [crates/updater/src/main.rs](../../crates/updater/src/main.rs)），应记录更新前正在运行的界面模式（自有窗口 / Codex Desktop / 双开 / 纯 Web）并按原样恢复；
    - 当用户在设置中修改 Web 监听地址或启用/关闭局域网访问导致 `web-server` 以 `SETTINGS_CHANGED_EXIT_CODE`（退出码 `42`，见 [crates/launcher/src/web_service.rs](../../crates/launcher/src/web_service.rs)）触发监管进程重启时，桌面壳应在 WebView 加载层拦截短暂断连、等待新 `web-service-ready.json` 就绪后平滑重载，避免向用户暴露浏览器连接失败裸页。
 4. **npm 分发包体控制**：
-   - `@codexhost/cli` 各平台 npm 包当前面向终端与服务部署；需明确是否将桌面壳随 npm 平台包一并分发，或仅随 DMG / Windows Installer / WinGet 交付，而 npm 环境在未携带壳二进制时执行 `codexhost app` 回落系统默认浏览器打开。
+   - `@codexplus/cli` 各平台 npm 包当前面向终端与服务部署；需明确是否将桌面壳随 npm 平台包一并分发，或仅随 DMG / Windows Installer / WinGet 交付，而 npm 环境在未携带壳二进制时执行 `codexplus app` 回落系统默认浏览器打开。
 
 ---
 
@@ -255,10 +255,10 @@ Android APK 原生壳
 
 ### Phase 1：桌面端单安装包收口（自有薄壳 + 系统托盘 + 首次模式选择）
 
-- **目标**：让电脑端收敛为“一个 `codexhost` 安装包 + 一个系统托盘 + 双窗口模式按需切换”。
+- **目标**：让电脑端收敛为“一个 `codexplus` 安装包 + 一个系统托盘 + 双窗口模式按需切换”。
 - **关键事项**：
-  1. 完成桌面壳原型验证并接入 Rust 构建与发布打包流程（macOS `codexhost.app` 动态激活策略与签名、Windows Inno Setup 与 `codexhost-updater` 停服/恢复联动、Linux 目标支持）；
-  2. 实现系统托盘菜单、`launch-preferences-v1.json` 持久化、首次检测到官方 Codex Desktop 时的一次性模式引导，以及 `codexhost app` 子命令；
+  1. 完成桌面壳原型验证并接入 Rust 构建与发布打包流程（macOS `codexplus.app` 动态激活策略与签名、Windows Inno Setup 与 `codexplus-updater` 停服/恢复联动、Linux 目标支持）；
+  2. 实现系统托盘菜单、`launch-preferences-v1.json` 持久化、首次检测到官方 Codex Desktop 时的一次性模式引导，以及 `codexplus app` 子命令；
   3. 实现 `web-server` 退出码 `42` 重启时的桌面壳无感等待与重连重载。
 - **预期 OpenSpec 拆分**：`add-desktop-tray-and-native-shell`（属于跨 Rust / TS / 打包脚本架构变更，需要 `proposal.md`、`specs/` 与 `design.md`）。
 
@@ -288,7 +288,7 @@ Android APK 原生壳
 | 序号 | 决策项 | 可选方向 | 影响范围 |
 | --- | --- | --- | --- |
 | 1 | **自有桌面壳技术选型** | A. Tauri v2 最小壳<br>B. 纯 Rust `wry + tao + tray-icon` | `crates/` 依赖体积、系统菜单/托盘维护成本、CI 工具链要求 |
-| 2 | **npm 包（`@codexhost/cli`）是否携带桌面壳** | A. 随平台包携带完整桌面壳<br>B. 仅 DMG / Windows Installer / WinGet 携带，npm 未内置壳时 `codexhost app` 回落系统浏览器 | `scripts/release/prepare-npm.mjs` 包体积与 npm 发布限制 |
-| 3 | **Windows 开始菜单快捷方式清理** | A. 移除独立 `codexhost console` 快捷方式（由托盘及错误自救承接）<br>B. 保留作为极端故障快捷入口 | `scripts/release/windows/Installer.iss` |
+| 2 | **npm 包（`@codexplus/cli`）是否携带桌面壳** | A. 随平台包携带完整桌面壳<br>B. 仅 DMG / Windows Installer / WinGet 携带，npm 未内置壳时 `codexplus app` 回落系统浏览器 | `scripts/release/prepare-npm.mjs` 包体积与 npm 发布限制 |
+| 3 | **Windows 开始菜单快捷方式清理** | A. 移除独立 `codexplus console` 快捷方式（由托盘及错误自救承接）<br>B. 保留作为极端故障快捷入口 | `scripts/release/windows/Installer.iss` |
 | 4 | **Android 原生壳技术选型** | A. 纯 Kotlin + Jetpack WebView（推荐）<br>B. Capacitor 薄壳 | 独立构建工具链（Gradle/Android SDK）、APK 体积、键盘与密钥库控制力 |
 | 5 | **Android 离屏本地通知优先级** | A. 首期不做后台常驻通知，先打磨前台连接与断线重连<br>B. 首期即提供可选的前台服务事件监听通知 | 电池优化兼容与 Android 13+ 通知/前台服务权限声明 |

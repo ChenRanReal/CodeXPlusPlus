@@ -4,10 +4,10 @@ import os from "node:os";
 import { pathToFileURL } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
-import type { HarnessInspection } from "@codexhost/harness-adapter";
-import { warmup as warmupClaude } from "@codexhost/adapter-claude-code/plugin";
-import { warmup as warmupAntigravity } from "@codexhost/adapter-antigravity/plugin";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+import type { HarnessInspection } from "@codexplus/harness-adapter";
+import { warmup as warmupClaude } from "@codexplus/adapter-claude-code/plugin";
+import { warmup as warmupAntigravity } from "@codexplus/adapter-antigravity/plugin";
 
 import { installedHarnessPluginOptions, loadHarnessPlugins } from "../src/index.js";
 
@@ -80,25 +80,25 @@ describe("installed Harness composition", () => {
 
   describe("explicit commands", () => {
     const commands: Array<[id: string, variable: string]> = [
-      ["copilot", "CODEXHOST_COPILOT_COMMAND"],
-      ["pi", "CODEXHOST_PI_COMMAND"],
-      ["claude-code", "CODEXHOST_CLAUDE_COMMAND"],
-      ["grok", "CODEXHOST_GROK_COMMAND"],
-      ["opencode", "CODEXHOST_OPENCODE_COMMAND"],
-      ["omp", "CODEXHOST_OMP_COMMAND"],
-      ["qwen-code", "CODEXHOST_QWEN_COMMAND"],
-      ["antigravity", "CODEXHOST_ANTIGRAVITY_COMMAND"],
-      ["kiro-cli", "CODEXHOST_KIRO_COMMAND"],
-      ["codebuddy", "CODEXHOST_CODEBUDDY_COMMAND"],
-      ["workbuddy", "CODEXHOST_WORKBUDDY_COMMAND"],
-      ["cursor-cli", "CODEXHOST_CURSOR_COMMAND"],
-      ["devin", "CODEXHOST_DEVIN_COMMAND"],
-      ["hermes", "CODEXHOST_HERMES_COMMAND"],
-      ["qoder", "CODEXHOST_QODER_COMMAND"],
-      ["qoder-cn", "CODEXHOST_QODERCN_COMMAND"],
-      ["deepseek-harness", "CODEXHOST_DEEPSEEK_HARNESS_COMMAND"],
-      ["kimi-code", "CODEXHOST_KIMI_COMMAND"],
-      ["trae-cli", "CODEXHOST_TRAE_COMMAND"],
+      ["copilot", "CODEXPLUS_COPILOT_COMMAND"],
+      ["pi", "CODEXPLUS_PI_COMMAND"],
+      ["claude-code", "CODEXPLUS_CLAUDE_COMMAND"],
+      ["grok", "CODEXPLUS_GROK_COMMAND"],
+      ["opencode", "CODEXPLUS_OPENCODE_COMMAND"],
+      ["omp", "CODEXPLUS_OMP_COMMAND"],
+      ["qwen-code", "CODEXPLUS_QWEN_COMMAND"],
+      ["antigravity", "CODEXPLUS_ANTIGRAVITY_COMMAND"],
+      ["kiro-cli", "CODEXPLUS_KIRO_COMMAND"],
+      ["codebuddy", "CODEXPLUS_CODEBUDDY_COMMAND"],
+      ["workbuddy", "CODEXPLUS_WORKBUDDY_COMMAND"],
+      ["cursor-cli", "CODEXPLUS_CURSOR_COMMAND"],
+      ["devin", "CODEXPLUS_DEVIN_COMMAND"],
+      ["hermes", "CODEXPLUS_HERMES_COMMAND"],
+      ["qoder", "CODEXPLUS_QODER_COMMAND"],
+      ["qoder-cn", "CODEXPLUS_QODERCN_COMMAND"],
+      ["deepseek-harness", "CODEXPLUS_DEEPSEEK_HARNESS_COMMAND"],
+      ["kimi-code", "CODEXPLUS_KIMI_COMMAND"],
+      ["trae-cli", "CODEXPLUS_TRAE_COMMAND"],
     ];
     let registry: Awaited<ReturnType<typeof load>>;
     beforeAll(async () => {
@@ -128,7 +128,7 @@ describe("installed Harness composition", () => {
     const registry = await loadHarnessPlugins({
       roots: [pluginRoot],
       context: {
-        environment: { PATH: "", CODEXHOST_CODEBUDDY_COMMAND: "/must/not/spawn/in/background" },
+        environment: { PATH: "", CODEXPLUS_CODEBUDDY_COMMAND: "/must/not/spawn/in/background" },
         platform: "darwin",
         managedRemoteHost: true,
         brokerDescriptorPath: path.resolve(".missing-fixture", "broker.json"),
@@ -171,7 +171,7 @@ describe("installed Harness composition", () => {
   it("derives preinstalled resources from the actual runtime, not cwd or a local Host's resources", () => {
     const data = path.resolve("fixture", "data");
     const local = installedHarnessPluginOptions(
-      { CODEXHOST_DATA_DIR: data },
+      { CODEXPLUS_DATA_DIR: data },
       false,
       sourceRuntimeUrl,
     );
@@ -180,7 +180,7 @@ describe("installed Harness composition", () => {
       path.resolve("remote", "runtime", "app", "host-runtime.mjs"),
     ).href;
     const remote = installedHarnessPluginOptions(
-      { CODEXHOST_DATA_DIR: data },
+      { CODEXPLUS_DATA_DIR: data },
       true,
       remoteRuntimeUrl,
     );
@@ -189,10 +189,10 @@ describe("installed Harness composition", () => {
   });
 });
 
-it.runIf(Boolean(process.env.CODEXHOST_OPENCODE_REAL_COMMAND))(
+it.runIf(Boolean(process.env.CODEXPLUS_OPENCODE_REAL_COMMAND))(
   "loads the relocated OpenCode Bundle and opens a real isolated Session",
   async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-opencode-plugin-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-opencode-plugin-"));
     const plugins = path.join(root, "plugins");
     let registry: Awaited<ReturnType<typeof loadHarnessPlugins>> | undefined;
     try {
@@ -213,7 +213,7 @@ it.runIf(Boolean(process.env.CODEXHOST_OPENCODE_REAL_COMMAND))(
         context: {
           environment: {
             ...process.env,
-            CODEXHOST_OPENCODE_COMMAND: process.env.CODEXHOST_OPENCODE_REAL_COMMAND,
+            CODEXPLUS_OPENCODE_COMMAND: process.env.CODEXPLUS_OPENCODE_REAL_COMMAND,
             OPENCODE_TEST_HOME: path.join(root, "home"),
             OPENCODE_CONFIG_DIR: path.join(root, "config"),
             OPENCODE_DISABLE_PROJECT_CONFIG: "true",

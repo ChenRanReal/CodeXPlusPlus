@@ -10,14 +10,14 @@ export const WEB_RUNTIME_PACKAGES = [
   "@deepseek-ai/cosmokit",
   "@deepseek-ai/schemastery",
   "@deepseek-ai/cordis-plugin-loader",
-  "@codexhost/dsh-web-include",
+  "@codexplus/dsh-web-include",
   "@deepseek-ai/dsh-host-webserver",
   "@deepseek-ai/dsh-client-modules",
 ] as const;
 
 /** The public DSH name resolves to Web's private workspace package. */
 export const WEB_RUNTIME_ALIASES: Readonly<Record<string, string>> = {
-  "@deepseek-ai/cordis-plugin-include": "@codexhost/dsh-web-include",
+  "@deepseek-ai/cordis-plugin-include": "@codexplus/dsh-web-include",
 };
 
 // From DSH app-boot/profile-resolution/resolver.ts. Keep Node's own handling of

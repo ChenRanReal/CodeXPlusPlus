@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { it } from "node:test";
 import { build } from "esbuild";
-import { discoverHostClientChannel } from "@codexhost/desktop-control";
-import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexhost/shared-contracts";
+import { discoverHostClientChannel } from "@codexplus/desktop-control";
+import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexplus/shared-contracts";
 import { startServer } from "../support/server.ts";
 
 const exec = promisify(execFile);
@@ -18,7 +18,7 @@ it(
   "relocated authenticated Web starts one independent Host and survives both Web processes exiting",
   { timeout: 90_000 },
   async (t) => {
-    const root = await mkdtemp(path.join(tmpdir(), "codexhost-shared-web-"));
+    const root = await mkdtemp(path.join(tmpdir(), "codexplus-shared-web-"));
     const input = path.join(root, "input"),
       plugin = path.join(input, "fixture");
     const data = path.join(root, "host-data"),
@@ -29,7 +29,7 @@ it(
       ...Object.fromEntries(
         Object.entries(process.env).filter(
           ([key]) =>
-            !key.toUpperCase().startsWith("CODEXHOST_") &&
+            !key.toUpperCase().startsWith("CODEXPLUS_") &&
             !["NODE_OPTIONS", "NODE_PATH", "NODE_USE_ENV_PROXY"].includes(key.toUpperCase()),
         ),
       ),
@@ -41,7 +41,7 @@ it(
       const launcher = path.join(
         moved,
         "native",
-        process.platform === "win32" ? "codexhost.exe" : "codexhost",
+        process.platform === "win32" ? "codexplus.exe" : "codexplus",
       );
       if (await discoverHostClientChannel(path.join(data, "client-hosts")))
         await exec(
@@ -104,7 +104,7 @@ it(
     );
     await rename(out, moved);
     await rm(input, { recursive: true });
-    const args = ["--session-source", "codexhost", "--ch-data", data, "--ch-codex-home", codexHome];
+    const args = ["--session-source", "codexplus", "--ch-data", data, "--ch-codex-home", codexHome];
     function client(raw: string) {
       const url = new URL(raw);
       const token = url.searchParams.get("token");
@@ -192,7 +192,7 @@ it(
           1,
         );
         assert.deepEqual(
-          await rpc("/api/ch/v1/rpc", { method: "codexhost/workspace/read", params: {} }),
+          await rpc("/api/ch/v1/rpc", { method: "codexplus/workspace/read", params: {} }),
           { projects: [], assignments: {}, projectless: [], pinned: [] },
         );
       },

@@ -5,7 +5,7 @@ import path from "node:path";
 import { GateCError } from "./errors.mjs";
 
 export function gateCLocalRoot(repositoryRoot) {
-  return path.resolve(repositoryRoot, ".codexhost", "gate-c");
+  return path.resolve(repositoryRoot, ".codexplus", "gate-c");
 }
 
 export function assertLocalEvidencePath(repositoryRoot, candidate) {

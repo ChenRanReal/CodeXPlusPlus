@@ -4,5 +4,5 @@ import { join, resolve } from "node:path";
 
 /** Explicit Web --data remains independent; this is only the default. */
 export function defaultWebDataDirectory(hostDataDirectory?: string): string {
-  return join(resolve(hostDataDirectory ?? join(homedir(), ".codexhost")), "web");
+  return join(resolve(hostDataDirectory ?? join(homedir(), ".codexplus")), "web");
 }

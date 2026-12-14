@@ -45,7 +45,7 @@ describe("Hermes gateway runtime selection", () => {
       queueMicrotask(() =>
         child.stdout.write(
           JSON.stringify({
-            id: "codexhost-1",
+            id: "codexplus-1",
             result: { per_session_exclusive_submit: exclusive },
           }) + "\n",
         ),
@@ -106,7 +106,7 @@ describe("Hermes gateway runtime selection", () => {
     respondingProcess(true);
     expect(
       await HermesGatewayTransport.probe("/selected/hermes", "/workspace", {
-        CODEXHOST_HERMES_GATEWAY_PYTHON: "/explicit/python",
+        CODEXPLUS_HERMES_GATEWAY_PYTHON: "/explicit/python",
       }),
     ).toBe("/explicit/python");
     expect(runtimeMocks.native).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe("Hermes gateway process ownership", () => {
     vi.useFakeTimers();
     const f = childFixture();
     const started = f.transport.start();
-    f.frame({ id: "codexhost-1", result: { per_session_exclusive_submit: true } });
+    f.frame({ id: "codexplus-1", result: { per_session_exclusive_submit: true } });
     await started;
     const fault = vi.fn();
     f.transport.onFault = fault;
@@ -147,7 +147,7 @@ describe("Hermes gateway process ownership", () => {
   it("caches initialization failure before the caller starts waiting", async () => {
     const f = childFixture();
     const started = f.transport.start();
-    f.frame({ id: "codexhost-1", result: { per_session_exclusive_submit: true } });
+    f.frame({ id: "codexplus-1", result: { per_session_exclusive_submit: true } });
     await started;
     f.frame({
       method: "event",
@@ -164,7 +164,7 @@ describe("Hermes gateway process ownership", () => {
     vi.useFakeTimers();
     const f = childFixture();
     const started = f.transport.start();
-    f.frame({ id: "codexhost-1", result: { per_session_exclusive_submit: true } });
+    f.frame({ id: "codexplus-1", result: { per_session_exclusive_submit: true } });
     await started;
     const fault = vi.fn();
     f.transport.onFault = fault;
@@ -172,10 +172,10 @@ describe("Hermes gateway process ownership", () => {
     const rejected = expect(reading).rejects.toThrow("timed out");
     await vi.advanceTimersByTimeAsync(50);
     await rejected;
-    f.frame({ id: "codexhost-2", result: { input: 900 } });
+    f.frame({ id: "codexplus-2", result: { input: 900 } });
     expect(fault).not.toHaveBeenCalled();
     const submitting = f.transport.request("prompt.submit", { session_id: "s", text: "go" });
-    f.frame({ id: "codexhost-3", result: { status: "streaming" } });
+    f.frame({ id: "codexplus-3", result: { status: "streaming" } });
     await expect(submitting).resolves.toEqual({ status: "streaming" });
     f.child.exitCode = 0;
     f.child.emit("close", 0);

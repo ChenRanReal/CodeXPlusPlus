@@ -1,11 +1,11 @@
-export const NPM_PACKAGE_NAME = "@codexhost/cli";
+export const NPM_PACKAGE_NAME = "@codexplus/cli";
 export const NPM_PLATFORM_PACKAGE_NAMES = Object.freeze({
-  "macos-arm64": "@codexhost/cli-darwin-arm64",
-  "macos-x64": "@codexhost/cli-darwin-x64",
-  "windows-x64": "@codexhost/cli-win32-x64",
-  "windows-arm64": "@codexhost/cli-win32-arm64",
-  "linux-x64": "@codexhost/cli-linux-x64",
-  "linux-arm64": "@codexhost/cli-linux-arm64",
+  "macos-arm64": "@codexplus/cli-darwin-arm64",
+  "macos-x64": "@codexplus/cli-darwin-x64",
+  "windows-x64": "@codexplus/cli-win32-x64",
+  "windows-arm64": "@codexplus/cli-win32-arm64",
+  "linux-x64": "@codexplus/cli-linux-x64",
+  "linux-arm64": "@codexplus/cli-linux-arm64",
 });
 
 export function npmPlatformPackageName(target) {
@@ -15,9 +15,9 @@ export function npmPlatformPackageName(target) {
 }
 
 export function npmTarballFileName({ version, target }) {
-  return `codexhost-cli-${version}-${target.id}.tgz`;
+  return `codexplus-cli-${version}-${target.id}.tgz`;
 }
 
 export function npmMetaTarballFileName(version) {
-  return `codexhost-cli-${version}.tgz`;
+  return `codexplus-cli-${version}.tgz`;
 }

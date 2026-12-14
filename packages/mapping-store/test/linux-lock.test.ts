@@ -47,7 +47,7 @@ describe("Linux Mapping Store lock identity (simulated procfs)", () => {
   let store: MappingStore;
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-linux-lock-"));
+    directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-linux-lock-"));
     lock = path.join(directory, "store.lock");
     store = new MappingStore({ directory, instanceId: "new-owner" });
     Object.defineProperty(process, "platform", { value: "linux", configurable: true });
@@ -188,7 +188,7 @@ describe("Linux Mapping Store lock identity (simulated procfs)", () => {
   );
 
   it("preserves an unidentified legacy owner even if its executable is not node", async () => {
-    vi.mocked(readlinkSync).mockReturnValue("/opt/codexhost");
+    vi.mocked(readlinkSync).mockReturnValue("/opt/codexplus");
     await expectPreserved(
       await writeLock({ processStartTicks: undefined, executablePath: undefined }),
     );

@@ -6,8 +6,8 @@ import {
   installedHarnessPluginOptions,
 } from "../../packages/host-runtime/dist/index.js";
 
-const STOCK_CODEX_PATH_ENV = "CODEXHOST_STOCK_CODEX_PATH";
-const OBSERVATION_PATH_ENV = "CODEXHOST_ROUTE_OBSERVATION_PATH";
+const STOCK_CODEX_PATH_ENV = "CODEXPLUS_STOCK_CODEX_PATH";
+const OBSERVATION_PATH_ENV = "CODEXPLUS_ROUTE_OBSERVATION_PATH";
 
 const stockCodexPath = process.env[STOCK_CODEX_PATH_ENV];
 if (!stockCodexPath) throw new Error(`${STOCK_CODEX_PATH_ENV} is required`);

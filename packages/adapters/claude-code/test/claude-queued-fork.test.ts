@@ -6,7 +6,7 @@ import {
   harnessIdSchema,
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { forkClaudeSession } from "../src/claude-fork.js";
 import { mapClaudeSnapshot } from "../src/claude-history.js";

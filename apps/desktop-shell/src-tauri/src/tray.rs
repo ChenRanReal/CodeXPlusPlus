@@ -1,5 +1,5 @@
 use tauri::image::Image;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -61,6 +61,87 @@ fn update(app: &AppHandle) {
         });
 }
 
+fn zh(locale: &str) -> bool {
+    locale.starts_with("zh")
+}
+
+fn conflict_message(locale: &str, already_enabled: bool) -> &'static str {
+    if zh(locale) {
+        if already_enabled {
+            "官方 Codex 和 CodeX++ 都开了开机启动，登录时会各启动一份，发生冲突。请关闭其中一个。"
+        } else {
+            "官方 Codex 已开启开机启动。两者同时开启会在登录时各启动一份，发生冲突。请先在 Codex 里关闭开机启动，再开启 CodeX++。"
+        }
+    } else if already_enabled {
+        "Codex Desktop and CodeX++ are both set to start at login, so they conflict. Turn one of them off."
+    } else {
+        "Codex Desktop is set to start at login. Turn that off before enabling CodeX++ startup, or both start at login and conflict."
+    }
+}
+
+fn app_login_checked() -> bool {
+    matches!(
+        codexplus_platform::app_login_status(),
+        codexplus_platform::AutostartStatus::On
+    )
+}
+
+struct AppLoginItem(CheckMenuItem<tauri::Wry>);
+
+fn set_app_login_checked(app: &AppHandle, checked: bool) {
+    if let Some(item) = app.try_state::<AppLoginItem>() {
+        let _ = item.0.set_checked(checked);
+    }
+}
+
+fn warn_conflict(app: &AppHandle, locale: &str, already_enabled: bool) {
+    app.dialog()
+        .message(conflict_message(locale, already_enabled))
+        .title("CodeX++")
+        .kind(MessageDialogKind::Warning)
+        .show(|_| {});
+}
+
+pub(crate) fn warn_if_codex_login_conflicts(app: &AppHandle, locale: &str) {
+    if app_login_checked() && codexplus_platform::official_codex_login_enabled() {
+        warn_conflict(app, locale, true);
+    }
+}
+
+fn toggle_app_login(app: &AppHandle, locale: &str) {
+    let enabling = !app_login_checked();
+    if enabling && codexplus_platform::official_codex_login_enabled() {
+        set_app_login_checked(app, false);
+        warn_conflict(app, locale, false);
+        return;
+    }
+    let launcher = app.state::<Shell>().launcher.clone();
+    let app = app.clone();
+    let action = if enabling { "app-on" } else { "app-off" };
+    tauri::async_runtime::spawn(async move {
+        let result = launcher_action(launcher.clone(), move |launcher| {
+            launcher.run(&["autostart", action])
+        })
+        .await;
+        let checked = app_login_checked();
+        let app_for_ui = app.clone();
+        let launcher_for_ui = launcher.clone();
+        let _ = app.run_on_main_thread(move || {
+            set_app_login_checked(&app_for_ui, checked);
+            if let Err(message) = result
+                && !launcher_for_ui.is_stopping()
+            {
+                app_for_ui
+                    .dialog()
+                    .message(message)
+                    .title("CodeX++")
+                    .kind(MessageDialogKind::Error)
+                    .show(|_| {});
+            }
+        });
+    });
+}
+
 fn quit(app: &AppHandle) {
     let launcher = app.state::<Shell>().launcher.clone();
     if !launcher.begin_stop() {
@@ -88,10 +169,7 @@ fn quit(app: &AppHandle) {
 pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
     let label = |zh, en| if locale.starts_with("zh") { zh } else { en };
     let item = |id, text| MenuItem::with_id(app, id, text, true, None::<&str>);
-    let show = item(
-        "show",
-        label("打开 CodeX++ 窗口", "Open CodeX++ Window"),
-    )?;
+    let show = item("show", label("打开 CodeX++ 窗口", "Open CodeX++ Window"))?;
     let official = item(
         "official",
         label("打开官方 Codex Desktop", "Open Official Codex Desktop"),
@@ -108,6 +186,15 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
         true,
         &[&native_default, &official_default],
     )?;
+    let app_login = CheckMenuItem::with_id(
+        app,
+        "app-login",
+        label("开机启动", "Start at login"),
+        true,
+        app_login_checked(),
+        None::<&str>,
+    )?;
+    app.manage(AppLoginItem(app_login.clone()));
     let console = item("console", label("诊断与日志", "Diagnostics & Logs"))?;
     let update_item = item("update", label("检查更新", "Check for Updates"))?;
     let restart_item = item("restart", label("重新启动 CodeX++", "Restart CodeX++"))?;
@@ -117,6 +204,7 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
     )?;
     let first_separator = PredefinedMenuItem::separator(app)?;
     let second_separator = PredefinedMenuItem::separator(app)?;
+    let locale = locale.to_owned();
     let menu = Menu::with_items(
         app,
         &[
@@ -125,6 +213,7 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
             &first_separator,
             &connect,
             &preferences,
+            &app_login,
             &second_separator,
             &console,
             &update_item,
@@ -132,7 +221,7 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
             &quit_item,
         ],
     )?;
-    TrayIconBuilder::with_id("codexhost")
+    TrayIconBuilder::with_id("codexplus")
         .icon(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
         .tooltip("CodeX++")
         .menu(&menu)
@@ -147,10 +236,11 @@ pub(crate) fn install(app: &AppHandle, locale: &str) -> tauri::Result<()> {
                 show_main(tray.app_handle(), None);
             }
         })
-        .on_menu_event(|app, event| match event.id().as_ref() {
+        .on_menu_event(move |app, event| match event.id().as_ref() {
             "show" => show_main(app, None),
             "official" => run_action(app, Launcher::open_codex),
             "connect" => show_main(app, Some("connect-devices")),
+            "app-login" => toggle_app_login(app, &locale),
             "native-default" => {
                 run_action(app, |launcher| launcher.set_surface(Surface::NativeShell))
             }

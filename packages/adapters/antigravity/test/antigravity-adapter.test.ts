@@ -7,7 +7,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import type { InitializeResponse } from "@agentclientprotocol/sdk";
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
 import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
@@ -16,7 +16,7 @@ import {
   hostTurnIdSchema,
   nativeSessionRefSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AntigravityAdapter,
@@ -1356,10 +1356,10 @@ describe("Antigravity ACP Session", () => {
   it("propagates merged Session environment and only variable names in delegation instructions", async () => {
     const { adapter, transports } = fixture({
       environment: {
-        CODEXHOST_CLI_PATH: "private-cli",
-        CODEXHOST_RUNTIME_ENDPOINT: "private-endpoint",
-        CODEXHOST_RUNTIME_TOKEN: "secret-token",
-        CODEXHOST_THREAD_ID: "base",
+        CODEXPLUS_CLI_PATH: "private-cli",
+        CODEXPLUS_RUNTIME_ENDPOINT: "private-endpoint",
+        CODEXPLUS_RUNTIME_TOKEN: "secret-token",
+        CODEXPLUS_THREAD_ID: "base",
       },
     });
     const { session } = await sessionOf(
@@ -1367,17 +1367,17 @@ describe("Antigravity ACP Session", () => {
         kind: "resume",
         cwd: process.cwd(),
         nativeRef: ref(),
-        environment: { CODEXHOST_THREAD_ID: "thread-override" },
+        environment: { CODEXPLUS_THREAD_ID: "thread-override" },
       }),
     );
     if (!(session instanceof AntigravitySession)) throw new Error("Expected AntigravitySession");
     await session.initialize();
     const transport = required(transports[0]);
-    expect(transport.options.environment?.CODEXHOST_THREAD_ID).toBe("thread-override");
+    expect(transport.options.environment?.CODEXPLUS_THREAD_ID).toBe("thread-override");
     const prompt = required(transport.openSession.mock.calls[0]?.[0].systemPromptAppend);
     for (const value of ["private-cli", "private-endpoint", "secret-token", "thread-override"])
       expect(prompt).not.toContain(value);
-    expect(prompt).toContain("CODEXHOST_RUNTIME_TOKEN");
+    expect(prompt).toContain("CODEXPLUS_RUNTIME_TOKEN");
     expect(prompt).toContain("thread send/read/wait/watch/answer/cancel");
     expect(prompt).toContain("--task-file / --message-file");
     expect(prompt).toContain("harness inspect --help");
@@ -1985,6 +1985,135 @@ describe("inspection and errors", () => {
       expect(await launches()).toBe(3);
     } finally {
       clock.mockRestore();
+      await adapter.close();
+    }
+  });
+
+  it("reads quota from agy usage json", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "agy-quota-json-"));
+    directories.push(home);
+    const windows = process.platform === "win32";
+    const command = path.join(home, windows ? "agy.cmd" : "agy");
+    const payload = JSON.stringify({
+      status: "SUCCESS",
+      command: {
+        name: "usage",
+        data: {
+          groups: [{ name: "Gemini Models", buckets: [{ window: "5h", remaining_fraction: 0.5 }] }],
+        },
+      },
+    });
+    await writeFile(
+      command,
+      windows ? `@echo off\r\necho ${payload}\r\n` : `#!/bin/sh\nprintf '%s\\n' '${payload}'\n`,
+    );
+    if (!windows) await chmod(command, 0o755);
+    const { adapter } = fixture({ command });
+    try {
+      expect(await adapter.refreshCredits()).toMatchObject({
+        usedPercent: 50,
+        periodType: "five_hour",
+      });
+    } finally {
+      await adapter.close();
+    }
+  });
+
+  it("falls back to print mode when agy has no usage subcommand", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "agy-quota-fallback-"));
+    directories.push(home);
+    const windows = process.platform === "win32";
+    const command = path.join(home, windows ? "agy.cmd" : "agy");
+    const countFile = path.join(home, "count.txt").replaceAll("\\", "/");
+    const payload = JSON.stringify({
+      event: "command_result",
+      command: {
+        name: "usage",
+        data: {
+          groups: [
+            { name: "Gemini Models", buckets: [{ window: "5h", remaining_fraction: 0.75 }] },
+          ],
+        },
+      },
+    });
+    const script = windows
+      ? `@echo off\r\necho x>>"${countFile}"\r\nif "%~1"=="usage" (\r\n  echo unknown subcommand: usage 1>&2\r\n  exit /b 2\r\n)\r\necho ${payload}\r\n`
+      : `#!/bin/sh\nprintf 'x\\n' >> '${countFile}'\nif [ "$1" = usage ]; then echo 'unknown subcommand: usage' >&2; exit 2; fi\nprintf '%s\\n' '${payload}'\n`;
+    await writeFile(command, script);
+    if (!windows) await chmod(command, 0o755);
+    const launches = async () => {
+      try {
+        return (await readFile(countFile, "utf8")).split(/\r?\n/u).filter(Boolean).length;
+      } catch {
+        return 0;
+      }
+    };
+    const { adapter } = fixture({ command });
+    try {
+      expect(await adapter.refreshCredits()).toMatchObject({
+        usedPercent: 25,
+        periodType: "five_hour",
+      });
+      expect(await launches()).toBe(2);
+    } finally {
+      await adapter.close();
+    }
+  });
+
+  it("does not launch agy again when usage asks for a sign-in without opening a browser", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "agy-quota-signin-"));
+    directories.push(home);
+    const windows = process.platform === "win32";
+    const command = path.join(home, windows ? "agy.cmd" : "agy");
+    const countFile = path.join(home, "count.txt").replaceAll("\\", "/");
+    const script = windows
+      ? `@echo off\r\necho x>>"${countFile}"\r\necho Please sign in to view account usage. 1>&2\r\nexit /b 1\r\n`
+      : `#!/bin/sh\nprintf 'x\\n' >> '${countFile}'\necho 'Please sign in to view account usage.' >&2\nexit 1\n`;
+    await writeFile(command, script);
+    if (!windows) await chmod(command, 0o755);
+    const launches = async () => {
+      try {
+        return (await readFile(countFile, "utf8")).split(/\r?\n/u).filter(Boolean).length;
+      } catch {
+        return 0;
+      }
+    };
+    const { adapter } = fixture({ command });
+    try {
+      expect(await adapter.refreshCredits()).toBeNull();
+      expect(await launches()).toBe(1);
+      expect(await adapter.inspectAccount()).toBeNull();
+      expect(await launches()).toBe(1);
+    } finally {
+      await adapter.close();
+    }
+  });
+
+  it("does not launch agy again when a quota probe times out without usage", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "agy-quota-hang-"));
+    directories.push(home);
+    const windows = process.platform === "win32";
+    const command = path.join(home, windows ? "agy.cmd" : "agy");
+    const countFile = path.join(home, "count.txt").replaceAll("\\", "/");
+    const script = windows
+      ? `@echo off\r\necho x>>"${countFile}"\r\nping -n 6 127.0.0.1 >nul\r\n`
+      : `#!/bin/sh\nprintf 'x\\n' >> '${countFile}'\nsleep 5\n`;
+    await writeFile(command, script);
+    if (!windows) await chmod(command, 0o755);
+    const launches = async () => {
+      try {
+        return (await readFile(countFile, "utf8")).split(/\r?\n/u).filter(Boolean).length;
+      } catch {
+        return 0;
+      }
+    };
+    const { adapter } = fixture({ command, inspectTimeoutMs: 400 });
+    try {
+      expect(await adapter.refreshCredits()).toBeNull();
+      expect(await launches()).toBe(1);
+      expect(await adapter.inspectAccount()).toBeNull();
+      expect(await launches()).toBe(1);
+    } finally {
       await adapter.close();
     }
   });

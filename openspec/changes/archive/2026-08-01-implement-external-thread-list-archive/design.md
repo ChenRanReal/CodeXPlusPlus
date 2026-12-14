@@ -48,7 +48,7 @@ Catalog 使用一次构建的 `Map` 解析 Fork 树根 `sessionId`，避免每�
 
 - `archived=true` 只包含归档记录；`false`、`null` 或缺省只包含未归档记录。
 - `cwd` 使用记录中 cwd 的精确匹配。
-- External `modelProvider` 固定为 `codexhost`，`source` 使用当前交互来源 `vscode`。
+- External `modelProvider` 固定为 `codexplus`，`source` 使用当前交互来源 `vscode`。
 - `searchTerm` 只匹配持久标题，不读取第一条消息。
 - External 普通/Fork Thread 不是 Codex Subagent；存在 `parentThreadId` 或 `ancestorThreadId` 过滤时不注入 External 记录。
 - 本次 External `isPinned=false`；`isPinned=true` 查询不返回 External 记录。

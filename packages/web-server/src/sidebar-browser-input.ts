@@ -3,10 +3,10 @@ import type { Page } from "playwright-core";
 import type {
   SidebarBrowserEditableRegion,
   SidebarBrowserServerMessage,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 
 const EDITABLE_REFRESH_MS = 100;
-export const EDITABLE_CHANGE_BINDING = "__codexhostEditableChanged";
+export const EDITABLE_CHANGE_BINDING = "__codexplusEditableChanged";
 
 type Editables = Extract<SidebarBrowserServerMessage, { type: "editable" }>;
 
@@ -106,9 +106,9 @@ async function sidebarBrowserEditableRegions(page: Page): Promise<SidebarBrowser
         const local = await frame.evaluate(
           ({ binding, interval }) => {
             const scope = window as unknown as Record<string, unknown> & {
-              __codexhostEditableObserver?: { watch(root: Document | ShadowRoot): void };
+              __codexplusEditableObserver?: { watch(root: Document | ShadowRoot): void };
             };
-            scope.__codexhostEditableObserver ??= (() => {
+            scope.__codexplusEditableObserver ??= (() => {
               const observed = new WeakSet<Document | ShadowRoot>();
               let last = -Infinity;
               let timer: ReturnType<typeof setTimeout> | undefined;
@@ -170,7 +170,7 @@ async function sidebarBrowserEditableRegions(page: Page): Promise<SidebarBrowser
             ]);
             const roots: (Document | ShadowRoot)[] = [document];
             for (const root of roots) {
-              scope.__codexhostEditableObserver.watch(root);
+              scope.__codexplusEditableObserver.watch(root);
               for (const element of root.querySelectorAll("*")) {
                 if (element.shadowRoot !== null) roots.push(element.shadowRoot);
                 if (!(element instanceof HTMLElement) || element.inputMode === "none") continue;

@@ -2,7 +2,7 @@ import {
   configureSubagentEvent,
   configureSubagentSnapshot,
   type SubagentConfiguration,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { createOmpUsageStatistics } from "./omp-usage-statistics.js";
 import {
   listOmpModels,
@@ -68,7 +68,7 @@ import {
   type TurnStartCommand,
   type TurnSteerAccepted,
   type TurnSteerCommand,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessCommandCatalogSchema,
   type HarnessCommandCatalog,
@@ -91,7 +91,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   OMP_LIVE_COMMAND_ID_PREFIX,
@@ -2892,7 +2892,7 @@ export class OmpAdapter implements HarnessAdapter {
     // OMP loads project dotenv files from its working directory. Only the Host's
     // per-thread delegation marker can be ignored when sharing a quota probe.
     const entries = Object.entries(environment)
-      .filter(([name]) => name !== "CODEXHOST_THREAD_ID")
+      .filter(([name]) => name !== "CODEXPLUS_THREAD_ID")
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     const key = createHash("sha256")
       .update(JSON.stringify([cwd, entries]))

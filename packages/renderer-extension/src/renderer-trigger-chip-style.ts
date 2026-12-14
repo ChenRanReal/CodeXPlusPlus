@@ -20,12 +20,12 @@
  * root is a shrinkable flex item with a max width; the trigger fills that
  * root so label truncation can take effect.
  */
-const STYLE_ATTRIBUTE = "data-codexhost-trigger-chip-style";
-export const TRIGGER_CHIP_CLASS = "codexhost-trigger-chip";
-export const TRIGGER_CHIP_ROOT_CLASS = "codexhost-trigger-chip-root";
-const COMPACT_COMPOSER_ATTRIBUTE = "data-codexhost-compact-composer";
+const STYLE_ATTRIBUTE = "data-codexplus-trigger-chip-style";
+export const TRIGGER_CHIP_CLASS = "codexplus-trigger-chip";
+export const TRIGGER_CHIP_ROOT_CLASS = "codexplus-trigger-chip-root";
+const COMPACT_COMPOSER_ATTRIBUTE = "data-codexplus-compact-composer";
 const COMPACT_COMPOSER_WIDTH = 420;
-const COMPACT_PERMISSION_COMPOSER_ATTRIBUTE = "data-codexhost-compact-permission-composer";
+const COMPACT_PERMISSION_COMPOSER_ATTRIBUTE = "data-codexplus-compact-permission-composer";
 const COMPACT_PERMISSION_COMPOSER_WIDTH = 600;
 
 /** Floor so a squeezed chip remains clickable. */
@@ -144,45 +144,45 @@ export function ensureRendererTriggerChipStyle(ownerDocument: Document): void {
       cursor: not-allowed;
       opacity: 0.4;
     }
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-model-control] [data-codexhost-model-thinking] {
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-model-control] [data-codexplus-model-thinking] {
       display: none !important;
     }
-    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-mode-control],
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-mode-control] {
+    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-mode-control],
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-mode-control] {
       min-width: 30px !important;
       max-width: 30px !important;
     }
-    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-mode-control] .${TRIGGER_CHIP_CLASS},
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-mode-control] .${TRIGGER_CHIP_CLASS} {
+    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-mode-control] .${TRIGGER_CHIP_CLASS},
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-mode-control] .${TRIGGER_CHIP_CLASS} {
       padding-inline: 6px !important;
     }
-    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-label],
-    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-chevron],
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-label],
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-chevron],
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-credits-label],
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-usage-label] {
+    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-label],
+    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-chevron],
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-label],
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-chevron],
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-credits-label],
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-usage-label] {
       display: none !important;
     }
-    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-mode-control]:has([data-codexhost-permission-lock]:not([hidden])) [data-codexhost-permission-shield],
-    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-mode-control]:has([data-codexhost-permission-error]:not([hidden])) [data-codexhost-permission-shield],
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-mode-control]:has([data-codexhost-permission-lock]:not([hidden])) [data-codexhost-permission-shield],
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-permission-mode-control]:has([data-codexhost-permission-error]:not([hidden])) [data-codexhost-permission-shield] {
+    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-mode-control]:has([data-codexplus-permission-lock]:not([hidden])) [data-codexplus-permission-shield],
+    [${COMPACT_PERMISSION_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-mode-control]:has([data-codexplus-permission-error]:not([hidden])) [data-codexplus-permission-shield],
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-mode-control]:has([data-codexplus-permission-lock]:not([hidden])) [data-codexplus-permission-shield],
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-permission-mode-control]:has([data-codexplus-permission-error]:not([hidden])) [data-codexplus-permission-shield] {
       display: none !important;
     }
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-credits-control],
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-usage-control] {
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-credits-control],
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-usage-control] {
       min-width: 28px !important;
       max-width: 28px !important;
     }
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-credits-control] .${TRIGGER_CHIP_CLASS},
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-usage-control] .${TRIGGER_CHIP_CLASS} {
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-credits-control] .${TRIGGER_CHIP_CLASS},
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-usage-control] .${TRIGGER_CHIP_CLASS} {
       padding-inline: 6px !important;
     }
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-usage-icon] {
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-usage-icon] {
       display: inline-flex !important;
     }
-    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexhost-agent-control] {
+    [${COMPACT_COMPOSER_ATTRIBUTE}] [data-codexplus-agent-control] {
       margin-inline: 0 !important;
     }
   `;

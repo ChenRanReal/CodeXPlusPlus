@@ -4,7 +4,7 @@ import {
   harnessPermissionModeIdSchema,
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { z } from "zod";
 
 export type ClaudePermissionMode = Exclude<PermissionMode, "dontAsk">;
@@ -119,7 +119,7 @@ function isNativeTruthyFlag(value: string | undefined): boolean {
 }
 
 export const CLAUDE_BYPASS_PERMISSIONS_UNAVAILABLE_MESSAGE =
-  "Bypass permissions is unavailable because Claude Code runs as root without a declared sandbox; set IS_SANDBOX=1 for the codexhost Host and restart it";
+  "Bypass permissions is unavailable because Claude Code runs as root without a declared sandbox; set IS_SANDBOX=1 for the codexplus Host and restart it";
 
 export function decodeClaudePermissionModeId(
   permissionModeId: HarnessPermissionModeId,

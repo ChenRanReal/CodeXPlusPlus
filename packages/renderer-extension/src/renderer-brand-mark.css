@@ -1,4 +1,4 @@
-.codexhost-colored-brand {
+.codexplus-colored-brand {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -7,14 +7,14 @@
   background: light-dark(transparent, #f4f5f7);
 }
 
-.codexhost-colored-brand__image {
+.codexplus-colored-brand__image {
   display: block;
   width: 100%;
   height: 100%;
 }
 
 @media (prefers-color-scheme: dark) {
-  .codexhost-colored-brand__image {
+  .codexplus-colored-brand__image {
     transform: scale(0.9);
   }
 }

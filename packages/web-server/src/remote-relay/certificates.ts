@@ -2,8 +2,8 @@ import { createPrivateKey, X509Certificate } from "node:crypto";
 import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createSecureContext, type SecureContext } from "node:tls";
 import type { DataDir } from "../store.ts";
-import type { WebRelayCertificate } from "@codexhost/shared-contracts";
-import type { CertificateAuthority, RegistrationResponse } from "@codexhost/remote-relay/protocol";
+import type { WebRelayCertificate } from "@codexplus/shared-contracts";
+import type { CertificateAuthority, RegistrationResponse } from "@codexplus/remote-relay/protocol";
 import type { CertificateRelay } from "./certificate-transport.ts";
 import {
   AcmeFailure,
@@ -140,7 +140,7 @@ export class Certificates {
   private setAuthority(authority?: CertificateAuthority): void {
     this.directory = acmeDirectory(authority?.directory);
     this.relay =
-      process.env.CODEXHOST_RELAY_ACME_DIRECTORY === undefined && authority && this.token
+      process.env.CODEXPLUS_RELAY_ACME_DIRECTORY === undefined && authority && this.token
         ? { host: this.host, token: this.token }
         : undefined;
   }

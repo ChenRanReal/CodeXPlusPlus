@@ -1,8 +1,8 @@
 ## Context
 
-Gate A 已证明 Codex Desktop 可以经过 codexhost Shim 透明调用官方 Codex CLI，但正式 Launcher 仍只提供 `inspect`，正式 Shim 仍透明转发，TypeScript Workspace 中的 Protocol Core、HarnessAdapter、PiAdapter、Mapping Store 和 Renderer 均没有业务实现。下一步若直接定义 Host 类型或实现 PiAdapter，会把 Pi RPC 的 Turn 终态、Session Tree、Interaction、History 和 Fork 猜测固化到生产模块。
+Gate A 已证明 Codex Desktop 可以经过 codexplus Shim 透明调用官方 Codex CLI，但正式 Launcher 仍只提供 `inspect`，正式 Shim 仍透明转发，TypeScript Workspace 中的 Protocol Core、HarnessAdapter、PiAdapter、Mapping Store 和 Renderer 均没有业务实现。下一步若直接定义 Host 类型或实现 PiAdapter，会把 Pi RPC 的 Turn 终态、Session Tree、Interaction、History 和 Fork 猜测固化到生产模块。
 
-Gate C 必须先回答用户本机 Pi 官方 RPC 的可观察事实。产品已经确定 Pi 使用 Native Mode：codexhost 调用用户本机可执行程序并复用其 Model、Provider、认证、配置和 Native Session。产品同时确定不安装、更新或管理 Harness 版本；因此本变更既不收集 Harness 版本，也不维护任何版本门禁或兼容矩阵。
+Gate C 必须先回答用户本机 Pi 官方 RPC 的可观察事实。产品已经确定 Pi 使用 Native Mode：codexplus 调用用户本机可执行程序并复用其 Model、Provider、认证、配置和 Native Session。产品同时确定不安装、更新或管理 Harness 版本；因此本变更既不收集 Harness 版本，也不维护任何版本门禁或兼容矩阵。
 
 当前静态调查和最小只读实验只能作为场景设计输入，不能代替 Gate 证据。已知需要重点验证的风险包括：严格 LF JSONL、Prompt 接受响应可能早于 Agent 事件、`agent_end` 后仍可能重试或续跑、`tool_execution_update.partialResult` 为累计快照、实时事件没有 Session Entry ID、Extension UI 可能早于 Prompt Response，以及 `fork` 与 `clone` 不直接等同于任意 Host Turn Checkpoint。
 
@@ -21,8 +21,8 @@ Gate C 必须先回答用户本机 Pi 官方 RPC 的可观察事实。产品已�
 
 - 不实现正式 PiAdapter、HarnessAdapter、Protocol Core、Renderer、Mapping Store 或 Host Event 投影。
 - 不检测、记录、比较、限制或展示 Pi/Harness 版本。
-- 不使用 ACP、Pi SDK、Print/JSON 或 TUI 作为 codexhost 的 Pi 接入方案；Gate 可以调用同一本地 Pi 的原生非 RPC 入口追加测试 Turn，以验证 Native Session 互操作。
-- 不由 codexhost 安装、更新或修改 Pi，不修改用户全局 Pi 配置。
+- 不使用 ACP、Pi SDK、Print/JSON 或 TUI 作为 codexplus 的 Pi 接入方案；Gate 可以调用同一本地 Pi 的原生非 RPC 入口追加测试 Turn，以验证 Native Session 互操作。
+- 不由 codexplus 安装、更新或修改 Pi，不修改用户全局 Pi 配置。
 - 不承诺 Gate Extension 会进入生产包；它只构造可控验证场景。
 - 不验证 Codex Desktop 对 Pi 事件的最终 UI 投影，该工作属于 Gate B、Gate D 和后续垂直链路。
 
@@ -105,11 +105,11 @@ Probe 可以比较 `fork(nextUserEntry)`、`clone()`和官方 RPC 暴露的其�
 
 Native Live Profile 调用当前进程的 Model Catalog，选择两个实际可用且已认证的 Model 执行 Turn 间切换，并通过状态回读和后续 Turn 证明生效。环境只有一个可用 Model 时，该场景记为 BLOCKED 并说明解除条件，不按版本推断不支持。Thinking 选项和命令目录同样只写入本地忽略 Capture。
 
-命令目录验证资源禁用时的实际返回值和受控 Extension Command 的执行，并单独捕获无 Agent Loop Command。Gate C 未加载 Prompt Template 或 Skill，因此不声明其 Catalog 已验证；内置 TUI 命令和未加载资源不得由 codexhost 补造。Catalog、状态和 Model 对象中的 base URL、路径、价格、自定义配置和认证信息不得进入提交 Fixture。
+命令目录验证资源禁用时的实际返回值和受控 Extension Command 的执行，并单独捕获无 Agent Loop Command。Gate C 未加载 Prompt Template 或 Skill，因此不声明其 Catalog 已验证；内置 TUI 命令和未加载资源不得由 codexplus 补造。Catalog、状态和 Model 对象中的 base URL、路径、价格、自定义配置和认证信息不得进入提交 Fixture。
 
 ### 11. 真实证据只保存在本地忽略目录
 
-真实 RPC Frame、Session、Prompt、模型文本、Tool 输出、路径、本地配置、能力矩阵和 Gate 报告全部写入 `.codexhost/gate-c/`，不得提交。开发阶段不实现真实证据脱敏、Golden 生成或可提交报告流程。
+真实 RPC Frame、Session、Prompt、模型文本、Tool 输出、路径、本地配置、能力矩阵和 Gate 报告全部写入 `.codexplus/gate-c/`，不得提交。开发阶段不实现真实证据脱敏、Golden 生成或可提交报告流程。
 
 仓库中的 Fixture 只能由 Fake Pi 和固定合成数据生成，用于验证 Envelope、事件顺序、字段存在性、错误收敛和 Gate 判定逻辑。合成 Golden 不得在测试失败路径自动更新，更新必须使用显式命令。
 

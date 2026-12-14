@@ -2,8 +2,8 @@ import { EventEmitter } from "node:events";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { PassThrough } from "node:stream";
 
-import type { HarnessOutput, HarnessSession, HostEvent } from "@codexhost/harness-adapter";
-import { harnessThinkingOptionIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessOutput, HarnessSession, HostEvent } from "@codexplus/harness-adapter";
+import { harnessThinkingOptionIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PiAdapter, type PiTurnTransport } from "../src/pi-adapter.js";

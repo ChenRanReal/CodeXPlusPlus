@@ -5,7 +5,7 @@ import { connect as connectHttp2, createServer as createHttp2Server } from "node
 import { Duplex } from "node:stream";
 import { connect, createSecureContext, type ConnectionOptions } from "node:tls";
 import { it, type TestContext } from "node:test";
-import { headers } from "@codexhost/remote-relay/protocol";
+import { headers } from "@codexplus/remote-relay/protocol";
 import { RelayTls } from "../src/remote-relay/tls.ts";
 import { RequestTrust } from "../src/request-trust.ts";
 import { credentials } from "./support/relay.ts";

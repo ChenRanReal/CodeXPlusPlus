@@ -9,7 +9,7 @@ CodeX++ 扩展了 Codex Desktop 内置的定时任务（Automations），支持�
 
 ## 创建定时任务
 
-1. 在 Codex Desktop 中打开 **「codexhost 设置 → 定时任务」**，点击新建任务。
+1. 在 Codex Desktop 中打开 **「codexplus 设置 → 定时任务」**，点击新建任务。
 2. 展开「高级设置」，开启 **「在此电脑上运行」**，并关闭 **「每次运行都开启新聊天」**。
 3. 在弹窗顶部选择 **Agent**（Claude Code、Pi、Grok 等）、**模型** 和 **工作区目录**。
 4. 设置执行时间与提示词并保存。

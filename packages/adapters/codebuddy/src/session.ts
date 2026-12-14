@@ -2,7 +2,7 @@ import {
   configureSubagentEvent,
   configureSubagentSnapshot,
   type SubagentConfiguration,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import type {
   HarnessCommandAccepted,
   HarnessCommandCapability,
@@ -31,15 +31,15 @@ import type {
   TurnStartCommand,
   TurnSteerAccepted,
   TurnSteerCommand,
-} from "@codexhost/harness-adapter";
-import { unsupportedSteer } from "@codexhost/harness-adapter";
-import { HarnessOutputChannel } from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
+import { unsupportedSteer } from "@codexplus/harness-adapter";
+import { HarnessOutputChannel } from "@codexplus/harness-adapter";
 import {
   nativeSessionRefSchema,
   type HarnessCommandCatalog,
   type NativeTurnRef,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { CodeBuddyClient, CodeBuddyClientFactory } from "./acp-client.js";
 import {
   bounded,

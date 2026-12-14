@@ -33,15 +33,15 @@ Desktop 仍通过进程级 `CODEX_CLI_PATH` 启动 Shim。Shim 解析 Codex 全�
 
 ```text
 Codex Desktop
-→ codexhost Shim
+→ codexplus Shim
 → Host Runtime
 ├→ official codex app-server
 └→ Pi Adapter
 ```
 
-只有显式 codexhost 启动配置进入 Host Runtime。普通 `codex` CLI、直接启动官方 Desktop 和非 `app-server`子命令不读取 Host-only 环境并继续进入官方 CLI。
+只有显式 codexplus 启动配置进入 Host Runtime。普通 `codex` CLI、直接启动官方 Desktop 和非 `app-server`子命令不读取 Host-only 环境并继续进入官方 CLI。
 
-Host Runtime 是正式模块，不使用 `CODEXHOST_GATE_B_*` 命名，也不依赖 `tools/gate-b`。
+Host Runtime 是正式模块，不使用 `CODEXPLUS_GATE_B_*` 命名，也不依赖 `tools/gate-b`。
 
 ### 2. 先捕获当前协议形状，再实现窄投影
 
@@ -62,7 +62,7 @@ Capture 只记录 Method、字段名、类型、次数和关联方向，不提�
 Host Runtime 保留一个不会与官方 ID 冲突、且符合 Codex `provider/model`单斜杠约束的 transport model ID：
 
 ```text
-codexhost/pi-native
+codexplus/pi-native
 ```
 
 该 ID 在 Protocol Facade 内解码为：
@@ -84,7 +84,7 @@ Launcher通过 `--agent codex|pi`传递本次受控 Desktop的稳定 PoC选择�
 
 ```text
 本次启动 Agent == pi
-或 thread/start.params.model == codexhost/pi-native
+或 thread/start.params.model == codexplus/pi-native
 → 分配 Host Thread ID
 → 记录 Thread → Pi
 → 建立 Pi Native Session

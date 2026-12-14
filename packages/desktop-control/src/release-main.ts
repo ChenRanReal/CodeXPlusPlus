@@ -17,7 +17,7 @@ try {
   await runDesktopController(options, abort.signal, undefined, lifecycle);
 } catch (error) {
   console.error(
-    `codexhost Desktop Controller: ${error instanceof Error ? error.message : String(error)}`,
+    `codexplus Desktop Controller: ${error instanceof Error ? error.message : String(error)}`,
   );
   process.exitCode = 1;
 } finally {

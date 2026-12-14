@@ -1,6 +1,6 @@
 ## Why
 
-codexhost 的公开 MVP 要求 Pi 真正拥有 Agent Loop、Native Session、工具、交互、取消、历史和 Fork，但这些能力在用户本机 Pi 的官方 RPC 上尚未通过本仓代码形成可重复证据。在定义 Shared Contracts、HarnessAdapter 实现和 PiAdapter 之前，需要先用能力驱动、与 Harness 版本无关的 Gate C 验证关闭关键协议和生命周期风险。
+codexplus 的公开 MVP 要求 Pi 真正拥有 Agent Loop、Native Session、工具、交互、取消、历史和 Fork，但这些能力在用户本机 Pi 的官方 RPC 上尚未通过本仓代码形成可重复证据。在定义 Shared Contracts、HarnessAdapter 实现和 PiAdapter 之前，需要先用能力驱动、与 Harness 版本无关的 Gate C 验证关闭关键协议和生命周期风险。
 
 ## What Changes
 

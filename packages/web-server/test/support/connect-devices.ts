@@ -10,15 +10,15 @@ import type {
   WebAccessState,
   WebBackgroundState,
   WebTailscaleState,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { defined } from "./defined.ts";
 import { nodeCommand } from "./node-command.ts";
 
 type Replies = {
-  "codexhost/accessTokenGet": WebAccessState;
-  "codexhost/tailscaleServeSet": { state: WebTailscaleState; error?: string };
-  "codexhost/lanSet": { changed: boolean };
-  "codexhost/autostartSet": WebBackgroundState["autostart"];
+  "codexplus/accessTokenGet": WebAccessState;
+  "codexplus/tailscaleServeSet": { state: WebTailscaleState; error?: string };
+  "codexplus/lanSet": { changed: boolean };
+  "codexplus/autostartSet": WebBackgroundState["autostart"];
 };
 interface Reply<T> {
   ok: boolean;
@@ -46,7 +46,7 @@ export async function connectServer(
     `
 const fs = require("node:fs");
 const [command, action] = process.argv.slice(2);
-fs.writeFileSync(${JSON.stringify(root)} + "/launcher-env-" + action, JSON.stringify({ node: process.env.CODEXHOST_NPM_NODE_PATH, wrapper: process.env.CODEXHOST_NPM_LAUNCHER_PATH }));
+fs.writeFileSync(${JSON.stringify(root)} + "/launcher-env-" + action, JSON.stringify({ node: process.env.CODEXPLUS_NPM_NODE_PATH, wrapper: process.env.CODEXPLUS_NPM_LAUNCHER_PATH }));
 if (command !== "autostart" || !["on", "off", "status"].includes(action)) process.exit(99);
 if (action === "status") console.log(fs.readFileSync(${JSON.stringify(autostart)}, "utf8"));
 else if (fs.existsSync(${JSON.stringify(failure)})) { console.error(fs.readFileSync(${JSON.stringify(failure)}, "utf8")); process.exit(1); }
@@ -79,9 +79,9 @@ else fs.writeFileSync(${JSON.stringify(autostart)}, action);
           ...environment,
           ...cli.environment,
           HOME: root,
-          CODEXHOST_DATA_DIR: join(root, "host"),
+          CODEXPLUS_DATA_DIR: join(root, "host"),
           CODEX_HOME: join(root, "codex"),
-          CODEXHOST_CONSOLE_PORT: "4475",
+          CODEXPLUS_CONSOLE_PORT: "4475",
           SSH_CONNECTION: "smoke",
         },
         onSpawn(child) {
@@ -137,7 +137,7 @@ else fs.writeFileSync(${JSON.stringify(autostart)}, action);
     call,
     data,
     exits,
-    access: async (): Promise<WebAccessState> => (await call("codexhost/accessTokenGet")).value,
+    access: async (): Promise<WebAccessState> => (await call("codexplus/accessTokenGet")).value,
     restarted: () => restarted,
     stop: async () => {
       const child = defined(current);

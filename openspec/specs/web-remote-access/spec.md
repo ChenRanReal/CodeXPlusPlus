@@ -41,7 +41,7 @@
 - **THEN** 连接设备页和启动输出把它标为公开地址，登录仍要求 token
 
 ### Requirement: 公开地址配置
-Web SHALL 接受 `--public-url` 和 `CODEXHOST_WEB_PUBLIC_URL` 作为其他设备访问的地址，`npm start web` 和 `preview.mjs` SHALL 传递它。该值 MUST 是不含用户信息、路径、查询和片段的 `http` 或 `https` 地址，否则 Web 启动失败并说明原因。配置的地址 MUST 不改变可信代理设置，也 MUST 不被当作本机访问。
+Web SHALL 接受 `--public-url` 和 `CODEXPLUS_WEB_PUBLIC_URL` 作为其他设备访问的地址，`npm start web` 和 `preview.mjs` SHALL 传递它。该值 MUST 是不含用户信息、路径、查询和片段的 `http` 或 `https` 地址，否则 Web 启动失败并说明原因。配置的地址 MUST 不改变可信代理设置，也 MUST 不被当作本机访问。
 
 #### Scenario: 配置 HTTPS 公开地址
 - **WHEN** 用户以 `--public-url https://code.example.com` 启动
@@ -108,7 +108,7 @@ Web 会话页面 SHALL 区分并提示：无网络、连接中、电脑离线、
 - **THEN** 文档给出示例配置，并标明该方式是否经过实际运行验证
 
 ### Requirement: 一键开关 Tailscale Serve
-已认证用户确认后，Web SHALL 能开启和关闭 Tailscale Serve。开启前 MUST 重新读取状态，根路径已转发到别处时 MUST 不覆盖。关闭 MUST 只移除指向当前 Web 的根路径，MUST 不影响其他路径和其他端口。操作结果 MUST 以重新读取的状态为准，命令退出成功而配置未生效时 SHALL 显示失败。Web 退出、`codexhost stop` 和更新 MUST 不撤销 Serve。`--no-auth` 或未认证访问 MUST 不能使用此操作。
+已认证用户确认后，Web SHALL 能开启和关闭 Tailscale Serve。开启前 MUST 重新读取状态，根路径已转发到别处时 MUST 不覆盖。关闭 MUST 只移除指向当前 Web 的根路径，MUST 不影响其他路径和其他端口。操作结果 MUST 以重新读取的状态为准，命令退出成功而配置未生效时 SHALL 显示失败。Web 退出、`codexplus stop` 和更新 MUST 不撤销 Serve。`--no-auth` 或未认证访问 MUST 不能使用此操作。
 
 #### Scenario: 开启
 - **WHEN** Tailscale 可用且根路径没有转发，用户确认开启
@@ -135,7 +135,7 @@ Web 会话页面 SHALL 区分并提示：无网络、连接中、电脑离线、
 - **THEN** 按同样的状态校验与变更规则执行并同步返回结果
 
 #### Scenario: 停止服务后
-- **WHEN** 用户开启过 Serve，然后运行 `codexhost stop`
+- **WHEN** 用户开启过 Serve，然后运行 `codexplus stop`
 - **THEN** Serve 配置保留，再次启动 Web 后手机沿用原地址
 
 ### Requirement: 电脑离线时打开页面

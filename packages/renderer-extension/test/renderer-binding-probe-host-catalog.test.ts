@@ -7,7 +7,7 @@ import {
   type AccountCreditsSnapshot,
   type ThreadUsageSnapshot,
   type HarnessModelCatalog,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 
 import type * as RendererComposerDom from "../src/renderer-composer-dom.js";
@@ -361,9 +361,9 @@ function installFakeBrowser(): void {
 afterEach(() => {
   const api = (
     globalThis.window as unknown as {
-      __codexhostRendererBindingProbeV1?: { dispose(): void };
+      __codexplusRendererBindingProbeV1?: { dispose(): void };
     }
-  ).__codexhostRendererBindingProbeV1;
+  ).__codexplusRendererBindingProbeV1;
   api?.dispose();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -380,7 +380,7 @@ describe("Renderer binding native draft routing", () => {
     expect(selection).toMatchObject({ agent: "codex", phase: "draft" });
 
     const submissions: unknown[] = [];
-    window.addEventListener("codexhost:renderer-submission", (event) => {
+    window.addEventListener("codexplus:renderer-submission", (event) => {
       submissions.push((event as CustomEvent<unknown>).detail);
     });
     const dispatch = (event: Event, target: Element): boolean => {
@@ -591,7 +591,7 @@ describe("Renderer binding Harness directory diagnostics", () => {
       request.mock.calls.filter(([method]) => method === HARNESS_PLUGIN_LIST_METHOD),
     ).toHaveLength(1);
     local = null;
-    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
     expect(diagnostics.snapshot().hosts[0]?.directoryUnsupported).toBeUndefined();
 
     local = createRendererModelClient([
@@ -602,7 +602,7 @@ describe("Renderer binding Harness directory diagnostics", () => {
         },
       },
     ]);
-    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
     await vi.waitFor(() => {
       expect(diagnostics.snapshot().hosts[0]).not.toHaveProperty("directoryError");
     });
@@ -903,7 +903,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
           owner: "external" as const,
           harnessId: "claude-code",
           transportModelId:
-            "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+            "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
           effectiveModel: harnessModelRefSchema.parse({ id: "claude-model-v1.b3B1cw" }),
           catalog: readyInspection().catalog,
           history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
@@ -1308,7 +1308,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
           owner: "external" as const,
           harnessId: harnessIdSchema.parse("claude-code"),
           transportModelId:
-            "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+            "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
           effectiveModel: inspection.catalog.defaultModel,
           history: inspection.capabilities.history,
           locked: true as const,
@@ -1426,7 +1426,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
         owner: "external" as const,
         harnessId: "claude-code",
         transportModelId:
-          "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+          "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
         effectiveModel,
         catalog,
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
@@ -1518,7 +1518,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
         owner: "external" as const,
         harnessId: "claude-code",
         transportModelId:
-          "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+          "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
         effectiveModel: oldModel,
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
         locked: true,
@@ -1652,7 +1652,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
         owner: "external" as const,
         harnessId: "claude-code",
         transportModelId:
-          "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@high",
+          "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@high",
         effectiveModel: model,
         effectiveThinkingOptionId: high,
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
@@ -1805,7 +1805,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
           owner: "external" as const,
           harnessId: "claude-code",
           transportModelId:
-            "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+            "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
           effectiveModel: harnessModelRefSchema.parse({ id: "claude-model-v1.b3B1cw" }),
           history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
           locked: true,
@@ -1854,7 +1854,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
       await vi.waitFor(() => expect(testState.renderedModelViews.at(-1)?.status).toBe("ready"));
       for (const hostId of [null, "local", "remote", "local"]) {
         globalHostId = hostId;
-        window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+        window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
         await Promise.resolve();
       }
       await testState
@@ -1895,7 +1895,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
         owner: "external" as const,
         harnessId: "claude-code",
         transportModelId:
-          "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+          "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
         effectiveModel: harnessModelRefSchema.parse({ id: "claude-model-v1.b3B1cw" }),
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
         locked: true,
@@ -1969,7 +1969,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
         owner: "external" as const,
         harnessId: "claude-code",
         transportModelId:
-          "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+          "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
         effectiveModel: harnessModelRefSchema.parse({ id: "claude-model-v1.b3B1cw" }),
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
         locked: true,
@@ -2096,7 +2096,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
     );
 
     hostId = "remote";
-    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
     await vi.waitFor(() =>
       expect(testState.renderedModelViews.at(-1)).toMatchObject({
         status: "ready",
@@ -2105,7 +2105,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
     );
 
     hostId = "local";
-    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
     await vi.waitFor(() =>
       expect(testState.renderedModelViews.at(-1)).toMatchObject({
         status: "ready",
@@ -2144,7 +2144,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
       defaultAgent: "claude-code",
     });
     window.dispatchEvent(
-      new CustomEvent("codexhost:draft-workspace", {
+      new CustomEvent("codexplus:draft-workspace", {
         detail: { hostId: "local", cwd: "/work" },
       }),
     );
@@ -2173,7 +2173,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
     replaceLocal = true;
 
     hostId = "remote";
-    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
     await vi.waitFor(() =>
       expect(testState.renderedModelViews.at(-1)).toMatchObject({
         status: "ready",
@@ -2182,7 +2182,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
     );
 
     hostId = "local";
-    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
     await vi.waitFor(() => {
       const painted = testState.renderedModelViews.find(
         (view) => view.status === "loading" && view.selected?.id === "local-model",
@@ -2244,7 +2244,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
 
     const leaveAndReturn = async (): Promise<void> => {
       hostId = "remote";
-      window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+      window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
       await vi.waitFor(() =>
         expect(testState.renderedModelViews.at(-1)).toMatchObject({
           status: "ready",
@@ -2252,7 +2252,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
         }),
       );
       hostId = "local";
-      window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+      window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
     };
 
     localMode = "missing";
@@ -2309,7 +2309,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
     const clearsBeforeSwitch = testState.prewarmClears;
 
     hostId = "remote";
-    window.dispatchEvent(new Event("codexhost:draft-prewarm-policy-changed"));
+    window.dispatchEvent(new Event("codexplus:draft-prewarm-policy-changed"));
 
     await vi.waitFor(() => expect(remote.inspectHarness).toHaveBeenCalled());
     expect(applyAgent.mock.calls.length).toBeGreaterThan(applicationsBeforeSwitch);
@@ -2835,7 +2835,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
       inspectThread: async () => ({
         owner: "external" as const,
         harnessId: "claude-code",
-        transportModelId: "codexhost/claude-code-native@claude-model-v1.b3B1cw@default@auto",
+        transportModelId: "codexplus/claude-code-native@claude-model-v1.b3B1cw@default@auto",
         effectiveModel: model,
         effectivePermissionModeId: "default",
         locked: true,
@@ -3002,7 +3002,7 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
         owner: "external" as const,
         harnessId: "claude-code",
         transportModelId:
-          "codexhost/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+          "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
         effectiveModel: harnessModelRefSchema.parse({ id: "claude-model-v1.b3B1cw" }),
         history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
         locked: true,

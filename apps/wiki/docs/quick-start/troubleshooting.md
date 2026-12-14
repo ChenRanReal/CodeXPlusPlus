@@ -8,10 +8,10 @@ description: 用本地控制台（端口 4399）诊断启动问题、安装 Agen
 当 Codex Desktop 打不开，或者打开后看不到外部 Agent 选择器时，在终端运行：
 
 ```bash
-codexhost console
+codexplus console
 ```
 
-这会在浏览器打开 `http://127.0.0.1:4399/`（仅本机可访问，无需登录）。Windows 用户也可从「开始菜单 → codexhost console」打开。
+这会在浏览器打开 `http://127.0.0.1:4399/`（仅本机可访问，无需登录）。Windows 用户也可从「开始菜单 → codexplus console」打开。
 
 **即使 Codex Desktop 无法启动，本地控制台也能独立运行**：
 
@@ -21,7 +21,7 @@ codexhost console
 - **更新与远程连接**：在 Codex Desktop 关闭时直接更新 CodeX++、配置手机远程访问或管理 SSH 主机。
 
 ::: info 说明
-端口 `4399` 是诊断与设置控制台；如需在浏览器中与 Agent 对话，请运行 `codexhost web`（端口 `4400`）。
+端口 `4399` 是诊断与设置控制台；如需在浏览器中与 Agent 对话，请运行 `codexplus web`（端口 `4400`）。
 :::
 
 ## 常见问题
@@ -31,27 +31,27 @@ codexhost console
 macOS Gatekeeper 默认会拦截未公证的应用包。在终端移除隔离属性后重新打开：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/codexhost.app
+xattr -dr com.apple.quarantine /Applications/codexplus.app
 ```
 
 ### 输入框右下角找不到某个 Agent
 
-打开「codexhost 设置 → 连接」（或运行 `codexhost console` 查看连接页）。CodeX++ 不打包第三方 Agent 本体，需先在本机安装对应的 CLI（如 `claude`、`pi`、`agy`）并完成登录。连接页会直接给出缺失工具的一键安装入口。
+打开「codexplus 设置 → 连接」（或运行 `codexplus console` 查看连接页）。CodeX++ 不打包第三方 Agent 本体，需先在本机安装对应的 CLI（如 `claude`、`pi`、`agy`）并完成登录。连接页会直接给出缺失工具的一键安装入口。
 
 ### Windows 使用解压版 Codex Desktop 提示找不到程序
 
-如果 Codex Desktop 解压在自定义目录，需要设置 `CODEXHOST_INSTALL_ROOT` 指向该目录：
+如果 Codex Desktop 解压在自定义目录，需要设置 `CODEXPLUS_INSTALL_ROOT` 指向该目录：
 
 ```powershell
-[Environment]::SetEnvironmentVariable("CODEXHOST_INSTALL_ROOT", "D:\CodexPortable", "User")
+[Environment]::SetEnvironmentVariable("CODEXPLUS_INSTALL_ROOT", "D:\CodexPortable", "User")
 ```
 
-设置后**完全退出** Codex Desktop，重新打开一个新终端窗口再运行 `codexhost`。
+设置后**完全退出** Codex Desktop，重新打开一个新终端窗口再运行 `codexplus`。
 
 ### 查看后台服务状态
 
 ```bash
-codexhost status
+codexplus status
 ```
 
 只读检查，不会启动或重启任何服务，直接输出 Host、Web、版本号和开机自启状态。
@@ -59,12 +59,13 @@ codexhost status
 ### 卸载前清理
 
 - **Windows 安装包**：直接运行系统卸载程序，会自动停止后台服务并移除登录自启。
-- **macOS 应用或 npm 安装**：删除应用或执行 `npm uninstall -g @codexhost/cli` 前，先停止服务并关闭自启：
+- **macOS 应用或 npm 安装**：删除应用或执行 `npm uninstall -g @codexplus/cli` 前，先停止服务并关闭自启：
   ```bash
-  codexhost stop
-  codexhost autostart off
+  codexplus stop
+  codexplus autostart off
+  codexplus autostart app-off
   ```
 
 ## 本地文件与隐私
 
-会话映射、日志和配置默认存放在 `~/.codexhost`，不会上传代码或对话内容。详见仓库中的 [PRIVACY.md](https://github.com/BytePioneer-AI/codex-host/blob/main/docs/PRIVACY.md)。
+会话映射、日志和配置默认存放在 `~/.codexplus`，不会上传代码或对话内容。详见仓库中的 [PRIVACY.md](https://github.com/BytePioneer-AI/codex-host/blob/main/docs/PRIVACY.md)。

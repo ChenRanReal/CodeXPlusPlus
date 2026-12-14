@@ -15,9 +15,9 @@ import { AppServerHost } from "../../packages/host-runtime/dist/index.js";
 import { MappingStore } from "../../packages/mapping-store/dist/index.js";
 import { encodeExternalTransportSelection } from "../../packages/protocol-core/dist/index.js";
 
-const command = process.env.CODEXHOST_CLAUDE_REAL_COMMAND;
-const live = process.env.CODEXHOST_CLAUDE_REAL_LIVE === "1";
-const desktopAsset = process.env.CODEXHOST_CLAUDE_REAL_DESKTOP_ASSET;
+const command = process.env.CODEXPLUS_CLAUDE_REAL_COMMAND;
+const live = process.env.CODEXPLUS_CLAUDE_REAL_LIVE === "1";
+const desktopAsset = process.env.CODEXPLUS_CLAUDE_REAL_DESKTOP_ASSET;
 
 class Official extends EventEmitter {
   stdin = new PassThrough();
@@ -231,7 +231,7 @@ describe.runIf(Boolean(command))("Claude message editing through Host", () => {
     const environment = {
       ...process.env,
       CLAUDE_CONFIG_DIR: config,
-      CODEXHOST_DATA_DIR: path.join(root, "host-data"),
+      CODEXPLUS_DATA_DIR: path.join(root, "host-data"),
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
     };
     for (const key of Object.keys(environment))
@@ -497,7 +497,7 @@ describe.runIf(Boolean(command))("Claude message editing through Host", () => {
         recursive: true,
       });
       for (const id of nativeIds)
-        await rm(path.join(config, "codexhost", "pending-sessions", id), {
+        await rm(path.join(config, "codexplus", "pending-sessions", id), {
           force: true,
           recursive: true,
         });

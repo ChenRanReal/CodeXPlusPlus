@@ -2,13 +2,13 @@ import {
   releaseAnnouncementSchema,
   updateSemanticVersionSchema,
   type ReleaseAnnouncement,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { ArtifactSource } from "./artifact.js";
 import { parseReleaseAnnouncementMarkdown } from "./release-announcement.js";
 import { requireSemanticVersion } from "./status.js";
 
-export const CODEXHOST_LATEST_RELEASE_URL =
+export const CODEXPLUS_LATEST_RELEASE_URL =
   "https://api.github.com/repos/BytePioneer-AI/codex-host/releases/latest";
 
 const SHA256_DIGEST_PATTERN = /^sha256:([0-9a-f]{64})$/u;
@@ -19,14 +19,14 @@ const DOWNLOAD_URL_PREFIX = "https://github.com/BytePioneer-AI/codex-host/releas
 export type ReleaseTarget =
   "macos-arm64" | "macos-x64" | "windows-x64" | "windows-arm64" | "linux-x64" | "linux-arm64";
 
-export interface CodexhostLatestRelease {
+export interface CodexplusLatestRelease {
   version: string;
   releaseNotes: string | null;
   releaseNotesUrl: string;
-  assets: readonly CodexhostReleaseAsset[];
+  assets: readonly CodexplusReleaseAsset[];
 }
 
-export interface CodexhostReleaseAsset {
+export interface CodexplusReleaseAsset {
   name: string;
   size: number;
   digest: string | null;
@@ -50,7 +50,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-function releaseAsset(value: unknown): CodexhostReleaseAsset {
+function releaseAsset(value: unknown): CodexplusReleaseAsset {
   const asset = record(value, "GitHub Release asset");
   if (
     typeof asset.name !== "string" ||
@@ -77,7 +77,7 @@ function releaseAsset(value: unknown): CodexhostReleaseAsset {
   };
 }
 
-export function parseLatestGitHubRelease(value: unknown): CodexhostLatestRelease {
+export function parseLatestGitHubRelease(value: unknown): CodexplusLatestRelease {
   const release = record(value, "GitHub latest Release");
   if (
     release.draft !== false ||
@@ -109,8 +109,8 @@ export function parseLatestGitHubRelease(value: unknown): CodexhostLatestRelease
 
 export async function fetchLatestGitHubRelease(
   options: GitHubReleaseFetchOptions = {},
-): Promise<CodexhostLatestRelease> {
-  const response = await requestGitHubRelease(CODEXHOST_LATEST_RELEASE_URL, options);
+): Promise<CodexplusLatestRelease> {
+  const response = await requestGitHubRelease(CODEXPLUS_LATEST_RELEASE_URL, options);
   if (!response.ok)
     throw new Error(`GitHub latest Release request failed with HTTP ${response.status}`);
   return parseLatestGitHubRelease(await response.json());
@@ -121,7 +121,7 @@ function requestGitHubRelease(url: string, options: GitHubReleaseFetchOptions): 
   return fetchImpl(url, {
     headers: {
       accept: "application/vnd.github+json",
-      "user-agent": "codexhost-updater",
+      "user-agent": "codexplus-updater",
       "x-github-api-version": "2022-11-28",
     },
     redirect: "error",
@@ -210,11 +210,11 @@ export function expectedInstallerAssetName(version: string, target: ReleaseTarge
     : target.startsWith("windows-")
       ? "exe"
       : "tar.gz";
-  return `codexhost-${version}-${target}.${extension}`;
+  return `codexplus-${version}-${target}.${extension}`;
 }
 
 export function selectInstallerReleaseArtifact(
-  release: CodexhostLatestRelease,
+  release: CodexplusLatestRelease,
   target: ReleaseTarget,
 ): SelectedReleaseArtifact {
   const name = expectedInstallerAssetName(release.version, target);

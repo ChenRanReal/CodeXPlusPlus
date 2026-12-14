@@ -3,15 +3,15 @@ import os from "node:os";
 import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CodexTurnProjector } from "@codexhost/protocol-core";
+import { CodexTurnProjector } from "@codexplus/protocol-core";
 
-import type { HarnessOutput, HostEvent, HostInteraction } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HostEvent, HostInteraction } from "@codexplus/harness-adapter";
 import {
   harnessPermissionModeCatalogSchema,
   hostTurnIdSchema,
   type HarnessPermissionModeCatalog,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   ModernJournalError,
@@ -1427,7 +1427,7 @@ describe("DeepSeek Harness Modern Session", () => {
   });
 
   it("streams relative local media as absolute paths, live and in history", async () => {
-    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexhost-dsh-media-"));
+    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexplus-dsh-media-"));
     const shots = path.join(workspace, "shots");
     try {
       await mkdir(shots);
@@ -1534,7 +1534,7 @@ describe("DeepSeek Harness Modern Session", () => {
   });
 
   it("resolves resumed media against the directory of its message, not a later one", async () => {
-    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexhost-dsh-media-"));
+    const workspace = await mkdtemp(path.join(os.tmpdir(), "codexplus-dsh-media-"));
     const shots = path.join(workspace, "shots");
     const later = path.join(workspace, "later");
     try {

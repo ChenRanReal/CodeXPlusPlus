@@ -1,6 +1,6 @@
 ## Why
 
-codexhost 已通过各 Harness 的原生接口接入 Pi 和 Claude Code，但尚不能在 Codex Desktop 中运行 Grok CLI。Grok CLI 已提供 ACP stdio 接口，可以用较小改动快速打通核心 Session、流式输出、工具、审批和取消链路，同时保留 Grok 作为独立 Harness 的原生会话所有权。
+codexplus 已通过各 Harness 的原生接口接入 Pi 和 Claude Code，但尚不能在 Codex Desktop 中运行 Grok CLI。Grok CLI 已提供 ACP stdio 接口，可以用较小改动快速打通核心 Session、流式输出、工具、审批和取消链路，同时保留 Grok 作为独立 Harness 的原生会话所有权。
 
 ## What Changes
 

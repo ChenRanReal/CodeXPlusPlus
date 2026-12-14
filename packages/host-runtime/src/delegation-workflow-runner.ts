@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { RoutedHarnessId } from "@codexhost/protocol-core";
+import type { RoutedHarnessId } from "@codexplus/protocol-core";
 import {
   WORKFLOW_RUN_LIMIT,
   WORKFLOW_TEMPLATE_LIMIT,
@@ -18,7 +18,7 @@ import {
   type WorkflowTemplate,
   type WorkflowTemplateDraft,
   type WorkflowVerdict,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   DelegationControlError,
@@ -790,7 +790,7 @@ export class DelegationWorkflowService implements DelegationWorkflowApi {
           [
             `[CodeX++ Workflow] Waiting for input in stage ${stageIndex + 1}/${run.stages.length} "${stage.name}" (${stage.activeHarnessId ?? stage.target.harnessId}).`,
             `Thread: ${stage.deepLink ?? `codex://threads/${stage.threadId}`}`,
-            `Open the child Thread or run \`codexhost thread read ${stage.threadId}\` and \`codexhost thread answer\` to continue the workflow.`,
+            `Open the child Thread or run \`codexplus thread read ${stage.threadId}\` and \`codexplus thread answer\` to continue the workflow.`,
           ].join("\n"),
         );
       }
@@ -923,7 +923,7 @@ export class DelegationWorkflowService implements DelegationWorkflowApi {
           `Run ID: ${run.id}`,
           ...(stage.deepLink ? [`Stage Thread: ${stage.deepLink}`] : []),
           ...(stage.summary ? [`\nSummary:\n${truncate(stage.summary, 1_200)}`] : []),
-          `\nApprove to continue: \`codexhost workflow approve ${run.id}\` (or approve/reject in Settings → Delegation).`,
+          `\nApprove to continue: \`codexplus workflow approve ${run.id}\` (or approve/reject in Settings → Delegation).`,
         ].join("\n"),
       );
       return;

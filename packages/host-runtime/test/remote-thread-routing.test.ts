@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { DelegationControlRegistry } from "../src/delegation-control-registry.js";
-import { remoteConnectionsRequestSchema } from "@codexhost/shared-contracts";
+import { remoteConnectionsRequestSchema } from "@codexplus/shared-contracts";
 
 it("routes remote reads without a local session and never falls back", async () => {
   const remoteRead = vi.fn().mockRejectedValue(new Error("offline"));

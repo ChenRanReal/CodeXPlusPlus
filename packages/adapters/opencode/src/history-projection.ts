@@ -1,5 +1,5 @@
 import type { Session, SnapshotFileDiff } from "@opencode-ai/sdk/v2";
-import type { HostThreadSnapshot, HostUsage } from "@codexhost/harness-adapter";
+import type { HostThreadSnapshot, HostUsage } from "@codexplus/harness-adapter";
 import {
   openCodeAssistantMessages,
   projectOpenCodeHistory,
@@ -25,7 +25,7 @@ export interface OpenCodeSnapshotProjection {
   variant?: string;
 }
 
-const SELECTION_METADATA_KEY = "codexhost.selection.v1";
+const SELECTION_METADATA_KEY = "codexplus.selection.v1";
 // Native summary persistence can lag the terminal Patch Part.
 const DIFF_RECONCILIATION_DELAYS_MS = [25, 50, 100, 200, 400, 800] as const;
 

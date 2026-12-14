@@ -19,7 +19,7 @@ The settings package must remain independent of Node.js, Electron imports, arbit
 
 - Supporting additional translation catalogs in this change.
 - Exposing a generic Codex settings client, arbitrary URL fetcher, or Electron bridge to settings pages.
-- Adding Host Runtime, Mapping Store, filesystem, or codexhost-owned locale persistence.
+- Adding Host Runtime, Mapping Store, filesystem, or codexplus-owned locale persistence.
 - Inferring the interface language from translated DOM text, React Fiber, or `document.lang`.
 
 ## Decisions
@@ -63,7 +63,7 @@ The selector is disabled while a write is pending. A failed write restores the p
 1. Add the fixed locale read/write Adapter and pure locale-selection/message helpers.
 2. Compose the bounded language control through the settings lifecycle and localize shell, pages, trigger, icons, and CSS.
 3. Validate explicit English, explicit Simplified Chinese, and Automatic round trips in real Codex Desktop, then restore the original override.
-4. Rollback removes the locale Adapter and language control; the existing Codex setting remains valid and no codexhost migration data exists.
+4. Rollback removes the locale Adapter and language control; the existing Codex setting remains valid and no codexplus migration data exists.
 
 ## Open Questions
 

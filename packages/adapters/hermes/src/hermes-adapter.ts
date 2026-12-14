@@ -10,8 +10,8 @@ import type {
   HarnessSessionImportSource,
   InspectHarnessInput,
   OpenSessionInput,
-} from "@codexhost/harness-adapter";
-import { harnessIdSchema, type HarnessId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { harnessIdSchema, type HarnessId } from "@codexplus/shared-contracts";
 import { HermesTransportError } from "./hermes-transport.js";
 import type { HermesSessionListOptions } from "./gateway-session-list.js";
 import {
@@ -32,7 +32,7 @@ import type { HermesPythonRuntime } from "./hermes-runtime.js";
 import { HermesGatewayHistoryError } from "./gateway-history.js";
 import { normalizeStoredHermesModelRef } from "./hermes-models.js";
 import { hermesGatewayThinkingOptions } from "./gateway-session-transport.js";
-import type { HarnessUsageStatisticsCapability } from "@codexhost/harness-adapter";
+import type { HarnessUsageStatisticsCapability } from "@codexplus/harness-adapter";
 import { createHermesUsageStatistics } from "./usage-statistics.js";
 import {
   gatewayCapabilities,
@@ -363,7 +363,7 @@ export class HermesAdapter implements HarnessAdapter {
       const cwd = process.cwd();
       const environment = Object.fromEntries(
         Object.entries(this.#effectiveEnvironment()).filter(
-          ([key]) => key !== "CODEXHOST_THREAD_ID",
+          ([key]) => key !== "CODEXPLUS_THREAD_ID",
         ),
       );
       const runtime = await this.#gatewayRuntime(cwd, environment);

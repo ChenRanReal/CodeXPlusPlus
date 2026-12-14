@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { HostEvent } from "@codexhost/harness-adapter";
+import type { HostEvent } from "@codexplus/harness-adapter";
 import { messageSchema, type NativeEvent } from "../src/protocol.js";
 import { ZcodeUsage, zcodeUsageRecord } from "../src/usage.js";
 

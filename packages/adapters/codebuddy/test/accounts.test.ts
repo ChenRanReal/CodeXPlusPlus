@@ -8,7 +8,7 @@ import { CodeBuddyAccountStore } from "../src/accounts.js";
 const tempRoots: string[] = [];
 
 function makeTempRoot(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "codexhost-codebuddy-accounts-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "codexplus-codebuddy-accounts-"));
   tempRoots.push(dir);
   return dir;
 }

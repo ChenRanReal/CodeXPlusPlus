@@ -43,7 +43,7 @@ describe("summarizeTaskBoard", () => {
 describe("task board window bounds", () => {
   it("uses the auxiliary window name Desktop allows", () => {
     expect(TASK_BOARD_WINDOW_NAME).toBe(
-      "codex-renderer-window:presentationAudience:codexhost-task-board",
+      "codex-renderer-window:presentationAudience:codexplus-task-board",
     );
   });
 

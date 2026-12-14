@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
 import {
   encodeHarnessPluginRoute,
   harnessIdSchema,
   hostTurnIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createFixture,
   requestId,
@@ -47,7 +47,7 @@ describe("Grok native usage and Host TTFT", () => {
         // Usage is available before turn.completed, not only after native settlement.
         writeRequest(fixture.desktopInput, {
           id: 3,
-          method: "codexhost/thread/usage/inspect",
+          method: "codexplus/thread/usage/inspect",
           params: { threadId },
         });
         const running = await fixture.collector.waitFor((message) => requestId(message, 3));
@@ -66,7 +66,7 @@ describe("Grok native usage and Host TTFT", () => {
         await fixture.collector.waitFor((message) => turnEvent(message, "turn/completed", turnId));
         writeRequest(fixture.desktopInput, {
           id: 4,
-          method: "codexhost/thread/usage/inspect",
+          method: "codexplus/thread/usage/inspect",
           params: { threadId },
         });
         const response = await fixture.collector.waitFor((message) => requestId(message, 4));

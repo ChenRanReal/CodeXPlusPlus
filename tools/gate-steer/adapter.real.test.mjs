@@ -5,14 +5,14 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "vitest";
 import { observeSteerDelivery } from "./delivery.mjs";
-import { OmpAdapter } from "@codexhost/adapter-omp";
-import { PiAdapter } from "@codexhost/adapter-pi";
+import { OmpAdapter } from "@codexplus/adapter-omp";
+import { PiAdapter } from "@codexplus/adapter-pi";
 
 // Opt in per Harness. Uses existing authentication and the selected Model, real model quota,
 // and native Session storage. Only the synthetic working directory is removed after the test.
-const selected = new Set((process.env.CODEXHOST_STEER_REAL_HARNESSES ?? "").split(","));
+const selected = new Set((process.env.CODEXPLUS_STEER_REAL_HARNESSES ?? "").split(","));
 const scenarios = (
-  process.env.CODEXHOST_STEER_REAL_SCENARIOS ?? "single,double,near-terminal"
+  process.env.CODEXPLUS_STEER_REAL_SCENARIOS ?? "single,double,near-terminal"
 ).split(",");
 for (const name of scenarios)
   assert.ok(["single", "double", "near-terminal"].includes(name), `Unknown scenario: ${name}`);
@@ -237,8 +237,8 @@ async function scenario(session, collector, receipt) {
 for (const [id, createAdapter] of Object.entries(adapters)) {
   describe.runIf(selected.has(id))(`${id} real native steering`, () => {
     it("accepts single and consecutive input, exercises terminal timing and rejects invalid targets", async (context) => {
-      const cwd = await mkdtemp(path.join(os.tmpdir(), `codexhost-steer-${id}-`));
-      const reportDirectory = path.resolve(".codexhost", "native-steer-real", id);
+      const cwd = await mkdtemp(path.join(os.tmpdir(), `codexplus-steer-${id}-`));
+      const reportDirectory = path.resolve(".codexplus", "native-steer-real", id);
       await mkdir(reportDirectory, { recursive: true });
       const report = {
         harness: id,
@@ -256,7 +256,7 @@ for (const [id, createAdapter] of Object.entries(adapters)) {
           report.error = inspection.error;
           context.skip(JSON.stringify(inspection.error));
         }
-        const requestedModel = process.env.CODEXHOST_STEER_REAL_MODEL;
+        const requestedModel = process.env.CODEXPLUS_STEER_REAL_MODEL;
         const selectedModel = requestedModel
           ? inspection.catalog.models.find(
               (model) => model.nativeId === requestedModel || model.label === requestedModel,

@@ -2,7 +2,7 @@ import {
   parseHostUsageRequest,
   type HostEvent,
   type HostUsageRequest,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { record, text, type NativeEvent, type NativeMessage } from "./protocol.js";
 
 type UsageRecord = { kind: "request"; request: HostUsageRequest } | { kind: "none" | "missing" };

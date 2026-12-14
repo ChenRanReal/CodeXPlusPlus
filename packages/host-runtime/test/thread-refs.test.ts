@@ -79,7 +79,7 @@ describe("Thread references", () => {
   let store: FileThreadRefsStore;
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-refs-"));
+    directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-refs-"));
     store = new FileThreadRefsStore(path.join(directory, "thread-refs"));
   });
   afterEach(async () => {
@@ -253,13 +253,13 @@ describe("Thread references", () => {
 
     await run(
       ["delegate", "start", "--harness", "pi", "--task", "t", "--ref", ISSUE, "--ref", SPEC],
-      { CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:1", CODEXHOST_RUNTIME_TOKEN: "host" },
+      { CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:1", CODEXPLUS_RUNTIME_TOKEN: "host" },
     );
     expect(bodies[0]?.body.refs).toEqual([ISSUE, SPEC]);
 
     await run(["thread", "list", "--client", "grok-bot"], {
-      CODEXHOST_DATA_DIR: directory,
-      CODEXHOST_CLIENT_TOKEN: "chc_token",
+      CODEXPLUS_DATA_DIR: directory,
+      CODEXPLUS_CLIENT_TOKEN: "chc_token",
     });
     expect(bodies[1]?.url).toBe("http://127.0.0.1:4398/v1/thread/list");
     expect(bodies[1]?.body).toMatchObject({ client: "grok-bot" });
@@ -307,7 +307,7 @@ describe("Thread references", () => {
       next: { read: "r", wait: "w" },
     }) as { watch?: { notify?: string } };
     expect(watched.watch?.notify).toBe("client:grok-bot");
-    expect(DELEGATION_HELP).toContain("codexhost client add|list|set|remove");
-    expect(DELEGATION_HELP).toContain("codexhost events");
+    expect(DELEGATION_HELP).toContain("codexplus client add|list|set|remove");
+    expect(DELEGATION_HELP).toContain("codexplus events");
   });
 });

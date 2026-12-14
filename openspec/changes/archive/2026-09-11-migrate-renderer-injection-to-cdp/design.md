@@ -64,7 +64,7 @@ The existing Request Manager discovery expression and `installDraftPrewarmPolicy
 
 ### 5. Treat title isolation as unavailable, not as global Adapter failure
 
-The Renderer Adapter will no longer return `unsupported` solely because `__codexhostMainProcessTitlePolicyV1` is absent. Model target uniqueness, draft routing policy, Host ownership, and fixed control clients remain mandatory. Automatic external-title isolation is explicitly unavailable in this mode; Host-owned external Thread names and normal Desktop fallback behavior remain usable, but the implementation will not claim the old main-process privacy boundary.
+The Renderer Adapter will no longer return `unsupported` solely because `__codexplusMainProcessTitlePolicyV1` is absent. Model target uniqueness, draft routing policy, Host ownership, and fixed control clients remain mandatory. Automatic external-title isolation is explicitly unavailable in this mode; Host-owned external Thread names and normal Desktop fallback behavior remain usable, but the implementation will not claim the old main-process privacy boundary.
 
 Alternative: synthesize the title-ready marker. This is rejected because it would falsely claim a policy that is not installed.
 

@@ -1,4 +1,4 @@
-import type { HarnessPluginDescriptor } from "@codexhost/shared-contracts";
+import type { HarnessPluginDescriptor } from "@codexplus/shared-contracts";
 import type { RendererSettingsLocale } from "./localization.js";
 
 export function harnessHasInstallCommands(plugin?: HarnessPluginDescriptor): boolean {

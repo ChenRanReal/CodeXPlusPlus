@@ -31,7 +31,7 @@ function field(id: number, value: Buffer | string) {
 
 describe("Cursor stored history", () => {
   it("reuses a snapshot whose native revision still matches", () => {
-    const home = mkdtempSync(path.join(os.tmpdir(), "codexhost-cursor-stored-"));
+    const home = mkdtempSync(path.join(os.tmpdir(), "codexplus-cursor-stored-"));
     temporary.push(home);
     const sessionId = randomUUID();
     const directory = path.join(home, ".cursor", "acp-sessions", sessionId);

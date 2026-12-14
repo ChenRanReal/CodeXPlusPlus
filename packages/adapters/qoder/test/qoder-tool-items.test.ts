@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { HarnessOutputChannel, type HostToolExecutionItem } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
-import { CodexTurnProjector, projectHistoricalTurn } from "@codexhost/protocol-core";
+import { HarnessOutputChannel, type HostToolExecutionItem } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
+import { CodexTurnProjector, projectHistoricalTurn } from "@codexplus/protocol-core";
 import { QoderSession } from "../src/qoder-sdk-transport.js";
 import { mapQoderSnapshot } from "../src/qoder-history.js";
 import type { SDKMessage, SessionMessage } from "../src/qoder-sdk-types.js";

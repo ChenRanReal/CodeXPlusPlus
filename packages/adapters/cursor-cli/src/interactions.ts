@@ -8,8 +8,8 @@ import {
   type HostInteractionResponse,
   type InteractionRespondCommand,
   type InteractionRespondAccepted,
-} from "@codexhost/harness-adapter";
-import { hostInteractionIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostInteractionIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 
 export class CursorInteractions {
   readonly #pending = new Map<
@@ -145,7 +145,7 @@ export class CursorInteractions {
     return {
       outcome: {
         outcome: "rejected",
-        reason: "This Cursor extension is not supported by codexhost",
+        reason: "This Cursor extension is not supported by codexplus",
       },
     };
   }

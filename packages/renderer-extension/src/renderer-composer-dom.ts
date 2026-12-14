@@ -4,14 +4,14 @@ import type {
   RendererAgent,
   PickerAgentAvailability,
 } from "./agent-selection-state.js";
-import { catalogModelForRef } from "@codexhost/shared-contracts";
+import { catalogModelForRef } from "@codexplus/shared-contracts";
 import type {
   AccountBalanceSnapshot,
   AccountCreditsSnapshot,
   CodexAccountSummary,
   HarnessPluginDescriptor,
   ThreadUsageSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   HIDDEN_COMPOSER_ACCOUNT_PICKER,
   type ComposerAccountPickerView,
@@ -138,13 +138,13 @@ function buttonText(button: HTMLButtonElement): string {
 function isOwnedRendererControl(element: Element): boolean {
   return (
     element.hasAttribute(CONTROL_ATTRIBUTE) ||
-    element.hasAttribute("data-codexhost-model-control") ||
-    element.hasAttribute("data-codexhost-account-control") ||
-    element.hasAttribute("data-codexhost-permission-mode-control") ||
-    element.hasAttribute("data-codexhost-usage-control") ||
-    element.hasAttribute("data-codexhost-credits-control") ||
-    element.hasAttribute("data-codexhost-composer-indicators") ||
-    element.hasAttribute("data-codexhost-harness-command-control")
+    element.hasAttribute("data-codexplus-model-control") ||
+    element.hasAttribute("data-codexplus-account-control") ||
+    element.hasAttribute("data-codexplus-permission-mode-control") ||
+    element.hasAttribute("data-codexplus-usage-control") ||
+    element.hasAttribute("data-codexplus-credits-control") ||
+    element.hasAttribute("data-codexplus-composer-indicators") ||
+    element.hasAttribute("data-codexplus-harness-command-control")
   );
 }
 
@@ -253,8 +253,8 @@ const NATIVE_CONTROL_FIBER_WALK_DEPTH = 120;
 export function isNativeModelControlCandidate(element: Element): boolean {
   if (
     element.hasAttribute(CONTROL_ATTRIBUTE) ||
-    element.hasAttribute("data-codexhost-model-control") ||
-    element.hasAttribute("data-codexhost-account-control") ||
+    element.hasAttribute("data-codexplus-model-control") ||
+    element.hasAttribute("data-codexplus-account-control") ||
     !element.matches('button[aria-haspopup="menu"]')
   ) {
     return false;
@@ -300,7 +300,7 @@ export function isNativeModelControlCandidate(element: Element): boolean {
 export function isNativePermissionModeControlCandidate(element: Element): boolean {
   if (
     element.hasAttribute(CONTROL_ATTRIBUTE) ||
-    element.hasAttribute("data-codexhost-permission-mode-control") ||
+    element.hasAttribute("data-codexplus-permission-mode-control") ||
     !element.matches('button[aria-haspopup="menu"][data-composer-navigation-target="permissions"]')
   ) {
     return false;
@@ -347,7 +347,7 @@ function semanticNativePermissionModeControlForComposer(composer: Element): HTML
     ...composer.querySelectorAll<HTMLElement>(
       'button[aria-haspopup="menu"][data-composer-navigation-target="permissions"]',
     ),
-  ].filter((element) => !element.hasAttribute("data-codexhost-permission-mode-control"));
+  ].filter((element) => !element.hasAttribute("data-codexplus-permission-mode-control"));
   return candidates.length === 1 ? (candidates[0] ?? null) : null;
 }
 
@@ -375,8 +375,8 @@ function nativeModelControlForComposer(composer: Element): HTMLElement | null {
 
 export function isNativeContextUsageControlCandidate(element: Element): boolean {
   if (
-    element.hasAttribute("data-codexhost-usage-control") ||
-    element.hasAttribute("data-codexhost-credits-control")
+    element.hasAttribute("data-codexplus-usage-control") ||
+    element.hasAttribute("data-codexplus-credits-control")
   ) {
     return false;
   }
@@ -449,7 +449,7 @@ export function inspectRendererComposerContract(
       ...composer.querySelectorAll<HTMLElement>(
         'button[aria-haspopup="menu"][data-composer-navigation-target="permissions"]',
       ),
-    ].filter((element) => !element.hasAttribute("data-codexhost-permission-mode-control"));
+    ].filter((element) => !element.hasAttribute("data-codexplus-permission-mode-control"));
     result.permissionCandidateCount += permissionCandidates.length;
     result.verifiedPermissionCandidateCount += permissionCandidates.filter(
       isNativePermissionModeControlCandidate,
@@ -829,7 +829,7 @@ function nativeSendDisabled(button: HTMLButtonElement, fallback: boolean): boole
 
 /**
  * Returns whether this Composer is ready to submit to an external Harness:
- * not Codex, Adapter ready, and no codexhost submission blocker.
+ * not Codex, Adapter ready, and no codexplus submission blocker.
  */
 export function renderComposerAgentControl(
   control: ComposerAgentControl,

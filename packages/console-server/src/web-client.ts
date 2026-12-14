@@ -4,11 +4,11 @@ import { processIsAlive } from "./diagnostics.js";
 
 /** Only connection-page RPCs, never arbitrary Web requests. */
 export const WEB_CONNECTION_METHODS = [
-  "codexhost/accessTokenGet",
-  "codexhost/accessTokenRegenerate",
-  "codexhost/lanSet",
-  "codexhost/autostartSet",
-  "codexhost/tailscaleServeSet",
+  "codexplus/accessTokenGet",
+  "codexplus/accessTokenRegenerate",
+  "codexplus/lanSet",
+  "codexplus/autostartSet",
+  "codexplus/tailscaleServeSet",
 ] as const;
 
 /** Web owns the credentials and all configuration; Console only forwards local requests. */

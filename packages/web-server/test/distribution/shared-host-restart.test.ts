@@ -6,12 +6,12 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { it } from "node:test";
-import { HostClientChannel, discoverHostClientChannel } from "@codexhost/desktop-control";
+import { HostClientChannel, discoverHostClientChannel } from "@codexplus/desktop-control";
 import { snapshotPackagedHost } from "../../src/packaged-host.ts";
 
 const exec = promisify(execFile);
 const repository = resolve(import.meta.dirname, "../../../..");
-const binary = process.platform === "win32" ? "codexhost.exe" : "codexhost";
+const binary = process.platform === "win32" ? "codexplus.exe" : "codexplus";
 const launcher = join(repository, "target/debug", binary);
 const service = pathToFileURL(
   join(repository, "packages/host-runtime/dist/shared-host-service.js"),
@@ -26,7 +26,7 @@ async function until(check: () => Promise<boolean>) {
 }
 
 async function fixture(t: { after(fn: () => Promise<void>): void }) {
-  const root = await mkdtemp(join(tmpdir(), "codexhost-restart-"));
+  const root = await mkdtemp(join(tmpdir(), "codexplus-restart-"));
   const data = join(root, "data");
   const plugins = join(root, "plugins");
   await mkdir(plugins);
@@ -35,7 +35,7 @@ async function fixture(t: { after(fn: () => Promise<void>): void }) {
     ...Object.fromEntries(
       Object.entries(process.env).filter(
         ([key]) =>
-          !key.toUpperCase().startsWith("CODEXHOST_") &&
+          !key.toUpperCase().startsWith("CODEXPLUS_") &&
           !["NODE_OPTIONS", "NODE_PATH", "NODE_USE_ENV_PROXY"].includes(key.toUpperCase()),
       ),
     ),
@@ -196,7 +196,7 @@ it(
     const inspection = await client.request<{
       status: string;
       catalog: { models: Array<{ label: string }> };
-    }>("codexhost/harness/inspect", { harnessId: "probe", refresh: true });
+    }>("codexplus/harness/inspect", { harnessId: "probe", refresh: true });
     assert.equal(inspection.status, "ready", JSON.stringify(inspection));
     assert.equal(inspection.catalog.models[0]?.label, (await realpath(data)) + ":original build");
     assert.equal((await discoverHostClientChannel(join(data, "client-hosts")))?.pid, first.pid);

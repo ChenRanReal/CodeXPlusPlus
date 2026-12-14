@@ -13,23 +13,23 @@ Three ways to install CodeX++: native installer, npm CLI, or WinGet.
 
 Download the installer for your platform from [GitHub Releases](https://github.com/BytePioneer-AI/codex-host/releases) (`.dmg` / `.pkg` on macOS, `.exe` on Windows).
 
-Open **`codexhost`** to launch Codex Desktop. To use the Web UI locally, visit `http://127.0.0.1:4400`.
+Open **`codexplus`** to launch Codex Desktop. To use the Web UI locally, visit `http://127.0.0.1:4400`.
 
 ### npm (macOS / Windows / Linux)
 
 Requires **Node.js 22.19+** or **Node.js 24** (Node 23.x is not supported):
 
 ```bash
-npm install -g @codexhost/cli
+npm install -g @codexplus/cli
 ```
 
 Common commands:
 
 ```bash
-codexhost          # Launch Codex Desktop (opens Web UI if Desktop isn't installed)
-codexhost web      # Start the background Web UI and open 127.0.0.1:4400
-codexhost status   # Check running services, versions, and autostart state
-codexhost stop     # Stop all CodeX++ background services
+codexplus          # Launch Codex Desktop (opens Web UI if Desktop isn't installed)
+codexplus web      # Start the background Web UI and open 127.0.0.1:4400
+codexplus status   # Check running services, versions, and autostart state
+codexplus stop     # Stop all CodeX++ background services
 ```
 
 ### WinGet (Windows x64 / ARM64)
@@ -41,21 +41,22 @@ This branch publishes no WinGet package; install from source as described in the
 | Surface | Requirement |
 | :--- | :--- |
 | **Desktop UI** | Official **Codex Desktop** installed on your machine. |
-| **Web / Mobile UI** | **No** Codex Desktop required; run `codexhost web` directly. |
+| **Web / Mobile UI** | **No** Codex Desktop required; run `codexplus web` directly. |
 | **External Agents** | Install and sign in to the agent CLIs you use (`claude`, `pi`, `grok`, etc.), or install them from **Settings → Connections**. |
 
 ## Updates, stopping, and login autostart
 
 ```bash
-codexhost update            # Upgrade to the latest release
-codexhost stop              # Stop Desktop, Web, Host, and Console processes
-codexhost autostart on      # Start automatically at OS login
-codexhost autostart off     # Disable login autostart
-codexhost autostart status  # Check autostart state
+codexplus update            # Upgrade to the latest release
+codexplus stop              # Stop Desktop, Web, Host, and Console processes
+codexplus autostart on      # Start Host and Web at login, without opening a window
+codexplus autostart off     # Disable login autostart
+codexplus autostart status  # Check autostart state
+codexplus autostart app-on  # Open CodeX++ at login; refused if Codex Desktop starts at login too
 ```
 
-- **Manual npm reinstall**: Run `codexhost stop` before overwriting an existing installation with `npm install -g`.
-- **Data preservation**: `codexhost stop` interrupts active turns but never deletes chat history, workspace files, or configuration.
+- **Manual npm reinstall**: Run `codexplus stop` before overwriting an existing installation with `npm install -g`.
+- **Data preservation**: `codexplus stop` interrupts active turns but never deletes chat history, workspace files, or configuration.
 
 ## How Desktop and Web share sessions
 
@@ -66,5 +67,5 @@ Sessions, tool approvals, and active turns live in the Host. Closing the Desktop
 ## Where next
 
 - [Accounts & Usage](/en/docs/quick-start/accounts-usage) — check quotas across tools and import credentials into Pi.
-- [Troubleshooting](/en/docs/quick-start/troubleshooting) — diagnose startup issues with `codexhost console` (port `4399`).
+- [Troubleshooting](/en/docs/quick-start/troubleshooting) — diagnose startup issues with `codexplus console` (port `4399`).
 - [Web & Mobile](/en/docs/web/mobile) — connect your phone via QR code.

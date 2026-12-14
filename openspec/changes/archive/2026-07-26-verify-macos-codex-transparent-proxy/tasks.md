@@ -67,7 +67,7 @@
 
 - [x] 8.1 在 macOS 执行 `npm run check`、`npm run build`、独立 macOS Gate 命令及所有相关 Rust integration/differential tests
 - [x] 8.2 确认 Windows CI 和现有 Windows hermetic/Fixture 测试继续通过，且 macOS 改动没有把 Job Object 语义替换为 POSIX 模拟
-- [x] 8.3 审计提交内容不包含 `.codexhost/` 原始证据、完整环境、凭据、Prompt、Transcript、Tool 输出、日志、下载文件或用户绝对路径
+- [x] 8.3 审计提交内容不包含 `.codexplus/` 原始证据、完整环境、凭据、Prompt、Transcript、Tool 输出、日志、下载文件或用户绝对路径
 - [x] 8.4 核对生产候选 Rust 路径不依赖 Probe Capture，并确认本变更未实现 Pi RPC、Protocol Core、Renderer、Mapping Store、安装器、签名、公证或发布打包
 - [x] 8.5 将 macOS Gate 结论和已验证平台边界更新到 `docs/开发步骤清单.md`；只有报告为 `PASS` 时才勾选对应 Gate 项
 - [x] 8.6 运行 `openspec validate verify-macos-codex-transparent-proxy`，确认每项 Requirement 和场景都有实现、自动化测试或带版本的真实 Gate 证据

@@ -54,15 +54,15 @@ export async function shouldRestartHost({
     if (!(await otherInterfaceRunning())) return true;
     if (interactive) {
       const answer = await ask(
-        `codexhost dev: Host updated; ${otherInterface} is using the old Host.\nRestart Host? Running tasks will stop. [y/N]: `,
+        `codexplus dev: Host updated; ${otherInterface} is using the old Host.\nRestart Host? Running tasks will stop. [y/N]: `,
       );
       if (answer.trim().toLowerCase() === "y") return true;
     } else {
       warn(
-        "codexhost dev: Host changed but was not restarted (stdin is not a TTY); use --restart-host to restart it",
+        "codexplus dev: Host changed but was not restarted (stdin is not a TTY); use --restart-host to restart it",
       );
     }
   }
-  log("codexhost dev: keeping Host; the new interface connects to the old Host");
+  log("codexplus dev: keeping Host; the new interface connects to the old Host");
   return false;
 }

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义外部客户端如何从本机之外访问 codexhost：权限与网络范围、tailnet 和公网监听、公网入口的 OAuth 配对授权，以及通过厂商 webhook adapter 主动推送停下事件。
+定义外部客户端如何从本机之外访问 codexplus：权限与网络范围、tailnet 和公网监听、公网入口的 OAuth 配对授权，以及通过厂商 webhook adapter 主动推送停下事件。
 
 ## ADDED Requirements
 
@@ -18,7 +18,7 @@
 - **THEN** 请求 SHALL 以 `UNAUTHORIZED` 失败，响应与未知令牌相同
 
 #### Scenario: 修改范围
-- **WHEN** 用户执行 `codexhost client set <name> --scope read --network local,tailnet`
+- **WHEN** 用户执行 `codexplus client set <name> --scope read --network local,tailnet`
 - **THEN** 新范围 SHALL 对该客户端的后续请求立即生效
 - **AND** 收窄网络范围后，不再允许的网络上已建立的事件连接 SHALL 被关闭
 
@@ -43,11 +43,11 @@
 
 #### Scenario: 开启公网访问
 - **WHEN** 用户在 Tailscale 已允许 Funnel 的设备上开启公网访问
-- **THEN** 控制台 SHALL 显示形如 `https://<设备名>.<tailnet>.ts.net/codexhost/mcp` 的 MCP 地址
+- **THEN** 控制台 SHALL 显示形如 `https://<设备名>.<tailnet>.ts.net/codexplus/mcp` 的 MCP 地址
 - **AND** 只有允许 `public` 的客户端 SHALL 能通过该地址调用
 
 #### Scenario: 不影响已有映射
-- **WHEN** 用户已为其他服务配置了 serve 或 funnel，随后开启再关闭 codexhost 公网访问
+- **WHEN** 用户已为其他服务配置了 serve 或 funnel，随后开启再关闭 codexplus 公网访问
 - **THEN** 用户的其他映射 SHALL 保持不变
 
 #### Scenario: Funnel 未授权
@@ -55,10 +55,10 @@
 - **THEN** 系统 SHALL 报告公网访问不可用及 Tailscale 给出的原因，MUST NOT 尝试其他暴露方式
 
 ### Requirement: 公网 MCP 支持以配对码完成的 OAuth 授权
-公网入口 SHALL 支持 OAuth 2.1 授权码 + PKCE，供要求 OAuth 的托管 MCP connector 使用。授权页 SHALL 要求输入用户在本机以 `codexhost client pair <name>` 生成的一次性配对码；配对码 10 分钟内有效、只能使用一次。授权成功后签发的访问令牌 SHALL 绑定到该客户端并继承其范围；吊销客户端 SHALL 使其全部访问令牌与刷新令牌失效。
+公网入口 SHALL 支持 OAuth 2.1 授权码 + PKCE，供要求 OAuth 的托管 MCP connector 使用。授权页 SHALL 要求输入用户在本机以 `codexplus client pair <name>` 生成的一次性配对码；配对码 10 分钟内有效、只能使用一次。授权成功后签发的访问令牌 SHALL 绑定到该客户端并继承其范围；吊销客户端 SHALL 使其全部访问令牌与刷新令牌失效。
 
 #### Scenario: 托管 bot 完成授权
-- **WHEN** 用户在托管 bot 中添加 codexhost MCP 地址，跳转到授权页并输入有效配对码
+- **WHEN** 用户在托管 bot 中添加 codexplus MCP 地址，跳转到授权页并输入有效配对码
 - **THEN** 授权 SHALL 成功，bot 之后的 MCP 请求 SHALL 以对应客户端身份执行
 
 #### Scenario: 配对码错误或过期

@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
   rm: vi.fn(),
   unlink: vi.fn(),
 }));
-vi.mock("@codexhost/harness-discovery", async (original) => ({
+vi.mock("@codexplus/harness-discovery", async (original) => ({
   ...(await original<object>()),
   runInstallationCommand: mocks.run,
   fetchInstallationText: mocks.fetch,

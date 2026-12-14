@@ -1,6 +1,6 @@
 # Experimental Cursor CLI Harness
 
-Cursor can execute native CLI sessions through codexhost's public Harness plugin
+Cursor can execute native CLI sessions through codexplus's public Harness plugin
 contract. This package remains experimental. The preinstalled distribution
 connects it to the Desktop Agent
 Picker, configuration preferences, sidebar ownership and Connections page. Live
@@ -53,7 +53,7 @@ integration. [CLI ACP](https://cursor.com/docs/cli/acp) is the selected interfac
 - Native advertised slash commands and skills through ACP `available_commands_update`.
   Custom commands keep normal Turn identity; `/copy-request-id` can complete without
   creating a native user Turn.
-- Outbound cross-Harness delegation through the Host `codexhost-delegation` skill
+- Outbound cross-Harness delegation through the Host `codexplus-delegation` skill
   and CLI from Cursor's native shell, using the Host-provided environment.
 - Native Agent, Plan and Ask configuration, confirmed by the ACP response before
   changing Host state. These are execution modes, not fabricated approval levels.
@@ -83,7 +83,7 @@ integration. [CLI ACP](https://cursor.com/docs/cli/acp) is the selected interfac
   background discovery polling, automatic provider substitution or Codex fallback.
 - Direct Windows bundle invocation avoids leaving a PowerShell/cmd launcher owner
   in between Host and the ACP process. Configuration may select an executable via
-  `CODEXHOST_CURSOR_COMMAND`. User authentication is never copied into the plugin.
+  `CODEXPLUS_CURSOR_COMMAND`. User authentication is never copied into the plugin.
   When automatic PATH discovery finds a pinned `cursor-agent/versions/...` binary,
   discovery prefers an available rolling launcher so native updates are visible to
   subsequent launches and version checks. Explicit command settings remain authoritative;
@@ -236,7 +236,7 @@ native extensions, not fabricated RPC methods.
 | CLI uninstall | Connections offers automatic uninstall for the verified layout of the official installer. Windows validates the copied launcher against the version bundles. macOS and Linux validate the installer's launcher symlinks. The Adapter removes the verified launchers and downloaded versions while preserving settings, sessions, and unrelated aliases. [Cursor CLI installation](https://cursor.com/docs/cli/installation) |
 | Thinking | `initialize.clientCapabilities._meta.parameterizedModelPicker = true`, `cursor/list_available_models`, and `session/set_config_option`; implemented. |
 | Slash commands | `available_commands_update` plus native `session/prompt` slash parsing; implemented for advertised commands only. |
-| Cross-Harness collaboration | Outbound delegation runs the Host CLI from the native shell through the `codexhost-delegation` skill; no MCP server is injected. Inbound unattended execution requests native `--force` Run Everything without claiming ACP policy confirmation. |
+| Cross-Harness collaboration | Outbound delegation runs the Host CLI from the native shell through the `codexplus-delegation` skill; no MCP server is injected. Inbound unattended execution requests native `--force` Run Everything without claiming ACP policy confirmation. |
 | Usage | The native ACP agent emits neither usage updates nor prompt usage; remains unknown. Shared SDK schemas alone are not evidence that Cursor emits these fields. |
 | Fork / edit previous message | ACP has no Fork or rollback operation. A native CLI `/fork` + conversation-only `/rewind` bridge supports historical Fork and edit previous message on macOS/Linux at available native anchors. |
 | Context compaction | The interactive CLI command is not part of the ACP slash-command handler; no native ACP compaction operation is implemented. Sending `/compact` as plain model text is not compaction. |
@@ -273,10 +273,10 @@ argument-free, and treats the administrative command as argument-free.
 ## Outbound delegation
 
 Cursor delegates through the same Host CLI as other Harnesses. The Host installs
-the `codexhost-delegation` skill under `~/.agents/skills` and `~/.claude/skills`,
+the `codexplus-delegation` skill under `~/.agents/skills` and `~/.claude/skills`,
 both of which Cursor loads natively, and the native ACP process inherits
-`CODEXHOST_CLI_PATH`, `CODEXHOST_RUNTIME_ENDPOINT`, `CODEXHOST_RUNTIME_TOKEN` and
-`CODEXHOST_THREAD_ID`. Cursor's shell tool passes them to the CLI, so the Host
+`CODEXPLUS_CLI_PATH`, `CODEXPLUS_RUNTIME_ENDPOINT`, `CODEXPLUS_RUNTIME_TOKEN` and
+`CODEXPLUS_THREAD_ID`. Cursor's shell tool passes them to the CLI, so the Host
 infers the calling Thread as the parent without `--parent-thread`. The plugin
 injects no MCP server (`mcpServers` is empty), changes no project rules, global
 MCP settings or prompts, and every CLI option is available without a per-Harness
@@ -441,8 +441,8 @@ Managed remote plugin construction selects the [native Aqua broker](../../platfo
 and preserves that login session:
 
 ```sh
-codexhost broker install --harness cursor-cli
-codexhost broker status --harness cursor-cli
+codexplus broker install --harness cursor-cli
+codexplus broker status --harness cursor-cli
 ```
 
 There is no direct SSH/native-provider fallback if the broker is unavailable.

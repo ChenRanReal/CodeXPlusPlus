@@ -1,5 +1,5 @@
 /** Ephemeral Host commands use command cards, never synthetic conversation Turns. */
-import type { ClientThreadSnapshot } from "@codexhost/shared-contracts";
+import type { ClientThreadSnapshot } from "@codexplus/shared-contracts";
 import type { ChTurn } from "./ch-thread-view.ts";
 import type { SessionLog } from "./session-log.ts";
 

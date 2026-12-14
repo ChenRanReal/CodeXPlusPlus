@@ -6,7 +6,7 @@ import { build } from "esbuild";
 import {
   readDesktopExtensionIcon,
   readDesktopExtensionScreenshot,
-} from "@codexhost/harness-plugin-files";
+} from "@codexplus/harness-plugin-files";
 import {
   DESKTOP_EXTENSION_ICON_MAX_BYTES,
   DESKTOP_EXTENSION_MANIFEST_MAX_BYTES,
@@ -14,7 +14,7 @@ import {
   DESKTOP_EXTENSION_SCRIPT_MAX_BYTES,
   DESKTOP_EXTENSION_STYLE_MAX_BYTES,
   desktopExtensionManifestSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 async function writeOutput(directory, name, bytes) {
   const destination = path.join(directory, name);

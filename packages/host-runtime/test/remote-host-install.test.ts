@@ -82,10 +82,10 @@ describe("remote SSH Host installation", () => {
         sharedDataDirectory,
       });
       expect(await readFile(updated.profilePath, "utf8")).toContain(
-        "CODEXHOST_REMOTE_EXECUTION_SESSION='desktop'",
+        "CODEXPLUS_REMOTE_EXECUTION_SESSION='desktop'",
       );
       expect(await readFile(updated.profilePath, "utf8")).toContain(
-        `CODEXHOST_SHARED_DATA_DIR=${shellQuote(sharedDataDirectory)}`,
+        `CODEXPLUS_SHARED_DATA_DIR=${shellQuote(sharedDataDirectory)}`,
       );
       const reset = await installRemoteHost({ ...options, executionSession: "ssh" });
       expect(reset.executionSession).toBeUndefined();
@@ -102,20 +102,20 @@ describe("remote SSH Host installation", () => {
       await expect(
         installRemoteHost({ home, platform: "linux", executionSession: "desktop" }),
       ).rejects.toThrow("requires macOS");
-      await expect(lstat(path.join(home, ".codexhost"))).rejects.toMatchObject({ code: "ENOENT" });
+      await expect(lstat(path.join(home, ".codexplus"))).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
       await rm(home, { recursive: true, force: true });
     }
   });
 
   it("uses the startup file read by non-interactive zsh SSH commands", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-zsh-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-zsh-"));
     try {
       const options = {
         home,
         stockCodexPath: await executable(path.join(home, "stock-codex")),
         nodePath: await executable(path.join(home, "node")),
-        shimPath: await executable(path.join(home, "codexhost-shim")),
+        shimPath: await executable(path.join(home, "codexplus-shim")),
         hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
         platform: "darwin" as const,
         environment: { HOME: home, SHELL: "/bin/zsh" },
@@ -131,7 +131,7 @@ describe("remote SSH Host installation", () => {
       const unscopedProfile = profile
         .replace(`${sshCondition}\n`, "")
         .replace(/^  export/gmu, "export")
-        .replace("\nfi\n# <<< codexhost remote SSH <<<", "\n# <<< codexhost remote SSH <<<");
+        .replace("\nfi\n# <<< codexplus remote SSH <<<", "\n# <<< codexplus remote SSH <<<");
       await writeFile(installed.profilePath, unscopedProfile, "utf8");
       await expect(inspectRemoteHostInstallation(options)).resolves.toMatchObject({
         state: "degraded",
@@ -145,13 +145,13 @@ describe("remote SSH Host installation", () => {
   });
 
   it("identifies and migrates a profile containing the retired default Agent export", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-legacy-profile-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-legacy-profile-"));
     try {
       const options = {
         home,
         stockCodexPath: await executable(path.join(home, "stock-codex")),
         nodePath: await executable(path.join(home, "node")),
-        shimPath: await executable(path.join(home, "codexhost-shim")),
+        shimPath: await executable(path.join(home, "codexplus-shim")),
         hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
         platform: "darwin" as const,
         environment: { HOME: home, SHELL: "/bin/zsh" },
@@ -161,8 +161,8 @@ describe("remote SSH Host installation", () => {
       await writeFile(
         installed.profilePath,
         profile.replace(
-          "  export CODEXHOST_REMOTE_SSH_MANAGED='1'",
-          "  export CODEXHOST_DEFAULT_AGENT='codex'\n  export CODEXHOST_REMOTE_SSH_MANAGED='1'",
+          "  export CODEXPLUS_REMOTE_SSH_MANAGED='1'",
+          "  export CODEXPLUS_DEFAULT_AGENT='codex'\n  export CODEXPLUS_REMOTE_SSH_MANAGED='1'",
         ),
       );
       await expect(inspectRemoteHostInstallation(options)).resolves.toMatchObject({
@@ -183,7 +183,7 @@ describe("remote SSH Host installation", () => {
   it.skipIf(process.platform === "win32")(
     "loads the managed block before the standard non-interactive bash guard",
     async () => {
-      const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-bash-"));
+      const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-bash-"));
       const profilePath = path.join(home, ".bashrc");
       const originalProfile = [
         "# Stop before interactive-only setup, as in the default Ubuntu .bashrc.",
@@ -199,7 +199,7 @@ describe("remote SSH Host installation", () => {
         home,
         stockCodexPath: await executable(path.join(home, "stock-codex")),
         nodePath: await executable(path.join(home, "node")),
-        shimPath: await executable(path.join(home, "codexhost-shim")),
+        shimPath: await executable(path.join(home, "codexplus-shim")),
         hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
         platform: "linux" as const,
         environment: { HOME: home, SHELL: "/bin/bash" },
@@ -209,8 +209,8 @@ describe("remote SSH Host installation", () => {
         const installed = await installRemoteHost(options);
         const initialProfile = await readFile(profilePath, "utf8");
         const blockEnd =
-          initialProfile.indexOf("# <<< codexhost remote SSH <<<") +
-          "# <<< codexhost remote SSH <<<\n".length;
+          initialProfile.indexOf("# <<< codexplus remote SSH <<<") +
+          "# <<< codexplus remote SSH <<<\n".length;
         await writeFile(
           profilePath,
           `${initialProfile.slice(blockEnd)}${initialProfile.slice(0, blockEnd)}`,
@@ -226,14 +226,14 @@ describe("remote SSH Host installation", () => {
         await installRemoteHost(options);
         await installRemoteHost(options);
         const profile = await readFile(profilePath, "utf8");
-        expect(profile.startsWith("# >>> codexhost remote SSH >>>\n")).toBe(true);
-        expect(profile.match(/>>> codexhost remote SSH >>>/gu)).toHaveLength(1);
+        expect(profile.startsWith("# >>> codexplus remote SSH >>>\n")).toBe(true);
+        expect(profile.match(/>>> codexplus remote SSH >>>/gu)).toHaveLength(1);
 
         const probeArguments = [
           "--noprofile",
           "--norc",
           "-c",
-          `unset PATH; . ${shellQuote(profilePath)}; printf '%s\\n%s\\n%s\\n' "$CODEXHOST_REMOTE_SSH_MANAGED" "$CODEX_INSTALL_DIR" "$PATH"`,
+          `unset PATH; . ${shellQuote(profilePath)}; printf '%s\\n%s\\n%s\\n' "$CODEXPLUS_REMOTE_SSH_MANAGED" "$CODEX_INSTALL_DIR" "$PATH"`,
         ];
         const localProbe = spawnSync("/bin/bash", probeArguments, {
           encoding: "utf8",
@@ -275,11 +275,11 @@ describe("remote SSH Host installation", () => {
   );
 
   it("installs an idempotent native entrypoint without replacing the existing Codex chain", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-install-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-install-"));
     const profilePath = path.join(home, ".zshrc");
     const stockCodexPath = await executable(path.join(home, "opencodex-codex"));
     const nodePath = await executable(path.join(home, "node"));
-    const shimPath = await executable(path.join(home, "codexhost-shim"));
+    const shimPath = await executable(path.join(home, "codexplus-shim"));
     const hostRuntimePath = await regularFile(path.join(home, "host-runtime.mjs"));
     await executable(path.join(home, "claude"));
     await writeFile(profilePath, "export EXISTING_SETTING=1\n", "utf8");
@@ -303,33 +303,33 @@ describe("remote SSH Host installation", () => {
       expect(second.entrypointSha256).toMatch(/^[a-f0-9]{64}$/u);
       expect((await lstat(first.wrapperPath)).isFile()).toBe(true);
       expect(await readFile(first.wrapperPath)).toEqual(await readFile(shimPath));
-      expect(profile).toContain(`export CODEXHOST_STOCK_CODEX_PATH='${stockCodexPath}'`);
-      expect(profile).toContain(`export CODEXHOST_HOST_NODE_PATH='${nodePath}'`);
+      expect(profile).toContain(`export CODEXPLUS_STOCK_CODEX_PATH='${stockCodexPath}'`);
+      expect(profile).toContain(`export CODEXPLUS_HOST_NODE_PATH='${nodePath}'`);
       expect(profile).toContain(
         `export PATH='${path.dirname(first.wrapperPath)}':'${path.dirname(nodePath)}':'${path.dirname(stockCodexPath)}':\"\${PATH:-/usr/local/bin:/usr/bin:/bin}\"`,
       );
-      expect(profile).toContain(`export CODEXHOST_HOST_RUNTIME_PATH='${hostRuntimePath}'`);
-      expect(profile).toContain("export CODEXHOST_REMOTE_SSH_MANAGED='1'");
-      expect(profile).not.toContain("CODEXHOST_CLAUDE_COMMAND");
+      expect(profile).toContain(`export CODEXPLUS_HOST_RUNTIME_PATH='${hostRuntimePath}'`);
+      expect(profile).toContain("export CODEXPLUS_REMOTE_SSH_MANAGED='1'");
+      expect(profile).not.toContain("CODEXPLUS_CLAUDE_COMMAND");
       expect(first).not.toHaveProperty("claudeCommand");
       expect(second).not.toHaveProperty("claudeCommand");
       expect(
         JSON.parse(
-          await readFile(path.join(home, ".codexhost", "remote", "manifest.json"), "utf8"),
+          await readFile(path.join(home, ".codexplus", "remote", "manifest.json"), "utf8"),
         ),
       ).not.toHaveProperty("claudeCommand");
       expect(profile).toContain(
-        `CODEXHOST_DATA_DIR='${path.join(home, ".codexhost", "remote", "data")}'`,
+        `CODEXPLUS_DATA_DIR='${path.join(home, ".codexplus", "remote", "data")}'`,
       );
       expect(profile).toContain("export EXISTING_SETTING=1");
-      expect(profile.match(/>>> codexhost remote SSH >>>/gu)).toHaveLength(1);
+      expect(profile.match(/>>> codexplus remote SSH >>>/gu)).toHaveLength(1);
       expect(profile).toContain(`export CODEX_INSTALL_DIR='${path.dirname(first.wrapperPath)}'`);
       expect(await readFile(stockCodexPath, "utf8")).toBe("fixture\n");
       await expect(inspectRemoteHostInstallation(options)).resolves.toMatchObject({
         state: "ready",
         stockCodexPath,
         profilePath,
-        dataDirectory: path.join(home, ".codexhost", "remote", "data"),
+        dataDirectory: path.join(home, ".codexplus", "remote", "data"),
       });
     } finally {
       await rm(home, { recursive: true, force: true });
@@ -337,12 +337,12 @@ describe("remote SSH Host installation", () => {
   });
 
   it("reinstalls without depending on a previously recorded Claude path", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-harness-discovery-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-harness-discovery-"));
     const options = {
       home,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node")),
-      shimPath: await executable(path.join(home, "codexhost-shim")),
+      shimPath: await executable(path.join(home, "codexplus-shim")),
       hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
       platform: "linux" as const,
       environment: { HOME: home, SHELL: "/bin/bash", PATH: home },
@@ -350,7 +350,7 @@ describe("remote SSH Host installation", () => {
 
     try {
       const installed = await installRemoteHost(options);
-      const manifestPath = path.join(home, ".codexhost", "remote", "manifest.json");
+      const manifestPath = path.join(home, ".codexplus", "remote", "manifest.json");
       const oldCommand = path.join(home, "removed-claude");
       await writeFile(
         manifestPath,
@@ -360,7 +360,7 @@ describe("remote SSH Host installation", () => {
       const profile = await readFile(installed.profilePath, "utf8");
       await writeFile(
         installed.profilePath,
-        profile.replace("\nfi\n", `\n  export CODEXHOST_CLAUDE_COMMAND='${oldCommand}'\nfi\n`),
+        profile.replace("\nfi\n", `\n  export CODEXPLUS_CLAUDE_COMMAND='${oldCommand}'\nfi\n`),
         "utf8",
       );
 
@@ -379,12 +379,12 @@ describe("remote SSH Host installation", () => {
   it.skipIf(process.platform === "win32")(
     "reports a managed entrypoint without execute permission as degraded",
     async () => {
-      const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-entrypoint-mode-"));
+      const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-entrypoint-mode-"));
       const options = {
         home,
         stockCodexPath: await executable(path.join(home, "stock-codex")),
         nodePath: await executable(path.join(home, "node")),
-        shimPath: await executable(path.join(home, "codexhost-shim")),
+        shimPath: await executable(path.join(home, "codexplus-shim")),
         hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
         platform: "darwin" as const,
       };
@@ -404,14 +404,14 @@ describe("remote SSH Host installation", () => {
   );
 
   it("reports a malformed managed profile block as degraded", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-profile-status-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-profile-status-"));
     const profilePath = path.join(home, ".zshenv");
     const options = {
       home,
       profilePath,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node")),
-      shimPath: await executable(path.join(home, "codexhost-shim")),
+      shimPath: await executable(path.join(home, "codexplus-shim")),
       hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
       platform: "darwin" as const,
     };
@@ -419,17 +419,17 @@ describe("remote SSH Host installation", () => {
     try {
       await installRemoteHost(options);
       const profile = await readFile(profilePath, "utf8");
-      await writeFile(profilePath, profile.replace("# <<< codexhost remote SSH <<<", ""), "utf8");
+      await writeFile(profilePath, profile.replace("# <<< codexplus remote SSH <<<", ""), "utf8");
 
       await expect(inspectRemoteHostInstallation(options)).resolves.toMatchObject({
         state: "degraded",
         issues: expect.arrayContaining(["shell profile contains a malformed managed block"]),
       });
       await expect(installRemoteHost(options)).rejects.toThrow(
-        "Shell profile contains a malformed codexhost remote SSH block",
+        "Shell profile contains a malformed codexplus remote SSH block",
       );
       await expect(uninstallRemoteHost(options)).rejects.toThrow(
-        "Shell profile contains a malformed codexhost remote SSH block",
+        "Shell profile contains a malformed codexplus remote SSH block",
       );
     } finally {
       await rm(home, { recursive: true, force: true });
@@ -437,8 +437,8 @@ describe("remote SSH Host installation", () => {
   });
 
   it("rolls back a first installation when manifest publication fails", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-rollback-"));
-    const installRoot = path.join(home, ".codexhost", "remote");
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-rollback-"));
+    const installRoot = path.join(home, ".codexplus", "remote");
     const profilePath = path.join(home, ".zshenv");
     const originalProfile = "export EXISTING_SETTING=1\n";
     await writeFile(profilePath, originalProfile, "utf8");
@@ -448,7 +448,7 @@ describe("remote SSH Host installation", () => {
       profilePath,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node")),
-      shimPath: await executable(path.join(home, "codexhost-shim")),
+      shimPath: await executable(path.join(home, "codexplus-shim")),
       hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
       platform: "darwin" as const,
     };
@@ -474,8 +474,8 @@ describe("remote SSH Host installation", () => {
   });
 
   it("restores the previous managed installation when upgrade publication fails", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-upgrade-rollback-"));
-    const installRoot = path.join(home, ".codexhost", "remote");
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-upgrade-rollback-"));
+    const installRoot = path.join(home, ".codexplus", "remote");
     const profilePath = path.join(home, ".zshenv");
     await writeFile(profilePath, "export EXISTING_SETTING=1\n", "utf8");
     const initialOptions = {
@@ -484,7 +484,7 @@ describe("remote SSH Host installation", () => {
       profilePath,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node-v1")),
-      shimPath: await executable(path.join(home, "codexhost-shim-v1")),
+      shimPath: await executable(path.join(home, "codexplus-shim-v1")),
       hostRuntimePath: await regularFile(path.join(home, "host-runtime-v1.mjs")),
       platform: "darwin" as const,
     };
@@ -496,7 +496,7 @@ describe("remote SSH Host installation", () => {
       const previousWrapper = await readFile(wrapperPath);
       const previousProfile = await readFile(profilePath);
       const previousManifest = await readFile(manifestPath);
-      const nextShimPath = await executable(path.join(home, "codexhost-shim-v2"));
+      const nextShimPath = await executable(path.join(home, "codexplus-shim-v2"));
       await writeFile(nextShimPath, "replacement shim\n", "utf8");
       await chmod(nextShimPath, 0o755);
       const upgradeOptions = {
@@ -530,13 +530,13 @@ describe("remote SSH Host installation", () => {
   });
 
   it("diagnoses and migrates the legacy shell entrypoint", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-migrate-"));
-    const installRoot = path.join(home, ".codexhost", "remote");
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-migrate-"));
+    const installRoot = path.join(home, ".codexplus", "remote");
     const wrapperPath = path.join(installRoot, "bin", "codex");
     const profilePath = path.join(home, ".zshenv");
     const stockCodexPath = await executable(path.join(home, "stock-codex"));
     const nodePath = await executable(path.join(home, "node"));
-    const shimPath = await executable(path.join(home, "codexhost-shim"));
+    const shimPath = await executable(path.join(home, "codexplus-shim"));
     const hostRuntimePath = await regularFile(path.join(home, "host-runtime.mjs"));
     const dataDirectory = path.join(installRoot, "data");
     const manifest = {
@@ -555,8 +555,8 @@ describe("remote SSH Host installation", () => {
       wrapperPath,
       [
         "#!/usr/bin/env sh",
-        "# codexhost remote SSH wrapper v1",
-        `export CODEXHOST_STOCK_CODEX_PATH='${stockCodexPath}'`,
+        "# codexplus remote SSH wrapper v1",
+        `export CODEXPLUS_STOCK_CODEX_PATH='${stockCodexPath}'`,
         `exec '${shimPath}' \"$@\"`,
         "",
       ].join("\n"),
@@ -565,9 +565,9 @@ describe("remote SSH Host installation", () => {
     await writeFile(
       profilePath,
       [
-        "# >>> codexhost remote SSH >>>",
+        "# >>> codexplus remote SSH >>>",
         `export CODEX_INSTALL_DIR='${path.dirname(wrapperPath)}'`,
-        "# <<< codexhost remote SSH <<<",
+        "# <<< codexplus remote SSH <<<",
         "",
       ].join("\n"),
       "utf8",
@@ -598,7 +598,7 @@ describe("remote SSH Host installation", () => {
       });
 
       expect(await readFile(wrapperPath)).toEqual(await readFile(shimPath));
-      expect(await readFile(profilePath, "utf8")).toContain("CODEXHOST_HOST_RUNTIME_PATH");
+      expect(await readFile(profilePath, "utf8")).toContain("CODEXPLUS_HOST_RUNTIME_PATH");
       await expect(
         inspectRemoteHostInstallation({ home, platform: "darwin" }),
       ).resolves.toMatchObject({ state: "ready", issues: [] });
@@ -608,12 +608,12 @@ describe("remote SSH Host installation", () => {
   });
 
   it("uses the installed digest to uninstall safely after the source shim is removed", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-missing-shim-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-missing-shim-"));
     const options = {
       home,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node")),
-      shimPath: await executable(path.join(home, "codexhost-shim")),
+      shimPath: await executable(path.join(home, "codexplus-shim")),
       hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
       platform: "darwin" as const,
     };
@@ -628,7 +628,7 @@ describe("remote SSH Host installation", () => {
       });
       await expect(uninstallRemoteHost(options)).resolves.toBeUndefined();
       await expect(
-        readFile(path.join(home, ".codexhost", "remote", "bin", "codex")),
+        readFile(path.join(home, ".codexplus", "remote", "bin", "codex")),
       ).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
       await rm(home, { recursive: true, force: true });
@@ -636,12 +636,12 @@ describe("remote SSH Host installation", () => {
   });
 
   it("refuses to uninstall an entrypoint that no longer matches its recorded digest", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-tampered-shim-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-tampered-shim-"));
     const options = {
       home,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node")),
-      shimPath: await executable(path.join(home, "codexhost-shim")),
+      shimPath: await executable(path.join(home, "codexplus-shim")),
       hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
       platform: "darwin" as const,
     };
@@ -665,13 +665,13 @@ describe("remote SSH Host installation", () => {
   });
 
   it("keeps legacy digest-free manifests fail-closed when the source shim is missing", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-legacy-digest-"));
-    const installRoot = path.join(home, ".codexhost", "remote");
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-legacy-digest-"));
+    const installRoot = path.join(home, ".codexplus", "remote");
     const wrapperPath = path.join(installRoot, "bin", "codex");
     const profilePath = path.join(home, ".zshenv");
     const stockCodexPath = await executable(path.join(home, "stock-codex"));
     const nodePath = await executable(path.join(home, "node"));
-    const shimPath = await executable(path.join(home, "codexhost-shim"));
+    const shimPath = await executable(path.join(home, "codexplus-shim"));
     const hostRuntimePath = await regularFile(path.join(home, "host-runtime.mjs"));
     const dataDirectory = path.join(installRoot, "data");
     await mkdir(path.dirname(wrapperPath), { recursive: true });
@@ -680,9 +680,9 @@ describe("remote SSH Host installation", () => {
     await writeFile(
       profilePath,
       [
-        "# >>> codexhost remote SSH >>>",
+        "# >>> codexplus remote SSH >>>",
         `export CODEX_INSTALL_DIR='${path.dirname(wrapperPath)}'`,
-        "# <<< codexhost remote SSH <<<",
+        "# <<< codexplus remote SSH <<<",
         "",
       ].join("\n"),
       "utf8",
@@ -721,14 +721,14 @@ describe("remote SSH Host installation", () => {
   });
 
   it("uninstalls only managed files and removes its profile block", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-uninstall-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-uninstall-"));
     const profilePath = path.join(home, ".zshrc");
     const options = {
       home,
       profilePath,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node")),
-      shimPath: await executable(path.join(home, "codexhost-shim")),
+      shimPath: await executable(path.join(home, "codexplus-shim")),
       hostRuntimePath: await executable(path.join(home, "host-runtime.mjs")),
       platform: "darwin" as const,
     };
@@ -752,14 +752,14 @@ describe("remote SSH Host installation", () => {
   });
 
   it("remembers an explicit profile for later default reinstall and uninstall", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-profile-"));
-    const profilePath = path.join(home, ".ssh-codexhost-env");
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-profile-"));
+    const profilePath = path.join(home, ".ssh-codexplus-env");
     const options = {
       home,
       profilePath,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node")),
-      shimPath: await executable(path.join(home, "codexhost-shim")),
+      shimPath: await executable(path.join(home, "codexplus-shim")),
       hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
       platform: "darwin" as const,
       environment: { HOME: home, SHELL: "/bin/zsh" },
@@ -791,7 +791,7 @@ describe("remote SSH Host installation", () => {
   });
 
   it("rejects changing the managed profile without uninstalling first", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-profile-change-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-profile-change-"));
     const firstProfile = path.join(home, ".first-profile");
     const secondProfile = path.join(home, ".second-profile");
     const options = {
@@ -799,7 +799,7 @@ describe("remote SSH Host installation", () => {
       profilePath: firstProfile,
       stockCodexPath: await executable(path.join(home, "stock-codex")),
       nodePath: await executable(path.join(home, "node")),
-      shimPath: await executable(path.join(home, "codexhost-shim")),
+      shimPath: await executable(path.join(home, "codexplus-shim")),
       hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
       platform: "darwin" as const,
     };
@@ -817,8 +817,8 @@ describe("remote SSH Host installation", () => {
   });
 
   it("refuses to overwrite an unmanaged remote Codex entrypoint", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-conflict-"));
-    const installRoot = path.join(home, ".codexhost", "remote");
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-conflict-"));
+    const installRoot = path.join(home, ".codexplus", "remote");
     const wrapperPath = path.join(installRoot, "bin", "codex");
     await mkdir(path.dirname(wrapperPath), { recursive: true });
     await writeFile(wrapperPath, "unmanaged\n", "utf8");
@@ -831,7 +831,7 @@ describe("remote SSH Host installation", () => {
           profilePath: path.join(home, ".zshrc"),
           stockCodexPath: await executable(path.join(home, "stock-codex")),
           nodePath: await executable(path.join(home, "node")),
-          shimPath: await executable(path.join(home, "codexhost-shim")),
+          shimPath: await executable(path.join(home, "codexplus-shim")),
           hostRuntimePath: await executable(path.join(home, "host-runtime.mjs")),
           platform: "darwin",
         }),
@@ -843,7 +843,7 @@ describe("remote SSH Host installation", () => {
   });
 
   it("rejects a directory where an executable runtime file is required", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-executable-"));
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-executable-"));
     const nodeDirectory = path.join(home, "node-directory");
     await mkdir(nodeDirectory);
 
@@ -853,7 +853,7 @@ describe("remote SSH Host installation", () => {
           home,
           stockCodexPath: await executable(path.join(home, "stock-codex")),
           nodePath: nodeDirectory,
-          shimPath: await executable(path.join(home, "codexhost-shim")),
+          shimPath: await executable(path.join(home, "codexplus-shim")),
           hostRuntimePath: await regularFile(path.join(home, "host-runtime.mjs")),
           platform: "darwin",
         }),
@@ -864,8 +864,8 @@ describe("remote SSH Host installation", () => {
   });
 
   it("rejects a manifest containing undeclared or relative paths", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "codexhost-remote-manifest-"));
-    const installRoot = path.join(home, ".codexhost", "remote");
+    const home = await mkdtemp(path.join(os.tmpdir(), "codexplus-remote-manifest-"));
+    const installRoot = path.join(home, ".codexplus", "remote");
     await mkdir(installRoot, { recursive: true });
     await writeFile(
       path.join(installRoot, "manifest.json"),
@@ -896,14 +896,14 @@ it("persists a custom shared directory separately from the SSH store across rein
       environment: {
         HOME: home,
         SHELL: "/bin/zsh",
-        CODEXHOST_DATA_DIR: path.join(home, "custom-host"),
+        CODEXPLUS_DATA_DIR: path.join(home, "custom-host"),
       },
     };
     const first = await installRemoteHost(options);
     expect(first.sharedDataDirectory).toBe(path.join(home, "custom-host"));
-    expect(first.dataDirectory).toBe(path.join(home, ".codexhost/remote/data"));
+    expect(first.dataDirectory).toBe(path.join(home, ".codexplus/remote/data"));
     expect(await readFile(first.profilePath, "utf8")).toContain(
-      "CODEXHOST_SHARED_DATA_DIR=" + shellQuote(first.sharedDataDirectory ?? ""),
+      "CODEXPLUS_SHARED_DATA_DIR=" + shellQuote(first.sharedDataDirectory ?? ""),
     );
     const next = await installRemoteHost({
       ...options,
@@ -915,8 +915,8 @@ it("persists a custom shared directory separately from the SSH store across rein
       environment: {
         HOME: home,
         SHELL: "/bin/zsh",
-        CODEXHOST_SHARED_DATA_DIR: "",
-        CODEXHOST_DATA_DIR: "  ",
+        CODEXPLUS_SHARED_DATA_DIR: "",
+        CODEXPLUS_DATA_DIR: "  ",
       },
     });
     expect(emptyEnv.sharedDataDirectory).toBe(first.sharedDataDirectory);

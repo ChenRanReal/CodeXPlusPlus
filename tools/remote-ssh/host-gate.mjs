@@ -9,7 +9,7 @@ import WebSocket from "ws";
 const INITIALIZE_PARAMS = {
   clientInfo: {
     name: "codex_app_server_daemon",
-    title: "codexhost remote SSH gate",
+    title: "codexplus remote SSH gate",
     version: "0.0.0",
   },
   capabilities: {
@@ -61,14 +61,14 @@ async function stop(child) {
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
 }
 
-const nodePath = requiredEnvironment("CODEXHOST_GATE_NODE");
-const hostRuntimePath = requiredEnvironment("CODEXHOST_GATE_HOST_RUNTIME");
-const stockCodexPath = requiredEnvironment("CODEXHOST_GATE_STOCK_CODEX");
-const claudeCommand = requiredEnvironment("CODEXHOST_GATE_CLAUDE");
-const remoteCodexPath = process.env.CODEXHOST_GATE_REMOTE_CODEX
-  ? path.resolve(process.env.CODEXHOST_GATE_REMOTE_CODEX)
+const nodePath = requiredEnvironment("CODEXPLUS_GATE_NODE");
+const hostRuntimePath = requiredEnvironment("CODEXPLUS_GATE_HOST_RUNTIME");
+const stockCodexPath = requiredEnvironment("CODEXPLUS_GATE_STOCK_CODEX");
+const claudeCommand = requiredEnvironment("CODEXPLUS_GATE_CLAUDE");
+const remoteCodexPath = process.env.CODEXPLUS_GATE_REMOTE_CODEX
+  ? path.resolve(process.env.CODEXPLUS_GATE_REMOTE_CODEX)
   : null;
-const cwd = path.resolve(process.env.CODEXHOST_GATE_CWD ?? process.cwd());
+const cwd = path.resolve(process.env.CODEXPLUS_GATE_CWD ?? process.cwd());
 const temporaryRoot = process.platform === "darwin" ? "/tmp" : os.tmpdir();
 const temporary = await mkdtemp(path.join(temporaryRoot, "ch-gate-"));
 const codexHome = path.join(temporary, "codex-home");
@@ -77,9 +77,9 @@ await mkdir(path.dirname(socketPath), { recursive: true });
 const environment = {
   ...process.env,
   CODEX_HOME: codexHome,
-  CODEXHOST_DATA_DIR: path.join(temporary, "host-data"),
-  CODEXHOST_STOCK_CODEX_PATH: stockCodexPath,
-  CODEXHOST_CLAUDE_COMMAND: claudeCommand,
+  CODEXPLUS_DATA_DIR: path.join(temporary, "host-data"),
+  CODEXPLUS_STOCK_CODEX_PATH: stockCodexPath,
+  CODEXPLUS_CLAUDE_COMMAND: claudeCommand,
   PATH: `${path.dirname(nodePath)}:${process.env.PATH ?? "/usr/bin:/bin"}`,
 };
 const host = spawn(
@@ -161,7 +161,7 @@ try {
   };
   await request(1, "initialize", INITIALIZE_PARAMS);
   client.send(JSON.stringify({ method: "initialized", params: {} }));
-  const response = await request(31, "codexhost/harness/inspect", {
+  const response = await request(31, "codexplus/harness/inspect", {
     harnessId: "claude-code",
     cwd,
     refresh: true,
@@ -190,7 +190,7 @@ try {
   }
   await request(37, "thread/name/set", {
     threadId: nativeThreadId,
-    name: "codexhost concurrent connection gate",
+    name: "codexplus concurrent connection gate",
   });
 
   secondProxy = spawn(
@@ -233,7 +233,7 @@ try {
   secondClient.send(
     JSON.stringify({
       id: 32,
-      method: "codexhost/harness/inspect",
+      method: "codexplus/harness/inspect",
       params: { harnessId: "claude-code", cwd, refresh: false },
     }),
   );
@@ -266,7 +266,7 @@ try {
   }
 
   const threadStart = await request(40, "thread/start", {
-    model: "codexhost/claude-code-native",
+    model: "codexplus/claude-code-native",
     cwd,
   });
   const threadId = threadStart.result?.thread?.id;

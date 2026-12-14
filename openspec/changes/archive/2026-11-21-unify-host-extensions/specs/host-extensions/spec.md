@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义由共享 `codexhost Host` 唯一托管的统一插件系统，支持纯前端、纯后台、跨端独立管理页与双端宿主注入等自由组合形态，使 Desktop 与 Web 作为平等渲染壳共享同一套安装、配置、数据与单实例后台进程。
+定义由共享 `codexplus Host` 唯一托管的统一插件系统，支持纯前端、纯后台、跨端独立管理页与双端宿主注入等自由组合形态，使 Desktop 与 Web 作为平等渲染壳共享同一套安装、配置、数据与单实例后台进程。
 
 ## ADDED Requirements
 
@@ -28,7 +28,7 @@
 
 ### Requirement: Single-owner Host persistence and single-instance backend lifecycle
 
-共享 `codexhost Host` SHALL 作为插件安装目录、启用状态、持久化设置与插件数据目录的唯一拥有者。对于已启用且声明了后台入口的插件，只要共享 Host 处于运行状态，无论此时仅启动了 Desktop、仅启动了 Web、两端同时启动或两端界面均未打开，系统 MUST 仅运行唯一一个后台子进程实例。禁用、卸载、更新插件或关闭共享 Host 时，系统 MUST 终止并回收对应后台子进程。
+共享 `codexplus Host` SHALL 作为插件安装目录、启用状态、持久化设置与插件数据目录的唯一拥有者。对于已启用且声明了后台入口的插件，只要共享 Host 处于运行状态，无论此时仅启动了 Desktop、仅启动了 Web、两端同时启动或两端界面均未打开，系统 MUST 仅运行唯一一个后台子进程实例。禁用、卸载、更新插件或关闭共享 Host 时，系统 MUST 终止并回收对应后台子进程。
 
 #### Scenario: Both Desktop and Web connect to the same running backend
 - **WHEN** 一个带后台的插件处于启用状态，且用户同时打开 Desktop 与 Web 访问该插件

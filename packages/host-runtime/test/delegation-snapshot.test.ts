@@ -1,9 +1,9 @@
-import { projectHistoricalTurn } from "@codexhost/protocol-core";
+import { projectHistoricalTurn } from "@codexplus/protocol-core";
 import {
   hostItemIdSchema,
   hostTurnIdSchema,
   nativeTurnRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";

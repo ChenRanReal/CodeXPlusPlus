@@ -18,7 +18,7 @@ afterEach(async () => {
 
 describe("OMP session files", () => {
   it("finds the session header after OMP's title record", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-session-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-session-"));
     temporaryDirectories.push(directory);
     const sessionFile = path.join(directory, "session.jsonl");
     await writeFile(
@@ -45,7 +45,7 @@ describe("OMP session files", () => {
     { name: "no final newline", newline: "\n", finalNewline: false, padding: 0 },
     { name: "multiple UTF-8 stream chunks", newline: "\n", finalNewline: true, padding: 40_000 },
   ])("preserves Unicode line separators with $name", async ({ newline, finalNewline, padding }) => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-session-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-session-"));
     temporaryDirectories.push(directory);
     const sessionFile = path.join(directory, "session.jsonl");
     const output = `before\u2028middle\u2029after${"中😀".repeat(padding)}`;
@@ -100,7 +100,7 @@ describe("OMP session files", () => {
   });
 
   it("reads an empty history without inventing an active entry", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-session-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-session-"));
     temporaryDirectories.push(directory);
     const sessionFile = path.join(directory, "session.jsonl");
     await writeFile(sessionFile, "");
@@ -111,7 +111,7 @@ describe("OMP session files", () => {
   });
 
   it("propagates missing-file errors", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-session-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-session-"));
     temporaryDirectories.push(directory);
     await expect(
       readOmpSessionHistory(path.join(directory, "missing.jsonl")),
@@ -121,7 +121,7 @@ describe("OMP session files", () => {
   });
 
   it("marks a byte-limited partial final record incomplete", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-session-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-session-"));
     temporaryDirectories.push(directory);
     const sessionFile = path.join(directory, "session.jsonl");
     const first = {
@@ -150,7 +150,7 @@ describe("OMP session files", () => {
   ])(
     "marks skipped history records incomplete without losing readable messages: %s",
     async (bad) => {
-      const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-session-"));
+      const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-session-"));
       temporaryDirectories.push(directory);
       const sessionFile = path.join(directory, "session.jsonl");
       const entry = (id: string, timestamp: number) =>
@@ -180,7 +180,7 @@ describe("OMP session files", () => {
   );
 
   it("bounds the history read at the requested byte limit", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-omp-session-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-omp-session-"));
     temporaryDirectories.push(directory);
     const sessionFile = path.join(directory, "session.jsonl");
     const first = `${JSON.stringify({

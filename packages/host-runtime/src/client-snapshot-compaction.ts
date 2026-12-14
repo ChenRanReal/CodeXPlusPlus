@@ -8,7 +8,7 @@ import type {
   ClientItemTruncation,
   ClientSnapshotOptions,
   ClientThreadSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** A tool output string longer than this many characters is shortened when the client opts in. */
 export const SNAPSHOT_TOOL_OUTPUT_LIMIT = 64 * 1024;
@@ -69,7 +69,7 @@ function truncateItem(item: Item): Item {
   const fields: ClientItemTruncation["fields"] = [];
   const next: Item = { ...item };
   for (const key of keys) if (key in next) next[key] = truncateValue(next[key], [key], fields);
-  return fields.length ? { ...next, codexhostTruncated: { fields } } : item;
+  return fields.length ? { ...next, codexplusTruncated: { fields } } : item;
 }
 
 /** Bound to the epoch, so a fingerprint from a previous Host never matches. */

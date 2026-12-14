@@ -25,12 +25,12 @@ The versioned Renderer Agent control SHALL use an explicit enabled-Agent list. A
 
 #### Scenario: Claude create is submitted
 - **WHEN** a locked Claude Composer creates a Thread on a supported Renderer build
-- **THEN** the existing optimistic Model atom SHALL carry `codexhost/claude-code-native` or its bounded selected-Model form
+- **THEN** the existing optimistic Model atom SHALL carry `codexplus/claude-code-native` or its bounded selected-Model form
 - **AND** no shared request object or official persistent Model default SHALL be modified
 
 #### Scenario: Claude create uses native default
 - **WHEN** a locked Claude Composer without an explicit selected Ref creates a Thread on a supported Renderer build
-- **THEN** the optimistic Model atom carries `codexhost/claude-code-native`
+- **THEN** the optimistic Model atom carries `codexplus/claude-code-native`
 - **AND** no shared request object or official persistent Model default is modified
 
 #### Scenario: Claude create uses selected Model
@@ -49,7 +49,7 @@ For a supported Desktop build, Renderer SHALL use the fixed Harness inspection a
 
 #### Scenario: User selects Claude Code
 - **WHEN** a Claude Composer requests inspection and Claude returns a ready selectable Catalog
-- **THEN** the existing codexhost Model control displays normalized Claude labels, selects the default Ref, and may display the bounded resolved Model label
+- **THEN** the existing codexplus Model control displays normalized Claude labels, selects the default Ref, and may display the bounded resolved Model label
 - **AND** it does not show a Claude Thinking selector while `selectThinkingOption=false`
 
 #### Scenario: User selects Pi after Claude
@@ -59,7 +59,7 @@ For a supported Desktop build, Renderer SHALL use the fixed Harness inspection a
 
 #### Scenario: User returns to Codex
 - **WHEN** an external Composer changes to Codex before submission
-- **THEN** Renderer hides the codexhost Model control and restores the captured opaque official Model state
+- **THEN** Renderer hides the codexplus Model control and restores the captured opaque official Model state
 - **AND** it does not write any external selection through the official persistent Model setter
 
 #### Scenario: External inspection is unavailable

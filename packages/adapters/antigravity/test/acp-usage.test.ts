@@ -2,8 +2,8 @@ import { appendFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { parseHostUsage, parseHostUsageRequest } from "@codexhost/harness-adapter";
-import { UsageMeter } from "@codexhost/session-runtime/usage-metering";
+import { parseHostUsage, parseHostUsageRequest } from "@codexplus/harness-adapter";
+import { UsageMeter } from "@codexplus/session-runtime/usage-metering";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { writeNativeTimingDatabase } from "../../../../tests/fixtures/antigravity/native-timing-fixture.js";

@@ -12,7 +12,7 @@ PR #412（omsd512，未合并）的 5 个提交以 cherry-pick 纳入本分支�
 
 **Goals:** 验证并交付 `0.2.0-rc.1`、`0.2.0-rc.2`；限时提问在同一回合内可迟到回答；纳入 #412；把支持范围收敛到 V4（最低 `0.1.7-rc.1`）并删除 V0/V3 代码；已有 Thread 在用户升级 DSH 后仍可恢复；代码、规格、测试、文档和连接页提示一致。
 
-**Non-Goals:** 跨回合的迟到回答，以及恢复 Session 时重建仍待回答的提问；在 Desktop 显示倒计时或调用 `attachWait` 认领等待；Desktop profile（`dsh plugin --profile desktop`）；DSH 产品统计与遥测；在 codexhost 内复制 DSH 的格式迁移；自动升级用户 CLI；改动 Host、其他 Harness 或公共契约。
+**Non-Goals:** 跨回合的迟到回答，以及恢复 Session 时重建仍待回答的提问；在 Desktop 显示倒计时或调用 `attachWait` 认领等待；Desktop profile（`dsh plugin --profile desktop`）；DSH 产品统计与遥测；在 codexplus 内复制 DSH 的格式迁移；自动升级用户 CLI；改动 Host、其他 Harness 或公共契约。
 
 ## Decisions
 
@@ -22,7 +22,7 @@ PR #412（omsd512，未合并）的 5 个提交以 cherry-pick 纳入本分支�
 2. **合并为单一 V4 profile。** V4 目前是在 V3 profile 上叠加的增量：`v017.ts` 展开 `DEEPSEEK_V015_PROFILE`，并复用其 Assistant stream、frame、baseline、chunk/content、team/feedback 校验。做法是把这些被复用的部分与 `v017.ts` 合并为 `profiles/v4.ts`，删除 `v012.ts`、`v015.ts`、`v017.ts`。`profile.ts` 只保留接口、SemVer 比较与门槛；`sessionFormatVersion`、`assistantStream`、`checkpointPrefix` 等改为常量或删除；所有默认 profile 参数改为 V4，modern adapter 不再默认 `0.1.2-rc.1`。
    备选：保留 `v015.ts` 作为“基础层”。名称会误导，还会留下 V3 专用的死分支，不采用。
 
-3. **引用兼容与现行行为等价。** 恢复 Session 时，引用没有 locator（V0 时期）或 locator 中的 `dshVersion` 为任意合法 SemVer（V3/V4 时期）都可以尝试打开，由 DSH 原生迁移和 V4 严格校验决定成败。Fork/回滚 checkpoint 仍须带 `v4-turn-end:` 前缀，且 locator 与当前 CLI 版本完全一致；`turn-end:`、`v3-turn-end:` 在 mutation 前拒绝。codexhost 只写过这两类 locator，所以简化后对现有数据的判定不变。
+3. **引用兼容与现行行为等价。** 恢复 Session 时，引用没有 locator（V0 时期）或 locator 中的 `dshVersion` 为任意合法 SemVer（V3/V4 时期）都可以尝试打开，由 DSH 原生迁移和 V4 严格校验决定成败。Fork/回滚 checkpoint 仍须带 `v4-turn-end:` 前缀，且 locator 与当前 CLI 版本完全一致；`turn-end:`、`v3-turn-end:` 在 mutation 前拒绝。codexplus 只写过这两类 locator，所以简化后对现有数据的判定不变。
 
 4. **接受 DSH 恢复产生的合成工具结果，历史与实时一致投影。** DSH 会在三处给没有结果的工具调用补写 `tool/result`：崩溃恢复和 Fork 种子（0.1.7 起由 `openTurnClosers` 生成），以及失败的 step（`0.2.0-rc.1` 起由 `ToolCallRecovery` 生成）。两者共用下列结果形状：
    - 未启动的调用：错误为 `ToolNotStartedError`/`TOOL_NOT_STARTED`，没有 `sourceEventSeqs`，内容为一个文本块；id 为 `forked-tool-result-<callId>-<seq>`（seq 等于该事件自身序号）或 `interrupted-tool-result-<callId>-<整数>`（与 DSH 自身迁移代码的判定一致，不要求等于事件序号）；
@@ -31,7 +31,7 @@ PR #412（omsd512，未合并）的 5 个提交以 cherry-pick 纳入本分支�
    V4 校验把目前只认 `forked` 的判断扩展到上述精确形状，其余仍报 unmatched，并保留负例测试。实时投影记录 Assistant 宣告的工具调用：未启动调用的合成结果与冷历史一样投影为失败的工具项（Item 身份相同）；若该调用是 PTC 的 `run_code`，与 #412 的规则一致不生成 Item。不伪造成功。
 
 5. **限时提问支持同一回合内的迟到回答（B 级）。** DSH `0.2.0-rc.2` 的 timed 提问分两次结算：前台 waterfall 到期由 DSH 取消并让工具返回 pending，之后的回答经 `userQuestions/answer` 作为用户消息注入 Agent。
-   - `user-questions/request` 允许可选的 `wait: { callId, timed? }`：`callId` 须为非空字符串，`timed` 须为布尔值，其他未知键仍拒绝。codexhost 不调用 `attachWait`、不设 `expiresAt`，所以 DSH 按自身期限计时，Desktop 不显示倒计时。
+   - `user-questions/request` 允许可选的 `wait: { callId, timed? }`：`callId` 须为非空字符串，`timed` 须为布尔值，其他未知键仍拒绝。codexplus 不调用 `attachWait`、不设 `expiresAt`，所以 DSH 按自身期限计时，Desktop 不显示倒计时。
    - 对 `timed: true` 的提问，若 DSH 取消前台等待时同一 Host 回合仍在进行，Desktop 上的提问保持打开。之后以日志中该 callId 的原生结果为准：`tool/result`（PTC 时为 `tool/ptc-dispatch`）为 pending 载荷或 `TOOL_OUTCOME_UNKNOWN` 时，提问转为 continued；为回答、跳过、取消或其他失败时关闭提问。
    - continued 提问的回答调用 `userQuestions/answer`，参数为 `{ agentId: sessionId, callId, answer }`。返回 `true` 时按 `responded` 关闭；返回 `false` 或业务失败（例如已有回复在排队）时按 `superseded` 关闭并返回错误；传输失败时保持打开。跳过只在本地关闭，不写原生回复，与 DSH“关闭面板不产生回复”的语义一致。
    - 竞态：DSH 对已结束事件的 `$events/result` 静默返回成功。所以回答在前台等待结束前后提交时，Adapter 先不回复 Host，等该 callId 的原生结果：是 pending 则用 `userQuestions/answer` 送达，由回执决定关闭方式；及时回答已被收下则按 `responded` 关闭；释放后才提交、而调用已在别处回答，则按 `superseded` 关闭并返回错误；调用失败（例如回合取消）时模型没有收到回答，即使是及时回答也按 `cancelled` 关闭并返回错误。`ask_user_question` 是独占调用，DSH 在回答或到期后立即写入结果，所以等待很短。
@@ -60,7 +60,7 @@ PR #412（omsd512，未合并）的 5 个提交以 cherry-pick 纳入本分支�
 
 ## Migration Plan
 
-发布后，低于 `0.1.7-rc.1` 的用户在连接诊断中看到 `unsupported`、支持的版本和升级命令。升级后 DSH 在打开旧 Session 时自行迁移到 V4，codexhost 按第 3 条恢复已映射的 Thread；迁移前的 checkpoint 不再用于 Fork/回滚。回退 codexhost 到本变更之前的版本不会产生数据风险，旧 Adapter 同样能读取 V4。本变更不自动升级 CLI，也不改写原生 Session 数据。
+发布后，低于 `0.1.7-rc.1` 的用户在连接诊断中看到 `unsupported`、支持的版本和升级命令。升级后 DSH 在打开旧 Session 时自行迁移到 V4，codexplus 按第 3 条恢复已映射的 Thread；迁移前的 checkpoint 不再用于 Fork/回滚。回退 codexplus 到本变更之前的版本不会产生数据风险，旧 Adapter 同样能读取 V4。本变更不自动升级 CLI，也不改写原生 Session 数据。
 
 ## Open Questions
 
@@ -68,9 +68,9 @@ PR #412（omsd512，未合并）的 5 个提交以 cherry-pick 纳入本分支�
 
 ## 协议差异与当前证据
 
-`0.1.7-rc.2` → `0.2.0-rc.1` 共 261 个提交，`0.2.0-rc.1` → `rc.2` 共 187 个提交，绝大多数是 Web/Desktop UI、文档和各包版本号。按 codexhost 实际使用的对接点逐项核对如下：
+`0.1.7-rc.2` → `0.2.0-rc.1` 共 261 个提交，`0.2.0-rc.1` → `rc.2` 共 187 个提交，绝大多数是 Web/Desktop UI、文档和各包版本号。按 codexplus 实际使用的对接点逐项核对如下：
 
-| 对接点 | 0.1.7-rc.2 → 0.2.0-rc.1 | 0.2.0-rc.1 → rc.2 | codexhost 需要的改动 |
+| 对接点 | 0.1.7-rc.2 → 0.2.0-rc.1 | 0.2.0-rc.1 → rc.2 | codexplus 需要的改动 |
 | --- | --- | --- | --- |
 | npm 包 `@deepseek-ai/dsh`、bin `dsh`、`--version` 输出 | 不变 | 不变（CLI 只新增 `dsh plugin --profile desktop`） | 无 |
 | `dsh web --no-open --host --port`、`dsh web: <url>` 就绪行、token、`dsh-auth-*` cookie、401 指纹 | 不变 | 不变 | 无 |
@@ -81,11 +81,11 @@ PR #412（omsd512，未合并）的 5 个提交以 cherry-pick 纳入本分支�
 | 合成 `tool/result` | step 失败时也写恢复结果（`interrupted-tool-result-*`）；崩溃恢复自 0.1.7 起已写 | 不变 | **需要**：见决策 4 |
 | `user-questions/request` | 不变 | 可选限时模式，请求多带 `wait: { callId, timed? }`；自带 preset 默认仍是阻塞模式 | **需要**：见决策 5 |
 | PTC dispatch、权限预设 catalog | 不变 | 不变 | 纳入 #412（决策 8） |
-| 其他：遥测、schedule 移至 experimental、web-search、文件上传、session-log 上传开关热切换 | 不涉及 codexhost 使用的 wire | — | 无 |
+| 其他：遥测、schedule 移至 experimental、web-search、文件上传、session-log 上传开关热切换 | 不涉及 codexplus 使用的 wire | — | 无 |
 
 两个 0.2.0 版本均已发布到 npm，dist-tags 为 `latest`/`next` = `0.2.0-rc.2`。以上结论全部来自源码审计，需由阶段 1 的真实 Gate 确认。
 
-codexhost 侧删除 V0/V3 的范围（行数为纳入 #412 前的值）：
+codexplus 侧删除 V0/V3 的范围（行数为纳入 #412 前的值）：
 
 | 位置 | 处理 |
 | --- | --- |

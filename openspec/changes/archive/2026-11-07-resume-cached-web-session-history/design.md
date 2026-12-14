@@ -2,7 +2,7 @@
 
 ## Context
 
-`SessionLog.follow()` 每次发送窗口 snapshot；`SessionEventStream` 将其映射为 Gateway 日志流的完整替换。`RecentSessionViews` 仅保留事件、分页与投影，没有日志身份和已确认尾游标。Assistant 使用独立 revision，活动工具输出在 `codexhostToolOutput` 投影中。CH 展示日志可重建，也可 prepend 较早页而不改变已有 seq。
+`SessionLog.follow()` 每次发送窗口 snapshot；`SessionEventStream` 将其映射为 Gateway 日志流的完整替换。`RecentSessionViews` 仅保留事件、分页与投影，没有日志身份和已确认尾游标。Assistant 使用独立 revision，活动工具输出在 `codexplusToolOutput` 投影中。CH 展示日志可重建，也可 prepend 较早页而不改变已有 seq。
 
 ## Decisions
 

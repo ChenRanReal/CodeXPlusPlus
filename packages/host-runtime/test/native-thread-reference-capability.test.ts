@@ -16,7 +16,7 @@ afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 async function fixture(tools: unknown[], folder = "sessions") {
-  const root = await mkdtemp(path.join(tmpdir(), "codexhost-reference-"));
+  const root = await mkdtemp(path.join(tmpdir(), "codexplus-reference-"));
   roots.push(root);
   const directory = path.join(root, folder);
   await mkdir(directory);
@@ -121,7 +121,7 @@ it("exposes only proven support through native Thread inspection", async () => {
     await host.ready;
     writeRequest(host.desktopInput, {
       id: 900,
-      method: "codexhost/thread/inspect",
+      method: "codexplus/thread/inspect",
       params: { threadId: input.threadId, includeReferenceCapability: true },
     });
     const request = await readJsonLine(host.official.stdin);
@@ -151,13 +151,13 @@ it("releases queued ownership inspections after the optional read deadline", asy
     vi.useFakeTimers();
     writeRequest(host.desktopInput, {
       id: 901,
-      method: "codexhost/thread/inspect",
+      method: "codexplus/thread/inspect",
       params: { threadId: "slow-thread", includeReferenceCapability: true },
     });
     await readJsonLine(host.official.stdin);
     writeRequest(host.desktopInput, {
       id: 902,
-      method: "codexhost/thread/inspect",
+      method: "codexplus/thread/inspect",
       params: { threadId: "slow-thread" },
     });
     await vi.advanceTimersByTimeAsync(2000);

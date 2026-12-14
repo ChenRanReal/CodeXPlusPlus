@@ -3,7 +3,7 @@ import {
   mergeUsageOutputTimings,
   threadUsageSnapshotSchema,
   usageMeasurementsSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const timing = {
   version: 4 as const,

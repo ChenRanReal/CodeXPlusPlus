@@ -14,13 +14,13 @@ import type {
   TextPart,
   UserMessage,
 } from "@opencode-ai/sdk/v2";
-import type { HarnessOutput, HarnessSession } from "@codexhost/harness-adapter";
+import type { HarnessOutput, HarnessSession } from "@codexplus/harness-adapter";
 import {
   harnessModelRefSchema,
   hostTurnIdSchema,
   nativeCheckpointRefSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import type { OpenCodeMessageWithParts } from "../src/history.js";
@@ -478,7 +478,7 @@ describe("OpenCode HarnessAdapter", () => {
       close(): Promise<void>;
     }>;
     const adapter = new OpenCodeAdapter(
-      { environment: { PATH: "/adapter", CODEXHOST_THREAD_ID: "parent" } },
+      { environment: { PATH: "/adapter", CODEXPLUS_THREAD_ID: "parent" } },
       {
         createConnection: (options) => {
           connectionOptions.push(options);
@@ -496,9 +496,9 @@ describe("OpenCode HarnessAdapter", () => {
     );
     const environment = {
       PATH: "/session",
-      CODEXHOST_THREAD_ID: "child",
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:9999",
-      CODEXHOST_RUNTIME_TOKEN: "secret",
+      CODEXPLUS_THREAD_ID: "child",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:9999",
+      CODEXPLUS_RUNTIME_TOKEN: "secret",
     };
     const opened = await adapter.open({
       kind: "create",
@@ -651,7 +651,7 @@ describe("OpenCode HarnessAdapter", () => {
     ]);
     const connectionOptions: OpenCodeServerOptions[] = [];
     const adapter = new OpenCodeAdapter(
-      { environment: { PATH: "/adapter", CODEXHOST_THREAD_ID: "parent" } },
+      { environment: { PATH: "/adapter", CODEXPLUS_THREAD_ID: "parent" } },
       {
         createConnection: (options) => {
           connectionOptions.push(options);
@@ -667,9 +667,9 @@ describe("OpenCode HarnessAdapter", () => {
     );
     const environment = {
       PATH: "/session",
-      CODEXHOST_THREAD_ID: "child",
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:9999",
-      CODEXHOST_RUNTIME_TOKEN: "secret",
+      CODEXPLUS_THREAD_ID: "child",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:9999",
+      CODEXPLUS_RUNTIME_TOKEN: "secret",
     };
     const sourceRef = nativeSessionRefSchema.parse({
       harnessId: "opencode",
@@ -898,7 +898,7 @@ describe("OpenCode HarnessAdapter", () => {
     expect(transport.metadataUpdates.at(-1)).toMatchObject({
       sessionID: "session-1",
       metadata: {
-        "codexhost.selection.v1": { providerID: "provider-1", modelID: "model-1" },
+        "codexplus.selection.v1": { providerID: "provider-1", modelID: "model-1" },
       },
     });
     expect(await nextEvent(iterator)).toMatchObject({
@@ -911,7 +911,7 @@ describe("OpenCode HarnessAdapter", () => {
     });
     expect(transport.metadataUpdates.at(-1)).toMatchObject({
       metadata: {
-        "codexhost.selection.v1": {
+        "codexplus.selection.v1": {
           providerID: "provider-1",
           modelID: "model-1",
           variant: "high",
@@ -978,7 +978,7 @@ describe("OpenCode HarnessAdapter", () => {
     await session.execute({ type: "thinking.select", thinkingOptionId });
     expect(transport.sessions.get("session-1")?.metadata).toMatchObject({
       other: "preserved",
-      "codexhost.selection.v1": {
+      "codexplus.selection.v1": {
         providerID: "provider-1",
         modelID: "model-1",
         variant: "high",

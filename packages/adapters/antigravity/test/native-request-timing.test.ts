@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { HostUsageRequest } from "@codexhost/harness-adapter";
+import type { HostUsageRequest } from "@codexplus/harness-adapter";
 import { readAntigravityRequestMetadata } from "../src/native-request-timing.js";
 import {
   bytes,

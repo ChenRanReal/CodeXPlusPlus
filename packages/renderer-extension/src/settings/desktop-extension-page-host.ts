@@ -2,7 +2,7 @@ import {
   resolveLocalizedExtensionText,
   type HostExtensionListItem,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createDesktopExtensionSurface,
   type DesktopExtensionSurfaceClient,

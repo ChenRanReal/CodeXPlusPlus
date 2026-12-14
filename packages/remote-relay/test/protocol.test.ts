@@ -13,10 +13,10 @@ describe("relay protocol", () => {
 
   it("binds the signed content to the control address and challenge", () => {
     expect(registrationContent("relay.example", "abc-_123")).toBe(
-      "codexhost-relay-register-v1\nrelay.example\nabc-_123",
+      "codexplus-relay-register-v1\nrelay.example\nabc-_123",
     );
     expect(registrationContent("RELAY.Example.:4480", "abc-_123")).toBe(
-      "codexhost-relay-register-v1\nrelay.example\nabc-_123",
+      "codexplus-relay-register-v1\nrelay.example\nabc-_123",
     );
     expect(paths).toEqual({
       agent: "/v1/agent",

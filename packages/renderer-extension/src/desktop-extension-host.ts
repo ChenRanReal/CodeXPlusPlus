@@ -6,7 +6,7 @@ import {
   type DesktopExtensionSettingField,
   type DesktopExtensionSlot,
   type DesktopExtensionStatus,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   cloneStorageValues,
   createDesktopExtensionApi,
@@ -77,7 +77,7 @@ export interface DesktopExtensionHost {
 
 declare global {
   interface Window {
-    __codexhostDesktopExtensionsV1?: DesktopExtensionHost;
+    __codexplusDesktopExtensionsV1?: DesktopExtensionHost;
   }
 }
 
@@ -453,7 +453,7 @@ export function createDesktopExtensionHost(document: Document): DesktopExtension
 }
 
 export function installDesktopExtensionHost(ownerWindow: Window = window): DesktopExtensionHost {
-  return (ownerWindow.__codexhostDesktopExtensionsV1 ??= createDesktopExtensionHost(
+  return (ownerWindow.__codexplusDesktopExtensionsV1 ??= createDesktopExtensionHost(
     ownerWindow.document,
   ));
 }

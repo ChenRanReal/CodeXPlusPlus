@@ -1,4 +1,4 @@
-import { subagentConfiguration, type SubagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration, type SubagentConfiguration } from "@codexplus/harness-adapter";
 import { createHash } from "node:crypto";
 
 import type {
@@ -7,13 +7,13 @@ import type {
   HostSubagentState,
   HostSubagentStatus,
   HostThreadSnapshot,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   hostItemIdSchema,
   nativeTurnRefSchema,
   type HostItemId,
   type HostTurnId,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { GotgenesSubagents, type GotgenesRecord } from "./pi-gotgenes-subagents.js";
 

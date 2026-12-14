@@ -8,7 +8,7 @@ import {
 import { harnessIdSchema, hostThreadIdSchema } from "./ids.js";
 
 /** Host-owned task board request. */
-export const TASK_BOARD_METHOD = "codexhost/task-board";
+export const TASK_BOARD_METHOD = "codexplus/task-board";
 
 const title = z.string().trim().min(1).max(120);
 const details = z.string().trim().max(16_000);

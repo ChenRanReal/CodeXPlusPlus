@@ -42,7 +42,7 @@ function missingHostEnvironment(missing: string[], outsideHost: boolean): Delega
     "RUNTIME_UNREACHABLE",
     outsideHost
       ? "No local CLI credentials were found. Start or update the local Host with its external listener enabled, or configure an external client token."
-      : `${missing.join(" and ")} ${missing.length === 1 ? "is" : "are"} required. If this command runs inside native Codex, shell_environment_policy may have filtered the Host-provided CODEXHOST_* variables. Prefer inherit = "all" with ignore_default_excludes = true and a narrow include_only allowlist that contains "CODEXHOST_RUNTIME_ENDPOINT" and "CODEXHOST_RUNTIME_TOKEN" plus the variables required by the platform and invoked tools; do not use unconstrained inherit = "all".`,
+      : `${missing.join(" and ")} ${missing.length === 1 ? "is" : "are"} required. If this command runs inside native Codex, shell_environment_policy may have filtered the Host-provided CODEXPLUS_* variables. Prefer inherit = "all" with ignore_default_excludes = true and a narrow include_only allowlist that contains "CODEXPLUS_RUNTIME_ENDPOINT" and "CODEXPLUS_RUNTIME_TOKEN" plus the variables required by the platform and invoked tools; do not use unconstrained inherit = "all".`,
 
     {
       reason: "missing_runtime_environment",
@@ -59,7 +59,7 @@ function missingHostEnvironment(missing: string[], outsideHost: boolean): Delega
         ? {
             externalClient: {
               environmentVariables: [EXTERNAL_CLIENT_TOKEN_ENV, EXTERNAL_CLIENT_TOKEN_FILE_ENV],
-              register: "codexhost client add <name>",
+              register: "codexplus client add <name>",
             },
           }
         : {}),

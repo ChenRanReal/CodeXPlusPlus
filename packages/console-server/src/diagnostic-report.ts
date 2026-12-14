@@ -31,7 +31,7 @@ export interface DiagnosticReport {
   schemaVersion: 1;
   generatedAt: string;
   platform: { os: NodeJS.Platform; arch: string; release: string };
-  codexhost: { version: string; distribution: string | null; target: string | null };
+  codexplus: { version: string; distribution: string | null; target: string | null };
   summary: ConsoleSummary;
   desktop: InspectDocument["desktop"];
   desktopError: string | null;
@@ -65,7 +65,7 @@ export async function buildDiagnosticReport(
     schemaVersion: 1,
     generatedAt: now().toISOString(),
     platform: { os: process.platform, arch: process.arch, release: os.release() },
-    codexhost: {
+    codexplus: {
       version: input.distribution?.version ?? input.consoleVersion,
       distribution: input.distribution?.distribution ?? null,
       target: input.distribution?.target ?? null,
@@ -102,7 +102,7 @@ export function issueUrl(report: DiagnosticReport, home?: string): string {
     "",
     "### Environment",
     "",
-    `- CodeX++: ${report.codexhost.version} (${report.codexhost.distribution ?? "source"}, ${report.codexhost.target ?? "unknown target"})`,
+    `- CodeX++: ${report.codexplus.version} (${report.codexplus.distribution ?? "source"}, ${report.codexplus.target ?? "unknown target"})`,
     `- Codex Desktop: ${report.desktop ? `${report.desktop.version} (build ${report.desktop.build})` : "not found"}`,
     `- OS: ${report.platform.os} ${report.platform.release} ${report.platform.arch}`,
     `- Console state: ${report.summary.state}`,

@@ -113,7 +113,7 @@ Protocol Core and Host Runtime SHALL project a pending Host Question as the curr
 
 ### Requirement: Question data remains private and ephemeral
 
-Question prompts and answers SHALL remain in the live Interaction path and native Harness history only where the Harness itself records them. codexhost SHALL NOT write complete prompts, answers, secret values, or native callback IDs to diagnostics, route observations, Mapping Store, committed Fixtures, or ordinary test output.
+Question prompts and answers SHALL remain in the live Interaction path and native Harness history only where the Harness itself records them. codexplus SHALL NOT write complete prompts, answers, secret values, or native callback IDs to diagnostics, route observations, Mapping Store, committed Fixtures, or ordinary test output.
 
 #### Scenario: Current Desktop cannot safely render a secret Question
 

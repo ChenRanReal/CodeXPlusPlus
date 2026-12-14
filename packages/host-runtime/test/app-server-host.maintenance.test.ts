@@ -22,14 +22,14 @@ describe("remote maintenance admission", () => {
         action: "inspect",
         version: null,
       };
-      writeRequest(fixture.desktopInput, { id: 1, method: "codexhost/remote/ssh-setup", params });
+      writeRequest(fixture.desktopInput, { id: 1, method: "codexplus/remote/ssh-setup", params });
       expect(await fixture.collector.waitFor((m) => requestId(m, 1))).toMatchObject({
         result: { state: "not-installed" },
       });
       expect(setup).toHaveBeenCalledWith(params);
       writeRequest(fixture.desktopInput, {
         id: 2,
-        method: "codexhost/remote/ssh-setup",
+        method: "codexplus/remote/ssh-setup",
         params: { ...params, hostname: "-oProxyCommand=bad" },
       });
       expect(await fixture.collector.waitFor((m) => requestId(m, 2))).toHaveProperty("error");
@@ -48,13 +48,13 @@ describe("remote maintenance admission", () => {
     try {
       await fixture.ready;
       vi.spyOn(runtimeMaintenance, "blocked", "get").mockReturnValue(true);
-      writeRequest(fixture.desktopInput, { id: 1, method: "codexhost/runtime/status", params: {} });
+      writeRequest(fixture.desktopInput, { id: 1, method: "codexplus/runtime/status", params: {} });
       expect(await fixture.collector.waitFor((m) => requestId(m, 1))).toMatchObject({
         result: { runningVersion: null, updateSupported: false },
       });
       for (const [id, params] of [
         [2, {}],
-        [3, { modelProvider: "codexhost", agent: "pi" }],
+        [3, { modelProvider: "codexplus", agent: "pi" }],
       ] as const) {
         writeRequest(fixture.desktopInput, { id, method: "thread/start", params });
         expect(await fixture.collector.waitFor((m) => requestId(m, id))).toMatchObject({

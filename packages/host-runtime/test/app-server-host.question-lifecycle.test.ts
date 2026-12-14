@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
-import { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
-import type { JsonObject } from "@codexhost/protocol-core";
+import { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
+import type { JsonObject } from "@codexplus/protocol-core";
 import { describe, expect, it, vi } from "vitest";
 import type { DelegationControlApi } from "../src/delegation-types.js";
 import {
@@ -69,7 +69,7 @@ describe("Question and native Turn lifecycle boundaries", () => {
       });
       writeRequest(fixture.desktopInput, {
         id: 900,
-        method: "codexhost/settings/idle-release/set",
+        method: "codexplus/settings/idle-release/set",
         params: { enabled: true, timeoutMinutes: 10 },
       });
       await fixture.collector.waitFor((m) => requestId(m, 900));

@@ -9,7 +9,7 @@ CodeX++ extends Codex Desktop's built-in scheduler (Automations) so recurring lo
 
 ## Create a schedule
 
-1. In Codex Desktop, open **codexhost Settings → Scheduled Tasks** and create a new task.
+1. In Codex Desktop, open **codexplus Settings → Scheduled Tasks** and create a new task.
 2. Expand **Advanced settings**, turn on **"Run on this computer"**, and turn off **"Start a new chat each time"**.
 3. Select the **Agent** (Claude Code, Pi, Grok, etc.), **Model**, and **Workspace** directory.
 4. Set the schedule cadence and prompt, then save.

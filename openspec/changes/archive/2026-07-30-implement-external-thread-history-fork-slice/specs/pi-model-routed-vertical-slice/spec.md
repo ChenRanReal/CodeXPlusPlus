@@ -9,7 +9,7 @@ PiAdapter SHALL read Pi Entries and active leaf, traverse only the active parent
 - **AND** NativeTurnRefs for the active branch SHALL remain based on stable User Entry IDs
 
 #### Scenario: Pi history is read after native continuation
-- **WHEN** the same Native Session gained Turns outside codexhost
+- **WHEN** the same Native Session gained Turns outside codexplus
 - **THEN** a resumed Snapshot SHALL preserve prior identities and append mappings for the new active Turns
 
 ### Requirement: Pi emits real-time Native identity and Checkpoints

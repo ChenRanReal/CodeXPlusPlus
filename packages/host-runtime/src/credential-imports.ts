@@ -1,10 +1,10 @@
-import type { HarnessAdapter, HarnessCredentialTransfer } from "@codexhost/harness-adapter";
+import type { HarnessAdapter, HarnessCredentialTransfer } from "@codexplus/harness-adapter";
 import {
   credentialImportsParamsSchema,
   credentialImportsResultSchema,
   type CredentialImportsResult,
   type CredentialOtherLogin,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { readCodexCredential } from "./account/codex-credential-export.js";
 
 /** Metadata-only response; all credential material remains in backend memory. */

@@ -6,8 +6,8 @@
 
 ## What Changes
 
-- 去掉手动放置：Web 不再提供“移到…下”“移到顶层”，也不再支持拖动一个 Thread 挂到另一个 Thread 下；Host 不再提供 `codexhost/thread/tree/place`，不再保存手动放置，Web Server 不再提供 `session/place`。
-- 显示父 Thread 只来自委派关系（含升级前已有的委派）。Host 仍提供 `codexhost/thread/tree/read` 与 `codexhost/thread/tree/changed`。
+- 去掉手动放置：Web 不再提供“移到…下”“移到顶层”，也不再支持拖动一个 Thread 挂到另一个 Thread 下；Host 不再提供 `codexplus/thread/tree/place`，不再保存手动放置，Web Server 不再提供 `session/place`。
+- 显示父 Thread 只来自委派关系（含升级前已有的委派）。Host 仍提供 `codexplus/thread/tree/read` 与 `codexplus/thread/tree/changed`。
 - 顶层 Thread 的拖动排序、置顶、子 Thread 按更新时间排序、展开收起、汇总状态、归档级联、搜索平铺等其余行为不变。
 - 磁盘上已有的 `thread-tree-placements.json` 被忽略，不迁移、不删除。
 

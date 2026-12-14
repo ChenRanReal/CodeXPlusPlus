@@ -11,8 +11,8 @@ DSH `0.2.2-rc.2` 仍写 Session Format V4，Session Remote 与 `0.2.2-rc.1` 相�
 
 ## Decisions
 
-- 只校验形状，不新增 Item：codexhost 不投影子代理目录与 Team 状态，与已接受的 v0/v2 目录项及其他 Team 记录一致。
-- 不检查目录名称在整份日志中的唯一性：这是 DSH 写入时保证的约束，codexhost 不读取名称。
+- 只校验形状，不新增 Item：codexplus 不投影子代理目录与 Team 状态，与已接受的 v0/v2 目录项及其他 Team 记录一致。
+- 不检查目录名称在整份日志中的唯一性：这是 DSH 写入时保证的约束，codexplus 不读取名称。
 - 升级命令继续跟随 npm `latest`；截至 2026-11-11，`0.2.2-rc.2` 只发布了 GitHub Release，尚未发布到 npm。
 
 ## Capabilities

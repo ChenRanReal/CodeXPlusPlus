@@ -1,4 +1,4 @@
-import type { HarnessThinkingOptionId } from "@codexhost/shared-contracts";
+import type { HarnessThinkingOptionId } from "@codexplus/shared-contracts";
 
 import {
   mapOmpSnapshot,

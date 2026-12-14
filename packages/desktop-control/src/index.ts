@@ -1,4 +1,4 @@
-import { WORKSPACE_CONTRACT_VERSION } from "@codexhost/shared-contracts";
+import { WORKSPACE_CONTRACT_VERSION } from "@codexplus/shared-contracts";
 export { createLocalPageOpener } from "./local-page-control.js";
 export {
   ensureHostService,
@@ -86,7 +86,7 @@ export {
 export type { RendererDraftPrewarmPolicyStatus } from "./renderer-draft-prewarm-policy.js";
 
 export const packageMetadata = {
-  name: "@codexhost/desktop-control",
+  name: "@codexplus/desktop-control",
   contractVersion: WORKSPACE_CONTRACT_VERSION,
 } as const;
 export { requestDesktopRemoteConnections } from "./remote-connections-control.js";

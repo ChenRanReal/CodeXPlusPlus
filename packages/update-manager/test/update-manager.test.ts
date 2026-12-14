@@ -41,7 +41,7 @@ import {
 const roots: string[] = [];
 
 async function temporaryDirectory(): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-update-manager-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-update-manager-"));
   roots.push(root);
   return root;
 }
@@ -66,8 +66,8 @@ afterEach(async () => {
 
 async function commonOptions(root: string): Promise<CommonUpdateOptions> {
   const files = {
-    launcherExecutable: path.join(root, "installed", "bin", "codexhost"),
-    updaterExecutable: path.join(root, "installed", "libexec", "codexhost-updater"),
+    launcherExecutable: path.join(root, "installed", "bin", "codexplus"),
+    updaterExecutable: path.join(root, "installed", "libexec", "codexplus-updater"),
   };
   for (const filePath of Object.values(files)) {
     await mkdir(path.dirname(filePath), { recursive: true });
@@ -100,7 +100,7 @@ describe("background update manager", () => {
     const npmFiles = {
       nodePath: path.join(root, "node", "node"),
       npmCliPath: path.join(root, "node", "npm-cli.js"),
-      npmLauncherPath: path.join(root, "npm", "bin", "codexhost.js"),
+      npmLauncherPath: path.join(root, "npm", "bin", "codexplus.js"),
     };
     for (const filePath of Object.values(npmFiles)) {
       await mkdir(path.dirname(filePath), { recursive: true });
@@ -205,7 +205,7 @@ describe("background update manager", () => {
       const npmFiles = {
         nodePath: path.join(root, "node", "node"),
         npmCliPath: path.join(root, "node", "npm-cli.js"),
-        npmLauncherPath: path.join(root, "npm", "bin", "codexhost.js"),
+        npmLauncherPath: path.join(root, "npm", "bin", "codexplus.js"),
       };
       for (const filePath of Object.values(npmFiles)) {
         await mkdir(path.dirname(filePath), { recursive: true });
@@ -235,7 +235,7 @@ describe("background update manager", () => {
     const npmFiles = {
       nodePath: path.join(root, "node", "node"),
       npmCliPath: path.join(root, "node", "npm-cli.js"),
-      npmLauncherPath: path.join(root, "npm", "bin", "codexhost.js"),
+      npmLauncherPath: path.join(root, "npm", "bin", "codexplus.js"),
     };
     for (const filePath of Object.values(npmFiles)) {
       await mkdir(path.dirname(filePath), { recursive: true });
@@ -246,7 +246,7 @@ describe("background update manager", () => {
       platform: "darwin",
       randomId: () => "npm-unsynced",
       prefetchNpm: async () => {
-        throw new Error("npm registry does not have codexhost 1.2.3-test.4 yet; retry later");
+        throw new Error("npm registry does not have codexplus 1.2.3-test.4 yet; retry later");
       },
     });
 
@@ -259,10 +259,10 @@ describe("background update manager", () => {
           statusPath = info.statusPath;
         },
       }),
-    ).rejects.toThrow("does not have codexhost");
+    ).rejects.toThrow("does not have codexplus");
     await expect(manager.readStatus(statusPath)).resolves.toMatchObject({
       phase: "failed",
-      error: "npm registry does not have codexhost 1.2.3-test.4 yet; retry later",
+      error: "npm registry does not have codexplus 1.2.3-test.4 yet; retry later",
     });
     // No request means no Updater can be started, so nothing is stopped.
     await expect(readFile(path.join(path.dirname(statusPath), "request-v1.json"))).rejects.toThrow(
@@ -291,11 +291,11 @@ describe("background update manager", () => {
     const prepared = await manager.prepareMacOsDmg({
       ...(await commonOptions(root)),
       artifact: {
-        url: "https://downloads.example.test/codexhost.dmg",
+        url: "https://downloads.example.test/codexplus.dmg",
         sha256: sha256(bytes),
         size: bytes.length,
       },
-      appPath: path.join(root, "Applications", "codexhost.app"),
+      appPath: path.join(root, "Applications", "codexplus.app"),
       onPrepared: () => undefined,
     });
     expect(prepared.installation).toBe("macos-dmg");
@@ -316,11 +316,11 @@ describe("background update manager", () => {
     const prepared = await manager.prepareWindowsInstaller({
       ...(await commonOptions(root)),
       artifact: {
-        url: "https://downloads.example.test/codexhost.exe",
+        url: "https://downloads.example.test/codexplus.exe",
         sha256: sha256(bytes),
         size: bytes.length,
       },
-      installRoot: path.join(root, "Programs", "codexhost"),
+      installRoot: path.join(root, "Programs", "codexplus"),
     });
 
     const artifactPath = prepared.artifactPath;
@@ -332,7 +332,7 @@ describe("background update manager", () => {
       kind: "windows-installer",
       installer_path: prepared.artifactPath,
       artifact_sha256: sha256(bytes),
-      install_root: path.join(root, "Programs", "codexhost"),
+      install_root: path.join(root, "Programs", "codexplus"),
     });
   });
 
@@ -344,11 +344,11 @@ describe("background update manager", () => {
       randomId: () => "macos-fixture",
       download: downloader(bytes),
     });
-    const appPath = path.join(root, "Applications", "codexhost.app");
+    const appPath = path.join(root, "Applications", "codexplus.app");
     const prepared = await manager.prepareMacOsDmg({
       ...(await commonOptions(root)),
       artifact: {
-        url: "https://downloads.example.test/codexhost.dmg",
+        url: "https://downloads.example.test/codexplus.dmg",
         sha256: sha256(bytes),
       },
       appPath,
@@ -371,11 +371,11 @@ describe("background update manager", () => {
       randomId: () => "linux-fixture",
       download: downloader(bytes),
     });
-    const installRoot = path.join(root, "codexhost");
+    const installRoot = path.join(root, "codexplus");
     const prepared = await manager.prepareLinuxArchive({
       ...(await commonOptions(root)),
       artifact: {
-        url: "https://downloads.example.test/codexhost.tar.gz",
+        url: "https://downloads.example.test/codexplus.tar.gz",
         sha256: sha256(bytes),
       },
       installRoot,
@@ -392,7 +392,7 @@ describe("background update manager", () => {
     await expect(
       createBackgroundUpdateManager({ platform: "darwin" }).prepareLinuxArchive({
         ...(await commonOptions(root)),
-        artifact: { url: "https://downloads.example.test/codexhost.tar.gz", sha256: sha256(bytes) },
+        artifact: { url: "https://downloads.example.test/codexplus.tar.gz", sha256: sha256(bytes) },
         installRoot,
       }),
     ).rejects.toThrow("require Linux");
@@ -410,7 +410,7 @@ describe("background update manager", () => {
       windows.prepareWindowsInstaller({
         ...common,
         artifact: {
-          url: "https://downloads.example.test/codexhost.exe",
+          url: "https://downloads.example.test/codexplus.exe",
           sha256: "00".repeat(32),
         },
         installRoot: path.join(root, "install"),
@@ -422,7 +422,7 @@ describe("background update manager", () => {
       macos.prepareMacOsDmg({
         ...common,
         artifact: { url: "http://downloads.example.test/app.dmg", sha256: "00".repeat(32) },
-        appPath: path.join(root, "codexhost.app"),
+        appPath: path.join(root, "codexplus.app"),
       }),
     ).rejects.toThrow("must use HTTPS");
     await expect(
@@ -449,11 +449,11 @@ describe("background update manager", () => {
       manager.prepareMacOsDmg({
         ...common,
         artifact: {
-          url: "https://downloads.example.test/codexhost.dmg",
+          url: "https://downloads.example.test/codexplus.dmg",
           sha256: "00".repeat(32),
           size: 10,
         },
-        appPath: path.join(root, "Applications", "codexhost.app"),
+        appPath: path.join(root, "Applications", "codexplus.app"),
       }),
     ).rejects.toThrow("GitHub download failed");
     await expect(discoverLatestUpdateStatus(common.stateDirectory)).resolves.toMatchObject({

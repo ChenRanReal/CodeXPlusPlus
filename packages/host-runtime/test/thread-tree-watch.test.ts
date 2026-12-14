@@ -1,9 +1,9 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   THREAD_TREE_SNAPSHOT_METHOD,
   THREAD_TREE_WATCH_METHOD,
   threadTreeWatchResultSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { expect, it, vi } from "vitest";
 import { ClientChannelEvents } from "../src/client-channel-events.js";
 import { ThreadTreeWatch } from "../src/thread-tree-watch.js";

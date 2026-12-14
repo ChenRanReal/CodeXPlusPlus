@@ -16,7 +16,7 @@ function fixture(delivery: "newTurn" | "activeTurn" | "official" = "newTurn") {
   const rpc = vi.fn(
     async (method: unknown, params: unknown, options?: unknown): Promise<unknown> => {
       void options;
-      if (method === "codexhost/thread/steering/inspect") return { delivery };
+      if (method === "codexplus/thread/steering/inspect") return { delivery };
       if (method === "turn/steer") {
         events.push("cancel old");
         originalTurn.status = "interrupted";
@@ -161,7 +161,7 @@ describe("external direction changes use normal Desktop start presentation", () 
     expect(f.originalSteer).toHaveBeenCalledWith(...f.args);
     expect(f.manager.startTurn).not.toHaveBeenCalled();
     expect(f.rpc.mock.calls.map(([method]) => method)).toEqual([
-      "codexhost/thread/steering/inspect",
+      "codexplus/thread/steering/inspect",
     ]);
     f.dispose();
   });
@@ -191,7 +191,7 @@ describe("external direction changes use normal Desktop start presentation", () 
     {
       code: -32600,
       message:
-        "Invalid request: unknown variant `codexhost/thread/steering/inspect`, expected one of `thread/read`",
+        "Invalid request: unknown variant `codexplus/thread/steering/inspect`, expected one of `thread/read`",
     },
   ])(
     "uses native steering after a stock app-server rejects steering inspection: %j",
@@ -199,13 +199,13 @@ describe("external direction changes use normal Desktop start presentation", () 
       const f = fixture();
       const original = f.rpc.getMockImplementation();
       f.rpc.mockImplementation(async (method, params, options) => {
-        if (method === "codexhost/thread/steering/inspect") throw error;
-        if (method === "codexhost/thread/ownership/list") {
+        if (method === "codexplus/thread/steering/inspect") throw error;
+        if (method === "codexplus/thread/ownership/list") {
           throw {
             ...(error as object),
             message: String((error as { message: string }).message).replace(
-              "codexhost/thread/steering/inspect",
-              "codexhost/thread/ownership/list",
+              "codexplus/thread/steering/inspect",
+              "codexplus/thread/ownership/list",
             ),
           };
         }
@@ -218,8 +218,8 @@ describe("external direction changes use normal Desktop start presentation", () 
       });
       await expect(f.manager.steerTurn(...f.args)).resolves.toEqual({ turnId: "official" });
       expect(f.rpc.mock.calls.map(([method]) => method)).toEqual([
-        "codexhost/thread/steering/inspect",
-        "codexhost/thread/ownership/list",
+        "codexplus/thread/steering/inspect",
+        "codexplus/thread/ownership/list",
         "thread/read",
       ]);
       expect(f.originalSteer).toHaveBeenCalledWith(...f.args);
@@ -230,14 +230,14 @@ describe("external direction changes use normal Desktop start presentation", () 
 
   it.each([
     { id: "other", modelProvider: "openai", cliVersion: "0.9.0" },
-    { id: "thread", modelProvider: "codexhost", cliVersion: "codexhost" },
+    { id: "thread", modelProvider: "codexplus", cliVersion: "codexplus" },
     { id: "thread", modelProvider: "openai" },
   ])("does not steer when stock ownership cannot prove a native Thread: %j", async (thread) => {
     const f = fixture();
     f.rpc.mockImplementation(async (method) => {
       for (const unsupported of [
-        "codexhost/thread/steering/inspect",
-        "codexhost/thread/ownership/list",
+        "codexplus/thread/steering/inspect",
+        "codexplus/thread/ownership/list",
       ]) {
         if (method === unsupported)
           throw { code: -32600, message: `Invalid request: unknown variant \`${unsupported}\`` };
@@ -321,7 +321,7 @@ describe("external direction changes use normal Desktop start presentation", () 
     waiting.resolve(undefined);
     await expect(result).rejects.toThrow("disposed");
     expect(f.rpc.mock.calls.map(([method]) => method)).toEqual([
-      "codexhost/thread/steering/inspect",
+      "codexplus/thread/steering/inspect",
     ]);
   });
 
@@ -355,7 +355,7 @@ describe("external direction changes use normal Desktop start presentation", () 
     await expect(f.manager.steerTurn(...f.args)).rejects.toThrow("steering unavailable");
     expect(f.originalSteer).not.toHaveBeenCalled();
     f.rpc.mockImplementation(async (method) => {
-      if (method === "codexhost/thread/steering/inspect") return { delivery: "newTurn" };
+      if (method === "codexplus/thread/steering/inspect") return { delivery: "newTurn" };
       throw new Error("cancel failed");
     });
     await expect(f.manager.steerTurn(...f.args)).rejects.toThrow("cancel failed");
@@ -368,7 +368,7 @@ describe("external direction changes use normal Desktop start presentation", () 
     f.rpc.mockRejectedValueOnce({ code: -32600, message: "Invalid request: invalid params" });
     await expect(f.manager.steerTurn(...f.args)).rejects.toMatchObject({ code: -32600 });
     expect(f.rpc.mock.calls.map(([method]) => method)).toEqual([
-      "codexhost/thread/steering/inspect",
+      "codexplus/thread/steering/inspect",
     ]);
     expect(f.originalSteer).not.toHaveBeenCalled();
     f.dispose();
@@ -379,12 +379,12 @@ describe("steer delivery handshake", () => {
   it("asks the Host with the steered text and names newTurn on the replacement request", async () => {
     const f = fixture();
     await f.manager.steerTurn(...f.args);
-    expect(f.rpc).toHaveBeenCalledWith("codexhost/thread/steering/inspect", {
+    expect(f.rpc).toHaveBeenCalledWith("codexplus/thread/steering/inspect", {
       threadId: "thread",
       text: "new input",
     });
     const steer = f.rpc.mock.calls.find(([method]) => method === "turn/steer");
-    expect(steer?.[1]).toMatchObject({ codexhostSteerDelivery: "newTurn" });
+    expect(steer?.[1]).toMatchObject({ codexplusSteerDelivery: "newTurn" });
     f.dispose();
   });
 
@@ -400,11 +400,11 @@ describe("steer delivery handshake", () => {
     });
     await expect(f.manager.steerTurn(...f.args)).resolves.toEqual({ turnId: "old" });
     const steer = f.rpc.mock.calls.find(([method]) => method === "turn/steer");
-    expect(steer?.[1]).toMatchObject({ codexhostSteerDelivery: "activeTurn" });
+    expect(steer?.[1]).toMatchObject({ codexplusSteerDelivery: "activeTurn" });
     expect(f.manager.startTurn).not.toHaveBeenCalled();
     // A later steer outside this presentation is not tagged.
     await f.manager.sendRequest("turn/steer", { threadId: "thread", input: [] });
-    expect(f.rpc.mock.calls.at(-1)?.[1]).not.toHaveProperty("codexhostSteerDelivery");
+    expect(f.rpc.mock.calls.at(-1)?.[1]).not.toHaveProperty("codexplusSteerDelivery");
     f.dispose();
   });
 
@@ -412,10 +412,10 @@ describe("steer delivery handshake", () => {
     const f = fixture();
     const original = f.rpc.getMockImplementation();
     f.rpc.mockImplementation(async (method, params, options) => {
-      if (method === "codexhost/thread/steering/inspect") {
+      if (method === "codexplus/thread/steering/inspect") {
         throw { code: -32601, message: "Method not found" };
       }
-      if (method === "codexhost/thread/ownership/list") {
+      if (method === "codexplus/thread/ownership/list") {
         return { threads: [{ threadId: "thread", owner: "external", harnessId: "claude-code" }] };
       }
       return original?.(method, params, options);
@@ -430,10 +430,10 @@ describe("steer delivery handshake", () => {
     const f = fixture();
     const original = f.rpc.getMockImplementation();
     f.rpc.mockImplementation(async (method, params, options) => {
-      if (method === "codexhost/thread/steering/inspect") {
+      if (method === "codexplus/thread/steering/inspect") {
         throw { code: -32601, message: "Method not found" };
       }
-      if (method === "codexhost/thread/ownership/list") {
+      if (method === "codexplus/thread/ownership/list") {
         return { threads: [{ threadId: "thread", owner: "codex" }] };
       }
       return original?.(method, params, options);

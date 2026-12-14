@@ -97,7 +97,7 @@
 
 ```text
 设置页（Console / Desktop）
-   │ codexhost/usage/statistics/{get,overview,progress}
+   │ codexplus/usage/statistics/{get,overview,progress}
    ▼
 Host Runtime: UsageStatistics（新模块）
    ├─ 启动后延迟预热；结果按范围缓存，超过 10 秒在后台重读

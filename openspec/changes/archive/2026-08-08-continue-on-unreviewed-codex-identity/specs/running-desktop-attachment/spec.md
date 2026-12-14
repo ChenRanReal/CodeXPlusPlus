@@ -32,4 +32,4 @@ Launcher SHALL在兼容warning已确认、被本地相同指纹确认抑制或�
 #### Scenario: 原版Codex启动前清理
 - **WHEN** 用户选择使用原版Codex
 - **THEN** Launcher SHALL确保本次Controller、Shim、Host和受管Desktop已停止且Runtime Descriptor未发布
-- **AND** 官方Desktop新进程 MUST NOT继承 `CODEX_CLI_PATH` 或任何 `CODEXHOST_*` 受管环境
+- **AND** 官方Desktop新进程 MUST NOT继承 `CODEX_CLI_PATH` 或任何 `CODEXPLUS_*` 受管环境

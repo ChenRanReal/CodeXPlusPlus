@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import { configureSubagentEvent } from "@codexhost/harness-adapter";
-import { hostItemIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { configureSubagentEvent } from "@codexplus/harness-adapter";
+import { hostItemIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 const parent = { model: "parent-model", reasoningEffort: "high" };
 import { OmpSubagentLifecycle } from "../src/omp-subagent-lifecycle.js";
 
-import type { HostEvent } from "@codexhost/harness-adapter";
+import type { HostEvent } from "@codexplus/harness-adapter";
 it("preserves native omp child configuration through lifecycle updates", () => {
   const events: HostEvent[] = [];
   const lifecycle = new OmpSubagentLifecycle({

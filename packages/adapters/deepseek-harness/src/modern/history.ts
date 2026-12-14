@@ -16,8 +16,8 @@ import type {
   HostTurnSnapshot,
   HostUsage,
   TurnOutcome,
-} from "@codexhost/harness-adapter";
-import { rewriteLocalMediaMarkdown } from "@codexhost/harness-adapter/local-media-markdown";
+} from "@codexplus/harness-adapter";
+import { rewriteLocalMediaMarkdown } from "@codexplus/harness-adapter/local-media-markdown";
 import {
   harnessIdSchema,
   hostItemIdSchema,
@@ -31,7 +31,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   encodeDeepSeekHarnessModelRef,

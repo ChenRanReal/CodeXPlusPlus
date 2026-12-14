@@ -195,5 +195,5 @@ Web Push 订阅 SHALL 关联到创建它的 token。启用认证后，没有归�
 - **THEN** 局域网设备无法连接
 
 #### Scenario: 发行版默认
-- **WHEN** 用户第一次运行 `codexhost web`
+- **WHEN** 用户第一次运行 `codexplus web`
 - **THEN** 局域网设备无法连接，直到用户开启直连或用 `--host` 指定

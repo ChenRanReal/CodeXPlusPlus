@@ -11,8 +11,8 @@ use std::time::Duration;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 use std::os::unix::net::UnixListener;
 
-use codexhost_platform::{CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV};
-use codexhost_shim::{HOST_NODE_PATH_ENV, HOST_RUNTIME_PATH_ENV};
+use codexplus_platform::{CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV};
+use codexplus_shim::{HOST_NODE_PATH_ENV, HOST_RUNTIME_PATH_ENV};
 
 fn environment_u64(name: &str, default: u64) -> u64 {
     env::var(name)
@@ -126,7 +126,7 @@ fn run_orphan_shim_launcher() -> bool {
         .env_remove("FAKE_CODEX_ORPHAN_KEEP_DESKTOP")
         .env_remove("FAKE_CODEX_ORPHAN_USE_HOST_RUNTIME")
         .env(STOCK_CODEX_PATH_ENV, &runtime_path)
-        .env("CODEXHOST_DATA_DIR", data_directory)
+        .env("CODEXPLUS_DATA_DIR", data_directory)
         .env("FAKE_CODEX_HOST_RUNTIME_READY", runtime_ready)
         .stdin(if keep_desktop_alive {
             Stdio::piped()

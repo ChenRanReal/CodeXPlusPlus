@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
-import type { HarnessLocalNotification } from "@codexhost/harness-adapter/plugin";
-import type { HarnessAutoUpdateCompleted } from "@codexhost/shared-contracts";
+import type { HarnessLocalNotification } from "@codexplus/harness-adapter/plugin";
+import type { HarnessAutoUpdateCompleted } from "@codexplus/shared-contracts";
 
 type SpawnLauncher = (
   command: string,
@@ -80,13 +80,13 @@ export function createLauncherNotifier(
   spawnLauncher: SpawnLauncher = (command, arguments_, options) =>
     spawn(command, arguments_, options),
 ): ((notification: HarnessLocalNotification) => Promise<void>) | undefined {
-  if (environment.CODEXHOST_REMOTE_SSH_MANAGED === "1") return undefined;
-  const launcher = environment.CODEXHOST_LAUNCHER_EXECUTABLE;
+  if (environment.CODEXPLUS_REMOTE_SSH_MANAGED === "1") return undefined;
+  const launcher = environment.CODEXPLUS_LAUNCHER_EXECUTABLE;
   if (!launcher || !path.isAbsolute(launcher)) return undefined;
   const launcherEnvironment = Object.fromEntries(
     Object.entries(environment).filter(([name]) => {
       const normalized = name.toUpperCase();
-      return normalized !== "CODEX_CLI_PATH" && !normalized.startsWith("CODEXHOST_");
+      return normalized !== "CODEX_CLI_PATH" && !normalized.startsWith("CODEXPLUS_");
     }),
   );
 
@@ -106,7 +106,7 @@ export function createLauncherNotifier(
           windowsHide: true,
         });
       } catch {
-        reject(new Error("codexhost native notifier could not start"));
+        reject(new Error("codexplus native notifier could not start"));
         return;
       }
       let settled = false;
@@ -119,18 +119,18 @@ export function createLauncherNotifier(
         if (error) reject(error);
         else resolve();
       };
-      const onError = (): void => finish(new Error("codexhost native notifier failed"));
+      const onError = (): void => finish(new Error("codexplus native notifier failed"));
       const onExit = (code: number | null): void =>
-        finish(code === 0 ? undefined : new Error("codexhost native notifier failed"));
+        finish(code === 0 ? undefined : new Error("codexplus native notifier failed"));
       const timeout = setTimeout(() => {
         child.kill();
-        finish(new Error("codexhost native notifier timed out"));
+        finish(new Error("codexplus native notifier timed out"));
       }, NOTIFY_TIMEOUT_MS);
       child.once("error", onError);
       child.once("exit", onExit);
       if (!child.stdin) {
         child.kill();
-        finish(new Error("codexhost native notifier failed"));
+        finish(new Error("codexplus native notifier failed"));
         return;
       }
       child.stdin.once("error", onError);

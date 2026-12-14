@@ -5,11 +5,11 @@ Launcher compatibility guidance SHALL NOT present Title Policy structure failure
 
 #### Scenario: Controller正在恢复Renderer能力
 - **WHEN** 当前Controller无法完成Title、Agent、Draft或inspection安装但保持运行重试
-- **THEN** Launcher SHALL继续受管codexhost启动且不显示兼容弹窗
+- **THEN** Launcher SHALL继续受管codexplus启动且不显示兼容弹窗
 - **AND** SHALL NOT因该状态调用兼容专用更新检查、写入兼容确认或自动切换原版Codex
 
 ### Requirement: 兼容诊断 SHALL 有界且脱敏
-技术诊断 SHALL只包含 Desktop/codexhost版本、能力、稳定reason code以及必要结构状态。Launcher MUST NOT为Renderer兼容状态生成用户提示或持久化确认。诊断 MUST NOT包含Prompt、Transcript、Model值、Thread/Request ID、函数源码、凭据或用户路径。
+技术诊断 SHALL只包含 Desktop/codexplus版本、能力、稳定reason code以及必要结构状态。Launcher MUST NOT为Renderer兼容状态生成用户提示或持久化确认。诊断 MUST NOT包含Prompt、Transcript、Model值、Thread/Request ID、函数源码、凭据或用户路径。
 
 #### Scenario: warning 被记录和展示
 - **WHEN** Controller记录Renderer集成恢复失败
@@ -27,7 +27,7 @@ Launcher compatibility guidance SHALL NOT present Title Policy structure failure
 ### Requirement: 兼容提示 SHALL 提供三个固定操作
 **Reason**: 兼容提示不再存在，其专用继续、更新和切换原版操作没有生产触发路径。
 
-**Migration**: 正常codexhost更新继续通过Settings更新界面提供；官方Codex fallback和独立启动行为保持现有非弹窗路径。
+**Migration**: 正常codexplus更新继续通过Settings更新界面提供；官方Codex fallback和独立启动行为保持现有非弹窗路径。
 
 ### Requirement: 相同 warning 确认 SHALL 按本地指纹记忆
 **Reason**: 生产Controller不再生成warning，因此本地确认文件没有可达消费者。

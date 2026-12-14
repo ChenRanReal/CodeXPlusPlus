@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { parseDistributionMetadata, type DistributionMetadata } from "@codexhost/update-manager";
+import { parseDistributionMetadata, type DistributionMetadata } from "@codexplus/update-manager";
 
 import { LAUNCHER_EXECUTABLE_ENV } from "./paths.js";
 
@@ -45,7 +45,7 @@ export interface ConsoleInstallation {
 export async function readDistribution(appDirectory: string): Promise<DistributionMetadata | null> {
   try {
     return parseDistributionMetadata(
-      JSON.parse(await readFile(path.join(appDirectory, "codexhost-distribution.json"), "utf8")),
+      JSON.parse(await readFile(path.join(appDirectory, "codexplus-distribution.json"), "utf8")),
     );
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
@@ -60,9 +60,9 @@ export function installedLauncherCandidates(
 ): string[] {
   const resourcesRoot = path.dirname(appDirectory);
   const suffix = platform === "win32" ? ".exe" : "";
-  const candidates = [path.join(resourcesRoot, "bin", `codexhost${suffix}`)];
+  const candidates = [path.join(resourcesRoot, "bin", `codexplus${suffix}`)];
   if (platform === "darwin" && path.basename(resourcesRoot) === "Resources") {
-    candidates.unshift(path.join(path.dirname(resourcesRoot), "MacOS", "codexhost"));
+    candidates.unshift(path.join(path.dirname(resourcesRoot), "MacOS", "codexplus"));
   }
   return candidates;
 }
@@ -134,8 +134,8 @@ export function launchCommand(
   environment: NodeJS.ProcessEnv = process.env,
 ): LaunchCommand | null {
   if (installation.distribution?.distribution === "npm") {
-    const node = environment.CODEXHOST_NPM_NODE_PATH;
-    const wrapper = environment.CODEXHOST_NPM_LAUNCHER_PATH;
+    const node = environment.CODEXPLUS_NPM_NODE_PATH;
+    const wrapper = environment.CODEXPLUS_NPM_LAUNCHER_PATH;
     if (node && wrapper && path.isAbsolute(node) && path.isAbsolute(wrapper)) {
       return { command: node, args: [wrapper] };
     }

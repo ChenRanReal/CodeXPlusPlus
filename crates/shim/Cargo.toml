@@ -1,5 +1,5 @@
 [package]
-name = "codexhost-shim"
+name = "codexplus-shim"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,11 +9,11 @@ publish.workspace = true
 test-utils = []
 
 [[bin]]
-name = "codexhost-shim"
+name = "codexplus-shim"
 path = "src/main.rs"
 
 [[bin]]
-name = "codexhost-node-repl"
+name = "codexplus-node-repl"
 path = "src/node_repl_main.rs"
 
 [[bin]]
@@ -22,7 +22,7 @@ path = "tests/fixtures/fake-codex-cli.rs"
 required-features = ["test-utils"]
 
 [dependencies]
-codexhost-platform = { path = "../platform" }
+codexplus-platform = { path = "../platform" }
 fs2 = "0.4.3"
 
 [target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]

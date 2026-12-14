@@ -7,14 +7,14 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, it } from "vitest";
-import { jsonObjectSchema, type JsonObject } from "@codexhost/shared-contracts";
+import { jsonObjectSchema, type JsonObject } from "@codexplus/shared-contracts";
 import { object } from "../src/counters.js";
 import { createUsageStatisticsAdapter } from "../src/plugin.js";
-import type { HarnessSessionUsageObservation } from "@codexhost/harness-adapter/plugin";
+import type { HarnessSessionUsageObservation } from "@codexplus/harness-adapter/plugin";
 
 // Explicit opt-in only. Runs a real app-server against a loopback Responses fixture;
 // no real credentials, upstream model requests, shell tools or paid inference.
-const binary = process.env.CODEXHOST_TEST_CODEX;
+const binary = process.env.CODEXPLUS_TEST_CODEX;
 it.skipIf(!binary)(
   "native raw completion precedes tool waiting and measures multiple responses",
   async () => {
@@ -223,7 +223,7 @@ it.skipIf(!binary)(
     lines.on("line", onLine);
     try {
       const initializeParams = {
-        clientInfo: { name: "codexhost-usage-fixture", version: "1" },
+        clientInfo: { name: "codexplus-usage-fixture", version: "1" },
         capabilities: {
           experimentalApi: true,
           // Desktop excludes these notifications and sets raw events false on new Threads.

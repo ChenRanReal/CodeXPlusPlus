@@ -14,7 +14,7 @@ A `HarnessAdapter` MAY expose a strict browser-safe Permission Mode catalog toge
 
 - **WHEN** DeepSeek Harness inspection finds a valid V4 `permissionPresets/catalog` value
 - **THEN** it SHALL derive the Permission Mode IDs, order, labels, and default from the catalog's options and default
-- **AND** codexhost SHALL NOT hardcode the deployment's preset catalog
+- **AND** codexplus SHALL NOT hardcode the deployment's preset catalog
 
 #### Scenario: Pi has no native Permission Mode
 

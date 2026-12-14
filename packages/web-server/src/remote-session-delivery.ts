@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   remoteDeliveryReplySchema,
   type RemoteSessionOperation,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { z } from "zod";
 import { RpcError } from "./transport.ts";
 

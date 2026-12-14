@@ -12,7 +12,7 @@ import {
   type ModelPriceDefaultResult,
   type ModelPriceOverrides,
   type ModelPriceOverridesSet,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { parseModelPriceOverrides, type ModelPriceCatalog } from "./model-prices.js";
 

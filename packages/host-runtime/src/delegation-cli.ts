@@ -1,4 +1,4 @@
-import type { JsonValue } from "@codexhost/protocol-core";
+import type { JsonValue } from "@codexplus/protocol-core";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import type { Readable, Writable } from "node:stream";
@@ -136,7 +136,7 @@ async function requestRuntime(input: {
     throw new DelegationControlError(
       "RUNTIME_UNREACHABLE",
       kind === "client"
-        ? "Host Runtime could not be reached through the external client listener. Check that codexhost is running and the listener port is not turned off."
+        ? "Host Runtime could not be reached through the external client listener. Check that codexplus is running and the listener port is not turned off."
         : "Host Runtime could not be reached. If this command runs inside native Codex, use a session sandbox that permits local Runtime connections or run the command explicitly outside the sandbox.",
       { cause: error instanceof Error ? error.message : String(error) },
     );
@@ -219,7 +219,7 @@ export async function runDelegationCli(input: {
       const arguments_ = input.arguments.slice(1);
       if (arguments_.length === 1 && ["--help", "-h"].includes(arguments_[0] ?? "")) {
         output.write(
-          `codexhost ${group}${group === "user_todo_list" ? "" : " --input-file <json-file|->"}\n`,
+          `codexplus ${group}${group === "user_todo_list" ? "" : " --input-file <json-file|->"}\n`,
         );
         return 0;
       }
@@ -1634,7 +1634,7 @@ export async function runDelegationCli(input: {
     }
     throw new DelegationControlError(
       "INVALID_ARGUMENT",
-      "Unknown delegation command. Run 'codexhost delegate --help'.",
+      "Unknown delegation command. Run 'codexplus delegate --help'.",
     );
   } catch (error) {
     const normalized =

@@ -9,9 +9,9 @@ import {
 import { harnessPermissionModeIdSchema } from "./harness-permission-modes.js";
 import { harnessIdSchema } from "./ids.js";
 
-export const HARNESS_PREFERENCES_GET_METHOD = "codexhost/harness/preferences/get";
-export const HARNESS_PREFERENCES_PATCH_METHOD = "codexhost/harness/preferences/patch";
-export const HARNESS_PREFERENCES_CHANGED_METHOD = "codexhost/harness/preferences/changed";
+export const HARNESS_PREFERENCES_GET_METHOD = "codexplus/harness/preferences/get";
+export const HARNESS_PREFERENCES_PATCH_METHOD = "codexplus/harness/preferences/patch";
+export const HARNESS_PREFERENCES_CHANGED_METHOD = "codexplus/harness/preferences/changed";
 export const harnessPreferenceScopeSchema = z.string().regex(/^external$/u);
 const preferenceHarnessKey = harnessIdSchema.transform((id) => String(id));
 export const harnessDefaultConfigurationSchema = z

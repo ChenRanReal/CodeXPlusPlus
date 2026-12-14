@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectHistoricalTurn } from "@codexhost/protocol-core";
+import { projectHistoricalTurn } from "@codexplus/protocol-core";
 
 import { projectModernHistory } from "../../src/modern/history.js";
 import type { ModernJournalEvent } from "../../src/modern/journal.js";

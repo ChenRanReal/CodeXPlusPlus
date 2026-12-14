@@ -72,8 +72,8 @@
 
 ## 怎么用
 
-    npm install -g @codexhost/cli
-    codexhost
+    npm install -g @codexplus/cli
+    codexplus
 
 打开后在任意会话的输入框里输入 `#` 就能看到。
 

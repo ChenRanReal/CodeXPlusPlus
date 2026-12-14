@@ -18,7 +18,7 @@ The normal Settings update flow independently calls the Host update operations a
 
 - Do not remove or relax CDP/Renderer compatibility probes.
 - Do not change recovery timing, Harness routing, official Codex fallback, or controlled-instance attachment.
-- Do not remove normal codexhost update operations from Settings.
+- Do not remove normal codexplus update operations from Settings.
 - Do not add replacement notifications, toasts, or dialogs.
 - Do not delete historical archived OpenSpec changes.
 

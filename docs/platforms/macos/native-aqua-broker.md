@@ -39,20 +39,20 @@ See [external Thread prewarm ownership](../../architecture/harness-plugin-runtim
 Rust manages the service lifecycle:
 
 ```sh
-codexhost broker install --harness <plugin-id>
-codexhost broker status --harness <plugin-id>
-codexhost broker stop --harness <plugin-id>
-codexhost broker uninstall --harness <plugin-id>
+codexplus broker install --harness <plugin-id>
+codexplus broker status --harness <plugin-id>
+codexplus broker stop --harness <plugin-id>
+codexplus broker uninstall --harness <plugin-id>
 ```
 
 The installed candidate's launcher supplies its Node/runtime paths; explicit
 `--node` and `--host-runtime` options are also supported. Without `--harness`,
 the commands still select Claude Code and preserve the legacy label, paths and
 wire protocol. Other plugins have distinct
-`ai.bytepioneer.codexhost.<plugin-id>-broker` LaunchAgents and
-`~/.codexhost/harness-broker/<plugin-id>-broker-v1.{json,sock}` resources.
+`ai.bytepioneer.codexplus.<plugin-id>-broker` LaunchAgents and
+`~/.codexplus/harness-broker/<plugin-id>-broker-v1.{json,sock}` resources.
 
-On macOS, a successful `codexhost remote install`, `stop`, `status` or `uninstall`
+On macOS, a successful `codexplus remote install`, `stop`, `status` or `uninstall`
 applies the same broker command to every brokered plugin (Claude Code, CodeBuddy,
 WorkBuddy and Cursor CLI). Every broker runs even if an earlier one fails, and the
 command reports the first failure.
@@ -75,7 +75,7 @@ Brokers run only while needed:
 
 None of this is shown to users: the connection list reports only the Harness status.
 If a broker cannot be started, for example because no desktop user is logged in,
-the error names the plugin and the `codexhost broker install --harness <plugin-id>`
+the error names the plugin and the `codexplus broker install --harness <plugin-id>`
 command that registers it again.
 
 The Host loads a plugin with `managedRemoteHost: true` for managed remote
@@ -101,8 +101,8 @@ stays absent; failed reads keep the last valid snapshot. The Renderer and local
 Claude Code quota path are unchanged.
 
 New clients may opt into forwarding the Host's scoped delegation environment:
-`CODEXHOST_CLI_PATH`, `CODEXHOST_RUNTIME_ENDPOINT`, `CODEXHOST_RUNTIME_TOKEN`, and
-`CODEXHOST_THREAD_ID`. HOME, PATH, loader variables and native credentials cannot
+`CODEXPLUS_CLI_PATH`, `CODEXPLUS_RUNTIME_ENDPOINT`, `CODEXPLUS_RUNTIME_TOKEN`, and
+`CODEXPLUS_THREAD_ID`. HOME, PATH, loader variables and native credentials cannot
 be supplied through this mechanism. The managed remote Claude plugin opts in,
 including the scoped Node executable used by the CLI, so its shell tools can
 read/delegate through the owning Host. Other broker clients retain their default

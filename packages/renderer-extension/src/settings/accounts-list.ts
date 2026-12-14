@@ -1,6 +1,6 @@
-import type { CodexAccountSummary, HarnessAccountListResult } from "@codexhost/shared-contracts";
+import type { CodexAccountSummary, HarnessAccountListResult } from "@codexplus/shared-contracts";
 
-import type { HarnessPluginDescriptor } from "@codexhost/shared-contracts";
+import type { HarnessPluginDescriptor } from "@codexplus/shared-contracts";
 import { createRendererAgentIcon } from "../renderer-agent-icon.js";
 import { codexAccountDisplayName } from "../renderer-codex-account-options.js";
 import {

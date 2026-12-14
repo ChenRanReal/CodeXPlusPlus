@@ -1,7 +1,7 @@
 import { open } from "node:fs/promises";
 import { StringDecoder } from "node:string_decoder";
 
-import type { HostEvent, HostItemOutcome } from "@codexhost/harness-adapter";
+import type { HostEvent, HostItemOutcome } from "@codexplus/harness-adapter";
 
 import type { ClaudeTurnEvent } from "./transport.js";
 import type { ClaudeDetachedCommand } from "./tool-lifecycle.js";

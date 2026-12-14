@@ -1,12 +1,12 @@
 import { posix } from "node:path";
 import { Script } from "node:vm";
-import { readHostExtensionAsset } from "@codexhost/harness-plugin-files";
+import { readHostExtensionAsset } from "@codexplus/harness-plugin-files";
 import {
   DESKTOP_EXTENSION_SNAPSHOT_MAX_BYTES,
   hostExtensionCanonicalPath,
   hostExtensionResourcePathSchema,
   type HostExtensionManifest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 // Use the pure-JS browser distribution lazily; zero-extension hosts avoid parser initialization.
 import type { RollupError } from "@rollup/browser";
 
@@ -17,7 +17,7 @@ interface ModulePackage {
   manifest: HostExtensionManifest;
 }
 
-const VIRTUAL = "\0codexhost:";
+const VIRTUAL = "\0codexplus:";
 const MAX_MODULES = 256;
 
 function resolveModule(importer: string, specifier: string): string {
@@ -50,7 +50,7 @@ export async function linkRendererExtensionModule(
 ): Promise<string> {
   if (entry !== manifest.page?.entry && entry !== manifest.widget?.entry)
     throw new Error(`Not a declared page or widget entry: ${entry}`);
-  const base = `codexhost-extension://${id}/${activationId}/${digest}/`;
+  const base = `codexplus-extension://${id}/${activationId}/${digest}/`;
   const backend = manifest.backend && hostExtensionCanonicalPath(manifest.backend.entry);
   let bytes = 0;
   let count = 0;

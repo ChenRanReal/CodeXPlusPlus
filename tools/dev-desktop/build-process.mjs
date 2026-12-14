@@ -14,7 +14,7 @@ export function runBuildProcess(
       stdio: ["ignore", "pipe", "pipe"],
       env: environment,
       // Isolate build descendants from the terminal's group. Signals below are
-      // forwarded to this group only, never to another codexhost instance.
+      // forwarded to this group only, never to another codexplus instance.
       detached: process.platform !== "win32",
       windowsHide: false,
     });

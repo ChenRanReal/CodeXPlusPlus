@@ -96,7 +96,7 @@ export async function restartDevelopmentPreview(
     options["ch-data"] ??
       (options["ch-control-directory"]
         ? dirname(resolve(options["ch-control-directory"]))
-        : join(homedir(), ".codexhost")),
+        : join(homedir(), ".codexplus")),
   );
   const payload = await snapshot(distribution, data);
   const runtime = resolve(options["ch-host-runtime"] ?? join(payload, "app/host-runtime.mjs"));
@@ -110,11 +110,11 @@ export async function restartDevelopmentPreview(
   });
   await stopWeb(join(distribution, "app/server.mjs"), options.port ?? "4400");
   if (!restart) return;
-  console.log("codexhost web: restarting shared Host; running tasks will be interrupted");
+  console.log("codexplus web: restarting shared Host; running tasks will be interrupted");
   await run(
     resolve(
       options["ch-launcher"] ??
-        join(payload, "native", process.platform === "win32" ? "codexhost.exe" : "codexhost"),
+        join(payload, "native", process.platform === "win32" ? "codexplus.exe" : "codexplus"),
     ),
     [
       "host",

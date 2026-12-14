@@ -2,12 +2,12 @@
 
 ### Requirement: Remote Host SHALL use Codex's native SSH control transport
 
-On macOS and Linux, codexhost SHALL recognize a Codex `app-server --listen unix://` invocation, own the resolved Unix control socket, accept Codex WebSocket connections, and create one Host session per connection. The native Shim SHALL forward `app-server proxy` and other app-server management commands to stock Codex without entering Host Runtime.
+On macOS and Linux, codexplus SHALL recognize a Codex `app-server --listen unix://` invocation, own the resolved Unix control socket, accept Codex WebSocket connections, and create one Host session per connection. The native Shim SHALL forward `app-server proxy` and other app-server management commands to stock Codex without entering Host Runtime.
 
 #### Scenario: Desktop connects through the stock proxy
 
 - **WHEN** Codex Desktop starts a remote app-server listener and then runs `codex app-server proxy`
-- **THEN** the proxy transports the Desktop WebSocket handshake and protocol frames to the codexhost-owned Unix socket
+- **THEN** the proxy transports the Desktop WebSocket handshake and protocol frames to the codexplus-owned Unix socket
 - **AND** the resulting Host session can inspect and start a Harness installed on that SSH host
 - **AND** the proxy invocation does not recursively start another Host Runtime
 
@@ -33,13 +33,13 @@ The Host SHALL start the selected Harness with the remote cwd, remote command, a
 
 ### Requirement: Remote installation SHALL be isolated and reversible
 
-`codexhost remote install` SHALL create a managed native Shim entrypoint in a dedicated `CODEX_INSTALL_DIR`, record the installed entrypoint's SHA-256 digest, add one bounded environment export block to the appropriate non-interactive shell startup file, back up that file before changing it, and preserve the existing Codex entrypoint. It SHALL refuse unmanaged entrypoint conflicts and SHALL migrate its legacy managed shell wrapper in place. In that managed environment, only an invocation containing exactly one default `app-server --listen unix://` listener and no stdio mode SHALL detach from the SSH bootstrap after a newly created expected socket accepts a connection; proxy, stdio, duplicate-listener, custom-listener, and ordinary Codex invocations SHALL retain their foreground lifecycle. `status` SHALL report missing, modified, malformed, or legacy managed resources as degraded. Install and uninstall SHALL remain fail-closed for a malformed managed profile block. `uninstall` SHALL remove only an integrity-verified managed entrypoint, manifest, and profile block while preserving backups and remote Host data.
+`codexplus remote install` SHALL create a managed native Shim entrypoint in a dedicated `CODEX_INSTALL_DIR`, record the installed entrypoint's SHA-256 digest, add one bounded environment export block to the appropriate non-interactive shell startup file, back up that file before changing it, and preserve the existing Codex entrypoint. It SHALL refuse unmanaged entrypoint conflicts and SHALL migrate its legacy managed shell wrapper in place. In that managed environment, only an invocation containing exactly one default `app-server --listen unix://` listener and no stdio mode SHALL detach from the SSH bootstrap after a newly created expected socket accepts a connection; proxy, stdio, duplicate-listener, custom-listener, and ordinary Codex invocations SHALL retain their foreground lifecycle. `status` SHALL report missing, modified, malformed, or legacy managed resources as degraded. Install and uninstall SHALL remain fail-closed for a malformed managed profile block. `uninstall` SHALL remove only an integrity-verified managed entrypoint, manifest, and profile block while preserving backups and remote Host data.
 
 #### Scenario: OpenCodex already owns the normal Codex command
 
 - **GIVEN** the remote user's normal `codex` entrypoint is an OpenCodex or another managed wrapper
 - **WHEN** remote installation is supplied the absolute official stock Codex executable
-- **THEN** Codex Desktop's future SSH commands use the independent native codexhost entrypoint through `CODEX_INSTALL_DIR`
+- **THEN** Codex Desktop's future SSH commands use the independent native codexplus entrypoint through `CODEX_INSTALL_DIR`
 - **AND** the normal Codex/OpenCodex entrypoint and configuration remain unchanged
 
 #### Scenario: Desktop backgrounds the remote listener
@@ -85,7 +85,7 @@ The Host SHALL start the selected Harness with the remote cwd, remote command, a
 
 The remote native entrypoint SHALL use a dedicated Mapping Store data directory and SHALL not initialize Launcher-owned update state without a Launcher runtime contract.
 
-#### Scenario: A local codexhost instance is already running on the development host
+#### Scenario: A local codexplus instance is already running on the development host
 
 - **WHEN** Codex Desktop also opens a remote SSH Host on that machine
 - **THEN** both Host processes acquire separate Mapping Store locks
@@ -105,7 +105,7 @@ Renderer draft routing SHALL accept any active non-empty Codex host ID, bind the
 #### Scenario: User switches from local to remote workspace
 
 - **WHEN** the active composer changes from the local host to an SSH host
-- **THEN** codexhost installs the draft policy on the SSH host's active request manager
+- **THEN** codexplus installs the draft policy on the SSH host's active request manager
 - **AND** the selected Harness carrier is applied to the remote `thread/start`
 - **AND** the former local policy is not treated as ownership of the remote composer
 

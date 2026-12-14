@@ -29,8 +29,8 @@ Relay 服务器只负责**原样转发加密后的 TLS 字节流**。HTTPS 证�
 SSH 登录服务器，把 `example.com` 换成你的域名：
 
 ```bash
-git clone https://github.com/BytePioneer-AI/codex-host.git /opt/codexhost
-cd /opt/codexhost/packages/remote-relay/deploy
+git clone https://github.com/BytePioneer-AI/codex-host.git /opt/codexplus
+cd /opt/codexplus/packages/remote-relay/deploy
 echo "RELAY_DOMAIN=example.com" > .env
 docker compose up -d --build
 ```
@@ -39,7 +39,7 @@ Docker Compose 会直接从源码构建并启动服务（宿主机不需要装 N
 
 ### 2. 在电脑上启用中转
 
-1. 打开电脑上的 Web 端（`codexhost web`），进入 **「设置 → 连接设备」**。
+1. 打开电脑上的 Web 端（`codexplus web`），进入 **「设置 → 连接设备」**。
 2. 选择 **「自建加密中转」**。
 3. **中转域名**填根域名（如 `example.com`，不要带 `https://` 或 `relay.`），**设备名称**填子域名前缀（如 `my-mac`）。
 4. 点击 **「启用中转」**。等待约半分钟证书签发完成后，用手机扫码即可通过 `https://my-mac.example.com` 访问。

@@ -21,7 +21,7 @@ export function nativeModuleCatalogExpression(
   complete: boolean,
   owner: string,
 ): string {
-  return `Object.defineProperty(globalThis, '__codexhostLoadedModulesV1', {
+  return `Object.defineProperty(globalThis, '__codexplusLoadedModulesV1', {
     configurable: true,
     value: Object.freeze({ owner: ${JSON.stringify(owner)}, documentUrl: location.href, complete: ${complete}, urls: Object.freeze(${JSON.stringify(urls)}) })
   }); void 0`;
@@ -156,7 +156,7 @@ export async function installRendererLoadedModules(
     for (const uniqueId of contexts.keys())
       void renderer
         .command("Runtime.evaluate", {
-          expression: `if (globalThis.__codexhostLoadedModulesV1 === undefined || globalThis.__codexhostLoadedModulesV1?.owner === ${JSON.stringify(owner)}) { ${nativeModuleCatalogExpression([], false, owner)} }`,
+          expression: `if (globalThis.__codexplusLoadedModulesV1 === undefined || globalThis.__codexplusLoadedModulesV1?.owner === ${JSON.stringify(owner)}) { ${nativeModuleCatalogExpression([], false, owner)} }`,
           uniqueContextId: uniqueId,
         })
         .catch(() => undefined);

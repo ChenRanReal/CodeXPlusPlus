@@ -5,7 +5,7 @@ import {
   HOST_EXTENSION_ZIP_MAX_BYTES,
   isConsoleHostMethod,
   type ConsoleAnnouncement,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { readAnnouncement } from "./announcement.js";
 import { allowedChange, allowedHost, CONSOLE_REQUEST_HEADER } from "./request-guard.js";
 import {
@@ -32,7 +32,7 @@ import { ConsoleUpdateError, type ConsoleUpdates } from "./updates.js";
 import { runServiceCommand, serviceCommand } from "./services.js";
 import { webConnectionRequest, WEB_CONNECTION_METHODS } from "./web-client.js";
 
-export const CONSOLE_SERVICE = "codexhost-console";
+export const CONSOLE_SERVICE = "codexplus-console";
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_EXTENSION_INSTALL_BODY_BYTES =
   4 * Math.ceil(HOST_EXTENSION_ZIP_MAX_BYTES / 3) + MAX_BODY_BYTES;
@@ -49,7 +49,7 @@ export interface ConsoleServerOptions {
   harnesses: ConsoleHarnesses;
   /** The console page bundle. */
   pageScript: string;
-  /** The running Host's settings channel, when codexhost runs. */
+  /** The running Host's settings channel, when codexplus runs. */
   host: ConsoleHostClient;
   environment?: NodeJS.ProcessEnv;
   announcement?(): Promise<ConsoleAnnouncement | null>;
@@ -149,11 +149,11 @@ export function startConsoleServer(options: ConsoleServerOptions): Promise<Runni
   const service = options.service ?? runServiceCommand;
   const serviceEnvironment = (): NodeJS.ProcessEnv => ({
     ...environment,
-    CODEXHOST_DATA_DIR: options.paths.dataDirectory,
-    CODEXHOST_CONSOLE_PORT: String(port),
+    CODEXPLUS_DATA_DIR: options.paths.dataDirectory,
+    CODEXPLUS_CONSOLE_PORT: String(port),
   });
 
-  // The console stays available while codexhost runs; afterwards it exits when idle.
+  // The console stays available while codexplus runs; afterwards it exits when idle.
   const scheduleIdleExit = (): void => {
     if (!options.idleTimeoutMs) return;
     if (idleTimer) clearTimeout(idleTimer);
@@ -184,7 +184,7 @@ export function startConsoleServer(options: ConsoleServerOptions): Promise<Runni
       distribution: options.installation.distribution,
       appDirectory: options.installation.appDirectory,
       runtimeDescriptorPath: document?.runtime.descriptorPath ?? null,
-      codexhostRunning: document?.runtime.running ?? false,
+      codexplusRunning: document?.runtime.running ?? false,
       dataDirectory: options.paths.dataDirectory,
       restartTarget: document?.desktop === null ? ("web" as const) : ("desktop" as const),
     };
@@ -453,10 +453,10 @@ export function startConsoleServer(options: ConsoleServerOptions): Promise<Runni
       if (await options.host.available()) {
         const method =
           route === "POST /api/update/check"
-            ? "codexhost/update/check"
+            ? "codexplus/update/check"
             : route === "POST /api/update/start"
-              ? "codexhost/update/start"
-              : "codexhost/update/status";
+              ? "codexplus/update/start"
+              : "codexplus/update/status";
         const reply = await options.host.request(method, {}).catch((error: unknown) => ({
           error: { code: -32603, message: error instanceof Error ? error.message : String(error) },
         }));
@@ -507,7 +507,7 @@ export function startConsoleServer(options: ConsoleServerOptions): Promise<Runni
       const report = await diagnosticReport();
       const stamp = report.generatedAt.replace(/[:.]/gu, "-");
       send(response, 200, "application/json; charset=utf-8", serializeDiagnosticReport(report), {
-        "content-disposition": `attachment; filename="codexhost-diagnostics-${stamp}.json"`,
+        "content-disposition": `attachment; filename="codexplus-diagnostics-${stamp}.json"`,
       });
       return;
     }

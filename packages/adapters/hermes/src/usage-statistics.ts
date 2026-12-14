@@ -6,14 +6,14 @@ import type {
   HarnessUsageEntry,
   HarnessUsageSource,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   usageEntryFromRequest,
   usageSessionTitle,
   withUsageSession,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 
-import type { HostUsageRequest } from "@codexhost/harness-adapter";
+import type { HostUsageRequest } from "@codexplus/harness-adapter";
 
 /**
  * Hermes records usage per session in its `state.db` (schema 31+), not per request: each row of

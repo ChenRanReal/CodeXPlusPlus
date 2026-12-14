@@ -13,7 +13,7 @@ import path from "node:path";
 import {
   harnessDailyCheckinResultSchema,
   type HarnessDailyCheckinResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { HarnessLocalNotification } from "./plugin.js";
 
 const HOUR_MS = 3_600_000;

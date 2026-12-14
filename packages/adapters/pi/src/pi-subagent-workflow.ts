@@ -1,5 +1,5 @@
-import type { HostSubagentDelegationItem, HostSubagentStatus } from "@codexhost/harness-adapter";
-import type { HostItemId } from "@codexhost/shared-contracts";
+import type { HostSubagentDelegationItem, HostSubagentStatus } from "@codexplus/harness-adapter";
+import type { HostItemId } from "@codexplus/shared-contracts";
 
 const PREFIX = "pi-subagents-workflow-v1:";
 const STATES: Record<string, HostSubagentStatus> = {

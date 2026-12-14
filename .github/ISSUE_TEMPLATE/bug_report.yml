@@ -1,5 +1,5 @@
 name: Bug report / 缺陷报告
-description: 报告 codexhost、Desktop 接入或 Harness 使用中的问题。
+description: 报告 codexplus、Desktop 接入或 Harness 使用中的问题。
 title: "[Bug] "
 labels: [bug]
 body:
@@ -55,7 +55,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: codexhost version
+      label: codexplus version
       placeholder: "例如 0.6.1，或源码 commit SHA；未知也可说明"
     validations:
       required: true

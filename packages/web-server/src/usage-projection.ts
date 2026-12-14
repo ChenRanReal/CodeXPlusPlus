@@ -1,1 +1,1 @@
-export * from "@codexhost/session-runtime/usage-projection";
+export * from "@codexplus/session-runtime/usage-projection";

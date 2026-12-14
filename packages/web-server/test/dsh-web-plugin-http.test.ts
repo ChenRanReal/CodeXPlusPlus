@@ -15,7 +15,7 @@ const headers = { authorization: `Bearer ${TOKEN}` };
 const cwd = resolve(import.meta.dirname, "..");
 
 function fixture(t: TestContext) {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-plugin-http-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-plugin-http-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const source = join(root, "source");
   mkdirSync(source);
@@ -71,7 +71,7 @@ function fixture(t: TestContext) {
 }
 
 async function rpc(base: string, action: string, args = {}) {
-  const method = `codexhost/uiExtensions/${action}`;
+  const method = `codexplus/uiExtensions/${action}`;
   const response = await fetch(new URL(`/api/${method}`, base), {
     method: "POST",
     headers: { ...headers, "content-type": "application/json" },
@@ -212,8 +212,8 @@ it(
     assert.match(await (await get("/")).text(), /plugin-injection/);
     assert.match(await (await get("/")).text(), /plugin-tap/);
     const recoveryPage = await (await get("/extensions")).text();
-    assert.match(recoveryPage, /codexhost\/uiExtensions\//u);
-    assert.doesNotMatch(recoveryPage, /codexhost\/webExtensions\/|plugin-injection|plugin-tap/u);
+    assert.match(recoveryPage, /codexplus\/uiExtensions\//u);
+    assert.doesNotMatch(recoveryPage, /codexplus\/webExtensions\/|plugin-injection|plugin-tap/u);
     assert.doesNotMatch(
       await (await get("/?extensions=off")).text(),
       /plugin-injection|plugin-tap/,

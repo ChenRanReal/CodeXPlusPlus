@@ -5,9 +5,9 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { afterEach, expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { discoverHarnessPlugins } from "@codexhost/harness-plugin-files";
-import { harnessPluginDescriptorSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { discoverHarnessPlugins } from "@codexplus/harness-plugin-files";
+import { harnessPluginDescriptorSchema } from "@codexplus/shared-contracts";
 
 import { loadHarnessPlugins } from "../src/harness-plugin-loader.js";
 import { HarnessPluginRegistry } from "../src/harness-plugin-registry.js";
@@ -17,7 +17,7 @@ const context = { environment: {}, platform: "linux", managedRemoteHost: false }
 const fakeModule = pathToFileURL(path.resolve("packages/harness-adapter/dist/testing.js")).href;
 
 async function plugins(enabled = ["codex", "external-agent", "codex-usage"]): Promise<string> {
-  const root = await mkdtemp(path.join(tmpdir(), "codexhost-plugin-scope-"));
+  const root = await mkdtemp(path.join(tmpdir(), "codexplus-plugin-scope-"));
   roots.push(root);
   await writeFile(path.join(root, "enabled.json"), JSON.stringify({ version: 1, enabled }));
   for (const id of ["codex", "external-agent", "codex-usage"]) {

@@ -5,7 +5,7 @@ Host SHALL publish `harness-inspection-changed` with `harnessId` and client-chan
 
 #### Scenario: Explicit refresh finishes
 - **WHEN** any Host entry point completes an inspection with `refresh: true`
-- **THEN** connected Web clients SHALL invalidate all cwd inspection cache entries for that Harness and emit `codexhost/harness-inspection-changed`
+- **THEN** connected Web clients SHALL invalidate all cwd inspection cache entries for that Harness and emit `codexplus/harness-inspection-changed`
 - **AND** the next read SHALL obtain a complete Host inspection rather than a settings-page availability snapshot
 
 #### Scenario: Ordinary reads remain cached
@@ -27,6 +27,6 @@ Host SHALL publish `harness-inspection-changed` with `harnessId` and client-chan
 - **THEN** the next local Web catalog read SHALL expose the new Model list
 
 #### Scenario: Local browser receives invalidation
-- **WHEN** the selector receives `codexhost/harness-inspection-changed`
+- **WHEN** the selector receives `codexplus/harness-inspection-changed`
 - **THEN** it SHALL refresh only its local catalog using the existing refresh concurrency and stale-response protection
 - **AND** it SHALL NOT refresh remote Host catalogs

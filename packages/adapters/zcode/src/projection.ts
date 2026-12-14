@@ -1,4 +1,4 @@
-import { subagentConfiguration } from "@codexhost/harness-adapter";
+import { subagentConfiguration } from "@codexplus/harness-adapter";
 import { createPatch } from "diff";
 import type {
   HarnessError,
@@ -9,8 +9,8 @@ import type {
   HostItemSnapshot,
   HostSubagentState,
   HostToolOutput,
-} from "@codexhost/harness-adapter";
-import { hostItemIdSchema, jsonValueSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostItemIdSchema, jsonValueSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import { record, text, type NativeEvent, type NativePart } from "./protocol.js";
 
 const OUTPUT_LIMIT = 256_000;

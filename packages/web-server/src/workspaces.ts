@@ -16,7 +16,7 @@ export interface WorkspaceView {
   sessionIds: string[];
   createdAt: string;
   updatedAt: string;
-  origin?: "web" | "codexhost";
+  origin?: "web" | "codexplus";
 }
 
 interface WorkspaceState {
@@ -266,7 +266,7 @@ export class Workspaces {
             workspace.sessionIds.every((id) => references.has(id) || id.startsWith("draft-"));
           return (
             workspace.origin === "web" ||
-            !(workspace.origin === "codexhost" || legacyReference) ||
+            !(workspace.origin === "codexplus" || legacyReference) ||
             allowedRoots.has(workspace.path) ||
             this.referenceProjectRoots.has(workspace.path)
           );
@@ -449,7 +449,7 @@ export class Workspaces {
       sessionIds: [],
       createdAt: now,
       updatedAt: now,
-      origin: referenceOnly ? "codexhost" : "web",
+      origin: referenceOnly ? "codexplus" : "web",
     };
     const state = {
       ...this.state,
@@ -538,7 +538,7 @@ export class Workspaces {
           sessionIds: [],
           createdAt: now,
           updatedAt: now,
-          origin: "codexhost",
+          origin: "codexplus",
         };
         items.push(workspace);
         byPath.set(path, workspace);
@@ -559,7 +559,7 @@ export class Workspaces {
             sessionIds: [],
             createdAt: now,
             updatedAt: now,
-            origin: "codexhost",
+            origin: "codexplus",
           };
           items.push(workspace);
           byPath.set(path, workspace);

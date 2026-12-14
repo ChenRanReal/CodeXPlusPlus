@@ -1,4 +1,4 @@
-import type { HostFileChange } from "@codexhost/harness-adapter";
+import type { HostFileChange } from "@codexplus/harness-adapter";
 import { createTwoFilesPatch, parsePatch } from "diff";
 import os from "node:os";
 import path from "node:path";

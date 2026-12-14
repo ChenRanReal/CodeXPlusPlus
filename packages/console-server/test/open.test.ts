@@ -24,13 +24,13 @@ describe("console stop", () => {
         requests.push(`${request.method} ${request.url}`);
         response.setHeader("content-type", "application/json");
         if (request.url === "/api/shutdown") {
-          expect(request.headers["x-codexhost-console"]).toBe("1");
+          expect(request.headers["x-codexplus-console"]).toBe("1");
           response.end("{}");
           setTimeout(() => server.close(), 200);
         } else {
           response.end(
             JSON.stringify({
-              service: kind === "console" ? "codexhost-console" : "other",
+              service: kind === "console" ? "codexplus-console" : "other",
               appDirectory: home,
               pid: process.pid,
             }),
@@ -53,8 +53,8 @@ describe("console stop", () => {
                 HOME: home,
                 USERPROFILE: home,
                 CODEX_HOME: path.join(home, "codex"),
-                CODEXHOST_DATA_DIR: home,
-                CODEXHOST_CONSOLE_PORT: String(port),
+                CODEXPLUS_DATA_DIR: home,
+                CODEXPLUS_CONSOLE_PORT: String(port),
               },
             },
             (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }),
@@ -73,31 +73,31 @@ describe("console stop", () => {
   );
 
   it("uses the existing port validation", async () => {
-    await expect(stopConsole({ CODEXHOST_CONSOLE_PORT: "invalid" })).rejects.toThrow(
-      "CODEXHOST_CONSOLE_PORT",
+    await expect(stopConsole({ CODEXPLUS_CONSOLE_PORT: "invalid" })).rejects.toThrow(
+      "CODEXPLUS_CONSOLE_PORT",
     );
   });
 });
 
 describe("console instance identity", () => {
   it("does not reuse a console that discovers Hosts in a different data directory", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-data-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-data-"));
     try {
       const entry = path.join(root, "console-server.mjs");
       await writeFile(entry, "same build");
-      const local = { CODEXHOST_DATA_DIR: path.join(root, "local") };
-      const remote = { CODEXHOST_DATA_DIR: path.join(root, "remote") };
+      const local = { CODEXPLUS_DATA_DIR: path.join(root, "local") };
+      const remote = { CODEXPLUS_DATA_DIR: path.join(root, "remote") };
       const localId = await consoleBuildId(entry, local);
       expect(await consoleBuildId(entry, remote)).not.toBe(localId);
       expect(await consoleBuildId(entry, local)).toBe(localId);
       expect(
         await consoleBuildId(entry, {
-          CODEXHOST_DATA_DIR: path.join(root, "local", "child", ".."),
+          CODEXPLUS_DATA_DIR: path.join(root, "local", "child", ".."),
         }),
       ).toBe(localId);
       expect(await consoleBuildId(entry, {})).toBe(
         await consoleBuildId(entry, {
-          CODEXHOST_DATA_DIR: path.join(os.homedir(), ".codexhost"),
+          CODEXPLUS_DATA_DIR: path.join(os.homedir(), ".codexplus"),
         }),
       );
     } finally {
@@ -105,24 +105,24 @@ describe("console instance identity", () => {
     }
   });
   it("replaces a source console when only the launch version changes", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-version-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-version-"));
     try {
       await writeFile(
         path.join(root, "package.json"),
-        JSON.stringify({ name: "codexhost", version: "0.12.0" }),
+        JSON.stringify({ name: "codexplus", version: "0.12.0" }),
       );
       const entry = path.join(root, "packages/console-server/dist/main.js");
       const defaultVersion = await consoleBuildId(entry, {});
-      const configured = await consoleBuildId(entry, { CODEXHOST_DEV_VERSION: "0.11.0" });
+      const configured = await consoleBuildId(entry, { CODEXPLUS_DEV_VERSION: "0.11.0" });
       expect(configured).not.toBe(defaultVersion);
-      expect(await consoleBuildId(entry, { CODEXHOST_DEV_VERSION: "0.11.0" })).toBe(configured);
-      expect(await consoleBuildId(entry, { CODEXHOST_DEV_VERSION: "0.13.0" })).not.toBe(configured);
+      expect(await consoleBuildId(entry, { CODEXPLUS_DEV_VERSION: "0.11.0" })).toBe(configured);
+      expect(await consoleBuildId(entry, { CODEXPLUS_DEV_VERSION: "0.13.0" })).not.toBe(configured);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
   });
   it("changes when the console server or its page bundle is replaced", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-console-build-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-console-build-"));
     try {
       const entry = path.join(directory, "console-server.mjs");
       await writeFile(entry, "first");

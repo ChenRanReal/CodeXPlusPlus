@@ -4,11 +4,11 @@ import {
   defaultHarnessBrokerSocketPath,
   startHarnessBrokerServer,
   type HarnessBrokerServer,
-} from "@codexhost/harness-broker";
+} from "@codexplus/harness-broker";
 
 import { loadHarnessPlugins } from "./harness-plugin-loader.js";
 import { installedHarnessPluginOptions } from "./installed-harness-plugins.js";
-import { harnessPluginIdSchema } from "@codexhost/shared-contracts";
+import { harnessPluginIdSchema } from "@codexplus/shared-contracts";
 
 const BROKER_RETIRE_GRACE_MS = 1_000;
 
@@ -59,10 +59,10 @@ export async function runClaudeAquaHarnessBroker(
     await adapter.close().catch(() => undefined);
     throw error;
   }
-  process.title = `codexhost ${harnessId} Aqua harness broker`;
+  process.title = `codexplus ${harnessId} Aqua harness broker`;
   process.stdout.write(
     `${JSON.stringify({
-      method: "codexhost/harness-broker/ready",
+      method: "codexplus/harness-broker/ready",
       params: { protocolVersion: 1, harnessId },
     })}\n`,
   );

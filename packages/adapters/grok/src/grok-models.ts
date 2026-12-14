@@ -9,13 +9,13 @@ import {
   type HarnessSessionState,
   type HarnessThinkingOption,
   type HarnessThinkingOptionId,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   catalogModelForRef,
   harnessContextWindowOptionIdSchema,
   harnessModelRefSchema,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface GrokModelState {
   catalog: HarnessModelCatalog;

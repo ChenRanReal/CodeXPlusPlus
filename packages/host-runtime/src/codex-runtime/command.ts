@@ -9,7 +9,7 @@ import {
   newerInstallationVersion,
   VERSION_MANAGER_ROOTS,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 /**
  * Windows npm installs launch Codex through a `.cmd` shim, which cannot spawn
@@ -88,7 +88,7 @@ function canonical(path: string): string {
 
 function isDesktopProxy(command: string, environment: NodeJS.ProcessEnv): boolean {
   const canonicalCommand = canonical(command);
-  const proxyName = /codexhost|(?:^|[-_.])shim(?:[-_.]|$)/iu;
+  const proxyName = /codexplus|(?:^|[-_.])shim(?:[-_.]|$)/iu;
   if ([command, canonicalCommand].some((path) => proxyName.test(basename(path)))) return true;
   const routed = environment.CODEX_CLI_PATH;
   if (typeof routed === "string" && routed !== "" && canonical(routed) === canonicalCommand)

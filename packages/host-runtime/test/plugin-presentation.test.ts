@@ -14,7 +14,7 @@ import {
   threadUsageInspectionSchema,
   accountCreditsWindowLabel,
   type JsonObject,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   createFixture,
   requestId,
@@ -67,7 +67,7 @@ const installation = {
 };
 
 async function fixtureFor(credits: string) {
-  const directory = await mkdtemp(path.join(tmpdir(), "codexhost-plugin-presentation-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "codexplus-plugin-presentation-"));
   const location = path.join(directory, id);
   await mkdir(location);
   await writeFile(
@@ -126,7 +126,7 @@ describe("installed plugin presentation through Host RPC", () => {
     const f = await fixtureFor(`credits: () => (${JSON.stringify(quota)}),`);
     try {
       const inspection = harnessInspectionSchema.parse(
-        await f.rpc("codexhost/harness/inspect", { harnessId: id }),
+        await f.rpc("codexplus/harness/inspect", { harnessId: id }),
       );
       expect(inspection.status).toBe("ready");
       if (inspection.status !== "ready") throw new Error("Plugin unavailable");
@@ -135,13 +135,13 @@ describe("installed plugin presentation through Host RPC", () => {
       expect(localizeHarnessPresentation(mode, "zh-CN").label).toBe("插件规则");
       expect(mode.dangerous).toBe(true);
       const catalog = harnessCommandCatalogSchema.parse(
-        await f.rpc("codexhost/harness/commands/inspect", { harnessId: id }),
+        await f.rpc("codexplus/harness/commands/inspect", { harnessId: id }),
       );
       const command = catalog.commands[0];
       if (!command) throw new Error("Missing command metadata");
       expect(localizeHarnessPresentation(command, "zh-CN").label).toBe("插件命令");
       const state = harnessInstallationStateSchema.parse(
-        await f.rpc("codexhost/harness/installation", { harnessId: id, action: "check" }),
+        await f.rpc("codexplus/harness/installation", { harnessId: id, action: "check" }),
       );
       if (!state.notice) throw new Error("Missing installation notice");
       expect(localizeHarnessText(state.notice, "zh-CN")).toBe("插件更新策略");
@@ -150,7 +150,7 @@ describe("installed plugin presentation through Host RPC", () => {
         encodeHarnessPluginRoute({ harnessId: id }),
       );
       const usage = threadUsageInspectionSchema.parse(
-        await f.rpc("codexhost/thread/usage/inspect", { threadId }),
+        await f.rpc("codexplus/thread/usage/inspect", { threadId }),
       );
       expect(usage.accountCreditsSupported).toBe(true);
       expect(usage.accountCredits).toEqual(quota);
@@ -175,7 +175,7 @@ describe("installed plugin presentation through Host RPC", () => {
         encodeHarnessPluginRoute({ harnessId: id }),
       );
       const usage = threadUsageInspectionSchema.parse(
-        await f.rpc("codexhost/thread/usage/inspect", { threadId }),
+        await f.rpc("codexplus/thread/usage/inspect", { threadId }),
       );
       expect(usage.accountCreditsSupported).toBe(true);
       expect(usage.accountBalance).toEqual(balance);
@@ -192,7 +192,7 @@ describe("installed plugin presentation through Host RPC", () => {
         encodeHarnessPluginRoute({ harnessId: id }),
       );
       const usage = threadUsageInspectionSchema.parse(
-        await both.rpc("codexhost/thread/usage/inspect", { threadId }),
+        await both.rpc("codexplus/thread/usage/inspect", { threadId }),
       );
       expect(usage.accountCredits).toEqual(quota);
       expect(usage).not.toHaveProperty("accountBalance");
@@ -216,7 +216,7 @@ describe("installed plugin presentation through Host RPC", () => {
         f.fixture,
         encodeHarnessPluginRoute({ harnessId: id }),
       );
-      const response = await f.rpc("codexhost/thread/usage/inspect", { threadId });
+      const response = await f.rpc("codexplus/thread/usage/inspect", { threadId });
       expect(response).toMatchObject({ accountCreditsSupported: true, usage: { totalTokens: 10 } });
       expect(response).not.toHaveProperty("accountBalance");
       expect(JSON.stringify(response)).not.toContain("secret");
@@ -243,7 +243,7 @@ describe("installed plugin presentation through Host RPC", () => {
         f.fixture,
         encodeHarnessPluginRoute({ harnessId: id }),
       );
-      const response = await f.rpc("codexhost/thread/usage/inspect", { threadId });
+      const response = await f.rpc("codexplus/thread/usage/inspect", { threadId });
       expect(response).toMatchObject({
         accountCreditsSupported: supported,
         usage: { totalTokens: 10 },

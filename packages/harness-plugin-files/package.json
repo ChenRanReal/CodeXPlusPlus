@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/harness-plugin-files",
+  "name": "@codexplus/harness-plugin-files",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@codexhost/shared-contracts": "0.0.0",
+    "@codexplus/shared-contracts": "0.0.0",
     "proper-lockfile": "^4.1.2"
   },
   "devDependencies": {

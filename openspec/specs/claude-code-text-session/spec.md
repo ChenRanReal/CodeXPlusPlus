@@ -77,7 +77,7 @@ The first accepted text Turn SHALL resolve the user-installed Claude Code execut
 - **AND** each caller-assigned User UUID is submitted once
 
 ### Requirement: Claude Native history maps deterministically
-`readSnapshot()` SHALL read only the identified Native Session and SHALL deterministically preserve the live execution boundaries, including independent task-notification continuations. A requested Turn SHALL use its caller-assigned User UUID; an autonomous continuation SHALL use its triggering notification User UUID, matching the live Adapter. Claude Tool-result User messages, synthetic or metadata User records, local-command output or caveat records, native Model-selection and Compact command envelopes, and background task-notification records SHALL NOT become human Host Turns. Other genuine human slash-command prompts SHALL remain eligible for projection. codexhost SHALL NOT persist a second Transcript.
+`readSnapshot()` SHALL read only the identified Native Session and SHALL deterministically preserve the live execution boundaries, including independent task-notification continuations. A requested Turn SHALL use its caller-assigned User UUID; an autonomous continuation SHALL use its triggering notification User UUID, matching the live Adapter. Claude Tool-result User messages, synthetic or metadata User records, local-command output or caveat records, native Model-selection and Compact command envelopes, and background task-notification records SHALL NOT become human Host Turns. Other genuine human slash-command prompts SHALL remain eligible for projection. codexplus SHALL NOT persist a second Transcript.
 
 #### Scenario: Completed Claude history is read repeatedly
 - **WHEN** a Claude Session containing completed text Turns and visible Assistant thinking is read more than once
@@ -538,7 +538,7 @@ A started Claude Session SHALL support `model.select` only while Idle. The Adapt
 Claude Adapter SHALL keep `configuration.selectThinkingOption=false` and SHALL reject `thinking.select` even when ModelInfo reports supported effort levels. It MUST NOT report a requested effort as effective without a stable structured Session readback proving the actual value.
 
 #### Scenario: Catalog Model reports effort levels
-- **WHEN** official ModelInfo reports one or more shape-valid supported effort level IDs, including an ID codexhost has not seen before
+- **WHEN** official ModelInfo reports one or more shape-valid supported effort level IDs, including an ID codexplus has not seen before
 - **THEN** the Adapter may preserve those runtime IDs without a Claude-specific semantic allowlist or fixed label mapping and keeps each Model's supported set distinct
 - **AND** Renderer does not expose a Claude Thinking selector in this Change
 

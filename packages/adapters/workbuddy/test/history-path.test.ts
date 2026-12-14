@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { codeBuddyNativeHistory, type CodeBuddyClientFactory } from "@codexhost/adapter-codebuddy";
-import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexhost/shared-contracts";
+import { codeBuddyNativeHistory, type CodeBuddyClientFactory } from "@codexplus/adapter-codebuddy";
+import { hostTurnIdSchema, nativeSessionRefSchema } from "@codexplus/shared-contracts";
 import { WORKBUDDY_RUNTIME_PROFILE } from "../src/common.js";
 import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 

@@ -6,13 +6,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TraeAccountStore, TraeAdapter } from "../src/index.js";
 import { checkinTraeAccount, registeredTraeCheckinDeviceId } from "../src/account-checkin.js";
 import { readTraeEntitlementCredits } from "../src/account-entitlements.js";
-import { formatDailyCheckinNotification } from "@codexhost/harness-adapter/daily-checkin";
+import { formatDailyCheckinNotification } from "@codexplus/harness-adapter/daily-checkin";
 import { TraeDailyCheckin } from "../src/daily-checkin.js";
 
 const tempRoots: string[] = [];
 
 function makeTempRoot(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "codexhost-trae-accounts-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "codexplus-trae-accounts-"));
   tempRoots.push(dir);
   return dir;
 }

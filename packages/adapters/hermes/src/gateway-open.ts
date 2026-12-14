@@ -1,11 +1,11 @@
 import path from "node:path";
 import { realpath } from "node:fs/promises";
-import type { OpenSessionInput, HarnessSessionCapabilities } from "@codexhost/harness-adapter";
+import type { OpenSessionInput, HarnessSessionCapabilities } from "@codexplus/harness-adapter";
 import {
   harnessPermissionModeCatalogSchema,
   nativeSessionRefSchema,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { type HermesGatewayTransport, gatewayString, gatewayRecord } from "./gateway-transport.js";
 import { HermesGatewayHistory, HermesGatewayHistoryError } from "./gateway-history.js";
 import { HermesGatewaySessionTransport } from "./gateway-session-transport.js";

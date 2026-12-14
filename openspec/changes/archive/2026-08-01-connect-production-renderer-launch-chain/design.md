@@ -79,7 +79,7 @@ Launcher安装布局新增Desktop Controller和Renderer路径。启动顺序：
 
 Controller在ready前后失败时，Launcher终止本次Desktop并返回错误；Desktop退出时Launcher终止Controller。macOS复用`DesktopSession`跟踪LaunchServices创建的真实App进程树；Windows保持可编译并使用现有直接子进程路径，真实Job/安装行为由Windows Gate确认。
 
-Launcher把`--agent`传给Controller作为可见Composer初始Agent，但传给Host的未标记fallback固定为Codex。Pi和Claude Code选择分别由既有`codexhost/pi-native`与`codexhost/claude-code-native` carrier显式路由；Codex选择保留官方Model并进入官方Codex。这样无参数入口仍初始显示Pi，用户可在提交前切换三个Agent且不会被fallback错误路由。
+Launcher把`--agent`传给Controller作为可见Composer初始Agent，但传给Host的未标记fallback固定为Codex。Pi和Claude Code选择分别由既有`codexplus/pi-native`与`codexplus/claude-code-native` carrier显式路由；Codex选择保留官方Model并进入官方Codex。这样无参数入口仍初始显示Pi，用户可在提交前切换三个Agent且不会被fallback错误路由。
 
 不允许Controller失败后继续Stock UI，因为Stock UI没有生产Agent选择，不能证明界面与后端路由一致。
 

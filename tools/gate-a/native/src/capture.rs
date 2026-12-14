@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process::{self, ExitStatus};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use codexhost_platform::{CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV, parent_process_id};
-use codexhost_shim::ProxyObserver;
+use codexplus_platform::{CODEX_CLI_PATH_ENV, STOCK_CODEX_PATH_ENV, parent_process_id};
+use codexplus_shim::ProxyObserver;
 
 #[cfg(unix)]
 use crate::LAUNCH_MODE_ENV;
@@ -76,7 +76,7 @@ fn platform_fields_from_group(process_group_id: u32) -> String {
 
 #[cfg(unix)]
 fn platform_fields(process_id: u32) -> Result<String, String> {
-    codexhost_platform::process_snapshot(process_id)
+    codexplus_platform::process_snapshot(process_id)
         .map(|snapshot| platform_fields_from_group(snapshot.process_group_id))
         .map_err(|error| format!("could not inspect probe process {process_id}: {error}"))
 }
@@ -144,7 +144,7 @@ impl ProxyObserver for ProbeCapture {
         let platform = match platform_fields(process_id) {
             Ok(fields) => fields,
             Err(error) => {
-                eprintln!("codexhost Gate Shim: failed to inspect probe invocation: {error}");
+                eprintln!("codexplus Gate Shim: failed to inspect probe invocation: {error}");
                 return;
             }
         };
@@ -167,9 +167,9 @@ impl ProxyObserver for ProbeCapture {
                 "\"invocation_kind\":{},\"args\":[{}],\"cwd\":{},",
                 "\"desktop_version\":{},\"install_root\":{},\"stock_codex_path\":{},",
                 "\"environment_presence\":{{",
-                "\"CODEX_CLI_PATH\":{},\"CODEXHOST_STOCK_CODEX_PATH\":{},",
-                "\"CODEXHOST_PROBE_OUTPUT\":{},\"CODEXHOST_DESKTOP_VERSION\":{},",
-                "\"CODEXHOST_INSTALL_ROOT\":{}",
+                "\"CODEX_CLI_PATH\":{},\"CODEXPLUS_STOCK_CODEX_PATH\":{},",
+                "\"CODEXPLUS_PROBE_OUTPUT\":{},\"CODEXPLUS_DESKTOP_VERSION\":{},",
+                "\"CODEXPLUS_INSTALL_ROOT\":{}",
                 "}}}}"
             ),
             platform,
@@ -189,7 +189,7 @@ impl ProxyObserver for ProbeCapture {
             env::var_os(INSTALL_ROOT_ENV).is_some(),
         );
         if let Err(error) = self.write_raw_record("invocation", &record) {
-            eprintln!("codexhost Gate Shim: failed to write probe invocation: {error}");
+            eprintln!("codexplus Gate Shim: failed to write probe invocation: {error}");
         }
     }
 
@@ -198,7 +198,7 @@ impl ProxyObserver for ProbeCapture {
         let platform = match platform_fields(process_id) {
             Ok(fields) => fields,
             Err(error) => {
-                eprintln!("codexhost Gate Shim: failed to inspect probe exit: {error}");
+                eprintln!("codexplus Gate Shim: failed to inspect probe exit: {error}");
                 return;
             }
         };
@@ -221,7 +221,7 @@ impl ProxyObserver for ProbeCapture {
             exit_fields(status),
         );
         if let Err(error) = self.write_raw_record("exit", &record) {
-            eprintln!("codexhost Gate Shim: failed to write probe exit: {error}");
+            eprintln!("codexplus Gate Shim: failed to write probe exit: {error}");
         }
     }
 }

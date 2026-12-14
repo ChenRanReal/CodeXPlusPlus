@@ -12,7 +12,7 @@
  */
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { resolveRemotePeerColor } from "@codexhost/shared-contracts";
+import { resolveRemotePeerColor } from "@codexplus/shared-contracts";
 import type { PropsRenderSlots } from "@deepseek-ai/dsh-client-ui-slots";
 import {
   HoverCard,

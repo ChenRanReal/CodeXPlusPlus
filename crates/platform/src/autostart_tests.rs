@@ -10,7 +10,7 @@ use super::native as linux;
 #[test]
 fn linux_registration_uses_only_the_isolated_user_service() {
     use std::{env, fs, os::unix::fs::PermissionsExt, process::Command};
-    if env::var_os("CODEXHOST_AUTOSTART_LINUX_TEST_CHILD").is_none() {
+    if env::var_os("CODEXPLUS_AUTOSTART_LINUX_TEST_CHILD").is_none() {
         let home = crate::temporary_directory("autostart-linux-home");
         fs::write(home.join("systemctl"), "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/systemctl.calls\"\nif [ -f \"$HOME/unavailable\" ]; then echo 'no user bus' >&2; exit 1; fi\n").unwrap();
         fs::set_permissions(home.join("systemctl"), fs::Permissions::from_mode(0o755)).unwrap();
@@ -20,13 +20,13 @@ fn linux_registration_uses_only_the_isolated_user_service() {
                 "autostart::tests::linux_registration_uses_only_the_isolated_user_service",
                 "--nocapture",
             ])
-            .env("CODEXHOST_AUTOSTART_LINUX_TEST_CHILD", "1")
+            .env("CODEXPLUS_AUTOSTART_LINUX_TEST_CHILD", "1")
             .env("HOME", &home)
             .env("XDG_CONFIG_HOME", home.join("config"))
             .env("PATH", &home)
-            .env("CODEXHOST_DATA_DIR", home.join("data"))
+            .env("CODEXPLUS_DATA_DIR", home.join("data"))
             .env("CODEX_HOME", home.join("codex"))
-            .env("CODEXHOST_CONSOLE_PORT", "4473")
+            .env("CODEXPLUS_CONSOLE_PORT", "4473")
             .env("SSH_CONNECTION", "smoke")
             .output()
             .unwrap();
@@ -63,7 +63,7 @@ fn linux_registration_uses_only_the_isolated_user_service() {
     assert_eq!(linux::read().unwrap().unwrap(), content);
     #[cfg(target_os = "linux")]
     {
-        let path = home.join("config/systemd/user/codexhost-autostart.service");
+        let path = home.join("config/systemd/user/codexplus-autostart.service");
         let unchanged = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(3600);
         fs::File::open(&path)
             .unwrap()
@@ -81,7 +81,7 @@ fn linux_registration_uses_only_the_isolated_user_service() {
     linux::remove().unwrap();
     assert_eq!(
         fs::read_to_string(home.join("systemctl.calls")).unwrap(),
-        "--user show-environment\n--user show-environment\n--user enable codexhost-autostart.service\n--user show-environment\n--user disable codexhost-autostart.service\n"
+        "--user show-environment\n--user show-environment\n--user enable codexplus-autostart.service\n--user show-environment\n--user disable codexplus-autostart.service\n"
     );
     fs::remove_file(home.join("systemctl")).unwrap();
     assert!(
@@ -95,15 +95,15 @@ fn linux_registration_uses_only_the_isolated_user_service() {
 #[test]
 fn macos_launch_agent_runs_once_without_keepalive() {
     let arguments = vec![
-        "/Applications/Codex Host & <test>/codexhost".into(),
+        "/Applications/Codex Host & <test>/codexplus".into(),
         "web".into(),
         "--background".into(),
     ];
-    let content = launch_agent(&arguments);
+    let content = launch_agent("ai.bytepioneer.codexplus.autostart", &arguments);
     assert!(content.contains("<key>RunAtLoad</key><true/>"));
     assert!(!content.contains("KeepAlive"));
     assert!(!content.contains("launchctl"));
-    assert!(content.contains("/Applications/Codex Host &amp; &lt;test&gt;/codexhost"));
+    assert!(content.contains("/Applications/Codex Host &amp; &lt;test&gt;/codexplus"));
     assert!(content.contains("<string>web</string>\n<string>--background</string>"));
     #[cfg(target_os = "macos")]
     {
@@ -141,21 +141,21 @@ fn linux_oneshot_preserves_paths_without_shell_expansion() {
 fn windows_run_quotes_npm_paths_and_enforces_utf16_limit() {
     assert_eq!(
         windows_run_command(&[
-            r"C:\Program Files\codexhost\bin\codexhost-start.exe".into(),
+            r"C:\Program Files\codexplus\bin\codexplus-start.exe".into(),
             "--autostart".into()
         ])
         .unwrap(),
-        r#""C:\Program Files\codexhost\bin\codexhost-start.exe" --autostart"#
+        r#""C:\Program Files\codexplus\bin\codexplus-start.exe" --autostart"#
     );
     let arguments = vec![
         r"C:\Program Files\nodejs\node.exe".into(),
-        r"C:\Users\user\npm cli\codexhost.js".into(),
+        r"C:\Users\user\npm cli\codexplus.js".into(),
         "web".into(),
         "--background".into(),
     ];
     assert_eq!(
         windows_run_command(&arguments).unwrap(),
-        r#""C:\Program Files\nodejs\node.exe" "C:\Users\user\npm cli\codexhost.js" web --background"#
+        r#""C:\Program Files\nodejs\node.exe" "C:\Users\user\npm cli\codexplus.js" web --background"#
     );
     let suffix = " web --background";
     let at_limit = vec![
@@ -187,8 +187,8 @@ fn windows_run_quotes_npm_paths_and_enforces_utf16_limit() {
 #[test]
 fn windows_packaged_entrypoint_uses_the_gui_launcher_but_npm_keeps_node() {
     let root = crate::temporary_directory("autostart-windows-entrypoint");
-    let launcher = root.join("codexhost.exe");
-    let start = root.join("codexhost-start.exe");
+    let launcher = root.join("codexplus.exe");
+    let start = root.join("codexplus-start.exe");
     let wrapper = root.join("cli.js");
     std::fs::write(&launcher, "fixture").unwrap();
     std::fs::write(&wrapper, "fixture").unwrap();
@@ -202,6 +202,7 @@ fn windows_packaged_entrypoint_uses_the_gui_launcher_but_npm_keeps_node() {
         command.arguments().unwrap(),
         [start.to_str().unwrap(), "--autostart"]
     );
+    assert_eq!(command.app_arguments().unwrap(), [start.to_str().unwrap()]);
     std::fs::remove_file(start).unwrap();
     let npm = AutostartCommand {
         wrapper: Some(wrapper.clone()),
@@ -215,6 +216,10 @@ fn windows_packaged_entrypoint_uses_the_gui_launcher_but_npm_keeps_node() {
             "web",
             "--background"
         ]
+    );
+    assert_eq!(
+        npm.app_arguments().unwrap(),
+        [launcher.to_str().unwrap(), wrapper.to_str().unwrap()]
     );
     std::fs::remove_dir_all(root).unwrap();
 }
@@ -249,7 +254,7 @@ fn macos_registration_lifecycle_in_temporary_home() {
     use std::{env, fs, process::Command};
     // Run the public API in a child process so HOME is isolated without mutating
     // the environment of parallel tests. This never loads a LaunchAgent.
-    if env::var_os("CODEXHOST_AUTOSTART_TEST_CHILD").is_none() {
+    if env::var_os("CODEXPLUS_AUTOSTART_TEST_CHILD").is_none() {
         let home = crate::temporary_directory("autostart-home");
         let output = Command::new(env::current_exe().unwrap())
             .args([
@@ -257,11 +262,11 @@ fn macos_registration_lifecycle_in_temporary_home() {
                 "autostart::tests::macos_registration_lifecycle_in_temporary_home",
                 "--nocapture",
             ])
-            .env("CODEXHOST_AUTOSTART_TEST_CHILD", "1")
+            .env("CODEXPLUS_AUTOSTART_TEST_CHILD", "1")
             .env("HOME", &home)
-            .env("CODEXHOST_DATA_DIR", home.join("data"))
+            .env("CODEXPLUS_DATA_DIR", home.join("data"))
             .env("CODEX_HOME", home.join("codex"))
-            .env("CODEXHOST_CONSOLE_PORT", "4473")
+            .env("CODEXPLUS_CONSOLE_PORT", "4473")
             .env("SSH_CONNECTION", "smoke")
             .output()
             .unwrap();
@@ -290,7 +295,7 @@ fn macos_registration_lifecycle_in_temporary_home() {
     disable_autostart().unwrap();
     enable_autostart(&command).unwrap();
     assert_eq!(autostart_status(), AutostartStatus::On);
-    let path = home.join("Library/LaunchAgents/ai.bytepioneer.codexhost.autostart.plist");
+    let path = home.join("Library/LaunchAgents/ai.bytepioneer.codexplus.autostart.plist");
     let before = fs::read(&path).unwrap();
     let unchanged = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(3600);
     fs::File::open(&path)

@@ -3,9 +3,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { startHarnessBrokerServer } from "@codexhost/harness-broker";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { startHarnessBrokerServer } from "@codexplus/harness-broker";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { createHarnessAdapter } from "../src/plugin.js";
 
 it("the managed Mac Claude plugin forwards scoped CLI credentials through its real broker", async () => {
@@ -28,11 +28,11 @@ it("the managed Mac Claude plugin forwards scoped CLI credentials through its re
     environment: {},
   });
   const scoped = {
-    CODEXHOST_CLI_PATH: "/synthetic/codexhost",
-    CODEXHOST_CLI_NODE_PATH: "/synthetic/node",
-    CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
-    CODEXHOST_RUNTIME_TOKEN: "synthetic-runtime-token",
-    CODEXHOST_THREAD_ID: "parent",
+    CODEXPLUS_CLI_PATH: "/synthetic/codexplus",
+    CODEXPLUS_CLI_NODE_PATH: "/synthetic/node",
+    CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:43123",
+    CODEXPLUS_RUNTIME_TOKEN: "synthetic-runtime-token",
+    CODEXPLUS_THREAD_ID: "parent",
   };
   try {
     const result = await adapter.open({

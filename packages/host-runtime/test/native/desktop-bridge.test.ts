@@ -7,14 +7,14 @@ import path from "node:path";
 import { once } from "node:events";
 import { it } from "node:test";
 import { build } from "esbuild";
-import { discoverHostClientChannel, HostClientChannel } from "@codexhost/desktop-control";
+import { discoverHostClientChannel, HostClientChannel } from "@codexplus/desktop-control";
 
 const exec = promisify(execFile);
 const repository = path.resolve(import.meta.dirname, "../../../..");
 const launcher = path.join(
   repository,
   "target/debug",
-  process.platform === "win32" ? "codexhost.exe" : "codexhost",
+  process.platform === "win32" ? "codexplus.exe" : "codexplus",
 );
 const runtime = path.join(repository, "packages/host-runtime/dist/main.js");
 
@@ -22,7 +22,7 @@ it(
   "actual Desktop stdio bridge retires browser access after draining a native Turn",
   { timeout: 60_000 },
   async (t) => {
-    const root = await mkdtemp(path.join(tmpdir(), "codexhost-desktop-bridge-"));
+    const root = await mkdtemp(path.join(tmpdir(), "codexplus-desktop-bridge-"));
     const data = path.join(root, "data"),
       codexHome = path.join(root, "codex"),
       plugins = path.join(root, "plugins");
@@ -64,7 +64,7 @@ it(
       ...Object.fromEntries(
         Object.entries(process.env).filter(
           ([key]) =>
-            !key.toUpperCase().startsWith("CODEXHOST_") &&
+            !key.toUpperCase().startsWith("CODEXPLUS_") &&
             !key.toUpperCase().startsWith("BROWSER_USE_ACCESS_") &&
             ![
               "CODEX_APP_TOOLS_PIPE_PATH",
@@ -130,18 +130,18 @@ it(
         process.execPath,
         "browserPipe" in connection
           ? [runtime, "-c", "features.fixture=true", "app-server"]
-          : [runtime, "--codexhost-remote-control-bridge"],
+          : [runtime, "--codexplus-remote-control-bridge"],
         {
           env: {
             ...env,
             CODEX_HOME: codexHome,
-            CODEXHOST_DATA_DIR: data,
-            CODEXHOST_LAUNCHER_EXECUTABLE: launcher,
-            CODEXHOST_HOST_RUNTIME_PATH: runtime,
-            CODEXHOST_STOCK_CODEX_PATH: stockCodex,
+            CODEXPLUS_DATA_DIR: data,
+            CODEXPLUS_LAUNCHER_EXECUTABLE: launcher,
+            CODEXPLUS_HOST_RUNTIME_PATH: runtime,
+            CODEXPLUS_STOCK_CODEX_PATH: stockCodex,
             ...("browserPipe" in connection
               ? { BROWSER_USE_ACCESS_PIPE_PATH: path.join(root, connection.browserPipe) }
-              : { CODEXHOST_REMOTE_CONTROL_BRIDGE_PIPE: connection.remotePipe }),
+              : { CODEXPLUS_REMOTE_CONTROL_BRIDGE_PIPE: connection.remotePipe }),
           },
           stdio: ["pipe", "pipe", "pipe"],
         },
@@ -227,7 +227,7 @@ it(
     );
     let observer: Awaited<ReturnType<typeof openClient>> | undefined;
     if (process.platform === "win32") {
-      const descriptor = path.join(env.LOCALAPPDATA, "codexhost", "remote-control-bridge-v1.json");
+      const descriptor = path.join(env.LOCALAPPDATA, "codexplus", "remote-control-bridge-v1.json");
       const { pipePath } = JSON.parse(await readFile(descriptor, "utf8")) as { pipePath: string };
       observer = await openClient({ remotePipe: pipePath });
       assert.match(

@@ -76,7 +76,7 @@ for (const resume of [false, true]) {
     diagnosticOutput: diagnostic,
     environment: {
       ...process.env,
-      CODEXHOST_DATA_DIR: evidenceRoot,
+      CODEXPLUS_DATA_DIR: evidenceRoot,
       CODEX_HOME: path.join(evidenceRoot, "empty-codex-home"),
     },
     pluginRoots: [pluginRoot],
@@ -84,9 +84,9 @@ for (const resume of [false, true]) {
   });
   const running = host.run();
   try {
-    const plugins = await request("codexhost/harness/plugins/list", {});
+    const plugins = await request("codexplus/harness/plugins/list", {});
     assert.ok(plugins.plugins.some((plugin) => plugin.id === "cursor-cli"));
-    const inspection = await request("codexhost/harness/inspect", { harnessId: "cursor-cli", cwd });
+    const inspection = await request("codexplus/harness/inspect", { harnessId: "cursor-cli", cwd });
     assert.equal(inspection.status, "ready", JSON.stringify(inspection));
     if (!resume) {
       const model = inspection.catalog.models.find((model) => model.label === "composer-2.5");

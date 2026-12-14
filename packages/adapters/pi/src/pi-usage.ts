@@ -3,7 +3,7 @@ import {
   parseHostUsageRequest,
   type HostUsage,
   type HostUsageRequest,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 import { activePiEntries, type PiSessionHistory } from "./pi-history.js";
 

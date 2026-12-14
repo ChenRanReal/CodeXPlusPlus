@@ -14,6 +14,6 @@ The modules that own version-locked Composer Model targeting, request/prewarm ow
 - **AND** inspection SHALL not install, reload, or mutate those policies in read-only mode
 
 #### Scenario: Audit support is absent from production entry
-- **WHEN** the production Renderer entry installs codexhost binding
+- **WHEN** the production Renderer entry installs codexplus binding
 - **THEN** it SHALL continue using the existing production installation and status interfaces
 - **AND** it SHALL NOT automatically execute or persist the local contract audit

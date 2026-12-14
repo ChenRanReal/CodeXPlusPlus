@@ -13,8 +13,8 @@ import {
   type SDKMessage,
   type SDKUserMessage,
 } from "@qwen-code/sdk";
-import { withNodeRuntimeOnPath } from "@codexhost/harness-discovery";
-import type { HarnessPermissionModeId } from "@codexhost/shared-contracts";
+import { withNodeRuntimeOnPath } from "@codexplus/harness-discovery";
+import type { HarnessPermissionModeId } from "@codexplus/shared-contracts";
 
 import { decodeQwenCodePermissionModeId } from "./permission-modes.js";
 import { resolveQwenCodeExecutable } from "./command.js";
@@ -390,7 +390,7 @@ export class QwenCodeSdkTransport {
 
   #canUseTool: CanUseTool = async (toolName, input) => {
     const active = this.#active;
-    if (!active) return { behavior: "deny", message: "No active codexhost Turn" };
+    if (!active) return { behavior: "deny", message: "No active codexplus Turn" };
     const response = await active.onPermission({ toolName, input });
     if (response.behavior === "allow") {
       return {

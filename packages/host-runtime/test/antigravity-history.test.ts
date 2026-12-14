@@ -3,17 +3,17 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
-import { decodeExternalTransportSelection } from "@codexhost/protocol-core";
+import { decodeExternalTransportSelection } from "@codexplus/protocol-core";
 import {
   encodeHarnessPluginRoute,
   harnessPluginRouteSchema,
   hostTurnIdSchema,
   nativeSessionRefSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   AntigravityAdapter,
   type AntigravityAcpTransportLike,
-} from "@codexhost/adapter-antigravity";
+} from "@codexplus/adapter-antigravity";
 import {
   answerStep,
   createNativeHistoryDatabase,
@@ -54,7 +54,7 @@ it.each([
 ])(
   "resumes sparse Antigravity history ($occupied → $boundary) and settles new Turns",
   async ({ boundary, occupied, next }) => {
-    const home = mkdtempSync(path.join(tmpdir(), "codexhost-agy-turn-identity-"));
+    const home = mkdtempSync(path.join(tmpdir(), "codexplus-agy-turn-identity-"));
     const sessionId = "11111111-1111-4111-8111-111111111111";
     const conversations = path.join(home, ".gemini", "antigravity-cli", "conversations");
     mkdirSync(conversations, { recursive: true });
@@ -188,7 +188,7 @@ it.each([
 );
 
 it("removes an obsolete Plan wake mapping on resume without rekeying neighboring Turns", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "codexhost-agy-plan-identity-"));
+  const home = mkdtempSync(path.join(tmpdir(), "codexplus-agy-plan-identity-"));
   const environment = { HOME: home, USERPROFILE: home };
   const adapter = new AntigravityAdapter({ environment });
   const nativeSessionRef = nativeSessionRefSchema.parse({
@@ -265,7 +265,7 @@ it("removes an obsolete Plan wake mapping on resume without rekeying neighboring
 });
 
 it("returns and saves each confirmed configuration for queued cold agy selections", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "codexhost-agy-cold-config-"));
+  const home = mkdtempSync(path.join(tmpdir(), "codexplus-agy-cold-config-"));
   const nativeSessionId = "11111111-1111-4111-8111-111111111111";
   const environment = { HOME: home, USERPROFILE: home };
   const modelGate = Promise.withResolvers<undefined>();
@@ -354,12 +354,12 @@ it("returns and saves each confirmed configuration for queued cold agy selection
       hostThreadId: threadId,
       nativeSessionRef: { harnessId: adapter.harnessId, nativeSessionId, formatVersion: 1 },
     });
-    const modelReply = fixture.host.handleClientRequest("codexhost/thread/model/select", {
+    const modelReply = fixture.host.handleClientRequest("codexplus/thread/model/select", {
       threadId,
       model: { id: "new" },
     });
     await vi.waitFor(() => expect(setConfigOption).toHaveBeenCalledWith("model", "new"));
-    const thinkingReply = fixture.host.handleClientRequest("codexhost/thread/thinking/select", {
+    const thinkingReply = fixture.host.handleClientRequest("codexplus/thread/thinking/select", {
       threadId,
       thinkingOptionId: "high",
     });

@@ -93,7 +93,7 @@ function timelineDetails(
             : `${record.desktop.version} (${record.desktop.build})`
           : "—",
       ),
-      h(document, "dt", {}, messages.codexhost),
+      h(document, "dt", {}, messages.codexplus),
       h(document, "dd", {}, record.launcherVersion || "—"),
     ),
     timeline,

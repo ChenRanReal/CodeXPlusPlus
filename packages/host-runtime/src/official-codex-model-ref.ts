@@ -2,4 +2,4 @@ export {
   officialCodexModelRef,
   officialCodexModelSelection,
   normalizeOfficialCodexModelRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";

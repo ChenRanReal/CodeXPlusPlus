@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use codexhost_platform::{STOCK_CODEX_PATH_ENV, process_executable_path};
+use codexplus_platform::{STOCK_CODEX_PATH_ENV, process_executable_path};
 
 struct Fixture {
     root: PathBuf,
@@ -18,7 +18,7 @@ impl Fixture {
     fn new() -> Self {
         static NEXT_ID: AtomicU64 = AtomicU64::new(0);
         let root = std::env::temp_dir().join(format!(
-            "codexhost-node-selection-{}-{}-{}",
+            "codexplus-node-selection-{}-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -45,30 +45,30 @@ impl Fixture {
     }
 
     fn command(&self, managed: bool) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_codexhost-shim"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_codexplus-shim"));
         command
             .args(["app-server", "--stdio"])
             .env(STOCK_CODEX_PATH_ENV, &self.node)
-            .env("CODEXHOST_DATA_DIR", self.root.join("data"))
-            .env("CODEXHOST_HOST_NODE_PATH", &self.node)
-            .env("CODEXHOST_HOST_RUNTIME_PATH", &self.runtime)
+            .env("CODEXPLUS_DATA_DIR", self.root.join("data"))
+            .env("CODEXPLUS_HOST_NODE_PATH", &self.node)
+            .env("CODEXPLUS_HOST_RUNTIME_PATH", &self.runtime)
             .env(
-                "CODEXHOST_NPM_NODE_PATH",
+                "CODEXPLUS_NPM_NODE_PATH",
                 self.root
                     .join(format!("npm-node{}", std::env::consts::EXE_SUFFIX)),
             )
-            .env("CODEXHOST_NPM_PACKAGE_ROOT", self.root.join("npm"))
-            .env_remove("CODEXHOST_REMOTE_SSH_MANAGED")
-            .env_remove("CODEXHOST_LAUNCHER_EXECUTABLE")
+            .env("CODEXPLUS_NPM_PACKAGE_ROOT", self.root.join("npm"))
+            .env_remove("CODEXPLUS_REMOTE_SSH_MANAGED")
+            .env_remove("CODEXPLUS_LAUNCHER_EXECUTABLE")
             .env("FAKE_CODEX_HOST_RUNTIME_READY", self.root.join("ready"))
             .env("FAKE_CODEX_HOST_RUNTIME_EOF_DELAY_MS", "0")
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::piped());
         if managed {
-            command.env("CODEXHOST_LAUNCHER_PID", std::process::id().to_string());
+            command.env("CODEXPLUS_LAUNCHER_PID", std::process::id().to_string());
         } else {
-            command.env_remove("CODEXHOST_LAUNCHER_PID");
+            command.env_remove("CODEXPLUS_LAUNCHER_PID");
         }
         command
     }
@@ -148,7 +148,7 @@ fn launcher_selected_node_and_runtime_win_over_npm_metadata() {
 fn remote_runtime_selection_ignores_local_npm_metadata() {
     let f = Fixture::new();
     let mut command = f.command(false);
-    command.env("CODEXHOST_REMOTE_SSH_MANAGED", "1");
+    command.env("CODEXPLUS_REMOTE_SSH_MANAGED", "1");
     let (observed, _, stderr) = f.run(command);
     f.assert_selected(observed, &stderr);
 }
@@ -157,7 +157,7 @@ fn remote_runtime_selection_ignores_local_npm_metadata() {
 fn invalid_launcher_node_is_not_replaced_by_npm_node() {
     let f = Fixture::new();
     let mut command = f.command(true);
-    command.env("CODEXHOST_HOST_NODE_PATH", f.root.join("missing-node"));
+    command.env("CODEXPLUS_HOST_NODE_PATH", f.root.join("missing-node"));
     let (observed, success, _) = f.run(command);
     assert!(
         observed.is_none(),
@@ -168,7 +168,7 @@ fn invalid_launcher_node_is_not_replaced_by_npm_node() {
 
 #[test]
 fn managed_main_server_requires_both_runtime_paths() {
-    for missing in ["CODEXHOST_HOST_NODE_PATH", "CODEXHOST_HOST_RUNTIME_PATH"] {
+    for missing in ["CODEXPLUS_HOST_NODE_PATH", "CODEXPLUS_HOST_RUNTIME_PATH"] {
         let f = Fixture::new();
         let mut command = f.command(true);
         command.env_remove(missing);
@@ -185,7 +185,7 @@ fn managed_main_server_requires_both_runtime_paths() {
 fn managed_main_server_rejects_reactivated_remote_profile() {
     let f = Fixture::new();
     let mut command = f.command(true);
-    command.env("CODEXHOST_REMOTE_SSH_MANAGED", "1");
+    command.env("CODEXPLUS_REMOTE_SSH_MANAGED", "1");
     let (observed, success, stderr) = f.run(command);
     assert!(
         observed.is_none(),

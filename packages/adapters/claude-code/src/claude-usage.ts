@@ -1,4 +1,4 @@
-import { parseHostUsageRequest, type HostUsageRequest } from "@codexhost/harness-adapter";
+import { parseHostUsageRequest, type HostUsageRequest } from "@codexplus/harness-adapter";
 
 /**
  * Host usage metering for Claude Code. One Anthropic Messages API response (one native

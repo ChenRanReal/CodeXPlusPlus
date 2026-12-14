@@ -21,7 +21,7 @@ pub fn desktop_helper_proxy_environment() -> Vec<(OsString, OsString)> {
     proxy_environment()
 }
 
-/// Returns the proxy environment that should be passed to a codexhost child.
+/// Returns the proxy environment that should be passed to a codexplus child.
 ///
 /// Explicit environment variables always win. On macOS and Windows, missing
 /// variables are filled from the current user's static system proxy
@@ -35,13 +35,13 @@ pub fn proxy_environment() -> Vec<(OsString, OsString)> {
         Ok(settings) => {
             if settings.automatic_configuration {
                 eprintln!(
-                    "codexhost: automatic macOS proxy configuration cannot be represented in child-process environment variables"
+                    "codexplus: automatic macOS proxy configuration cannot be represented in child-process environment variables"
                 );
             }
             Some(proxy_settings(&settings))
         }
         Err(error) => {
-            eprintln!("codexhost: could not read macOS system proxy settings: {error}");
+            eprintln!("codexplus: could not read macOS system proxy settings: {error}");
             None
         }
     };
@@ -49,7 +49,7 @@ pub fn proxy_environment() -> Vec<(OsString, OsString)> {
     let system = match crate::windows_proxy::static_proxy_settings() {
         Ok(settings) => settings,
         Err(_) => {
-            eprintln!("codexhost: could not read Windows system proxy settings");
+            eprintln!("codexplus: could not read Windows system proxy settings");
             None
         }
     };

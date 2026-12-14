@@ -32,7 +32,7 @@ it("routes pins through the shared Host protocol and does not repeat no-op write
   assert.equal(host.pinWrites.length, 1);
   assert.deepEqual(await client.pins({ threadId: id, pinned: false }), ["other-host-pin"]);
   assert.deepEqual(host.pinServiceCalls, [], "never invokes the Renderer pin service");
-  assert.ok(host.requests.every((call) => call.method.startsWith("codexhost/thread/pins/")));
+  assert.ok(host.requests.every((call) => call.method.startsWith("codexplus/thread/pins/")));
 });
 
 it("uses Host pin RPC with a main-process request manager that has no runtime", async (t) => {
@@ -53,7 +53,7 @@ it("uses Host pin RPC with a main-process request manager that has no runtime", 
   assert.equal(host.pinWrites.length, 1, "already pinned must not repeat the write");
   assert.deepEqual(await client.pins({ threadId: id, pinned: false }), ["official"]);
   assert.deepEqual(host.pinServiceCalls, []);
-  assert.ok(host.requests.every((call) => call.method.startsWith("codexhost/thread/pins/")));
+  assert.ok(host.requests.every((call) => call.method.startsWith("codexplus/thread/pins/")));
 });
 
 it("preserves RPC service refusals and never replays a write after confirmation fails", async (t) => {

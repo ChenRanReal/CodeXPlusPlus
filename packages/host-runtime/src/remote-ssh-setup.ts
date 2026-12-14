@@ -5,7 +5,7 @@ import {
   remoteSshSetupResultSchema,
   type RemoteSshSetupParams,
   type RemoteSshSetupResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** Rust owns SSH execution and installation; this bridge exposes only fixed operations. */
 export async function runRemoteSshSetup(
@@ -13,7 +13,7 @@ export async function runRemoteSshSetup(
   environment: NodeJS.ProcessEnv,
   input: RemoteSshSetupParams,
 ): Promise<RemoteSshSetupResult> {
-  const binary = process.platform === "win32" ? "codexhost-updater.exe" : "codexhost-updater";
+  const binary = process.platform === "win32" ? "codexplus-updater.exe" : "codexplus-updater";
   const directory = path.dirname(runtimePath);
   const source =
     path.basename(directory) === "dist" &&
@@ -23,7 +23,7 @@ export async function runRemoteSshSetup(
     ? path.resolve(directory, "../../../target/debug", binary)
     : path.resolve(directory, "../libexec", binary);
   await access(helper).catch(() => {
-    throw new Error("SSH installation helper is unavailable. Update local codexhost and restart.");
+    throw new Error("SSH installation helper is unavailable. Update local codexplus and restart.");
   });
   return new Promise((resolve, reject) => {
     const child = spawn(helper, ["ssh"], {
@@ -48,7 +48,7 @@ export async function runRemoteSshSetup(
         reject(
           new Error(
             // The helper prefixes its own name, which means nothing on the settings page.
-            diagnostic.trim().replace(/^codexhost updater:\s*/u, "") ||
+            diagnostic.trim().replace(/^codexplus updater:\s*/u, "") ||
               "SSH installation failed; check the remote computer and retry",
           ),
         );

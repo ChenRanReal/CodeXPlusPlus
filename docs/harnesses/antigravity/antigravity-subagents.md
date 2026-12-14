@@ -35,10 +35,10 @@ Focused unit tests cover `invoke_subagent` / `send_message` projection, read-onl
 npx vitest run -c tests/vitest.config.js packages/adapters/antigravity/test/subagents.test.ts packages/adapters/antigravity/test/acp-projection.test.ts
 ```
 
-Opt-in real CLI/Host integration (`CODEXHOST_RUN_ANTIGRAVITY_SUBAGENTS_REAL=1`) exercises live child delegation, `thread/turns/list`, stable IDs, restart/resume, and cancellation against a local `agy` installation:
+Opt-in real CLI/Host integration (`CODEXPLUS_RUN_ANTIGRAVITY_SUBAGENTS_REAL=1`) exercises live child delegation, `thread/turns/list`, stable IDs, restart/resume, and cancellation against a local `agy` installation:
 
 ```bash
-CODEXHOST_RUN_ANTIGRAVITY_SUBAGENTS_REAL=1 npx vitest run -c tests/vitest.config.js packages/host-runtime/test/antigravity-subagents.real.test.ts
+CODEXPLUS_RUN_ANTIGRAVITY_SUBAGENTS_REAL=1 npx vitest run -c tests/vitest.config.js packages/host-runtime/test/antigravity-subagents.real.test.ts
 ```
 
 Official background: `https://antigravity.google/docs/cli/headless/` and `https://antigravity.google/docs/cli/subagents/`.

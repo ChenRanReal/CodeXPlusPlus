@@ -25,7 +25,7 @@ async function report() {
           startedAtMs: 1,
           finishedAtMs: 2,
           outcome: "failed",
-          error: `bundled Shim '${home}/lib/codexhost-shim' is missing`,
+          error: `bundled Shim '${home}/lib/codexplus-shim' is missing`,
           stages: [{ name: "launch requested", elapsedMs: 0 }],
           desktop: null,
         },
@@ -49,7 +49,7 @@ describe("diagnostic report", () => {
     expect(value.logs.map((log) => log.name)).toEqual(["host-runtime-2.log", "host-runtime-1.log"]);
     const text = serializeDiagnosticReport(value, home);
     expect(text).not.toContain(home);
-    expect(text).toContain("~/lib/codexhost-shim");
+    expect(text).toContain("~/lib/codexplus-shim");
   });
 
   it("redacts JSON-escaped Windows home paths", () => {
@@ -62,10 +62,10 @@ describe("diagnostic report", () => {
   it("prefills an issue without logs or the home directory", async () => {
     const url = issueUrl(await report(), home);
     const parameters = new URL(url).searchParams;
-    expect(parameters.get("title")).toBe("codexhost failed to start");
+    expect(parameters.get("title")).toBe("codexplus failed to start");
     const body = parameters.get("body") ?? "";
-    expect(body).toContain("codexhost: 1.2.3 (npm, macos-arm64)");
-    expect(body).toContain("~/lib/codexhost-shim");
+    expect(body).toContain("codexplus: 1.2.3 (npm, macos-arm64)");
+    expect(body).toContain("~/lib/codexplus-shim");
     expect(body).not.toContain(home);
     expect(body).not.toContain("host-runtime-2.log");
   });

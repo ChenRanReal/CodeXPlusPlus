@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { GrokAdapter } from "../src/grok-adapter.js";
-import type { HarnessAccountSnapshot } from "@codexhost/shared-contracts";
+import type { HarnessAccountSnapshot } from "@codexplus/shared-contracts";
 
 describe("Grok account presentation ownership", () => {
   it("selects the plan overview in the plugin while retaining product details in the quota cache", async () => {

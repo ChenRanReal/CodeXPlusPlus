@@ -1,7 +1,7 @@
 import { lstat } from "node:fs/promises";
 import path from "node:path";
 import { homedir } from "node:os";
-import type { JsonObject, JsonRpcRequest } from "@codexhost/protocol-core";
+import type { JsonObject, JsonRpcRequest } from "@codexplus/protocol-core";
 import { classifyCreateRequestRoute } from "./app-server-host.js";
 import {
   threadOwnershipListResultSchema,
@@ -14,11 +14,11 @@ import {
   IDLE_RELEASE_SETTINGS_METHOD,
   USAGE_STATISTICS_METHOD,
   SKILLS_LIST_METHOD,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   storedSectionPlacementV1Schema,
   type StoredSectionPlacementV1,
-} from "@codexhost/mapping-store";
+} from "@codexplus/mapping-store";
 import { createRemoteOfficialAppServerConnection } from "./remote-official-connection.js";
 import { object, StreamThreadPeer, type SharedThreadPeer } from "./shared-thread-peer.js";
 
@@ -26,7 +26,7 @@ export function sharedThreadSocketPath(environment: NodeJS.ProcessEnv): string {
   return path.join(
     environment.CODEX_HOME ?? path.join(environment.HOME ?? homedir(), ".codex"),
     "app-server-control",
-    "codexhost-threads.sock",
+    "codexplus-threads.sock",
   );
 }
 
@@ -149,7 +149,7 @@ export class SharedThreadBridge {
           const params = object(message.params) ? message.params : {};
           if (
             object(params.thread) &&
-            params.thread.modelProvider === "codexhost" &&
+            params.thread.modelProvider === "codexplus" &&
             typeof params.thread.id === "string"
           ) {
             this.#known.add(params.thread.id);
@@ -248,7 +248,7 @@ export class SharedThreadBridge {
     try {
       const peer = await this.#connect();
       if (!peer) throw new Error("Shared Thread Host is disconnected");
-      const response = await peer.request("codexhost/thread/ownership/list", { threadIds });
+      const response = await peer.request("codexplus/thread/ownership/list", { threadIds });
       const result = threadOwnershipListResultSchema.parse(response.result);
       const owners = new Map<string, string>();
       for (const thread of result.threads) {
@@ -294,7 +294,7 @@ export class SharedThreadBridge {
     const create = this.options.delegateCreates ? classifyCreateRequestRoute(request) : null;
     let shared =
       (create !== null && create.selectedHarness !== "codex") ||
-      (this.options.delegateCreates && request.method.startsWith("codexhost/harness/")) ||
+      (this.options.delegateCreates && request.method.startsWith("codexplus/harness/")) ||
       this.handlesControl(request.method);
     if (!shared && typeof params.threadId === "string") {
       shared =
@@ -375,7 +375,7 @@ export class SharedThreadBridge {
     try {
       const peer = await this.#connect();
       if (!peer) return [];
-      const reply = await peer.request("codexhost/shared-threads/placements", {});
+      const reply = await peer.request("codexplus/shared-threads/placements", {});
       return storedSectionPlacementV1Schema.array().parse(reply.result);
     } catch (error) {
       this.options.diagnose(error);

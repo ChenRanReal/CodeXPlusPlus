@@ -2,7 +2,7 @@
 
 ## Why
 
-codexhost 尚未提供 GitHub Copilot Harness。用户需要沿用本机 Copilot 的登录、工具和原生会话，在 Desktop 中持续对话、恢复历史并接收委派；官方原生接口已提供接入基础，但历史边界、权限与生命周期仍需实测确认。
+codexplus 尚未提供 GitHub Copilot Harness。用户需要沿用本机 Copilot 的登录、工具和原生会话，在 Desktop 中持续对话、恢复历史并接收委派；官方原生接口已提供接入基础，但历史边界、权限与生命周期仍需实测确认。
 
 ## What Changes
 

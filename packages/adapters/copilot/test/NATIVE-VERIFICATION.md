@@ -10,7 +10,7 @@
 - 查询状态、认证、模型前后的原生 Session ID 集合相同，`stop()` 返回空错误数组。没有调用认证交互接口。
 - 使用无效的合成环境覆盖（含 PAT 外形标记），原生仍选择 gh-cli 且可执行；这不能证明有效环境 Token 的优先级。有效 Token 覆盖、Copilot 自身存储 OAuth、无任何登录的真实 OS 用户环境尚未验证。
 - 原生负对照：仅在探测 Client 中使用 useLoggedInUser=false，排除已知 Token 环境覆盖，getAuthStatus 返回 false/无 authType，stop 无错误，未创建 Session 或触发登录；生产连接仍固定 true。该负对照不冒充完全未登录的 OS 用户实测。
-- 可复跑的只读检查：先 `npm run build --workspace=@codexhost/adapter-copilot`，再 `npm run probe --workspace=@codexhost/adapter-copilot -- --without-auth-overrides`。探测父进程只接收白名单 IPC 结果，SDK 原始 stderr 不进入诊断。
+- 可复跑的只读检查：先 `npm run build --workspace=@codexplus/adapter-copilot`，再 `npm run probe --workspace=@codexplus/adapter-copilot -- --without-auth-overrides`。探测父进程只接收白名单 IPC 结果，SDK 原始 stderr 不进入诊断。
 
 ## G2–G4：最小实验
 
@@ -65,7 +65,7 @@
 
 - `npm run typecheck`、`npm run lint`：退出码 0。Prettier 对全部改动代码/JSON 检查通过；Markdown 按仓库配置忽略。
 - 聚焦回归命令：`npx vitest run --config tests/vitest.config.js packages/adapters/copilot/test packages/host-runtime/test/installed-harness-plugins.test.ts packages/host-runtime/test/app-server-host.copilot.real.test.ts packages/host-runtime/test/app-server-host.projection-3.test.ts tests/release/host-bundle.test.mjs tests/release/payload.test.mjs`。结果 132 通过、6 跳过（17 文件通过、3 文件跳过）。跳过为 4 个需显式启用的 Copilot 原生用例、1 个 Windows 专属用例及 1 个未配置真实命令的 OpenCode 用例。
-- 补充原生命令：`CODEXHOST_COPILOT_NATIVE_TEST=1 npx vitest run --config tests/vitest.config.js packages/adapters/copilot/test/native.test.ts packages/host-runtime/test/app-server-host.copilot.real.test.ts`。结果 3 通过，92.20 秒。自主输入用例在此前启用原生标志的运行中通过。
+- 补充原生命令：`CODEXPLUS_COPILOT_NATIVE_TEST=1 npx vitest run --config tests/vitest.config.js packages/adapters/copilot/test/native.test.ts packages/host-runtime/test/app-server-host.copilot.real.test.ts`。结果 3 通过，92.20 秒。自主输入用例在此前启用原生标志的运行中通过。
 - 早期 high 差异的最初归因已由下述专项排查纠正；初始化资格校验与读回保护均已补齐。Host 回滚测试改用适用于原生操作的等待预算，并验证前缀身份随新 Native Session 换绑；没有修改公共 Host 实现。
 - 使用 `prepareReleasePayload({target:releaseTarget("macos-arm64")})` 重建最新源码，实际 TypeScript/Renderer/Rust release 构建和 payload 校验成功，没有启动 Desktop 或制作安装器。将 payload 内 Copilot 插件复制到仓库外临时目录，使用其 `runtime/node`（24.13.1）、空 NODE_PATH 加载，显式不存在的 CLI 返回 notInstalled，退出码 0；临时目录已清理。
 - 修复前的只读探测为 SDK 1.0.25 / CLI 1.0.102 / 协议 3 / gh-cli，modelCount=0，sessionsUnchanged=true，stopErrorCount=0。现有认证可继续使用，无需再次登录。
@@ -87,7 +87,7 @@
 
 ## 专项修复后的最终检查
 
-- `CODEXHOST_COPILOT_NATIVE_TEST=1 npx vitest run --config tests/vitest.config.js packages/adapters/copilot/test packages/host-runtime/test/app-server-host.copilot.real.test.ts packages/host-runtime/test/installed-harness-plugins.test.ts tests/release/host-bundle.test.mjs tests/release/payload.test.mjs`：21 文件通过，95 通过、2 跳过，90.43 秒；包括 5 个真实 CLI 用例。跳过为 Windows 专属 npm 启动及未配置真实命令的 OpenCode 检查。
+- `CODEXPLUS_COPILOT_NATIVE_TEST=1 npx vitest run --config tests/vitest.config.js packages/adapters/copilot/test packages/host-runtime/test/app-server-host.copilot.real.test.ts packages/host-runtime/test/installed-harness-plugins.test.ts tests/release/host-bundle.test.mjs tests/release/payload.test.mjs`：21 文件通过，95 通过、2 跳过，90.43 秒；包括 5 个真实 CLI 用例。跳过为 Windows 专属 npm 启动及未配置真实命令的 OpenCode 检查。
 - `npm run typecheck`、`npm run lint`、改动文件 Prettier、`git diff --check`：通过。
 - 最新源码 macOS arm64 payload 重建及校验成功；仓库外复制 Copilot 插件，使用随包 Node 24.13.1、空 NODE_PATH 和显式本机 CLI 检查，返回 ready、模型标签 [Auto]、退出码 0。临时搬移目录已删除。
 - 更新后的只读 probe 返回 Adapter modelCount=1/modelIds=[auto]，sessionsUnchanged=true、stopErrorCount=0；认证仍为 gh-cli。它区分原生具体数组和 Adapter 提供的原生 Auto 路由，未读取凭据、创建检查会话或请求模型。
@@ -124,7 +124,7 @@
 - 新鲜账号查询创建独占只读用途的临时草稿，禁用配置/skills/hooks 发现，不发送输入；查询后原生 disconnect/delete/stop。account.native.test.ts 确认临时 session-state 目录不存在，且账户额度被公共 schema 接受。
 - 会话 totalNanoAiu 按官方 TokenPriceUnit 的 nano_aiu 定义 /1e9 转换 AI Credits，真实模型请求已验证输出和原生累计金额一致。partial/unavailable 不作为完整花费，旧运行时缺少完整性字段时只采用正的原生累计值；不将 premium request cost 或 Token 数换算为 Credits，不计算 USD。
 - inspectAccount 始终新鲜读取；credits/refreshCredits 为 15 秒缓存，刷新先移除旧值，前后原生认证不同则丢弃结果。并发合并、未登录不建草稿、关闭竞态和清理失败重试有聚焦测试；缓存不声称检测到外部账号变化的零延迟。
-- 真实隔离插件经公共 codexhost/harness/accounts/sources 和 accounts/inspect 返回账号额度；官方 Codex 对端仍为测试 fixture，Copilot/SDK/额度请求是真实执行。这是 Host 协议验收，不是重启后的 Desktop 设置页实测。
+- 真实隔离插件经公共 codexplus/harness/accounts/sources 和 accounts/inspect 返回账号额度；官方 Codex 对端仍为测试 fixture，Copilot/SDK/额度请求是真实执行。这是 Host 协议验收，不是重启后的 Desktop 设置页实测。
 - 聚焦回归 120 通过、7 跳过；定向原生账号/Host 检查 2 通过、1 个无关对话用例按名称过滤跳过。typecheck、lint/边界通过。首次原生测试在 finally 重复删除已经清理的额度草稿而失败；清理夹具修正后通过，没有把该次失败计为通过。
 - 本次仅新增 Adapter 账号查询/额度投影和会话 Credits，复用公共账号与用量接口；没有修改 Host/Renderer 生产代码，没有额外登录、推送或发布。
 - 必要静态检查：`npm run typecheck`、`npm run lint`（含边界）、6 个改动 TypeScript 文件的 Prettier 检查及 `git diff --check` 均通过。
@@ -144,9 +144,9 @@
 
 ## 公共 Host 用量链路补充验收（2026-10-23）
 
-- 新增 app-server-host.copilot.real.test.ts 的 public usage protocol 用例。真实隔离 Loader 加载最新 Copilot Bundle，原生 CLI 完成一次无工具模型请求后，通过浮窗实际使用的 codexhost/thread/usage/inspect 查询。
+- 新增 app-server-host.copilot.real.test.ts 的 public usage protocol 用例。真实隔离 Loader 加载最新 Copilot Bundle，原生 CLI 完成一次无工具模型请求后，通过浮窗实际使用的 codexplus/thread/usage/inspect 查询。
 - 检查生成速度和 API 平均速度均大于零、最近与平均缓存命中率为可靠百分比、TTFT 可用，并确认私有 sessionCacheUsage 已被 Host 转换且不泄漏到公共响应。官方 Codex 对端是测试 fixture，Copilot/SDK 和模型请求为真实执行。
-- CODEXHOST_COPILOT_NATIVE_TEST=1 npx vitest run --config tests/vitest.config.js packages/host-runtime/test/app-server-host.copilot.real.test.ts -t 'public usage protocol'：1 通过、2 项无关用例按名称过滤跳过。npm run build:typescript、npm run typecheck、该测试文件 ESLint 和 git diff --check 通过。
+- CODEXPLUS_COPILOT_NATIVE_TEST=1 npx vitest run --config tests/vitest.config.js packages/host-runtime/test/app-server-host.copilot.real.test.ts -t 'public usage protocol'：1 通过、2 项无关用例按名称过滤跳过。npm run build:typescript、npm run typecheck、该测试文件 ESLint 和 git diff --check 通过。
 - 本轮补齐链路测试，未重复修改已存在的指标计算，也没有重启 Desktop。实际运行的 Host 仍需重新加载插件才能应用源码更新。
 
 ## 局部审查修正：诊断、检查、恢复、Windows 启动与完成事实（2026-10-23）
@@ -162,7 +162,7 @@
 
 - `npm run build:typescript`：通过（含预装插件 Bundle）。
 - `npx vitest run --config tests/vitest.config.js packages/adapters/copilot/test packages/host-runtime/test/installed-harness-plugins.test.ts`：143 通过、9 跳过；19 文件通过、6 原生文件按开关跳过。跳过的用例为 8 个 Copilot 原生用例及未配置真实命令的 OpenCode 检查，其中 2 个严格恢复用例另行执行如下。
-- `CODEXHOST_COPILOT_NATIVE_TEST=1 npx vitest run --config tests/vitest.config.js packages/adapters/copilot/test/resume.native.test.ts`：2 通过，5.88 秒；无模型请求。
+- `CODEXPLUS_COPILOT_NATIVE_TEST=1 npx vitest run --config tests/vitest.config.js packages/adapters/copilot/test/resume.native.test.ts`：2 通过，5.88 秒；无模型请求。
 - `npm run typecheck`：通过。
 - `npm run lint`：通过，包含边界检查。
 - `npx prettier --check packages/adapters/copilot/src/errors.ts packages/adapters/copilot/src/adapter.ts packages/adapters/copilot/src/session.ts packages/adapters/copilot/src/configuration.ts packages/adapters/copilot/src/command.ts packages/adapters/copilot/src/projection.ts packages/adapters/copilot/manifest.json packages/adapters/copilot/test/adapter.test.ts packages/adapters/copilot/test/errors.test.ts packages/adapters/copilot/test/command.test.ts packages/adapters/copilot/test/client.test.ts packages/adapters/copilot/test/resume.test.ts packages/adapters/copilot/test/resume.native.test.ts packages/adapters/copilot/test/projection.test.ts`：通过。

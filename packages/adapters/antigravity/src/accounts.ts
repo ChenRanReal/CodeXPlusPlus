@@ -5,12 +5,12 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import type { HarnessDirectoryAccount } from "@codexhost/harness-adapter";
+import type { HarnessDirectoryAccount } from "@codexplus/harness-adapter";
 
 const execFileAsync = promisify(execFile);
 
 export const ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET = "gemini:antigravity";
-const VAULT_PREFIX = "codexhost:antigravity:";
+const VAULT_PREFIX = "codexplus:antigravity:";
 const PENDING_ID = "pending";
 
 export interface AntigravityKeyring {
@@ -618,9 +618,9 @@ export class AntigravityAccountStore {
 }
 
 export function antigravityDataDirectory(environment: NodeJS.ProcessEnv): string {
-  return environment.CODEXHOST_DATA_DIR
-    ? path.resolve(environment.CODEXHOST_DATA_DIR)
-    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexhost");
+  return environment.CODEXPLUS_DATA_DIR
+    ? path.resolve(environment.CODEXPLUS_DATA_DIR)
+    : path.join(environment.USERPROFILE ?? environment.HOME ?? homedir(), ".codexplus");
 }
 
 function splitKeyringTarget(target: string): { service: string; account: string } {

@@ -1,11 +1,11 @@
 ## 1. Public contracts
 
 - [x] 1.1 Remove Host/Renderer Codex multi-account operation types: switch, Settings login/cancel/completed, Host logout, delete, recover, reset-credit consume, saved-account capabilities, `requiresLogin`, and pending login/switch operations.
-- [x] 1.2 Keep a current-only Codex identity snapshot plus current-account usage inspect. Keep `codexhost/harness/accounts/*` unchanged.
+- [x] 1.2 Keep a current-only Codex identity snapshot plus current-account usage inspect. Keep `codexplus/harness/accounts/*` unchanged.
 
 ## 2. Host Runtime
 
-- [x] 2.1 Delete Vault, device-code login, credential collection, inactive WHAM/OAuth quota, switch/stop/recover, and Host-owned logout. Do not read or rewrite `.codexhost-native-accounts`.
+- [x] 2.1 Delete Vault, device-code login, credential collection, inactive WHAM/OAuth quota, switch/stop/recover, and Host-owned logout. Do not read or rewrite `.codexplus-native-accounts`.
 - [x] 2.2 Serve Settings from a current-only native snapshot and official `account/rateLimits/read`. Remove dedicated handlers for switch, Settings login/cancel, Host logout, delete, recover, and reset-credit consume. Leftover requests use the existing path for methods Host does not own; do not return `unavailable` or add a compatibility layer.
 - [x] 2.3 Keep forwarding official Desktop `account/login/*` and `account/logout`. After native auth notifications, refresh displayed current identity only.
 - [x] 2.4 Remove switch-only process stopping, Host recover, and post-switch Thread navigation. Keep ordinary official-backend start/stop and remote connection. Do not delete or refactor remaining process/runtime machinery as cleanup.

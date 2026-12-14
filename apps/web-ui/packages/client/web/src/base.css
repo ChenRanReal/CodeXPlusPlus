@@ -44,7 +44,7 @@ body {
   text-autospace: normal;
 }
 
-[data-codexhost-wallpaper-layer] {
+[data-codexplus-wallpaper-layer] {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -57,7 +57,7 @@ body {
   transition: opacity 80ms linear;
 }
 
-body[data-codexhost-wallpaper] > #root {
+body[data-codexplus-wallpaper] > #root {
   position: relative;
   z-index: 1;
 }

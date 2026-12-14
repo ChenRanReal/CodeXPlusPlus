@@ -22,8 +22,8 @@ export function installNativeRpcRemoteControl(
     retainInteractions: typeof retainNativeRpcInteractions;
   },
 ): boolean {
-  if (target.__codexhostNativeRpcRemoteControlV1) return true;
-  const routing = target.__codexhostHostRoutingV1 as RendererHostRouting | undefined;
+  if (target.__codexplusNativeRpcRemoteControlV1) return true;
+  const routing = target.__codexplusHostRoutingV1 as RendererHostRouting | undefined;
   if (!routing) return false;
   const adapted = dependencies.createService(components, (hostId, upstream) =>
     dependencies.createManager(
@@ -71,8 +71,8 @@ export function installNativeRpcRemoteControl(
   routing.forComposer = forComposer;
   const installation = {
     dispose() {
-      if (target.__codexhostNativeRpcRemoteControlV1 !== installation) return;
-      delete target.__codexhostNativeRpcRemoteControlV1;
+      if (target.__codexplusNativeRpcRemoteControlV1 !== installation) return;
+      delete target.__codexplusNativeRpcRemoteControlV1;
       replacement.dispose();
       replacement = components.createController(
         components.scope,
@@ -87,6 +87,6 @@ export function installNativeRpcRemoteControl(
     installation.dispose();
     originalDispose.call(routing);
   };
-  target.__codexhostNativeRpcRemoteControlV1 = installation;
+  target.__codexplusNativeRpcRemoteControlV1 = installation;
   return true;
 }

@@ -1,4 +1,4 @@
-import type { HarnessLaunchSettings } from "@codexhost/shared-contracts";
+import type { HarnessLaunchSettings } from "@codexplus/shared-contracts";
 import type { RendererSettingsMessages } from "./localization.js";
 
 export function createHarnessLaunchControls(

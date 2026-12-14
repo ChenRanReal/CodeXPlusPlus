@@ -27,7 +27,7 @@ it("keeps RPC tunnel control frames outside the native logical request queue", a
     if (method === "process/spawn") {
       queueMicrotask(() =>
         emitBridgeOutput(manager, handle, {
-          method: "codexhost/remote-control-bridge/ready",
+          method: "codexplus/remote-control-bridge/ready",
           params: { protocolVersion: 1 },
         }),
       );
@@ -52,7 +52,7 @@ it("keeps RPC tunnel control frames outside the native logical request queue", a
     control,
   ]);
   try {
-    await expect(bridge.sendRequest("codexhost/harness/inspect", {})).resolves.toEqual({
+    await expect(bridge.sendRequest("codexplus/harness/inspect", {})).resolves.toEqual({
       ok: true,
     });
     await expect(bridge.sendRequest("model/list", {})).resolves.toEqual({ native: true });
@@ -303,7 +303,7 @@ describe("Renderer draft prewarm policy", () => {
     installDraftPrewarmPolicyBridge(manager, bridge, "local", target, {
       discardAllPrewarmedThreads,
     });
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as { clear(): Promise<void> };
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as { clear(): Promise<void> };
 
     await policy.clear();
 
@@ -317,7 +317,7 @@ describe("Renderer draft prewarm policy", () => {
     let announcedPolicy: unknown;
     const target: DraftPrewarmPolicyTarget = {
       dispatchEvent: vi.fn(() => {
-        announcedPolicy = target.__codexhostDraftPrewarmPolicyV1;
+        announcedPolicy = target.__codexplusDraftPrewarmPolicyV1;
         return true;
       }),
     };
@@ -326,7 +326,7 @@ describe("Renderer draft prewarm policy", () => {
       discardAllPrewarmedThreads: vi.fn(),
     });
 
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as {
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as {
       requestTarget(): RendererHostRequestManager;
     };
     expect(announcedPolicy).toBe(policy);
@@ -349,11 +349,11 @@ describe("Renderer draft prewarm policy", () => {
       target,
       prewarmedThreadManager,
     );
-    const first = target.__codexhostDraftPrewarmPolicyV1 as {
+    const first = target.__codexplusDraftPrewarmPolicyV1 as {
       hostId: string;
       select(model: string | null): boolean;
     };
-    first.select("codexhost/claude-code-native");
+    first.select("codexplus/claude-code-native");
 
     installDraftPrewarmPolicyBridge(
       manager,
@@ -363,7 +363,7 @@ describe("Renderer draft prewarm policy", () => {
       prewarmedThreadManager,
     );
 
-    expect(target.__codexhostDraftPrewarmPolicyV1).toBe(first);
+    expect(target.__codexplusDraftPrewarmPolicyV1).toBe(first);
     expect(first.hostId).toBe("remote-ssh-discovered:mac");
     void bridge.sendRequest("thread/start", { model: "gpt-5" });
     expect(sendRequest).toHaveBeenCalledWith("thread/start", {
@@ -382,13 +382,13 @@ describe("Renderer draft prewarm policy", () => {
     installDraftPrewarmPolicyBridge(manager, bridge, "local", target, {
       discardAllPrewarmedThreads: vi.fn(),
     });
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as {
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as {
       select(model: string | null): boolean;
     };
 
-    policy.select("codexhost/pi-native");
+    policy.select("codexplus/pi-native");
     await bridge.sendRequest("thread/start", { cwd: "/tmp/project", model: "gpt-5" });
-    await bridge.prewarmThreadStart?.({ cwd: "/tmp/project", model: "codexhost/pi-native" });
+    await bridge.prewarmThreadStart?.({ cwd: "/tmp/project", model: "codexplus/pi-native" });
     await bridge.prewarmThreadStart?.({ ephemeral: true, model: "gpt-5" });
 
     expect(sendRequest).toHaveBeenCalledWith("thread/start", {
@@ -397,8 +397,8 @@ describe("Renderer draft prewarm policy", () => {
     });
     expect(prewarmThreadStart).toHaveBeenNthCalledWith(1, {
       cwd: "/tmp/project",
-      model: "codexhost/pi-native",
-      codexhostPrewarm: true,
+      model: "codexplus/pi-native",
+      codexplusPrewarm: true,
     });
     expect(prewarmThreadStart).toHaveBeenNthCalledWith(2, {
       ephemeral: true,
@@ -412,7 +412,7 @@ describe("Renderer draft prewarm policy", () => {
     const events: unknown[] = [];
     const target: DraftPrewarmPolicyTarget = {
       dispatchEvent: (event: Event) => {
-        if (event.type === "codexhost:draft-workspace") {
+        if (event.type === "codexplus:draft-workspace") {
           events.push((event as CustomEvent).detail);
         }
         return true;
@@ -429,7 +429,7 @@ describe("Renderer draft prewarm policy", () => {
       { hostId: "local", cwd: "/tmp/project" },
       { hostId: "local", cwd: "/tmp/project" },
     ]);
-    expect(target.__codexhostDraftWorkspacesV1).toEqual({ local: "/tmp/project" });
+    expect(target.__codexplusDraftWorkspacesV1).toEqual({ local: "/tmp/project" });
   });
 
   it("rejects an in-flight prewarm after the selected Harness changes", async () => {
@@ -446,38 +446,38 @@ describe("Renderer draft prewarm policy", () => {
     installDraftPrewarmPolicyBridge(manager, bridge, "local", target, {
       discardAllPrewarmedThreads,
     });
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as {
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as {
       select(model: string | null): boolean;
       clear(): Promise<void>;
     };
 
-    policy.select("codexhost/pi-native");
+    policy.select("codexplus/pi-native");
     const pendingPi = bridge.prewarmThreadStart({
-      model: "codexhost/pi-native",
+      model: "codexplus/pi-native",
     }) as Promise<unknown>;
-    policy.select("codexhost/claude-code-native");
+    policy.select("codexplus/claude-code-native");
     await policy.clear();
     stalePrewarm.resolve({ thread: { id: "stale-pi" } });
 
     await expect(pendingPi).rejects.toThrow(
       "Renderer draft prewarm was invalidated by a configuration change",
     );
-    expect(sendRequest).toHaveBeenCalledWith("codexhost/thread/prewarm/discard", {
+    expect(sendRequest).toHaveBeenCalledWith("codexplus/thread/prewarm/discard", {
       threadId: "stale-pi",
     });
     await expect(
-      bridge.prewarmThreadStart({ model: "codexhost/claude-code-native" }),
+      bridge.prewarmThreadStart({ model: "codexplus/claude-code-native" }),
     ).resolves.toEqual({
-      model: "codexhost/claude-code-native",
-      codexhostPrewarm: true,
+      model: "codexplus/claude-code-native",
+      codexplusPrewarm: true,
     });
     expect(prewarmThreadStart).toHaveBeenNthCalledWith(1, {
-      model: "codexhost/pi-native",
-      codexhostPrewarm: true,
+      model: "codexplus/pi-native",
+      codexplusPrewarm: true,
     });
     expect(prewarmThreadStart).toHaveBeenNthCalledWith(2, {
-      model: "codexhost/claude-code-native",
-      codexhostPrewarm: true,
+      model: "codexplus/claude-code-native",
+      codexplusPrewarm: true,
     });
     expect(discardAllPrewarmedThreads).toHaveBeenCalledOnce();
   });
@@ -494,7 +494,7 @@ describe("Renderer draft prewarm policy", () => {
       discardAllPrewarmedThreads: vi.fn(),
     });
 
-    const inspectPromise = bridge.sendRequest("codexhost/harness/inspect", {
+    const inspectPromise = bridge.sendRequest("codexplus/harness/inspect", {
       harnessId: "claude-code",
     }) as Promise<unknown>;
     const spawnParameters = directSend.mock.calls[0]?.[1] as {
@@ -511,7 +511,7 @@ describe("Renderer draft prewarm policy", () => {
         encodedCommandBytes.charCodeAt(index) | (encodedCommandBytes.charCodeAt(index + 1) << 8),
       );
     }
-    expect(decodedCommand).toContain("--codexhost-remote-control-bridge");
+    expect(decodedCommand).toContain("--codexplus-remote-control-bridge");
     expect(decodedCommand).toContain("remote-control-bridge-v1.json");
     expect(directSend).toHaveBeenCalledWith(
       "process/spawn",
@@ -524,11 +524,11 @@ describe("Renderer draft prewarm policy", () => {
         timeoutMs: null,
       }),
     );
-    expect(directSend).not.toHaveBeenCalledWith("codexhost/harness/inspect", expect.anything());
+    expect(directSend).not.toHaveBeenCalledWith("codexplus/harness/inspect", expect.anything());
     const processHandle = spawnParameters.processHandle;
 
     emitRemoteBridgeOutput(notifications, processHandle, {
-      method: "codexhost/remote-control-bridge/ready",
+      method: "codexplus/remote-control-bridge/ready",
       params: { protocolVersion: 1 },
     });
     await vi.waitFor(() => expect(writtenBridgeFrames(directSend)).toHaveLength(1));
@@ -540,7 +540,7 @@ describe("Renderer draft prewarm policy", () => {
     const frames = writtenBridgeFrames(directSend);
     expect(frames[1]).toEqual({ method: "initialized", params: {} });
     expect(frames[2]).toMatchObject({
-      method: "codexhost/harness/inspect",
+      method: "codexplus/harness/inspect",
       params: { harnessId: "claude-code" },
     });
 
@@ -555,10 +555,10 @@ describe("Renderer draft prewarm policy", () => {
 
     emitRemoteBridgeOutput(notifications, processHandle, {
       method: "thread/started",
-      params: { thread: { id: "external-1", modelProvider: "codexhost" } },
+      params: { thread: { id: "external-1", modelProvider: "codexplus" } },
     });
     expect(originalNotification).toHaveBeenCalledWith("thread/started", {
-      thread: { id: "external-1", modelProvider: "codexhost" },
+      thread: { id: "external-1", modelProvider: "codexplus" },
     });
 
     const readPromise = bridge.sendRequest("thread/read", {
@@ -629,7 +629,7 @@ describe("Renderer draft prewarm policy", () => {
     expect(spawn).toBeDefined();
     const processHandle = (spawn?.[1] as { processHandle: string }).processHandle;
     emitRemoteBridgeOutput(notifications, processHandle, {
-      method: "codexhost/remote-control-bridge/ready",
+      method: "codexplus/remote-control-bridge/ready",
       params: { protocolVersion: 1 },
     });
     await vi.waitFor(() => expect(writtenBridgeFrames(directSend)).toHaveLength(1));
@@ -638,7 +638,7 @@ describe("Renderer draft prewarm policy", () => {
     await vi.waitFor(() => expect(writtenBridgeFrames(directSend)).toHaveLength(3));
     const ownership = writtenBridgeFrames(directSend)[2];
     expect(ownership).toMatchObject({
-      method: "codexhost/thread/ownership/list",
+      method: "codexplus/thread/ownership/list",
       params: { threadIds: ["external-after-reload"] },
     });
     emitRemoteBridgeOutput(notifications, processHandle, {
@@ -667,7 +667,7 @@ describe("Renderer draft prewarm policy", () => {
     await expect(archive).resolves.toEqual({});
     expect(directSend).not.toHaveBeenCalledWith("thread/archive", expect.anything());
     expect(
-      writtenBridgeFrames(directSend).some(({ method }) => method === "codexhost/thread/inspect"),
+      writtenBridgeFrames(directSend).some(({ method }) => method === "codexplus/thread/inspect"),
     ).toBe(false);
   });
 
@@ -689,7 +689,7 @@ describe("Renderer draft prewarm policy", () => {
     const spawn = directSend.mock.calls.find(([method]) => method === "process/spawn");
     const processHandle = (spawn?.[1] as { processHandle: string }).processHandle;
     emitRemoteBridgeOutput(notifications, processHandle, {
-      method: "codexhost/remote-control-bridge/ready",
+      method: "codexplus/remote-control-bridge/ready",
       params: { protocolVersion: 1 },
     });
     await vi.waitFor(() => expect(writtenBridgeFrames(directSend)).toHaveLength(1));
@@ -698,7 +698,7 @@ describe("Renderer draft prewarm policy", () => {
     await vi.waitFor(() => expect(writtenBridgeFrames(directSend)).toHaveLength(3));
     const ownership = writtenBridgeFrames(directSend)[2];
     expect(ownership).toMatchObject({
-      method: "codexhost/thread/ownership/list",
+      method: "codexplus/thread/ownership/list",
       params: { threadIds: ["official-after-reload"] },
     });
     emitRemoteBridgeOutput(notifications, processHandle, {
@@ -780,7 +780,7 @@ describe("Renderer draft prewarm policy", () => {
     await expect(bridge.sendRequest("thread/read", { threadId })).resolves.toMatchObject({
       thread: { id: threadId },
     });
-    await expect(bridge.sendRequest("codexhost/thread/inspect", { threadId })).resolves.toEqual({
+    await expect(bridge.sendRequest("codexplus/thread/inspect", { threadId })).resolves.toEqual({
       owner: "codex",
       locked: true,
     });
@@ -817,7 +817,7 @@ describe("Renderer draft prewarm policy", () => {
       },
     );
 
-    await expect(bridge.sendRequest("codexhost/thread/inspect", { threadId })).resolves.toEqual({
+    await expect(bridge.sendRequest("codexplus/thread/inspect", { threadId })).resolves.toEqual({
       owner: "codex",
       locked: true,
     });
@@ -841,7 +841,7 @@ describe("Renderer draft prewarm policy", () => {
             ),
           )
         : Promise.resolve({
-            thread: { id: threadId, modelProvider: "codexhost", cliVersion: "codexhost" },
+            thread: { id: threadId, modelProvider: "codexplus", cliVersion: "codexplus" },
           }),
     );
     installDraftPrewarmPolicyBridge(
@@ -855,12 +855,12 @@ describe("Renderer draft prewarm policy", () => {
     );
 
     await bridge.sendRequest("thread/read", { threadId });
-    await expect(bridge.sendRequest("codexhost/thread/inspect", { threadId })).rejects.toThrow(
+    await expect(bridge.sendRequest("codexplus/thread/inspect", { threadId })).rejects.toThrow(
       "Native Thread response cannot establish Codex ownership",
     );
   });
 
-  it.each(["thread/read", "codexhost/thread/inspect"] as const)(
+  it.each(["thread/read", "codexplus/thread/inspect"] as const)(
     "does not fall back after an unrelated Remote Control bridge failure: %s",
     async (method) => {
       const manager = requestManagerFixture();
@@ -905,11 +905,11 @@ describe("Renderer draft prewarm policy", () => {
       cwd: "C:\\workspace",
     });
 
-    const pending = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+    const pending = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
     void pending.catch(() => undefined);
     const processHandle = (directSend.mock.calls[2]?.[1] as { processHandle: string })
       .processHandle;
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as { dispose(): void };
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as { dispose(): void };
     policy.dispose();
 
     expect(directSend).toHaveBeenCalledWith("process/kill", { processHandle });
@@ -923,11 +923,11 @@ describe("Renderer draft prewarm policy", () => {
       discardAllPrewarmedThreads: vi.fn(),
     });
 
-    const first = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+    const first = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
     const firstStart = directSend.mock.calls.find(([method]) => method === "process/spawn");
     const firstProcessHandle = (firstStart?.[1] as { processHandle: string }).processHandle;
     emitBridgeOutput(manager, firstProcessHandle, {
-      method: "codexhost/remote-control-bridge/ready",
+      method: "codexplus/remote-control-bridge/ready",
       params: { protocolVersion: 99 },
     });
     await expect(first).rejects.toThrow("unsupported protocol version");
@@ -935,14 +935,14 @@ describe("Renderer draft prewarm policy", () => {
       processHandle: firstProcessHandle,
     });
 
-    const second = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+    const second = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
     void second.catch(() => undefined);
     const starts = directSend.mock.calls.filter(([method]) => method === "process/spawn");
     expect(starts).toHaveLength(2);
     const secondProcessHandle = (starts[1]?.[1] as { processHandle: string }).processHandle;
     expect(secondProcessHandle).not.toBe(firstProcessHandle);
 
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as { dispose(): void };
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as { dispose(): void };
     policy.dispose();
   });
 
@@ -956,7 +956,7 @@ describe("Renderer draft prewarm policy", () => {
       discardAllPrewarmedThreads: vi.fn(),
     });
 
-    const first = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+    const first = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
     const firstStart = directSend.mock.calls.find(([method]) => method === "process/spawn");
     const firstProcessHandle = (firstStart?.[1] as { processHandle: string }).processHandle;
     notifications.emit("process/exited", {
@@ -977,7 +977,7 @@ describe("Renderer draft prewarm policy", () => {
       processHandle: firstProcessHandle,
     });
 
-    const second = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+    const second = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
     void second.catch(() => undefined);
     const starts = directSend.mock.calls.filter(([method]) => method === "process/spawn");
     expect(starts).toHaveLength(2);
@@ -985,7 +985,7 @@ describe("Renderer draft prewarm policy", () => {
       firstProcessHandle,
     );
 
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as { dispose(): void };
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as { dispose(): void };
     policy.dispose();
   });
 
@@ -998,11 +998,11 @@ describe("Renderer draft prewarm policy", () => {
       discardAllPrewarmedThreads: vi.fn(),
     });
 
-    const first = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+    const first = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
     const firstStart = directSend.mock.calls.find(([method]) => method === "process/spawn");
     const firstProcessHandle = (firstStart?.[1] as { processHandle: string }).processHandle;
     emitRemoteBridgeOutput(notifications, firstProcessHandle, {
-      method: "codexhost/remote-control-bridge/ready",
+      method: "codexplus/remote-control-bridge/ready",
       params: { protocolVersion: 1 },
     });
     await vi.waitFor(() => expect(writtenBridgeFrames(directSend)).toHaveLength(1));
@@ -1019,10 +1019,10 @@ describe("Renderer draft prewarm policy", () => {
     directSend.mockRejectedValueOnce(
       new Error(`no active process for process handle "${firstProcessHandle}"`),
     );
-    const stale = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+    const stale = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
     await expect(stale).rejects.toThrow("no active process for process handle");
 
-    const retry = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+    const retry = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
     void retry.catch(() => undefined);
     const starts = directSend.mock.calls.filter(([method]) => method === "process/spawn");
     expect(starts).toHaveLength(2);
@@ -1030,7 +1030,7 @@ describe("Renderer draft prewarm policy", () => {
       firstProcessHandle,
     );
 
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as { dispose(): void };
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as { dispose(): void };
     policy.dispose();
   });
 
@@ -1045,7 +1045,7 @@ describe("Renderer draft prewarm policy", () => {
         discardAllPrewarmedThreads: vi.fn(),
       });
 
-      const first = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+      const first = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
       const firstRejected = expect(first).rejects.toThrow("initialization timed out after 15000ms");
       const firstStart = directSend.mock.calls.find(([method]) => method === "process/spawn");
       const firstProcessHandle = (firstStart?.[1] as { processHandle: string }).processHandle;
@@ -1054,7 +1054,7 @@ describe("Renderer draft prewarm policy", () => {
         stream: "stdout",
         deltaBase64: Buffer.from(
           `${JSON.stringify({
-            method: "codexhost/remote-control-bridge/ready",
+            method: "codexplus/remote-control-bridge/ready",
             params: { protocolVersion: 1 },
           })}\n`,
           "utf8",
@@ -1070,7 +1070,7 @@ describe("Renderer draft prewarm policy", () => {
         processHandle: firstProcessHandle,
       });
 
-      const second = bridge.sendRequest("codexhost/harness/inspect", {}) as Promise<unknown>;
+      const second = bridge.sendRequest("codexplus/harness/inspect", {}) as Promise<unknown>;
       void second.catch(() => undefined);
       const starts = directSend.mock.calls.filter(([method]) => method === "process/spawn");
       expect(starts).toHaveLength(2);
@@ -1078,7 +1078,7 @@ describe("Renderer draft prewarm policy", () => {
         firstProcessHandle,
       );
 
-      const policy = target.__codexhostDraftPrewarmPolicyV1 as { dispose(): void };
+      const policy = target.__codexplusDraftPrewarmPolicyV1 as { dispose(): void };
       policy.dispose();
     } finally {
       vi.useRealTimers();
@@ -1136,7 +1136,7 @@ describe("Renderer draft prewarm policy", () => {
 
       expect(getForHostId).toHaveBeenCalledOnce();
       expect(getForHostId).toHaveBeenCalledWith(remoteHostId);
-      const policy = target.__codexhostDraftPrewarmPolicyV1 as {
+      const policy = target.__codexplusDraftPrewarmPolicyV1 as {
         requestTarget(): object;
         owns(
           manager: object,
@@ -1172,7 +1172,7 @@ describe("Renderer draft prewarm policy", () => {
           },
         });
         expect(policy.requestTarget()).toBe(remoteManager);
-        const routing = target.__codexhostHostRoutingV1 as { forComposer(): unknown };
+        const routing = target.__codexplusHostRoutingV1 as { forComposer(): unknown };
         expect(routing.forComposer()).toBeNull();
         expect(getForHostId).toHaveBeenCalledWith(remoteHostId);
         editors.pop();
@@ -1217,7 +1217,7 @@ describe("Renderer draft prewarm policy", () => {
       },
     };
     await installRendererDraftPrewarmPolicyDirect(renderer);
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as {
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as {
       requestTarget(): object;
       dispose(): void;
     };
@@ -1225,7 +1225,7 @@ describe("Renderer draft prewarm policy", () => {
     state.current = oldRoot;
     expect(() => policy.requestTarget()).toThrow("Renderer request manager is retired");
     await installRendererDraftPrewarmPolicyDirect(renderer);
-    const replaced = target.__codexhostDraftPrewarmPolicyV1 as typeof policy;
+    const replaced = target.__codexplusDraftPrewarmPolicyV1 as typeof policy;
     expect(replaced.requestTarget()).toBe(retired);
     replaced.dispose();
   });
@@ -1262,7 +1262,7 @@ describe("Renderer draft prewarm policy", () => {
       },
     };
     await installRendererDraftPrewarmPolicyDirect(renderer);
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as {
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as {
       requestTarget(): object;
       dispose(): void;
     };
@@ -1270,7 +1270,7 @@ describe("Renderer draft prewarm policy", () => {
     setDepth(209);
     expect(policy.requestTarget()).toBe(active);
     await installRendererDraftPrewarmPolicyDirect(renderer);
-    expect(target.__codexhostDraftPrewarmPolicyV1).toBe(policy);
+    expect(target.__codexplusDraftPrewarmPolicyV1).toBe(policy);
     policy.dispose();
   });
 
@@ -1301,7 +1301,7 @@ describe("Renderer draft prewarm policy", () => {
       },
     };
     await installRendererDraftPrewarmPolicyDirect(renderer);
-    const policy = target.__codexhostDraftPrewarmPolicyV1 as {
+    const policy = target.__codexplusDraftPrewarmPolicyV1 as {
       requestTarget(): object;
       dispose(): void;
     };
@@ -1309,7 +1309,7 @@ describe("Renderer draft prewarm policy", () => {
       editors.push(editorFor(active));
       expect(policy.requestTarget()).toBe(active);
       await installRendererDraftPrewarmPolicyDirect(renderer);
-      expect(target.__codexhostDraftPrewarmPolicyV1).toBe(policy);
+      expect(target.__codexplusDraftPrewarmPolicyV1).toBe(policy);
 
       // A genuinely different manager or Host must still invalidate the route.
       const other = { ...requestManagerFixture(), ...fiberRequestManagerFixture() };

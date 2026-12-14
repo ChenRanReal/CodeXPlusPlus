@@ -84,7 +84,7 @@ it("scopes heavy projections to every follower, excludes control deltas/baseline
     {
       id: "live",
       status: "inProgress",
-      codexhostFileOperations: [],
+      codexplusFileOperations: [],
       items: [
         { id: "user", type: "userMessage", content: [{ type: "text", text: "edit files" }] },
         changes,
@@ -117,15 +117,15 @@ it("scopes heavy projections to every follower, excludes control deltas/baseline
   await read();
   const list = await rpc.dispatch("session/list", { args: {} });
   assert.ok(list.ok);
-  assert.equal(/codexhostTurnChanges|codexhostToolOutput/u.test(JSON.stringify(list)), false);
+  assert.equal(/codexplusTurnChanges|codexplusToolOutput/u.test(JSON.stringify(list)), false);
   const controlA = await open("session/control");
   const controlB = await open("session/control");
   const followA = await open("session/follow", a.id);
   const followB1 = await open("session/follow", b.id);
   const followB2 = await open("session/follow", b.id);
   const initial = defined(followB1.frames[0]?.projections);
-  assert.ok(JSON.stringify(initial.values.codexhostTurnChanges).includes("a.ts"));
-  assert.ok(JSON.stringify(initial.values.codexhostToolOutput).includes("first output"));
+  assert.ok(JSON.stringify(initial.values.codexplusTurnChanges).includes("a.ts"));
+  assert.ok(JSON.stringify(initial.values.codexplusToolOutput).includes("first output"));
 
   changes.changes.push(file("b.ts"));
   command.aggregatedOutput = "second output";
@@ -135,7 +135,7 @@ it("scopes heavy projections to every follower, excludes control deltas/baseline
     const deltas = follow.frames.filter((frame) => frame.type === "projection");
     assert.deepEqual(
       deltas.map((frame) => frame.key),
-      ["codexhostToolOutput", "codexhostTurnChanges"],
+      ["codexplusToolOutput", "codexplusTurnChanges"],
     );
     assert.ok(deltas.every((frame) => frame.sessionId === b.id && frame.seq === initial.asOfSeq));
     assert.ok(JSON.stringify(deltas[0]?.value).includes("second output"));
@@ -158,12 +158,12 @@ it("scopes heavy projections to every follower, excludes control deltas/baseline
       projections: Record<string, { values: Record<string, unknown> }>;
     };
     for (const block of Object.values(baseline.projections)) {
-      assert.equal(Object.hasOwn(block.values, "codexhostTurnChanges"), false);
-      assert.equal(Object.hasOwn(block.values, "codexhostToolOutput"), false);
+      assert.equal(Object.hasOwn(block.values, "codexplusTurnChanges"), false);
+      assert.equal(Object.hasOwn(block.values, "codexplusToolOutput"), false);
     }
     assert.equal(
       control.frames.some(
-        (frame) => frame.key === "codexhostTurnChanges" || frame.key === "codexhostToolOutput",
+        (frame) => frame.key === "codexplusTurnChanges" || frame.key === "codexplusToolOutput",
       ),
       false,
     );
@@ -186,10 +186,10 @@ it("scopes heavy projections to every follower, excludes control deltas/baseline
     initial.asOfSeq,
     "projection-only changes do not advance the journal",
   );
-  assert.ok(JSON.stringify(latest.values.codexhostTurnChanges).includes("c.ts"));
-  assert.ok(JSON.stringify(latest.values.codexhostToolOutput).includes("latest output"));
+  assert.ok(JSON.stringify(latest.values.codexplusTurnChanges).includes("c.ts"));
+  assert.ok(JSON.stringify(latest.values.codexplusToolOutput).includes("latest output"));
   // Reconnecting another control subscriber must not leak the loaded history either.
   const reconnected = await open("session/control");
-  assert.equal(JSON.stringify(reconnected.frames).includes("codexhostTurnChanges"), false);
-  assert.equal(JSON.stringify(reconnected.frames).includes("codexhostToolOutput"), false);
+  assert.equal(JSON.stringify(reconnected.frames).includes("codexplusTurnChanges"), false);
+  assert.equal(JSON.stringify(reconnected.frames).includes("codexplusToolOutput"), false);
 });

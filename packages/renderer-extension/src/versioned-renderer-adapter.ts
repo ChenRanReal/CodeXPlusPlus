@@ -8,7 +8,7 @@ import {
   REACT_FIBER_WALK_LIMIT_EVENT,
   type RendererHostRoute,
   type RendererHostRouting,
-} from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/desktop-control/renderer-bindings";
 import { createRendererHostClients } from "./renderer-host-clients.js";
 import { installIdleReleasePreferenceSync } from "./renderer-idle-release-preference.js";
 import { installRendererHarnessPreferenceSync } from "./renderer-harness-preferences.js";
@@ -36,7 +36,7 @@ import {
   type ThreadOwnershipListParams,
   type ThreadUsageInspection,
   type ThreadUsageInspectionParams,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { RendererAgent } from "./agent-selection-state.js";
 import { installRendererForkControl } from "./renderer-fork-control.js";
@@ -46,23 +46,23 @@ import {
   type NativeInferenceTarget,
 } from "./renderer-model-client.js";
 
-export const PI_TRANSPORT_MODEL_ID = "codexhost/pi-native";
+export const PI_TRANSPORT_MODEL_ID = "codexplus/pi-native";
 export const PI_TRANSPORT_MODEL_PREFIX = `${PI_TRANSPORT_MODEL_ID}@`;
-export const CLAUDE_CODE_TRANSPORT_MODEL_ID = "codexhost/claude-code-native";
+export const CLAUDE_CODE_TRANSPORT_MODEL_ID = "codexplus/claude-code-native";
 export const CLAUDE_CODE_TRANSPORT_MODEL_PREFIX = `${CLAUDE_CODE_TRANSPORT_MODEL_ID}@`;
-export const DEEPSEEK_HARNESS_TRANSPORT_MODEL_ID = "codexhost/deepseek-harness-native";
+export const DEEPSEEK_HARNESS_TRANSPORT_MODEL_ID = "codexplus/deepseek-harness-native";
 export const DEEPSEEK_HARNESS_TRANSPORT_MODEL_PREFIX = `${DEEPSEEK_HARNESS_TRANSPORT_MODEL_ID}@`;
-export const OPENCODE_TRANSPORT_MODEL_ID = "codexhost/opencode-native";
+export const OPENCODE_TRANSPORT_MODEL_ID = "codexplus/opencode-native";
 export const OPENCODE_TRANSPORT_MODEL_PREFIX = `${OPENCODE_TRANSPORT_MODEL_ID}@`;
-export const GROK_TRANSPORT_MODEL_ID = "codexhost/grok-native";
+export const GROK_TRANSPORT_MODEL_ID = "codexplus/grok-native";
 export const GROK_TRANSPORT_MODEL_PREFIX = `${GROK_TRANSPORT_MODEL_ID}@`;
-export const OMP_TRANSPORT_MODEL_ID = "codexhost/omp-native";
+export const OMP_TRANSPORT_MODEL_ID = "codexplus/omp-native";
 export const OMP_TRANSPORT_MODEL_PREFIX = `${OMP_TRANSPORT_MODEL_ID}@`;
-export const ANTIGRAVITY_TRANSPORT_MODEL_ID = "codexhost/antigravity-native";
+export const ANTIGRAVITY_TRANSPORT_MODEL_ID = "codexplus/antigravity-native";
 export const ANTIGRAVITY_TRANSPORT_MODEL_PREFIX = `${ANTIGRAVITY_TRANSPORT_MODEL_ID}@`;
 
 /** Hermes rides the shared harness-plugin route codec instead of a private prefix. */
-export const HERMES_PLUGIN_ROUTE_PREFIX = "codexhost/plugin-v1@";
+export const HERMES_PLUGIN_ROUTE_PREFIX = "codexplus/plugin-v1@";
 
 export function hermesTransportModelId(
   model?: HarnessModelRef,
@@ -157,7 +157,7 @@ export interface RendererDraftPrewarmPolicy {
 }
 
 interface RendererDraftPrewarmPolicyTarget {
-  __codexhostHostRoutingV1?: RendererHostRouting;
+  __codexplusHostRoutingV1?: RendererHostRouting;
   setTimeout(handler: TimerHandler, timeout?: number): number;
 }
 
@@ -166,10 +166,10 @@ const DRAFT_PREWARM_POLICY_POLL_INTERVAL_MS = 25;
 
 declare global {
   interface Window {
-    __codexhostMainProcessTitlePolicyV1?: { state: "ready" };
-    __codexhostDraftPrewarmPolicyV1?: RendererDraftPrewarmPolicy;
-    __codexhostHostRoutingV1?: RendererHostRouting;
-    __codexhostRpcSteeringV1?: { controller: unknown; forHost?: unknown; release?(): void };
+    __codexplusMainProcessTitlePolicyV1?: { state: "ready" };
+    __codexplusDraftPrewarmPolicyV1?: RendererDraftPrewarmPolicy;
+    __codexplusHostRoutingV1?: RendererHostRouting;
+    __codexplusRpcSteeringV1?: { controller: unknown; forHost?: unknown; release?(): void };
   }
 }
 
@@ -678,7 +678,7 @@ export async function waitForRendererDraftPrewarmPolicy(
 ): Promise<RendererDraftPrewarmPolicy> {
   const deadline = Date.now() + DRAFT_PREWARM_POLICY_WAIT_TIMEOUT_MS;
   while (true) {
-    const policy = target.__codexhostHostRoutingV1?.forComposer(composer)?.policy;
+    const policy = target.__codexplusHostRoutingV1?.forComposer(composer)?.policy;
     if (isDraftPrewarmPolicyReady(policy)) return policy;
     const remaining = deadline - Date.now();
     if (remaining <= 0) throw new Error("Renderer draft prewarm policy is unavailable");
@@ -738,14 +738,14 @@ export function installCurrentRendererAdapter(): {
   ): void => {
     liveStatus.modelUpdates = modelUpdates;
     transitionRendererAdapterStatus(liveStatus, { state, reason, hook }, () => {
-      window.dispatchEvent(new CustomEvent("codexhost:renderer-adapter-status"));
+      window.dispatchEvent(new CustomEvent("codexplus:renderer-adapter-status"));
     });
   };
 
   const usageSubscription = createThreadUsageSubscriptionRelay();
   const idleReleaseSync = installIdleReleasePreferenceSync(window);
   const preferencesSync = installRendererHarnessPreferenceSync(window);
-  const clients = createRendererHostClients(() => window.__codexhostHostRoutingV1, window);
+  const clients = createRendererHostClients(() => window.__codexplusHostRoutingV1, window);
   const stopGroupSync = startAgentGroupSync(
     getSharedAgentGroupPreferenceStore(),
     () => (disposed ? null : clients.forHost("local")),
@@ -760,7 +760,7 @@ export function installCurrentRendererAdapter(): {
   window.addEventListener(REACT_FIBER_WALK_LIMIT_EVENT, onFiberWalkLimit);
   const currentRequestRoute = (): RendererHostRoute | null => {
     fiberWalkLimited = false;
-    const route = disposed ? null : (window.__codexhostHostRoutingV1?.forComposer() ?? null);
+    const route = disposed ? null : (window.__codexplusHostRoutingV1?.forComposer() ?? null);
     const client = clients.forRoute(route);
     usageSubscription.connect(client);
     // A ready local route already validated this connection in this operation.
@@ -780,15 +780,15 @@ export function installCurrentRendererAdapter(): {
       !disposed &&
       (client !== null ||
         localClient !== null ||
-        (window.__codexhostHostRoutingV1?.knownHostIds?.() ?? []).some(
-          (hostId) => window.__codexhostHostRoutingV1?.forHost(hostId) != null,
+        (window.__codexplusHostRoutingV1?.knownHostIds?.() ?? []).some(
+          (hostId) => window.__codexplusHostRoutingV1?.forHost(hostId) != null,
         ));
     const manager = route?.manager;
     const needsRpcSteering =
       manager != null && "kind" in manager && manager.kind === "main-process-rpc";
     // Each external Composer gates on this binding itself. Aggregate readiness stays "ready" so a
     // discovery failure cannot hold the Renderer Session, and with it official Codex, hostage.
-    const steeringReady = !needsRpcSteering || window.__codexhostRpcSteeringV1 !== undefined;
+    const steeringReady = !needsRpcSteering || window.__codexplusRpcSteeringV1 !== undefined;
     updateStatus(
       connected ? "ready" : "installing",
       connected && !steeringReady
@@ -821,15 +821,15 @@ export function installCurrentRendererAdapter(): {
       if (composer) {
         return disposed
           ? null
-          : (window.__codexhostHostRoutingV1?.hostIdForComposer(composer) ?? null);
+          : (window.__codexplusHostRoutingV1?.hostIdForComposer(composer) ?? null);
       }
       const route = currentRequestRoute();
       // Preserve known Host identity even when its native manager is disconnected.
       return disposed
         ? null
-        : (route?.hostId ?? window.__codexhostHostRoutingV1?.hostIdForComposer() ?? null);
+        : (route?.hostId ?? window.__codexplusHostRoutingV1?.hostIdForComposer() ?? null);
     },
-    knownHostIds: () => (disposed ? [] : (window.__codexhostHostRoutingV1?.knownHostIds?.() ?? [])),
+    knownHostIds: () => (disposed ? [] : (window.__codexplusHostRoutingV1?.knownHostIds?.() ?? [])),
     clientForHost: (hostId: string) => (disposed ? null : clients.forHost(hostId)),
     listHarnessPlugins: async () => {
       const client = settingsModelClient();
@@ -940,7 +940,7 @@ export function installCurrentRendererAdapter(): {
     getClient: () => modelControl,
     reportError: (error) => {
       console.error(
-        "codexhost external Thread Fork failed",
+        "codexplus external Thread Fork failed",
         error instanceof Error ? error.name : "UnknownError",
       );
     },
@@ -951,7 +951,7 @@ export function installCurrentRendererAdapter(): {
   const handleRoutingPolicyChange = (): void => {
     currentRequestRoute();
   };
-  window.addEventListener("codexhost:draft-prewarm-policy-changed", handleRoutingPolicyChange);
+  window.addEventListener("codexplus:draft-prewarm-policy-changed", handleRoutingPolicyChange);
   currentRequestRoute();
 
   const applyAgent = (
@@ -975,10 +975,10 @@ export function installCurrentRendererAdapter(): {
     const carrier = selection?.model;
     if (carrier !== null && carrier !== undefined && typeof carrier !== "string") return false;
     const rejectDraftSwitch = (reason: string): false => {
-      console.warn("codexhost draft Agent switch unavailable", { reason, agent });
+      console.warn("codexplus draft Agent switch unavailable", { reason, agent });
       return false;
     };
-    const route = window.__codexhostHostRoutingV1?.forComposer(composer);
+    const route = window.__codexplusHostRoutingV1?.forComposer(composer);
     if (!route) return rejectDraftSwitch("draft-route-unavailable");
     try {
       const target = composer ? findComposerModelTarget(composer) : null;
@@ -1029,7 +1029,7 @@ export function installCurrentRendererAdapter(): {
       disposed = true;
       draftModels.dispose();
       window.removeEventListener(
-        "codexhost:draft-prewarm-policy-changed",
+        "codexplus:draft-prewarm-policy-changed",
         handleRoutingPolicyChange,
       );
       window.removeEventListener(REACT_FIBER_WALK_LIMIT_EVENT, onFiberWalkLimit);

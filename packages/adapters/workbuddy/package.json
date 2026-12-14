@@ -1,5 +1,5 @@
 {
-  "name": "@codexhost/adapter-workbuddy",
+  "name": "@codexplus/adapter-workbuddy",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -22,10 +22,10 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@codexhost/adapter-codebuddy": "0.0.0",
-    "@codexhost/harness-adapter": "0.0.0",
-    "@codexhost/harness-broker": "0.0.0",
-    "@codexhost/harness-discovery": "0.0.0",
-    "@codexhost/shared-contracts": "0.0.0"
+    "@codexplus/adapter-codebuddy": "0.0.0",
+    "@codexplus/harness-adapter": "0.0.0",
+    "@codexplus/harness-broker": "0.0.0",
+    "@codexplus/harness-discovery": "0.0.0",
+    "@codexplus/shared-contracts": "0.0.0"
   }
 }

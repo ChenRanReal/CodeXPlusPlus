@@ -4,12 +4,12 @@ import {
   resolveHarnessExecutable,
   targetPath,
   type HarnessDiscoverySpec,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 export const antigravityDiscoverySpec: HarnessDiscoverySpec = {
   id: "antigravity",
   command: "agy",
-  commandEnvironmentVariable: "CODEXHOST_ANTIGRAVITY_COMMAND",
+  commandEnvironmentVariable: "CODEXPLUS_ANTIGRAVITY_COMMAND",
   installRoots: {
     posix: ["~/.local/bin", "/opt/homebrew/bin", "/usr/local/bin"],
     windows: ["${LOCALAPPDATA}/agy/bin", "~/.local/bin"],

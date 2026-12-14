@@ -81,7 +81,7 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             let root = std::env::temp_dir().join(format!(
-                "codexhost-update-lock-{}-{:?}",
+                "codexplus-update-lock-{}-{:?}",
                 std::process::id(),
                 thread::current().id()
             ));

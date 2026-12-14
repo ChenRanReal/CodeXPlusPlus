@@ -2,7 +2,7 @@ import type {
   DesktopExtensionCategory,
   DesktopExtensionSlot,
   DesktopExtensionStatus,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 export interface DesktopExtensionsMessages {
   readonly moreActions: string;

@@ -3,7 +3,7 @@ import {
   type ExternalHarnessId,
   type JsonRpcRequest,
   type RoutedHarnessId,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 export type RouteModelCarrier = "official-model" | `${ExternalHarnessId}-transport`;
 
@@ -14,7 +14,7 @@ export interface CreateRequestRouteObservation {
   selectionSource: "official-model" | "transport-model";
 }
 
-/** Only an explicit codexhost transport Model selects an External Harness. */
+/** Only an explicit codexplus transport Model selects an External Harness. */
 export function classifyCreateRequestRoute(
   request: JsonRpcRequest,
 ): CreateRequestRouteObservation | null {

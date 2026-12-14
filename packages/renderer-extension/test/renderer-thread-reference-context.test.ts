@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import type {
   RendererHostRoute,
   RendererHostRouting,
-} from "@codexhost/desktop-control/renderer-bindings";
+} from "@codexplus/desktop-control/renderer-bindings";
 import { createRendererHostClients } from "../src/renderer-host-clients.js";
 import { createThreadReferenceContext } from "../src/renderer-thread-reference-context.js";
 
@@ -17,7 +17,7 @@ it("does not guess an execution Host from reference text on a main-process RPC s
   expect(manager.sendRequest).not.toHaveBeenCalled();
 });
 
-function fixture(hostId: string, provider = "codexhost") {
+function fixture(hostId: string, provider = "codexplus") {
   const rpc = vi.fn(async (method: unknown, params: unknown) => {
     void method;
     void params;
@@ -59,15 +59,15 @@ it.each(["turn/start", "turn/steer"])(
       await second.manager.sendRequest(method, params);
       expect(first.rpc).toHaveBeenCalledWith(
         method,
-        { ...params, codexhostSourceHostId: "remote-ssh-discovered:mac" },
+        { ...params, codexplusSourceHostId: "remote-ssh-discovered:mac" },
         undefined,
       );
       expect(second.rpc).toHaveBeenCalledWith(
         method,
-        { ...params, codexhostSourceHostId: "other-host" },
+        { ...params, codexplusSourceHostId: "other-host" },
         undefined,
       );
-      expect(params).not.toHaveProperty("codexhostSourceHostId");
+      expect(params).not.toHaveProperty("codexplusSourceHostId");
       first.retire();
       expect(() => first.manager.sendRequest(method, params)).toThrow(
         "connection is no longer available",
@@ -80,7 +80,7 @@ it.each(["turn/start", "turn/steer"])(
 );
 
 it.each([
-  ["local", "codexhost"],
+  ["local", "codexplus"],
   ["remote", "openai"],
 ])("preserves %s/%s submissions", async (hostId, provider) => {
   const f = fixture(hostId, provider);

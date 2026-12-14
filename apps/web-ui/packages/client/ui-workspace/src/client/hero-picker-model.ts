@@ -129,7 +129,7 @@ export function workspaceParentHint(path: string | undefined, title: string): st
   return parent;
 }
 
-/** Parse a `codexhost/remote-peers/list` RPC envelope defensively. */
+/** Parse a `codexplus/remote-peers/list` RPC envelope defensively. */
 export function parseConfiguredRemotePeers(payload: unknown): ConfiguredRemotePeer[] {
   if (typeof payload !== "object" || payload === null) return [];
   const result = (payload as { result?: unknown }).result;

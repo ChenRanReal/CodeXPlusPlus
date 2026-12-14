@@ -6,8 +6,8 @@ import type {
   HostItemOutcome,
   HostItemSnapshot,
   HostToolOutput,
-} from "@codexhost/harness-adapter";
-import { hostItemIdSchema, jsonValueSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostItemIdSchema, jsonValueSchema, type HostTurnId } from "@codexplus/shared-contracts";
 import { createTwoFilesPatch } from "diff";
 import {
   CODEBUDDY_RUNTIME_PROFILE,

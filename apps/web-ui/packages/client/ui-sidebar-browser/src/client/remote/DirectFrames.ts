@@ -4,7 +4,7 @@ import {
   encodeSidebarBrowserDirectAck,
   sidebarBrowserFramesChannel,
   type SidebarBrowserFrameHeader,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 import type { DirectReady } from "./DirectSession.ts";
 
 const ACK_PAUSE_BYTES = 128 * 1024;

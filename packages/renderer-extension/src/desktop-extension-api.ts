@@ -2,7 +2,7 @@ import type {
   DesktopExtensionApiV1,
   DesktopSidebarRow,
   ThreadTreeSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { SidebarAgentIconRow } from "./renderer-sidebar-agent-icons.js";
 import type { RendererSettingsIconName } from "./settings/icons.js";
 import type { RendererSettingsLocale } from "./settings/localization.js";

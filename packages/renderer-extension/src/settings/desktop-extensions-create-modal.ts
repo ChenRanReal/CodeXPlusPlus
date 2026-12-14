@@ -5,9 +5,9 @@ import type { RendererSettingsMessages } from "./localization.js";
 import { preferenceId } from "./preference-ui.js";
 
 export const DESKTOP_EXTENSION_SKILL_URL =
-  "https://github.com/BytePioneer-AI/codex-host/blob/main/.agents/skills/codexhost-add-desktop-extension/SKILL.md";
+  "https://github.com/BytePioneer-AI/codex-host/blob/main/.agents/skills/codexplus-add-desktop-extension/SKILL.md";
 export const DESKTOP_EXTENSION_REGISTRY_SUBMIT_URL =
-  "https://github.com/BytePioneer-AI/codexhost-extensions-registry/issues/new/choose";
+  "https://github.com/BytePioneer-AI/codexplus-extensions-registry/issues/new/choose";
 
 export interface DesktopExtensionCreateModalController {
   readonly isOpen: boolean;

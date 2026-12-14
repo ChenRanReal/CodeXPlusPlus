@@ -28,7 +28,7 @@ A replaceable stock conflict must belong to the current uid, include an `app-ser
 The command spawns the installed native wrapper with the default listener arguments and explicit `CODEX_INSTALL_DIR`, stock Codex, Node, Host Runtime, data directory, and managed marker variables. It does not depend on the current interactive shell having sourced the managed profile.
 
 ### Verify protocol identity, not socket existence alone
-Runtime probing first connects directly to the Unix WebSocket and sends `codexhost/harness/inspect`; this recognizes the managed Desktop SSH WebSocket transport. When direct probing cannot classify the socket, it connects through stock `codex app-server proxy --sock <path>` and repeats the request, so a stock unknown-method response identifies a stock listener. Socket-only readiness is reported as unknown rather than running.
+Runtime probing first connects directly to the Unix WebSocket and sends `codexplus/harness/inspect`; this recognizes the managed Desktop SSH WebSocket transport. When direct probing cannot classify the socket, it connects through stock `codex app-server proxy --sock <path>` and repeats the request, so a stock unknown-method response identifies a stock listener. Socket-only readiness is reported as unknown rather than running.
 
 ### Keep runtime details nested under installation status
 `remote status` retains existing top-level installation fields and adds `runtime`, avoiding a breaking replacement of the current JSON contract.

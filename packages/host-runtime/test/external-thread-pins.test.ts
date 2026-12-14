@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { HostClientChannel } from "@codexhost/desktop-control";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { HostClientChannel } from "@codexplus/desktop-control";
 import { startClientChannelServer } from "../src/client-channel-server.js";
 import { PINNED_THREAD_SECTION_ID as PINNED } from "../src/external-thread-pins.js";
 import {
@@ -87,9 +87,9 @@ async function setup(pinned: string[] = []) {
   return { fixture, native, threadId };
 }
 const read = (fixture: ReturnType<typeof createFixture>) =>
-  fixture.host.handleClientRequest("codexhost/thread/pins/list", {});
+  fixture.host.handleClientRequest("codexplus/thread/pins/list", {});
 const set = (fixture: ReturnType<typeof createFixture>, threadId: string, pinned: boolean) =>
-  fixture.host.handleClientRequest("codexhost/thread/pins/set", { threadId, pinned });
+  fixture.host.handleClientRequest("codexplus/thread/pins/set", { threadId, pinned });
 
 it("shares durable native sections between authenticated Web clients and Desktop protocol reads", async () => {
   const { fixture, threadId, native } = await setup(["official"]);
@@ -107,14 +107,14 @@ it("shares durable native sections between authenticated Web clients and Desktop
   });
   await Promise.all([a.start(), b.start()]);
   const writes = vi.spyOn(fixture.mappingStore, "replaceSectionPlacements");
-  expect(await a.request("codexhost/thread/pins/set", { threadId, pinned: true })).toEqual({
+  expect(await a.request("codexplus/thread/pins/set", { threadId, pinned: true })).toEqual({
     threadIds: [threadId, "official"],
   });
-  expect(await b.request("codexhost/thread/pins/list", {})).toEqual({
+  expect(await b.request("codexplus/thread/pins/list", {})).toEqual({
     threadIds: [threadId, "official"],
   });
-  expect(await b.request("codexhost/workspace/read", {})).toMatchObject({ pinned: [threadId] });
-  await a.request("codexhost/thread/pins/set", { threadId, pinned: true });
+  expect(await b.request("codexplus/workspace/read", {})).toMatchObject({ pinned: [threadId] });
+  await a.request("codexplus/thread/pins/set", { threadId, pinned: true });
   expect(writes).toHaveBeenCalledOnce();
   writeRequest(fixture.desktopInput, {
     id: 501,
@@ -126,10 +126,10 @@ it("shares durable native sections between authenticated Web clients and Desktop
     threadId,
     "official",
   ]);
-  expect(await a.request("codexhost/thread/pins/set", { threadId, pinned: false })).toEqual({
+  expect(await a.request("codexplus/thread/pins/set", { threadId, pinned: false })).toEqual({
     threadIds: ["official"],
   });
-  expect(await b.request("codexhost/thread/pins/list", {})).toEqual({ threadIds: ["official"] });
+  expect(await b.request("codexplus/thread/pins/list", {})).toEqual({ threadIds: ["official"] });
   expect(native.requests.some((request) => request.method === "thread/section/move")).toBe(false);
   expect(fixture.adapter.sessions).toHaveLength(1);
 });
@@ -149,9 +149,9 @@ it("shares official-only pins bidirectionally between Web and Desktop, including
   cleanup.push(async () => web.close());
   await web.start();
   const writes = vi.spyOn(fixture.mappingStore, "replaceSectionPlacements");
-  const pins = () => web.request("codexhost/thread/pins/list", {});
+  const pins = () => web.request("codexplus/thread/pins/list", {});
   const change = (pinned: boolean) =>
-    web.request("codexhost/thread/pins/set", { threadId: "official", pinned });
+    web.request("codexplus/thread/pins/set", { threadId: "official", pinned });
   const desktopMove = async (id: number, pinned: boolean) => {
     writeRequest(fixture.desktopInput, {
       id,
@@ -250,7 +250,7 @@ it("persists the pin across Host restart and reads subsequent Desktop unpin oper
 
 it("serializes pins on different Threads with Desktop section moves", async () => {
   const { fixture, threadId } = await setup();
-  const second = await startExternalThread(fixture, "codexhost/pi-native", 503);
+  const second = await startExternalThread(fixture, "codexplus/pi-native", 503);
   await Promise.all([set(fixture, threadId, true), set(fixture, second, true)]);
   expect(await read(fixture)).toEqual({ result: { threadIds: [second, threadId] } });
   writeRequest(fixture.desktopInput, {
@@ -270,7 +270,7 @@ it("refuses missing official Threads, malformed parameters and archived pin targ
   expect(await set(fixture, "missing", true)).toHaveProperty("error");
   expect(await set(fixture, "official-archived", true)).toHaveProperty("error");
   expect(
-    await fixture.host.handleClientRequest("codexhost/thread/pins/set", {
+    await fixture.host.handleClientRequest("codexplus/thread/pins/set", {
       threadId,
       pinned: "yes",
     }),
@@ -313,7 +313,7 @@ it("notifies tree changes without undoing or replaying a durable write when nati
   ]);
   expect(await set(fixture, threadId, true)).toHaveProperty("error");
   expect(writes).toHaveBeenCalledOnce();
-  expect(changed).toHaveBeenCalledExactlyOnceWith(threadId, "codexhost/thread/tree/changed");
+  expect(changed).toHaveBeenCalledExactlyOnceWith(threadId, "codexplus/thread/tree/changed");
 });
 
 it("fails without changing state when native sections are unavailable, with no fallback", async () => {

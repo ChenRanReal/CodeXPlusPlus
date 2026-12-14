@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HarnessCommandInvocation } from "@codexhost/harness-adapter";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { harnessCommandDescriptorSchema, hostItemIdSchema } from "@codexhost/shared-contracts";
+import type { HarnessCommandInvocation } from "@codexplus/harness-adapter";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { harnessCommandDescriptorSchema, hostItemIdSchema } from "@codexplus/shared-contracts";
 
 import {
   createFixture,
@@ -19,7 +19,7 @@ const reviewCommand = harnessCommandDescriptorSchema.parse({
   label: "Review",
   argumentMode: "text",
 });
-const chip = "[@/review](subagent://codexhost-command.review)";
+const chip = "[@/review](subagent://codexplus-command.review)";
 
 describe("Harness command steering", () => {
   it("preserves command-chip argument whitespace on ordinary turn/start submissions too", async () => {

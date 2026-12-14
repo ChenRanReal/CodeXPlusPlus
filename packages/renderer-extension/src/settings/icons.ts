@@ -221,7 +221,7 @@ export function createRendererSettingsIcon(name: RendererSettingsIconName, size 
     "aria-hidden": "true",
     focusable: "false",
   });
-  icon.classList.add("codexhost-settings-icon");
+  icon.classList.add("codexplus-settings-icon");
   return icon;
 }
 
@@ -238,7 +238,7 @@ export function createRendererSettingsBrandGlyph(size = 20): SVGElement {
   svg.setAttribute("height", String(size));
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
-  svg.setAttribute("data-codexhost-mark", "ch-navigation");
+  svg.setAttribute("data-codexplus-mark", "ch-navigation");
   const ring = document.createElementNS(SVG_NAMESPACE, "path");
   ring.setAttribute("d", "M 44.55 23.97 A 14.35 14.35 0 1 0 44.55 40.43");
   ring.setAttribute("fill", "none");
@@ -254,6 +254,6 @@ export function createRendererSettingsBrandGlyph(size = 20): SVGElement {
   module.setAttribute("fill", "currentColor");
   module.setAttribute("stroke", "none");
   svg.append(ring, module);
-  svg.classList.add("codexhost-settings-icon");
+  svg.classList.add("codexplus-settings-icon");
   return svg;
 }

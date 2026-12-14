@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SessionNotification } from "@agentclientprotocol/sdk";
-import type { HostEvent } from "@codexhost/harness-adapter";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { HostEvent } from "@codexplus/harness-adapter";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { CursorTurnOutput, cursorSnapshot } from "../src/projection.js";
 import { CursorSubagents, cursorTaskHandle, cursorTaskAddress } from "../src/subagents.js";
 

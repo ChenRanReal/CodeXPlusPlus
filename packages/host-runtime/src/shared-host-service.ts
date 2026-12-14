@@ -4,7 +4,7 @@ import path from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { discoverHostClientChannel, isHostClientChannelOnline } from "@codexhost/desktop-control";
+import { discoverHostClientChannel, isHostClientChannelOnline } from "@codexplus/desktop-control";
 import { AppServerHost } from "./app-server-host.js";
 import { createProductionExternalThreadStore } from "./external-thread-repository.js";
 import { installedHarnessPluginOptions } from "./installed-harness-plugins.js";
@@ -59,7 +59,7 @@ export async function runSharedHostService(
   };
   const env = {
     ...environment,
-    CODEXHOST_DATA_DIR: values.data,
+    CODEXPLUS_DATA_DIR: values.data,
     CODEX_HOME: values["codex-home"] ?? environment.CODEX_HOME ?? path.join(homedir(), ".codex"),
   };
   const directory = path.join(values.data, "client-hosts");
@@ -127,7 +127,7 @@ export async function runSharedHostService(
         const remote = createRemoteControlAppServerPlan({
           arguments: ["app-server"],
           environment: delegationEnvironment,
-          hostRuntimePath: environment.CODEXHOST_HOST_RUNTIME_PATH ?? "",
+          hostRuntimePath: environment.CODEXPLUS_HOST_RUNTIME_PATH ?? "",
         });
         const hostEnvironment = remote?.environment ?? delegationEnvironment;
         // The same native scope/account control serves every Desktop connection.
@@ -145,7 +145,7 @@ export async function runSharedHostService(
         const desktopRuns = new Set<Promise<number>>();
         let delegation: DelegationControlRegistration | undefined;
         const installed = installedHarnessPluginOptions(hostEnvironment, false, runtimeUrl);
-        const runtimePath = hostEnvironment.CODEXHOST_HOST_RUNTIME_PATH;
+        const runtimePath = hostEnvironment.CODEXPLUS_HOST_RUNTIME_PATH;
         const updateCoordinator =
           runtimePath && hasLauncherManagedUpdateRuntime(hostEnvironment, runtimePath)
             ? createHostUpdateCoordinator({
@@ -253,9 +253,9 @@ export async function runSharedHostService(
             target: {
               clientEvents: host.clientEvents,
               handleConsoleRequest: (method, params) =>
-                (method.startsWith("codexhost/update/") ||
-                method.startsWith("codexhost/extensions/") ||
-                method === "codexhost/restart"
+                (method.startsWith("codexplus/update/") ||
+                method.startsWith("codexplus/extensions/") ||
+                method === "codexplus/restart"
                   ? host
                   : ([...desktops].at(-1) ?? host)
                 ).handleConsoleRequest(method, params),

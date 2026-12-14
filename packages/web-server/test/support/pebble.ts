@@ -15,7 +15,7 @@ import { RelayTls } from "../../src/remote-relay/tls.ts";
 import { RequestTrust } from "../../src/request-trust.ts";
 import { relayData, startRelay, until } from "./relay.ts";
 import { defined } from "./defined.ts";
-import type { ExternalAccount, RegistrationResponse } from "@codexhost/remote-relay/protocol";
+import type { ExternalAccount, RegistrationResponse } from "@codexplus/remote-relay/protocol";
 
 export function environment(t: TestContext, values: Record<string, string | undefined>): void {
   const previous = { ...process.env };
@@ -49,10 +49,10 @@ export async function pebble(
   reuse: 0 | 100,
   options: { externalAccount?: ExternalAccount; throughRelay?: boolean } = {},
 ) {
-  const directory = process.env.CODEXHOST_TEST_PEBBLE_DIR;
+  const directory = process.env.CODEXPLUS_TEST_PEBBLE_DIR;
   assert.ok(
     directory,
-    "CODEXHOST_TEST_PEBBLE_DIR must contain Pebble binaries and test certificates",
+    "CODEXPLUS_TEST_PEBBLE_DIR must contain Pebble binaries and test certificates",
   );
   // Node's native env-proxy agent snapshots the parent environment at startup.
   const agent = https.globalAgent;

@@ -6,7 +6,7 @@ import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   hostThreadIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { DraftAgentController } from "../src/agent-selection-state.js";
 import { rendererAgentLabel } from "../src/renderer-agent-icon.js";
 import { pluginDescriptor } from "../../../tests/fixtures/harness-plugin-descriptors.js";

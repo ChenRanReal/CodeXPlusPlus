@@ -22,18 +22,18 @@ export async function installNativeRpcRemoteControlDirect(
   const probeId = crypto.randomUUID();
   try {
     attempt = await renderer.evaluate<string | null>(`(() => {
-    if (window.__codexhostNativeRpcRemoteControlV1) return null;
-    const routing = window.__codexhostHostRoutingV1;
+    if (window.__codexplusNativeRpcRemoteControlV1) return null;
+    const routing = window.__codexplusHostRoutingV1;
     const owner = routing?.forHost('local')?.manager;
     if (owner?.kind !== 'main-process-rpc') return null;
-    const catalog = window.__codexhostLoadedModulesV1;
+    const catalog = window.__codexplusLoadedModulesV1;
     if (!catalog?.complete) return null;
     const key = JSON.stringify([catalog.owner, catalog.urls.filter(url => /renderer-app-server-managers|app-shared/.test(url)).sort()]);
-    const previous = window.__codexhostNativeRpcDiscoveryV1;
+    const previous = window.__codexplusNativeRpcDiscoveryV1;
     const sameOwner = previous?.key === key && previous.owner === owner;
     if (sameOwner && (previous.state !== 'unavailable' || previous.attempts >= 3 || Date.now() < previous.nextRetryAt)) return null;
     const token = ${JSON.stringify(probeId)};
-    window.__codexhostNativeRpcDiscoveryV1 = {
+    window.__codexplusNativeRpcDiscoveryV1 = {
       key, owner, token, state: 'discovering', attempts: sameOwner ? previous.attempts + 1 : 1,
     };
     return token;
@@ -70,7 +70,7 @@ export async function installNativeRpcRemoteControlDirect(
     await renderer
       .evaluate(
         `(() => {
-      const status = window.__codexhostNativeRpcDiscoveryV1;
+      const status = window.__codexplusNativeRpcDiscoveryV1;
       if (status?.token === ${JSON.stringify(attempt)}) {
         status.state = ${JSON.stringify(installed ? "ready" : "unavailable")};
         status.nextRetryAt = Date.now() + 5000 * 2 ** (status.attempts - 1);

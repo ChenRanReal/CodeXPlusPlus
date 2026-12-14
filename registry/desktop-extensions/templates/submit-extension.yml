@@ -1,5 +1,5 @@
 name: Submit a Desktop extension
-description: Add a Desktop UI extension to the codexhost catalog.
+description: Add a Desktop UI extension to the codexplus catalog.
 title: "[Desktop extension] "
 body:
   - type: input

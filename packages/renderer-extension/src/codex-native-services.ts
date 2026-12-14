@@ -57,7 +57,7 @@ export async function loadCodexNativeServices<T>(
   if (!ownerWindow.document || !ownerWindow.location) return null;
   const page = new URL(ownerWindow.location.href);
   const urls = new Set<string>();
-  const catalog: unknown = Reflect.get(ownerWindow, "__codexhostLoadedModulesV1");
+  const catalog: unknown = Reflect.get(ownerWindow, "__codexplusLoadedModulesV1");
   let sources: string[];
   if (catalog !== undefined) {
     if (
@@ -131,7 +131,7 @@ export async function loadCodexNativeServices<T>(
       values.forEach(addMatch);
     }
   }
-  if (catalog !== undefined && Reflect.get(ownerWindow, "__codexhostLoadedModulesV1") !== catalog)
+  if (catalog !== undefined && Reflect.get(ownerWindow, "__codexplusLoadedModulesV1") !== catalog)
     throw new Error("Codex loaded module catalog changed during discovery. Try again once ready.");
   return [...matches][0] ?? null;
 }

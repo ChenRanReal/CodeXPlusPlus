@@ -58,7 +58,7 @@ export function createHarnessInstaller(
     const url = windows ? source.windows : source.posix;
     if (new URL(url).protocol !== "https:") throw new Error("Installer requires HTTPS");
     const script = await fetchInstallationText(url);
-    const directory = await mkdtemp(join(tmpdir(), "codexhost-installer-"));
+    const directory = await mkdtemp(join(tmpdir(), "codexplus-installer-"));
     try {
       const file = join(directory, windows ? "install.ps1" : "install.sh");
       await writeFile(file, script, { mode: 0o600 });

@@ -15,7 +15,7 @@ import {
   type OfficeToPdfResult,
   type WebPluginRuntime,
   type WebPluginRuntimeOptions,
-} from "@codexhost/dsh-web-backend";
+} from "@codexplus/dsh-web-backend";
 export {
   OfficeToPdfError,
   type OfficeExtension,
@@ -23,7 +23,7 @@ export {
   type OfficeToPdfRequest,
   type OfficeToPdfResult,
   type WebPluginRuntime,
-} from "@codexhost/dsh-web-backend";
+} from "@codexplus/dsh-web-backend";
 
 import type { StreamSink } from "./transport.ts";
 

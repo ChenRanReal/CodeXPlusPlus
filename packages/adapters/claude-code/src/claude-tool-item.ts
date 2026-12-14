@@ -2,8 +2,8 @@ import type {
   HostMcpToolCallItem,
   HostToolExecutionItem,
   HostWebSearchItem,
-} from "@codexhost/harness-adapter";
-import type { HostItemId, JsonValue } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HostItemId, JsonValue } from "@codexplus/shared-contracts";
 
 export type ClaudeToolItem = HostToolExecutionItem | HostMcpToolCallItem | HostWebSearchItem;
 

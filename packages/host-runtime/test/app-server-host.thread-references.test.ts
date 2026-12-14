@@ -3,9 +3,9 @@ import { PassThrough } from "node:stream";
 import { DelegationControlRegistry } from "../src/delegation-control-registry.js";
 import { startDelegationControlServer } from "../src/delegation-control-server.js";
 import { runDelegationCli } from "../src/delegation-cli.js";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexplus/shared-contracts";
 import {
   createFixture,
   requestId,
@@ -55,7 +55,7 @@ it.each([
         threadId,
         ...(expectedTurnId ? { expectedTurnId } : {}),
         clientUserMessageId: "reference-message",
-        codexhostSourceHostId: "remote-ssh-discovered:mac",
+        codexplusSourceHostId: "remote-ssh-discovered:mac",
         input: [{ type: "text", text: reference }],
       };
       const clientReply = origin === "client" ? f.host.handleClientRequest(method, params) : null;
@@ -98,9 +98,9 @@ it.each([
         const code = await runDelegationCli({
           arguments: ["thread", "read", ref, "--format", "compact"],
           environment: {
-            CODEXHOST_RUNTIME_ENDPOINT: server.endpoint,
-            CODEXHOST_RUNTIME_TOKEN: "synthetic",
-            CODEXHOST_THREAD_ID: threadId,
+            CODEXPLUS_RUNTIME_ENDPOINT: server.endpoint,
+            CODEXPLUS_RUNTIME_TOKEN: "synthetic",
+            CODEXPLUS_THREAD_ID: threadId,
           },
           output,
           diagnosticOutput,
@@ -127,7 +127,7 @@ it.each([
         method: "turn/start",
         params: {
           threadId,
-          codexhostSourceHostId: "other-host",
+          codexplusSourceHostId: "other-host",
           input: [{ type: "text", text: "rejected" }],
         },
       });

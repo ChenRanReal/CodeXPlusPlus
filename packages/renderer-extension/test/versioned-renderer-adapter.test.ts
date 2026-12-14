@@ -3,7 +3,7 @@ import {
   harnessModelRefSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -177,7 +177,7 @@ describe("current Codex Renderer Agent adapter", () => {
       querySelector: () => editor,
     } as unknown as ParentNode);
     expect(targets).toEqual([active]);
-    await expect(targets[0]?.sendRequest?.("codexhost/account/switch", {})).rejects.toThrow(
+    await expect(targets[0]?.sendRequest?.("codexplus/account/switch", {})).rejects.toThrow(
       "Codex is busy",
     );
     expect(retired.sendRequest).not.toHaveBeenCalled();
@@ -204,7 +204,7 @@ describe("current Codex Renderer Agent adapter", () => {
       querySelector: () => editor,
     } as unknown as ParentNode);
     expect(targets).toEqual([active]);
-    await expect(targets[0]?.sendRequest?.("codexhost/account/switch", {})).rejects.toThrow(
+    await expect(targets[0]?.sendRequest?.("codexplus/account/switch", {})).rejects.toThrow(
       "Codex is busy",
     );
     expect(active.sendRequest).toHaveBeenCalledOnce();
@@ -403,7 +403,7 @@ describe("current Codex Renderer Agent adapter", () => {
         get document() {
           return fakeDocument;
         },
-        __codexhostDraftPrewarmPolicyV1: policy,
+        __codexplusDraftPrewarmPolicyV1: policy,
         dispatchEvent: vi.fn(),
         addEventListener: vi.fn((type: string, listener: EventListener) => {
           listeners.set(type, listener);
@@ -435,16 +435,16 @@ describe("current Codex Renderer Agent adapter", () => {
         routes.set(selected, { bridge, route });
         return route;
       };
-      Object.defineProperty(fakeWindow, "__codexhostHostRoutingV1", {
+      Object.defineProperty(fakeWindow, "__codexplusHostRoutingV1", {
         value: {
-          hostIdForComposer: () => fakeWindow.__codexhostDraftPrewarmPolicyV1.hostId,
+          hostIdForComposer: () => fakeWindow.__codexplusDraftPrewarmPolicyV1.hostId,
           forComposer: () => {
-            const selected = fakeWindow.__codexhostDraftPrewarmPolicyV1;
+            const selected = fakeWindow.__codexplusDraftPrewarmPolicyV1;
             knownPolicies.set(selected.hostId, selected);
             return routeFor(selected);
           },
           forHost: (id: string) => {
-            const current = fakeWindow.__codexhostDraftPrewarmPolicyV1;
+            const current = fakeWindow.__codexplusDraftPrewarmPolicyV1;
             knownPolicies.set(current.hostId, current);
             const selected = knownPolicies.get(id);
             return selected ? routeFor(selected) : null;
@@ -468,10 +468,10 @@ describe("current Codex Renderer Agent adapter", () => {
       const adapter = installCurrentRendererAdapter();
       try {
         expect(adapter.status).toMatchObject({ state: "ready", reason: "ready" });
-        expect("__codexhostMainProcessTitlePolicyV1" in fakeWindow).toBe(false);
+        expect("__codexplusMainProcessTitlePolicyV1" in fakeWindow).toBe(false);
         if (hostId === "local") {
           expect(requestTarget.sendRequest).toHaveBeenCalledWith(
-            "codexhost/harness/preferences/get",
+            "codexplus/harness/preferences/get",
             { scope: "external" },
           );
           const localClient = adapter.modelControl?.clientForHost?.("local");
@@ -490,46 +490,46 @@ describe("current Codex Renderer Agent adapter", () => {
             sendRequest: vi.fn(),
           };
           for (let index = 0; index < 2; index += 1) {
-            fakeWindow.__codexhostDraftPrewarmPolicyV1 = {
+            fakeWindow.__codexplusDraftPrewarmPolicyV1 = {
               ...policy,
               hostId: remoteTarget.hostId,
               requestTarget: () => remoteTarget,
             };
             expect(adapter.modelControl?.currentHostId?.()).toBe(remoteTarget.hostId);
-            fakeWindow.__codexhostDraftPrewarmPolicyV1 = policy;
+            fakeWindow.__codexplusDraftPrewarmPolicyV1 = policy;
             expect(adapter.modelControl?.clientForHost?.("local")).toBe(localClient);
           }
           expect(requestTarget.sendRequest).toHaveBeenCalledTimes(2);
           expect(requestTarget.sendRequest).toHaveBeenCalledWith(
-            "codexhost/harness/display-settings/get",
+            "codexplus/harness/display-settings/get",
             {},
           );
           expect(remoteTarget.sendRequest.mock.calls).toEqual([
-            ["codexhost/harness/preferences/get", { scope: "external" }],
-            ["codexhost/harness/preferences/get", { scope: "external" }],
+            ["codexplus/harness/preferences/get", { scope: "external" }],
+            ["codexplus/harness/preferences/get", { scope: "external" }],
           ]);
-          fakeWindow.__codexhostDraftPrewarmPolicyV1 = {
+          fakeWindow.__codexplusDraftPrewarmPolicyV1 = {
             ...policy,
             hostId: remoteTarget.hostId,
             requestTarget: () => remoteTarget,
           };
           requestTarget.sendRequest.mockResolvedValueOnce({});
           await expect(adapter.modelControl?.openWeb?.()).resolves.toEqual({});
-          expect(requestTarget.sendRequest).toHaveBeenLastCalledWith("codexhost/web/open", {});
+          expect(requestTarget.sendRequest).toHaveBeenLastCalledWith("codexplus/web/open", {});
           expect(
-            remoteTarget.sendRequest.mock.calls.some(([method]) => method === "codexhost/web/open"),
+            remoteTarget.sendRequest.mock.calls.some(([method]) => method === "codexplus/web/open"),
           ).toBe(false);
-          fakeWindow.__codexhostDraftPrewarmPolicyV1 = policy;
+          fakeWindow.__codexplusDraftPrewarmPolicyV1 = policy;
           // Auxiliary lookups must not disable real connection or explicit policy invalidation.
           Object.defineProperty(requestTarget, "requestClient", { value: { ...requestTarget } });
           const reconnected = adapter.modelControl?.clientForHost?.("local");
           expect(reconnected).toBeTruthy();
           expect(reconnected).not.toBe(localClient);
-          fakeWindow.__codexhostDraftPrewarmPolicyV1 = { ...policy };
+          fakeWindow.__codexplusDraftPrewarmPolicyV1 = { ...policy };
           expect(adapter.modelControl?.clientForHost?.("local")).not.toBe(reconnected);
         } else {
           expect(requestTarget.sendRequest).toHaveBeenCalledExactlyOnceWith(
-            "codexhost/harness/preferences/get",
+            "codexplus/harness/preferences/get",
             { scope: "external" },
           );
         }
@@ -539,7 +539,7 @@ describe("current Codex Renderer Agent adapter", () => {
           );
           expect(
             requestTarget.sendRequest.mock.calls.some(
-              ([method]) => method === "codexhost/web/open",
+              ([method]) => method === "codexplus/web/open",
             ),
           ).toBe(false);
         }
@@ -614,7 +614,7 @@ describe("current Codex Renderer Agent adapter", () => {
     const model = harnessModelRefSchema.parse({ id: "omp-model-v1.synthetic" });
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("high");
     const permissionModeId = harnessPermissionModeIdSchema.parse("write");
-    const carrier = "codexhost/omp-native@omp-model-v1.synthetic@write@high";
+    const carrier = "codexplus/omp-native@omp-model-v1.synthetic@write@high";
     expect(isOmpTransportModelId(carrier)).toBe(true);
     expect(decodeOmpTransportModelId(carrier)).toEqual({
       model,
@@ -632,7 +632,7 @@ describe("current Codex Renderer Agent adapter", () => {
     const model = harnessModelRefSchema.parse({ id: "claude-model-v1.c29ubmV0" });
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("xhigh");
     const permissionModeId = harnessPermissionModeIdSchema.parse("acceptEdits");
-    const carrier = "codexhost/claude-code-native@claude-model-v1.c29ubmV0@acceptEdits@xhigh";
+    const carrier = "codexplus/claude-code-native@claude-model-v1.c29ubmV0@acceptEdits@xhigh";
 
     expect(isClaudeTransportModelId(carrier)).toBe(true);
     expect(decodeClaudeTransportModelId(carrier)).toEqual({
@@ -651,7 +651,7 @@ describe("current Codex Renderer Agent adapter", () => {
   it("encodes DeepSeek Harness Model and Permission Mode in the transport carrier", () => {
     const model = harnessModelRefSchema.parse({ id: "deepseek-harness-model-v1.Zmxhc2g" });
     const permissionModeId = harnessPermissionModeIdSchema.parse("team-safe");
-    const carrier = "codexhost/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g@team-safe";
+    const carrier = "codexplus/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g@team-safe";
 
     expect(decodeDeepSeekHarnessTransportModelId(carrier)).toEqual({
       model,
@@ -659,7 +659,7 @@ describe("current Codex Renderer Agent adapter", () => {
     });
     expect(
       decodeDeepSeekHarnessTransportModelId(
-        "codexhost/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g",
+        "codexplus/deepseek-harness-native@deepseek-harness-model-v1.Zmxhc2g",
       ),
     ).toEqual({
       model,
@@ -676,7 +676,7 @@ describe("current Codex Renderer Agent adapter", () => {
     const model = harnessModelRefSchema.parse({ id: "grok-4.6" });
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("high");
     const permissionModeId = harnessPermissionModeIdSchema.parse("auto");
-    const carrier = "codexhost/grok-native@grok-4.6@auto@high";
+    const carrier = "codexplus/grok-native@grok-4.6@auto@high";
 
     expect(isGrokTransportModelId(carrier)).toBe(true);
     expect(decodeGrokTransportModelId(carrier)).toEqual({
@@ -702,7 +702,7 @@ describe("current Codex Renderer Agent adapter", () => {
     const permissionModeId = harnessPermissionModeIdSchema.parse("ask");
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("ocv.aGlnaA");
     const carrier =
-      "codexhost/opencode-native@opencode-model-v1.WyJwcm92aWRlci0xIiwibW9kZWwtMSJd@ask@ocv.aGlnaA";
+      "codexplus/opencode-native@opencode-model-v1.WyJwcm92aWRlci0xIiwibW9kZWwtMSJd@ask@ocv.aGlnaA";
 
     expect(isOpenCodeTransportModelId(carrier)).toBe(true);
     expect(decodeOpenCodeTransportModelId(carrier)).toEqual({
@@ -737,7 +737,7 @@ describe("current Codex Renderer Agent adapter", () => {
     const model = harnessModelRefSchema.parse({ id: "gemini-3.1-pro" });
     const thinkingOptionId = harnessThinkingOptionIdSchema.parse("low");
     const permissionModeId = harnessPermissionModeIdSchema.parse("configured");
-    const carrier = "codexhost/antigravity-native@gemini-3.1-pro@configured@low";
+    const carrier = "codexplus/antigravity-native@gemini-3.1-pro@configured@low";
     expect(isAntigravityTransportModelId(carrier)).toBe(true);
     expect(decodeAntigravityTransportModelId(carrier)).toEqual({
       model,

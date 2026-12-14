@@ -4,7 +4,7 @@ import {
   threadOwnershipSchema,
   type ThreadCatalogReadParams,
   type ThreadCatalogReadResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient } from "./ch-host-client.ts";
 import type { ChThread } from "./ch-thread-view.ts";
 import type { SessionListTiming } from "./session-list-timing.ts";
@@ -65,7 +65,7 @@ export async function readSessionPage(
         const [result, owner] = await Promise.all([
           host.request<{ thread: ChThread }>("thread/read", { threadId: id, includeTurns: false }),
           host
-            .request<{ threads: unknown[] }>("codexhost/thread/ownership/list", { threadIds: [id] })
+            .request<{ threads: unknown[] }>("codexplus/thread/ownership/list", { threadIds: [id] })
             .then((value) => threadOwnershipSchema.parse(value.threads[0])),
         ]);
         if (result.thread.id !== id || owner.threadId !== id)

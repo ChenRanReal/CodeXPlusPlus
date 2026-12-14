@@ -2,7 +2,7 @@ import type {
   HostExtensionCatalogEntry,
   HostExtensionListItem,
   HostExtensionsCatalogResult,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { renderDesktopExtensionCard } from "./desktop-extensions-card.js";
 import {
   catalogCapabilities,

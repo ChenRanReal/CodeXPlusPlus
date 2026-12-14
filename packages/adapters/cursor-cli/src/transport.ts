@@ -14,7 +14,7 @@ import {
 import {
   HARNESS_STARTUP_INSTRUCTIONS_ENV,
   type HarnessExecutionPolicy,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import { cursorInvocation } from "./command.js";
 import { syncCursorStartupRule } from "./cursor-startup-rule.js";
 import { cursorCliApprovalModeIsUnrestricted } from "./native-history.js";
@@ -160,7 +160,7 @@ export class CursorTransport {
         this.#connection.initialize({
           protocolVersion: 1,
           clientCapabilities: { _meta: { parameterizedModelPicker: true } },
-          clientInfo: { name: "codexhost", version: "0.6.2" },
+          clientInfo: { name: "codexplus", version: "0.6.2" },
         }),
       );
       if (init.protocolVersion !== 1)

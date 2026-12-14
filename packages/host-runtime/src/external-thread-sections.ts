@@ -1,10 +1,10 @@
-import type { StoredSectionPlacementV1, StoredThreadSection } from "@codexhost/mapping-store";
+import type { StoredSectionPlacementV1, StoredThreadSection } from "@codexplus/mapping-store";
 import {
   encodeSectionThreadListCursor,
   type DecodedThreadListRequest,
   type DecodedThreadSectionMoveRequest,
   type JsonObject,
-} from "@codexhost/protocol-core";
+} from "@codexplus/protocol-core";
 
 import {
   OfficialThreadListError,

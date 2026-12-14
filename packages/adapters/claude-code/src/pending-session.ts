@@ -9,7 +9,7 @@ import {
   nativeSessionRefSchema,
   type HarnessConfigurationState,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const reservationSchema = z.strictObject({
   version: z.literal(1),
@@ -29,7 +29,7 @@ export class ClaudePendingSessions {
   constructor(environment: NodeJS.ProcessEnv) {
     this.#directory = path.join(
       path.resolve(environment.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), ".claude")),
-      "codexhost",
+      "codexplus",
       "pending-sessions",
     );
   }

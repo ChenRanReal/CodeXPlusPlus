@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { encodeHarnessPluginRoute, harnessPluginRouteSchema } from "@codexhost/shared-contracts";
+import { encodeHarnessPluginRoute, harnessPluginRouteSchema } from "@codexplus/shared-contracts";
 import { defined } from "./support/defined.ts";
 import { Workspaces } from "../src/workspaces.ts";
 import { ChSessions } from "../src/ch-sessions.ts";
@@ -45,7 +45,7 @@ function fixture(t: TestContext, count = 12, host = new FakeChHost()) {
     return result.value as { records: Array<{ event: WireEvent }> };
   };
   const edit = (atSeq: number, text = "edited request") =>
-    dispatch("codexhost/editMessage", { sessionId: source.id, atSeq, text });
+    dispatch("codexplus/editMessage", { sessionId: source.id, atSeq, text });
   return { host, source, dispatch, page, edit };
 }
 function lastInput(page: { records: Array<{ event: WireEvent }> }): number {
@@ -90,7 +90,7 @@ for (const workspace of ["selected", "projectless"] as const)
       { seq },
     );
     assert.deepEqual(
-      await dispatch("codexhost/editMessage", {
+      await dispatch("codexplus/editMessage", {
         sessionId: created.id,
         atSeq: seq,
         text: "Edited first Web message",
@@ -134,7 +134,7 @@ it("models omitted historyMode as legacy and keeps that existing Thread uneditab
     (projections.value as { values: { sentMessageEdit: unknown } }).values.sentMessageEdit,
     { seq: null },
   );
-  const result = await dispatch("codexhost/editMessage", {
+  const result = await dispatch("codexplus/editMessage", {
     sessionId: legacy.thread.id,
     atSeq: seq,
     text: "Do not migrate",
@@ -209,7 +209,7 @@ it("fails closed for unsupported, running, queued, stale, and malformed edits", 
   source.turns.push({ ...structuredClone(defined(source.turns[0])), id: "concurrent-turn" });
   assert.match(JSON.stringify(await edit(seq)), /latest settled/);
   assert.equal(
-    (await dispatch("codexhost/editMessage", { sessionId: source.id, atSeq: -1, text: "x" })).ok,
+    (await dispatch("codexplus/editMessage", { sessionId: source.id, atSeq: -1, text: "x" })).ok,
     false,
   );
   assert.equal(
@@ -352,7 +352,7 @@ it("reuses snapshot configuration and catalog capabilities, then rechecks the Th
   const seq = lastInput(await page());
   await new Promise<void>((resolve) => setImmediate(resolve));
   const inspections = () =>
-    host.requests.filter((r) => r.method === "codexhost/thread/inspect").length;
+    host.requests.filter((r) => r.method === "codexplus/thread/inspect").length;
   const before = inspections();
   for (const mode of ["auto", "ask", "auto"]) {
     host.modes.set(source.id, mode);

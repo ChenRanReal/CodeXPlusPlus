@@ -47,7 +47,7 @@
 | C2 | 手动安装指引 | 必做 | P1 | 支持 | manifest.json | 安装命令与登录指引 | macOS/Linux/Windows |
 | C3 | 版本检查与更新 | 必做 | P1 | 受限 | src/plugin.ts | 工厂未提供 installation() | 必做缺口，未实现 |
 | C4 | 首次安装与卸载 | 可选 | P2 | 已实现 | src/plugin.ts、src/uninstall.ts | 官方 Shell/PowerShell 安装脚本，校验 distribution 标记后移除对应运行时 | 保留 Devin 用户数据 |
-| C5 | 自定义启动路径 | 条件必做 | P1 | 受限 | src/command.ts | CODEXHOST_DEVIN_COMMAND | 无连接页路径设置 |
+| C5 | 自定义启动路径 | 条件必做 | P1 | 受限 | src/command.ts | CODEXPLUS_DEVIN_COMMAND | 无连接页路径设置 |
 | C6 | 会话导入 | 可选 | P2 | 支持 | src/import.ts、src/sessions.ts、src/transport.ts | test/devin-adapter.test.ts、test/discovery.test.ts | sessionless 全分页 list/resolve；逐请求超时、关闭取消与进程清理 |
 | C7 | 全局用量统计 | 可选 | P2 | 待验证 | — | 未接入 | 不声明能力 |
 | C8 | 账号额度 | 可选 | P2 | 不支持 | src/adapter.ts | 集成记录：auth status 无有效额度百分比 | 不伪造额度 |
@@ -87,7 +87,7 @@
 |---|---|---|
 | Adapter 公共行为 | `npx vitest run --config tests/vitest.config.js packages/adapters/devin/test` | 118 项通过（7 个文件）；含 Thinking、原生历史路径、执行策略、运行中 Model、权限状态保留、故障/关闭期间 snapshot 拒绝，以及 sessionless availability、导入超时/进程回收和分页异常 |
 | 原生边界 | Mock ACP；test/fixtures/configuration-acp.mjs、history-acp.mjs、discovery-acp.mjs 合成 stdio 进程 | 请求驱动的配置通知、native history RPC wire/边界/错误、原生分页、挂起 RPC 与忽略 stdin EOF 的子进程回收；不读取凭据、不启动真实 Devin，非真实 CLI 验收 |
-| 整合回归 | `npx vitest run --config tests/vitest.config.js packages/adapters/devin/test packages/host-runtime/test/installed-harness-plugins.test.ts tests/release/host-bundle.test.mjs` | 150 项通过，1 项跳过（缺少 CODEXHOST_OPENCODE_REAL_COMMAND）；覆盖 Devin、公共插件 Loader 与发布 bundle |
+| 整合回归 | `npx vitest run --config tests/vitest.config.js packages/adapters/devin/test packages/host-runtime/test/installed-harness-plugins.test.ts tests/release/host-bundle.test.mjs` | 150 项通过，1 项跳过（缺少 CODEXPLUS_OPENCODE_REAL_COMMAND）；覆盖 Devin、公共插件 Loader 与发布 bundle |
 | 构建与静态检查 | npm run typecheck；npm run build:typescript；npm run lint；改动文件 Prettier；git diff --check | 全部通过；依赖用 npm ci --ignore-scripts 安装；未运行全量测试、真实 Devin 或 Desktop |
 | 历史能力实现 | test/history.test.ts、test/history-transport.test.ts、test/fixtures/history-acp.mjs | 原生 ID/step 对齐、中间/末尾 Fork、配置保留、多轮/单轮/空历史 rollback、旧版 unsupported、活动操作互斥、错误 ID/前缀/opaque payload/源变更与资源清理；仅 mock/synthetic，非真实 mutation 验收 |
 | 真实原生验收 | PR 集成记录中的 3000.10.31 / macOS / swe-2-high / accept-edits | 历史记录；本地未复验 |

@@ -1,4 +1,4 @@
-import { type HarnessError, type HarnessSessionState } from "@codexhost/harness-adapter";
+import { type HarnessError, type HarnessSessionState } from "@codexplus/harness-adapter";
 import {
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
@@ -6,7 +6,7 @@ import {
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
   type NativeSessionRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import {
   decodeDeepSeekHarnessModelRef,
@@ -205,7 +205,7 @@ export function readModernModelSelectionState(
   } catch {
     throw configurationError(
       "protocolError",
-      "DeepSeek Harness modelSelection projection cannot be represented by codexhost",
+      "DeepSeek Harness modelSelection projection cannot be represented by codexplus",
     );
   }
   return { selection, projectionSeq: row.seq, explicit: projected !== null };

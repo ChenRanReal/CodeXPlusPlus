@@ -7,10 +7,10 @@ usage() {
   cat <<'EOF'
 usage: scripts/install-local.sh [--no-build]
 
-Build and globally install the current macOS codexhost npm package, refresh an
+Build and globally install the current macOS codexplus npm package, refresh an
 existing SSH remote installation to the installed package, stop the running
-Codex Desktop and its previous codexhost runtime, then start Codex Desktop
-through the newly installed codexhost command.
+Codex Desktop and its previous codexplus runtime, then start Codex Desktop
+through the newly installed codexplus command.
 
 options:
   --no-build  reuse the existing TypeScript, Renderer, and Rust release artifacts
@@ -73,7 +73,7 @@ fi
 cd "$REPOSITORY_ROOT"
 VERSION="$(node -p 'require("./package.json").version')"
 
-echo "codexhost local install: preparing $VERSION for $TARGET"
+echo "codexplus local install: preparing $VERSION for $TARGET"
 PACKAGE_ARGUMENTS=(run release:npm -- --target "$TARGET" --version "$VERSION" --pack)
 if [[ "$SKIP_BUILD" == true ]]; then
   PACKAGE_ARGUMENTS+=(--skip-build)
@@ -81,8 +81,8 @@ fi
 npm "${PACKAGE_ARGUMENTS[@]}"
 npm run release:npm:meta -- --version "$VERSION" --pack
 
-PLATFORM_TARBALL="$REPOSITORY_ROOT/build/npm/$VERSION/$TARGET/codexhost-cli-$VERSION-$TARGET.tgz"
-META_TARBALL="$REPOSITORY_ROOT/build/npm/$VERSION/meta/codexhost-cli-$VERSION.tgz"
+PLATFORM_TARBALL="$REPOSITORY_ROOT/build/npm/$VERSION/$TARGET/codexplus-cli-$VERSION-$TARGET.tgz"
+META_TARBALL="$REPOSITORY_ROOT/build/npm/$VERSION/meta/codexplus-cli-$VERSION.tgz"
 for artifact in "$PLATFORM_TARBALL" "$META_TARBALL"; do
   if [[ ! -s "$artifact" ]]; then
     echo "error: expected npm package is missing or empty: $artifact" >&2
@@ -90,31 +90,31 @@ for artifact in "$PLATFORM_TARBALL" "$META_TARBALL"; do
   fi
 done
 
-echo "codexhost local install: installing npm packages"
+echo "codexplus local install: installing npm packages"
 # Both local tarballs are installed together. Offline mode prevents the meta
 # package's optional dependencies for other platforms from reaching the registry.
 npm install --global --offline "$PLATFORM_TARBALL" "$META_TARBALL"
 
 NPM_PREFIX="$(npm prefix --global)"
-CODEXHOST_BIN="$NPM_PREFIX/bin/codexhost"
-if [[ ! -x "$CODEXHOST_BIN" ]]; then
-  echo "error: installed codexhost command is unavailable: $CODEXHOST_BIN" >&2
+CODEXPLUS_BIN="$NPM_PREFIX/bin/codexplus"
+if [[ ! -x "$CODEXPLUS_BIN" ]]; then
+  echo "error: installed codexplus command is unavailable: $CODEXPLUS_BIN" >&2
   exit 1
 fi
-INSTALLED_VERSION="$("$CODEXHOST_BIN" --version)"
+INSTALLED_VERSION="$("$CODEXPLUS_BIN" --version)"
 if [[ "$INSTALLED_VERSION" != "$VERSION" ]]; then
-  echo "error: installed codexhost version is $INSTALLED_VERSION; expected $VERSION" >&2
+  echo "error: installed codexplus version is $INSTALLED_VERSION; expected $VERSION" >&2
   exit 1
 fi
 
 # Installing both tarballs moves the platform package to the top level and removes the
 # copy nested under the meta package, which an SSH remote installation still records.
-if [[ -f "$HOME/.codexhost/remote/manifest.json" ]]; then
-  echo "codexhost local install: refreshing the SSH remote installation"
-  if "$CODEXHOST_BIN" remote install >/dev/null; then
-    echo "codexhost local install: a connected SSH listener keeps the previous version until it restarts"
+if [[ -f "$HOME/.codexplus/remote/manifest.json" ]]; then
+  echo "codexplus local install: refreshing the SSH remote installation"
+  if "$CODEXPLUS_BIN" remote install >/dev/null; then
+    echo "codexplus local install: a connected SSH listener keeps the previous version until it restarts"
   else
-    echo "warning: SSH remote installation was not refreshed; run: codexhost remote install" >&2
+    echo "warning: SSH remote installation was not refreshed; run: codexplus remote install" >&2
   fi
 fi
 
@@ -125,7 +125,7 @@ desktop_running() {
     /usr/bin/pgrep -f "$USER_DESKTOP_PATTERN" >/dev/null 2>&1
 }
 
-RUNTIME_DESCRIPTOR="$HOME/Library/Application Support/codexhost/desktop-runtime-v1.json"
+RUNTIME_DESCRIPTOR="$HOME/Library/Application Support/codexplus/desktop-runtime-v1.json"
 descriptor_value() {
   if [[ ! -f "$RUNTIME_DESCRIPTOR" ]]; then
     return 0
@@ -156,12 +156,12 @@ controller_pid() {
 }
 
 runtime_running() {
-  /usr/bin/pgrep -x codexhost >/dev/null 2>&1 ||
-    /usr/bin/pgrep -x codexhost-shim >/dev/null 2>&1 ||
+  /usr/bin/pgrep -x codexplus >/dev/null 2>&1 ||
+    /usr/bin/pgrep -x codexplus-shim >/dev/null 2>&1 ||
     [[ -n "$(controller_pid)" ]]
 }
 
-echo "codexhost local install: stopping Codex Desktop"
+echo "codexplus local install: stopping Codex Desktop"
 if desktop_running; then
   /usr/bin/pkill -TERM -f "$SYSTEM_DESKTOP_PATTERN" >/dev/null 2>&1 || true
   /usr/bin/pkill -TERM -f "$USER_DESKTOP_PATTERN" >/dev/null 2>&1 || true
@@ -172,7 +172,7 @@ if desktop_running; then
   done
 
   if desktop_running; then
-    echo "codexhost local install: Codex Desktop did not exit gracefully; forcing it to stop"
+    echo "codexplus local install: Codex Desktop did not exit gracefully; forcing it to stop"
     /usr/bin/pkill -KILL -f "$SYSTEM_DESKTOP_PATTERN" >/dev/null 2>&1 || true
     /usr/bin/pkill -KILL -f "$USER_DESKTOP_PATTERN" >/dev/null 2>&1 || true
   fi
@@ -189,13 +189,13 @@ for _ in {1..50}; do
 done
 
 if runtime_running; then
-  echo "codexhost local install: stopping the previous codexhost runtime"
+  echo "codexplus local install: stopping the previous codexplus runtime"
   CONTROLLER_PID="$(controller_pid)"
   if [[ -n "$CONTROLLER_PID" ]]; then
     /bin/kill -KILL "$CONTROLLER_PID" >/dev/null 2>&1 || true
   fi
-  /usr/bin/pkill -KILL -x codexhost >/dev/null 2>&1 || true
-  /usr/bin/pkill -KILL -x codexhost-shim >/dev/null 2>&1 || true
+  /usr/bin/pkill -KILL -x codexplus >/dev/null 2>&1 || true
+  /usr/bin/pkill -KILL -x codexplus-shim >/dev/null 2>&1 || true
 fi
 
 for _ in {1..100}; do
@@ -203,9 +203,9 @@ for _ in {1..100}; do
   /bin/sleep 0.1
 done
 if runtime_running; then
-  echo "error: the previous codexhost runtime did not exit before timeout" >&2
+  echo "error: the previous codexplus runtime did not exit before timeout" >&2
   exit 1
 fi
 
-echo "codexhost local install: starting $CODEXHOST_BIN"
-"$CODEXHOST_BIN"
+echo "codexplus local install: starting $CODEXPLUS_BIN"
+"$CODEXPLUS_BIN"

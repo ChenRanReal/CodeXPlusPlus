@@ -1,4 +1,4 @@
-import { hostItemIdSchema, type HostItemId } from "@codexhost/shared-contracts";
+import { hostItemIdSchema, type HostItemId } from "@codexplus/shared-contracts";
 
 export type ClaudeTranscriptItemKind = "agentMessage" | "reasoning" | "tool";
 

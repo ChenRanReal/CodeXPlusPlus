@@ -1,6 +1,6 @@
 import type { Writable } from "node:stream";
 
-import { parseJsonFrame, type JsonObject } from "@codexhost/protocol-core";
+import { parseJsonFrame, type JsonObject } from "@codexplus/protocol-core";
 
 import type { OfficialAppServerConnection } from "../official-app-server-connection.js";
 import { NativeAsyncQuestions } from "../native-async-questions.js";
@@ -181,7 +181,7 @@ export class OfficialRuntimeScope {
     const delay = delaysMs[Math.min(this.#recoveryAttempt, delaysMs.length - 1)] ?? 0;
     this.#recoveryAttempt++;
     this.#diagnosticOutput.write(
-      `codexhost: official Codex is unavailable; restarting in ${String(delay)}ms\n`,
+      `codexplus: official Codex is unavailable; restarting in ${String(delay)}ms\n`,
     );
     const timer = setTimeout(() => {
       this.#recoveryTimer = undefined;
@@ -240,7 +240,7 @@ export class OfficialRuntimeClient {
     // native capability or authentication result. Native requests remain gated.
     return {
       result: {
-        userAgent: "codexhost",
+        userAgent: "codexplus",
         codexHome: this.#scope.permanentHome,
         platformFamily: process.platform === "win32" ? "windows" : "unix",
         platformOs:

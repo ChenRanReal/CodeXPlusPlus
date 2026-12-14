@@ -1,7 +1,7 @@
 /** Fixed native Codex SSH operations. Configuration stays owned by Codex. */
-import type { CodexSshConnection, CodexSshDraft } from "@codexhost/shared-contracts";
+import type { CodexSshConnection, CodexSshDraft } from "@codexplus/shared-contracts";
 import { loadCodexSshServices, type CodexSshServices } from "./codex-ssh-services.js";
-export type { CodexSshConnection, CodexSshDraft } from "@codexhost/shared-contracts";
+export type { CodexSshConnection, CodexSshDraft } from "@codexplus/shared-contracts";
 export interface CodexSshClient {
   catalog?(): Promise<Array<{ hostId: string; displayName: string; autoConnect: boolean }>>;
   list(signal?: AbortSignal): Promise<CodexSshConnection[]>;

@@ -1,5 +1,5 @@
 /** Access token RPCs, available when authentication is enabled. */
-import type { WebAccessState } from "@codexhost/shared-contracts";
+import type { WebAccessState } from "@codexplus/shared-contracts";
 import { z } from "zod";
 import { setTailscaleServe } from "./tailscale-serve.ts";
 
@@ -30,17 +30,17 @@ export function registerAccessTokenRpc(
     >;
   },
 ): void {
-  rpc.register("codexhost/tailscaleServeSet", async (args) => {
+  rpc.register("codexplus/tailscaleServeSet", async (args) => {
     managedAccessTokens(tokens);
     const { enabled } = z.object({ enabled: z.boolean() }).strict().parse(args);
     return setTailscaleServe(listener.port(), enabled);
   });
-  rpc.register("codexhost/accessTokenGet", async (): Promise<WebAccessState> => {
+  rpc.register("codexplus/accessTokenGet", async (): Promise<WebAccessState> => {
     const store = managedAccessTokens(tokens);
     return { ...store.current(), ...(await listener.access()) };
   });
   rpc.register(
-    "codexhost/accessTokenRegenerate",
+    "codexplus/accessTokenRegenerate",
     async (_args, context): Promise<WebAccessState> => {
       const store = managedAccessTokens(tokens);
       // A browser may be signed in with the token it replaces; keep its response open and rotate

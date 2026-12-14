@@ -1,4 +1,4 @@
-import type { HarnessSessionCapabilities } from "@codexhost/shared-contracts";
+import type { HarnessSessionCapabilities } from "@codexplus/shared-contracts";
 export const ZCODE_CAPABILITIES: HarnessSessionCapabilities = {
   steer: false,
   configuration: {

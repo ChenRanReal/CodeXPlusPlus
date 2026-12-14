@@ -1,4 +1,4 @@
-import { FakeHarnessSession } from "@codexhost/harness-adapter/testing";
+import { FakeHarnessSession } from "@codexplus/harness-adapter/testing";
 import { expect, it, vi } from "vitest";
 import { createFixture, startPiThread, stopFixture } from "./app-server-host-fixture.js";
 

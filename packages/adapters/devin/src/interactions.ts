@@ -8,8 +8,8 @@ import {
   type HostInteractionResponse,
   type InteractionRespondCommand,
   type InteractionRespondAccepted,
-} from "@codexhost/harness-adapter";
-import { hostInteractionIdSchema, type HostTurnId } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import { hostInteractionIdSchema, type HostTurnId } from "@codexplus/shared-contracts";
 
 export class DevinInteractions {
   readonly #pending = new Map<
@@ -59,7 +59,7 @@ export class DevinInteractions {
   }
   /** Devin blocking extension methods are not mapped yet; fail them explicitly. */
   async extension(): Promise<Record<string, unknown>> {
-    throw new Error("This Devin extension is not supported by codexhost");
+    throw new Error("This Devin extension is not supported by codexplus");
   }
   respond(command: InteractionRespondCommand): HarnessResult<InteractionRespondAccepted> {
     const pending = this.#pending.get(command.interactionId);

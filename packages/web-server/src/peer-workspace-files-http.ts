@@ -4,7 +4,7 @@ import { extname, posix, win32 } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
-import { REMOTE_PEER_HOST_ID_PREFIX } from "@codexhost/shared-contracts";
+import { REMOTE_PEER_HOST_ID_PREFIX } from "@codexplus/shared-contracts";
 import {
   OfficeToPdfError,
   type OfficeExtension,
@@ -26,7 +26,7 @@ import { WorkspaceFileSearchCache } from "./workspace-file-search.ts";
 
 export { validatePeerWorkspacePath, type PeerWorkspaceFsOps } from "./peer-confined-fs.ts";
 
-export const PEER_WORKSPACE_FILES_HEADER = "x-codexhost-peer-workspace-files";
+export const PEER_WORKSPACE_FILES_HEADER = "x-codexplus-peer-workspace-files";
 export const MAX_PEER_SEARCH_QUERY_LENGTH = 512;
 
 export const PEER_WORKSPACE_FILE_METHODS = new Set<string>([

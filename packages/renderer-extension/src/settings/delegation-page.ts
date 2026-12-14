@@ -10,7 +10,7 @@ import {
   type HarnessModelRef,
   type HarnessPluginDescriptor,
   type HarnessSessionCapabilities,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import {
   getSharedAgentGroupPreferenceStore,
   type AgentGroupPreferenceStore,
@@ -359,7 +359,7 @@ export function createDelegationSettingsPage(
 
       // 3. Default Models Section
       const modelsSection = doc.createElement("section");
-      const modelsHeadingId = "codexhost-delegation-models-title";
+      const modelsHeadingId = "codexplus-delegation-models-title";
       modelsSection.setAttribute("aria-labelledby", modelsHeadingId);
 
       const sectionHead = doc.createElement("div");

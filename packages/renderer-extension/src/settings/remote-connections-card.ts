@@ -1,4 +1,4 @@
-import type { RuntimeStatus } from "@codexhost/shared-contracts";
+import type { RuntimeStatus } from "@codexplus/shared-contracts";
 import type { CodexSshConnection } from "../codex-ssh-adapter.js";
 import { remoteUpdateTarget } from "../remote-connections-control.js";
 import { createRendererSettingsIcon } from "./icons.js";

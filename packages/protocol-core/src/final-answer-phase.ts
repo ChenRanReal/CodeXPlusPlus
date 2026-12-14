@@ -1,4 +1,4 @@
-import type { HostAgentMessageItem, HostItem, HostItemOutcome } from "@codexhost/harness-adapter";
+import type { HostAgentMessageItem, HostItem, HostItemOutcome } from "@codexplus/harness-adapter";
 
 /**
  * Codex Desktop folds a completed Turn's activity only behind an Agent Message

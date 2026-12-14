@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   harnessInstallationStateSchema,
   type HarnessInstallationState,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import { rendererSettingsMessages } from "../../src/settings/localization.js";
 import {
   harnessVersionLabel,

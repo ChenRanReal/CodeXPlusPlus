@@ -21,7 +21,7 @@
 - `npm run typecheck`：通过。
 - `node --import tsx --test packages/web-server/test/thread-references.test.ts packages/web-server/test/thread-reference-submit.test.ts packages/web-server/test/ch-sessions.test.ts packages/web-server/test/ch-queue-edit.test.ts packages/web-server/test/mixed-sessions.test.ts`：38 项通过。
 - 沿用 `test:web:browser` 的 Node/tsx/Playwright 配置，限定 `thread-references.test.ts`、`thread-reference-queue.test.ts`、`mixed-sessions.test.ts`：8 项通过。覆盖实际 Chromium 拖动/键盘/剪贴板、蓝色图标与正文/附件混排、分组及平铺的旧排序标记取消、删除/撤销、草稿恢复、队列编辑与提交失败。Host 为隔离 fixture，文件 drop 事件为测试构造，不冒充真实 Harness 或操作系统文件拖放验收。
-- 截图输出 `/tmp/codexhost-thread-references/`，已查看 `thread-reference-inline-blue.png` 的行内蓝色会话图标与标题。
+- 截图输出 `/tmp/codexplus-thread-references/`，已查看 `thread-reference-inline-blue.png` 的行内蓝色会话图标与标题。
 - `node tools/check-boundaries.mjs` 及本变更涉及的服务端/测试文件 ESLint：通过。公共纯文本辅助模块通过显式公开子路径共享，不导入另一 UI 包的内部实现。
 - `openspec validate add-web-thread-references --strict`：通过。
 
@@ -39,12 +39,12 @@
 - 沿用 `test:web:browser` 配置限定 `thread-reference-drop.test.ts`、`thread-references.test.ts`、`thread-reference-queue.test.ts`、`mixed-sessions.test.ts`：12 项通过。新增覆盖整区蓝色提示及安全标题预览、正文松开仅插入一次且保留编辑位置/附件、子元素间不撤下覆盖、离开/重入/Escape/dragend/blur/切换目标清理、不可编辑目标、未知/远程/普通文本及文件优先级；侧栏排序和已有引用回归通过。文件拖动和强制只读状态是测试控制条件，不冒充操作系统文件拖放或真实 Harness 执行。
 - Node 聚焦 `thread-references.test.ts` 与 `thread-reference-submit.test.ts`：9 项通过。
 - 当前真实 Web 的认证目录查询成功，支持引用的会话数为 1777；正常页面加载的新反馈资源存在。独立真实浏览器页在侧栏执行原生鼠标拖动并松开到聊天区域，生成 1 个蓝色引用、当前目标身份不变、`session/prompt` 请求数为 0；没有注入替代 UI 或拦截替换资源。首次探测因其他会话的无限运行动画导致等待超时，排除无限动画后复测通过，不作为产品阻塞。
-- 已查看截图 `/tmp/codexhost-thread-drop/thread-drop-zh-hover.png`、`thread-drop-body-inserted.png`（隔离 Host），以及 `live-hover.png`、`live-inserted.png`（当前 4400 服务）。截图覆盖悬停提示/图标标题与松开后行内引用。
+- 已查看截图 `/tmp/codexplus-thread-drop/thread-drop-zh-hover.png`、`thread-drop-body-inserted.png`（隔离 Host），以及 `live-hover.png`、`live-inserted.png`（当前 4400 服务）。截图覆盖悬停提示/图标标题与松开后行内引用。
 
 ## 已发送消息引用展示验证
 
 - 1.5 完成：仅在既有 `projectUserText` 中增加显式 CH 会话 Markdown 的安全展示投影，气泡和队列复用原蓝色会话图标样式，不改输入、日志、复制或编辑文本，不增加跳转/读取。
 - `npm run build:web:ui`、`npm run typecheck`、独立边界检查、聚焦 ESLint、OpenSpec strict 校验与 `git diff --check` 通过；全仓 lint 仍为前述 9 项范围外错误。
 - 聚焦浏览器 `thread-reference-messages.test.ts`、`thread-reference-queue.test.ts`、`thread-references.test.ts` 共 8 项通过。覆盖截图中的中文引用、特殊字符安全展示、同名不同地址、显式远程来源、普通文本不转换、既有 DSH 引用兼容、复制完整消息、刷新历史与队列编辑原文保留。
-- 已查看隔离 Host 截图 `/tmp/codexhost-thread-messages/thread-reference-sent-message.png`；另在当前 4400 服务的独立 Chromium 上下文打开本会话，已发送的真实用户消息成功显示会话图标与标题，截图为 `live-sent-reference.png`。未拦截替换资源或注入展示 UI，未重启/替换运行中的服务，未提交消息。
+- 已查看隔离 Host 截图 `/tmp/codexplus-thread-messages/thread-reference-sent-message.png`；另在当前 4400 服务的独立 Chromium 上下文打开本会话，已发送的真实用户消息成功显示会话图标与标题，截图为 `live-sent-reference.png`。未拦截替换资源或注入展示 UI，未重启/替换运行中的服务，未提交消息。
 

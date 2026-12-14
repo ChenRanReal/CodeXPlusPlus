@@ -30,9 +30,9 @@ const RUNNER_CONTROL_ENV_PREFIXES = ["NODE_", "TSX_"] as const;
  */
 export function spawnRunnerInvocation(): RunnerInvocation {
   if ("pkg" in process) return [process.execPath];
-  // codexhost: a packaged Web distribution ships the runner beside its server
+  // codexplus: a packaged Web distribution ships the runner beside its server
   // bundle, where no package export resolves the TypeScript source entry.
-  const packagedRunner = process.env.CODEXHOST_SUBPROCESS_RUNNER;
+  const packagedRunner = process.env.CODEXPLUS_SUBPROCESS_RUNNER;
   if (packagedRunner !== undefined && packagedRunner.length > 0) {
     return [process.execPath, packagedRunner];
   }

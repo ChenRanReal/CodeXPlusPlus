@@ -1,11 +1,11 @@
-import type { JsonObject } from "@codexhost/protocol-core";
-import { decodeHarnessPluginRoute } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { decodeHarnessPluginRoute } from "@codexplus/shared-contracts";
 
 /**
  * External Threads report the Host as their Model provider. Native Codex has no such
  * provider configured, so only the Host can answer for it.
  */
-export const HOST_MODEL_PROVIDER = "codexhost";
+export const HOST_MODEL_PROVIDER = "codexplus";
 
 const REASONING_EFFORTS = [
   { reasoningEffort: "low", description: "Fast responses with lighter reasoning" },

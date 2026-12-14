@@ -2,7 +2,7 @@ import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 import {
   harnessThinkingOptionIdSchema,
   type HarnessThinkingOption,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { CursorSessionInfo } from "./transport.js";
 
 const choices = (option: SessionConfigOption) =>

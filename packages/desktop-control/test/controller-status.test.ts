@@ -52,15 +52,15 @@ describe("Desktop Controller status", () => {
     });
   });
 
-  it("resolves the status file under the codexhost data directory", () => {
-    const dataDirectory = path.resolve("/data/codexhost");
-    expect(defaultControllerStatusPath({ CODEXHOST_DATA_DIR: dataDirectory })).toBe(
+  it("resolves the status file under the codexplus data directory", () => {
+    const dataDirectory = path.resolve("/data/codexplus");
+    expect(defaultControllerStatusPath({ CODEXPLUS_DATA_DIR: dataDirectory })).toBe(
       path.join(dataDirectory, "diagnostics", "desktop-controller-v1.json"),
     );
   });
 
   it("writes the status document atomically", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "codexhost-controller-status-"));
+    const directory = await mkdtemp(path.join(os.tmpdir(), "codexplus-controller-status-"));
     try {
       const filePath = path.join(directory, "diagnostics", "desktop-controller-v1.json");
       const document = {

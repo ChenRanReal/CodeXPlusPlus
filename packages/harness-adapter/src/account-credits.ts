@@ -3,7 +3,7 @@ import {
   accountCreditsSnapshotSchema,
   type AccountBalanceSnapshot,
   type AccountCreditsSnapshot,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 /** Legacy caches can carry a private fetch timestamp; it is not quota presentation data. */
 export function parseHarnessAccountCredits(value: unknown): AccountCreditsSnapshot | null {

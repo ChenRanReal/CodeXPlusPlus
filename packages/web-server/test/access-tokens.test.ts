@@ -14,7 +14,7 @@ import { DataDir } from "../src/store.ts";
 import { RpcRegistry } from "../src/transport.ts";
 
 function dataDir(t: TestContext): DataDir {
-  const root = mkdtempSync(join(tmpdir(), "codexhost-access-tokens-"));
+  const root = mkdtempSync(join(tmpdir(), "codexplus-access-tokens-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   return new DataDir(root);
 }
@@ -224,7 +224,7 @@ it("ties push subscriptions to their token and discards ones without a valid own
   push.register(rpc);
   const subscribe = (endpoint: string, credential?: string) =>
     rpc.dispatch(
-      "codexhost/pushSubscribe",
+      "codexplus/pushSubscribe",
       { args: { subscription: { endpoint, keys: { p256dh: "p", auth: "a" } } } },
       credential === undefined ? undefined : { credential, local: false, release: () => undefined },
     );

@@ -39,9 +39,9 @@ describe("OpenCode SDK transport", () => {
   it("keeps default permissions native and scopes unattended permissions to the supplied Server env", () => {
     const input = {
       PATH: "/synthetic/bin",
-      CODEXHOST_THREAD_ID: "thread-child",
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:1234",
-      CODEXHOST_RUNTIME_TOKEN: "runtime-secret",
+      CODEXPLUS_THREAD_ID: "thread-child",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:1234",
+      CODEXPLUS_RUNTIME_TOKEN: "runtime-secret",
       OPENCODE_CONFIG_CONTENT: JSON.stringify({ model: "provider/model", permission: "ask" }),
     };
     const defaultEnvironment = managedOpenCodeEnvironment(input, "default");
@@ -51,9 +51,9 @@ describe("OpenCode SDK transport", () => {
     const unattendedEnvironment = managedOpenCodeEnvironment(input, "unattended-full-access");
     expect(unattendedEnvironment).toMatchObject({
       PATH: "/synthetic/bin",
-      CODEXHOST_THREAD_ID: "thread-child",
-      CODEXHOST_RUNTIME_ENDPOINT: "http://127.0.0.1:1234",
-      CODEXHOST_RUNTIME_TOKEN: "runtime-secret",
+      CODEXPLUS_THREAD_ID: "thread-child",
+      CODEXPLUS_RUNTIME_ENDPOINT: "http://127.0.0.1:1234",
+      CODEXPLUS_RUNTIME_TOKEN: "runtime-secret",
     });
     expect(JSON.parse(unattendedEnvironment.OPENCODE_CONFIG_CONTENT ?? "{}")).toEqual({
       model: "provider/model",
@@ -122,7 +122,7 @@ describe("OpenCode SDK transport", () => {
       args: ["serve", "--hostname=127.0.0.1", "--port=4001"],
       cwd: tmpdir(),
       env: {
-        OPENCODE_SERVER_USERNAME: "codexhost",
+        OPENCODE_SERVER_USERNAME: "codexplus",
         OPENCODE_SERVER_PASSWORD: "synthetic-password",
       },
     });
@@ -130,7 +130,7 @@ describe("OpenCode SDK transport", () => {
       baseUrl: "http://127.0.0.1:4001",
       directory: "/first",
       headers: {
-        Authorization: `Basic ${Buffer.from("codexhost:synthetic-password").toString("base64")}`,
+        Authorization: `Basic ${Buffer.from("codexplus:synthetic-password").toString("base64")}`,
       },
     });
 
@@ -170,7 +170,7 @@ describe("OpenCode SDK transport", () => {
   });
 
   it("uses an absolute writable home instead of a relative profile directory", async () => {
-    const serverCwd = fs.mkdtempSync(path.join(tmpdir(), "codexhost-opencode-server-"));
+    const serverCwd = fs.mkdtempSync(path.join(tmpdir(), "codexplus-opencode-server-"));
     const child = new FakeChild();
     let spawnedCwd: string | undefined;
     const connection = new OpenCodeServerConnection(
@@ -301,11 +301,11 @@ describe("OpenCode SDK transport", () => {
     const transport = new SdkOpenCodeTransport(connection, "/synthetic", { commandTimeoutMs: 100 });
 
     await expect(
-      transport.updateSessionMetadata("session-1", { "codexhost.selection.v1": { modelID: "m" } }),
+      transport.updateSessionMetadata("session-1", { "codexplus.selection.v1": { modelID: "m" } }),
     ).resolves.toMatchObject({ id: "session-1" });
     expect(update).toHaveBeenCalledWith({
       sessionID: "session-1",
-      metadata: { "codexhost.selection.v1": { modelID: "m" } },
+      metadata: { "codexplus.selection.v1": { modelID: "m" } },
     });
   });
 

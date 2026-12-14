@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import type { HostTurnId } from "@codexhost/shared-contracts";
+import type { HostTurnId } from "@codexplus/shared-contracts";
 
 import {
   parseHostUsage,
@@ -9,7 +9,7 @@ import {
   type HostUsage,
   type HostUsageRequest,
   type HostUsageRequestTiming,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 
 import type { AntigravityPromptUsage } from "./acp-types.js";
 import {

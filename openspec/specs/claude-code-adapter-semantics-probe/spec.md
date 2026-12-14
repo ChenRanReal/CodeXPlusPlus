@@ -133,7 +133,7 @@ The Probe SHALL exercise both ordinary permission callbacks and `AskUserQuestion
 
 - **WHEN** a permission callback includes persistent or Session-scoped update suggestions
 - **THEN** the Probe MUST record the native destination and behavior structurally
-- **AND** it MUST NOT claim a Host action is supported until codexhost can execute that exact native scope
+- **AND** it MUST NOT claim a Host action is supported until codexplus can execute that exact native scope
 
 ### Requirement: Interrupt proves native stop and same-Session recovery
 
@@ -182,7 +182,7 @@ The Probe SHALL use official SDK Session APIs for history, resume, and Fork. It 
 #### Scenario: File rewind capability exists
 
 - **WHEN** the SDK exposes file checkpoint or rewind operations
-- **THEN** the Probe MAY record that capability as unsupported by current codexhost Fork semantics
+- **THEN** the Probe MAY record that capability as unsupported by current codexplus Fork semantics
 - **AND** it MUST NOT invoke file rewind as part of conversation Fork acceptance
 
 ### Requirement: Evidence is sanitized and capability-driven
@@ -192,7 +192,7 @@ Raw native evidence SHALL remain in a dedicated ignored directory. Tracked repor
 #### Scenario: Live Capture is produced
 
 - **WHEN** a live profile records SDK messages, stderr, native Session files, prompts, model output, Tool data, or IDs
-- **THEN** all raw data MUST remain under `.codexhost/claude-code-probe/` or another dedicated ignored path
+- **THEN** all raw data MUST remain under `.codexplus/claude-code-probe/` or another dedicated ignored path
 - **AND** no command MAY automatically copy it into tracked Fixtures or reports
 
 #### Scenario: Sanitized result is committed

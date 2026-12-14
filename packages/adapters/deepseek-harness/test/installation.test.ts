@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   fetch: vi.fn(),
 }));
-vi.mock("@codexhost/harness-discovery", async (original) => ({
+vi.mock("@codexplus/harness-discovery", async (original) => ({
   ...(await original<object>()),
   runInstallationCommand: mocks.run,
   npmInstallation: mocks.npm,
@@ -106,8 +106,8 @@ describe("DeepSeek installation", () => {
     let resolve: (typeof executable)["resolveDeepSeekCommand"];
 
     beforeEach(async () => {
-      directory = await mkdtemp(path.join(tmpdir(), "codexhost-dsh-npx-"));
-      environment = { HOME: directory, PATH: directory, CODEXHOST_DATA_DIR: directory };
+      directory = await mkdtemp(path.join(tmpdir(), "codexplus-dsh-npx-"));
+      environment = { HOME: directory, PATH: directory, CODEXPLUS_DATA_DIR: directory };
       npx = path.join(directory, process.platform === "win32" ? "npx.cmd" : "npx");
       await writeFile(npx, "", { mode: 0o700 });
       ({ resolveDeepSeekCommand: resolve } =

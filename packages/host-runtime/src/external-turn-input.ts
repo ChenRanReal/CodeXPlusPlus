@@ -1,8 +1,8 @@
-import type { JsonObject } from "@codexhost/protocol-core";
+import type { JsonObject } from "@codexplus/protocol-core";
 import {
   restoreDesktopSkillMentions,
   restoreHarnessCommandMentions,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { isExternalCommandCandidate } from "./external-command-routing.js";
 

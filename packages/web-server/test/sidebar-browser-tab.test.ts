@@ -8,7 +8,7 @@ import {
   SIDEBAR_BROWSER_FRAME_HEADER_BYTES,
   decodeSidebarBrowserFrameHeader,
   type SidebarBrowserServerMessage,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 import { DEFAULT_SIDEBAR_BROWSER_QUALITY, SidebarBrowserTab } from "../src/sidebar-browser-tab.ts";
 
 /** Only the Chrome and socket boundaries are substituted; the tab owns all scheduling. */

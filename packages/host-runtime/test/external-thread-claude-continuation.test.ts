@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
-import { ClaudeCodeAdapter } from "@codexhost/adapter-claude-code";
-import { FakeHarnessAdapter } from "@codexhost/harness-adapter/testing";
-import { CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID, type JsonObject } from "@codexhost/protocol-core";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { ClaudeCodeAdapter } from "@codexplus/adapter-claude-code";
+import { FakeHarnessAdapter } from "@codexplus/harness-adapter/testing";
+import { CLAUDE_CODE_NATIVE_TRANSPORT_MODEL_ID, type JsonObject } from "@codexplus/protocol-core";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 
 import {
   createFixture,

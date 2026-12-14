@@ -5,7 +5,7 @@ import type {
   HarnessAccountSnapshot,
   HarnessThinkingOptionId,
   JsonValue,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import type { ClaudeSlashCommandSnapshot } from "./slash-commands.js";
 import type { ClaudeNativeFileChange } from "./file-change.js";

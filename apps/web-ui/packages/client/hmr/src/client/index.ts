@@ -52,7 +52,7 @@ export function apply(ctx: Context): void {
     source.addEventListener("message", receive);
     // CodexHost's static shell has a separate development-only reload channel;
     // graph and rebuilt delivery remain entirely on the official transport.
-    const shell = (globalThis as { __CODEXHOST_DEV_WEB_UI__?: boolean }).__CODEXHOST_DEV_WEB_UI__
+    const shell = (globalThis as { __CODEXPLUS_DEV_WEB_UI__?: boolean }).__CODEXPLUS_DEV_WEB_UI__
       ? new EventSource("plugins/shell-events")
       : undefined;
     shell?.addEventListener("message", receive);

@@ -5,11 +5,11 @@
 
 ## 目的
 
-codexhost 从桌面环境启动时，进程拿到的 `PATH` 往往不同于用户的交互式 Shell。与此同时，外部 Harness 可能安装在 npm 用户目录、Homebrew、另一个 Node.js 版本，或 Windows 的 npm shim 目录中。
+codexplus 从桌面环境启动时，进程拿到的 `PATH` 往往不同于用户的交互式 Shell。与此同时，外部 Harness 可能安装在 npm 用户目录、Homebrew、另一个 Node.js 版本，或 Windows 的 npm shim 目录中。
 
-`@codexhost/harness-discovery` 用于统一解决这类“Harness 已安装，但 codexhost 找不到可执行文件”的问题。
+`@codexplus/harness-discovery` 用于统一解决这类“Harness 已安装，但 codexplus 找不到可执行文件”的问题。
 
-它不负责发现或安装 codexhost 自身，也不负责发现 Codex Desktop 应用包。codexhost/Codex Desktop 的原生安装发现和启动仍由 Launcher、发布包与 Rust 平台层负责。
+它不负责发现或安装 codexplus 自身，也不负责发现 Codex Desktop 应用包。codexplus/Codex Desktop 的原生安装发现和启动仍由 Launcher、发布包与 Rust 平台层负责。
 
 ## 包边界
 
@@ -23,12 +23,12 @@ packages/harness-discovery/
 
 ```json
 {
-  "name": "@codexhost/harness-discovery",
+  "name": "@codexplus/harness-discovery",
   "private": true
 }
 ```
 
-该包参与 TypeScript 构建，但不会作为独立 npm 包发布。正式 npm 发布物仍是 `@codexhost/cli` 及对应的平台包；发现代码随 Host Runtime 和 Adapter 的发布产物一起交付。
+该包参与 TypeScript 构建，但不会作为独立 npm 包发布。正式 npm 发布物仍是 `@codexplus/cli` 及对应的平台包；发现代码随 Host Runtime 和 Adapter 的发布产物一起交付。
 
 ## 公共能力
 
@@ -84,7 +84,7 @@ Windows 当前覆盖常见的：
 公共包还提供：
 
 - `commandInvocation()`：封装 Windows `.cmd`/`.bat` 的 `cmd.exe` 调用和参数转义；
-- `withNodeRuntimeOnPath()`：把 codexhost 当前 Node Runtime 所在目录加入 Harness 子进程的 `PATH`。
+- `withNodeRuntimeOnPath()`：把 codexplus 当前 Node Runtime 所在目录加入 Harness 子进程的 `PATH`。
 
 ### Pi 的 Windows UNC 工作目录
 
@@ -100,7 +100,7 @@ Pi RPC 在 Windows UNC 工作目录（例如 `\\wsl.localhost\Ubuntu\home\user\p
 | Pi | 是 | 否，仍保留 Adapter 内实现 | 是 | 找不到时保留原有延迟失败语义 |
 | OMP | 是 | 否，仍保留 Adapter 内实现 | 是 | 找不到时保留原有延迟失败语义 |
 | Grok | 是 | 是 | 否 | GUI 精简 `PATH` 下仍应补齐 Node Runtime PATH |
-| Qwen Code | 是 | 不需要通用 shim 路径 | 不需要 | Windows 将 `qwen.cmd` 改写为 npm 包内 JavaScript 入口，由官方 SDK 使用 codexhost Node Runtime 启动 |
+| Qwen Code | 是 | 不需要通用 shim 路径 | 不需要 | Windows 将 `qwen.cmd` 改写为 npm 包内 JavaScript 入口，由官方 SDK 使用 codexplus Node Runtime 启动 |
 | DeepSeek Harness | 是 | 否，仍保留 Adapter 内实现 | 是 | 发现本地 `dsh`/`npx`，校验 CLI 版本格式后启动托管 Web |
 
 因此，当前准确结论是：
@@ -123,11 +123,11 @@ http://127.0.0.1:3080/
 4. 对诊断端点做无凭据指纹检查。若已有 DSH Web 返回已识别的认证要求，提示关闭该实例后重新诊断；不会接管其凭据或停止它。端点属于其他服务时不向其发送会话内容。
 5. 启动 `web --no-open --host 127.0.0.1 --port 0`，等待原生 bootstrap，完成认证，再建立 HTTP/WebSocket 通信。托管进程使用自己的临时端口。
 
-正常使用无需手动启动 `dsh web`。版本探测结果在 Adapter 首次连接后沿用，升级 DSH 后需重新启动 codexhost，托管 Web 和 checkpoint locator 才会使用新版本。DSH 打开旧 Session 时自行迁移到 V4，历史与 checkpoint 边界见[消息修订与恢复](../harnesses/deepseek/dsh-edit-recovery.md)。
+正常使用无需手动启动 `dsh web`。版本探测结果在 Adapter 首次连接后沿用，升级 DSH 后需重新启动 codexplus，托管 Web 和 checkpoint locator 才会使用新版本。DSH 打开旧 Session 时自行迁移到 V4，历史与 checkpoint 边界见[消息修订与恢复](../harnesses/deepseek/dsh-edit-recovery.md)。
 
 DeepSeek 的 endpoint 校验、Host 启动、就绪等待和 HTTP/WebSocket 生命周期属于 Adapter 专用语义，应继续留在 `packages/adapters/deepseek-harness`。
 
-它的 `dsh`/`npx` 可执行文件发现使用 `@codexhost/harness-discovery`，Windows `.cmd` 调用仍由 Adapter 处理。
+它的 `dsh`/`npx` 可执行文件发现使用 `@codexplus/harness-discovery`，Windows `.cmd` 调用仍由 Adapter 处理。
 
 ## 连接页的手动安装指引
 
@@ -140,7 +140,7 @@ DeepSeek 的 endpoint 校验、Host 启动、就绪等待和 HTTP/WebSocket 生�
 - DeepSeek 安装指引与连接页的“更新 CLI”跟随 npm `latest`；已验证版本列表不是连接白名单。更新验证结果时应同步维护设置页的支持版本说明、插件 notice，以及 Adapter `generation-selector.ts` 中的已验证版本列表（低版本提示使用此列表，升级命令跟随 npm `latest`），参见[版本验证记录](../harnesses/deepseek/dsh-version-validation.md)。通常无需手动运行 `dsh web`。`dsh --version` 成功不代表 Web 插件可启动；诊断报插件加载错误时应核对实际依赖树，放开版本范围不能修复 DSH CLI 自身的启动故障。
 - WorkBuddy 提供 macOS/Windows 官方下载与安装指南，不冒充 CLI npm 包、不提供未经确认的 Linux 安装命令。桌面登录态与内置 CLI 认证不能混为一谈。
 - Qoder 与 Qoder CN 使用各自安装源和启动命令。
-- 完成安装及原生认证/配置后，用户手动重新检测。复制失败显示反馈；诊断失败仍沿用现有连接错误详情。自定义 WorkBuddy 路径和环境变量变更可能需要重启 codexhost。
+- 完成安装及原生认证/配置后，用户手动重新检测。复制失败显示反馈；诊断失败仍沿用现有连接错误详情。自定义 WorkBuddy 路径和环境变量变更可能需要重启 codexplus。
 
 面板文案仅保留安装命令、必要依赖、安装后操作与远程 Host 提醒；系统限制和 PATH/WSL 等排障说明不在安装面板展开，用户可查阅官方安装说明。
 
@@ -151,7 +151,7 @@ DeepSeek 的 endpoint 校验、Host 启动、就绪等待和 HTTP/WebSocket 生�
 当前实现主要解决：
 
 - macOS Finder 或 Windows 桌面启动导致 Shell `PATH` 缺失；
-- codexhost 与 Harness 安装在不同 Node.js 版本下；
+- codexplus 与 Harness 安装在不同 Node.js 版本下；
 - npm 用户目录、Homebrew 和常见用户二进制目录未进入 `PATH`；
 - Windows npm `.cmd` shim 的发现与调用；
 - Harness 使用 `#!/usr/bin/env node`，但 GUI 环境找不到 `node`（已接入 PATH 补全的 Adapter）。
@@ -159,7 +159,7 @@ DeepSeek 的 endpoint 校验、Host 启动、就绪等待和 HTTP/WebSocket 生�
 ## 仍存在的限制
 
 1. **Grok 未补充 Node Runtime PATH。** 可以找到 Grok 入口文件，但 GUI 的精简 `PATH` 仍可能让 Node shebang 启动失败。
-2. **任意自定义目录不会自动遍历。** 非常规安装位置应通过对应 `CODEXHOST_*_COMMAND` 显式配置。
+2. **任意自定义目录不会自动遍历。** 非常规安装位置应通过对应 `CODEXPLUS_*_COMMAND` 显式配置。
 3. **Windows 自定义版本管理器根目录没有全部覆盖。** 例如自定义 `NVM_HOME`、`VOLTA_HOME` 仍可能需要显式命令。
 4. **发现成功不代表运行时兼容。** 找到安装在 Node 24 下的 Harness 后，仍需保证实际用于启动它的 Node Runtime 满足该 Harness 的版本要求。
 
@@ -175,7 +175,7 @@ DeepSeek 的 endpoint 校验、Host 启动、就绪等待和 HTTP/WebSocket 生�
 
 ## 历史分析
 
-本次实现前生成的探索性文档混淆了“Codex Desktop/codexhost 原生安装发现”和“外部 Harness CLI 发现”，且包含与当前代码不一致的结论。它们已移入：
+本次实现前生成的探索性文档混淆了“Codex Desktop/codexplus 原生安装发现”和“外部 Harness CLI 发现”，且包含与当前代码不一致的结论。它们已移入：
 
 ```text
 docs/archive/harness-discovery-pre-2df7058/

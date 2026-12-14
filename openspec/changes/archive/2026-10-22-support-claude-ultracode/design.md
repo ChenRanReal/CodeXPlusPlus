@@ -1,8 +1,8 @@
 ## Context
 
-基线为 upstream main `fb70358c`。codexhost 通过 `@anthropic-ai/claude-agent-sdk` 驱动用户本机安装的 Claude Code（`resolveClaudeCodeExecutable`），不使用 SDK 自带的 CLI，所以行为取决于用户的 CLI 版本。
+基线为 upstream main `fb70358c`。codexplus 通过 `@anthropic-ai/claude-agent-sdk` 驱动用户本机安装的 Claude Code（`resolveClaudeCodeExecutable`），不使用 SDK 自带的 CLI，所以行为取决于用户的 CLI 版本。
 
-现有链路：Renderer 档位菜单 → Host `codexhost/thread/thinking/select` → Claude Adapter `setThinkingOption` → SDK Transport：
+现有链路：Renderer 档位菜单 → Host `codexplus/thread/thinking/select` → Claude Adapter `setThinkingOption` → SDK Transport：
 - 启动：`query({ thinking, effort, ... })`，`effort` 由档位决定（`auto`/`off` 不传）。Claude Code 在首条消息时才懒启动。
 - 切换：`applyFlagSettings({ alwaysThinkingEnabled, effortLevel })`，Off 时只发 `alwaysThinkingEnabled: false`。
 - 子智能体：只有主线程的 `Agent`、`Task`、`SendMessage` 工具调用会投影为子智能体委派项；后台子智能体按 `background-occupancy` 规则挂起回合；子线程通过官方 `getSubagentMessages()` 读取。
@@ -31,7 +31,7 @@
 
 ### Ultracode
 
-1. **Ultracode 作为档位选项。** 原生也把它放在 `/effort` 里；codexhost 的档位选择、保存、恢复与委派都以 `thinkingOptionId` 为单位，加一个选项即可复用，改动只在 Claude Adapter 内。
+1. **Ultracode 作为档位选项。** 原生也把它放在 `/effort` 里；codexplus 的档位选择、保存、恢复与委派都以 `thinkingOptionId` 为单位，加一个选项即可复用，改动只在 Claude Adapter 内。
    备选：独立开关（可表达 "High + Ultracode"）。需要共享契约、Host、Renderer 各加一套状态，留待以后。
 
 2. **Ultracode 固定为 `xhigh` + `ultracode`。** 旧语义本就强制 xhigh；固定后两种语义结果一致，档位标签与实际 effort 一致。
@@ -74,7 +74,7 @@
 
 17. **子线程首条提示去掉外层包装。** 识别到 "[Workflow harness — computed task]" 包装且正文逐行缩进时，显示去缩进后的任务原文；否则原样显示。紧接任务之前转述用户请求的提示不显示，父线程已显示该请求。
 
-18. **升级 SDK 到 0.3.273。** 只为修复转录断链（0.3.259 起修复，0.3.274 起改变历史回放，故取 0.3.273）；codexhost 仍使用用户安装的 CLI。升级后类型检查与全部现有测试无需修改。
+18. **升级 SDK 到 0.3.273。** 只为修复转录断链（0.3.259 起修复，0.3.274 起改变历史回放，故取 0.3.273）；codexplus 仍使用用户安装的 CLI。升级后类型检查与全部现有测试无需修改。
 
 ## Risks / Trade-offs
 

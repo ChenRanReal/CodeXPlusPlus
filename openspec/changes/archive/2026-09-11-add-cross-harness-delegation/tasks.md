@@ -15,9 +15,9 @@
 
 ## 3. 委派 Skill
 
-- [x] 3.1 产出 `codexhost-delegation` 薄 Skill 的单一权威模板，内容只描述触发边界并指向 `codexhost delegate --help`
-- [x] 3.2 实现向 `~/.agents/skills/codexhost-delegation/SKILL.md` 与 `~/.claude/skills/codexhost-delegation/SKILL.md` 写入内容一致副本的安装流程
-- [x] 3.3 为两处受管副本记录或推导版本与内容摘要，并在 codexhost 更新后检查缺失、旧版本和旧摘要
+- [x] 3.1 产出 `codexplus-delegation` 薄 Skill 的单一权威模板，内容只描述触发边界并指向 `codexplus delegate --help`
+- [x] 3.2 实现向 `~/.agents/skills/codexplus-delegation/SKILL.md` 与 `~/.claude/skills/codexplus-delegation/SKILL.md` 写入内容一致副本的安装流程
+- [x] 3.3 为两处受管副本记录或推导版本与内容摘要，并在 codexplus 更新后检查缺失、旧版本和旧摘要
 - [x] 3.4 使用同目录 staging 与原子替换更新受管副本；当前版本不重写，用户修改或非受管文件不静默覆盖
 - [x] 3.5 安装或更新后验证两处目标均可读取、版本匹配且内容一致，并对单点冲突返回可辨识结果
 - [x] 3.6 保持所有 Harness 用户 Turn 不注入委派提示，原生 Codex 请求不改写；确保目标 Harness 接收任务不依赖 Skill
@@ -34,12 +34,12 @@
 ## 5. CLI
 
 - [x] 5.1 在拉起 Harness 进程时提供 CLI 路径、Runtime 端点与令牌、当前 Host Thread 标识
-- [x] 5.2 实现 `codexhost delegate start --harness <harnessId> --task <text> [--parent-thread <thread>] [--request-id <id>]`，默认结构化输出与可辨识错误代码
-- [x] 5.3 实现 `codexhost thread read <thread> [--view result|messages] [--cursor <cursor>] [--limit <n>]`
-- [x] 5.4 实现 `codexhost thread wait <thread> [--timeout-ms <n>] [--view result|messages] [--cursor <cursor>] [--limit <n>]`
-- [x] 5.5 实现 `codexhost thread list [--cwd <path>] [--parent <thread>] [--limit <n>] [--cursor <cursor>] [--sort <mode>]`，默认当前 cwd、25 条、`created-desc` 且最多 100 条
+- [x] 5.2 实现 `codexplus delegate start --harness <harnessId> --task <text> [--parent-thread <thread>] [--request-id <id>]`，默认结构化输出与可辨识错误代码
+- [x] 5.3 实现 `codexplus thread read <thread> [--view result|messages] [--cursor <cursor>] [--limit <n>]`
+- [x] 5.4 实现 `codexplus thread wait <thread> [--timeout-ms <n>] [--view result|messages] [--cursor <cursor>] [--limit <n>]`
+- [x] 5.5 实现 `codexplus thread list [--cwd <path>] [--parent <thread>] [--limit <n>] [--cursor <cursor>] [--sort <mode>]`，默认当前 cwd、25 条、`created-desc` 且最多 100 条
 - [x] 5.6 对所有 Thread 参数支持裸标识与深度链接规范化；支持显式父 Thread 参数作为身份来源，对缺失连接参数返回不可达错误且不回退 PATH
-- [x] 5.7 将 `codexhost delegate --help` 的完整命令、参数、输出字段、错误代码和处置说明随二进制提供，确保与当前 Runtime 版本一致
+- [x] 5.7 将 `codexplus delegate --help` 的完整命令、参数、输出字段、错误代码和处置说明随二进制提供，确保与当前 Runtime 版本一致
 
 ## 6. 原生 Codex 支持
 

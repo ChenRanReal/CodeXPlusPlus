@@ -10,10 +10,10 @@ CodeX++ includes a standalone browser Web UI that connects to the same backgroun
 ## Start the Web UI
 
 ```bash
-codexhost web
+codexplus web
 ```
 
-This starts the Web service in the background on `http://127.0.0.1:4400` and opens your browser. Closing the terminal window or browser tab does not stop the Web server or interrupt running tasks; run `codexhost stop` when you want to shut it down.
+This starts the Web service in the background on `http://127.0.0.1:4400` and opens your browser. Closing the terminal window or browser tab does not stop the Web server or interrupt running tasks; run `codexplus stop` when you want to shut it down.
 
 ## Connect a phone or another device
 

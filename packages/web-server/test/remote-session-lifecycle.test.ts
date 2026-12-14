@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { RemoteSessionError } from "@codexhost/desktop-control";
+import { RemoteSessionError } from "@codexplus/desktop-control";
 import { RemoteSessions, remoteSessionId } from "../src/remote-sessions.ts";
 import { EventHub } from "../src/transport.ts";
 

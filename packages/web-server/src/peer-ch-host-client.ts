@@ -1,4 +1,4 @@
-import type { HostClientUpdate } from "@codexhost/desktop-control";
+import type { HostClientUpdate } from "@codexplus/desktop-control";
 import {
   clientThreadPinsSchema,
   clientThreadSnapshotSchema,
@@ -6,7 +6,7 @@ import {
   type ClientSnapshotOptions,
   type ClientThreadSnapshot,
   type RemotePeerManifest,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { ChHostClient, ChPinChange, ChProjectSnapshot } from "./ch-host-client.ts";
 import { RpcError } from "./transport.ts";
 
@@ -88,7 +88,7 @@ export class PeerChHostClient implements ChHostClient {
 
   async pins(change?: ChPinChange): Promise<string[]> {
     const value = await this.request(
-      change ? "codexhost/thread/pins/set" : "codexhost/thread/pins/list",
+      change ? "codexplus/thread/pins/set" : "codexplus/thread/pins/list",
       change ? { ...change } : {},
     );
     const parsed = clientThreadPinsSchema.safeParse(value);

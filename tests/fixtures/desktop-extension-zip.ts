@@ -62,7 +62,7 @@ export function extensionZip({
         id,
         name: { en: "Example", "zh-CN": "示例" },
         description: { en: "An example", "zh-CN": "示例描述" },
-        author: "codexhost",
+        author: "codexplus",
         version,
         slots: [],
         desktop: { script: "desktop.js" },

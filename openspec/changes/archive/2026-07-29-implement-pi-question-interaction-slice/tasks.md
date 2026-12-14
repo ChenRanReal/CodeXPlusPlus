@@ -32,8 +32,8 @@
 
 ## 6. Preserve Pi Native Capabilities
 
-- [x] 6.1 Remove the codexhost-owned Question Extension asset and model-facing Tool
-- [x] 6.2 Start Pi without a codexhost `--extension` argument or Adapter Extension-path option while leaving Pi-owned discovery unchanged
+- [x] 6.1 Remove the codexplus-owned Question Extension asset and model-facing Tool
+- [x] 6.2 Start Pi without a codexplus `--extension` argument or Adapter Extension-path option while leaving Pi-owned discovery unchanged
 - [x] 6.3 Test absence of production Extension injection and retain generic mapping tests for native Interaction records emitted by user Extensions
 
 ## 7. End-to-End Verification

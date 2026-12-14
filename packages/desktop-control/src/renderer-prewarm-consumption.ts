@@ -36,7 +36,7 @@ export function isolateRendererPrewarmConsumption(
   const consume = pool.consumePrewarmedThread;
   const hasPrewarm = pool.hasPrewarmedThread;
   const draftRoutes = new Map<string, { draftId: string; model: string }>();
-  const draftIdentity = Symbol("codexhost draft creation");
+  const draftIdentity = Symbol("codexplus draft creation");
   // A marker (even on a native copy) expires with this particular selection's route.
   const activeRoute = (marker: unknown) => {
     if (!record(marker) || typeof marker.draftId !== "string") return undefined;
@@ -44,7 +44,7 @@ export function isolateRendererPrewarmConsumption(
     return route === marker ? route : undefined;
   };
   const external = (model: unknown): model is string =>
-    typeof model === "string" && model.startsWith("codexhost/");
+    typeof model === "string" && model.startsWith("codexplus/");
   const routedStart = function (
     this: unknown,
     input: unknown,

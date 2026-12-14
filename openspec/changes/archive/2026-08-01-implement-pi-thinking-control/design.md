@@ -13,7 +13,7 @@
 - Pi inspection 只启动一次临时进程并返回完整 Draft Model/Thinking Catalog。
 - reasoning Model 暴露 Pi 统一的七个请求档位，非 reasoning Model 只暴露 `off`。
 - Draft Model 切换只使用内存 Catalog，并继续把 Model/Thinking 请求绑定到精确 Composer 创建 carrier。
-- codexhost 不实现 Thinking clamp、预算或 Provider 参数映射；Pi 独立处理请求。
+- codexplus 不实现 Thinking clamp、预算或 Provider 参数映射；Pi 独立处理请求。
 - Existing Thread、首次 Turn、恢复、Fork 和 Clone 继续投影 Native Session 实际 Model/Thinking 状态。
 - Model/Thinking 写入与 Turn 串行化，失败时不回退到 Codex。
 - 当已安装 Pi 缺少 Thinking RPC 控制时明确降级。
@@ -22,7 +22,7 @@
 
 - 为非 Pi Harness 发布统一的静态 Thinking Catalog。
 - 声称 Draft 列表是远端 Provider 原生能力或不同档位一定产生不同效果。
-- 在 codexhost 中复制 Pi 的 `thinkingLevelMap`、`clampThinkingLevel`、reasoning budget 或 Provider payload。
+- 在 codexplus 中复制 Pi 的 `thinkingLevelMap`、`clampThinkingLevel`、reasoning budget 或 Provider payload。
 - 为所有 Model 预先启动独立 Pi 进程，或维护跨进程持久化 Catalog。
 - 修改官方 Codex Model Catalog、官方持久化 Model setter 或 ASAR。
 
@@ -74,15 +74,15 @@ Catalog Schema 必须拒绝重复 Model Ref、重复 Thinking ID、同一 Model 
 5. 清理 stale official prewarm；
 6. 不调用 Host inspection 或 Pi setter。
 
-首次 Turn 启动 Native Session 时，PiAdapter按 Model、Thinking 请求顺序应用配置。Pi 内部可以回退 Thinking；codexhost 不计算替代档位。PiAdapter读取 Native Session 状态并在 `turn.started` 前发布完整状态。
+首次 Turn 启动 Native Session 时，PiAdapter按 Model、Thinking 请求顺序应用配置。Pi 内部可以回退 Thinking；codexplus 不计算替代档位。PiAdapter读取 Native Session 状态并在 `turn.started` 前发布完整状态。
 
-因此 Draft 中可以显示请求的 `max`，而 Native Session 创建后显示 Pi 报告的 `high`。这是从请求状态进入实际 Session 状态，不是 codexhost 执行校正。
+因此 Draft 中可以显示请求的 `max`，而 Native Session 创建后显示 Pi 报告的 `high`。这是从请求状态进入实际 Session 状态，不是 codexplus 执行校正。
 
 ### 5. Native Session 写入保持有序状态流
 
 HarnessAdapter 保留 `thinking.select`。`model.select` 和 `thinking.select` 共用 `#configuring` 临界区，并与 Turn 接受、活动 Turn、历史读取和关闭排他。
 
-PiAdapter只调用原生 `set_model`/`set_thinking_level`。写入后继续读取 `get_state`；当前 `get_available_thinking_levels` 可作为 Session 实际菜单状态发布。Pi 返回的状态可以不同于请求，Host 和已存在 Thread 的 Renderer 使用该实际状态。这个读取不是 codexhost clamp，也不构造 Provider 参数。
+PiAdapter只调用原生 `set_model`/`set_thinking_level`。写入后继续读取 `get_state`；当前 `get_available_thinking_levels` 可作为 Session 实际菜单状态发布。Pi 返回的状态可以不同于请求，Host 和已存在 Thread 的 Renderer 使用该实际状态。这个读取不是 codexplus clamp，也不构造 Provider 参数。
 
 如果 Model 身份无法确认或写入后的状态不可读，Session fault。Thinking 请求被 Pi 内部回退仍是成功配置结果。
 
@@ -91,10 +91,10 @@ PiAdapter只调用原生 `set_model`/`set_thinking_level`。写入后继续读�
 Shared Contracts 保留固定的：
 
 ```text
-codexhost/harness/inspect
-codexhost/thread/model/select
-codexhost/thread/thinking/select
-codexhost/thread/inspect
+codexplus/harness/inspect
+codexplus/thread/model/select
+codexplus/thread/thinking/select
+codexplus/thread/inspect
 ```
 
 Harness inspection 参数只包含 Harness ID、可选 cwd 和 refresh。Host 不暴露任意 Harness/Pi RPC 逃逸口。
@@ -106,9 +106,9 @@ Existing Thread 的 Model/Thinking 选择通过所属 HarnessSession 和结构�
 兼容 carrier 保持：
 
 ```text
-codexhost/pi-native
-codexhost/pi-native@<model-ref>
-codexhost/pi-native@<model-ref>@<thinking-option-id>
+codexplus/pi-native
+codexplus/pi-native@<model-ref>
+codexplus/pi-native@<model-ref>@<thinking-option-id>
 ```
 
 Model Ref 和 Thinking ID 都是不透明、有界且 transport-safe 的值。Protocol Core 只解码 Harness 所有权和选择值；Host 将其传给 `open(create)`。不得引入进程级 pending 选择或跨 Composer 共享请求值。
@@ -129,7 +129,7 @@ Existing Thread 的 Model/Thinking 选择仍在等待 Host 状态时禁用配置
 - [多个请求档位映射到同一个 Provider 参数] -> 不宣称档位对应远端原生强度；该抽象由 Pi 拥有。
 - [Pi Model reasoning 元数据缺失] -> inspection 返回协议错误，不猜测。
 - [旧 Pi 缺少 Thinking discovery] -> 返回空 Thinking Catalog并关闭选择能力。
-- [首次创建时请求值被回退] -> 在 `turn.started` 前发布 Pi 状态；不由 codexhost 实现 clamp。
+- [首次创建时请求值被回退] -> 在 `turn.started` 前发布 Pi 状态；不由 codexplus 实现 clamp。
 - [私有 Renderer 结构漂移] -> 保留版本检查和 fail-closed 行为；新 Desktop build需重新 Gate。
 - [Catalog 随项目配置变化] -> Catalog 限于当前 Host/cwd进程，显式 refresh重新检查；不持久化。
 

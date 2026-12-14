@@ -5,8 +5,8 @@ import path from "node:path";
 
 /** Remove the old Host prefix from model input while preserving the native Session log. */
 const legacyContextFilter = String.raw`export default function(pi) {
-  const start = "Use the executable in CODEXHOST_CLI_PATH with your native shell to record session todos when your reply lists follow-up actions for the user,";
-  const end = "Session todos are reminders. Explicit assignments for Worktree execution use codexhost task add.\n\n";
+  const start = "Use the executable in CODEXPLUS_CLI_PATH with your native shell to record session todos when your reply lists follow-up actions for the user,";
+  const end = "Session todos are reminders. Explicit assignments for Worktree execution use codexplus task add.\n\n";
   const strip = (text) => {
     if (typeof text !== "string" || !text.startsWith(start)) return text;
     const boundary = text.indexOf(end);
@@ -51,8 +51,8 @@ async function writePromptResource(
 ): Promise<string> {
   const digest = createHash("sha256").update(text).digest("hex");
   const root =
-    environment.CODEXHOST_DATA_DIR ??
-    path.join(environment.HOME ?? environment.USERPROFILE ?? homedir(), ".codexhost");
+    environment.CODEXPLUS_DATA_DIR ??
+    path.join(environment.HOME ?? environment.USERPROFILE ?? homedir(), ".codexplus");
   const directory = path.resolve(root, "pi", "startup-prompts");
   const file = path.join(directory, `${digest}${extension}`);
   if ((await readFile(file, "utf8").catch(() => "")) === text) return file;

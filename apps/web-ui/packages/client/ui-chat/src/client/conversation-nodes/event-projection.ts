@@ -125,7 +125,7 @@ export function toAssistantBlock(block: ContentBlock): AssistantBlock {
     case "reasoning":
       return { kind: "reasoning", text: block.text };
     case "image":
-      return (block as ContentBlock & { codexhostImageView?: unknown }).codexhostImageView === true
+      return (block as ContentBlock & { codexplusImageView?: unknown }).codexplusImageView === true
         ? { kind: "viewed-images", attachment: block.attachment }
         : { kind: "image", attachment: block.attachment };
     case "tool-call":

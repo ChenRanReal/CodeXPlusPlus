@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 
 import { defaultProjections, SessionLog } from "../src/session-log.ts";
 import {
@@ -119,6 +119,6 @@ describe("usage projection", () => {
     };
     applyUsageProjections(log, { threadId: hostThreadIdSchema.parse("usage-test"), usage });
     assert.deepEqual(log.projections.tokenUsage, defaultProjections().tokenUsage);
-    assert.deepEqual(log.projections.codexhostUsage, { usage });
+    assert.deepEqual(log.projections.codexplusUsage, { usage });
   });
 });

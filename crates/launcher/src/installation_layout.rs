@@ -2,9 +2,9 @@ use std::env;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-const HOST_NODE_PATH_ENV: &str = "CODEXHOST_HOST_NODE_PATH";
-const HOST_RUNTIME_PATH_ENV: &str = "CODEXHOST_HOST_RUNTIME_PATH";
-const DESKTOP_SHELL_PATH_ENV: &str = "CODEXHOST_DESKTOP_SHELL_PATH";
+const HOST_NODE_PATH_ENV: &str = "CODEXPLUS_HOST_NODE_PATH";
+const HOST_RUNTIME_PATH_ENV: &str = "CODEXPLUS_HOST_RUNTIME_PATH";
+const DESKTOP_SHELL_PATH_ENV: &str = "CODEXPLUS_DESKTOP_SHELL_PATH";
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct InstalledResources {
@@ -21,7 +21,7 @@ pub struct InstalledResources {
 impl InstalledResources {
     pub fn from_current_executable() -> Result<Self, String> {
         let executable = env::current_exe()
-            .map_err(|error| format!("cannot locate the codexhost executable: {error}"))?;
+            .map_err(|error| format!("cannot locate the codexplus executable: {error}"))?;
         Self::from_executable(&executable)
     }
 
@@ -38,7 +38,7 @@ impl InstalledResources {
     ) -> Result<Self, String> {
         if !executable.is_absolute() {
             return Err(format!(
-                "codexhost executable path must be absolute: {}",
+                "codexplus executable path must be absolute: {}",
                 executable.display()
             ));
         }
@@ -62,13 +62,13 @@ impl InstalledResources {
     fn from_installed_layout(executable: &Path) -> Result<Self, String> {
         let executable_directory = executable.parent().ok_or_else(|| {
             format!(
-                "codexhost executable has no installation directory: {}",
+                "codexplus executable has no installation directory: {}",
                 executable.display()
             )
         })?;
         let installation_root = executable_directory.parent().ok_or_else(|| {
             format!(
-                "codexhost executable must be installed below an installation root: {}",
+                "codexplus executable must be installed below an installation root: {}",
                 executable.display()
             )
         })?;
@@ -86,7 +86,7 @@ impl InstalledResources {
             )
         };
         let executable_suffix = env::consts::EXE_SUFFIX;
-        let shell_name = format!("codexhost-shell{executable_suffix}");
+        let shell_name = format!("codexplus-shell{executable_suffix}");
         let desktop_shell = [
             macos_bundle
                 .then(|| installation_root.join("Helpers/CodexHost.app/Contents/MacOS/CodexHost")),
@@ -101,7 +101,7 @@ impl InstalledResources {
         Ok(Self {
             shim: resource_root
                 .join("libexec")
-                .join(format!("codexhost-shim{executable_suffix}")),
+                .join(format!("codexplus-shim{executable_suffix}")),
             node: resource_root
                 .join("runtime")
                 .join(format!("node{executable_suffix}")),
@@ -128,7 +128,7 @@ impl InstalledResources {
             .map(PathBuf::from)
             .unwrap_or_else(|| repository_root.join("packages/host-runtime/dist/main.js"));
 
-        let shell_name = format!("codexhost-shell{executable_suffix}");
+        let shell_name = format!("codexplus-shell{executable_suffix}");
         let profile = build_directory.file_name()?;
         let desktop_shell = [
             build_directory.join(&shell_name),
@@ -140,14 +140,14 @@ impl InstalledResources {
         .into_iter()
         .find(|path| path.is_file());
         let packed_web_runtime =
-            repository_root.join("packages/web-server/dist/codexhost-web/app/server.mjs");
+            repository_root.join("packages/web-server/dist/codexplus-web/app/server.mjs");
         let web_runtime = if packed_web_runtime.is_file() {
             packed_web_runtime
         } else {
             repository_root.join("packages/web-server/dist/main.js")
         };
         Some(Self {
-            shim: build_directory.join(format!("codexhost-shim{executable_suffix}")),
+            shim: build_directory.join(format!("codexplus-shim{executable_suffix}")),
             node,
             host_runtime,
             web_runtime,
@@ -188,17 +188,17 @@ mod tests {
 
     #[test]
     fn resolves_resources_from_a_release_bin_directory() {
-        let root = env::temp_dir().join("codexhost release");
+        let root = env::temp_dir().join("codexplus release");
         let executable = root
             .join("bin")
-            .join(format!("codexhost{}", env::consts::EXE_SUFFIX));
+            .join(format!("codexplus{}", env::consts::EXE_SUFFIX));
 
         assert_eq!(
             InstalledResources::from_installed_layout(&executable).expect("release layout"),
             InstalledResources {
                 shim: root
                     .join("libexec")
-                    .join(format!("codexhost-shim{}", env::consts::EXE_SUFFIX)),
+                    .join(format!("codexplus-shim{}", env::consts::EXE_SUFFIX)),
                 node: root
                     .join("runtime")
                     .join(format!("node{}", env::consts::EXE_SUFFIX)),
@@ -214,10 +214,10 @@ mod tests {
 
     #[test]
     fn resolves_resources_from_a_macos_bundle_contents_directory() {
-        let contents = env::temp_dir().join("codexhost.app/Contents");
+        let contents = env::temp_dir().join("codexplus.app/Contents");
         let executable = contents
             .join("MacOS")
-            .join(format!("codexhost{}", env::consts::EXE_SUFFIX));
+            .join(format!("codexplus{}", env::consts::EXE_SUFFIX));
 
         assert_eq!(
             InstalledResources::from_executable(&executable)
@@ -229,10 +229,10 @@ mod tests {
 
     #[test]
     fn resolves_resources_from_a_source_checkout() {
-        let root = env::temp_dir().join("codexhost source checkout");
+        let root = env::temp_dir().join("codexplus source checkout");
         let executable = root
             .join("target/debug")
-            .join(format!("codexhost{}", env::consts::EXE_SUFFIX));
+            .join(format!("codexplus{}", env::consts::EXE_SUFFIX));
 
         assert_eq!(
             InstalledResources::from_source_checkout(&executable, None, None)
@@ -240,7 +240,7 @@ mod tests {
             InstalledResources {
                 shim: root
                     .join("target/debug")
-                    .join(format!("codexhost-shim{}", env::consts::EXE_SUFFIX)),
+                    .join(format!("codexplus-shim{}", env::consts::EXE_SUFFIX)),
                 node: PathBuf::from(format!("node{}", env::consts::EXE_SUFFIX)),
                 host_runtime: root.join("packages/host-runtime/dist/main.js"),
                 web_runtime: root.join("packages/web-server/dist/main.js"),
@@ -254,10 +254,10 @@ mod tests {
 
     #[test]
     fn source_checkout_prefers_runtime_overrides() {
-        let root = env::temp_dir().join("codexhost source overrides");
+        let root = env::temp_dir().join("codexplus source overrides");
         let executable = root
             .join("target/release")
-            .join(format!("codexhost{}", env::consts::EXE_SUFFIX));
+            .join(format!("codexplus{}", env::consts::EXE_SUFFIX));
         let node = root.join("custom/node");
         let host_runtime = root.join("custom/host-runtime.mjs");
 
@@ -276,8 +276,8 @@ mod tests {
     fn finds_shell_in_installed_and_source_layouts_and_prefers_a_valid_override() {
         use std::fs;
 
-        let root = env::temp_dir().join(format!("codexhost-shell-layout-{}", std::process::id()));
-        let shell = format!("codexhost-shell{}", env::consts::EXE_SUFFIX);
+        let root = env::temp_dir().join(format!("codexplus-shell-layout-{}", std::process::id()));
+        let shell = format!("codexplus-shell{}", env::consts::EXE_SUFFIX);
         for (launcher_dir, shell_rel) in [
             ("install/bin", format!("install/bin/{shell}")),
             ("install/bin", format!("install/libexec/{shell}")),
@@ -286,21 +286,21 @@ mod tests {
                 "install/libexec/CodexHost.app/Contents/MacOS/CodexHost".to_string(),
             ),
             (
-                "codexhost.app/Contents/MacOS",
-                format!("codexhost.app/Contents/MacOS/{shell}"),
+                "codexplus.app/Contents/MacOS",
+                format!("codexplus.app/Contents/MacOS/{shell}"),
             ),
             (
-                "codexhost.app/Contents/MacOS",
-                format!("codexhost.app/Contents/Resources/libexec/{shell}"),
+                "codexplus.app/Contents/MacOS",
+                format!("codexplus.app/Contents/Resources/libexec/{shell}"),
             ),
             (
-                "codexhost.app/Contents/MacOS",
-                "codexhost.app/Contents/Helpers/CodexHost.app/Contents/MacOS/CodexHost".to_string(),
+                "codexplus.app/Contents/MacOS",
+                "codexplus.app/Contents/Helpers/CodexHost.app/Contents/MacOS/CodexHost".to_string(),
             ),
             ("target/debug", format!("target/debug/{shell}")),
             ("target/release", format!("target/release/{shell}")),
         ] {
-            let launcher = root.join(launcher_dir).join("codexhost");
+            let launcher = root.join(launcher_dir).join("codexplus");
             let candidate = root.join(&shell_rel);
             fs::create_dir_all(candidate.parent().unwrap()).unwrap();
             fs::write(&candidate, "fixture").unwrap();
@@ -325,11 +325,11 @@ mod tests {
     fn finds_shell_in_the_tauri_workspace_after_checking_the_launcher_build_directory() {
         use std::fs;
 
-        let root = env::temp_dir().join(format!("codexhost-shell-tauri-{}", std::process::id()));
-        let shell = format!("codexhost-shell{}", env::consts::EXE_SUFFIX);
+        let root = env::temp_dir().join(format!("codexplus-shell-tauri-{}", std::process::id()));
+        let shell = format!("codexplus-shell{}", env::consts::EXE_SUFFIX);
         for profile in ["debug", "release"] {
             let build = root.join("target").join(profile);
-            let launcher = build.join("codexhost");
+            let launcher = build.join("codexplus");
             let sibling = build.join(&shell);
             let tauri_shell = root
                 .join("apps/desktop-shell/src-tauri/target")
@@ -355,15 +355,15 @@ mod tests {
         use std::fs;
 
         let root = env::temp_dir().join(format!(
-            "codexhost-packed-web-layout-{}",
+            "codexplus-packed-web-layout-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&root);
         let executable = root
             .join("target/debug")
-            .join(format!("codexhost{}", env::consts::EXE_SUFFIX));
+            .join(format!("codexplus{}", env::consts::EXE_SUFFIX));
         let fallback = root.join("packages/web-server/dist/main.js");
-        let packed = root.join("packages/web-server/dist/codexhost-web/app/server.mjs");
+        let packed = root.join("packages/web-server/dist/codexplus-web/app/server.mjs");
 
         assert_eq!(
             InstalledResources::from_source_checkout(&executable, None, None)
@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn rejects_a_relative_executable_path() {
-        let error = InstalledResources::from_executable(Path::new("bin/codexhost"))
+        let error = InstalledResources::from_executable(Path::new("bin/codexplus"))
             .expect_err("relative executable must fail");
         assert!(error.contains("must be absolute"));
     }

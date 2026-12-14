@@ -3,7 +3,7 @@ import {
   type ReleaseAnnouncement,
   type ReleaseAnnouncementContent,
   type ReleaseAnnouncementTheme,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 const graphemes = new Intl.Segmenter();
 const CONTRIBUTOR_PREFIX = "— ";

@@ -4,8 +4,8 @@ import type {
   HostCommandExecutionItem,
   HostItem,
   HostToolExecutionItem,
-} from "@codexhost/harness-adapter";
-import type { HostItemId, JsonValue } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter";
+import type { HostItemId, JsonValue } from "@codexplus/shared-contracts";
 
 interface AntigravityToolStep {
   conversation_id?: string;

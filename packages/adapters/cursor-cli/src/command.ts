@@ -5,7 +5,7 @@ import {
   resolveHarnessExecutable,
   type HarnessDiscoverySpec,
   type HarnessResolution,
-} from "@codexhost/harness-discovery";
+} from "@codexplus/harness-discovery";
 
 // Adapted from liki-0814/codex-host commit 93f45d18 (LGPL-3.0).
 const PINNED_VERSION_AGENT =
@@ -18,7 +18,7 @@ function cursorDiscoverySpec(skipPinnedVersions: boolean): HarnessDiscoverySpec 
   return {
     id: "cursor-cli",
     command: "cursor-agent",
-    commandEnvironmentVariable: "CODEXHOST_CURSOR_COMMAND",
+    commandEnvironmentVariable: "CODEXPLUS_CURSOR_COMMAND",
     installRoots: {
       posix: ["~/.local/bin", "/usr/local/bin", "/opt/homebrew/bin"],
       windows: ["${LOCALAPPDATA}/cursor-agent"],
@@ -44,9 +44,9 @@ export function resolveCursorExecutable(
   const pinned = resolveHarnessExecutable(cursorDiscoverySpec(false), input);
   if (!pinned)
     throw new CursorNotInstalledError(
-      "Cursor CLI is not installed; install cursor-agent or set CODEXHOST_CURSOR_COMMAND",
+      "Cursor CLI is not installed; install cursor-agent or set CODEXPLUS_CURSOR_COMMAND",
     );
-  const explicit = command?.trim() || environment.CODEXHOST_CURSOR_COMMAND?.trim();
+  const explicit = command?.trim() || environment.CODEXPLUS_CURSOR_COMMAND?.trim();
   if (explicit || !PINNED_VERSION_AGENT.test(pinned.executable)) return pinned;
   return resolveHarnessExecutable(cursorDiscoverySpec(true), input) ?? pinned;
 }

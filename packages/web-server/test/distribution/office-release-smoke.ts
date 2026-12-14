@@ -78,9 +78,9 @@ it(
           authenticated: true,
           environment: {
             HOME: home,
-            CODEXHOST_DATA_DIR: data,
+            CODEXPLUS_DATA_DIR: data,
             CODEX_HOME: join(root, "codex"),
-            CODEXHOST_CONSOLE_PORT: "4471",
+            CODEXPLUS_CONSOLE_PORT: "4471",
             SSH_CONNECTION: "smoke",
             SHELL: "/bin/sh",
           },

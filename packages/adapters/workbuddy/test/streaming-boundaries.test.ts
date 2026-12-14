@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CodeBuddyClientFactory, CodeBuddyClientHandlers } from "@codexhost/adapter-codebuddy";
-import type { HostEvent, HostThreadSnapshot } from "@codexhost/harness-adapter";
-import { CodexTurnProjector, projectHistoricalTurn } from "@codexhost/protocol-core";
-import { hostTurnIdSchema } from "@codexhost/shared-contracts";
+import type { CodeBuddyClientFactory, CodeBuddyClientHandlers } from "@codexplus/adapter-codebuddy";
+import type { HostEvent, HostThreadSnapshot } from "@codexplus/harness-adapter";
+import { CodexTurnProjector, projectHistoricalTurn } from "@codexplus/protocol-core";
+import { hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { WorkBuddyAdapter } from "../src/workbuddy-adapter.js";
 
 const adapters: WorkBuddyAdapter[] = [];

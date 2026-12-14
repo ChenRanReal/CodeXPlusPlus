@@ -8,9 +8,9 @@ export interface RecentVisit {
   readonly lastVisitedAt: number;
 }
 
-const CACHE_KEY = "codexhost.web.session-tabs.v2:local";
-const PREVIOUS_CACHE_KEY = "codexhost.web.session-tabs.v1:local";
-const LEGACY_CACHE_KEY = "codexhost.web.recent-visits.v1:local";
+const CACHE_KEY = "codexplus.web.session-tabs.v2:local";
+const PREVIOUS_CACHE_KEY = "codexplus.web.session-tabs.v1:local";
+const LEGACY_CACHE_KEY = "codexplus.web.recent-visits.v1:local";
 /** Corrupt or pathological payload protection, not a tab-count or eviction policy. */
 const MAX_CACHE_CHARS = 1024 * 1024;
 

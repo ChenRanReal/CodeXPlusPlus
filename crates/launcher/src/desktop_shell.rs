@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use codexhost_platform::{
+use codexplus_platform::{
     ProcessIdentity, configure_detached_service_command, process_instance,
     terminate_process_identity,
 };
@@ -110,11 +110,11 @@ mod tests {
     #[test]
     fn stop_ignores_absent_record_and_removes_a_reused_pids_record() {
         let data =
-            std::env::temp_dir().join(format!("codexhost-shell-stop-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-shell-stop-{}", std::process::id()));
         fs::create_dir(&data).unwrap();
         assert!(!stop(&data).unwrap());
 
-        let current = codexhost_platform::process_identity(std::process::id()).unwrap();
+        let current = codexplus_platform::process_identity(std::process::id()).unwrap();
         let fixture = json!({
             "pid": current.id,
             "started_at_micros": current.started_at_micros + 1,
@@ -134,7 +134,7 @@ mod tests {
     #[test]
     fn stop_cleans_a_corrupt_ready_record_without_an_error() {
         let data =
-            std::env::temp_dir().join(format!("codexhost-shell-corrupt-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-shell-corrupt-{}", std::process::id()));
         fs::create_dir(&data).unwrap();
         let path = data.join(READY);
         fs::write(&path, b"{\"pid\":").unwrap();
@@ -150,7 +150,7 @@ mod tests {
         use std::io::{BufRead, BufReader};
 
         let data =
-            std::env::temp_dir().join(format!("codexhost-shell-term-{}", std::process::id()));
+            std::env::temp_dir().join(format!("codexplus-shell-term-{}", std::process::id()));
         fs::create_dir(&data).unwrap();
         let mut shell = Command::new("sh")
             .args([
@@ -165,7 +165,7 @@ mod tests {
             .read_line(&mut ready)
             .unwrap();
         assert_eq!(ready, "ready\n");
-        let shell_identity = codexhost_platform::process_snapshot(shell.id()).unwrap();
+        let shell_identity = codexplus_platform::process_snapshot(shell.id()).unwrap();
         let record = ReadyOwner {
             pid: shell_identity.id,
             started_at_micros: shell_identity.started_at_micros,

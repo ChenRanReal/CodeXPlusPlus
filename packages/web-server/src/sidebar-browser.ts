@@ -14,7 +14,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import {
   SIDEBAR_BROWSER_TAB_PARAM,
   isSidebarBrowserTabKey,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 
 import {
   DEFAULT_SIDEBAR_BROWSER_QUALITY,
@@ -194,11 +194,11 @@ export class SidebarBrowser {
 }
 
 /**
- * Launch headless Chrome with a persistent profile: `CODEXHOST_BROWSER_EXECUTABLE`, else the
+ * Launch headless Chrome with a persistent profile: `CODEXPLUS_BROWSER_EXECUTABLE`, else the
  * installed Chrome or Edge, else a Playwright-managed Chromium. Nothing is downloaded on demand.
  */
 async function launch(profileDirectory: string, deviceScale: number): Promise<BrowserContext> {
-  const executable = process.env.CODEXHOST_BROWSER_EXECUTABLE;
+  const executable = process.env.CODEXPLUS_BROWSER_EXECUTABLE;
   const candidates: Array<{ channel?: string; executablePath?: string }> =
     executable === undefined || executable === ""
       ? [{ channel: "chrome" }, { channel: "msedge" }, {}]
@@ -221,7 +221,7 @@ async function launch(profileDirectory: string, deviceScale: number): Promise<Br
     }
   }
   throw new Error(
-    `No usable browser on the CodeX++ machine: install Chrome or Edge, or set CODEXHOST_BROWSER_EXECUTABLE. (${
+    `No usable browser on the CodeX++ machine: install Chrome or Edge, or set CODEXPLUS_BROWSER_EXECUTABLE. (${
       failure instanceof Error ? (failure.message.split("\n")[0] ?? "") : String(failure)
     })`,
   );

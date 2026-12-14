@@ -4,7 +4,7 @@
 
 ## 背景
 
-codexhost 已通过 ACP v1 接入 Grok CLI。当前调用链是：
+codexplus 已通过 ACP v1 接入 Grok CLI。当前调用链是：
 
 ```text
 Host Runtime
@@ -115,7 +115,7 @@ requestExtension
 共享 ACP 层不负责：
 
 - 实现 `HarnessAdapter` 或生成 Host Event
-- 决定 codexhost capability
+- 决定 codexplus capability
 - 解释 Harness-specific `_meta`
 - 生成 Model、Thinking 或 Permission Mode 目录
 - 构造历史 Snapshot 或稳定 Turn identity
@@ -127,7 +127,7 @@ requestExtension
 
 ## ACP Adapter 的持久历史身份 Gate
 
-ACP 能够传输 Session、Prompt 和流式 Update，不等于它已经提供 codexhost 恢复 Thread 所需的持久历史身份。接入每个 ACP Harness 时，必须单独证明以下契约：
+ACP 能够传输 Session、Prompt 和流式 Update，不等于它已经提供 codexplus 恢复 Thread 所需的持久历史身份。接入每个 ACP Harness 时，必须单独证明以下契约：
 
 1. Native Session ID 在进程重启后保持稳定。
 2. 每个 User Turn 都有持久、opaque、唯一的 Native Turn key。

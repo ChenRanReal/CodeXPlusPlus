@@ -1,11 +1,11 @@
-import type { HarnessPluginContext } from "@codexhost/harness-adapter/plugin";
+import type { HarnessPluginContext } from "@codexplus/harness-adapter/plugin";
 import { ZcodeAdapter } from "./adapter.js";
 import { createZcodeInstallation } from "./installation.js";
 import { createZcodeInstaller, resolveZcodeUninstaller } from "./maintenance.js";
 export function createHarnessAdapter(context: HarnessPluginContext) {
   const environment = { ...context.environment };
   const install =
-    context.launchCommand || environment.CODEXHOST_ZCODE_APP
+    context.launchCommand || environment.CODEXPLUS_ZCODE_APP
       ? undefined
       : createZcodeInstaller(environment);
   return Object.assign(

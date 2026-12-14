@@ -6,15 +6,15 @@ import path from "node:path";
 import { it } from "node:test";
 import { promisify } from "node:util";
 import { WebSocket, createWebSocketStream } from "ws";
-import { discoverHostClientChannel } from "@codexhost/desktop-control";
+import { discoverHostClientChannel } from "@codexplus/desktop-control";
 import { StreamThreadPeer } from "../../src/shared-thread-peer.js";
 
 const exec = promisify(execFile);
 const repository = path.resolve(import.meta.dirname, "../../../..");
-const executable = process.platform === "win32" ? "codexhost.exe" : "codexhost";
+const executable = process.platform === "win32" ? "codexplus.exe" : "codexplus";
 
 it("Desktop web/open starts Web independently of Host restart", { timeout: 180_000 }, async (t) => {
-  const root = await mkdtemp(path.join(tmpdir(), "codexhost-web-open-"));
+  const root = await mkdtemp(path.join(tmpdir(), "codexplus-web-open-"));
   const installation = path.join(root, "installation");
   const app = path.join(installation, "app");
   const launcher = path.join(installation, "bin", executable);
@@ -40,7 +40,7 @@ it("Desktop web/open starts Web independently of Host restart", { timeout: 180_0
     ...Object.fromEntries(
       Object.entries(process.env).filter(
         ([key]) =>
-          !key.toUpperCase().startsWith("CODEXHOST_") &&
+          !key.toUpperCase().startsWith("CODEXPLUS_") &&
           !["NODE_OPTIONS", "NODE_PATH"].includes(key.toUpperCase()),
       ),
     ),
@@ -48,9 +48,9 @@ it("Desktop web/open starts Web independently of Host restart", { timeout: 180_0
     USERPROFILE: root,
     LOCALAPPDATA: path.join(root, "local-app-data"),
     XDG_CONFIG_HOME: path.join(root, "config"),
-    CODEXHOST_DATA_DIR: data,
+    CODEXPLUS_DATA_DIR: data,
     CODEX_HOME: codexHome,
-    CODEXHOST_CONSOLE_PORT: "4479",
+    CODEXPLUS_CONSOLE_PORT: "4479",
     SSH_CONNECTION: "smoke",
   };
   await mkdir(path.dirname(launcher), { recursive: true });
@@ -79,7 +79,7 @@ it("Desktop web/open starts Web independently of Host restart", { timeout: 180_0
   );
   const { version } = JSON.parse(await readFile(path.join(repository, "package.json"), "utf8"));
   await writeFile(
-    path.join(app, "codexhost-distribution.json"),
+    path.join(app, "codexplus-distribution.json"),
     JSON.stringify({
       schemaVersion: 1,
       version,
@@ -134,7 +134,7 @@ it("Desktop web/open starts Web independently of Host restart", { timeout: 180_0
   const stream = createWebSocketStream(socket);
   const peer = new StreamThreadPeer(stream, stream, () => stream.destroy());
   t.after(() => peer.close());
-  const reply = await peer.request("codexhost/web/open", {});
+  const reply = await peer.request("codexplus/web/open", {});
   assert.equal(
     reply.error,
     undefined,
@@ -157,7 +157,7 @@ it("Desktop web/open starts Web independently of Host restart", { timeout: 180_0
   assert.ok(cookie);
   const page = () => fetch(web.address, { headers: { cookie } });
   assert.equal((await page()).status, 200);
-  const reused = await peer.request("codexhost/web/open", {});
+  const reused = await peer.request("codexplus/web/open", {});
   assert.deepEqual(reused.result, {});
   const reusedWeb = JSON.parse(await readFile(path.join(data, "web-service-ready.json"), "utf8"));
   assert.equal(reusedWeb.web_pid, web.web_pid);

@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe("TRAE stored history", () => {
   it("reuses a projection until the rollout file changes", async () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "codexhost-trae-stored-"));
+    const root = mkdtempSync(path.join(os.tmpdir(), "codexplus-trae-stored-"));
     temporary.push(root);
     const home = path.join(root, ".trae");
     const file = path.join(

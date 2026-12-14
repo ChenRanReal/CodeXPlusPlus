@@ -1,13 +1,13 @@
 /** Per-Turn file totals, separate from individual edit/write call details. */
 import { useSyncExternalStore } from "react";
-import type { WebTurnFileSummary } from "@codexhost/shared-contracts";
+import type { WebTurnFileSummary } from "@codexplus/shared-contracts";
 import { diffTotals, type DiffHunk } from "@deepseek-ai/dsh-client-ui-primitives";
 import type { ChatNodeStore } from "../contract/snapshot.ts";
 import type { ChatViewSlotProps } from "../contract/slots.ts";
 
 declare module "@deepseek-ai/dsh-session-projection/types" {
   interface SessionProjectionMap {
-    codexhostTurnChanges: Readonly<Record<string, readonly WebTurnFileSummary[]>>;
+    codexplusTurnChanges: Readonly<Record<string, readonly WebTurnFileSummary[]>>;
   }
 }
 
@@ -61,7 +61,7 @@ export function useTurnFileChanges(
   turn: number | undefined,
   useProjection: ChatViewSlotProps["useProjection"],
 ): readonly FileChange[] {
-  const summary = useProjection("codexhostTurnChanges", (turns) =>
+  const summary = useProjection("codexplusTurnChanges", (turns) =>
     turn === undefined ? undefined : turns?.[turn],
   );
   const source =

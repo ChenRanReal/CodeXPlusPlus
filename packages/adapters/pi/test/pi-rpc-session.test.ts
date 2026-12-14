@@ -7,13 +7,13 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { pathToFileURL } from "node:url";
 
-import { harnessThinkingOptionIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
-import { HARNESS_STARTUP_INSTRUCTIONS_ENV, type HostEvent } from "@codexhost/harness-adapter";
+import { harnessThinkingOptionIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
+import { HARNESS_STARTUP_INSTRUCTIONS_ENV, type HostEvent } from "@codexplus/harness-adapter";
 import { describe, expect, it, vi } from "vitest";
 import { mapPiSnapshot, type PiSessionHistory } from "../src/pi-history.js";
 import { piMessageItemId } from "../src/pi-message-item-id.js";
 import { PiAdapter } from "../src/pi-adapter.js";
-import { CodexTurnProjector } from "@codexhost/protocol-core";
+import { CodexTurnProjector } from "@codexplus/protocol-core";
 
 import {
   PiRpcSession,
@@ -323,14 +323,14 @@ class FakePiRpcProcess extends EventEmitter {
     }
     if (command.type === "get_commands" && this.#scenario.startsWith("fast")) {
       this.#respond(command, {
-        commands: [{ name: "codexhost-fast-mode", description: "Host Fast", source: "extension" }],
+        commands: [{ name: "codexplus-fast-mode", description: "Host Fast", source: "extension" }],
       });
       return;
     }
     if (
       command.type === "prompt" &&
       typeof command.message === "string" &&
-      command.message.startsWith("/codexhost-fast-mode ")
+      command.message.startsWith("/codexplus-fast-mode ")
     ) {
       const [, mode, nonce] = command.message.split(" ");
       this.fastEnabled = mode === "on";
@@ -349,7 +349,7 @@ class FakePiRpcProcess extends EventEmitter {
           type: "extension_ui_request",
           id: "fast-ack",
           method: "notify",
-          message: `codexhost-fast-mode:${nonce}:${mode}`,
+          message: `codexplus-fast-mode:${nonce}:${mode}`,
           notifyType: "info",
         });
       this.#respond(command, { disposition: "handled" });
@@ -1952,9 +1952,9 @@ describe("Pi RPC Turn aggregation", () => {
     fake.emitFrame({
       type: "extension_ui_request",
       method: "setWidget",
-      widgetKey: "codexhost-gotgenes-subagents",
+      widgetKey: "codexplus-gotgenes-subagents",
       widgetLines: [
-        "CODEXHOST_GOTGENES_SUBAGENTS_V1:" +
+        "CODEXPLUS_GOTGENES_SUBAGENTS_V1:" +
           JSON.stringify({
             version: 1,
             agents: [
@@ -1988,9 +1988,9 @@ describe("Pi RPC Turn aggregation", () => {
         JSON.stringify({
           type: "extension_ui_request",
           method: "setWidget",
-          widgetKey: "codexhost-gotgenes-subagents",
+          widgetKey: "codexplus-gotgenes-subagents",
           widgetLines: [
-            "CODEXHOST_GOTGENES_SUBAGENTS_V1:" +
+            "CODEXPLUS_GOTGENES_SUBAGENTS_V1:" +
               JSON.stringify({
                 version,
                 agents: [
@@ -2386,7 +2386,7 @@ describe("Pi RPC Turn aggregation", () => {
     });
   });
 
-  it("starts the native process without a codexhost Extension option", async () => {
+  it("starts the native process without a codexplus Extension option", async () => {
     const spawnProcess = vi.fn((options: PiRpcProcessOptions) => {
       expect(options.cwd).toBe(process.cwd());
       return new FakePiRpcProcess("final-only") as unknown as ChildProcessWithoutNullStreams;
@@ -2554,7 +2554,7 @@ describe("Pi RPC Turn aggregation", () => {
   it("keeps enabled startup guidance out of the native history used by a disabled resume", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "pi-startup-context-"));
     const guidance = 'Run user_todo_list before recording. Preserve JSON such as {"items":["…"]}.';
-    const environment = { CODEXHOST_DATA_DIR: directory, CODEXHOST_THREAD_ID: "fixture-thread" };
+    const environment = { CODEXPLUS_DATA_DIR: directory, CODEXPLUS_THREAD_ID: "fixture-thread" };
     let history: PiSessionHistory | undefined;
     const enabled = new PiRpcSession(
       {
@@ -2608,9 +2608,9 @@ describe("Pi RPC Turn aggregation", () => {
       expect(legacyContextFilter).toBeDefined();
       const install = (await import(pathToFileURL(legacyContextFilter!).href)).default;
       const legacy =
-        "Use the executable in CODEXHOST_CLI_PATH with your native shell to record session todos when your reply lists follow-up actions for the user, " +
+        "Use the executable in CODEXPLUS_CLI_PATH with your native shell to record session todos when your reply lists follow-up actions for the user, " +
         "such as rollout preparation. Run user_todo_list first. Session todos are reminders. " +
-        "Explicit assignments for Worktree execution use codexhost task add.\n\n";
+        "Explicit assignments for Worktree execution use codexplus task add.\n\n";
       const messages = [
         { role: "user", content: [{ type: "text", text: legacy + "Old user message" }] },
         { role: "user", content: "My message mentions user_todo_list." },
@@ -3725,9 +3725,9 @@ describe("Pi RPC Turn aggregation", () => {
       native.emitFrame({
         type: "extension_ui_request",
         method: "setWidget",
-        widgetKey: "codexhost-gotgenes-subagents",
+        widgetKey: "codexplus-gotgenes-subagents",
         widgetLines: [
-          "CODEXHOST_GOTGENES_SUBAGENTS_V1:" +
+          "CODEXPLUS_GOTGENES_SUBAGENTS_V1:" +
             JSON.stringify({
               version: 1,
               agents: [

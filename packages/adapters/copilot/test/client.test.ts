@@ -20,16 +20,16 @@ describe("official Copilot SDK process transport (synthetic RPC peer)", () => {
     await chmod(command, 0o755);
     const environment: NodeJS.ProcessEnv = {
       ...process.env,
-      CODEXHOST_COPILOT_COMMAND: command,
-      CODEXHOST_COPILOT_TEST_MARKER: "base",
-      CODEXHOST_COPILOT_TEST_DELETE: "base",
+      CODEXPLUS_COPILOT_COMMAND: command,
+      CODEXPLUS_COPILOT_TEST_MARKER: "base",
+      CODEXPLUS_COPILOT_TEST_DELETE: "base",
     };
     const client = createCopilotClient({
       cwd: directory,
       environment,
       sessionEnvironment: {
-        CODEXHOST_COPILOT_TEST_MARKER: "session",
-        CODEXHOST_COPILOT_TEST_DELETE: undefined,
+        CODEXPLUS_COPILOT_TEST_MARKER: "session",
+        CODEXPLUS_COPILOT_TEST_DELETE: undefined,
       },
     });
     try {
@@ -45,7 +45,7 @@ describe("official Copilot SDK process transport (synthetic RPC peer)", () => {
         expect.arrayContaining(["--headless", "--stdio", "--no-auto-update"]),
       );
       expect(facts.arguments).not.toContain("--no-auto-login");
-      expect(environment.CODEXHOST_COPILOT_TEST_MARKER).toBe("base");
+      expect(environment.CODEXPLUS_COPILOT_TEST_MARKER).toBe("base");
     } finally {
       await client.stop();
       await rm(directory, { recursive: true, force: true });

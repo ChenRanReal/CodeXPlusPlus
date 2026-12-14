@@ -4,7 +4,7 @@ import path from "node:path";
 import type {
   HarnessUsageEntry,
   HarnessUsageStatisticsCapability,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   jsonlRecords,
   jsonlUsageSources,
@@ -12,7 +12,7 @@ import {
   parseHarnessUsageEntry,
   usageSessionTitle,
   withUsageSession,
-} from "@codexhost/harness-adapter/usage-statistics";
+} from "@codexplus/harness-adapter/usage-statistics";
 
 import type { QoderVariant } from "./qoder-runtime.js";
 import { readQoderModelLabels } from "./qoder-model-labels.js";

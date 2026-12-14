@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HarnessOutputChannel, type HarnessOutput } from "@codexhost/harness-adapter";
-import { harnessPermissionModeIdSchema, hostTurnIdSchema } from "@codexhost/shared-contracts";
+import { HarnessOutputChannel, type HarnessOutput } from "@codexplus/harness-adapter";
+import { harnessPermissionModeIdSchema, hostTurnIdSchema } from "@codexplus/shared-contracts";
 import { QoderAdapter } from "../src/qoder-adapter.js";
 import type { QoderOptions, QoderQuery, SDKMessage } from "../src/qoder-sdk-types.js";
 

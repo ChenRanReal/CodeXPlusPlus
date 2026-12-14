@@ -1,8 +1,8 @@
 import type {
   HarnessPluginContext,
   HarnessUsageStatisticsAdapter,
-} from "@codexhost/harness-adapter/plugin";
-import { harnessIdSchema } from "@codexhost/shared-contracts";
+} from "@codexplus/harness-adapter/plugin";
+import { harnessIdSchema } from "@codexplus/shared-contracts";
 import { createCodexUsageStatistics } from "./usage-statistics.js";
 import { createCodexSessionUsage } from "./session-usage.js";
 

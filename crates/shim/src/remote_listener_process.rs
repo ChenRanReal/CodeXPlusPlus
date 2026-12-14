@@ -5,7 +5,7 @@ use crate::ShimResult;
 enum Process {
     Background(Child),
     #[cfg(target_os = "macos")]
-    Desktop(codexhost_platform::ProcessSnapshot),
+    Desktop(codexplus_platform::ProcessSnapshot),
 }
 
 /// Own startup until the listener is ready; failed starts must not leave a daemon.
@@ -16,7 +16,7 @@ pub(super) struct RemoteListenerProcess {
 
 impl RemoteListenerProcess {
     pub fn spawn(command: &mut Command) -> ShimResult<Self> {
-        let session = std::env::var("CODEXHOST_REMOTE_EXECUTION_SESSION")
+        let session = std::env::var("CODEXPLUS_REMOTE_EXECUTION_SESSION")
             .unwrap_or_else(|_| "ssh".to_owned());
         let process =
             match session.as_str() {
@@ -41,7 +41,7 @@ impl RemoteListenerProcess {
                             command.env_remove(key);
                         }
                     }
-                    Process::Desktop(codexhost_platform::spawn_in_desktop_session(command)?)
+                    Process::Desktop(codexplus_platform::spawn_in_desktop_session(command)?)
                 }
                 _ => return Err(format!(
                     "unsupported remote execution session '{session}'; desktop mode requires macOS"
@@ -58,9 +58,9 @@ impl RemoteListenerProcess {
         match &mut self.process {
             Process::Background(child) => Ok(child.try_wait()?.map(|status| status.to_string())),
             #[cfg(target_os = "macos")]
-            Process::Desktop(expected) => match codexhost_platform::process_snapshot(expected.id) {
+            Process::Desktop(expected) => match codexplus_platform::process_snapshot(expected.id) {
                 Ok(current) if current.started_at_micros == expected.started_at_micros => Ok(None),
-                Ok(_) | Err(codexhost_platform::PlatformError::NotFound(_)) => {
+                Ok(_) | Err(codexplus_platform::PlatformError::NotFound(_)) => {
                     Ok(Some("desktop listener exited".to_owned()))
                 }
                 Err(error) => Err(error.into()),
@@ -86,16 +86,16 @@ impl Drop for RemoteListenerProcess {
             }
             #[cfg(target_os = "macos")]
             Process::Desktop(expected) => {
-                let _ = codexhost_platform::terminate_process_instance(expected, false);
+                let _ = codexplus_platform::terminate_process_instance(expected, false);
                 // Outlast the supervisor's two-second descendant termination grace.
                 let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
                 while std::time::Instant::now() < deadline {
-                    if codexhost_platform::process_snapshot(expected.id).is_err() {
+                    if codexplus_platform::process_snapshot(expected.id).is_err() {
                         return;
                     }
                     std::thread::sleep(std::time::Duration::from_millis(20));
                 }
-                let _ = codexhost_platform::terminate_process_instance(expected, true);
+                let _ = codexplus_platform::terminate_process_instance(expected, true);
             }
         }
     }

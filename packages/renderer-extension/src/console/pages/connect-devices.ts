@@ -3,7 +3,7 @@ import {
   webAccessStateSchema,
   webServeResultSchema,
   type WebAccessState,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 import type { RendererSettingsPageDefinition } from "../../settings/core.js";
 import { consolePost } from "../api.js";
 import { confirmAction } from "../confirm.js";
@@ -73,7 +73,7 @@ export function createConnectDevicesPage(locale: string): RendererSettingsPageDe
       let busy = false;
       let restarting = false;
       const request = (method: string, params = {}): Promise<unknown> =>
-        consolePost("/api/web/request", { method: `codexhost/${method}`, params }, signal);
+        consolePost("/api/web/request", { method: `codexplus/${method}`, params }, signal);
       const failure = (cause: unknown): void => {
         if (!signal.aborted)
           error.textContent = cause instanceof Error ? cause.message : String(cause);

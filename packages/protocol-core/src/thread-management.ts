@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 
-import type { JsonObject, JsonRpcRequest, JsonValue } from "@codexhost/shared-contracts";
+import type { JsonObject, JsonRpcRequest, JsonValue } from "@codexplus/shared-contracts";
 
-const HOST_CURSOR_PREFIX = "codexhost:thread-list:v1:";
-const SECTION_CURSOR_PREFIX = "codexhost:thread-section-list:v1:";
+const HOST_CURSOR_PREFIX = "codexplus:thread-list:v1:";
+const SECTION_CURSOR_PREFIX = "codexplus:thread-section-list:v1:";
 const MAX_CURSOR_LENGTH = 65_536;
 const DEFAULT_PAGE_SIZE = 25;
 const MAX_PAGE_SIZE = 100;
@@ -255,7 +255,7 @@ export function decodeHostThreadListCursor(
   expected: { queryFingerprint: string; sortDirection: ThreadListSortDirection },
 ): HostThreadListCursor {
   if (value.length > MAX_CURSOR_LENGTH || !value.startsWith(HOST_CURSOR_PREFIX)) {
-    throw new Error("thread/list cursor is not a codexhost cursor");
+    throw new Error("thread/list cursor is not a codexplus cursor");
   }
   let decoded: unknown;
   try {

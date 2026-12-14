@@ -1,8 +1,8 @@
 import { rm } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
-import type { JsonObject } from "@codexhost/protocol-core";
-import { MappingStore } from "@codexhost/mapping-store";
-import { hostThreadIdSchema } from "@codexhost/shared-contracts";
+import type { JsonObject } from "@codexplus/protocol-core";
+import { MappingStore } from "@codexplus/mapping-store";
+import { hostThreadIdSchema } from "@codexplus/shared-contracts";
 import { firstUserMessagePreview } from "../src/external-thread-preview.js";
 import { externalThreadValue } from "../src/external-thread-repository.js";
 import {
@@ -109,7 +109,7 @@ describe("first user message preview", () => {
       writeRequest(fixture.desktopInput, {
         id: 10,
         method: "thread/list",
-        params: { modelProviders: ["codexhost"] },
+        params: { modelProviders: ["codexplus"] },
       });
       const officialList = await readJsonLine(fixture.official.stdin);
       fixture.official.stdout.write(

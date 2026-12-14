@@ -5,7 +5,7 @@ import {
   type ClientScope,
 } from "./external-clients.js";
 
-/** `codexhost client add|list|set|remove`: edits the local registry; no Runtime is needed. */
+/** `codexplus client add|list|set|remove`: edits the local registry; no Runtime is needed. */
 export async function runClientCommand(
   command: string | undefined,
   positionals: readonly string[],
@@ -48,11 +48,11 @@ export async function runClientCommand(
     return {
       ...client,
       token,
-      note: "Store this token now; it is not shown again. Set CODEXHOST_CLIENT_TOKEN to it in the client.",
+      note: "Store this token now; it is not shown again. Set CODEXPLUS_CLIENT_TOKEN to it in the client.",
     };
   }
   throw new DelegationControlError(
     "INVALID_ARGUMENT",
-    "Unknown client command. Run 'codexhost client --help'.",
+    "Unknown client command. Run 'codexplus client --help'.",
   );
 }

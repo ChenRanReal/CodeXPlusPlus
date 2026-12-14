@@ -167,7 +167,7 @@ export function createRemoteOfficialAppServerListener(input: {
     } catch (error) {
       if (error instanceof OfficialProcessStopTimeoutError) {
         input.diagnosticOutput.write(
-          `codexhost shared official app-server exit unconfirmed: ${input.socketPath}\n`,
+          `codexplus shared official app-server exit unconfirmed: ${input.socketPath}\n`,
         );
       }
       throw error;
@@ -283,7 +283,7 @@ export function createLoopbackOfficialAppServerListener(input: {
       await processLifecycle.stop();
     } catch (error) {
       if (error instanceof OfficialProcessStopTimeoutError) {
-        input.diagnosticOutput.write("codexhost loopback official app-server exit unconfirmed\n");
+        input.diagnosticOutput.write("codexplus loopback official app-server exit unconfirmed\n");
       }
       throw error;
     }

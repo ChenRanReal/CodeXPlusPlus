@@ -18,7 +18,7 @@ import {
   type HostToolExecutionItem,
   type HostTurnSnapshot,
   type HostUsage,
-} from "@codexhost/harness-adapter";
+} from "@codexplus/harness-adapter";
 import {
   harnessIdSchema,
   hostItemIdSchema,
@@ -30,7 +30,7 @@ import {
   type NativeCheckpointRef,
   type NativeSessionRef,
   type NativeTurnRef,
-} from "@codexhost/shared-contracts";
+} from "@codexplus/shared-contracts";
 
 import { kimiModelRef } from "./models.js";
 import { canonicalizeKimiToolName } from "./projection.js";

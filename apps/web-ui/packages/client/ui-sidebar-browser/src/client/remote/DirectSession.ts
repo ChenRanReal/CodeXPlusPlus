@@ -7,7 +7,7 @@ import {
   parseSidebarBrowserDirectServerMessage,
   type SidebarBrowserDirectClientMessage,
   type SidebarBrowserDirectServerMessage,
-} from "@codexhost/shared-contracts/sidebar-browser";
+} from "@codexplus/shared-contracts/sidebar-browser";
 import { DirectBackoff } from "./DirectBackoff.ts";
 import { prepareDirectOffer } from "./DirectOffer.ts";
 import { sidebarBrowserSocketUrl } from "./socket-url.ts";
@@ -93,7 +93,7 @@ export class DirectSession {
       },
       { signal },
     );
-    window.addEventListener("codexhost:sign-out", () => this.dispose(), { signal });
+    window.addEventListener("codexplus:sign-out", () => this.dispose(), { signal });
     document.addEventListener(
       "visibilitychange",
       () => {

@@ -33,18 +33,18 @@ function fixture(t: TestContext, host: FakeChHost = nativeCodex(new FakeChHost()
   const request = host.request.bind(host);
   const cursors: Array<Record<string, unknown>> = [];
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
-    if (method !== "codexhost/thread/catalog/read") return request<T>(method, params);
+    if (method !== "codexplus/thread/catalog/read") return request<T>(method, params);
     cursors.push(structuredClone(params));
     const continuation = params.officialCursor as
       { live: string | null; archived?: string | null } | undefined;
     const offset = continuation?.live === null ? Infinity : Number(continuation?.live ?? 0);
     const native = [...host.threads.values()]
-      .filter((row) => row.modelProvider !== "codexhost" && !host.archivedIds.has(row.id))
+      .filter((row) => row.modelProvider !== "codexplus" && !host.archivedIds.has(row.id))
       .sort((a, b) => b.updatedAt - a.updatedAt);
     const official = native.slice(offset, offset + 20);
     const external =
       continuation === undefined
-        ? [...host.threads.values()].filter((row) => row.modelProvider === "codexhost")
+        ? [...host.threads.values()].filter((row) => row.modelProvider === "codexplus")
         : [];
     const threads = [...official, ...external].map((row) => ({
       ...structuredClone(row),
@@ -238,7 +238,7 @@ it("keeps confirmed archive membership through stale live pages and incomplete i
   let hold = true;
   host.request = async <T>(method: string, params: Record<string, unknown>): Promise<T> => {
     const result = await request<T>(method, params);
-    if (method === "codexhost/thread/catalog/read" && hold) {
+    if (method === "codexplus/thread/catalog/read" && hold) {
       ready.resolve(undefined);
       await gate.promise;
     }

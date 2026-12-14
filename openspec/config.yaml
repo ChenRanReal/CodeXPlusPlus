@@ -1,7 +1,7 @@
-schema: codexhost-lite
+schema: codexplus-lite
 
 context: |
-  codexhost 在 Codex Desktop 中以独立 Thread 运行外部 Agent Harness。
+  codexplus 在 Codex Desktop 中以独立 Thread 运行外部 Agent Harness。
   规格只描述可观察行为与契约，不写实现细节。
   使用 docs/project/领域术语表.md 中的术语；不要混淆 Harness、Model、Provider、Account、Billing Source，
   也不要混淆官方 Codex Thread 与外部 Harness Thread。

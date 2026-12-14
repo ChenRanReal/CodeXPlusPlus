@@ -44,7 +44,7 @@ describe("Kimi Code account usage", () => {
   });
 
   it("refreshes an expired native credential file privately and preserves native metadata", async () => {
-    const home = await mkdtemp(join(tmpdir(), "codexhost-kimi-account-"));
+    const home = await mkdtemp(join(tmpdir(), "codexplus-kimi-account-"));
     const directory = join(home, "credentials");
     const filePath = join(directory, "kimi-code.json");
     const now = Date.parse("2026-09-01T00:00:00.000Z");

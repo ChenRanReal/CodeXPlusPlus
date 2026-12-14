@@ -63,7 +63,7 @@ describe("Codex usage banner in external Harness Composers", () => {
     banner.hide(t.owner);
     banner.restore();
     expect(t.aside.display()).toBe("flex");
-    expect(t.aside.getAttribute("data-codexhost-usage-banner-hidden")).toBeNull();
+    expect(t.aside.getAttribute("data-codexplus-usage-banner-hidden")).toBeNull();
   });
 
   it("restores a banner that leaves the owner's subtree", () => {

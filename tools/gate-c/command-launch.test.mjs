@@ -55,7 +55,7 @@ describe("Gate C process launch forms", () => {
   });
 
   it("launches PI_COMMAND as a single script path containing spaces", async () => {
-    const directory = temporaryDirectory("codexhost gate-c space ");
+    const directory = temporaryDirectory("codexplus gate-c space ");
     const script = createPiScript(directory, "fake pi");
     await expect(expectEcho({ env: { ...process.env, PI_COMMAND: script } })).resolves.toBe(
       "environment",
@@ -63,7 +63,7 @@ describe("Gate C process launch forms", () => {
   });
 
   it("discovers the default pi command through PATH", async () => {
-    const directory = temporaryDirectory("codexhost-gate-c-path-");
+    const directory = temporaryDirectory("codexplus-gate-c-path-");
     createPiScript(directory);
     const env = { ...process.env, PI_COMMAND: undefined };
     const pathKey = Object.keys(env).find((key) => key.toLowerCase() === "path") ?? "PATH";
