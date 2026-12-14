@@ -112,6 +112,13 @@ describe("sidebar navigation host", () => {
       locale: "zh-CN",
       refreshIntervalMs: 60_000,
       getAccountClient: () => ({
+        listCodexAccounts: async () => ({
+          version: 2 as const,
+          phase: "ready" as const,
+          revision: 1,
+          accounts: [],
+          currentAccountId: null,
+        }),
         listHarnessAccounts: vi.fn(async () => ({
           accounts: [
             {

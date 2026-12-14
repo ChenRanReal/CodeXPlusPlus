@@ -48,8 +48,8 @@ class FakeDelegationApi {
     this.snapshots.set(threadId, {
       threadId,
       harnessId: input.harnessId,
-      cwd: input.cwd,
-      title: input.taskName,
+      ...(input.cwd !== undefined ? { cwd: input.cwd } : {}),
+      ...(input.taskName !== undefined ? { title: input.taskName } : {}),
       status: "running",
       turn: { turnId: `turn-${this.#seq}`, status: "running" },
       progress: [],
@@ -63,6 +63,7 @@ class FakeDelegationApi {
       harnessId: input.harnessId,
       status: "running",
       deepLink: `codex://threads/${threadId}`,
+      next: { read: "", wait: "" },
       ...(input.parentThreadId ? { parentThreadId: input.parentThreadId } : {}),
     };
   }
@@ -80,7 +81,7 @@ class FakeDelegationApi {
       turnId: `notify-${this.sent.length}`,
       harnessId: "codex",
       status: "running",
-      deepLink: `codex://threads/${input.threadId}`,
+      next: { read: "", wait: "" },
     };
   }
 
@@ -93,10 +94,9 @@ class FakeDelegationApi {
     }
     return {
       threadId: input.threadId,
+      turnId: snap?.turn?.turnId ?? null,
       harnessId: snap?.harnessId ?? "codex",
-      status: "interrupted",
       cancelled: true,
-      deepLink: `codex://threads/${input.threadId}`,
     };
   }
 
@@ -302,7 +302,7 @@ describe("DelegationWorkflowService", () => {
     api.startHooks.push((input) => {
       if (input.harnessId === "cursor-cli" && cursorAttempts === 0) {
         cursorAttempts += 1;
-        throw new DelegationControlError("HARNESS_UNAVAILABLE", "Cursor 429 quota exceeded");
+        throw new DelegationControlError("RUNTIME_UNREACHABLE", "Cursor 429 quota exceeded");
       }
     });
 

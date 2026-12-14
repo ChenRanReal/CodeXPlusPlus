@@ -77,7 +77,8 @@ export class ThreadHandoffStore {
     const run = this.#tail.then(async () => {
       const file = await this.#readFile();
       const index = file.threads.findIndex((thread) => thread.threadId === threadId);
-      const current = index >= 0 ? stripId(file.threads[index]!) : emptyHandoffState();
+      const existing = index >= 0 ? file.threads[index] : undefined;
+      const current = existing ? stripId(existing) : emptyHandoffState();
       result = change(current);
       const stored = { threadId, ...result };
       if (index >= 0) file.threads[index] = stored;

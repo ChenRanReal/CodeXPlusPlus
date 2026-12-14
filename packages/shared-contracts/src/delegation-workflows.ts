@@ -67,7 +67,8 @@ function validateStagesIntegrity(
 ): void {
   const indexById = new Map<string, number>();
   for (let index = 0; index < stages.length; index += 1) {
-    const stage = stages[index]!;
+    const stage = stages[index];
+    if (!stage) continue;
     if (indexById.has(stage.id)) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
@@ -79,7 +80,8 @@ function validateStagesIntegrity(
     indexById.set(stage.id, index);
   }
   for (let index = 0; index < stages.length; index += 1) {
-    const stage = stages[index]!;
+    const stage = stages[index];
+    if (!stage) continue;
     if (!stage.reworkTargetStageId) continue;
     const targetIndex = indexById.get(stage.reworkTargetStageId);
     if (targetIndex === undefined || targetIndex >= index) {

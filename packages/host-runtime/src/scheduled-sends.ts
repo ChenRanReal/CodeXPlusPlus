@@ -9,6 +9,17 @@ import { DelegationControlError } from "./delegation-types.js";
 const TICK_INTERVAL_MS = 30_000;
 const FIRST_RETRY_DELAY_MS = 15 * 60_000;
 const RETRY_DELAYS_MS = [FIRST_RETRY_DELAY_MS, 30 * 60_000, 60 * 60_000];
+
+/**
+ * 取第 `attempt` 次重试应等待的时长；超出表长时沿用最后一档。
+ * @param attempt 已经失败的次数，从 1 开始。
+ * @returns 该次重试前的等待毫秒数。
+ */
+function retryDelayForAttempt(attempt: number): number {
+  const delay = RETRY_DELAYS_MS[Math.min(attempt - 1, RETRY_DELAYS_MS.length - 1)];
+  if (delay === undefined) throw new Error("RETRY_DELAYS_MS must not be empty");
+  return delay;
+}
 export const SCHEDULED_SEND_MAX_ATTEMPTS = 3;
 const MESSAGE_MAX = 100_000;
 
@@ -283,7 +294,7 @@ export class ScheduledSendService implements ScheduledSendApi {
         isQuotaOrAvailabilityFailure(message) &&
         record.attempts < SCHEDULED_SEND_MAX_ATTEMPTS
       ) {
-        const delay = RETRY_DELAYS_MS[Math.min(record.attempts - 1, RETRY_DELAYS_MS.length - 1)]!;
+        const delay = retryDelayForAttempt(record.attempts);
         record.sendAt = this.#now() + delay;
         await this.#persist().catch((persistError: unknown) => this.#diagnose(persistError));
         return;
@@ -300,9 +311,9 @@ export class ScheduledSendService implements ScheduledSendApi {
   }
 
   #persist(): Promise<void> {
-    if (!this.#file) return Promise.resolve();
+    const file = this.#file;
+    if (!file) return Promise.resolve();
     const run = this.#persistQueue.then(async () => {
-      const file = this.#file!;
       await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
       const temporary = `${file}.${String(process.pid)}.tmp`;
       const body: Persisted = {

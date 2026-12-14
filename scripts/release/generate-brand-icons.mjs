@@ -1,5 +1,7 @@
 // Generate the Codex++ application icon from the ChatGPT knot shipped with Codex Desktop.
 // Usage: node scripts/release/generate-brand-icons.mjs [--channel chrome|msedge]
+// 部分回调经 page.evaluate 在浏览器页面内执行，因此需要浏览器全局对象。
+/* global document, Image */
 import { chromium } from "@playwright/test";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";

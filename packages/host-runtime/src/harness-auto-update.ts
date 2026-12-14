@@ -12,7 +12,7 @@ import {
   type HarnessAutoUpdateSettings,
   type HarnessInstallationTask,
 } from "@codexplus/shared-contracts";
-import { HarnessInstallationTasks } from "./harness-installation-tasks.js";
+import type { HarnessInstallationTasks } from "./harness-installation-tasks.js";
 
 function readLastRun(text: string): number | null {
   const value: unknown = JSON.parse(text);

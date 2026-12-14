@@ -62,16 +62,23 @@ function measureLayout(
   const start = (rect: { top: number; left: number }) => (axis === "x" ? rect.left : rect.top);
   const size = (rect: { width: number; height: number }) =>
     axis === "x" ? rect.width : rect.height;
+  const firstRect = rects[0];
+  const lastRect = rects.at(-1);
   const measured =
     rects.length >= 2 &&
     rects.every((rect) => size(rect) > 0) &&
-    start(rects[rects.length - 1]!) > start(rects[0]!);
+    firstRect !== undefined &&
+    lastRect !== undefined &&
+    start(lastRect) > start(firstRect);
 
   if (measured) {
     const initialCenters = rects.map((rect) => start(rect) + size(rect) / 2);
-    const totalSpan = initialCenters[initialCenters.length - 1]! - initialCenters[0]!;
-    const stepPx = Math.max(1, totalSpan / (initialCenters.length - 1));
-    return { initialCenters, stepPx };
+    const firstCenter = initialCenters[0];
+    const lastCenter = initialCenters.at(-1);
+    if (firstCenter !== undefined && lastCenter !== undefined) {
+      const stepPx = Math.max(1, (lastCenter - firstCenter) / (initialCenters.length - 1));
+      return { initialCenters, stepPx };
+    }
   }
 
   return {
@@ -88,7 +95,8 @@ function computeTargetIndex(
   let targetIndex = 0;
   for (let index = 0; index < initialCenters.length; index += 1) {
     if (index === fromIndex) continue;
-    if (draggedCenterY > initialCenters[index]!) {
+    const center = initialCenters[index];
+    if (center !== undefined && draggedCenterY > center) {
       targetIndex += 1;
     }
   }
@@ -168,7 +176,9 @@ export function attachRailQuotaDrag(options: RailQuotaDragOptions): RailQuotaDra
 
     current.draggedButton.style.transform = `${shiftName}(${Math.round(clampedDelta)}px) scale(1.06)`;
 
-    const draggedCenterY = current.initialCenters[current.fromIndex]! + clampedDelta;
+    const fromCenter = current.initialCenters[current.fromIndex];
+    if (fromCenter === undefined) return;
+    const draggedCenterY = fromCenter + clampedDelta;
     const targetIndex = computeTargetIndex(
       current.initialCenters,
       current.fromIndex,
@@ -188,7 +198,9 @@ export function attachRailQuotaDrag(options: RailQuotaDragOptions): RailQuotaDra
       ) {
         shift = current.stepPx;
       }
-      current.buttons[index]!.style.transform =
+      const button = current.buttons[index];
+      if (!button) continue;
+      button.style.transform =
         shift === 0
           ? ""
           : `${current.axis === "x" ? "translateX" : "translateY"}(${Math.round(shift)}px)`;

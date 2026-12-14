@@ -123,7 +123,7 @@ export class QoderAccountStore {
       for (const [key, value] of Object.entries(environment)) {
         if (value !== undefined) env[key] = value;
       }
-      delete env[names.tokenEnv];
+      Reflect.deleteProperty(env, names.tokenEnv);
       env[names.configDirEnv] = home;
       env[names.cliHomeEnv] = home;
       const invocation = commandInvocation(executable, ["--config-dir", home, "login"], env);

@@ -6,6 +6,8 @@ import { PassThrough } from "node:stream";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+
 import { runDelegationCli } from "../src/delegation-cli.js";
 import { compactDelegationOutput } from "../src/delegation-cli-output.js";
 import { textDelegationOutput } from "../src/delegation-cli-text.js";
@@ -94,7 +96,9 @@ describe("readWorkspaceChanges", () => {
       result: { availability: "available", text: "done" },
     };
     const registration: DelegationControlRegistration = {
-      listHarnesses: vi.fn(async () => ({ harnesses: ["codex", "pi"] as const })),
+      listHarnesses: vi.fn(async () => ({
+        harnesses: [harnessIdSchema.parse("codex"), harnessIdSchema.parse("pi")],
+      })),
       inspect: vi.fn(),
       start: vi.fn(),
       send: vi.fn(),

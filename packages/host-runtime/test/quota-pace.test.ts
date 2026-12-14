@@ -9,10 +9,9 @@ import {
 
 const HOUR = 60 * 60_000;
 
-function window(
-  overrides: Partial<QuotaPaceWindow> & Pick<QuotaPaceWindow, "label">,
-): QuotaPaceWindow {
+function window(overrides: Partial<QuotaPaceWindow> = {}): QuotaPaceWindow {
   return {
+    label: "5h",
     usedPercent: 50,
     resetsAt: Date.parse("2026-12-12T18:00:00Z"),
     windowMinutes: 5 * 60,

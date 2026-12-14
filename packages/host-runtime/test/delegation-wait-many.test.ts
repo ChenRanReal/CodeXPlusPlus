@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+
 import { DelegationControlRegistry } from "../src/delegation-control-registry.js";
 import { routeDelegationRequest } from "../src/delegation-control-server.js";
 import { compactDelegationOutput } from "../src/delegation-cli-output.js";
@@ -25,7 +27,6 @@ function makeSnapshot(
   return {
     threadId,
     harnessId: "pi",
-    deepLink: `codex://threads/${threadId}`,
     status,
     title: threadId,
     turn: { turnId, status },
@@ -44,7 +45,9 @@ function makeRegistry(initial: Record<string, DelegationThreadSnapshot>) {
   const readCounts = new Map<string, number>();
 
   const registration: DelegationControlRegistration = {
-    listHarnesses: vi.fn(async () => ({ harnesses: ["codex", "pi"] as const })),
+    listHarnesses: vi.fn(async () => ({
+      harnesses: [harnessIdSchema.parse("codex"), harnessIdSchema.parse("pi")],
+    })),
     inspect: vi.fn(),
     start: vi.fn(),
     send: vi.fn(async ({ threadId }) => ({

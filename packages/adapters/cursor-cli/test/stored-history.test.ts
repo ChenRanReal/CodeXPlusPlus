@@ -5,6 +5,8 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+
 import { CURSOR_CAPABILITIES } from "../src/models.js";
 import { readCursorNativeHistory } from "../src/native-history.js";
 import { readCursorStoredHistory, rememberCursorSnapshot } from "../src/stored-history.js";
@@ -61,7 +63,7 @@ describe("Cursor stored history", () => {
     const native = readCursorNativeHistory(sessionId, home, environment);
     if (!native.revision) throw new Error("fixture has no revision");
     const nativeRef = {
-      harnessId: "cursor-cli" as const,
+      harnessId: harnessIdSchema.parse("cursor-cli"),
       nativeSessionId: sessionId,
       formatVersion: 1 as const,
     };

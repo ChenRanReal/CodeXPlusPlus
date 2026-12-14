@@ -405,7 +405,7 @@ export function installRendererRailQuota(
         ].sort((left, right) => left.harnessName.localeCompare(right.harnessName));
       }
     } else if (options?.allowClear) {
-      delete nextSnapshots[harnessId];
+      Reflect.deleteProperty(nextSnapshots, harnessId);
       nextUpdatedAt[harnessId] = Date.now();
     } else {
       return;

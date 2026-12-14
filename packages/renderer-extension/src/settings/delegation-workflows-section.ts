@@ -455,7 +455,8 @@ export function createDelegationWorkflowsSection(
     const actions = doc.createElement("div");
     actions.className = "settings-wf__run-actions";
     const client = getClient();
-    if (client?.actionWorkflowRun) {
+    const actionWorkflowRun = client?.actionWorkflowRun?.bind(client);
+    if (actionWorkflowRun) {
       if (run.status === "awaitingApproval") {
         actions.append(
           createButton(
@@ -465,7 +466,7 @@ export function createDelegationWorkflowsSection(
               void runAction(
                 isZh ? "已核准，正在启动下一阶段" : "Approved; launching next stage",
                 async () => {
-                  await client.actionWorkflowRun!({ runId: run.id, action: "approve" });
+                  await actionWorkflowRun({ runId: run.id, action: "approve" });
                   await refresh(true);
                 },
               );
@@ -495,7 +496,7 @@ export function createDelegationWorkflowsSection(
             "settings-wf__btn is-danger",
             () => {
               void runAction(isZh ? "已取消工作流" : "Workflow cancelled", async () => {
-                await client.actionWorkflowRun!({ runId: run.id, action: "cancel" });
+                await actionWorkflowRun({ runId: run.id, action: "cancel" });
                 await refresh(true);
               });
             },
@@ -510,7 +511,7 @@ export function createDelegationWorkflowsSection(
             "settings-wf__btn is-primary",
             () => {
               void runAction(isZh ? "已重新启动当前阶段" : "Retrying stage", async () => {
-                await client.actionWorkflowRun!({ runId: run.id, action: "retry" });
+                await actionWorkflowRun({ runId: run.id, action: "retry" });
                 await refresh(true);
               });
             },
@@ -555,7 +556,7 @@ export function createDelegationWorkflowsSection(
       card.append(detail);
     }
 
-    if (rejectRunId === run.id && client?.actionWorkflowRun) {
+    if (rejectRunId === run.id && actionWorkflowRun) {
       const rejectBox = doc.createElement("div");
       rejectBox.className = "settings-wf__inline-form";
       const input = doc.createElement("input");
@@ -575,7 +576,7 @@ export function createDelegationWorkflowsSection(
           const feedbackText = rejectFeedback.trim();
           rejectRunId = null;
           void runAction(isZh ? "已退回目标阶段重做" : "Sent back for rework", async () => {
-            await client.actionWorkflowRun!({
+            await actionWorkflowRun({
               runId: run.id,
               action: "reject",
               ...(feedbackText ? { feedback: feedbackText } : {}),
@@ -668,7 +669,8 @@ export function createDelegationWorkflowsSection(
       if (index > 0) {
         stageControls.append(
           createButton("↑", "settings-wf__btn-xs", () => {
-            const prev = draft.stages[index - 1]!;
+            const prev = draft.stages[index - 1];
+            if (!prev) return;
             draft.stages[index - 1] = stage;
             draft.stages[index] = prev;
             render();
@@ -678,7 +680,8 @@ export function createDelegationWorkflowsSection(
       if (index < draft.stages.length - 1) {
         stageControls.append(
           createButton("↓", "settings-wf__btn-xs", () => {
-            const next = draft.stages[index + 1]!;
+            const next = draft.stages[index + 1];
+            if (!next) return;
             draft.stages[index + 1] = stage;
             draft.stages[index] = next;
             render();
@@ -786,7 +789,8 @@ export function createDelegationWorkflowsSection(
       noRework.textContent = isZh ? "不自动打回" : "No auto-rework";
       reworkSelect.append(noRework);
       for (let prevIdx = 0; prevIdx < index; prevIdx += 1) {
-        const prev = draft.stages[prevIdx]!;
+        const prev = draft.stages[prevIdx];
+        if (!prev) continue;
         const opt = doc.createElement("option");
         opt.value = prev.id;
         opt.textContent = `${prevIdx + 1}. ${prev.name} (${prev.id})`;
@@ -875,9 +879,10 @@ export function createDelegationWorkflowsSection(
         isZh ? "保存工作流" : "Save workflow",
         "settings-wf__btn is-primary",
         () => {
-          if (!client?.saveWorkflowTemplate) return;
+          const saveWorkflowTemplate = client?.saveWorkflowTemplate?.bind(client);
+          if (!saveWorkflowTemplate) return;
           void runAction(isZh ? "已保存工作流模板" : "Workflow template saved", async () => {
-            snapshot = await client.saveWorkflowTemplate!(toDraft(draft));
+            snapshot = await saveWorkflowTemplate(toDraft(draft));
             editing = null;
           });
         },
@@ -957,7 +962,8 @@ export function createDelegationWorkflowsSection(
     const templateActions = doc.createElement("div");
     templateActions.className = "settings-wf__head-actions";
     const client = getClient();
-    if (client?.saveWorkflowTemplate) {
+    const saveWorkflowTemplate = client?.saveWorkflowTemplate?.bind(client);
+    if (saveWorkflowTemplate) {
       templateActions.append(
         createButton(
           isZh ? "导入经典模板（规划→实施→测试→验收）" : "Import Plan→Impl→Test→Accept",
@@ -967,7 +973,7 @@ export function createDelegationWorkflowsSection(
             void runAction(
               isZh ? "已导入经典四阶段工作流模板" : "Imported preset template",
               async () => {
-                snapshot = await client.saveWorkflowTemplate!(preset);
+                snapshot = await saveWorkflowTemplate(preset);
               },
             );
           },
@@ -1055,14 +1061,15 @@ export function createDelegationWorkflowsSection(
             ),
           );
         }
-        if (client?.deleteWorkflowTemplate) {
+        const deleteWorkflowTemplate = client?.deleteWorkflowTemplate?.bind(client);
+        if (deleteWorkflowTemplate) {
           btns.append(
             createButton(
               isZh ? "删除" : "Delete",
               "settings-wf__btn is-danger",
               () => {
                 void runAction(isZh ? "已删除模板" : "Template deleted", async () => {
-                  snapshot = await client.deleteWorkflowTemplate!(template.id);
+                  snapshot = await deleteWorkflowTemplate(template.id);
                 });
               },
               busy,
@@ -1101,7 +1108,8 @@ export function createDelegationWorkflowsSection(
 
         card.append(top, chain);
 
-        if (quickRunTemplateId === template.id && client?.startWorkflowRun) {
+        const startWorkflowRun = client?.startWorkflowRun?.bind(client);
+        if (quickRunTemplateId === template.id && startWorkflowRun) {
           const runForm = doc.createElement("div");
           runForm.className = "settings-wf__quick-run";
 
@@ -1165,7 +1173,7 @@ export function createDelegationWorkflowsSection(
               void runAction(
                 isZh ? "串行工作流已启动，正在执行首阶段" : "Workflow started",
                 async () => {
-                  await client.startWorkflowRun!({
+                  await startWorkflowRun({
                     templateId: template.id,
                     task: trimmedTask,
                     ...(cwdVal ? { cwd: cwdVal } : {}),

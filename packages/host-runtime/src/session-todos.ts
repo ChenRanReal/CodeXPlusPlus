@@ -153,7 +153,7 @@ export class SessionTodos {
       )
         return;
       const threads = { ...state.threads };
-      delete threads[threadId];
+      Reflect.deleteProperty(threads, threadId);
       await this.#commit({
         ...current,
         threads,
@@ -242,7 +242,7 @@ export class SessionTodos {
       );
     }
     const threads: State["threads"] = { ...state.threads, [request.threadId]: next };
-    if (!next.length) delete threads[request.threadId];
+    if (!next.length) Reflect.deleteProperty(threads, request.threadId);
     await this.#commit({ ...state, threads });
     return next;
   }

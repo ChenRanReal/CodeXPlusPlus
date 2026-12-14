@@ -114,7 +114,7 @@ function controlHost(appLogin: HostAppLogin | undefined) {
 describe("app login Desktop control", () => {
   it("returns the Launcher state for a status request", async () => {
     const appLogin: HostAppLogin = {
-      read: vi.fn(async () => ({ status: "off", officialCodexLogin: false })),
+      read: vi.fn(async () => ({ status: "off" as const, officialCodexLogin: false })),
       setEnabled: vi.fn(),
     };
     const { requests, replies } = controlHost(appLogin);

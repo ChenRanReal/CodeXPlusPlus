@@ -13,6 +13,7 @@ import {
 import {
   harnessIdSchema,
   harnessModelRefSchema,
+  harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   hostItemIdSchema,
   hostThreadIdSchema,
@@ -1461,7 +1462,7 @@ describe("AppServerHost HarnessAdapter projection", () => {
         cwd: "/synthetic",
         parentThreadId: "parent-thread",
         requestId: `task-${mode}`,
-        taskPermissionMode: mode,
+        taskPermissionMode: harnessPermissionModeIdSchema.parse(mode),
       });
       await answerOfficialParentCwd(fixture, "parent-thread", "Main review");
       const threadStart = await readJsonLine(fixture.official.stdin);

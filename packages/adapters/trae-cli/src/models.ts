@@ -102,11 +102,12 @@ export function traeModes(info: TraeSessionInfo): HarnessPermissionModeCatalog |
       },
     ];
   });
-  if (modes.length === 0) return undefined;
+  const fallbackMode = modes[0];
+  if (!fallbackMode) return undefined;
   const current = info.modes?.currentModeId?.trim();
   const defaultModeId = modes.some((mode) => mode.id === current)
     ? harnessPermissionModeIdSchema.parse(current)
-    : modes[0]!.id;
+    : fallbackMode.id;
   return { modes, defaultModeId };
 }
 

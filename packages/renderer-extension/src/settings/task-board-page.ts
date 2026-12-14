@@ -1165,6 +1165,7 @@ export function createTaskBoardPage(
             ),
           );
           if (stage.threadId) {
+            const threadId = stage.threadId;
             const linkBtn = el("button", "tb-stage__link");
             linkBtn.type = "button";
             linkBtn.append(
@@ -1172,7 +1173,7 @@ export function createTaskBoardPage(
               createRendererSettingsIcon("external-link", 12),
             );
             linkBtn.onclick = () =>
-              void Promise.resolve().then(openChatThread(stage.threadId!)).catch(showError);
+              void Promise.resolve().then(openChatThread(threadId)).catch(showError);
             right.append(linkBtn);
           }
 
@@ -1421,10 +1422,10 @@ export function createTaskBoardPage(
     }
   }
 
-  function openBoardWindow(): string | void {
+  function openBoardWindow(): string | undefined {
     if (boardWindow && !boardWindow.closed) {
       boardWindow.focus();
-      return;
+      return undefined;
     }
     let stored: ReturnType<typeof readTaskBoardWindowBounds>;
     try {

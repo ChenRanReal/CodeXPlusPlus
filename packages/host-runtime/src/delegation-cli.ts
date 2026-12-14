@@ -113,7 +113,10 @@ async function readCliPayloadFile(
 ): Promise<string> {
   if (file !== "-") return await readFile(path.resolve(file), "utf8");
   const map = new Map<string, string>([["--body-file", "-"]]);
-  return (await resolveCliTextInput(map, "--body", stdin))!;
+  const body = await resolveCliTextInput(map, "--body", stdin);
+  if (body === undefined)
+    throw new DelegationControlError("INVALID_ARGUMENT", "--body-file - requires piped stdin");
+  return body;
 }
 
 async function requestRuntime(input: {
@@ -1217,21 +1220,21 @@ export async function runDelegationCli(input: {
             );
           notes = parsedNotes as Array<{ path: string; line: number; note: string }>;
         } else {
-          const noteFlags =
-            parsed.repeated.get("--note") ?? (text("--note") ? [text("--note")!] : []);
+          const singleNote = text("--note");
+          const noteFlags = parsed.repeated.get("--note") ?? (singleNote ? [singleNote] : []);
           if (noteFlags.length === 0)
             throw new DelegationControlError(
               "INVALID_ARGUMENT",
               "review notes requires --note path:line:text or --notes-file",
             );
           notes = noteFlags.map((entry, index) => {
-            const match = /^([^:]+):(\d+):([\s\S]+)$/u.exec(entry);
-            if (!match)
+            const [, notePath, noteLine, noteText] = /^([^:]+):(\d+):([\s\S]+)$/u.exec(entry) ?? [];
+            if (notePath === undefined || noteLine === undefined || noteText === undefined)
               throw new DelegationControlError(
                 "INVALID_ARGUMENT",
                 `--note ${String(index + 1)} must be path:line:text`,
               );
-            return { path: match[1]!, line: Number(match[2]), note: match[3]! };
+            return { path: notePath, line: Number(noteLine), note: noteText };
           });
         }
         writeJson(

@@ -49,7 +49,7 @@ describe("TRAE questions and approvals", () => {
           question_0_custom: { type: "string", title: "Other" },
         },
       },
-    } as CreateElicitationRequest;
+    } as unknown as CreateElicitationRequest;
     expect(traeOtherField("question_0_custom", "Other")).toBe(true);
     expect(traeQuestions(elicitation).map((question) => question.id)).toEqual(["question_0"]);
     expect(

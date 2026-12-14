@@ -1,4 +1,4 @@
-import { encodeHarnessPluginRoute } from "@codexplus/shared-contracts";
+import { encodeHarnessPluginRoute, harnessIdSchema } from "@codexplus/shared-contracts";
 import type { JsonObject } from "@codexplus/protocol-core";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +15,7 @@ import {
 describe("Host Model provider", () => {
   it("answers model/list for the Host's own provider instead of native Codex", async () => {
     const fixture = createFixture();
-    const transportModelId = encodeHarnessPluginRoute({ harnessId: "pi" });
+    const transportModelId = encodeHarnessPluginRoute({ harnessId: harnessIdSchema.parse("pi") });
     await startExternalThread(fixture, transportModelId);
 
     writeRequest(fixture.desktopInput, {

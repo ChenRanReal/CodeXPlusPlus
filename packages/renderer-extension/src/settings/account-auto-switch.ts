@@ -172,11 +172,13 @@ export function isAccountCreditsExhausted(
   const meaningful = all.filter((window) => window.limit === undefined || window.limit > 0);
   if (meaningful.length === 0) return false;
 
-  const scoped = meaningful.filter((window) => Boolean(window.scopeText));
+  const scoped = meaningful.filter(
+    (window): window is NormalizedQuotaWindow & { scopeText: string } => Boolean(window.scopeText),
+  );
   if (scoped.length > 0 && scoped.length === meaningful.length) {
     const family = modelFamilySegment(activeModelId);
     if (family) {
-      const matching = scoped.filter((window) => window.scopeText!.includes(family));
+      const matching = scoped.filter((window) => window.scopeText.includes(family));
       if (matching.length > 0) {
         return matching.some((window) => windowExhausted(window, nowMs));
       }
@@ -184,7 +186,7 @@ export function isAccountCreditsExhausted(
     // Without an active model hint, require every distinct scope group to be exhausted.
     const byScope = new Map<string, NormalizedQuotaWindow[]>();
     for (const window of scoped) {
-      const key = window.scopeText!;
+      const key = window.scopeText;
       const group = byScope.get(key) ?? [];
       group.push(window);
       byScope.set(key, group);
@@ -335,16 +337,17 @@ export async function executeAccountAutoSwitch(
   const groupFor = (agent: string) => directoryGroups.find((group) => group.harnessId === agent);
   const snapshotsCache = new Map<string, readonly HarnessAccountSnapshot[]>();
   const snapshotsFor = async (agent: string): Promise<readonly HarnessAccountSnapshot[]> => {
-    if (snapshotsCache.has(agent)) return snapshotsCache.get(agent)!;
+    const cached = snapshotsCache.get(agent);
+    if (cached) return cached;
     const loaded = await readSnapshotsForHarness(input.client, agent);
     snapshotsCache.set(agent, loaded);
     return loaded;
   };
 
   const cooldown = input.cooldownKeys ?? new Set<string>();
-  const seenSnapshots: Array<Pick<HarnessAccountSnapshot, "credits"> | null | undefined> = [
-    { credits: input.credits! },
-  ];
+  const initialCredits = input.credits;
+  const seenSnapshots: Array<Pick<HarnessAccountSnapshot, "credits"> | null | undefined> =
+    initialCredits ? [{ credits: initialCredits }] : [];
 
   // Build ordered candidate targets:
   // 1) If sameHarnessFirst is enabled (and sourceAgent has a multi-account directory), try

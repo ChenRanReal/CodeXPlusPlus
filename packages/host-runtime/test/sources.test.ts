@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   commentOnGithubIssue,
   listOpenGithubIssues,
-  type GithubIssueItem,
   type GithubSourceSettings,
 } from "../src/sources/github-source.js";
 import { SourceService } from "../src/sources/source-service.js";

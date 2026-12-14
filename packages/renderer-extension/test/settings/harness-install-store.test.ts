@@ -34,7 +34,7 @@ describe("connection-owned install state", () => {
       }),
     } as unknown as RendererConnectionDiagnostics;
     const store = harnessInstallStore(diagnostics);
-    await store.install("local", "pi");
+    await store.run("local", "pi", "install");
     expect(store.get("local", "pi")).toBeUndefined();
   });
 
@@ -49,7 +49,7 @@ describe("connection-owned install state", () => {
         refresh: vi.fn(async () => undefined),
       } as unknown as RendererConnectionDiagnostics;
       const store = harnessInstallStore(diagnostics);
-      await store.install("local", "pi");
+      await store.run("local", "pi", "install");
       expect(store.get("local", "pi")).toEqual({ status: "error", error: "Install failed" });
     },
   );
@@ -63,10 +63,10 @@ describe("connection-owned install state", () => {
       refresh: vi.fn(async () => undefined),
     } as unknown as RendererConnectionDiagnostics;
     const store = harnessInstallStore(diagnostics);
-    await store.install("local", "pi");
+    await store.run("local", "pi", "install");
     expect(store.get("local", "pi")?.status).toBe("error");
     vi.mocked(diagnostics.refresh).mockRejectedValueOnce(new Error("Refresh failed"));
-    await store.install("remote", "pi");
+    await store.run("remote", "pi", "install");
     expect(store.get("remote", "pi")?.status).toBe("error");
   });
   it("survives page subscriptions, isolates Hosts, coalesces clicks and refreshes before clearing", async () => {
@@ -80,8 +80,8 @@ describe("connection-owned install state", () => {
     const store = harnessInstallStore(diagnostics);
     const listener = vi.fn();
     const unsubscribe = store.subscribe(listener);
-    const pending = store.install("remote", "pi");
-    await store.install("remote", "pi");
+    const pending = store.run("remote", "pi", "install");
+    await store.run("remote", "pi", "install");
     expect(diagnostics.installation).toHaveBeenCalledExactlyOnceWith("remote", "pi", "install");
     expect(store.get("remote", "pi")?.status).toBe("installing");
     expect(store.get("local", "pi")).toBeUndefined();
@@ -104,10 +104,10 @@ describe("connection-owned install state", () => {
       refresh: vi.fn(async () => undefined),
     } as unknown as RendererConnectionDiagnostics;
     const store = harnessInstallStore(diagnostics);
-    await store.install("local", "pi");
+    await store.run("local", "pi", "install");
     expect(store.get("local", "pi")).toEqual({ status: "error", error: "Installation failed" });
     expect(diagnostics.refresh).toHaveBeenCalledExactlyOnceWith("local");
-    await store.install("local", "pi");
+    await store.run("local", "pi", "install");
     expect(store.get("local", "pi")).toBeUndefined();
   });
 });

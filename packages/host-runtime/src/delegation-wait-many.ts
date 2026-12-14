@@ -103,9 +103,15 @@ export async function waitManyThreads(
     const snapshots = new Map<string, DelegationThreadSnapshot>();
     const initial = await Promise.all(input.threadIds.map((threadId) => readOne(threadId)));
     for (const snapshot of initial) snapshots.set(snapshot.threadId, snapshot);
+    // 每个请求的 Thread 在首轮读取后都必然有快照；缺失说明状态被外部清空，属于内部错误。
+    const snapshotOf = (threadId: string): DelegationThreadSnapshot => {
+      const snapshot = snapshots.get(threadId);
+      if (!snapshot) throw new Error(`Delegation snapshot is missing for ${threadId}`);
+      return snapshot;
+    };
 
     while (true) {
-      const threads = input.threadIds.map((threadId) => snapshots.get(threadId)!);
+      const threads = input.threadIds.map(snapshotOf);
       const readyThreadIds = threads.filter(isReady).map((snapshot) => snapshot.threadId);
       const satisfied =
         input.when === "any"
@@ -141,11 +147,11 @@ export async function waitManyThreads(
       if (wokeByEvent) {
         const woken = [...pendingWakes];
         pendingWakes.clear();
-        toRead = woken.filter((threadId) => !isTerminal(snapshots.get(threadId)!.status));
+        toRead = woken.filter((threadId) => !isTerminal(snapshotOf(threadId).status));
         // If only already-terminal Threads fired a late wake, wait again without redundant reads.
         if (toRead.length === 0) continue;
       } else {
-        toRead = input.threadIds.filter((threadId) => !isTerminal(snapshots.get(threadId)!.status));
+        toRead = input.threadIds.filter((threadId) => !isTerminal(snapshotOf(threadId).status));
       }
 
       const refreshed = await Promise.all(toRead.map((threadId) => readOne(threadId)));

@@ -273,6 +273,9 @@ function runQuotaCli(
         finish(() => reject(signal.reason ?? new Error("Aborted")));
       });
     };
+    // 定时器要等 rejectDeadline 定义后才能创建，而上面的 onAbort 闭包需要先引用它；
+    // 赋值发生在所有回调注册之前，因此这里保留可赋值的 let。
+    // eslint-disable-next-line prefer-const
     let timer: ReturnType<typeof setTimeout> | undefined;
     const stopTimer = () => {
       if (timer) clearTimeout(timer);

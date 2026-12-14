@@ -20,7 +20,8 @@ import {
 import { readTraeCreditBalance } from "./account-credits.js";
 import { readTraePersonalSession } from "./account-auth.js";
 import { readTraeEntitlementCredits } from "./account-entitlements.js";
-import { adoptedTraeHome, traeDataDirectory, TraeAccountStore } from "./accounts.js";
+import type { TraeAccountStore } from "./accounts.js";
+import { adoptedTraeHome } from "./accounts.js";
 import {
   resolveTraeExecutable,
   traeCliCompatible,

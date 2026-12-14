@@ -11,6 +11,7 @@ import {
   decodeHarnessPluginRoute,
   harnessContextWindowOptionIdSchema,
   harnessIdSchema,
+  harnessModelRefIdSchema,
   harnessPermissionModeIdSchema,
   harnessThinkingOptionIdSchema,
   HOST_SCHEDULES_LIST_METHOD,
@@ -36,10 +37,12 @@ function draft(cwd: string, hour = 5, minute = 0) {
     name: "升级依赖",
     prompt: "检查并升级",
     harnessId,
-    modelId: "auto",
+    modelId: harnessModelRefIdSchema.parse("auto"),
     cwd,
     hour,
     minute,
+    repeat: "daily" as const,
+    weekdays: [],
     enabled: true,
   };
 }

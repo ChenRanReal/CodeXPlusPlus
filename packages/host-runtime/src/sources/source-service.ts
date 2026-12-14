@@ -250,8 +250,11 @@ export class SourceService implements SourceApi {
           ...(record.lastCommentId !== undefined ? { sinceId: record.lastCommentId } : {}),
         });
         if (comments.length === 0) continue;
-        await this.#send(record.threadId!, buildSourceCommentsPrompt(record.key, comments));
-        const last = comments[comments.length - 1]!;
+        const threadId = record.threadId;
+        if (!threadId) continue;
+        await this.#send(threadId, buildSourceCommentsPrompt(record.key, comments));
+        const last = comments.at(-1);
+        if (!last) continue;
         await this.#store.markCommentCursor(record.key, last.id);
         summary.injected += comments.length;
       } catch (error) {

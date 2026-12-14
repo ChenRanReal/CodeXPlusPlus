@@ -152,7 +152,12 @@ describe("Accounts page unified account & quota view", () => {
     const listHarnessAccountDirectory = vi.fn(async () => makeDirectoryResult());
     const listHarnessAccounts = vi.fn(async () => makeHarnessAccountsResult());
     const addHarnessDirectoryAccount = vi.fn(
-      async (input: { harnessId: string; apiKey?: string; label?: string }) => {
+      async (input: {
+        harnessId: string;
+        accountId?: string | undefined;
+        apiKey?: string | undefined;
+        label?: string | undefined;
+      }) => {
         if (input.harnessId === "trae-cli") {
           throw new Error("TRAE CLI is not installed");
         }
@@ -194,6 +199,7 @@ describe("Accounts page unified account & quota view", () => {
 
     const client = {
       listCodexAccounts: vi.fn(async () => ({
+        version: 2 as const,
         phase: "ready" as const,
         revision: 1,
         accounts: [
@@ -219,7 +225,7 @@ describe("Accounts page unified account & quota view", () => {
     page.mount({
       content: root,
       signal: controller.signal,
-      runLatest: (op, handlers) => op().then(handlers.success, handlers.failure),
+      runLatest: (op, handlers) => op(controller.signal).then(handlers.success, handlers.failure),
     });
 
     await new Promise((resolve) => setTimeout(resolve, 20));

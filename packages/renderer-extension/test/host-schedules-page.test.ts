@@ -36,7 +36,7 @@ describe("pickedWorkspaceDirectory", () => {
 
 describe("host schedule editor thinking selection", () => {
   function mountEditor(inspection: HarnessInspection) {
-    const onSave = vi.fn(async (input: HostScheduleDraft) => ({ tasks: [] }));
+    const onSave = vi.fn(async (_input: HostScheduleDraft) => ({ tasks: [] }));
     const onSaved = vi.fn();
     const inspectHarness = vi.fn(async () => inspection);
     const editor = createHostScheduleEditor({

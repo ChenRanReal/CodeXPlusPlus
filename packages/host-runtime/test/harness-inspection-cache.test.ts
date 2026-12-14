@@ -41,7 +41,7 @@ describe("Harness inspection cache", () => {
     expect(cache.get("pi", "/work")).toMatchObject({ catalog: { models: [{ label: "Primary" }] } });
     expect(cache.get("pi", "/empty")).toBeUndefined();
     expect(cache.get("pi", "/probe")).toBeUndefined();
-    expect(cache.get("pi", "/other")?.catalog.models[0]?.label).toBe("Other");
+    expect(cache.get("pi", "/other")).toMatchObject({ catalog: { models: [{ label: "Other" }] } });
     expect(cache.get("pi", undefined)).toBeUndefined();
     expect(cache.get("claude-code", "/work")).toBeUndefined();
 

@@ -11,7 +11,6 @@ const BUSY_RECHECK_MS = 5 * 60_000;
 export const USAGE_LIMIT_RESUME_MAX_ATTEMPTS = 3;
 /** A limit that did not lift keeps failing; retry later rather than every tick. */
 const FIRST_RETRY_DELAY_MS = 15 * 60_000;
-const RETRY_DELAYS_MS = [FIRST_RETRY_DELAY_MS, 30 * 60_000, 60 * 60_000];
 /** How long consecutive failures on one Thread keep counting toward the retry limit. */
 const STREAK_WINDOW_MS = 60 * 60_000;
 

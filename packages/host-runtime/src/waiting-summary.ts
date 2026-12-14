@@ -128,12 +128,15 @@ export class WaitingSummaryService implements WaitingSummaryApi {
   async #stoppedSources(): Promise<WaitingSourceItem[]> {
     if (!this.#sources) return [];
     return (await this.#sources.inbox())
-      .filter((record) => record.status === "stopped" && record.stopReason)
+      .filter(
+        (record): record is typeof record & { stopReason: string } =>
+          record.status === "stopped" && Boolean(record.stopReason),
+      )
       .map((record) => ({
         key: record.key,
         title: record.title,
         ...(record.threadId ? { threadId: record.threadId } : {}),
-        stopReason: record.stopReason!,
+        stopReason: record.stopReason,
         ...(record.stoppedAt ? { stoppedAt: record.stoppedAt } : {}),
       }));
   }

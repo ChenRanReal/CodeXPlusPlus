@@ -15,7 +15,7 @@ export function installTaskBoardRailStatus(options: {
   button: HTMLButtonElement;
   ownerDocument: Document;
   copy: TaskBoardMessages;
-  openWindow(): string | void;
+  openWindow(): string | undefined;
 }): { update(cards: readonly TaskBoardCountCard[]): void; dispose(): void } {
   const { button, ownerDocument, copy, openWindow } = options;
   const badge = ownerDocument.createElement("span");

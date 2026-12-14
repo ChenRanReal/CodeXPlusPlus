@@ -177,7 +177,7 @@ describe("TRAE adapter", () => {
       );
     }
     const subject = new TraeAdapter(
-      { environment: transport.options.environment },
+      { ...(transport.options.environment ? { environment: transport.options.environment } : {}) },
       {
         createTransport: () => transport as unknown as TraeTransport,
       },
@@ -373,8 +373,8 @@ describe("TRAE adapter", () => {
     expect(transports[0]?.closed).toBe(false);
     if (!opened.ok) return;
     const snapshot = await opened.value.readSnapshot();
-    expect(snapshot.ok && snapshot.value.state.effectiveModel?.id).toBe("DeepSeek-V4.1-Flash");
-    expect(snapshot.ok && snapshot.value.state.effectivePermissionModeId).toBe(
+    expect(snapshot.ok && snapshot.value.state?.effectiveModel?.id).toBe("DeepSeek-V4.1-Flash");
+    expect(snapshot.ok && snapshot.value.state?.effectivePermissionModeId).toBe(
       "bypass_permissions",
     );
     await opened.value.close();

@@ -577,7 +577,7 @@ export class ClaudeSdkTransport implements ClaudeTurnTransport {
     const thinking = claudeThinkingConfiguration(this.#thinkingOptionId);
     const startupInstructions = this.#environment[HARNESS_STARTUP_INSTRUCTIONS_ENV];
     const launchEnvironment = { ...this.#environment };
-    delete launchEnvironment[HARNESS_STARTUP_INSTRUCTIONS_ENV];
+    Reflect.deleteProperty(launchEnvironment, HARNESS_STARTUP_INSTRUCTIONS_ENV);
     const activeQuery = this.#queryFactory({
       prompt: this.#input,
       options: {

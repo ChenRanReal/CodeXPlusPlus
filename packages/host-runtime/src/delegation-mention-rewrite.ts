@@ -46,7 +46,8 @@ export function delegationMentionInstruction(mentions: readonly DelegationMentio
 }
 
 export function workflowMentionInstruction(workflows: readonly WorkflowMention[]): string {
-  const first = workflows[0]!;
+  const first = workflows[0];
+  if (!first) return "";
   return [
     `[codexplus workflow] The user selected sequential workflow ${describeWorkflows(workflows)}.`,
     `Use the ${DELEGATION_SKILL_NAME} skill through the executable in CODEXPLUS_CLI_PATH to start this workflow once with`,

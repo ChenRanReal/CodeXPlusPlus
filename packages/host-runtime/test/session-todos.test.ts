@@ -177,6 +177,7 @@ it.each(["thread/resume", "thread/fork"])(
           fixture.official.stdout.write(JSON.stringify({ id: request.id, result }) + "\n");
         if (request.method === "thread/read") {
           const id = (request.params as JsonObject).threadId;
+          if (typeof id !== "string") return;
           respond({ thread: { id, path: id === childId ? childPath : sourcePath, cwd: dir } });
         } else if (request.method === method) {
           // The real server reads the shared source bytes before returning this reply.

@@ -10,7 +10,18 @@ import {
 import {
   createHarnessAccounts,
   publishHarnessAccountResult,
+  type RendererHarnessAccountClient,
 } from "../../src/settings/harness-accounts.js";
+import type { RendererCodexAccountClient } from "../../src/settings/accounts-page.js";
+
+/** 只关心 Harness 配额时使用的空 Codex 账号快照。 */
+const emptyCodexAccounts = async () => ({
+  version: 2 as const,
+  phase: "ready" as const,
+  revision: 1,
+  accounts: [],
+  currentAccountId: null,
+});
 
 function setupRailDom(): { rail: HTMLElement; footer: HTMLElement; codexRing: HTMLElement } {
   document.body.innerHTML = `
@@ -103,24 +114,24 @@ describe("Left rail Harness quota widget", () => {
       locale: "zh-CN",
       getAccountClient: () => ({
         listCodexAccounts: vi.fn(async () => ({
+          version: 2 as const,
           phase: "ready" as const,
           revision: 1,
           accounts: [
             {
               accountId: "codex-1",
+              label: "Codex",
               email: "codex-user@example.com",
-              planType: "plus",
-              authMode: "chatgpt" as const,
-              isCurrent: true,
-              isActive: true,
-              hasStoredCredentials: true,
-              updatedAt: "2026-12-03T18:00:00.000Z",
+              planType: "plus" as const,
             },
           ],
           currentAccountId: "codex-1",
         })),
         inspectCodexAccountUsage: vi.fn(async () => ({
           accountId: "codex-1",
+          usage: null,
+          freshness: "live" as const,
+          observedAt: null,
           accountCredits: {
             usedPercent: 25,
             periodType: "five_hour" as const,
@@ -190,8 +201,9 @@ describe("Left rail Harness quota widget", () => {
     const next = new Date(now + 3_600_000).toISOString();
     const control = installRendererRailQuota({
       ownerWindow: window,
-      locale: "en-US",
+      locale: "en",
       getAccountClient: () => ({
+        listCodexAccounts: emptyCodexAccounts,
         listHarnessAccounts: async () => ({
           accounts: [
             {
@@ -234,6 +246,7 @@ describe("Left rail Harness quota widget", () => {
     const { footer } = setupRailDom();
     const sharedClient = {
       listCodexAccounts: vi.fn(async () => ({
+        version: 2 as const,
         phase: "ready" as const,
         revision: 1,
         accounts: [],
@@ -247,24 +260,31 @@ describe("Left rail Harness quota widget", () => {
           { harnessId: harnessIdSchema.parse("qoder-cn"), harnessName: "Qoder CN" },
         ],
       })),
-      inspectHarnessAccount: vi.fn(async ({ harnessId }: { harnessId: string }) => {
-        // Simulate a partial startup load where only Antigravity responds on the first pass.
-        if (harnessId === "antigravity") {
+      // 这个用例会在中途替换实现，返回形状由各分支自行决定，因此显式放宽返回类型。
+      inspectHarnessAccount: vi.fn(
+        async ({
+          harnessId,
+        }: {
+          harnessId: string;
+        }): Promise<{ harnessId: unknown; harnessName: string; account: unknown }> => {
+          // Simulate a partial startup load where only Antigravity responds on the first pass.
+          if (harnessId === "antigravity") {
+            return {
+              harnessId: harnessIdSchema.parse("antigravity"),
+              harnessName: "Antigravity CLI",
+              account: {
+                email: "first@gmail.com",
+                credits: { usedPercent: 57, periodType: "weekly" as const },
+              },
+            };
+          }
           return {
-            harnessId: harnessIdSchema.parse("antigravity"),
-            harnessName: "Antigravity CLI",
-            account: {
-              email: "first@gmail.com",
-              credits: { usedPercent: 57, periodType: "weekly" as const },
-            },
+            harnessId: harnessIdSchema.parse(harnessId),
+            harnessName: harnessId,
+            account: null,
           };
-        }
-        return {
-          harnessId: harnessIdSchema.parse(harnessId),
-          harnessName: harnessId,
-          account: null,
-        };
-      }),
+        },
+      ),
     };
 
     const control = installRendererRailQuota({
@@ -272,7 +292,7 @@ describe("Left rail Harness quota widget", () => {
       locale: "zh-CN",
       staggerDelayMs: 0,
       refreshIntervalMs: 0,
-      getAccountClient: () => sharedClient,
+      getAccountClient: () => sharedClient as RendererCodexAccountClient,
       onOpenAccounts: vi.fn(),
     });
 
@@ -340,13 +360,13 @@ describe("Left rail Harness quota widget", () => {
     const settingsAbort = new AbortController();
     const settingsAccounts = createHarnessAccounts(
       settingsAbort.signal,
-      () => sharedClient,
+      () => sharedClient as unknown as RendererHarnessAccountClient,
       () => undefined,
     );
     await settingsAccounts.refresh(false);
 
     // Also verify Composer-published Grok quota immediately adds Grok's ring.
-    publishHarnessAccountResult(sharedClient, {
+    publishHarnessAccountResult(sharedClient as unknown as RendererHarnessAccountClient, {
       harnessId: harnessIdSchema.parse("grok"),
       harnessName: "Grok",
       account: {
@@ -390,7 +410,7 @@ describe("Left rail Harness quota widget", () => {
       // Uninstalled Harness advertising quota support must NOT be pinned.
       { harnessId: harnessIdSchema.parse("claude-code"), harnessName: "Claude Code" },
     ];
-    let directoryGroups = [
+    const directoryGroups = [
       {
         harnessId: harnessIdSchema.parse("antigravity"),
         harnessName: "Antigravity CLI",
@@ -443,6 +463,7 @@ describe("Left rail Harness quota widget", () => {
 
     const client = {
       listCodexAccounts: vi.fn(async () => ({
+        version: 2 as const,
         phase: "ready" as const,
         revision: 1,
         accounts: [],
@@ -579,6 +600,7 @@ describe("Left rail Harness quota widget", () => {
   it("reorders rail quota icons by vertical pointer drag, persists custom order across remounts, and keeps new Harnesses appended", async () => {
     const { footer } = setupRailDom();
     const sharedClient = {
+      listCodexAccounts: emptyCodexAccounts,
       listHarnessAccounts: vi.fn(async () => ({
         accounts: [
           {
@@ -795,6 +817,7 @@ describe("Left rail Harness quota widget", () => {
       account: { credits: { usedPercent: 20, periodType: "monthly" as const } },
     }));
     const client = {
+      listCodexAccounts: emptyCodexAccounts,
       listHarnessPlugins: async () => ({
         plugins: [
           { id: cursor, name: "Cursor CLI", version: "1", supersededBy: grok },
@@ -878,6 +901,7 @@ describe("Left rail Harness quota widget", () => {
     }));
     const client = {
       listCodexAccounts: vi.fn(async () => ({
+        version: 2 as const,
         phase: "ready" as const,
         revision: 1,
         accounts: [],
@@ -956,6 +980,7 @@ describe("Left rail Harness quota widget", () => {
       staggerDelayMs: 0,
       refreshIntervalMs: 0,
       getAccountClient: () => ({
+        listCodexAccounts: emptyCodexAccounts,
         listHarnessAccounts: async () => ({
           accounts: [
             {
@@ -998,7 +1023,7 @@ describe("Left rail Harness quota widget", () => {
       await vi.waitFor(() => {
         expect(document.querySelectorAll("button[data-rail-quota-harness]")).toHaveLength(3);
       });
-      const container = document.querySelector(`[${RAIL_QUOTA_ATTRIBUTE}]`)!;
+      const container = document.querySelector<HTMLElement>(`[${RAIL_QUOTA_ATTRIBUTE}]`)!;
       expect(container.style.flexDirection).toBe("row");
       const buttons = [
         ...container.querySelectorAll<HTMLButtonElement>("button[data-rail-quota-harness]"),

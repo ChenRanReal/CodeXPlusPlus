@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { traeCatalog } from "../src/models.js";
-import type { TraeSessionInfo } from "../src/transport.js";
+import { traeCatalog, type TraeSessionInfo } from "../src/models.js";
 
 function info(overrides: Partial<TraeSessionInfo> = {}): TraeSessionInfo {
   return {

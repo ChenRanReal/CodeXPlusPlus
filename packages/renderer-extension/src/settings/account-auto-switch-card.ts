@@ -126,11 +126,12 @@ export function mountAccountAutoSwitchCard(
         map.set(rule.targetAgent, { id: rule.targetAgent, name: rule.targetAgent });
       }
     }
-    const codex = map.get("codex")!;
-    const rest = [...map.values()]
+    const entries = [...map.values()];
+    const codex = entries.find((entry) => entry.id === "codex");
+    const rest = entries
       .filter((entry) => entry.id !== "codex")
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
-    return [codex, ...rest];
+    return codex ? [codex, ...rest] : rest;
   };
 
   const accountsForAgent = (agentId: string) =>

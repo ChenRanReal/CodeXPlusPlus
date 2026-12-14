@@ -1826,6 +1826,7 @@ describe("inspection and errors", () => {
     expect(await modelCalls()).toHaveLength(1);
     await writeFile(gate, "go");
     await expect(first).resolves.toMatchObject({ status: "ready" });
+    await expect(second).resolves.toMatchObject({ status: "ready" });
     await adapter.inspect({ cwd: home });
     expect(
       (await readFile(calls, "utf8"))

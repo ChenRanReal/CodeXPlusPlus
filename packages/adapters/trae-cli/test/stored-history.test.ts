@@ -3,6 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { harnessIdSchema } from "@codexplus/shared-contracts";
+
 import { readTraeStoredHistory, rememberTraeSnapshot } from "../src/stored-history.js";
 import { traeAvailabilityCapabilities } from "../src/models.js";
 
@@ -31,7 +33,7 @@ describe("TRAE stored history", () => {
     writeFileSync(file, '{"type":"session_meta"}\n');
     const environment = { HOME: root, USERPROFILE: root };
     const nativeRef = {
-      harnessId: "trae-cli" as const,
+      harnessId: harnessIdSchema.parse("trae-cli"),
       nativeSessionId: sessionId,
       formatVersion: 1 as const,
     };

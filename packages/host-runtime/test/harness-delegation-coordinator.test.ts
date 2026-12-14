@@ -1428,7 +1428,7 @@ describe("HarnessDelegationCoordinator", () => {
         value.coordinator.send({
           threadId: started.threadId,
           message: "fresh follow-up",
-          expectedTurnId: currentTurnId,
+          ...(currentTurnId !== undefined ? { expectedTurnId: currentTurnId } : {}),
         }),
       ).resolves.toMatchObject({ threadId: started.threadId, status: "running" });
       expect(value.delivered).toHaveLength(2);

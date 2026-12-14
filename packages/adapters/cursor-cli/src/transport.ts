@@ -104,7 +104,7 @@ export class CursorTransport {
       cursorCliApprovalModeIsUnrestricted(this.options.environment, this.options.cwd);
     await syncCursorStartupRule(this.options.cwd, this.options.environment);
     const launchEnvironment = { ...this.options.environment };
-    delete launchEnvironment[HARNESS_STARTUP_INSTRUCTIONS_ENV];
+    Reflect.deleteProperty(launchEnvironment, HARNESS_STARTUP_INSTRUCTIONS_ENV);
     const invocation = cursorInvocation(
       launchEnvironment,
       this.options.command,

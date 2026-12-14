@@ -800,7 +800,7 @@ export class PiRpcSession {
     if (this.#child || this.#closed) throw new Error("Pi RPC Session cannot be started twice");
     const environment = { ...process.env, ...this.#options.environment };
     const startupInstructions = this.#options.environment?.[HARNESS_STARTUP_INSTRUCTIONS_ENV];
-    delete environment[HARNESS_STARTUP_INSTRUCTIONS_ENV];
+    Reflect.deleteProperty(environment, HARNESS_STARTUP_INSTRUCTIONS_ENV);
     const fastExtension =
       this.#processAdapter === nodeProcessAdapter
         ? await ensurePiFastExtension(environment)
