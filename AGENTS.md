@@ -37,6 +37,15 @@
 - `tools/`: development utilities and technical Gates
 - `registry/desktop-extensions/`: standalone index template for independently distributed [Desktop UI extensions](docs/architecture/desktop-ui-extensions.md)
 
+## Upgrade (Personal Build)
+
+This repository is the user's personal build of codexplus. Upgrading means rebuilding from source and relaunching through an existing entry point, not producing release artifacts.
+
+- Upgrade with `npm start`, which builds the current worktree and relaunches Desktop/Web (`-- --no-build` only reuses existing artifacts). On macOS, `npm run install:local` installs the current build. On Windows, the CodeX++ launch window or `npm start` is the entry point.
+- Do not package or publish as part of an upgrade: no `npm publish`, no `npm run release:package` or `scripts/release/*` assembly, no hand-made tags or GitHub Releases, no ad-hoc `cargo build` plus archive flow.
+- Follow [codexplus-release](.agents/skills/codexplus-release/SKILL.md) only when the user explicitly asks for a version release; a personal upgrade never touches version files.
+- If the existing upgrade entry fails, report the failure instead of inventing another build or install sequence.
+
 ## Boundary Rules
 
 - Rust owns native launch, process management, update installation, and platform integration. It must not own Host protocol or Harness semantics.
