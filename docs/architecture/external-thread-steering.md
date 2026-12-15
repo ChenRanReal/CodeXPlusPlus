@@ -59,7 +59,7 @@ codexplus 对外部 Harness Thread 保留一个「调整方向」操作，按当
 
 Desktop **26.1029.61003 / build 24614** 的提交和队列协调器由主进程拥有。Renderer 的 `main-process-rpc` 路由不是完整 Manager，不能在它上面调用 `startTurn` 或修改内部队列。
 
-- `desktop-control/renderer-rpc-steering.ts` 通过 CDP 查找 `collectAppStateSnapshot` 的真实 Closure，核对 Controller 方法组合、函数身份和当前 React root 的 Scope 身份；只有唯一匹配才安装。发现过程不导入模块、执行模块工厂或打开主进程 Inspector，临时句柄统一释放。
+- `desktop-control/renderer-rpc-steering.ts` 与 `renderer-native-rpc-discovery.ts` 共用 `findNativeRpcControllerOwners`，通过 CDP 查找 `collectAppStateSnapshot` 的 `[[Scopes]]`：沿 Block 与 Closure 词法作用域链配对原生 RPC 控制器（`forHost` / `collectAppStateSnapshot` / `getReviewPaneSnapshotMetrics` / `dispose`）与当前 React root 的 app scope，方法组合、函数身份、Scope 身份都核对；只有唯一匹配才安装，缺失、多控制器或重复 app scope 均 fail-closed。发现过程不导入模块、执行模块工厂或打开主进程 Inspector，临时句柄统一释放。Desktop 26.1212 起解构参数会把控制器与 scope 拆到 Block/Closure 两个作用域节点，两者可以位于同一条词法作用域链的不同节点。
 - `renderer-rpc-steering.ts` 包装该 Controller 的 `forHost`，保留原生 RPC 的 await、dup 和 lease 行为，只拦截 Coordinator 的 `sendMessage` / `sendQueuedMessageNow` preparation callback。实际提交、乐观消息、附件和排队执行仍由原生 Coordinator 拥有；主进程 Manager 本身不变。
 - `official` 保留原生 preparation；不支持 Host 扩展的 stock app-server 先验证原生 Thread 所有权。`activeTurn` 保留 steer preparation；`newTurn` 使用同一原生 callback 的 start preparation，并设置 `afterInactiveTurnId`，使 Desktop 为替换 Turn 创建正常 start 展示。
 - 两种外部送达方式均在 `additionalContext.codexplus_external_steering` 中携带 `{ kind: "application", value: JSON.stringify({ expectedTurnId, clientUserMessageId, delivery }) }`。该字段经过原生请求白名单保留。Host 校验消息身份后，把标记的外部 `turn/start` 交给现有停止后重发流程，返回正常 `{ turn }` envelope；`activeTurn` 的 `turn/steer` 不得因能力变化偷偷变成新轮。

@@ -9,6 +9,7 @@
 
 相关兼容性债务记录见：
 
+- `docs/operations/bug-registry.md`（使用者回報過的 bug、根因與規避方式總表）
 - `docs/archive/codex-desktop-incidents/26.814-compatibility-debt.md`
 - `docs/archive/codex-desktop-incidents/26.908-request-manager-wrapper.md`（Fiber hook 把 Request Manager 包进 `{ hostId, manager, status }` 后，连接检查全部失败）
 
@@ -150,6 +151,8 @@ codexplus launch --windows-direct
 Launcher 的数据目录只有两个来源：绝对路径的 `CODEXPLUS_DATA_DIR`，否则回落到 `~/.codexplus`。本仓库的 CodeX++ 启动脚本（`.work/CodeXPlusPlus/Start-CodeXPlusPlus.ps1`）显式把它设成 `~/.codexplus-lite`，而 `npm start`（`tools/dev-desktop/run.mjs`）不设置，因此落到 `~/.codexplus`。
 
 用错数据根时不会有报错，只会「所有 Thread 都变成原生 Codex」：映射目录看不到外部 Thread，归属查询对每个 Thread 返回 `owner: "codex"`，侧栏图标全部变成 Codex，标题退化成 `codex://threads/…`，Harness 用量与账号展示也一起丢失。排查「Thread 归属丢了」「图标全变 codex」时，先核对 `desktop-launch-v1.json` 与 `mapping-store/threads` 的数量：现场见 `.codexplus` 只有 4 个映射，而 `.codexplus-lite` 有 189 个。以 `CODEXPLUS_DATA_DIR` 指回用户日常使用的数据根重启即可恢复，不需要重建映射。
+
+重启时还要保持进程环境干净：从 WorkBuddy Agent、Git Bash 或其它工具 shell 直接 `npm start`，会继承 `WORKBUDDY_CONFIG_DIR=…\.workbuddy`、`CODEBUDDY_*`、`NODE_OPTIONS` 或 POSIX 形式的 `HOME=/c/...`。这会让 WorkBuddy adapter 把配置根解析到 `.workbuddy` 而非 `.workbuddy-ai`，打开 WorkBuddy Thread 时 Host 日志报 `External Harness error (harnessId=workbuddy, …, operation=resume, code=sessionNotFound)`，整个对话卡在加载；有时还会让 Desktop Controller 的扩展停在 `installing`。优先用官方 PowerShell 启动入口（`scripts/windows/Show-CodeXPlusPlusLaunch.ps1` → `Invoke-CodeXPlusPlusLaunch.ps1`），或先在 shell 清掉这些变量并把 `HOME`/`USERPROFILE` 设为 Windows 路径。详见 `docs/operations/bug-registry.md` 的 `PITFALL-20261215-01`。
 
 ## 三、第二步：建立最小的真实反馈闭环
 
@@ -326,6 +329,27 @@ hook.memoizedState = { hostId, manager: outer manager, status }
 
 1. `enqueueRequest` 可能在原型上，不一定出现在 `Object.keys()` 中。
 2. policy 替换 `sendRequest` 后，函数源码会改变。不能再用函数源码作为唯一身份判断。
+
+### Desktop 26.1212：原生 RPC 控制器作用域拆成 Block + Closure
+
+在 `26.1212.2500.0`（Windows）上，外部 Harness 对话打开后一直停在「正在加載聊天…」，点选外部线程、甚至切换不同 Harness 的旧线程都一样；同版本原生 Codex Thread 正常。Renderer 探针显示 `adapter.state = ready`、**`adapter.reason = native-steering-policy-unavailable`**，`window.__codexplusRpcSteeringV1` 为 `undefined`，主进程日志中 `thread/read` 已经成功返回，`maybe_resume_started` 之后没有后续历史页或通知。
+
+根因不在 Host 或 Adapter：Desktop 26.1212 的 `collectAppStateSnapshot` 带解构参数，V8 把它的 `[[Scopes]]` 拆成两个词法作用域：
+
+```text
+Block (K.serviceUsesPort)    -> 持有原生 RPC 控制器对象 $（forHost / collectAppStateSnapshot / …）
+Closure (K.serviceUsesPort)  -> 持有配对的根 app scope 对象 e（node 链指向 React root）
+```
+
+旧探测只检查 `Closure` 作用域，并要求 Controller 与 app scope 在**同一个**作用域里，所以 `discoverAndInstall` 每次都以 `Native RPC Controller is missing or ambiguous` 失败；RPC steering 永远装不上，外部 Thread 的 UI 初始化无法完成，表现为整页空白/加载中。
+
+修复（`packages/desktop-control/src/renderer-native-rpc-discovery.ts`）：抽出共用的 `findNativeRpcControllerOwners(client, group)`，沿 `collectAppStateSnapshot` 的 `[[Scopes]]` 同时扫描 `Block` 与 `Closure` 词法作用域（跳过 `Module` / `Global`），允许 Controller 与配对 app scope 分布在同一词法链的不同节点；每个作用域组合内出现 0 个 / 多个 Controller 或重复 app scope 仍 fail-closed。`renderer-rpc-steering.ts` 与 `withNativeRpcComponents` 共用它，并在 steering 侧继续用 `findRendererAppScopeStore(document)` 核对同 Realm 归属。上游同修 PR：`BytePioneer-AI/codex-host#2299`。
+
+验收判据：
+
+- 只读 CDP 实测 `findNativeRpcControllerOwners` 恰好返回 1 组 `{controller, scope}` 且 `rootMatch === true`；
+- 重启后探针 `adapter: ready / ready`、`window.__codexplusRpcSteeringV1` 存在；
+- 真实点击 WorkBuddy / TRAE 等多个外部 Thread，都能看到历史正文而不再停在加载文案。
 
 ### 识别策略
 

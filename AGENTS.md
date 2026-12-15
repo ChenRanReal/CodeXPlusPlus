@@ -73,6 +73,16 @@ Load a skill only when its task occurs; read its `SKILL.md` before following it.
 | Auditing comments and docs for reasoning-transcript leakage | [codexplus-trim-cot-leakage](.agents/skills/codexplus-trim-cot-leakage/SKILL.md) |
 | Developing, packaging, or troubleshooting a Desktop UI extension | [codexplus-add-desktop-extension](.agents/skills/codexplus-add-desktop-extension/SKILL.md) |
 
+## Bug Feedback Registry
+
+Every bug, regression, broken behavior, or "it broke again" report from the user must leave a durable record so a different agent or tool does not repeat the same investigation or regression.
+
+- Before diagnosing any user-reported symptom, search [docs/operations/bug-registry.md](docs/operations/bug-registry.md) for the same symptom and check whether a known fix is still present in the current worktree and running runtime.
+- When the user reports a bug—even if the task only ends in diagnosis—append an entry before finishing. Record date, symptom, affected Desktop/Harness version, root cause, fix or workaround, verification actually performed, and related files/commits/links.
+- Never delete or rewrite earlier entries. If a previously fixed bug returns, add a new entry that references the old ID and explains why it regressed (new Desktop version, stale dist, wrong data root, unbuilt plugin, etc.).
+- Keep the durable detail in the owning feature doc or `docs/operations/codex-desktop-upgrade-diagnosis-playbook.md` and link it from the registry; update `docs/index.md` when adding a new durable doc.
+- Do not close a bug-fix task until the registry entry and any affected contract/feature documentation match the verified behavior.
+
 ## Implementation Principles
 
 - Inspect related implementations, tests, contracts, and documentation before making changes. Prefer established repository patterns and public APIs over parallel implementations.
