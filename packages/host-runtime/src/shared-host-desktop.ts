@@ -2,6 +2,7 @@ import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { AppServerHost } from "./app-server-host.js";
+import { isWindowsStoreCodexPackagePath } from "./codex-runtime/backend-files.js";
 import type { HostExtensionManager } from "./host-extension-manager.js";
 import type { HostSchedules } from "./host-schedules.js";
 import type { DelegationWorkflowApi } from "./delegation-workflow-runner.js";
@@ -171,6 +172,11 @@ export function sharedHostDesktop(
         attachment.abort();
         if (host) options.connected.delete(host);
         if (running) options.running.delete(running);
+        // Store updates need the package idle. The shared Host must not keep
+        // WindowsApps Codex binaries open after the last Desktop disconnects.
+        if (options.connected.size === 0 && isWindowsStoreCodexPackagePath(options.stockCodex)) {
+          await options.official.officialRuntimeScope.stop().catch(() => undefined);
+        }
       }
     },
     disconnect: () => {

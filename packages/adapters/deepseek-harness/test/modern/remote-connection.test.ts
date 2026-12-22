@@ -40,6 +40,7 @@ function sessionCookie(
     readonly issuedAt?: number;
     readonly expiresAt?: number;
     readonly payloadAuthority?: string;
+    readonly extraPayload?: Readonly<Record<string, unknown>>;
   } = {},
 ): { readonly cookie: string; readonly setCookie: string } {
   const issuedAt = options.issuedAt ?? COOKIE_ISSUED_AT;
@@ -50,6 +51,7 @@ function sessionCookie(
       authority: options.payloadAuthority ?? authority,
       issuedAt,
       expiresAt,
+      ...options.extraPayload,
     }),
   ).toString("base64url");
   const signature = createHmac("sha256", COOKIE_SECRET).update(body).digest("base64url");
@@ -1186,6 +1188,33 @@ describe("DeepSeek Harness Modern Web Remote connection", () => {
       expect(() => parseSessionCookie(new Headers({ "set-cookie": invalid }), AUTHORITY)).toThrow(
         "invalid session cookie",
       );
+    }
+  });
+
+  it("accepts DSH 0.3 browser session cookie metadata and rejects malformed fields", () => {
+    const validNonce = Buffer.alloc(16, 3).toString("base64url");
+    for (const extraPayload of [
+      { deviceKind: "unknown", nonce: validNonce, loginAt: COOKIE_ISSUED_AT },
+      { deviceKind: "desktop", nonce: validNonce },
+      { deviceKind: "browser", nonce: validNonce, loginAt: COOKIE_ISSUED_AT - 500 },
+    ]) {
+      const minted = sessionCookie(AUTHORITY, { extraPayload });
+      expect(parseSessionCookie(new Headers({ "set-cookie": minted.setCookie }), AUTHORITY)).toBe(
+        minted.cookie,
+      );
+    }
+    for (const extraPayload of [
+      { deviceKind: "tablet", nonce: validNonce },
+      { deviceKind: "unknown", nonce: Buffer.alloc(8, 3).toString("base64url") },
+      { deviceKind: "unknown", nonce: "not+base64url==" },
+      { deviceKind: "unknown", nonce: validNonce, loginAt: -1 },
+      { deviceKind: "unknown", nonce: validNonce, loginAt: COOKIE_ISSUED_AT + 1 },
+      { deviceKind: "unknown", nonce: validNonce, unexpected: true },
+    ]) {
+      const minted = sessionCookie(AUTHORITY, { extraPayload });
+      expect(() =>
+        parseSessionCookie(new Headers({ "set-cookie": minted.setCookie }), AUTHORITY),
+      ).toThrow("invalid session cookie");
     }
   });
 

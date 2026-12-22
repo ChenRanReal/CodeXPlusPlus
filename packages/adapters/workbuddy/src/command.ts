@@ -1,4 +1,4 @@
-import { lstatSync, statSync } from "node:fs";
+import { statSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { homedir } from "node:os";
 import { CodeBuddyError, type CodeBuddyInvocationFactory } from "@codexplus/adapter-codebuddy";
@@ -14,6 +14,7 @@ import {
 } from "@codexplus/harness-discovery";
 import { workBuddyDelegationArguments } from "./delegation.js";
 import { WORKBUDDY_CREDENTIAL_PRELOAD } from "./credential-bootstrap.js";
+import { findAppSnapshot, probeStableSnapshot } from "./product-snapshot.js";
 import {
   resolveWorkBuddyBundle,
   resolveWorkBuddyInstallDirectory,
@@ -40,9 +41,12 @@ interface WorkBuddyInvocationDependencies extends WorkBuddyDiscoveryDependencies
     mode: number;
     size: number;
     uid: number;
+    mtimeMs?: number;
   };
   getuid?: () => number | undefined;
   isFile?: (candidate: string) => boolean;
+  listDirectory?: (directory: string) => readonly string[];
+  readFile?: (candidate: string) => string;
 }
 
 const WORKBUDDY_PRODUCT_CONFIG_PATH_ENV = "ACC_PRODUCT_CONFIG_PATH";
@@ -51,7 +55,14 @@ const WORKBUDDY_PRODUCT_CONFIG_INLINE_ENVS = [
   "ACC_PRODUCT_CONFIG_V2",
   "ACC_PRODUCT_CONFIG",
 ] as const;
+/** The App's own data folder (`dataFolderName` in the bundled product.json). */
+const WORKBUDDY_APP_DATA_FOLDER = ".workbuddy";
 
+/**
+ * Prefer the stable snapshot from the isolated WorkBuddy root. WorkBuddy 5.13 only
+ * spills per-process snapshots into the App's own folder, so fall back to the
+ * account-resolved snapshot there instead of the bundled CLI's frozen product.json.
+ */
 function bundledProductConfigPath(
   environment: NodeJS.ProcessEnv,
   platform: NodeJS.Platform,
@@ -64,30 +75,15 @@ function bundledProductConfigPath(
     return;
 
   const root = environment.WORKBUDDY_CONFIG_DIR;
-  if (!root) return;
-  const paths = targetPath(platform);
-  const candidate = paths.join(root, "cache", "acc-product-config-v3.json");
-  try {
-    const inspect = dependencies.lstat ?? lstatSync;
-    const uid = (dependencies.getuid ?? (() => process.getuid?.()))();
-    for (const directory of [root, paths.dirname(candidate)]) {
-      const metadata = inspect(directory);
-      if (!metadata.isDirectory() || metadata.isSymbolicLink()) return;
-      if (platform !== "win32") {
-        if ((metadata.mode & 0o022) !== 0) return;
-        if (uid !== undefined && metadata.uid !== uid) return;
-      }
-    }
-    const metadata = inspect(candidate);
-    if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size <= 0) return;
-    if (platform !== "win32") {
-      if ((metadata.mode & 0o077) !== 0) return;
-      if (uid !== undefined && metadata.uid !== uid) return;
-    }
-    return candidate;
-  } catch {
-    return;
+  if (root) {
+    const probe = probeStableSnapshot(root, platform, dependencies);
+    if (probe.kind === "accepted") return probe.file;
+    if (probe.kind === "rejected") return;
   }
+  const home = environment.HOME || environment.USERPROFILE || homedir();
+  if (!home) return;
+  const appRoot = targetPath(platform).join(home, WORKBUDDY_APP_DATA_FOLDER);
+  return findAppSnapshot([appRoot], platform, dependencies);
 }
 
 export function workBuddyEnvironment(

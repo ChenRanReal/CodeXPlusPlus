@@ -156,6 +156,7 @@ export interface DesktopControlRequestHost {
 export class DesktopControlRequests {
   readonly #host: DesktopControlRequestHost;
   readonly #installationTasks: HarnessInstallationTasks;
+  readonly #observedCurrentAccounts = new Map<string, string | null>();
 
   constructor(host: DesktopControlRequestHost, installationTasks = new HarnessInstallationTasks()) {
     this.#host = host;
@@ -666,13 +667,24 @@ export class DesktopControlRequests {
       if (!directory) continue;
       try {
         if (directory.isInstalled && !(await directory.isInstalled())) continue;
+        const accounts = await directory.list();
+        const currentAccountId = accounts.find((account) => account.current)?.id ?? null;
+        const previousCurrentId = this.#observedCurrentAccounts.get(adapter.harnessId);
+        this.#observedCurrentAccounts.set(adapter.harnessId, currentAccountId);
+        if (
+          previousCurrentId !== undefined &&
+          previousCurrentId !== currentAccountId &&
+          explicitId !== adapter.harnessId
+        ) {
+          this.#host.notifyHarnessInspectionChanged?.(adapter.harnessId);
+        }
         groups.push({
           harnessId: adapter.harnessId,
           harnessName:
             descriptors.find((descriptor) => descriptor.id === adapter.harnessId)?.name ??
             adapter.harnessId,
           ...(directory.addMode ? { addMode: directory.addMode } : {}),
-          accounts: await directory.list(),
+          accounts,
         });
       } catch {
         if (!listing) {

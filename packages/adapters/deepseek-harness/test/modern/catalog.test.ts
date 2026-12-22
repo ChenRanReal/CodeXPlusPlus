@@ -104,6 +104,51 @@ describe("DeepSeek Harness Modern Model catalog", () => {
     expect(snapshot.catalog.defaultModel).toEqual(snapshot.catalog.models[1]?.ref);
   });
 
+  it("falls back to models/catalog when session/modelCatalog returns HTTP 404", async () => {
+    const calls: Array<{ endpoint: string; args: Readonly<Record<string, unknown>> }> = [];
+    const remote: ModernModelCatalogRemote = {
+      async call<T>(endpoint: string, args: Readonly<Record<string, unknown>>) {
+        calls.push({ endpoint, args });
+        if (endpoint === "session/modelCatalog") {
+          throw new ModernRemoteConnectionError(
+            "unavailable",
+            "DeepSeek Harness Remote call failed with HTTP 404",
+            undefined,
+            undefined,
+            404,
+          );
+        }
+        return { ok: true, value: catalogValue() } as ModernRemoteResult<T>;
+      },
+    };
+
+    const snapshot = await loadModernModelCatalog(remote);
+
+    expect(calls).toEqual([
+      { endpoint: "session/modelCatalog", args: {} },
+      { endpoint: "models/catalog", args: {} },
+    ]);
+    expect(snapshot.catalog.models).toHaveLength(2);
+  });
+
+  it("accepts provider failures omitted from routableProviders as DSH 0.3 emits them", () => {
+    const snapshot = parseModernModelCatalog(
+      catalogValue({
+        routableProviders: ["provider-2", "provider-1"],
+        failures: [{ id: "failed-provider", name: "Failed", message: "missing credentials" }],
+      }),
+    );
+
+    expect(snapshot.catalog.models).toHaveLength(2);
+    expect(() =>
+      parseModernModelCatalog(
+        catalogValue({
+          failures: [{ id: "provider-1", name: "First", message: "contradicts group" }],
+        }),
+      ),
+    ).toThrowError(ModernModelCatalogError);
+  });
+
   it("starts a draft from the first served Model when the declared default is not served", async () => {
     // Streaming shape only: the served Model must come from the catalog, never from the wire.
     const remote = new FakeRemote({

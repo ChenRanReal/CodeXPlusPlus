@@ -20,6 +20,8 @@ import {
 import {
   assertCodexRuntimeFilesPresent,
   captureCodexRuntimeFiles,
+  CodexRuntimeFilesRemovedError,
+  codexRuntimeExecutableMissing,
   codexRuntimeFilesChanged,
   type CodexRuntimeFile,
 } from "./codex-runtime/backend-files.js";
@@ -127,7 +129,8 @@ export async function prepareLocalCodex(input: {
     recovery: {},
     shouldReplaceIdleBackend: () =>
       running !== undefined &&
-      ((input.deferStart && desktopToolContextChanged(running, nextStartup())) ||
+      (codexRuntimeExecutableMissing(backendFiles) ||
+        (input.deferStart && desktopToolContextChanged(running, nextStartup())) ||
         codexRuntimeFilesChanged(backendFiles)),
     createBackend: () => {
       try {
@@ -244,9 +247,19 @@ export async function prepareLocalCodex(input: {
       });
     }
     desktopStartups.set(attachment, next);
-    // The running generation owns the files it started with.
-    if (scope.owner.running && (!changed || scope.owner.hasActiveWork))
+    // A Store update deletes the previous package. Release that generation so
+    // Desktop can attach to the current install instead of blocking the update.
+    const previousExecutableMissing = codexRuntimeExecutableMissing(backendFiles);
+    if (previousExecutableMissing) {
+      if (scope.owner.running) await scope.stop();
+      try {
+        await access(next.stockCodexPath, constants.X_OK);
+      } catch {
+        throw new CodexRuntimeFilesRemovedError();
+      }
+    } else if (scope.owner.running && (!changed || scope.owner.hasActiveWork)) {
       assertCodexRuntimeFilesPresent(backendFiles);
+    }
     if (changed && scope.owner.generation > 0 && scope.owner.hasActiveWork) {
       input.diagnosticOutput.write(
         "codexplus: Desktop startup differs; preserving active official Codex work\n",

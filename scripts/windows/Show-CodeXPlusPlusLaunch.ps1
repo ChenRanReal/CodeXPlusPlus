@@ -48,15 +48,13 @@ $scriptFile = ConvertTo-ShellPath $MyInvocation.MyCommand.Path
 $starter = ConvertTo-ShellPath (Join-Path (Join-Path $PSScriptRoot '../..') 'target/debug/codexplus-start.exe')
 $RuntimeDirectory = ConvertTo-ShellPath $RuntimeDirectory
 $iconPath = ConvertTo-ShellPath (Join-Path $PSScriptRoot 'CodeXPlusPlus.ico')
+# The taskbar runs this command itself. It must be the GUI starter; launching
+# pwsh.exe here creates a console before -WindowStyle Hidden can hide it.
 $openCommand = if (Test-Path -LiteralPath $starter -PathType Leaf) {
-    '"{0}" --run-script "{1}" "{2}" -RuntimeDirectory "{3}"' -f
-        $starter, $pwsh, $scriptFile, $RuntimeDirectory
+    '"{0}" --launch-window' -f $starter
 } else {
     '"{0}" -NoLogo -NoProfile -Sta -WindowStyle Hidden -File "{1}" -RuntimeDirectory "{2}"' -f
         $pwsh, $scriptFile, $RuntimeDirectory
-}
-if ($openCommand.Length -gt 259 -and (Test-Path -LiteralPath $starter -PathType Leaf)) {
-    $openCommand = '"{0}" --launch-window' -f $starter
 }
 $shellIcon = "$iconPath,0"
 $statusPath = Join-Path ([IO.Path]::GetTempPath()) "codex-plus-launch-$PID.json"

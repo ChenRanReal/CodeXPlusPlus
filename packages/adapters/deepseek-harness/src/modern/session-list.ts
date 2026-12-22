@@ -53,12 +53,14 @@ export interface ModernSessionListRemote {
   ): Promise<ModernRemoteResult<T>>;
 }
 
+const SESSION_ORIGINS: ReadonlySet<unknown> = new Set(["subagent", "side", "rewind"]);
+
 interface ParsedSessionSummary {
   readonly sessionId: string;
   readonly updatedAt: number;
   readonly running: boolean;
   readonly blank: boolean;
-  readonly origin?: "subagent";
+  readonly origin?: "subagent" | "side" | "rewind";
   readonly cwd?: string;
   readonly title: string | null;
 }
@@ -218,7 +220,7 @@ function parseSummary(value: unknown): ParsedSessionSummary {
   if (value.parentSessionId !== undefined) {
     boundedId(value.parentSessionId, "parent Session id");
   }
-  if (value.origin !== undefined && value.origin !== "subagent") {
+  if (value.origin !== undefined && !SESSION_ORIGINS.has(value.origin)) {
     throw sessionListError("protocolError", "DeepSeek Harness returned an invalid Session origin");
   }
   if (value.cwd !== undefined && typeof value.cwd !== "string") {
@@ -232,7 +234,9 @@ function parseSummary(value: unknown): ParsedSessionSummary {
     updatedAt: value.updatedAt,
     running: value.running,
     blank: value.blank,
-    ...(value.origin === undefined ? {} : { origin: value.origin }),
+    ...(value.origin === undefined
+      ? {}
+      : { origin: value.origin as "subagent" | "side" | "rewind" }),
     ...(value.cwd === undefined ? {} : { cwd: value.cwd }),
     title: titleFromProjections(value.projections),
   };

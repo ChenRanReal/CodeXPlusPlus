@@ -7,7 +7,21 @@ import {
   captureCodexRuntimeFiles,
   codexRuntimeFilesChanged,
   CodexRuntimeFilesRemovedError,
+  isWindowsStoreCodexPackagePath,
 } from "../src/codex-runtime/backend-files.js";
+
+it("recognizes a Windows Store Codex package path", () => {
+  expect(
+    isWindowsStoreCodexPackagePath(
+      String.raw`\\?\C:\Program Files\WindowsApps\OpenAI.Codex_26.1215.9514.0_x64__2p2nqsd0c76g0\app\resources\codex.exe`,
+    ),
+  ).toBe(true);
+  expect(
+    isWindowsStoreCodexPackagePath(
+      String.raw`C:\Users\me\AppData\Local\OpenAI\Codex\bin\codex.exe`,
+    ),
+  ).toBe(false);
+});
 
 it.skipIf(process.platform === "win32")(
   "distinguishes an atomically replaced symlink target from a deleted target",

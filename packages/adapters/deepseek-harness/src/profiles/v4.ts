@@ -82,6 +82,8 @@ export type DeepSeekAssistantFrame =
         | { readonly kind: "abandoned" };
     };
 
+const V4_SESSION_ORIGINS: ReadonlySet<unknown> = new Set(["subagent", "side", "rewind"]);
+
 export function parseV4JournalHeader(
   value: unknown,
   expected: ModernJournalOpenRequest,
@@ -100,7 +102,7 @@ export function parseV4JournalHeader(
     value.cwd !== expected.cwd ||
     typeof value.isSeeded !== "boolean" ||
     (Object.hasOwn(value, "parentSession") && typeof value.parentSession !== "string") ||
-    (Object.hasOwn(value, "origin") && value.origin !== "subagent") ||
+    (Object.hasOwn(value, "origin") && !V4_SESSION_ORIGINS.has(value.origin)) ||
     (Object.hasOwn(value, "delegationDepth") && !isNonNegativeSafeInteger(value.delegationDepth)) ||
     (Object.hasOwn(value, "agentPreset") && typeof value.agentPreset !== "string")
   ) {

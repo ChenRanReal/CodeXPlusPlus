@@ -53,6 +53,7 @@ function Format-LaunchStage([string]$Name) {
         'stopping Desktop Controller' { '正在停止桌面 Controller' }
         'Desktop Controller stopped' { '桌面 Controller 已停止' }
         'retrying Codex Desktop*' { '正在重试启动 Codex Desktop' }
+        'releasing the previous Codex Desktop package' { '正在结束上一版 Codex 的后台进程' }
         default { if ($Name) { $Name } else { '启动程序已运行，正在查找 Codex Desktop' } }
     }
 }

@@ -38,6 +38,10 @@ export function capabilitiesForProfile(
 ): HarnessSessionCapabilities {
   return {
     ...CODEBUDDY_CAPABILITIES,
+    configuration: {
+      ...CODEBUDDY_CAPABILITIES.configuration,
+      ...(profile.allowUnlistedModelSelection ? { selectUnlistedModel: true } : {}),
+    },
     history: profile.historyCapabilities ?? CODEBUDDY_CAPABILITIES.history,
   };
 }

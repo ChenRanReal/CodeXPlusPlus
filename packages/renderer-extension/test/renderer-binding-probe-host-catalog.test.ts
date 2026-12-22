@@ -1629,6 +1629,79 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
     expect(applyAgent).not.toHaveBeenCalled();
   });
 
+  it("keeps a locked Thread's saved Model when its Harness accepts unlisted Models", async () => {
+    installFakeBrowser();
+    const savedModel = harnessModelRefSchema.parse({ id: "deepseek-v4.1-flash" });
+    const listedModel = harnessModelRefSchema.parse({ id: "glm-5.1" });
+    const baseInspection = readyInspection(listedModel.id);
+    const inspection = {
+      ...baseInspection,
+      capabilities: {
+        ...baseInspection.capabilities,
+        configuration: {
+          ...baseInspection.capabilities.configuration,
+          selectUnlistedModel: true,
+        },
+      },
+    };
+    const host = {
+      listHarnessPlugins,
+      inspectHarness: vi.fn(async () => inspection),
+      inspectThread: vi.fn(async () => ({
+        owner: "external" as const,
+        harnessId: "claude-code",
+        transportModelId:
+          "codexplus/claude-code-native@claude-model-v1.b3B1cw@bypassPermissions@auto",
+        effectiveModel: savedModel,
+        history: { fork: true, forkAcrossCwd: false, rollbackLastTurn: true },
+        locked: true,
+      })),
+      inspectThreadCommands: vi.fn(async () => ({ commands: [] })),
+      inspectThreadUsage: vi.fn(async () => ({
+        threadId: "thread-a",
+        usage: null,
+        accountCredits: null,
+      })),
+      selectThreadModel: vi.fn(),
+    };
+    const { installRendererBindingProbe } = await import("../src/renderer-binding-probe.js");
+    const probe = installRendererBindingProbe({
+      enabledAgents: ["codex", "claude-code"],
+      defaultAgent: "codex",
+    });
+    probe.setAdapter(
+      { state: "ready", reason: "ready", modelUpdates: 0, hook: "request-bridge" },
+      undefined,
+      () => true,
+      { currentHostId: () => "local", clientForHost: () => host } as never,
+    );
+    try {
+      await vi.waitFor(() =>
+        expect(testState.renderedModelViews.at(-1)).toMatchObject({
+          status: "ready",
+          selected: savedModel,
+        }),
+      );
+      const view = testState.renderedModelViews.at(-1);
+      assert(view);
+      expect(view.catalog?.models).toContainEqual({ ref: savedModel, label: savedModel.id });
+      expect(rendererModelPickerPresentation(view).modelLabel).toBe(savedModel.id);
+      expect(isRendererModelPickerDisabled(view)).toBe(false);
+      expect(host.selectThreadModel).not.toHaveBeenCalled();
+      const submit = testState.documentListeners.get("submit");
+      assert(submit);
+      const preventDefault = vi.fn();
+      submit({
+        target: testState.composer,
+        preventDefault,
+        stopImmediatePropagation: vi.fn(),
+      } as unknown as Event);
+      expect(preventDefault).not.toHaveBeenCalled();
+    } finally {
+      probe.dispose();
+    }
+  });
+
   it("marks each rejected Thinking choice with a new notice id and keeps the confirmed option", async () => {
     installFakeBrowser();
     const model = harnessModelRefSchema.parse({ id: "claude-model-v1.b3B1cw" });
@@ -3065,5 +3138,85 @@ describe("Renderer binding Host-scoped Claude catalogs", () => {
     expect(testState.renderedModelViews).not.toContainEqual(
       expect.objectContaining({ status: "error" }),
     );
+  });
+
+  it("invalidates cached draft catalog frames and reloads models when the active Harness account changes", async () => {
+    installFakeBrowser();
+    testState.modelTarget = ["default"];
+    let currentAccountId = "acct-1";
+    const client = {
+      listHarnessPlugins: async () => ({
+        plugins: [
+          { id: harnessIdSchema.parse("antigravity"), name: "Antigravity CLI", version: "1" },
+        ],
+      }),
+      listHarnessAccountDirectory: vi.fn(async () => ({
+        groups: [
+          {
+            harnessId: harnessIdSchema.parse("antigravity"),
+            harnessName: "Antigravity CLI",
+            accounts: [
+              {
+                id: "acct-1",
+                label: "one@gmail.com",
+                signedIn: true,
+                current: currentAccountId === "acct-1",
+              },
+              {
+                id: "acct-2",
+                label: "two@gmail.com",
+                signedIn: true,
+                current: currentAccountId === "acct-2",
+              },
+            ],
+          },
+        ],
+      })),
+      inspectHarness: vi.fn(async () =>
+        readyInspection(currentAccountId === "acct-1" ? "model-acct-1" : "model-acct-2"),
+      ),
+    };
+    const { HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT } =
+      await import("../src/settings/external-agent-accounts.js");
+    const { installRendererBindingProbe } = await import("../src/renderer-binding-probe.js");
+    const probe = installRendererBindingProbe({
+      enabledAgents: ["codex", "antigravity"],
+      defaultAgent: "antigravity",
+    });
+    probe.setAdapter(
+      { state: "ready", reason: "ready", modelUpdates: 0, hook: "request-bridge" },
+      undefined,
+      () => true,
+      { currentHostId: () => "local", clientForHost: () => client } as never,
+    );
+    await vi.waitFor(() => {
+      expect(testState.renderedModelViews.at(-1)).toMatchObject({
+        status: "ready",
+        selected: { id: "model-acct-1" },
+      });
+    });
+
+    // Switch account (e.g. from Settings page) and notify the renderer.
+    currentAccountId = "acct-2";
+    window.dispatchEvent(
+      new CustomEvent(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT, {
+        detail: { harnessId: "antigravity" },
+      }),
+    );
+
+    await vi.waitFor(() => {
+      expect(testState.renderedModelViews.at(-1)).toMatchObject({
+        status: "ready",
+        selected: { id: "model-acct-2" },
+        catalog: readyInspection("model-acct-2").catalog,
+      });
+    });
+    expect(
+      testState.renderedModelViews.some(
+        (view) =>
+          view.status === "error" &&
+          view.error === "Existing Thread Model is absent from the current Catalog",
+      ),
+    ).toBe(false);
   });
 });

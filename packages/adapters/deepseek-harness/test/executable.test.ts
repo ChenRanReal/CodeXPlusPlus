@@ -1,4 +1,4 @@
-import { spawnSync, type ChildProcess } from "node:child_process";
+import { execFile, spawnSync, type ChildProcess } from "node:child_process";
 import { accessSync, constants, readlinkSync, statSync, type Stats } from "node:fs";
 import type * as filesystem from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ import {
   deepSeekEnvironment,
   deepSeekProcessInvocation,
   killDeepSeekProcessTree,
+  killDeepSeekProcessTreeAsync,
   resolveDeepSeekCommand,
   resolveWindowsTaskkillPath,
 } from "../src/executable.js";
@@ -16,7 +17,7 @@ vi.mock("node:fs", async (importOriginal) => {
   const overrides = { accessSync: vi.fn(), readlinkSync: vi.fn(), statSync: vi.fn() };
   return { ...original, ...overrides, default: { ...original, ...overrides } };
 });
-vi.mock("node:child_process", () => ({ spawnSync: vi.fn() }));
+vi.mock("node:child_process", () => ({ execFile: vi.fn(), spawnSync: vi.fn() }));
 
 const originalPlatform = Object.getOwnPropertyDescriptor(process, "platform") as PropertyDescriptor;
 const entries = new Map<string, "file" | "directory">();
@@ -271,5 +272,59 @@ describe("DeepSeek executable helpers", () => {
     const error = new Error("taskkill could not start");
     vi.mocked(spawnSync).mockReturnValue({ error } as ReturnType<typeof spawnSync>);
     expect(() => killDeepSeekProcessTree(child, "win32", 50)).toThrow(error);
+  });
+
+  it("uses async bounded hidden taskkill on Windows and surfaces timeout and exit failures", async () => {
+    vi.stubEnv("SystemRoot", String.raw`C:\Windows`);
+    const child = { pid: 1234 } as ChildProcess;
+    const mockExecFile = vi.mocked(execFile);
+
+    mockExecFile.mockImplementationOnce(((_cmd, _args, _opts, cb) => {
+      cb?.(null, "", "");
+      return {} as ChildProcess;
+    }) as typeof execFile);
+    await expect(killDeepSeekProcessTreeAsync(child, "win32", 15_000)).resolves.toBeUndefined();
+    expect(mockExecFile).toHaveBeenCalledWith(
+      String.raw`C:\Windows\System32\taskkill.exe`,
+      ["/pid", "1234", "/t", "/f"],
+      { windowsHide: true, timeout: 15_000 },
+      expect.any(Function),
+    );
+
+    mockExecFile.mockImplementationOnce(((_cmd, _args, _opts, cb) => {
+      cb?.(
+        Object.assign(new Error("timeout"), { killed: true, signal: "SIGTERM", code: null }),
+        "",
+        "",
+      );
+      return {} as ChildProcess;
+    }) as typeof execFile);
+    await expect(killDeepSeekProcessTreeAsync(child, "win32", 15_000)).rejects.toThrow(
+      "Windows taskkill timed out after 15000ms",
+    );
+
+    mockExecFile.mockImplementationOnce(((_cmd, _args, _opts, cb) => {
+      cb?.(
+        Object.assign(new Error("exit 128"), { killed: false, signal: null, code: 128 }),
+        "",
+        "",
+      );
+      return {} as ChildProcess;
+    }) as typeof execFile);
+    await expect(killDeepSeekProcessTreeAsync(child, "win32", 15_000)).rejects.toThrow(
+      "Windows taskkill exited with status 128",
+    );
+
+    mockExecFile.mockImplementationOnce(((_cmd, _args, _opts, cb) => {
+      cb?.(
+        Object.assign(new Error("signal"), { killed: false, signal: "SIGKILL", code: null }),
+        "",
+        "",
+      );
+      return {} as ChildProcess;
+    }) as typeof execFile);
+    await expect(killDeepSeekProcessTreeAsync(child, "win32", 15_000)).rejects.toThrow(
+      "Windows taskkill terminated with signal SIGKILL",
+    );
   });
 });

@@ -146,13 +146,45 @@ codexplus launch --windows-direct
 
 `CODEXPLUS_STOCK_CODEX_PATH` 指向官方 CLI，不是启动方式开关，不要将它设为 GUI exe。直启是绕行方式，不是 AppX 生命周期修复；不同 Store 版本的权限、包标识及数据目录行为仍需在 Windows 实机验证。
 
+### Windows：更新后激活报「操作被使用者取消」(0x800704C7)
+
+启动记录停在 `launching Codex Desktop`，界面显示：
+
+```text
+cannot activate Codex Desktop AppX package: 操作被使用者取消。(0x800704C7)
+```
+
+`0x800704C7` 是 `ERROR_CANCELLED`。在 `26.1212.2500.0` 更新到 `26.1212.4238.0` 的现场，这不是用户关掉了确认框。同一秒的 `Microsoft-Windows-AppModel-Runtime/Admin` 事件 208 与 215 写的是 `0x80070020`（`ERROR_SHARING_VIOLATION`）：新包的桌面 AppX 容器和 `LaunchProcess` 没有建成。`ActivateApplication` 把这次失败报成了取消。
+
+Launcher 在 AppX 激活前会先找映像仍位于其他 `WindowsApps\OpenAI.Codex_*` 目录的进程。若当前 shared Host 是这些进程的祖先，先对日常数据根执行 Host stop，再结束仍然存活的旧包进程，然后才激活。激活若仍返回 `0x800704C7` 或 `0x80070020`，且第二次扫描还有旧包进程，清掉后重试一次。当前包里的进程（包括新版本的 `CodexSandboxService`）不在清理范围内。
+
+若启动器还是旧二进制，或清理后进程仍在，再按下面核对：
+
+1. `~/.codexplus-lite/diagnostics/launcher-startup-v1.json` 里失败记录的 `desktop.version` 已是新版本，阶段停在 `launching Codex Desktop`。
+2. `Get-CimInstance Win32_Process` 里是否还有 `codex.exe` 或 `codex-code-mode-host.exe`，命令行仍指向已不存在的 `WindowsApps\OpenAI.Codex_<旧版本>`。
+3. 上述事件日志里，新包全名是否伴随 `0x80070020`。
+
+手动恢复仍是对日常数据根执行 `codexplus host stop`（本机是 `~/.codexplus-lite`），等旧包进程退出后再走原来的 AppX 启动。这个症状不要改用 `--windows-direct`。日常启动、启动窗和重启都走 AppX／AUMID，重启不会把上次记录的 `--windows-direct` 再带回去。2026-12-15 实测：host stop 报告 `interrupted 0 running task(s)` 后重新 launch，`26.1212.4238.0` 的 outcome 为 `ready`，Renderer 状态随后为 `installed`。见 `docs/operations/bug-registry.md` 的 `BUG-20261215-03`。
+
+### Windows：Store 更新报包正在使用 (0x80073D02)
+
+用户在 Codex 里点了更新，Desktop 日志有 `windows-offers hasUpdate=true` 和 `windows-updater` handoff，但 Microsoft Store 随后写出 `StoreAgentInstallFailure1` / `Update;ChatGPT-SearchForUpdatesWithPausedAddAsync` / `80073D02`。`0x80073D02` 是包仍被进程占用。共享 Host 会跨窗口存活，并继续运行商店包里的 `codex.exe app-server`；Desktop 退出后如果这个后台还在，Store 就不能替换 `OpenAI.Codex`。
+
+当前行为：最后一个 Desktop 连接断开后，Host 释放 Windows Store 包里的官方后台。下一次 AppX 启动会发现新包，并清掉仍指向旧 `WindowsApps\OpenAI.Codex_*` 的残留进程。关闭 Desktop 窗口不会停止共享 Host；要换启动器或释放被锁住的 `codexplus.exe`，需要对日常数据根执行 `host stop`。不要改走 `--windows-direct`，那条路径本身就不会显示官方更新。见 `docs/operations/bug-registry.md` 的 `BUG-20261222-01`。
+
+### Windows：启动报必须恰好一个 application entry
+
+Codex Desktop `26.1215.9514.0` 的 AppX `GetAppListEntries` 同时返回 `OpenAI.Codex_<family>!App`（开始菜单里的 ChatGPT／Codex Desktop）和 `!Skydive`。启动器若仍要求包内恰好一个 application entry，会在 `launch requested` 后立刻失败：`Codex AppX package must expose exactly one application entry`。
+
+当前行为：发现商店包时收集全部 AppListEntry，只选用 `!App` 作为 Desktop 激活身份。见 `docs/operations/bug-registry.md` 的 `BUG-20261222-02`。
+
 ### 启动方式决定数据根：不要用错 `CODEXPLUS_DATA_DIR`
 
 Launcher 的数据目录只有两个来源：绝对路径的 `CODEXPLUS_DATA_DIR`，否则回落到 `~/.codexplus`。本仓库的 CodeX++ 启动脚本（`.work/CodeXPlusPlus/Start-CodeXPlusPlus.ps1`）显式把它设成 `~/.codexplus-lite`，而 `npm start`（`tools/dev-desktop/run.mjs`）不设置，因此落到 `~/.codexplus`。
 
 用错数据根时不会有报错，只会「所有 Thread 都变成原生 Codex」：映射目录看不到外部 Thread，归属查询对每个 Thread 返回 `owner: "codex"`，侧栏图标全部变成 Codex，标题退化成 `codex://threads/…`，Harness 用量与账号展示也一起丢失。排查「Thread 归属丢了」「图标全变 codex」时，先核对 `desktop-launch-v1.json` 与 `mapping-store/threads` 的数量：现场见 `.codexplus` 只有 4 个映射，而 `.codexplus-lite` 有 189 个。以 `CODEXPLUS_DATA_DIR` 指回用户日常使用的数据根重启即可恢复，不需要重建映射。
 
-重启时还要保持进程环境干净：从 WorkBuddy Agent、Git Bash 或其它工具 shell 直接 `npm start`，会继承 `WORKBUDDY_CONFIG_DIR=…\.workbuddy`、`CODEBUDDY_*`、`NODE_OPTIONS` 或 POSIX 形式的 `HOME=/c/...`。这会让 WorkBuddy adapter 把配置根解析到 `.workbuddy` 而非 `.workbuddy-ai`，打开 WorkBuddy Thread 时 Host 日志报 `External Harness error (harnessId=workbuddy, …, operation=resume, code=sessionNotFound)`，整个对话卡在加载；有时还会让 Desktop Controller 的扩展停在 `installing`。优先用官方 PowerShell 启动入口（`scripts/windows/Show-CodeXPlusPlusLaunch.ps1` → `Invoke-CodeXPlusPlusLaunch.ps1`），或先在 shell 清掉这些变量并把 `HOME`/`USERPROFILE` 设为 Windows 路径。详见 `docs/operations/bug-registry.md` 的 `PITFALL-20261215-01`。
+重启时还要保持进程环境干净：从 WorkBuddy Agent、Git Bash 或其它工具 shell 直接 `npm start`，会继承 `WORKBUDDY_CONFIG_DIR=…\.workbuddy`、`CODEBUDDY_*`、`NODE_OPTIONS`、POSIX 形式的 `HOME=/c/...`，以及指向 Agent 本地代理的 `HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY`。前一类会让 WorkBuddy adapter 把配置根解析到 `.workbuddy` 而非 `.workbuddy-ai`，打开 WorkBuddy Thread 时 Host 日志报 `External Harness error (harnessId=workbuddy, …, operation=resume, code=sessionNotFound)`，整个对话卡在加载；有时还会让 Desktop Controller 的扩展停在 `installing`。代理变量则会留在长驻的 Host Runtime 里，之后 Agent 代理端口失效时，Antigravity 等需要联网刷新 token 的 Harness 会在 1–4 秒内回覆 `Authentication required`（`Host Runtime` 日志 `code=authenticationRequired`，`~/.gemini/antigravity-cli/log/acp-server-*.log` 可见 `proxyconnect tcp: dial tcp 127.0.0.1:<port>: connectex: … refused`），即使账号本身正常。优先用官方 PowerShell 启动入口（`scripts/windows/Show-CodeXPlusPlusLaunch.ps1` → `Invoke-CodeXPlusPlusLaunch.ps1`）并在干净环境重启，或先在 shell 清掉上述变量并把 `HOME`/`USERPROFILE` 设为 Windows 路径；若旧 shared Host 仍存活，先停掉它再重开。详见 `docs/operations/bug-registry.md` 的 `PITFALL-20261215-01` 与 `BUG-20261215-02`。
 
 ## 三、第二步：建立最小的真实反馈闭环
 
@@ -463,6 +495,13 @@ Console 出现 `codexplus draft Agent switch unavailable { reason: "draft-writer
 2. 读 Model 上下文所在 memo 行：`setModelAndReasoningEffort` 是否在行内重复出现，该对象是否带 `modelSettings`。
 3. 只要求「Model 行包含草稿身份对象的 setter」，不要假设 Model 行含 draft id 或 `usesAccountPreferences`（`26.1209` 两者都不再成立）。
 4. 多个 setter 指向同一草稿对象仍可接受；指向不同草稿时必须 fail closed。
+
+#### 情况 D：Thread 已存 Model 被 Harness 目录移除
+
+Model 按钮 `title` 为 `Existing Thread Model is absent from the current Catalog` 时，先对比 Thread 的持久化 Model 与当前 `harness inspect` 的目录。Harness 目录会随产品更新收缩（例如 WorkBuddy 5.13.1 移除了 `deepseek-v4.1-flash`），而 Thread 仍保存旧 Model。
+
+- inspection 能力 `selectUnlistedModel: true`（WorkBuddy Windows）：Renderer 保留该 Model 并允许继续发送，不需要改 Thread。
+- 能力为 false：按钮打开目录后由用户显式选择新 Model；不要自动替换 Thread 的 Model，也不要把默认 Model 写回历史 Thread。
 
 ### 检查原生语言设置
 

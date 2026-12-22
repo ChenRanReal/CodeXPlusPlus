@@ -42,6 +42,24 @@ export class RendererModelCatalogFrames {
     });
   }
 
+  invalidate(hostId: string, harnessId: string): void {
+    const prefix = `${hostId}\0${harnessId}\0`;
+    for (const key of this.#frames.keys()) {
+      if (key.startsWith(prefix)) this.#frames.delete(key);
+    }
+  }
+
+  invalidateHarness(harnessId: string): void {
+    const needle = `\0${harnessId}\0`;
+    for (const key of this.#frames.keys()) {
+      if (key.includes(needle)) this.#frames.delete(key);
+    }
+  }
+
+  clear(): void {
+    this.#frames.clear();
+  }
+
   static key(hostId: string, harnessId: string, cwd: string | undefined): string {
     return `${hostId}\0${harnessId}\0${cwd ?? ""}`;
   }

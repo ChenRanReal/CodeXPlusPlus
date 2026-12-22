@@ -35,6 +35,10 @@ fn owner_ready(data: &Path) -> bool {
     owner_snapshot(data).is_some()
 }
 
+pub(crate) fn running_host_process_id(data: &Path) -> Option<u32> {
+    owner_snapshot(data).map(|owner| owner.id)
+}
+
 pub(super) fn current_runtime(data: &Path) -> Option<(PathBuf, Option<String>)> {
     owner_snapshot(data)?;
     let record: ReadyOwner =

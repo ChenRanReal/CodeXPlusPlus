@@ -286,6 +286,30 @@ describe("WorkBuddy command invocation", () => {
     expect(invocation.environment).not.toHaveProperty("ACC_PRODUCT_CONFIG_PATH");
   });
 
+  it("falls back to the App's account-resolved snapshot when the isolated root has none", () => {
+    const isolatedSnapshot = "/Users/test/.workbuddy-ai/cache/acc-product-config-v3.json";
+    const appSnapshot = "/Users/test/.workbuddy/cache/acc-product-config-v3-24560-619ae307.json";
+    const invocation = workBuddyInvocation({ HOME: "/Users/test" }, true, {
+      platform: "darwin",
+      isExecutable: isBundledExecutable,
+      lstat: (candidate) => {
+        if (candidate === isolatedSnapshot) throw new Error("ENOENT");
+        return candidate === appSnapshot
+          ? productConfigMetadata()
+          : productConfigDirectoryMetadata();
+      },
+      getuid: () => 501,
+      listDirectory: (directory) =>
+        directory === "/Users/test/.workbuddy/cache"
+          ? ["acc-product-config-v3-24560-619ae307.json"]
+          : [],
+      readFile: () =>
+        JSON.stringify({ agents: [{ name: "cli", models: ["deepseek-v4.1-flash"] }] }),
+    });
+
+    expect(invocation.environment.ACC_PRODUCT_CONFIG_PATH).toBe(appSnapshot);
+  });
+
   it("honors the explicit WorkBuddy command without adding the bundled script", () => {
     const invocation = workBuddyInvocation(
       {

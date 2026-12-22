@@ -5,7 +5,7 @@ import { filterAmbientNodeWarnings, sanitizeDiagnosticTail } from "@codexplus/ha
 import {
   deepSeekEnvironment,
   deepSeekProcessInvocation,
-  killDeepSeekProcessTree,
+  killDeepSeekProcessTreeAsync,
   resolveDeepSeekCommand,
   type DeepSeekCommandInvocation,
 } from "./executable.js";
@@ -76,12 +76,12 @@ export interface DeepSeekGenerationProbeDependencies {
       windowsVerbatimArguments?: boolean;
     },
   ): ChildProcess;
-  terminateProcessTree(child: ChildProcess, timeoutMs: number): void;
+  terminateProcessTree(child: ChildProcess, timeoutMs: number): void | Promise<void>;
 }
 
-// `dsh --version` competes with the rest of startup for CPU and disk; 5 s was not always enough.
-const DEFAULT_TIMEOUT_MS = 15_000;
-const DEFAULT_CLEANUP_TIMEOUT_MS = 1_000;
+// `dsh --version` and Windows `taskkill /t /f` compete with concurrent Harness startup for CPU/disk.
+const DEFAULT_TIMEOUT_MS = 30_000;
+const DEFAULT_CLEANUP_TIMEOUT_MS = 10_000;
 const DEFAULT_OUTPUT_LIMIT_BYTES = 16 * 1024;
 const DIAGNOSTIC_RAW_TAIL_BYTES = 16 * 1024;
 const MAX_TIMER_MILLISECONDS = 2_147_483_647;
@@ -337,7 +337,7 @@ async function terminateVersionProcess(
   const deadline = Date.now() + cleanupTimeoutMs;
   const failures: Error[] = [];
   try {
-    dependencies.terminateProcessTree(child, cleanupTimeoutMs);
+    await dependencies.terminateProcessTree(child, cleanupTimeoutMs);
   } catch (error) {
     failures.push(error instanceof Error ? error : new Error(String(error)));
   }
@@ -515,7 +515,7 @@ export async function probeDeepSeekExecutableGeneration(
   dependencies: DeepSeekGenerationProbeDependencies = {
     spawn: (command, args, spawnOptions) => spawn(command, args, spawnOptions),
     terminateProcessTree: (child, timeoutMs) =>
-      killDeepSeekProcessTree(child, process.platform, timeoutMs),
+      killDeepSeekProcessTreeAsync(child, process.platform, timeoutMs),
   },
 ): Promise<DeepSeekExecutableGeneration> {
   if (options.signal?.aborted) {

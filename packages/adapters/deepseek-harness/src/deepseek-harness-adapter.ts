@@ -38,6 +38,7 @@ import {
   ModernDeepSeekHarnessAdapter,
   type ModernDeepSeekHarnessAdapterOptions,
 } from "./modern/deepseek-harness-adapter.js";
+import { redactModernCredential } from "./modern/wire.js";
 
 const DEEPSEEK_HARNESS_ID = harnessIdSchema.parse("deepseek-harness");
 const EXTERNAL_MODERN_WEB_MESSAGE =
@@ -458,7 +459,7 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
       return owner;
     } catch (error) {
       const firstFault = owner.faultError;
-      const cleanupFailure = await this.#closeFailedCandidate(owner);
+      const cleanupFailure = await this.#closeFailedCandidate(owner, error);
       if (firstFault) throw new DelegateSelectionError(firstFault);
       throw cleanupFailure ?? error;
     }
@@ -472,8 +473,8 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
     const previous = this.#retiring ?? Promise.resolve();
     const retiring = previous
       .then(() =>
-        this.#closeOwner(owner).catch(() => {
-          this.#recordCleanupFailure();
+        this.#closeOwner(owner).catch((cleanupError: unknown) => {
+          this.#recordCleanupFailure(cleanupError, error);
         }),
       )
       .finally(() => {
@@ -521,20 +522,30 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
     return owner.closePromise;
   }
 
-  async #closeFailedCandidate(owner: DelegateOwner): Promise<DelegateSelectionError | undefined> {
+  async #closeFailedCandidate(
+    owner: DelegateOwner,
+    selectionError?: unknown,
+  ): Promise<DelegateSelectionError | undefined> {
     try {
       await this.#closeOwner(owner);
-    } catch {
-      return this.#recordCleanupFailure();
+    } catch (cleanupError) {
+      return this.#recordCleanupFailure(cleanupError, selectionError);
     } finally {
       if (this.#candidate === owner) this.#candidate = undefined;
     }
   }
 
-  #recordCleanupFailure(): DelegateSelectionError {
+  #recordCleanupFailure(cleanupError?: unknown, causeError?: unknown): DelegateSelectionError {
+    const details: string[] = [];
+    const causeMessage = summarizeCleanupCause(causeError);
+    if (causeMessage) details.push(`after: ${causeMessage}`);
+    const cleanupMessage = summarizeCleanupCause(cleanupError);
+    if (cleanupMessage) details.push(`cleanup: ${cleanupMessage}`);
+    const suffix =
+      details.length > 0 ? ` (${redactModernCredential(details.join("; ")).slice(0, 400)})` : "";
     const failure: HarnessError = {
       code: "internalError",
-      message: "DeepSeek Harness selection cleanup did not complete",
+      message: `DeepSeek Harness selection cleanup did not complete${suffix}`,
       retryable: false,
       stage: "cleanup",
     };
@@ -648,6 +659,25 @@ function normalizeInspectionError(error: FailedHarnessInspection["error"]): Harn
     ...(error.durationMs === undefined ? {} : { durationMs: error.durationMs }),
     ...(error.stderrTail === undefined ? {} : { stderrTail: error.stderrTail }),
   };
+}
+
+function summarizeCleanupCause(error: unknown): string | undefined {
+  const raw =
+    error instanceof DelegateSelectionError
+      ? error.harnessError.message
+      : error instanceof Error
+        ? error.message
+        : typeof error === "object" &&
+            error !== null &&
+            typeof Reflect.get(error, "message") === "string"
+          ? (Reflect.get(error, "message") as string)
+          : undefined;
+  if (!raw) return undefined;
+  const firstLine = raw
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .find((line) => line.length > 0);
+  return firstLine;
 }
 
 function closedError(): HarnessError {

@@ -127,6 +127,11 @@ describe("V4 header and assistant stream admission", () => {
         { sessionId: "session", cwd: optional.cwd },
       ),
     ).toMatchObject(optional);
+    for (const origin of ["side", "rewind"] as const) {
+      expect(
+        DEEPSEEK_V4_PROFILE.parseHeader({ ...header, origin }, { sessionId: "session" }),
+      ).toMatchObject({ origin });
+    }
     for (const fields of [
       { version: 3 },
       { id: "other" },

@@ -210,10 +210,6 @@ fn build_relaunch_command(
     let mut command = Command::new(launcher);
     command.arg("launch");
     if let Some(record) = recorded {
-        #[cfg(target_os = "windows")]
-        if record.windows_direct {
-            command.arg("--windows-direct");
-        }
         command
             .arg("--shim")
             .arg(&record.shim)
@@ -230,8 +226,7 @@ fn build_relaunch_command(
         {
             command.arg("--pi").arg(pi);
         }
-        if !record.windows_direct
-            && let Some(custom_install) = &record.custom_install_root
+        if let Some(custom_install) = &record.custom_install_root
             && custom_install.is_dir()
         {
             command.arg("--custom-install").arg(custom_install);
@@ -334,18 +329,11 @@ fn perform_restart(options: &RestartOptions, data: &Path) -> Result<(), Box<dyn 
     let _ = desktop_attachment::stop_managed(data);
     #[cfg(target_os = "windows")]
     {
-        let installation = if recorded
-            .as_ref()
-            .is_some_and(|record| record.windows_direct)
-        {
-            codexplus_platform::discover_registered_codex_desktop().map_err(Into::into)
-        } else {
-            crate::discover_desktop(
-                recorded
-                    .as_ref()
-                    .and_then(|record| record.custom_install_root.as_deref()),
-            )
-        };
+        let installation = crate::discover_desktop(
+            recorded
+                .as_ref()
+                .and_then(|record| record.custom_install_root.as_deref()),
+        );
         if let Ok(installation) = installation {
             crate::force_stop_external_desktop(&installation, Duration::from_secs(10))?;
         }
@@ -480,10 +468,7 @@ mod tests {
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect();
         assert_eq!(args.first().map(String::as_str), Some("launch"));
-        assert_eq!(
-            args.iter().any(|arg| arg == "--windows-direct"),
-            cfg!(target_os = "windows")
-        );
+        assert!(!args.iter().any(|arg| arg == "--windows-direct"));
         assert!(args.windows(2).any(|pair| pair[0] == "--renderer"));
         assert!(
             command

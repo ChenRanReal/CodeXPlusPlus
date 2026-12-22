@@ -38,8 +38,21 @@ export function captureCodexRuntimeFiles(executable: string): CodexRuntimeFile[]
   return files.map(runtimeFileIdentity).filter((file) => file !== undefined);
 }
 
+export function isWindowsStoreCodexPackagePath(file: string): boolean {
+  return file.replaceAll("/", "\\").toLowerCase().includes("\\windowsapps\\openai.codex_");
+}
+
+export function codexRuntimeFilesMissing(files: readonly CodexRuntimeFile[]): boolean {
+  return files.some((file) => !existsSync(file.path));
+}
+
+export function codexRuntimeExecutableMissing(files: readonly CodexRuntimeFile[]): boolean {
+  const executable = files[0];
+  return executable !== undefined && !existsSync(executable.path);
+}
+
 export function assertCodexRuntimeFilesPresent(files: readonly CodexRuntimeFile[]): void {
-  if (files.some((file) => !existsSync(file.path))) throw new CodexRuntimeFilesRemovedError();
+  if (codexRuntimeFilesMissing(files)) throw new CodexRuntimeFilesRemovedError();
 }
 
 export function codexRuntimeFilesChanged(files: readonly CodexRuntimeFile[]): boolean {

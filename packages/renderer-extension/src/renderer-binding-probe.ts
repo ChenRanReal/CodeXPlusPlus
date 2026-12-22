@@ -22,6 +22,7 @@ import {
   type HarnessModelCatalog,
   type HarnessModelRef,
   type HarnessModelSelectionState,
+  type HarnessSessionCapabilities,
   type HarnessPermissionModeCatalog,
   type HarnessPermissionModeId,
   type HarnessPermissionModeScope,
@@ -885,6 +886,34 @@ function mutationMayChangeComposerTarget(mutation: MutationRecord): boolean {
   const target =
     mutation.target instanceof Element ? mutation.target : mutation.target.parentElement;
   return !target || editorForElement(target) === null;
+}
+
+/**
+ * The Harness accepts a Thread's saved Model even when a product refresh dropped
+ * it from the catalog. Keep that Model selectable so the Thread is not stranded
+ * on "Models unavailable" while its native Session still runs it.
+ */
+function catalogWithUnlistedModel(
+  catalog: HarnessModelCatalog,
+  model: HarnessModelRef,
+  resolvedLabel?: string,
+): HarnessModelCatalog {
+  if (catalogModelForRef(catalog, model)) return catalog;
+  return {
+    ...catalog,
+    models: [...catalog.models, { ref: model, label: resolvedLabel ?? model.id }],
+  };
+}
+
+function catalogModelForThread(
+  catalog: HarnessModelCatalog,
+  model: HarnessModelRef | undefined,
+  capabilities: HarnessSessionCapabilities,
+  resolvedLabel?: string,
+): HarnessModelCatalog {
+  return model !== undefined && capabilities.configuration.selectUnlistedModel === true
+    ? catalogWithUnlistedModel(catalog, model, resolvedLabel)
+    : catalog;
 }
 
 function catalogWithConfigurationState(
@@ -1914,6 +1943,27 @@ export function installRendererBindingProbe(
     await policy.clear();
   };
 
+  const invalidateDelegationCatalog = (hostId: string | undefined, harnessId?: string): void => {
+    if (hostId && harnessId) {
+      const key = delegationCatalogKey(hostId, harnessId);
+      delegationCatalogReady.delete(key);
+      delegationCatalogRequests.delete(key);
+      return;
+    }
+    if (harnessId) {
+      const suffix = `\u0000${harnessId}`;
+      for (const key of [...delegationCatalogReady.keys()]) {
+        if (key.endsWith(suffix)) delegationCatalogReady.delete(key);
+      }
+      for (const key of [...delegationCatalogRequests.keys()]) {
+        if (key.endsWith(suffix)) delegationCatalogRequests.delete(key);
+      }
+      return;
+    }
+    delegationCatalogReady.clear();
+    delegationCatalogRequests.clear();
+  };
+
   const applyDirectoryGroups = (
     hostId: string,
     groups: readonly HarnessAccountDirectoryGroup[],
@@ -1922,12 +1972,17 @@ export function installRendererBindingProbe(
     directoryGroupsByHost.set(hostId, groups);
     if (previous) {
       const changed = new Set(changedCurrentAccountHarnesses(previous, groups));
+      for (const harnessId of changed) {
+        catalogFrames.invalidate(hostId, harnessId);
+        invalidateDelegationCatalog(hostId, harnessId);
+      }
       for (const candidate of mountedByComposer.values()) {
         if (candidate.hostId !== hostId) continue;
         const state = controller.get(candidate.composer);
         if (state.phase !== "draft" || !changed.has(state.agent)) continue;
         void clearDraftPrewarm(candidate.composer).catch(() => undefined);
         void refreshDraftUsage(candidate);
+        void loadExternalCatalog(candidate, undefined, true);
       }
     }
     for (const candidate of mountedByComposer.values()) {
@@ -1999,7 +2054,11 @@ export function installRendererBindingProbe(
       if (disposed || mountedByComposer.get(mounted.composer) !== mounted || !mounted.hostId)
         return;
       applyDirectoryGroups(mounted.hostId, result.groups);
-      window.dispatchEvent(new CustomEvent(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT));
+      window.dispatchEvent(
+        new CustomEvent(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT, {
+          detail: { harnessId: state.agent },
+        }),
+      );
       if (plan === "draft") {
         await clearDraftPrewarm(mounted.composer);
         void refreshDraftUsage(mounted);
@@ -2367,11 +2426,25 @@ export function installRendererBindingProbe(
       }
       if (inspection.status !== "ready") throw new Error(inspection.error.message);
       const current = controller.get(mounted.composer);
-      const modelCatalog =
+      const inspectionCatalog =
         current.phase === "locked" && mounted.sessionCatalog
           ? mounted.sessionCatalog
           : inspection.catalog;
       const previousModel = controller.modelForAgent(mounted.composer, agent);
+      const resolvedThreadLabel =
+        mounted.threadConfiguration?.effectiveModel &&
+        sameHarnessModelRef(mounted.threadConfiguration.effectiveModel, previousModel)
+          ? mounted.threadConfiguration.resolvedModelLabel
+          : undefined;
+      const modelCatalog =
+        current.phase === "locked"
+          ? catalogModelForThread(
+              inspectionCatalog,
+              previousModel,
+              inspection.capabilities,
+              resolvedThreadLabel,
+            )
+          : inspectionCatalog;
       const previousModelAvailable =
         previousModel !== undefined &&
         catalogModelForRef(modelCatalog, previousModel) !== undefined;
@@ -2830,6 +2903,14 @@ export function installRendererBindingProbe(
             selectedContextWindowOptionId,
             resolvedModelLabel,
           } = candidate.modelView;
+          if (locked) {
+            modelCatalog = catalogModelForThread(
+              modelCatalog,
+              selected,
+              inspection.capabilities,
+              resolvedModelLabel,
+            );
+          }
           const missingModel = locked && selected && !catalogModelForRef(modelCatalog, selected);
           const catalog =
             selected && candidate.threadConfiguration
@@ -4997,9 +5078,21 @@ export function installRendererBindingProbe(
     for (const mounted of mountedByComposer.values()) renderMounted(mounted);
     delegationMention?.refresh();
   };
-  const onHarnessDirectoryChanged = (): void => {
+  const onHarnessDirectoryChanged = (event: Event): void => {
     if (disposed) return;
-    const hosts = new Set<string>();
+    const detail =
+      event instanceof CustomEvent && event.detail && typeof event.detail === "object"
+        ? (event.detail as { harnessId?: unknown })
+        : undefined;
+    const changedHarnessId = typeof detail?.harnessId === "string" ? detail.harnessId : undefined;
+    if (changedHarnessId) {
+      catalogFrames.invalidateHarness(changedHarnessId);
+      invalidateDelegationCatalog(undefined, changedHarnessId);
+    } else {
+      catalogFrames.clear();
+      invalidateDelegationCatalog(undefined);
+    }
+    const hosts = new Set<string>(directoryGroupsByHost.keys());
     for (const mounted of mountedByComposer.values()) {
       if (mounted.hostId) hosts.add(mounted.hostId);
     }

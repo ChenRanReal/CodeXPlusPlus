@@ -286,6 +286,8 @@ export const harnessSessionCapabilitiesSchema = z
     configuration: z
       .object({
         selectModel: z.boolean(),
+        /** The Harness accepts a Thread's saved Model even when its catalog omits it. */
+        selectUnlistedModel: z.boolean().optional(),
         selectThinkingOption: z.boolean(),
         selectContextWindow: z.boolean().optional(),
         selectPermissionMode: z.boolean(),

@@ -24,6 +24,8 @@ mod services;
 mod startup_record;
 mod system_proxy_environment;
 mod web_service;
+#[cfg(target_os = "windows")]
+mod windows_package_update;
 
 use std::env;
 use std::error::Error;
@@ -1089,6 +1091,11 @@ fn supervise_desktop(
     };
     if store_package {
         let _ = remove_redundant_store_start_menu_shortcuts();
+        windows_package_update::release_replaced_codex_package(
+            &installation.install_root,
+            &options.node,
+            &options.host_runtime,
+        )?;
     }
     let mode = if windows_direct {
         startup_trace("launching Codex Desktop via --windows-direct");
@@ -1099,13 +1106,37 @@ fn supervise_desktop(
     };
     let desktop_arguments =
         desktop_path_overrides::launch_arguments(desktop_arguments, environment);
-    let mut desktop = launch_desktop(
+    let mut desktop = match launch_desktop(
         installation,
         &options.shim,
         mode,
         &desktop_arguments,
         environment,
-    )?;
+    ) {
+        Ok(desktop) => desktop,
+        Err(error)
+            if store_package
+                && windows_package_update::activation_blocked_by_replaced_package(&error) =>
+        {
+            let released = windows_package_update::release_replaced_codex_package(
+                &installation.install_root,
+                &options.node,
+                &options.host_runtime,
+            )?;
+            if !released {
+                return Err(error.into());
+            }
+            startup_trace("retrying Codex Desktop after the previous package was released");
+            launch_desktop(
+                installation,
+                &options.shim,
+                mode,
+                &desktop_arguments,
+                environment,
+            )?
+        }
+        Err(error) => return Err(error.into()),
+    };
     startup_trace("Codex Desktop launched");
     let desktop_pid = desktop.id();
     if let Err(error) =

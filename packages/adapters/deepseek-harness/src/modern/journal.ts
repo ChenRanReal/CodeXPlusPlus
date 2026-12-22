@@ -44,7 +44,7 @@ export interface ModernJournalHeader {
   readonly cwd?: string;
   readonly parentSession?: string;
   readonly isSeeded?: boolean;
-  readonly origin?: "subagent";
+  readonly origin?: "subagent" | "side" | "rewind";
   readonly delegationDepth?: number;
   readonly agentPreset?: string;
 }

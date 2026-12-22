@@ -7,6 +7,7 @@ import {
   harnessModelCatalogSchema,
 } from "@codexplus/shared-contracts";
 import { workBuddyInvocation } from "./command.js";
+import { cliConfiguredModelIds } from "./product-snapshot.js";
 
 const MAX_PRODUCT_SNAPSHOT_BYTES = 8 * 1024 * 1024;
 const PRODUCT_CONFIG_PATH_ENV = "ACC_PRODUCT_CONFIG_PATH";
@@ -36,11 +37,8 @@ function nonBlank(value: unknown): string | undefined {
 export function parseWorkBuddyProductModels(value: unknown): WorkBuddyProductModel[] {
   const product = record(value);
   const models = product.models;
-  const agents = product.agents;
-  if (!Array.isArray(models) || !Array.isArray(agents)) return [];
-  const cli = agents.map(record).find((agent) => nonBlank(agent.name) === "cli");
-  if (!Array.isArray(cli?.models)) return [];
-  const configuredIds = new Set(cli.models);
+  if (!Array.isArray(models)) return [];
+  const configuredIds = new Set(cliConfiguredModelIds(value));
   const parsed: WorkBuddyProductModel[] = [];
   const ids = new Set<string>();
   for (const value of models) {

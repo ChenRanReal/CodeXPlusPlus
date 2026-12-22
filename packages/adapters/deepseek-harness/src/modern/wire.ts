@@ -26,7 +26,18 @@ const COOKIE_NAME = /^dsh-auth-[A-Za-z0-9_-]+$/u;
 const BASE64URL = /^[A-Za-z0-9_-]+$/u;
 const BOOTSTRAP_TOKEN = /^[A-Za-z0-9_-]{43}$/u;
 const COOKIE_SIGNATURE_BYTES = 32;
+const COOKIE_NONCE_BYTES = 16;
 const COOKIE_PAYLOAD_VERSION = 1;
+const COOKIE_DEVICE_KINDS = new Set(["browser", "phone", "desktop", "unknown"]);
+const COOKIE_PAYLOAD_KEYS = new Set([
+  "version",
+  "authority",
+  "issuedAt",
+  "expiresAt",
+  "deviceKind",
+  "nonce",
+  "loginAt",
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -142,12 +153,41 @@ function parseCookiePayload(
   }
   if (
     !isRecord(payload) ||
-    !hasExactKeys(payload, ["version", "authority", "issuedAt", "expiresAt"]) ||
+    Reflect.ownKeys(payload).some(
+      (key) => typeof key !== "string" || !COOKIE_PAYLOAD_KEYS.has(key),
+    ) ||
+    !Object.hasOwn(payload, "version") ||
+    !Object.hasOwn(payload, "authority") ||
+    !Object.hasOwn(payload, "issuedAt") ||
+    !Object.hasOwn(payload, "expiresAt") ||
     payload.version !== COOKIE_PAYLOAD_VERSION ||
     payload.authority !== authority ||
     !Number.isSafeInteger(payload.issuedAt) ||
     !Number.isSafeInteger(payload.expiresAt) ||
     (payload.expiresAt as number) <= (payload.issuedAt as number)
+  ) {
+    throw new TypeError("Modern DSH Web returned an invalid session cookie");
+  }
+  if (
+    Object.hasOwn(payload, "deviceKind") &&
+    (typeof payload.deviceKind !== "string" || !COOKIE_DEVICE_KINDS.has(payload.deviceKind))
+  ) {
+    throw new TypeError("Modern DSH Web returned an invalid session cookie");
+  }
+  if (Object.hasOwn(payload, "nonce")) {
+    if (
+      typeof payload.nonce !== "string" ||
+      decodeBase64Url(payload.nonce).byteLength !== COOKIE_NONCE_BYTES
+    ) {
+      throw new TypeError("Modern DSH Web returned an invalid session cookie");
+    }
+  }
+  if (
+    Object.hasOwn(payload, "loginAt") &&
+    (typeof payload.loginAt !== "number" ||
+      !Number.isSafeInteger(payload.loginAt) ||
+      payload.loginAt < 0 ||
+      payload.loginAt > (payload.issuedAt as number))
   ) {
     throw new TypeError("Modern DSH Web returned an invalid session cookie");
   }

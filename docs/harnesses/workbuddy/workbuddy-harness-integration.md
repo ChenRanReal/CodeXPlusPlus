@@ -77,11 +77,13 @@ WorkBuddy Profile 声明该目录编码；历史读取、跨目录 Fork 的临�
 
 WorkBuddy App 会把账号、版本和服务可用性共同解析出的产品快照交给其 Hosted CLI。小快照使用 `ACC_PRODUCT_CONFIG_V3`，较大的快照原子写入 WorkBuddy 配置根下的 `cache/acc-product-config-v3.json`，再通过 `ACC_PRODUCT_CONFIG_PATH` 传给子进程。若没有这份上下文，内置 CLI 会回退到随安装包发布的 `product.json`；WorkBuddy AI 5.5.2 内置的默认 `cli` Agent 在该回退配置中只暴露 Fast、Balanced、Primary 和 Deep。
 
-对于自动发现或显式 Desktop 入口配对的内置 CLI，插件会沿用现有的 WorkBuddy 产品快照文件。调用方没有显式设置路径或任一内联产品配置环境变量时，插件检查 WorkBuddy 根目录及其 `cache` 均为非符号链接目录、快照为非符号链接且非空的普通文件，再传递 `ACC_PRODUCT_CONFIG_PATH`。POSIX 平台还校验当前用户所有权、目录不可由其他用户写入、文件不可由组或其他用户读取；Windows 文件隔离依赖原生目录 ACL，插件不以 POSIX mode/uid 判断 ACL。快照缺失或校验失败时保留内置 CLI 的回退配置；显式指定独立 CLI 时不自动推断 WorkBuddy 私有缓存，但会保留调用方显式提供的产品配置环境。
+对于自动发现或显式 Desktop 入口配对的内置 CLI，插件会沿用现有的 WorkBuddy 产品快照文件。调用方没有显式设置路径或任一内联产品配置环境变量时，插件先取隔离根目录下的 `cache/acc-product-config-v3.json`：WorkBuddy 根目录及其 `cache` 均为非符号链接目录、快照为非符号链接且非空的普通文件。POSIX 平台还校验当前用户所有权、目录不可由其他用户写入、文件不可由组或其他用户读取；Windows 文件隔离依赖原生目录 ACL，插件不以 POSIX mode/uid 判断 ACL。稳定快照存在但校验失败时保留内置 CLI 的回退配置，不改用目录中的其他文件。
+
+WorkBuddy 5.13 起把账号解析后的快照按进程写入 App 自身数据目录 `~/.workbuddy/cache/acc-product-config-v3-<pid>-<uuid>.json`，不再生成稳定文件，隔离根目录因此为空。稳定快照缺失时，插件以只读方式检查 App 数据目录及其 `cache`（同一套目录与文件校验），按 `agents[name="cli"].models` 数量取最宽的候选快照、同宽时取修改时间最新的一份，再传递 `ACC_PRODUCT_CONFIG_PATH`。该目录通常同时存在 App 解析快照与内置 CLI 回退自身的落盘副本，后者模型更少，按宽度选择即可稳定取到账号目录；`cache/conversation-product-spill` 下的会话级副本不参与选择。显式指定独立 CLI 时不自动推断 WorkBuddy 私有缓存，但会保留调用方显式提供的产品配置环境。
 
 macOS 保持 ACP 原生目录和选择行为，不从产品文件追加 Model。Windows 独立启动的 CLI 可能因无法继承 WorkBuddy App 进程内快照而得到不完整的 ACP 目录，因此插件在 Windows 上读取传给当前 CLI 的产品配置作为补偿：以 resolved snapshot 中 `agents[name="cli"].models` 为目录，只关联顶层 `models` 中对应项的 `id`、`name` 和非空 `credits`，不会把供内部 Agent 使用的全部顶层 Model 当作 CLI 目录。结果按原生 ID 与规范化显示名称去重并追加到 ACP Session 的 `configOptions`；ACP 已列出的模型保持在前。`credits` 只作为快照中的不透明倍率标签展示，空值不推断为免费。插件不会读取或投影认证、Endpoint、功能配置等其他快照内容。
 
-WorkBuddy Windows ACP 配置接口允许把上述 CLI 目录中的 Model ID 设为 `currentValue`，即使该 ID 没有重复出现在 ACP option rows 中；因此只有 Windows WorkBuddy Profile 允许这条补偿选择路径。选择仍使用同一个原生 Model ID 并等待 ACP `currentValue` 确认；真正的模型请求、账号授权、服务可用性和计费由后续原生 Turn 决定，Host 不重写路由或模拟响应。`ACC_PRODUCT_CONFIG_PATH` 是 WorkBuddy 第一方 App 到 Hosted CLI 的实际兼容机制，但不是 ACP 标准或已公开承诺稳定的 WorkBuddy API，因此升级 WorkBuddy 后需要通过原生边界测试复核。小于 WorkBuddy 内联阈值的快照只存在于 App 进程环境且旧缓存会被删除，独立启动的 CodexHost 无法自动取得，这种情况下使用内置 `product.json` 作为回退，只能得到安装包内置 CLI 目录，不能复现 App 当前的完整动态目录。
+WorkBuddy Windows ACP 配置接口允许把上述 CLI 目录中的 Model ID 设为 `currentValue`，即使该 ID 没有重复出现在 ACP option rows 中；因此只有 Windows WorkBuddy Profile 允许这条补偿选择路径。选择仍使用同一个原生 Model ID 并等待 ACP `currentValue` 确认；真正的模型请求、账号授权、服务可用性和计费由后续原生 Turn 决定，Host 不重写路由或模拟响应。`ACC_PRODUCT_CONFIG_PATH` 是 WorkBuddy 第一方 App 到 Hosted CLI 的实际兼容机制，但不是 ACP 标准或已公开承诺稳定的 WorkBuddy API，因此升级 WorkBuddy 后需要通过原生边界测试复核。小于 WorkBuddy 内联阈值的快照只存在于 App 进程环境，独立启动时无法取得；此时插件读取 App 数据目录中最近落盘的快照补偿，App 从未落盘才以内置 `product.json` 作为回退。
 
 ## Desktop 私有运行时边界
 
@@ -103,7 +105,7 @@ WorkBuddy 插件复用经过验证的 CodeBuddy ACP Session 语义，但保持�
 | Inspect、Create、多个 Turn、可写 Resume | 已实现。创建和恢复使用 WorkBuddy ACP Session；恢复校验 Harness 身份、cwd 与原生 Session 身份。 |
 | 流式文本、Reasoning 与工具 | 按 ACP 事件投影为公共 Item；工具调用、结果和原生权限请求保持同一调用身份。 |
 | Cancel | 使用原生取消；取消后的连接恢复沿用 ACP Session 的进程重建与状态恢复约束，不能把仅收到取消回执当作新 Turn 已可用。 |
-| Model、Thinking、Permission Mode | macOS 使用 ACP 原生 Model List。Windows 将产品快照的 CLI Model 目录与 ACP 目录合并去重，并允许选择补充项。当前 Model 的 Thinking 和 Permission Mode 由 ACP 确认。草稿可提前使用 CLI 为其他 Model 声明的 Thinking 档位。 |
+| Model、Thinking、Permission Mode | macOS 使用 ACP 原生 Model List。Windows 将产品快照的 CLI Model 目录与 ACP 目录合并去重，并允许选择补充项；已存 Thread 的 Model 即使被后续产品快照移出目录也继续保留并可发送，不回退到默认 Model。当前 Model 的 Thinking 和 Permission Mode 由 ACP 确认。草稿可提前使用 CLI 为其他 Model 声明的 Thinking 档位。 |
 | Question | 使用原生 interruption/question 流程映射到 Host Question；只调用公开会话支持的扩展。 |
 | Usage | 读取原生模型请求用量，上下文窗口沿用 ACP 当前会话预算，不替换为模型最大支持值。确认模型改变时旧上下文失效，累计用量保留；重复确认同一模型不清除其新用量。未实现账号总额度，也不把 credits 推断为美元。 |
 | Native history | 从隔离的 WorkBuddy 原生历史读取当前父链，保留持久化用户消息 ID。未被持久化的父记录接到文件中更早的幸存记录，回退游标仍要求精确行存在；历史文件缺失或有歧义、记录损坏、超出大小限制会显式报错。冷打开直接投影 JSONL，不启动 ACP；下一次发送或配置变更才启动进程。 |
@@ -177,7 +179,7 @@ API Key、企业账号、Broker 会话或不可用的登录返回无余额快照
 WorkBuddy 桌面端可以关闭。已经签到时只显示状态。领取后再次查询服务端，确认签到结果；自动签到确认今日已签到或领取成功后，通过本机系统通知栏发送一次通知。
 活动暂停、登录失效或结果无法确认时，在账号卡片显示对应状态。签到请求发出前如果读不到
 当天状态，Host 按至少 1 小时、再 2 小时的间隔最多再读两次，卡片会显示稍后重试。
-账号卡片和左侧额度弹层都有「立即签到」；已经签到的当天不会再次领取。弹层同时显示今天的签到状态。
+账号卡片和左侧额度弹层都有「立即签到」；已经签到的当天不会再次领取。弹层同时显示今天的签到状态。弹层按北京时间读取当天结果：缓存超过 30 秒，或已经跨日，会重新向 Host 读取，不把上一天的已签到结果显示成今天。
 
 签到沿用本机 WorkBuddy 登录，或同 UID 的国内 CodeBuddy 登录。切换到 API Key 只改变会话
 使用的账号，已授权的个人账号仍可签到。企业账号、API Key 和远端 Broker 不提供此开关。

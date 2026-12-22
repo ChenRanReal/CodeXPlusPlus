@@ -233,7 +233,7 @@ describe("local Codex read-only identity startup", () => {
     },
   );
 
-  it("rejects a retained generation whose executable was removed without stopping active work", async () => {
+  it("releases a generation whose executable was removed so Desktop can use the current package", async () => {
     const files = await runtimeFiles("active");
     const first = nativeFixture();
     const local = await startLocal(true, undefined, new PassThrough(), files.executable);
@@ -244,18 +244,22 @@ describe("local Codex read-only identity startup", () => {
     });
     await vi.waitFor(() => expect(local.officialRuntimeScope.owner.hasActiveWork).toBe(true));
     await rm(files.executable);
-    for (const executable of [files.executable, (await runtimeFiles("proposed")).executable]) {
-      await expect(
-        configureStartup(local, {
-          stockCodexPath: executable,
-          arguments: ["-c", "features.code_mode_host=true", "app-server"],
-          environment: {},
-        }),
-      ).rejects.toThrow(CodexRuntimeFilesRemovedError);
-    }
-    expect(first.stop).not.toHaveBeenCalled();
-    expect(local.officialRuntimeScope.owner.hasActiveWork).toBe(true);
-    expect(createOwnedLoopbackBackend).toHaveBeenCalledOnce();
+    await expect(
+      configureStartup(local, {
+        stockCodexPath: files.executable,
+        arguments: ["-c", "features.code_mode_host=true", "app-server"],
+        environment: {},
+      }),
+    ).rejects.toThrow(CodexRuntimeFilesRemovedError);
+    expect(first.stop).toHaveBeenCalledOnce();
+    const next = await runtimeFiles("proposed");
+    nativeFixture();
+    await configureStartup(local, {
+      stockCodexPath: next.executable,
+      arguments: ["-c", "features.code_mode_host=true", "app-server"],
+      environment: {},
+    });
+    expect(local.officialRuntimeScope.owner.hasActiveWork).toBe(false);
   });
 
   it.runIf(process.platform === "win32")(

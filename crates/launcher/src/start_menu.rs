@@ -13,7 +13,7 @@ const LAUNCH_WINDOW_ARGUMENT: &str = "--launch-window";
 #[cfg(target_os = "windows")]
 fn launcher_command() -> Result<std::process::Command, Box<dyn std::error::Error>> {
     use std::env;
-    use std::process::Command;
+    use std::process::{Command, Stdio};
 
     use codexplus_platform::{canonical_existing_file, configure_background_command};
 
@@ -24,7 +24,29 @@ fn launcher_command() -> Result<std::process::Command, Box<dyn std::error::Error
     let launcher = canonical_existing_file(&directory.join("codexplus.exe"))?;
     let mut command = Command::new(launcher);
     configure_background_command(&mut command);
+    // Inherited stdio makes Windows allocate a console for this console program.
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
     Ok(command)
+}
+
+/// PowerShell is a console program. `-WindowStyle Hidden` hides the console
+/// only after it has already been created, so this helper never passes it.
+#[cfg(target_os = "windows")]
+fn hidden_powershell(powershell: impl AsRef<std::ffi::OsStr>) -> std::process::Command {
+    use std::process::{Command, Stdio};
+
+    use codexplus_platform::configure_background_command;
+
+    let mut command = Command::new(powershell);
+    configure_background_command(&mut command);
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    command
 }
 
 #[cfg(target_os = "windows")]
@@ -67,27 +89,15 @@ fn run_launch() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> 
 /// short form when the full script command would exceed the shell property limit.
 #[cfg(target_os = "windows")]
 fn run_launch_window() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> {
-    use std::process::Command;
-
-    use codexplus_platform::configure_background_command;
-
     let executable = std::env::current_exe()?;
     let script =
         launch_window_script(&executable).ok_or("CodeX++ launch window script was not found")?;
     let powershell = launch_window_powershell(&script)
         .ok_or("PowerShell 7 is required to open the CodeX++ launch window")?;
-    let mut command = Command::new(powershell);
+    let mut command = hidden_powershell(powershell);
     command
-        .args([
-            "-NoLogo",
-            "-NoProfile",
-            "-Sta",
-            "-WindowStyle",
-            "Hidden",
-            "-File",
-        ])
+        .args(["-NoLogo", "-NoProfile", "-Sta", "-File"])
         .arg(script);
-    configure_background_command(&mut command);
     Ok(command.status()?)
 }
 
@@ -127,10 +137,6 @@ fn launch_window_powershell(script: &std::path::Path) -> Option<std::path::PathB
 /// directly, which creates a console window before `-WindowStyle Hidden` runs.
 #[cfg(target_os = "windows")]
 fn run_script() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> {
-    use std::process::Command;
-
-    use codexplus_platform::configure_background_command;
-
     let mut arguments = std::env::args_os().skip(2);
     let powershell = arguments
         .next()
@@ -138,19 +144,11 @@ fn run_script() -> Result<std::process::ExitStatus, Box<dyn std::error::Error>> 
     let script = arguments
         .next()
         .ok_or("--run-script requires a script path")?;
-    let mut command = Command::new(powershell);
+    let mut command = hidden_powershell(powershell);
     command
-        .args([
-            "-NoLogo",
-            "-NoProfile",
-            "-Sta",
-            "-WindowStyle",
-            "Hidden",
-            "-File",
-        ])
+        .args(["-NoLogo", "-NoProfile", "-Sta", "-File"])
         .arg(script)
         .args(arguments);
-    configure_background_command(&mut command);
     Ok(command.status()?)
 }
 

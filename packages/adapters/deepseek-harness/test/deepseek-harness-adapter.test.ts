@@ -541,6 +541,9 @@ describe("DeepSeek public generation selector", () => {
       status: "unavailable",
       error: {
         code: "internalError",
+        message: expect.stringContaining(
+          "DeepSeek Harness selection cleanup did not complete (after: DeepSeek Harness managed Web is unavailable; cleanup: cleanup failed)",
+        ),
         retryable: false,
         stage: "cleanup",
         durationMs: expect.any(Number),

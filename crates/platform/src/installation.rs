@@ -138,6 +138,25 @@ fn windows_api_error(context: &str, error: windows::core::Error) -> PlatformErro
     PlatformError::Invalid(format!("{context}: {error}"))
 }
 
+/// Store packages may list helper AppListEntries such as `!Skydive`.
+/// Desktop activation uses the `!App` entry.
+#[cfg(any(target_os = "windows", test))]
+fn select_codex_desktop_aumid(app_user_model_ids: &[String]) -> Result<String, PlatformError> {
+    let desktop: Vec<&String> = app_user_model_ids
+        .iter()
+        .filter(|id| id.rsplit_once('!').is_some_and(|(_, app)| app == "App"))
+        .collect();
+    match desktop.as_slice() {
+        [id] => Ok((*id).clone()),
+        [] => Err(PlatformError::Invalid(
+            "Codex AppX package must expose the Desktop application entry".into(),
+        )),
+        _ => Err(PlatformError::Invalid(
+            "Codex AppX package must expose exactly one Desktop application entry".into(),
+        )),
+    }
+}
+
 #[cfg(target_os = "windows")]
 fn discover_installed_windows_package() -> Result<WindowsPackageDetails, PlatformError> {
     let manager = PackageManager::new()
@@ -177,20 +196,19 @@ fn discover_installed_windows_package() -> Result<WindowsPackageDetails, Platfor
         let app_entries = package.GetAppListEntries().map_err(|error| {
             windows_api_error("cannot enumerate Codex package applications", error)
         })?;
-        if app_entries
+        let entry_count = app_entries
             .Size()
-            .map_err(|error| windows_api_error("cannot count Codex package applications", error))?
-            != 1
-        {
-            return Err(PlatformError::Invalid(
-                "Codex AppX package must expose exactly one application entry".into(),
-            ));
+            .map_err(|error| windows_api_error("cannot count Codex package applications", error))?;
+        let mut app_user_model_ids = Vec::with_capacity(entry_count as usize);
+        for index in 0..entry_count {
+            let app_user_model_id = app_entries
+                .GetAt(index)
+                .and_then(|entry| entry.AppUserModelId())
+                .map_err(|error| windows_api_error("cannot read Codex AppUserModelId", error))?
+                .to_string_lossy();
+            app_user_model_ids.push(app_user_model_id);
         }
-        let app_user_model_id = app_entries
-            .GetAt(0)
-            .and_then(|entry| entry.AppUserModelId())
-            .map_err(|error| windows_api_error("cannot read Codex AppUserModelId", error))?
-            .to_string_lossy();
+        let app_user_model_id = select_codex_desktop_aumid(&app_user_model_ids)?;
         let install_root = package
             .InstalledLocation()
             .and_then(|folder| folder.Path())
@@ -676,7 +694,10 @@ mod windows_tests {
     use std::fs;
     use std::path::PathBuf;
 
-    use super::{WindowsPackageDetails, probe_package_details, windows_installation_with_probe};
+    use super::{
+        WindowsPackageDetails, probe_package_details, select_codex_desktop_aumid,
+        windows_installation_with_probe,
+    };
     use crate::{
         CUSTOM_INSTALL_ROOT_ENV, PROBE_APP_USER_MODEL_ID_ENV, PROBE_DESKTOP_VERSION_ENV,
         PROBE_INSTALL_ROOT_ENV, PROBE_PACKAGE_FAMILY_ENV, PROBE_PACKAGE_FULL_NAME_ENV,
@@ -685,6 +706,26 @@ mod windows_tests {
     use crate::{
         DesktopIdentity, PlatformError, WindowsAppxActivationIdentity, temporary_directory,
     };
+
+    #[test]
+    fn desktop_aumid_is_selected_when_the_store_package_also_lists_skydive() {
+        let selected = select_codex_desktop_aumid(&[
+            "OpenAI.Codex_2p2nqsd0c76g0!App".into(),
+            "OpenAI.Codex_2p2nqsd0c76g0!Skydive".into(),
+        ])
+        .expect("Desktop App entry");
+        assert_eq!(selected, "OpenAI.Codex_2p2nqsd0c76g0!App");
+        assert_eq!(
+            select_codex_desktop_aumid(&["OpenAI.Codex_family!App".into()])
+                .expect("single Desktop entry"),
+            "OpenAI.Codex_family!App"
+        );
+        let missing = select_codex_desktop_aumid(&["OpenAI.Codex_family!Skydive".into()])
+            .expect_err("Skydive is not Desktop");
+        assert!(
+            matches!(missing, PlatformError::Invalid(message) if message.contains("Desktop application entry"))
+        );
+    }
 
     #[test]
     fn gate_override_is_optional_but_must_be_complete() {

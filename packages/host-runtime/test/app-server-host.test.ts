@@ -559,6 +559,75 @@ it("routes a daily check-in preference to the selected Harness account", async (
   }
 });
 
+it("invalidates cached Harness model catalog when account directory listing observes an external current-account change", async () => {
+  const harnessId = harnessIdSchema.parse("antigravity");
+  let currentId = "acct-a";
+  let inspectCount = 0;
+  const adapter = new FakeHarnessAdapter(harnessId);
+  adapter.inspect = async () => {
+    inspectCount += 1;
+    const modelId = currentId === "acct-a" ? "model-for-a" : "model-for-b";
+    return {
+      status: "ready",
+      catalog: {
+        models: [{ ref: { id: modelId }, label: modelId }],
+        defaultModel: { id: modelId },
+        thinkingOptions: [],
+      },
+      capabilities: {
+        configuration: {
+          selectModel: true,
+          selectThinkingOption: false,
+          selectPermissionMode: false,
+          permissionModeScope: "live",
+        },
+        history: { fork: false, forkAcrossCwd: false, rollbackLastTurn: false },
+      },
+    };
+  };
+  const list = async () => [
+    { id: "acct-a", label: "a@example.com", signedIn: true, current: currentId === "acct-a" },
+    { id: "acct-b", label: "b@example.com", signedIn: true, current: currentId === "acct-b" },
+  ];
+  const fixture = createFixture({
+    externalAdapters: new Map([
+      [
+        harnessId,
+        Object.assign(adapter, {
+          accountDirectory: {
+            list,
+            add: async () => ({ ok: true as const, value: await list() }),
+            select: async (id: string) => {
+              currentId = id;
+              return { ok: true as const, value: await list() };
+            },
+            remove: async () => ({ ok: true as const, value: await list() }),
+          },
+        }),
+      ],
+    ]),
+  });
+  try {
+    await fixture.ready;
+    await fixture.host.handleClientRequest(HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD, {});
+    const first = await fixture.host.handleClientRequest("codexplus/harness/inspect", {
+      harnessId,
+    });
+    expect(first).toMatchObject({ result: { catalog: { defaultModel: { id: "model-for-a" } } } });
+    expect(inspectCount).toBe(1);
+
+    currentId = "acct-b";
+    await fixture.host.handleClientRequest(HARNESS_ACCOUNT_DIRECTORY_LIST_METHOD, {});
+    const second = await fixture.host.handleClientRequest("codexplus/harness/inspect", {
+      harnessId,
+    });
+    expect(second).toMatchObject({ result: { catalog: { defaultModel: { id: "model-for-b" } } } });
+    expect(inspectCount).toBe(2);
+  } finally {
+    await stopFixture(fixture);
+  }
+});
+
 describe("AppServerHost installed Harness plugins", () => {
   // A cold plugin import has a 10s per-plugin loader budget; RPC checks remain 2s.
   it("discovers an unknown plugin, serves its descriptor, routes a Thread, and closes it", async () => {

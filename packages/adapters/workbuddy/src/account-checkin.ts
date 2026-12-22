@@ -35,7 +35,7 @@ async function activity(
       },
       body: "{}",
       redirect: "error",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(4_000)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
     });
     const payload = record(await response.json().catch(() => undefined));
     const code = typeof payload?.code === "number" ? payload.code : undefined;

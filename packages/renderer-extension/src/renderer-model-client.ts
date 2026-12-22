@@ -1153,6 +1153,8 @@ export function createRendererModelClient(
         await manager.sendRequest(
           HARNESS_ACCOUNT_INSPECT_METHOD,
           harnessAccountInspectParamsSchema.parse(input),
+          // Multi-account reads can outlast the Desktop default while each account is probed.
+          { priority: "background", timeoutMs: 120_000 },
         ),
       );
     },

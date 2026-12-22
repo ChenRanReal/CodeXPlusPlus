@@ -10,7 +10,7 @@ import WebSocket from "ws";
 import {
   deepSeekEnvironment,
   deepSeekProcessInvocation,
-  killDeepSeekProcessTree,
+  killDeepSeekProcessTreeAsync,
 } from "../executable.js";
 
 import {
@@ -39,17 +39,20 @@ export type ModernRemoteConnectionErrorCode =
 export class ModernRemoteConnectionError extends Error {
   readonly nativeCode?: string;
   readonly remoteFailure?: ModernRemoteFailure;
+  readonly httpStatus?: number;
 
   constructor(
     readonly code: ModernRemoteConnectionErrorCode,
     message: string,
     nativeCode?: string,
     remoteFailure?: ModernRemoteFailure,
+    httpStatus?: number,
   ) {
     super(redactModernCredential(message));
     this.name = "ModernRemoteConnectionError";
     if (nativeCode !== undefined) this.nativeCode = redactModernCredential(nativeCode);
     if (remoteFailure) this.remoteFailure = sanitizeModernRemoteFailure(remoteFailure);
+    if (httpStatus !== undefined) this.httpStatus = httpStatus;
   }
 }
 
@@ -118,15 +121,16 @@ export interface ModernRemoteConnectionDependencies {
     child: ChildProcess,
     platform: NodeJS.Platform,
     timeoutMs: number,
-  ) => void;
+  ) => void | Promise<void>;
 }
 
-// `dsh web` takes about 17 s to print its address when idle and over 50 s on a cold start after a
-// plugin upgrade; while Codex Desktop and other Harnesses start together it often passed 20 s.
-const DEFAULT_STARTUP_TIMEOUT_MS = 90_000;
-const DEFAULT_UNARY_TIMEOUT_MS = 10_000;
+// `dsh web` loads the full Cordis plugin tree on startup and can exceed 90 s when Codex Desktop
+// and multiple Harnesses boot together on Windows; `models/catalog` also queries upstream APIs,
+// and Windows `taskkill /t /f` needs headroom under startup contention.
+const DEFAULT_STARTUP_TIMEOUT_MS = 120_000;
+const DEFAULT_UNARY_TIMEOUT_MS = 30_000;
 const DEFAULT_STREAM_OPEN_TIMEOUT_MS = 10_000;
-const DEFAULT_CLOSE_TIMEOUT_MS = 3_000;
+const DEFAULT_CLOSE_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_HTTP_RESPONSE_BYTES = 32 * 1024 * 1024;
 const DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES = 32 * 1024 * 1024;
 const DEFAULT_MAX_QUEUED_STREAM_FRAMES = 4_096;
@@ -153,7 +157,7 @@ const DEFAULT_DEPENDENCIES: ModernRemoteConnectionDependencies = {
     }) as unknown as ModernWebSocket,
   randomUUID,
   platform: process.platform,
-  killProcessTree: killDeepSeekProcessTree,
+  killProcessTree: killDeepSeekProcessTreeAsync,
 };
 
 type SocketEvent =
@@ -432,6 +436,9 @@ export class ModernRemoteConnection {
       throw new ModernRemoteConnectionError(
         "unavailable",
         `DeepSeek Harness Remote call failed with HTTP ${String(response.status)}`,
+        undefined,
+        undefined,
+        response.status,
       );
     }
     const mediaType = response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
@@ -1141,7 +1148,7 @@ export class ModernRemoteConnection {
         await gracefulExit;
       }
       try {
-        this.#dependencies.killProcessTree(
+        await this.#dependencies.killProcessTree(
           child,
           this.#dependencies.platform,
           this.#closeTimeoutMs,

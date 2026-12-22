@@ -1,4 +1,4 @@
-import { spawnSync, type ChildProcess } from "node:child_process";
+import { execFile, spawnSync, type ChildProcess } from "node:child_process";
 import { readFileSync, readlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -186,4 +186,61 @@ export function killDeepSeekProcessTree(
       throw error;
     }
   }
+}
+
+/**
+ * Terminate an owned DeepSeek process tree without blocking the Host event loop on Windows.
+ * Rejects whenever Windows `taskkill` fails, times out, or exits non-zero (including status 128).
+ */
+export function killDeepSeekProcessTreeAsync(
+  child: ChildProcess,
+  platform: NodeJS.Platform,
+  timeoutMs: number,
+): Promise<void> {
+  if (!child.pid || platform !== "win32") {
+    try {
+      killDeepSeekProcessTree(child, platform, timeoutMs);
+      return Promise.resolve();
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+  let taskkillPath: string;
+  try {
+    taskkillPath = resolveWindowsTaskkillPath(process.env);
+  } catch (error) {
+    return Promise.reject(error);
+  }
+  return new Promise<void>((resolve, reject) => {
+    execFile(
+      taskkillPath,
+      ["/pid", String(child.pid), "/t", "/f"],
+      {
+        windowsHide: true,
+        timeout: timeoutMs,
+      },
+      (error) => {
+        if (!error) {
+          resolve();
+          return;
+        }
+        if (error.killed) {
+          reject(new Error(`Windows taskkill timed out after ${String(timeoutMs)}ms`));
+          return;
+        }
+        const killedSignal =
+          typeof error.signal === "string" && error.signal.length > 0 ? error.signal : null;
+        if (killedSignal) {
+          reject(new Error(`Windows taskkill terminated with signal ${killedSignal}`));
+          return;
+        }
+        const status = error.code;
+        if (typeof status === "number" && status !== 0) {
+          reject(new Error(`Windows taskkill exited with status ${String(status)}`));
+          return;
+        }
+        reject(error);
+      },
+    );
+  });
 }

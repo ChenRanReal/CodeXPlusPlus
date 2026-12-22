@@ -39,6 +39,7 @@ mod macos_process_observation;
 mod process;
 mod process_chain;
 mod process_identity;
+mod stale_codex_package;
 pub use independent_service::{IndependentServiceRegistration, register_independent_service};
 pub use process_identity::{
     ProcessIdentity, observe_process_identity, process_identity, process_instance,
@@ -129,6 +130,11 @@ pub use process_termination::{
 #[cfg(target_os = "windows")]
 pub use proxy_environment::desktop_helper_proxy_environment;
 pub use proxy_environment::proxy_environment;
+#[cfg(target_os = "windows")]
+pub use stale_codex_package::{
+    StaleCodexPackageScan, StalePackageProcess, stale_codex_package_processes,
+};
+pub use stale_codex_package::{is_stale_codex_package_image, process_has_ancestor};
 #[cfg(target_os = "macos")]
 pub use system_proxy::{SystemProxySettings, system_proxy_settings};
 #[cfg(target_os = "windows")]

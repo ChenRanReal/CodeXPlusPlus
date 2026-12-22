@@ -1,8 +1,7 @@
 #![forbid(unsafe_code)]
-#![cfg_attr(
-    all(target_os = "windows", not(debug_assertions)),
-    windows_subsystem = "windows"
-)]
+// Desktop starts this proxy directly, including the debug build used by the
+// local launch window, so it must not be a console program.
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
 use std::process;
 

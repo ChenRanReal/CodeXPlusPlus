@@ -176,6 +176,22 @@ describe("DeepSeek Harness Modern Session list", () => {
     },
   );
 
+  it.each(["side", "rewind"])(
+    "keeps DSH 0.3 %s sessions as import candidates while excluding subagents",
+    (origin) => {
+      expect(
+        parseModernSessionCandidates({
+          items: [
+            row({ sessionId: `${origin}-1`, origin }),
+            row({ sessionId: "sub-1", origin: "subagent" }),
+          ],
+        }),
+      ).toEqual([
+        { nativeSessionId: `${origin}-1`, title: null, updatedAt: 1, cwd, running: false },
+      ]);
+    },
+  );
+
   it.each([
     ["non-object root", []],
     ["extra root key", { items: [], extra: true }],

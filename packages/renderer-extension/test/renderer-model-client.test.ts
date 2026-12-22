@@ -352,7 +352,11 @@ describe("Renderer fixed Model request client", () => {
     });
     expect(sendRequest.mock.calls).toEqual([
       [HARNESS_ACCOUNT_SOURCES_METHOD, {}],
-      [HARNESS_ACCOUNT_INSPECT_METHOD, { harnessId: "sample-agent", refresh: true }],
+      [
+        HARNESS_ACCOUNT_INSPECT_METHOD,
+        { harnessId: "sample-agent", refresh: true },
+        { priority: "background", timeoutMs: 120_000 },
+      ],
       ["codexplus/harness/accounts/list", { refresh: true }],
     ]);
     sendRequest.mockResolvedValueOnce({
