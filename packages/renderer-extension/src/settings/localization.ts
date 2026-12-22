@@ -171,6 +171,12 @@ export interface RendererSettingsMessages {
   readonly externalAgentAccountCancel: string;
   readonly externalAgentAccountEmpty: string;
   readonly externalAgentManageAccounts: string;
+  /** Left-rail ring target: which account and quota window the ring follows. */
+  readonly railQuotaMonitorLabel: string;
+  readonly railQuotaMonitorAuto: string;
+  readonly railQuotaMonitorBadge: string;
+  readonly railQuotaMonitorHint: string;
+  readonly railQuotaMonitorAutoWindow: string;
   readonly externalAgentAutoUpdateToggle: string;
   readonly accountsPageDescription: string;
   readonly accountQuotaSectionTitle: string;
@@ -564,6 +570,12 @@ const ENGLISH_MESSAGES: RendererSettingsMessages = Object.freeze({
   externalAgentAccountCancel: "Cancel",
   externalAgentAccountEmpty: "No accounts added yet.",
   externalAgentManageAccounts: "Manage accounts",
+  railQuotaMonitorLabel: "Monitored",
+  railQuotaMonitorAuto: "Auto · current account, tightest limit",
+  railQuotaMonitorBadge: "Monitored",
+  railQuotaMonitorHint:
+    "Choose which account and quota window this ring follows. Auto follows the account marked Current and its tightest limit.",
+  railQuotaMonitorAutoWindow: "Auto · tightest limit",
   externalAgentAutoUpdateToggle: "Auto-update settings",
   accountsPageDescription:
     "Manage multiple accounts for external agents and view live quota snapshots for Codex and Harnesses.",
@@ -1017,6 +1029,12 @@ const CHINESE_MESSAGES: RendererSettingsMessages = Object.freeze({
   externalAgentAccountCancel: "取消",
   externalAgentAccountEmpty: "尚未添加账号，点击右上角按钮添加。",
   externalAgentManageAccounts: "管理账号",
+  railQuotaMonitorLabel: "默认监控",
+  railQuotaMonitorAuto: "自动 · 当前账号 · 最紧张额度",
+  railQuotaMonitorBadge: "监控中",
+  railQuotaMonitorHint:
+    "选择左侧圆环跟随的账号与额度窗口。自动会跟随标为“当前”的账号及其最紧张的额度窗口。",
+  railQuotaMonitorAutoWindow: "自动 · 最紧张额度",
   externalAgentAutoUpdateToggle: "自动更新设置",
   accountsPageDescription: "管理多个外部智能体账号，并查看 Codex 与各 Harness 的实时额度。",
   accountQuotaSectionTitle: "额度与原生登录",

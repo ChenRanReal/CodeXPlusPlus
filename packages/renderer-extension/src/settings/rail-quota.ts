@@ -27,15 +27,29 @@ import {
   upcomingCreditExpirations,
 } from "./accounts-usage.js";
 import { accountPlanLabel } from "./accounts-list.js";
-import { dailyCheckinClaimable, formatDailyCheckinStatus } from "./external-agent-accounts.js";
+import {
+  checkinDirectoryStale,
+  dailyCheckinClaimable,
+  formatDailyCheckinStatus,
+  HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT,
+  visibleDailyCheckinToday,
+} from "./external-agent-accounts.js";
 import { publishHarnessAccountResult, subscribeHarnessAccountResults } from "./harness-accounts.js";
 import { createRendererSettingsIcon } from "./icons.js";
 import { rendererSettingsMessages, type RendererSettingsLocale } from "./localization.js";
 import { findNavigationHost, findSidebarDestinationList } from "./navigation-host.js";
+import {
+  mergeRailQuotaRows,
+  rowMatchesAccount,
+  rowMatchesDirectoryAccount,
+  uncoveredDirectoryAccounts,
+  type RailDirectoryAccount,
+} from "./rail-quota-accounts.js";
 import { attachRailQuotaDrag, type RailQuotaDragController } from "./rail-quota-drag.js";
 import {
   appendCodexQuotaDetails,
   CODEX_QUOTA_BUTTON_ATTRIBUTE,
+  codexQuotaWindows,
   codexRingSummary,
   type CodexRailQuota,
 } from "./rail-codex-quota.js";
@@ -49,6 +63,7 @@ import {
   reorderRailQuotaOrder,
   writePersistedRailQuotaState,
   type PersistedRailQuotaHarness,
+  type PersistedRailQuotaMonitor,
   type PersistedRailQuotaState,
   type RailQuotaAccountRow,
 } from "./rail-quota-store.js";
@@ -68,6 +83,9 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const BACKGROUND_REFRESH_INTERVAL_MS = 5 * 60_000;
 const MIN_BACKGROUND_REFRESH_GAP_MS = 60_000;
 const STAGGER_DELAY_MS = 120;
+/** Wait for a timed-out multi-account read to finish before asking again. */
+const MISSING_ACCOUNT_REFRESH_MS = 15_000;
+const MAX_MISSING_ACCOUNT_REFRESHES = 3;
 
 interface HarnessQuotaGroup {
   readonly harnessId: string;
@@ -76,6 +94,8 @@ interface HarnessQuotaGroup {
 }
 
 interface QuotaWindowItem {
+  /** Stable identity inside one account snapshot; survives locale changes. */
+  readonly key: string;
   readonly label: string;
   readonly usedPercent: number;
   readonly resetsAt?: string;
@@ -162,6 +182,7 @@ function extractQuotaWindows(
   const messages = rendererSettingsMessages(locale);
   const items: QuotaWindowItem[] = [
     {
+      key: "primary",
       label: accountCreditsWindowLabel(credits, locale, (period) =>
         creditsPeriodLabel(period, messages),
       ),
@@ -174,6 +195,7 @@ function extractQuotaWindows(
   ];
   for (const product of credits.productUsage ?? []) {
     items.push({
+      key: product.product,
       label: accountCreditsWindowLabel(product, locale, (period) =>
         creditsPeriodLabel(period, messages),
       ),
@@ -187,56 +209,183 @@ function extractQuotaWindows(
   return items;
 }
 
+function parseMonitorValue(value: string): PersistedRailQuotaMonitor | undefined {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
+    const record = parsed as Record<string, unknown>;
+    const account = typeof record.account === "string" ? record.account.trim() : "";
+    const window = typeof record.window === "string" ? record.window.trim() : "";
+    return account ? { account, window } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Keep the Harness's current account first so every first-row consumer follows the default. */
+function orderRowsCurrentFirst(
+  rows: readonly RailQuotaAccountRow[],
+  currentAccount: RailDirectoryAccount | undefined,
+): readonly RailQuotaAccountRow[] {
+  if (!currentAccount) return rows;
+  const index = rows.findIndex((row) => rowMatchesDirectoryAccount(row, currentAccount));
+  if (index <= 0) return rows;
+  const reordered = [...rows];
+  const [current] = reordered.splice(index, 1);
+  if (current) reordered.unshift(current);
+  return reordered;
+}
+
+function sameDirectoryAccounts(
+  left: ReadonlyMap<string, RailDirectoryAccount>,
+  right: ReadonlyMap<string, RailDirectoryAccount>,
+): boolean {
+  if (left.size !== right.size) return false;
+  for (const [harnessId, account] of left) {
+    const other = right.get(harnessId);
+    if (
+      !other ||
+      other.id !== account.id ||
+      other.label !== account.label ||
+      other.detail !== account.detail ||
+      other.current !== account.current
+    )
+      return false;
+  }
+  return true;
+}
+
+function sameDirectoryLists(
+  left: ReadonlyMap<string, readonly RailDirectoryAccount[]>,
+  right: ReadonlyMap<string, readonly RailDirectoryAccount[]>,
+): boolean {
+  if (left.size !== right.size) return false;
+  for (const [harnessId, accounts] of left) {
+    const other = right.get(harnessId);
+    if (!other || other.length !== accounts.length) return false;
+    for (let index = 0; index < accounts.length; index += 1) {
+      const account = accounts[index];
+      const match = other[index];
+      if (
+        !account ||
+        !match ||
+        account.id !== match.id ||
+        account.label !== match.label ||
+        account.detail !== match.detail ||
+        account.current !== match.current
+      ) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/** The tightest active window; `0 / 0` placeholder caps are ignored when a real window exists. */
+function tightestQuotaWindow(windows: readonly QuotaWindowItem[]): QuotaWindowItem | undefined {
+  const meaningful = windows.filter((window) => window.limit === undefined || window.limit > 0);
+  const candidates = meaningful.length > 0 ? meaningful : windows;
+  return candidates.reduce<QuotaWindowItem | undefined>(
+    (best, current) =>
+      best === undefined || current.usedPercent > best.usedPercent ? current : best,
+    undefined,
+  );
+}
+
+/**
+ * Resolves which account the rail ring follows: an explicit user choice first,
+ * then the Harness's own current account, and finally the first reported account.
+ */
+function monitoredAccount(
+  group: HarnessQuotaGroup,
+  monitor: PersistedRailQuotaMonitor | undefined,
+  currentAccount: RailDirectoryAccount | undefined,
+): RailQuotaAccountRow | undefined {
+  const explicit = monitor?.account
+    ? group.accounts.find((account) => rowMatchesAccount(account, monitor.account))
+    : undefined;
+  if (explicit) return explicit;
+  const current = currentAccount
+    ? group.accounts.find((account) => rowMatchesDirectoryAccount(account, currentAccount))
+    : undefined;
+  return current ?? group.accounts[0];
+}
+
+/** An explicit window choice, else the account's tightest window. */
+function monitoredWindow(
+  windows: readonly QuotaWindowItem[],
+  monitor: PersistedRailQuotaMonitor | undefined,
+): QuotaWindowItem | undefined {
+  const explicit = monitor?.window
+    ? windows.find((window) => window.key === monitor.window)
+    : undefined;
+  return explicit ?? tightestQuotaWindow(windows);
+}
+
 function primaryRingSummary(
   group: HarnessQuotaGroup,
   locale: RendererSettingsLocale,
+  monitor: PersistedRailQuotaMonitor | undefined,
+  currentAccount: RailDirectoryAccount | undefined,
+  directory: readonly RailDirectoryAccount[] = [],
 ): {
   remainingPercent: number;
   tone: RendererCreditsTone | "neutral";
   summaryText: string;
+  account: RailQuotaAccountRow | undefined;
+  window: QuotaWindowItem | undefined;
 } {
   const messages = rendererSettingsMessages(locale);
-  const first = group.accounts[0];
-  if (first?.credits) {
-    const windows = extractQuotaWindows(first.credits, locale);
-    const meaningful = windows.filter((window) => window.limit === undefined || window.limit > 0);
-    const candidates = meaningful.length > 0 ? meaningful : windows;
-    // Highlight the tightest active quota window so low remaining quota stands out immediately.
-    const tightest = candidates.reduce((best, current) =>
-      current.usedPercent > best.usedPercent ? current : best,
-    );
-    const emptyCap = tightest.limit === 0;
-    const remaining = emptyCap ? 0 : Math.min(100, Math.max(0, 100 - tightest.usedPercent));
-    const tone: RendererCreditsTone | "neutral" = emptyCap
-      ? "neutral"
-      : rendererCreditsTone(tightest.usedPercent);
-    const pct = emptyCap ? "—" : formatRendererCreditsPercent(remaining);
-    return {
-      remainingPercent: remaining,
-      tone,
-      summaryText: `${group.harnessName} · ${messages.accountCreditsRemaining} ${pct}`,
-    };
+  const target = monitoredAccount(group, monitor, currentAccount);
+  const shownAccounts =
+    group.accounts.length + uncoveredDirectoryAccounts(group.accounts, directory).length;
+  const identity = shownAccounts > 1 ? (target?.email ?? target?.label) : undefined;
+  const prefix = identity ? `${group.harnessName} · ${identity}` : group.harnessName;
+  if (target?.credits) {
+    const windows = extractQuotaWindows(target.credits, locale);
+    const window = monitoredWindow(windows, monitor);
+    if (window) {
+      const emptyCap = window.limit === 0;
+      const remaining = emptyCap ? 0 : Math.min(100, Math.max(0, 100 - window.usedPercent));
+      const tone: RendererCreditsTone | "neutral" = emptyCap
+        ? "neutral"
+        : rendererCreditsTone(window.usedPercent);
+      const pct = emptyCap ? "—" : formatRendererCreditsPercent(remaining);
+      return {
+        remainingPercent: remaining,
+        tone,
+        summaryText: `${prefix} · ${messages.accountCreditsRemaining} ${pct}`,
+        account: target,
+        window,
+      };
+    }
   }
-  if (first?.balance) {
-    const formatted = `${first.balance.currency} ${first.balance.amount.toFixed(2)}`;
+  if (target?.balance) {
+    const formatted = `${target.balance.currency} ${target.balance.amount.toFixed(2)}`;
     return {
       remainingPercent: 0,
       tone: "neutral",
-      summaryText: `${group.harnessName} · ${formatted}`,
+      summaryText: `${prefix} · ${formatted}`,
+      account: target,
+      window: undefined,
     };
   }
-  if (first?.creditBalance) {
-    const formatted = `${first.creditBalance.amount} credits`;
+  if (target?.creditBalance) {
+    const formatted = `${target.creditBalance.amount} credits`;
     return {
       remainingPercent: 0,
       tone: "neutral",
-      summaryText: `${group.harnessName} · ${formatted}`,
+      summaryText: `${prefix} · ${formatted}`,
+      account: target,
+      window: undefined,
     };
   }
   return {
     remainingPercent: 0,
     tone: "neutral",
-    summaryText: `${group.harnessName} · ${locale === "zh-CN" ? "暂无额度数据" : "No quota data"}`,
+    summaryText: `${prefix} · ${locale === "zh-CN" ? "暂无额度数据" : "No quota data"}`,
+    account: target,
+    window: undefined,
   };
 }
 
@@ -309,6 +458,12 @@ export function installRendererRailQuota(
   let lastRailRenderKey: string | null = null;
   let discovery = createHarnessDiscovery<HarnessPluginDescriptor>([]);
   let state: PersistedRailQuotaState = readPersistedRailQuotaState(storage);
+  /** Harness → its own current account, read from the account directory. */
+  let currentAccountsByHarness = new Map<string, RailDirectoryAccount>();
+  /** Harness → every signed-in directory account, so partial quota reads still list them. */
+  let directoryAccountsByHarness = new Map<string, readonly RailDirectoryAccount[]>();
+  const missingRefreshTimers = new Map<string, number>();
+  const missingRefreshAttempts = new Map<string, number>();
   let loadedClient: RendererCodexAccountClient | null = null;
   let unsubscribeShared: (() => void) | null = null;
   const refreshingHarnesses = new Set<string>();
@@ -391,7 +546,14 @@ export function installRendererRailQuota(
     let nextSupported: readonly PersistedRailQuotaHarness[] = state.supportedHarnesses;
 
     if (rows.length > 0) {
-      nextSnapshots[harnessId] = rows;
+      nextSnapshots[harnessId] = orderRowsCurrentFirst(
+        mergeRailQuotaRows(
+          state.snapshotsByHarness[harnessId] ?? [],
+          rows,
+          directoryAccountsByHarness.get(harnessId),
+        ),
+        currentAccountsByHarness.get(harnessId),
+      );
       nextUpdatedAt[harnessId] = Date.now();
       if (!nextSupported.some((entry) => entry.harnessId === harnessId)) {
         const plugin = pluginFor(harnessId);
@@ -519,7 +681,10 @@ export function installRendererRailQuota(
       /* Preserve last known snapshot on transient network or timeout failures. */
     } finally {
       refreshingHarnesses.delete(harnessId);
-      if (!disposed) renderRail();
+      if (!disposed) {
+        renderRail();
+        noteMissingQuota(client, harnessId);
+      }
     }
   };
 
@@ -582,6 +747,30 @@ export function installRendererRailQuota(
     }
   };
 
+  /** Ask again while the directory still has accounts whose quota has not arrived. */
+  const noteMissingQuota = (client: RendererCodexAccountClient, harnessId: string): void => {
+    if (disposed || client !== loadedClient) return;
+    const directory = directoryAccountsByHarness.get(harnessId) ?? [];
+    const rows = state.snapshotsByHarness[harnessId] ?? [];
+    if (uncoveredDirectoryAccounts(rows, directory).length === 0) {
+      missingRefreshAttempts.delete(harnessId);
+      return;
+    }
+    if (missingRefreshTimers.has(harnessId)) return;
+    const attempts = missingRefreshAttempts.get(harnessId) ?? 0;
+    if (attempts >= MAX_MISSING_ACCOUNT_REFRESHES) return;
+    missingRefreshAttempts.set(harnessId, attempts + 1);
+    const timer = ownerWindow.setTimeout(() => {
+      missingRefreshTimers.delete(harnessId);
+      if (disposed || client !== loadedClient) return;
+      const latestDirectory = directoryAccountsByHarness.get(harnessId) ?? [];
+      const latestRows = state.snapshotsByHarness[harnessId] ?? [];
+      if (uncoveredDirectoryAccounts(latestRows, latestDirectory).length === 0) return;
+      void refreshSingleHarness(client, harnessId, true);
+    }, MISSING_ACCOUNT_REFRESH_MS);
+    missingRefreshTimers.set(harnessId, timer);
+  };
+
   /** Drop rail entries for Harnesses the account directory no longer lists as installed. */
   const syncInstalledHarnesses = async (
     client: RendererCodexAccountClient,
@@ -592,10 +781,47 @@ export function installRendererRailQuota(
       const directory = await list();
       if (disposed || client !== loadedClient) return null;
       const installed = new Set(directory.groups.map((group) => group.harnessId));
+      const nextCurrent = new Map<string, RailDirectoryAccount>();
+      const nextDirectory = new Map<string, readonly RailDirectoryAccount[]>();
+      for (const group of directory.groups) {
+        const signedIn = group.accounts.flatMap((account) =>
+          account.signedIn
+            ? [
+                {
+                  id: account.id,
+                  label: account.label,
+                  current: account.current,
+                  ...(account.detail ? { detail: account.detail } : {}),
+                },
+              ]
+            : [],
+        );
+        if (signedIn.length > 0) nextDirectory.set(group.harnessId, signedIn);
+        const current =
+          group.accounts.find((account) => account.current && account.signedIn) ??
+          group.accounts.find((account) => account.current);
+        if (current) {
+          nextCurrent.set(group.harnessId, {
+            id: current.id,
+            label: current.label,
+            current: current.current,
+            ...(current.detail ? { detail: current.detail } : {}),
+          });
+        }
+      }
+      const currentChanged = !sameDirectoryAccounts(currentAccountsByHarness, nextCurrent);
+      const directoryChanged = !sameDirectoryLists(directoryAccountsByHarness, nextDirectory);
+      currentAccountsByHarness = nextCurrent;
+      directoryAccountsByHarness = nextDirectory;
+      if (directoryChanged) {
+        for (const harnessId of nextDirectory.keys()) noteMissingQuota(client, harnessId);
+      }
       const next = pruneRailQuotaStateToInstalled(state, installed);
       if (next !== state) {
         state = next;
         persistState();
+        renderRail();
+      } else if (currentChanged || directoryChanged) {
         renderRail();
       }
       return installed;
@@ -642,6 +868,7 @@ export function installRendererRailQuota(
       if (right.harnessId === "antigravity") return -1;
       return left.harnessId.localeCompare(right.harnessId);
     });
+    for (const target of baseTargets) missingRefreshAttempts.delete(target.harnessId);
     const now = Date.now();
     const tasks: Promise<void>[] = [];
     let delayIndex = 0;
@@ -649,8 +876,10 @@ export function installRendererRailQuota(
       if (!discovery.includes(target.harnessId)) continue;
       if (!force) {
         const lastUpdated = state.updatedAtByHarness[target.harnessId] ?? 0;
-        const hasSnapshot = (state.snapshotsByHarness[target.harnessId]?.length ?? 0) > 0;
-        if (hasSnapshot && now - lastUpdated < MIN_BACKGROUND_REFRESH_GAP_MS) {
+        const rows = state.snapshotsByHarness[target.harnessId] ?? [];
+        const directory = directoryAccountsByHarness.get(target.harnessId) ?? [];
+        const missing = uncoveredDirectoryAccounts(rows, directory).length > 0;
+        if (!missing && rows.length > 0 && now - lastUpdated < MIN_BACKGROUND_REFRESH_GAP_MS) {
           continue;
         }
       }
@@ -772,6 +1001,12 @@ export function installRendererRailQuota(
     }
     if (!activeHarnessId) return;
     if (client.inspectHarnessAccount) {
+      missingRefreshAttempts.delete(activeHarnessId);
+      const pending = missingRefreshTimers.get(activeHarnessId);
+      if (pending !== undefined) {
+        ownerWindow.clearTimeout(pending);
+        missingRefreshTimers.delete(activeHarnessId);
+      }
       void refreshSingleHarness(client, activeHarnessId, true);
     } else {
       void refreshPinnedHarnesses(client, true);
@@ -822,6 +1057,17 @@ export function installRendererRailQuota(
     const panel = ensureQuotaPopover();
     if (!panel) return;
     const isRefreshingThis = refreshingHarnesses.has(group.harnessId);
+    const monitor = state.monitorByHarness[group.harnessId];
+    const currentAccount = currentAccountsByHarness.get(group.harnessId);
+    const now = Date.now();
+    const cachedCheckin = checkinDirectory?.groups
+      .find((entry) => entry.harnessId === group.harnessId)
+      ?.accounts.find((entry) => entry.dailyCheckin);
+    const shownToday = visibleDailyCheckinToday(
+      cachedCheckin?.dailyCheckin?.today,
+      checkinLoadedAt,
+      now,
+    );
     const contentKey = [
       locale,
       group.harnessId,
@@ -830,6 +1076,17 @@ export function installRendererRailQuota(
       checkinBusy ? "1" : "0",
       checkinNotice ?? "",
       checkinError ?? "",
+      cachedCheckin?.id ?? "",
+      cachedCheckin?.dailyCheckin?.enabled ? "1" : "0",
+      shownToday?.status ?? "",
+      shownToday?.credits ?? "",
+      shownToday?.nextAttemptAt ?? "",
+      shownToday?.detail ?? "",
+      monitor?.account ?? "",
+      monitor?.window ?? "",
+      currentAccount?.label ?? "",
+      currentAccount?.detail ?? "",
+      (directoryAccountsByHarness.get(group.harnessId) ?? []).map((entry) => entry.label).join(","),
       group.accounts
         .map((account) =>
           [
@@ -871,7 +1128,11 @@ export function installRendererRailQuota(
         directoryGroup?.accounts.find((entry) => entry.dailyCheckin && entry.current) ??
         directoryGroup?.accounts.find((entry) => entry.dailyCheckin);
       if (!account?.dailyCheckin) return;
-      const today = account.dailyCheckin.today;
+      const today = visibleDailyCheckinToday(
+        account.dailyCheckin.today,
+        checkinLoadedAt,
+        Date.now(),
+      );
       const row = ownerDocument.createElement("div");
       row.style.display = "flex";
       row.style.flexWrap = "wrap";
@@ -1010,6 +1271,93 @@ export function installRendererRailQuota(
     header.append(titleWrap, actions);
     panel.append(header);
 
+    const directory = directoryAccountsByHarness.get(group.harnessId) ?? [];
+    const pendingAccounts = uncoveredDirectoryAccounts(group.accounts, directory);
+    const showsMultipleAccounts = group.accounts.length + pendingAccounts.length > 1;
+    const targetAccount = monitoredAccount(group, monitor, currentAccount);
+    const targetWindow = targetAccount?.credits
+      ? monitoredWindow(extractQuotaWindows(targetAccount.credits, locale), monitor)
+      : undefined;
+    const monitorOptions: Array<{ value: string; label: string }> = [];
+    for (const account of group.accounts) {
+      const identity = account.email ?? account.label ?? account.directoryAccountId;
+      if (!identity) continue;
+      const allWindows = account.credits ? extractQuotaWindows(account.credits, locale) : [];
+      const meaningful = allWindows.filter(
+        (window) => window.limit === undefined || window.limit > 0,
+      );
+      const windows = meaningful.length > 0 ? meaningful : allWindows;
+      const prefix = showsMultipleAccounts ? `${identity} · ` : "";
+      if (windows.length === 0) {
+        monitorOptions.push({
+          value: JSON.stringify({ account: identity, window: "" }),
+          label: identity,
+        });
+        continue;
+      }
+      for (const window of windows) {
+        monitorOptions.push({
+          value: JSON.stringify({ account: identity, window: window.key }),
+          label: `${prefix}${window.label}`,
+        });
+      }
+    }
+    if (monitorOptions.length > 1) {
+      const monitorRow = ownerDocument.createElement("div");
+      monitorRow.style.display = "flex";
+      monitorRow.style.alignItems = "center";
+      monitorRow.style.gap = "6px";
+      monitorRow.style.marginBottom = "8px";
+
+      const monitorLabel = ownerDocument.createElement("span");
+      monitorLabel.textContent = messages.railQuotaMonitorLabel;
+      monitorLabel.title = messages.railQuotaMonitorHint;
+      monitorLabel.style.flex = "none";
+      monitorLabel.style.fontSize = "11px";
+      monitorLabel.style.color = "color-mix(in srgb, currentColor 62%, transparent)";
+
+      const select = ownerDocument.createElement("select");
+      select.dataset.railQuotaMonitor = group.harnessId;
+      select.title = messages.railQuotaMonitorHint;
+      select.style.flex = "1";
+      select.style.minWidth = "0";
+      select.style.padding = "2px 4px";
+      select.style.border = "1px solid color-mix(in srgb, currentColor 16%, transparent)";
+      select.style.borderRadius = "6px";
+      select.style.background = "transparent";
+      select.style.color = "inherit";
+      select.style.fontSize = "11px";
+
+      const autoOption = ownerDocument.createElement("option");
+      autoOption.value = "";
+      autoOption.textContent = messages.railQuotaMonitorAuto;
+      select.append(autoOption);
+      for (const option of monitorOptions) {
+        const element = ownerDocument.createElement("option");
+        element.value = option.value;
+        element.textContent = option.label;
+        select.append(element);
+      }
+      const selectedValue = monitor
+        ? JSON.stringify({ account: monitor.account, window: monitor.window })
+        : "";
+      select.value = monitorOptions.some((option) => option.value === selectedValue)
+        ? selectedValue
+        : "";
+      select.addEventListener("change", () => {
+        const next = select.value === "" ? undefined : parseMonitorValue(select.value);
+        const nextMonitors = { ...state.monitorByHarness };
+        if (next) nextMonitors[group.harnessId] = next;
+        else Reflect.deleteProperty(nextMonitors, group.harnessId);
+        state = { ...state, monitorByHarness: nextMonitors };
+        persistState();
+        renderRail();
+      });
+
+      monitorRow.append(monitorLabel, select);
+      panel.append(monitorRow);
+    }
+
     const section = ownerDocument.createElement("div");
     if (group.accounts.length === 0) {
       const emptyEl = ownerDocument.createElement("div");
@@ -1039,7 +1387,7 @@ export function installRendererRailQuota(
       }
 
       const identityLabel = account.email ?? account.label;
-      if (identityLabel || account.plan || group.accounts.length > 1) {
+      if (identityLabel || account.plan || showsMultipleAccounts) {
         const acctHeader = ownerDocument.createElement("div");
         acctHeader.style.display = "flex";
         acctHeader.style.alignItems = "center";
@@ -1069,7 +1417,10 @@ export function installRendererRailQuota(
           acctHeader.append(planBadge);
         }
 
-        if (group.accounts.length > 1 && index === 0) {
+        const isCurrentAccount = currentAccount
+          ? rowMatchesDirectoryAccount(account, currentAccount)
+          : index === 0;
+        if (showsMultipleAccounts && isCurrentAccount) {
           const currentBadge = ownerDocument.createElement("span");
           currentBadge.textContent = messages.externalAgentAccountCurrent;
           currentBadge.style.padding = "0 5px";
@@ -1105,6 +1456,12 @@ export function installRendererRailQuota(
           topRow.style.justifyContent = "space-between";
           topRow.style.gap = "10px";
 
+          const labelWrap = ownerDocument.createElement("span");
+          labelWrap.style.display = "inline-flex";
+          labelWrap.style.alignItems = "center";
+          labelWrap.style.gap = "4px";
+          labelWrap.style.minWidth = "0";
+
           const labelEl = ownerDocument.createElement("span");
           labelEl.textContent = win.label;
           labelEl.style.fontSize = "11px";
@@ -1112,6 +1469,21 @@ export function installRendererRailQuota(
           labelEl.style.overflow = "hidden";
           labelEl.style.textOverflow = "ellipsis";
           labelEl.style.whiteSpace = "nowrap";
+          labelEl.style.minWidth = "0";
+          labelWrap.append(labelEl);
+
+          if (account === targetAccount && win.key === targetWindow?.key) {
+            const monitorBadge = ownerDocument.createElement("span");
+            monitorBadge.textContent = messages.railQuotaMonitorBadge;
+            monitorBadge.style.padding = "0 4px";
+            monitorBadge.style.fontSize = "9px";
+            monitorBadge.style.borderRadius = "999px";
+            monitorBadge.style.border =
+              "1px solid color-mix(in srgb, currentColor 22%, transparent)";
+            monitorBadge.style.color = "color-mix(in srgb, currentColor 68%, transparent)";
+            monitorBadge.style.flex = "none";
+            labelWrap.append(monitorBadge);
+          }
 
           const emptyCap = win.limit === 0;
           const remaining = emptyCap ? 0 : Math.min(100, Math.max(0, 100 - win.usedPercent));
@@ -1146,7 +1518,7 @@ export function installRendererRailQuota(
             pctEl.style.color = toneColor(tone);
           }
           rightWrap.append(pctEl);
-          topRow.append(labelEl, rightWrap);
+          topRow.append(labelWrap, rightWrap);
 
           const track = ownerDocument.createElement("div");
           track.style.height = "4px";
@@ -1222,6 +1594,30 @@ export function installRendererRailQuota(
       section.append(block);
     });
 
+    pendingAccounts.forEach((entry, index) => {
+      const block = ownerDocument.createElement("div");
+      if (group.accounts.length > 0 || index > 0) {
+        block.style.marginTop = "8px";
+        block.style.paddingTop = "8px";
+        block.style.borderTop = "1px dashed color-mix(in srgb, currentColor 11%, transparent)";
+      }
+      const acctName = ownerDocument.createElement("div");
+      acctName.textContent = entry.label;
+      acctName.title = entry.label;
+      acctName.style.fontSize = "11.5px";
+      acctName.style.fontWeight = "550";
+      acctName.style.overflow = "hidden";
+      acctName.style.textOverflow = "ellipsis";
+      acctName.style.whiteSpace = "nowrap";
+      const pending = ownerDocument.createElement("div");
+      pending.textContent = locale === "zh-CN" ? "正在获取额度…" : "Fetching quota…";
+      pending.style.marginTop = "4px";
+      pending.style.fontSize = "11px";
+      pending.style.color = "color-mix(in srgb, currentColor 55%, transparent)";
+      block.append(acctName, pending);
+      section.append(block);
+    });
+
     appendCheckinActions(section);
     panel.append(section);
     positionPopover(anchor, panel);
@@ -1267,18 +1663,10 @@ export function installRendererRailQuota(
     activeCodex = false;
     activeHarnessId = group.harnessId;
     activeButton = button;
-    if (pin) pinned = true;
+    pinned = pin;
     renderPopoverContent(group, button);
     updateButtonEmphasis();
-    const cached = checkinDirectory?.groups
-      .find((entry) => entry.harnessId === group.harnessId)
-      ?.accounts.find((entry) => entry.dailyCheckin);
-    if (
-      !checkinDirectory ||
-      (cached?.dailyCheckin &&
-        dailyCheckinClaimable(cached.dailyCheckin.today) &&
-        Date.now() - checkinLoadedAt >= 30_000)
-    ) {
+    if (!checkinDirectory || checkinDirectoryStale(checkinLoadedAt, Date.now())) {
       void reloadCheckinDirectory(false);
     }
   };
@@ -1290,6 +1678,7 @@ export function installRendererRailQuota(
     const contentKey = [
       "codex",
       locale,
+      state.codexMonitorWindow,
       quota.title,
       quota.refreshing ? "1" : "0",
       quota.observedAt ?? "",
@@ -1360,7 +1749,63 @@ export function installRendererRailQuota(
     actions.append(refreshBtn, accountsBtn);
     header.append(titleWrap, actions);
     panel.append(header);
-    appendCodexQuotaDetails(ownerDocument, panel, quota, locale);
+
+    const codexWindows = codexQuotaWindows(quota.credits, locale);
+    const seenWindowKeys = new Set<string>();
+    const monitorChoices = codexWindows.filter((window) => {
+      if (seenWindowKeys.has(window.key)) return false;
+      seenWindowKeys.add(window.key);
+      return true;
+    });
+    if (monitorChoices.length > 1) {
+      const monitorRow = ownerDocument.createElement("div");
+      monitorRow.style.display = "flex";
+      monitorRow.style.alignItems = "center";
+      monitorRow.style.gap = "6px";
+      monitorRow.style.marginBottom = "8px";
+      const monitorLabel = ownerDocument.createElement("span");
+      monitorLabel.textContent = messages.railQuotaMonitorLabel;
+      monitorLabel.title = messages.railQuotaMonitorHint;
+      monitorLabel.style.flex = "none";
+      monitorLabel.style.fontSize = "11px";
+      monitorLabel.style.color = "color-mix(in srgb, currentColor 62%, transparent)";
+      const select = ownerDocument.createElement("select");
+      select.dataset.railQuotaMonitor = "codex";
+      select.title = messages.railQuotaMonitorHint;
+      select.style.flex = "1";
+      select.style.minWidth = "0";
+      select.style.padding = "2px 4px";
+      select.style.border = "1px solid color-mix(in srgb, currentColor 16%, transparent)";
+      select.style.borderRadius = "6px";
+      select.style.background = "transparent";
+      select.style.color = "inherit";
+      select.style.fontSize = "11px";
+      const autoOption = ownerDocument.createElement("option");
+      autoOption.value = "";
+      autoOption.textContent = messages.railQuotaMonitorAutoWindow;
+      select.append(autoOption);
+      for (const window of monitorChoices) {
+        const option = ownerDocument.createElement("option");
+        option.value = window.key;
+        option.textContent = window.label;
+        select.append(option);
+      }
+      select.value = monitorChoices.some((window) => window.key === state.codexMonitorWindow)
+        ? state.codexMonitorWindow
+        : "";
+      select.addEventListener("change", () => {
+        state = { ...state, codexMonitorWindow: select.value };
+        persistState();
+        renderRail();
+      });
+      monitorRow.append(monitorLabel, select);
+      panel.append(monitorRow);
+    }
+
+    appendCodexQuotaDetails(ownerDocument, panel, quota, locale, {
+      ...(state.codexMonitorWindow ? { monitoredKey: state.codexMonitorWindow } : {}),
+      monitoredBadge: messages.railQuotaMonitorBadge,
+    });
     positionPopover(anchor, panel);
   };
 
@@ -1438,20 +1883,34 @@ export function installRendererRailQuota(
       lastRailRenderKey = null;
     }
 
-    const codexKey = sidebarCodex
-      ? [
-          sidebarCodex.title,
-          sidebarCodex.refreshing ? "1" : "0",
-          sidebarCodex.observedAt ?? "",
-          sidebarCodex.credits?.usedPercent ?? "",
-          sidebarCodex.credits?.resetCredits?.availableCount ?? "",
-        ].join(":")
-      : "";
+    const codexSummary = sidebarCodex
+      ? codexRingSummary(sidebarCodex, locale, state.codexMonitorWindow)
+      : null;
+    const codexKey =
+      sidebarCodex && codexSummary
+        ? [
+            sidebarCodex.title,
+            sidebarCodex.refreshing ? "1" : "0",
+            sidebarCodex.observedAt ?? "",
+            sidebarCodex.credits?.usedPercent ?? "",
+            sidebarCodex.credits?.resetCredits?.availableCount ?? "",
+            state.codexMonitorWindow,
+            codexSummary.remainingPercent,
+            codexSummary.summaryText,
+          ].join(":")
+        : "";
     const renderKey = [
       locale,
       codexKey,
       ...externalGroups.map((group) => {
-        const summary = primaryRingSummary(group, locale);
+        const directory = directoryAccountsByHarness.get(group.harnessId) ?? [];
+        const summary = primaryRingSummary(
+          group,
+          locale,
+          state.monitorByHarness[group.harnessId],
+          currentAccountsByHarness.get(group.harnessId),
+          directory,
+        );
         const plugin = pluginFor(group.harnessId);
         return [
           group.harnessId,
@@ -1459,10 +1918,13 @@ export function installRendererRailQuota(
           summary.remainingPercent,
           summary.tone,
           summary.summaryText,
-          group.accounts.length,
+          group.accounts.length + uncoveredDirectoryAccounts(group.accounts, directory).length,
+          directory.map((entry) => entry.label).join(","),
           refreshingHarnesses.has(group.harnessId) ? "1" : "0",
           plugin?.icon?.length ?? 0,
           state.updatedAtByHarness[group.harnessId] ?? 0,
+          state.monitorByHarness[group.harnessId]?.account ?? "",
+          state.monitorByHarness[group.harnessId]?.window ?? "",
         ].join(":");
       }),
     ].join("|");
@@ -1486,7 +1948,8 @@ export function installRendererRailQuota(
     let refreshedCodex: HTMLButtonElement | null = null;
 
     if (sidebarCodex) {
-      const summary = codexRingSummary(sidebarCodex, locale);
+      const summary =
+        codexSummary ?? codexRingSummary(sidebarCodex, locale, state.codexMonitorWindow);
       const button = ownerDocument.createElement("button");
       button.type = "button";
       button.setAttribute(CODEX_QUOTA_BUTTON_ATTRIBUTE, "1");
@@ -1535,13 +1998,13 @@ export function installRendererRailQuota(
         activeHarnessId = null;
         activeCodex = true;
         activeButton = button;
-        if (pin) pinned = true;
+        pinned = pin;
         renderCodexPopover(codexRail, button);
         updateButtonEmphasis();
       };
       button.addEventListener("pointerenter", () => {
-        if (dragController?.isDragging) return;
-        if (!pinned || !activeCodex) openCodex(false);
+        if (dragController?.isDragging || pinned) return;
+        openCodex(false);
       });
       button.addEventListener("pointerleave", () => {
         if (dragController?.isDragging) return;
@@ -1562,7 +2025,16 @@ export function installRendererRailQuota(
     }
 
     for (const group of externalGroups) {
-      const summary = primaryRingSummary(group, locale);
+      const directory = directoryAccountsByHarness.get(group.harnessId) ?? [];
+      const summary = primaryRingSummary(
+        group,
+        locale,
+        state.monitorByHarness[group.harnessId],
+        currentAccountsByHarness.get(group.harnessId),
+        directory,
+      );
+      const visibleAccounts =
+        group.accounts.length + uncoveredDirectoryAccounts(group.accounts, directory).length;
       const button = ownerDocument.createElement("button");
       button.type = "button";
       button.dataset.railQuotaHarness = group.harnessId;
@@ -1613,9 +2085,9 @@ export function installRendererRailQuota(
       ringWrap.append(iconWrap);
       button.append(ringWrap);
 
-      if (group.accounts.length > 1) {
+      if (visibleAccounts > 1) {
         const countDot = ownerDocument.createElement("span");
-        countDot.textContent = String(group.accounts.length);
+        countDot.textContent = String(visibleAccounts);
         countDot.setAttribute("aria-hidden", "true");
         countDot.style.position = "absolute";
         countDot.style.right = "1px";
@@ -1636,10 +2108,8 @@ export function installRendererRailQuota(
       }
 
       button.addEventListener("pointerenter", () => {
-        if (dragController?.isDragging) return;
-        if (!pinned || activeHarnessId !== group.harnessId) {
-          openPopoverFor(group, button, false);
-        }
+        if (dragController?.isDragging || pinned) return;
+        openPopoverFor(group, button, false);
       });
       button.addEventListener("pointerleave", () => {
         if (dragController?.isDragging) return;
@@ -1738,12 +2208,20 @@ export function installRendererRailQuota(
     if (!client) return;
     void refreshPinnedHarnesses(client, true);
   };
+  /** Follow the account marked Current as soon as Settings changes it. */
+  const onDirectoryChanged = (): void => {
+    if (disposed) return;
+    const client = options.getAccountClient();
+    if (!client) return;
+    void syncInstalledHarnesses(client);
+  };
   if (typeof ownerDocument.addEventListener === "function") {
     ownerDocument.addEventListener("pointerdown", onDocumentPointerDown, true);
     ownerDocument.addEventListener("keydown", onKeyDown, true);
   }
   if (typeof ownerWindow.addEventListener === "function") {
     ownerWindow.addEventListener(ACCOUNT_AUTO_SWITCH_APPLIED_EVENT, onAutoSwitchApplied);
+    ownerWindow.addEventListener(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT, onDirectoryChanged);
   }
 
   // Render persisted icons immediately on mount (zero flicker), then sync in background.
@@ -1775,6 +2253,8 @@ export function installRendererRailQuota(
         ownerWindow.clearInterval(periodicTimer);
         periodicTimer = null;
       }
+      for (const timer of missingRefreshTimers.values()) ownerWindow.clearTimeout(timer);
+      missingRefreshTimers.clear();
       clearCloseTimer();
       closePopover();
       if (typeof ownerDocument.removeEventListener === "function") {
@@ -1783,6 +2263,10 @@ export function installRendererRailQuota(
       }
       if (typeof ownerWindow.removeEventListener === "function") {
         ownerWindow.removeEventListener(ACCOUNT_AUTO_SWITCH_APPLIED_EVENT, onAutoSwitchApplied);
+        ownerWindow.removeEventListener(
+          HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT,
+          onDirectoryChanged,
+        );
       }
       dragController?.dispose();
       dragController = null;

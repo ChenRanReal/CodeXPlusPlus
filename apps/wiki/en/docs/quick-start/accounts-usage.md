@@ -21,6 +21,13 @@ Open **codexplus Settings → Accounts** to check live plan allowances and prepa
 - **View toggle**: Switch between **Remaining** and **Used** percentages with local reset countdowns.
 - **Email masking**: Click the eye icon in the toolbar to mask email addresses (`al****ce@example.com`) across the page before sharing screenshots.
 
+## Left rail quota rings
+
+The left navigation shows one ring per agent that reports quota; hover or click it to see every account for that agent.
+
+- **Follows the current account**: The ring is calculated from the account marked **Current** in that agent's directory, and updates as soon as you change it in Settings.
+- **Pinned monitor target**: The **Monitored** selector at the top of the popover chooses which account and quota window the ring follows (for example, the main account's Gemini weekly limit). The choice is saved locally and survives restarts; **Auto** keeps following the current account's tightest window.
+
 ## Import Codex / Grok credentials into Pi
 
 If you are already signed in to Codex or Grok via OAuth on your machine, you can share those credentials with Pi in one click:

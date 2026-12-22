@@ -156,6 +156,29 @@ export class AntigravityAccountStore {
     });
   }
 
+  /** Saved credential for one directory account. Does not touch the live keyring slot. */
+  async readSavedCredential(accountId: string): Promise<string | null> {
+    return this.#run(async () => {
+      const file = this.#read();
+      if (!file.accounts.some((account) => account.id === accountId)) return null;
+      const secret = await this.#keyring.read(vaultTarget(accountId)).catch(() => null);
+      return secret && isValidAntigravityPayload(secret) ? secret : null;
+    });
+  }
+
+  /** Persist a refreshed saved credential without changing the live login. */
+  async writeSavedCredential(accountId: string, secret: string): Promise<void> {
+    await this.#run(async () => {
+      if (!isValidAntigravityPayload(secret)) return;
+      const file = this.#read();
+      const account = file.accounts.find((entry) => entry.id === accountId);
+      if (!account) return;
+      const email = extractAntigravityEmail(secret);
+      if (email && email.toLowerCase() !== account.email.toLowerCase()) return;
+      await this.#keyring.write(vaultTarget(accountId), secret);
+    });
+  }
+
   /**
    * Inspects every saved Antigravity account in order (current first, then others) while
    * keeping keyring operations strictly serialized. For each non-current account, its saved

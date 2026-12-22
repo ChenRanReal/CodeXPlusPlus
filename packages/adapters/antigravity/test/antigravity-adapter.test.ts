@@ -2118,6 +2118,90 @@ describe("inspection and errors", () => {
       await adapter.close();
     }
   });
+
+  it("reads each saved account quota from its own file token without changing the live login", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "agy-quota-accounts-"));
+    directories.push(home);
+    const windows = process.platform === "win32";
+    const command = path.join(home, windows ? "agy.cmd" : "agy");
+    const script = path.join(home, "fake-agy.cjs");
+    await writeFile(
+      script,
+      `const fs = require("node:fs");
+const path = require("node:path");
+const args = process.argv.slice(2);
+const logIndex = args.indexOf("--log-file");
+const logPath = logIndex >= 0 ? args[logIndex + 1] : "";
+const profile = process.env.USERPROFILE || process.env.HOME || "";
+const tokenPath = path.join(profile, ".gemini", "antigravity-cli", "antigravity-oauth-token");
+const token = JSON.parse(fs.readFileSync(tokenPath, "utf8"));
+const email = token.id_token_email;
+if (logPath) fs.writeFileSync(logPath, "applyAuthResult: email=" + email + ", source=file\\n");
+if (email === "free@gmail.com") {
+  console.error("Eligibility check failed: Your current account is not eligible for Antigravity.");
+  process.exit(1);
+}
+const remaining = email === "pro@gmail.com" ? 1 : 0.3;
+process.stdout.write(JSON.stringify({
+  status: "SUCCESS",
+  command: {
+    name: "usage",
+    data: { groups: [{ name: "Gemini Models", buckets: [{ window: "weekly", remaining_fraction: remaining }] }] },
+  },
+}) + "\\n");
+`,
+    );
+    await writeFile(
+      command,
+      windows ? `@echo off\r\nnode "${script}" %*\r\n` : `#!/bin/sh\nexec node '${script}' "$@"\n`,
+    );
+    if (!windows) await chmod(command, 0o755);
+
+    const live = JSON.stringify({ id_token_email: "live@gmail.com", token: "tok-live" });
+    const entries = new Map<string, string>([[ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET, live]]);
+    const store = new AntigravityAccountStore(
+      home,
+      {
+        async read(target) {
+          return entries.get(target) ?? null;
+        },
+        async write(target, secret) {
+          entries.set(target, secret);
+        },
+        async delete(target) {
+          entries.delete(target);
+        },
+      },
+      "win32",
+    );
+    const current = (await store.list())[0]!;
+    await store.beginLogin("agy.exe", {}, (() => ({ unref() {} })) as never);
+    entries.set(
+      ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET,
+      JSON.stringify({ id_token_email: "pro@gmail.com", token: "tok-pro" }),
+    );
+    await store.list();
+    await store.beginLogin("agy.exe", {}, (() => ({ unref() {} })) as never);
+    entries.set(
+      ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET,
+      JSON.stringify({ id_token_email: "free@gmail.com", token: "tok-free" }),
+    );
+    await store.list();
+    await store.select(current.id);
+    const nativeBefore = entries.get(ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET);
+
+    const { adapter } = fixture({ command, accountStore: store });
+    try {
+      const accounts = await adapter.inspectAccounts();
+      expect(accounts.map((account) => [account.email, account.credits?.usedPercent])).toEqual([
+        ["live@gmail.com", 70],
+        ["pro@gmail.com", 0],
+      ]);
+      expect(entries.get(ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET)).toBe(nativeBefore);
+    } finally {
+      await adapter.close();
+    }
+  });
 });
 
 describe("Antigravity foreground native commits", () => {

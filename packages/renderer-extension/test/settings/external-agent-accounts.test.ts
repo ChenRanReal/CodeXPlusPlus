@@ -8,8 +8,26 @@ import {
 } from "@codexplus/shared-contracts";
 
 import { createAccountsSettingsPage } from "../../src/settings/accounts-page.js";
+import {
+  checkinDirectoryStale,
+  visibleDailyCheckinToday,
+} from "../../src/settings/external-agent-accounts.js";
 import { createHarnessAccounts } from "../../src/settings/harness-accounts.js";
 import { rendererSettingsMessages } from "../../src/settings/localization.js";
+
+describe("daily check-in cache", () => {
+  const claimed = { status: "claimed" as const, credits: 100 };
+  const midnight = Date.parse("2026-12-15T16:00:00.000Z");
+
+  it("drops yesterday's signed result after Beijing midnight and reloads a finished cache", () => {
+    expect(checkinDirectoryStale(midnight - 1_000, midnight + 1_000)).toBe(true);
+    expect(visibleDailyCheckinToday(claimed, midnight - 1_000, midnight + 1_000)).toBeUndefined();
+    expect(checkinDirectoryStale(midnight + 1_000, midnight + 10_000)).toBe(false);
+    expect(visibleDailyCheckinToday(claimed, midnight + 1_000, midnight + 10_000)).toEqual(claimed);
+    expect(checkinDirectoryStale(midnight + 1_000, midnight + 31_000)).toBe(true);
+    expect(checkinDirectoryStale(0, midnight)).toBe(true);
+  });
+});
 
 function makeDirectoryResult(
   overrides?: Partial<HarnessAccountDirectoryListResult>,

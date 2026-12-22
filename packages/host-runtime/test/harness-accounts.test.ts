@@ -193,6 +193,47 @@ describe("read-only Harness accounts", () => {
     expect(listHarnessAccountSources([ready], []).sources).toHaveLength(1);
   });
 
+  it("stores a multi-account result that finishes after the inspection timeout", async () => {
+    vi.useFakeTimers();
+    try {
+      let resolveAccounts: (rows: HarnessAccountSnapshot[]) => void = () => undefined;
+      const inspectAccounts = vi.fn(
+        () =>
+          new Promise<HarnessAccountSnapshot[]>((resolve) => {
+            resolveAccounts = resolve;
+          }),
+      );
+      const ready = Object.assign(adapter("pi"), { inspectAccounts });
+      const cache = new HarnessAccountInspectionCache(15_000);
+      const wallet = {
+        label: "one",
+        balance: { amount: 3, currency: "USD" },
+      } satisfies HarnessAccountSnapshot;
+      const other = {
+        label: "two",
+        balance: { amount: 1, currency: "USD" },
+      } satisfies HarnessAccountSnapshot;
+      const first = cache.inspect(ready, []);
+      await vi.advanceTimersByTimeAsync(120_000);
+      await expect(first).resolves.toEqual({
+        harnessId: "pi",
+        harnessName: "pi",
+        account: null,
+      });
+      resolveAccounts([wallet, other]);
+      await vi.advanceTimersByTimeAsync(0);
+      await expect(cache.inspect(ready, [])).resolves.toEqual({
+        harnessId: "pi",
+        harnessName: "pi",
+        account: wallet,
+        accounts: [wallet, other],
+      });
+      expect(inspectAccounts).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("bounds unresponsive plugins and rejects malformed or secret-bearing snapshots", async () => {
     const hung = Object.assign(adapter("hung-agent"), {
       inspectAccount: () => new Promise<null>(() => undefined),

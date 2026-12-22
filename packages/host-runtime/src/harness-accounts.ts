@@ -12,7 +12,12 @@ import {
 } from "@codexplus/shared-contracts";
 
 const DEFAULT_ACCOUNT_INSPECTION_TIMEOUT_MS = 12_000;
-const DEFAULT_MULTI_ACCOUNT_INSPECTION_TIMEOUT_MS = 45_000;
+/**
+ * Serial multi-account reads (Antigravity runs `agy usage` once per saved account)
+ * do not finish in 45s. The caller still returns at this bound;
+ * a later completion replaces the empty timeout result in the inspection cache.
+ */
+const DEFAULT_MULTI_ACCOUNT_INSPECTION_TIMEOUT_MS = 120_000;
 const DEFAULT_ACCOUNT_CACHE_TTL_MS = 15_000;
 
 function harnessName(
@@ -41,42 +46,82 @@ export function listHarnessAccountSources(
   });
 }
 
+function emptyInspection(
+  adapter: HarnessAdapter,
+  descriptors: readonly HarnessPluginDescriptor[],
+): HarnessAccountInspectResult {
+  return harnessAccountInspectResultSchema.parse({
+    harnessId: adapter.harnessId,
+    harnessName: harnessName(adapter.harnessId, descriptors),
+    account: null,
+  });
+}
+
+function inspectionFromValue(
+  adapter: HarnessAdapter,
+  descriptors: readonly HarnessPluginDescriptor[],
+  value: unknown,
+): HarnessAccountInspectResult {
+  const accounts = projectAccountSnapshots(value);
+  return harnessAccountInspectResultSchema.parse({
+    harnessId: adapter.harnessId,
+    harnessName: harnessName(adapter.harnessId, descriptors),
+    account: accounts[0] ?? null,
+    ...(accounts.length > 1 ? { accounts } : {}),
+  });
+}
+
+export function reportedAccountCount(result: HarnessAccountInspectResult | undefined): number {
+  if (!result) return 0;
+  return result.accounts?.length ?? (result.account ? 1 : 0);
+}
+
 /** A failed, unsupported, or malformed plugin produces an empty result without leaking diagnostics. */
 export async function inspectHarnessAccount(
   adapter: HarnessAdapter,
   descriptors: readonly HarnessPluginDescriptor[],
   timeoutMs?: number,
+  observer?: {
+    readonly onLateResult?: (result: HarnessAccountInspectResult) => void;
+  },
 ): Promise<HarnessAccountInspectResult> {
   const effectiveTimeoutMs =
     timeoutMs ??
     (adapter.inspectAccounts
       ? DEFAULT_MULTI_ACCOUNT_INSPECTION_TIMEOUT_MS
       : DEFAULT_ACCOUNT_INSPECTION_TIMEOUT_MS);
-  const identity = {
-    harnessId: adapter.harnessId,
-    harnessName: harnessName(adapter.harnessId, descriptors),
-  };
   if (!adapter.inspectAccount && !adapter.inspectAccounts) {
-    return harnessAccountInspectResultSchema.parse({ ...identity, account: null });
+    return emptyInspection(adapter, descriptors);
   }
+  const work = Promise.resolve().then(async (): Promise<unknown> =>
+    adapter.inspectAccounts ? adapter.inspectAccounts() : adapter.inspectAccount?.(),
+  );
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const value = await Promise.race([
-      Promise.resolve().then(async (): Promise<unknown> =>
-        adapter.inspectAccounts ? adapter.inspectAccounts() : adapter.inspectAccount?.(),
-      ),
-      new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), effectiveTimeoutMs);
+    const raced = await Promise.race([
+      work.then((value) => ({ status: "done" as const, value })),
+      new Promise<{ status: "timeout" }>((resolve) => {
+        timer = setTimeout(() => resolve({ status: "timeout" }), effectiveTimeoutMs);
       }),
     ]);
-    const accounts = projectAccountSnapshots(value);
-    return harnessAccountInspectResultSchema.parse({
-      ...identity,
-      account: accounts[0] ?? null,
-      ...(accounts.length > 1 ? { accounts } : {}),
-    });
+    if (raced.status === "timeout") {
+      if (observer?.onLateResult) {
+        void work.then(
+          (value) => {
+            try {
+              observer.onLateResult?.(inspectionFromValue(adapter, descriptors, value));
+            } catch {
+              /* A late malformed snapshot must not surface after the caller moved on. */
+            }
+          },
+          () => undefined,
+        );
+      }
+      return emptyInspection(adapter, descriptors);
+    }
+    return inspectionFromValue(adapter, descriptors, raced.value);
   } catch {
-    return harnessAccountInspectResultSchema.parse({ ...identity, account: null });
+    return emptyInspection(adapter, descriptors);
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }
@@ -116,6 +161,7 @@ interface CachedHarnessAccountInspection {
 export class HarnessAccountInspectionCache {
   readonly #results = new Map<HarnessId, CachedHarnessAccountInspection>();
   readonly #flights = new Map<HarnessId, Promise<HarnessAccountInspectResult>>();
+  readonly #generations = new Map<HarnessId, object>();
 
   constructor(
     private readonly ttlMs = DEFAULT_ACCOUNT_CACHE_TTL_MS,
@@ -133,14 +179,27 @@ export class HarnessAccountInspectionCache {
     }
     const active = this.#flights.get(adapter.harnessId);
     if (!refresh && active) return active;
-    const flight = inspectHarnessAccount(adapter, descriptors)
+    const generation = {};
+    this.#generations.set(adapter.harnessId, generation);
+    let lateResultArrived = false;
+    const remember = (result: HarnessAccountInspectResult): void => {
+      if (this.#generations.get(adapter.harnessId) !== generation) return;
+      this.#results.set(adapter.harnessId, {
+        result,
+        freshUntil: this.now() + this.ttlMs,
+      });
+    };
+    const flight = inspectHarnessAccount(adapter, descriptors, undefined, {
+      onLateResult: (result) => {
+        if (reportedAccountCount(result) === 0) return;
+        lateResultArrived = true;
+        remember(result);
+      },
+    })
       .then((result) => {
-        if (this.#flights.get(adapter.harnessId) === flight) {
-          this.#results.set(adapter.harnessId, {
-            result,
-            freshUntil: this.now() + this.ttlMs,
-          });
-        }
+        // A timeout returns no accounts before the probe finishes. Keep the late
+        // result, but a completed read of no accounts still clears the previous one.
+        if (!(lateResultArrived && reportedAccountCount(result) === 0)) remember(result);
         return result;
       })
       .finally(() => {

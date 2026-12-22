@@ -14,6 +14,14 @@ export interface PersistedRailQuotaHarness {
   readonly pluginVersion: string;
 }
 
+/** The account and quota window a Harness ring follows. */
+export interface PersistedRailQuotaMonitor {
+  /** Snapshot identity (email, label, or directory account ID). */
+  readonly account: string;
+  /** Stable quota window key; empty follows the account's tightest window. */
+  readonly window: string;
+}
+
 export interface PersistedRailQuotaState {
   readonly version: 1;
   /** Installed plugin versions when capability discovery last completed. */
@@ -26,6 +34,10 @@ export interface PersistedRailQuotaState {
   readonly updatedAtByHarness: Readonly<Record<string, number>>;
   /** User-defined vertical display order of Harness IDs in the left navigation rail. */
   readonly harnessOrder: readonly string[];
+  /** Per-Harness ring target; a missing entry follows the current account's tightest window. */
+  readonly monitorByHarness: Readonly<Record<string, PersistedRailQuotaMonitor>>;
+  /** Codex ring window. Empty follows the tightest of the 5-hour and weekly limits. */
+  readonly codexMonitorWindow: string;
 }
 
 export function emptyPersistedRailQuotaState(): PersistedRailQuotaState {
@@ -36,6 +48,8 @@ export function emptyPersistedRailQuotaState(): PersistedRailQuotaState {
     snapshotsByHarness: {},
     updatedAtByHarness: {},
     harnessOrder: [],
+    monitorByHarness: {},
+    codexMonitorWindow: "",
   };
 }
 
@@ -113,6 +127,19 @@ export function readPersistedRailQuotaState(
       }
     }
 
+    const monitorByHarness: Record<string, PersistedRailQuotaMonitor> = {};
+    if (isRecord(parsed.monitorByHarness)) {
+      for (const [harnessId, value] of Object.entries(parsed.monitorByHarness)) {
+        if (!harnessId || !isRecord(value)) continue;
+        const account = typeof value.account === "string" ? value.account.trim() : "";
+        const window = typeof value.window === "string" ? value.window.trim() : "";
+        if (!account) continue;
+        monitorByHarness[harnessId] = { account, window };
+      }
+    }
+    const codexMonitorWindow =
+      typeof parsed.codexMonitorWindow === "string" ? parsed.codexMonitorWindow.trim() : "";
+
     return {
       version: 1,
       pluginVersions,
@@ -120,6 +147,8 @@ export function readPersistedRailQuotaState(
       snapshotsByHarness,
       updatedAtByHarness,
       harnessOrder,
+      monitorByHarness,
+      codexMonitorWindow,
     };
   } catch {
     return emptyPersistedRailQuotaState();
@@ -301,11 +330,23 @@ export function pruneRailQuotaStateToInstalled(
       installedHarnessIds.has(harnessId),
     ),
   );
+  const monitorByHarness = Object.fromEntries(
+    Object.entries(state.monitorByHarness).filter(([harnessId]) =>
+      installedHarnessIds.has(harnessId),
+    ),
+  );
   if (
     supportedHarnesses.length === state.supportedHarnesses.length &&
     Object.keys(snapshotsByHarness).length === Object.keys(state.snapshotsByHarness).length &&
-    Object.keys(updatedAtByHarness).length === Object.keys(state.updatedAtByHarness).length
+    Object.keys(updatedAtByHarness).length === Object.keys(state.updatedAtByHarness).length &&
+    Object.keys(monitorByHarness).length === Object.keys(state.monitorByHarness).length
   )
     return state;
-  return { ...state, supportedHarnesses, snapshotsByHarness, updatedAtByHarness };
+  return {
+    ...state,
+    supportedHarnesses,
+    snapshotsByHarness,
+    updatedAtByHarness,
+    monitorByHarness,
+  };
 }

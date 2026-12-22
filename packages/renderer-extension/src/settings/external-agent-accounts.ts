@@ -26,9 +26,13 @@ import type { RendererSettingsMessages } from "./localization.js";
 export const HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT =
   "codexplus:harness-account-directory-changed";
 
-export function dispatchHarnessAccountDirectoryChanged(): void {
+export function dispatchHarnessAccountDirectoryChanged(harnessId?: string): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT));
+  window.dispatchEvent(
+    new CustomEvent(HARNESS_ACCOUNT_DIRECTORY_CHANGED_EVENT, {
+      ...(harnessId ? { detail: { harnessId } } : {}),
+    }),
+  );
 }
 
 export interface RendererAgentAccountClient {
@@ -79,6 +83,30 @@ const finishedCheckin = new Set<HarnessDailyCheckinResult["status"]>([
   "claimed",
   "alreadySigned",
 ]);
+const CHECKIN_DIRECTORY_MAX_AGE_MS = 30_000;
+const CHINA_OFFSET_MS = 8 * 3_600_000;
+
+/** Beijing calendar day, matching the check-in scheduler. */
+export function chinaCalendarDay(now: number): string {
+  return new Date(now + CHINA_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** A finished result from an earlier Beijing day is not today's check-in. */
+export function checkinDirectoryStale(loadedAt: number, now: number): boolean {
+  if (!(loadedAt > 0)) return true;
+  if (chinaCalendarDay(loadedAt) !== chinaCalendarDay(now)) return true;
+  return now - loadedAt >= CHECKIN_DIRECTORY_MAX_AGE_MS;
+}
+
+/** Hide a cached result once Beijing time has moved to the next day. */
+export function visibleDailyCheckinToday<T>(
+  today: T | undefined,
+  loadedAt: number,
+  now: number,
+): T | undefined {
+  if (loadedAt > 0 && chinaCalendarDay(loadedAt) !== chinaCalendarDay(now)) return undefined;
+  return today;
+}
 
 /** The account-card sentence for today's check-in result. */
 export function formatDailyCheckinStatus(
@@ -183,7 +211,7 @@ export function createExternalAgentDirectory(
       const result = await action();
       if (signal.aborted) return false;
       groups = result.groups;
-      dispatchHarnessAccountDirectoryChanged();
+      dispatchHarnessAccountDirectoryChanged(harnessId);
       if (successNotice) noticeByHarness.set(harnessId, successNotice);
       if (refreshQuota) onMutated?.();
       return true;

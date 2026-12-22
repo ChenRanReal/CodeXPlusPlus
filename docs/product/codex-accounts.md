@@ -49,7 +49,10 @@ ChatGPT 登录的 Codex 订阅额度耗尽时，Desktop 在 Renderer 中用两�
 
 ## 左侧导航栏外部 Harness 剩余额度
 
-Codex Desktop 左侧导航会为每一个已上报实时额度或余额的外部 Harness（如 Antigravity CLI、Cursor CLI、DeepSeek Harness、Qoder CN、Grok 等）分别渲染独立的环形进度图标（圆环内为各产品图标，多账号 Harness 在右下角标注账号数；不重复展示 Codex 原生额度）。窄图标栏还在时，圆环排在栏底、原生 Codex 额度圆环上方；图标栏取消后，圆环改排在侧栏导航列表末尾，位于任务看板和 CodeX++ 设置之下。悬停或点击某个 Harness 图标会向右侧展开该 Harness 的专属浮层，列出该智能体下所有账号的剩余额度条、重置倒计时或预付费余额（自动过滤有实际额度时的 `0 / 0` 空上限占位），并提供一键刷新与跳转「设置 → 账号」入口，无需在对话中切换模型即可随时查看。共享 Host 桥接并发转发所有 `codexplus/harness/accounts/*` 查询，避免慢查询阻塞其他智能体图标的加载。
+Codex Desktop 左侧导航会为每一个已上报实时额度或余额的外部 Harness（如 Antigravity CLI、Cursor CLI、DeepSeek Harness、Qoder CN、Grok 等）分别渲染独立的环形进度图标（圆环内为各产品图标，多账号 Harness 在右下角标注账号数；不重复展示 Codex 原生额度）。窄图标栏还在时，圆环排在栏底、原生 Codex 额度圆环上方；图标栏取消后，圆环改排在侧栏导航列表末尾，位于任务看板和 CodeX++ 设置之下。悬停某个额度图标会展开该 Harness 的专属浮层；鼠标移开后浮层关闭，移到另一个额度图标则切换过去。点击某个额度图标会固定该浮层，鼠标再移动也不会切换或关闭，直到点击浮层和图标以外的空白处；再次点击同一个已固定图标也会关闭。浮层列出该智能体下所有账号的剩余额度条、重置倒计时或预付费余额（自动过滤有实际额度时的 `0 / 0` 空上限占位），并提供一键刷新与跳转「设置 → 账号」入口，无需在对话中切换模型即可随时查看。账号目录里还有未返回额度的账号时，浮层先列出这些账号；目录显示名和额度快照身份不一致时，仍按目录账号 ID、当前账号或剩余名额把它们认成同一账号，不重复列出。一次检查若只带回当前账号，其他账号保留上一次的剩余额度，并在后台继续补查。共享 Host 桥接并发转发所有 `codexplus/harness/accounts/*` 查询，避免慢查询阻塞其他智能体图标的加载。
+
+- **圆环跟随默认账号**：默认按 Harness 自己的「当前」账号计算圆环，而不是盲目使用本次查询返回的第一行；账号目录变化（在设置页「设为当前」）会立即同步到圆环，当前账号的额度查询失败时也不会被轮换到子账号的结果替代。多账号时圆环提示同时显示所跟随的账号身份。
+- **按 Harness 固定监控目标**：浮层顶部的「默认监控」下拉可选择该 Harness 圆环跟随的账号与额度窗口（例如「主账号 · Gemini 模型 · 周额度」），选择会随额度快照一起持久化到 `localStorage`，重启后仍生效；「自动」保持跟随当前账号及其最紧张窗口。所选窗口在浮层额度条上标注「监控中」，账号不存在或窗口消失时按当前账号 / 最紧张窗口兜底，不清除已保存的选择。
 
 ## 外部智能体的多个账号与统一视图
 
@@ -59,7 +62,7 @@ Codex Desktop 左侧导航会为每一个已上报实时额度或余额的外部
 - 支持多账号的外部智能体在分组标题栏提供「添加账号」入口，行内提供「设为当前」「移除」；只读原生登录（如 Codex、Cursor、Qoder 等）以相同分组卡片呈现账号身份、套餐、重置卡（若有）与实时额度/余额。
 - 底部保留可折叠的「账号切换如何影响会话？」说明；新建会话使用标为当前的账号，已有或运行中的会话保持启动时的账号和配置目录。
 
-- **Antigravity CLI（agy）**：自动收编系统凭据库中的当前 `gemini:antigravity` 登录；添加新账号前将当前凭据备份到系统凭据库独立槽位，启动原生 `agy` 登录流程并识别新登录邮箱；切换账号时通过系统凭据库切换激活项，取消待登录时自动恢复原账号，明文令牌不落盘到 `accounts.json`。账号页通过 `inspectAccounts()` 按序串行查询所有已保存账号的实时剩余额度（先查当前账号，再通过单次合并读写的钥匙串操作临时切入其余账号槽位查询并立即恢复原激活凭据，并对非当前账号做 120 秒结果缓存且在有活跃 Turn 时跳过切换），无需手动切换即可一并查看各账号剩余额度。
+- **Antigravity CLI（agy）**：自动收编系统凭据库中的当前 `gemini:antigravity` 登录；添加新账号前将当前凭据备份到系统凭据库独立槽位，启动原生 `agy` 登录流程并识别新登录邮箱；切换账号时通过系统凭据库切换激活项，取消待登录时自动恢复原账号，明文令牌不落盘到 `accounts.json`。账号页通过 `inspectAccounts()` 按序串行查询所有已保存账号的实时剩余额度：每个账号把该账号自己的保存凭据写到独立临时目录的 `antigravity-oauth-token`，并用 `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` 启动 `agy usage`。查询只认日志里实际登录的邮箱，失败的账号不套用其他账号的额度。这条路径不读写 `gemini:antigravity` 或 `gemini:antigravity-unified`，也不切换当前登录。非当前账号的成功结果缓存 120 秒。
 - **Grok Build**：收编本机 `~/.grok`（读取 `auth.json` 中的真实登录邮箱），支持通过独立 `GROK_HOME` 目录运行原生 `grok login` 添加与切换多个账号。
 - **Qoder / Qoder CN**：自动收编 `~/.qoder` / `~/.qoder-cn`（额度快照可用时自动补全真实邮箱展示），支持通过 `QODER_CONFIG_DIR` + `QODER_CLI_HOME`（CN 为 `QODERCN_CONFIG_DIR` + `QODERCN_CLI_HOME`）隔离配置目录运行原生 `--config-dir <dir> login` 添加与切换多个账号。
 - **Cursor CLI**：保留本机原生 Cursor 登录（额度快照可用时自动展示登录邮箱），支持添加多个独立 `CURSOR_API_KEY` 账号并按当前激活项注入会话环境。
@@ -112,7 +115,7 @@ SSH 维持远端原生单账号，不传输本地凭据。
 
 左侧导航为每个已安装且支持额度/余额查询的外部 Harness 渲染独立的环形图标。窄图标栏还在时，圆环在栏底、原生 Codex 圆环上方，不重复展示当前 Codex 账号。图标栏取消后，圆环横向排在侧栏导航列表末尾，最左侧是当前 Codex 账号的额度环。悬停或点击弹出额度详情；「刷新额度」刷新这一项，「管理账号」打开「设置 → 账号」。
 
-Codex 详情卡展示当前窗口的剩余比例、重置倒计时，以及可用重置卡的张数和每张到期时间。这里只显示官方账号快照，不提供「使用重置」，也不调用官方消耗接口，也不估算全员重置概率。
+Codex 详情卡展示 5 小时与本周窗口的剩余比例、重置倒计时，以及可用重置卡的张数和每张到期时间。浮层顶部的「默认监控」可固定圆环跟随 5 小时或本周额度，选择写入本地并在重启后保留；「自动」跟随两者中更紧张的窗口，被跟随的额度条标注「监控中」。这里只显示官方账号快照，不提供「使用重置」，也不调用官方消耗接口，也不估算全员重置概率。
 
 积分余额浮窗在余额下方显示最近一批尚未到期的积分数量和时间。账号页可展开查看其余到期批次。
 
@@ -142,7 +145,7 @@ Codex 详情卡展示当前窗口的剩余比例、重置倒计时，以及可�
 - `packages/renderer-extension/src/settings/accounts-usage.ts`：额度窗口分列、额外具名额度和重置卡详情。
 - `packages/renderer-extension/src/settings/accounts-reset-time.ts`：紧凑重置时间与页面本地倒计时。
 - `packages/renderer-extension/src/settings/harness-accounts.ts`：其他 Harness 只读账号查询状态与跨视图快照发布/订阅。
-- `packages/renderer-extension/src/settings/rail-quota-store.ts`：左侧导航栏额度支持清单、自定义顺序与快照的版本化本地持久化。
+- `packages/renderer-extension/src/settings/rail-quota-store.ts`：左侧导航栏额度支持清单、自定义顺序、每 Harness 监控目标与快照的版本化本地持久化。
 - `packages/renderer-extension/src/settings/rail-quota-drag.ts`：额度图标拖拽排序。竖栏沿纵向，横排沿横向。
 - `packages/renderer-extension/src/settings/rail-quota.ts`：导航栏分 Harness 环形图标、详情浮窗与错峰异步后台刷新。
 - `packages/renderer-extension/src/settings/rail-codex-quota.ts`：横排上的当前 Codex 额度、重置倒计时和重置卡到期信息。

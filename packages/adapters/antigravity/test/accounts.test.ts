@@ -290,4 +290,29 @@ describe("AntigravityAccountStore", () => {
       "fresh:third@gmail.com",
     ]);
   });
+
+  it("reads and writes a saved credential without changing the live keyring slot", async () => {
+    const root = makeTempRoot();
+    const { keyring, entries } = createMemoryKeyring({
+      [ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET]: payloadFor("first@gmail.com", "tok-1"),
+    });
+    const store = new AntigravityAccountStore(root, keyring, "win32");
+    const first = (await store.list())[0]!;
+    await store.beginLogin("agy.exe", {}, (() => ({ unref() {} })) as never);
+    entries.set(ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET, payloadFor("second@gmail.com", "tok-2"));
+    await store.list();
+    await store.select(first.id);
+
+    const second = (await store.list()).find((item) => item.label === "second@gmail.com")!;
+    expect(await store.readSavedCredential(second.id)).toBe(
+      payloadFor("second@gmail.com", "tok-2"),
+    );
+    await store.writeSavedCredential(second.id, payloadFor("second@gmail.com", "tok-2-refreshed"));
+    expect(await store.readSavedCredential(second.id)).toBe(
+      payloadFor("second@gmail.com", "tok-2-refreshed"),
+    );
+    expect(entries.get(ANTIGRAVITY_NATIVE_CREDENTIAL_TARGET)).toBe(
+      payloadFor("first@gmail.com", "tok-1"),
+    );
+  });
 });

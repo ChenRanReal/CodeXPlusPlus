@@ -22,33 +22,58 @@ export interface CodexRailQuota {
   readonly refreshing: boolean;
 }
 
-interface CodexWindow {
+export interface CodexQuotaWindow {
+  /** Stable across locales. `weekly` covers both weekly and 7-day windows. */
+  readonly key: string;
   readonly label: string;
   readonly usedPercent: number;
   readonly resetsAt?: string;
 }
 
+export function codexQuotaWindows(
+  credits: AccountCreditsSnapshot | null,
+  locale: RendererSettingsLocale,
+): CodexQuotaWindow[] {
+  return codexWindows(credits, locale);
+}
+
+/** The saved window when it still exists, otherwise the most used window. */
+export function monitoredCodexWindow(
+  windows: readonly CodexQuotaWindow[],
+  monitorWindow: string,
+): CodexQuotaWindow | undefined {
+  const explicit = monitorWindow
+    ? windows.find((window) => window.key === monitorWindow)
+    : undefined;
+  return (
+    explicit ??
+    windows.reduce<CodexQuotaWindow | undefined>(
+      (best, current) => (!best || current.usedPercent > best.usedPercent ? current : best),
+      undefined,
+    )
+  );
+}
+
 export function codexRingSummary(
   quota: CodexRailQuota,
   locale: RendererSettingsLocale,
+  monitorWindow = "",
 ): { remainingPercent: number; tone: RendererCreditsTone | "neutral"; summaryText: string } {
   const windows = codexWindows(quota.credits, locale);
-  const tightest = windows.reduce<CodexWindow | null>(
-    (best, current) => (!best || current.usedPercent > best.usedPercent ? current : best),
-    null,
-  );
-  if (!tightest) {
+  const target = monitoredCodexWindow(windows, monitorWindow);
+  if (!target) {
     return {
       remainingPercent: 0,
       tone: "neutral",
       summaryText: `${quota.title} · ${locale === "zh-CN" ? "暂无额度数据" : "No quota data"}`,
     };
   }
-  const remaining = Math.min(100, Math.max(0, 100 - tightest.usedPercent));
+  const remaining = Math.min(100, Math.max(0, 100 - target.usedPercent));
+  const windowName = windows.length > 1 ? `${target.label} · ` : "";
   return {
     remainingPercent: remaining,
-    tone: rendererCreditsTone(tightest.usedPercent),
-    summaryText: `${quota.title} · ${formatRendererCreditsPercent(remaining)}`,
+    tone: rendererCreditsTone(target.usedPercent),
+    summaryText: `${quota.title} · ${windowName}${formatRendererCreditsPercent(remaining)}`,
   };
 }
 
@@ -58,10 +83,16 @@ export function appendCodexQuotaDetails(
   parent: HTMLElement,
   quota: CodexRailQuota,
   locale: RendererSettingsLocale,
-  now: Date = new Date(),
+  options?: {
+    readonly now?: Date;
+    readonly monitoredKey?: string;
+    readonly monitoredBadge?: string;
+  },
 ): void {
+  const now = options?.now ?? new Date();
   const section = ownerDocument.createElement("div");
   const windows = codexWindows(quota.credits, locale);
+  const monitored = monitoredCodexWindow(windows, options?.monitoredKey ?? "");
   if (windows.length === 0) {
     const empty = ownerDocument.createElement("div");
     empty.textContent = quota.refreshing
@@ -80,7 +111,12 @@ export function appendCodexQuotaDetails(
     list.style.flexDirection = "column";
     list.style.gap = "10px";
     for (const window of windows) {
-      list.append(renderWindow(ownerDocument, window, locale, now));
+      list.append(
+        renderWindow(ownerDocument, window, locale, now, {
+          monitored: window === monitored && windows.length > 1,
+          ...(options?.monitoredBadge ? { badge: options.monitoredBadge } : {}),
+        }),
+      );
     }
     section.append(list);
   }
@@ -134,13 +170,20 @@ export function appendCodexQuotaDetails(
   parent.append(section);
 }
 
+function codexWindowKey(periodType: AccountCreditsSnapshot["periodType"] | undefined): string {
+  if (periodType === "five_hour") return "five_hour";
+  if (periodType === "weekly" || periodType === "seven_day") return "weekly";
+  return periodType && periodType !== "unknown" ? periodType : "limit";
+}
+
 function codexWindows(
   credits: AccountCreditsSnapshot | null,
   locale: RendererSettingsLocale,
-): CodexWindow[] {
+): CodexQuotaWindow[] {
   if (!credits) return [];
-  const windows: CodexWindow[] = [
+  const windows: CodexQuotaWindow[] = [
     {
+      key: codexWindowKey(credits.periodType),
       label: windowLabel(credits.periodType, locale),
       usedPercent: credits.usedPercent,
       ...(credits.resetsAt ? { resetsAt: credits.resetsAt } : {}),
@@ -148,6 +191,7 @@ function codexWindows(
   ];
   for (const product of credits.productUsage ?? []) {
     windows.push({
+      key: codexWindowKey(product.periodType),
       label: windowLabel(product.periodType ?? "unknown", locale),
       usedPercent: product.usagePercent,
       ...(product.resetsAt ? { resetsAt: product.resetsAt } : {}),
@@ -169,9 +213,10 @@ function windowLabel(
 
 function renderWindow(
   ownerDocument: Document,
-  window: CodexWindow,
+  window: CodexQuotaWindow,
   locale: RendererSettingsLocale,
   now: Date,
+  monitored: { readonly monitored: boolean; readonly badge?: string } = { monitored: false },
 ): HTMLElement {
   const item = ownerDocument.createElement("div");
   const remaining = Math.min(100, Math.max(0, 100 - window.usedPercent));
@@ -181,15 +226,32 @@ function renderWindow(
   top.style.alignItems = "baseline";
   top.style.justifyContent = "space-between";
   top.style.gap = "10px";
+  const labelWrap = ownerDocument.createElement("span");
+  labelWrap.style.display = "inline-flex";
+  labelWrap.style.alignItems = "center";
+  labelWrap.style.gap = "4px";
+  labelWrap.style.minWidth = "0";
   const label = ownerDocument.createElement("span");
   label.textContent = window.label;
   label.style.fontSize = "12px";
   label.style.fontWeight = "600";
+  labelWrap.append(label);
+  if (monitored.monitored && monitored.badge) {
+    const badge = ownerDocument.createElement("span");
+    badge.textContent = monitored.badge;
+    badge.style.padding = "0 4px";
+    badge.style.fontSize = "9px";
+    badge.style.fontWeight = "500";
+    badge.style.borderRadius = "999px";
+    badge.style.border = "1px solid color-mix(in srgb, currentColor 22%, transparent)";
+    badge.style.color = "color-mix(in srgb, currentColor 68%, transparent)";
+    labelWrap.append(badge);
+  }
   const percent = ownerDocument.createElement("strong");
   percent.textContent = formatRendererCreditsPercent(remaining);
   percent.style.fontSize = "12px";
   percent.style.fontVariantNumeric = "tabular-nums";
-  top.append(label, percent);
+  top.append(labelWrap, percent);
 
   const track = ownerDocument.createElement("div");
   track.style.height = "6px";

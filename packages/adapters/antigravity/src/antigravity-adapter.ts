@@ -111,6 +111,7 @@ import {
   ANTIGRAVITY_PERMISSION_MODE_CATALOG,
   decodeAntigravityPermissionModeId,
 } from "./permission-modes.js";
+import { fetchIsolatedAntigravityAccountQuota } from "./account-quota.js";
 import {
   AntigravityQuotaCommandMissingError,
   AntigravityQuotaNetworkError,
@@ -2124,57 +2125,63 @@ export class AntigravityAdapter implements HarnessAdapter {
       });
       if (!command) return [];
       const NON_CURRENT_CACHE_TTL_MS = 120_000;
-      const isSessionBusy = () =>
-        [...this.#sessions].some((session) => session.isActive || session.hasBackgroundWork());
       const nowMs = Date.now();
-      const inspected = await store.inspectAllAccounts(
-        async (account, probeSignal) => {
-          if (this.#closed || probeSignal?.aborted) return null;
-          const quota = await this.#fetchQuotaOnce(command, probeSignal);
-          if (
-            account.current &&
-            !this.#closed &&
-            !probeSignal?.aborted &&
-            (quota || !this.#quotaNetwork.offline)
-          ) {
-            this.#quota = quota;
-            this.#quotaFetchedAt = Date.now();
+      const directory = (await store.list()).filter((account) => account.signedIn);
+      const ordered = [
+        ...directory.filter((account) => account.current),
+        ...directory.filter((account) => !account.current),
+      ];
+      const snapshots: HarnessAccountSnapshot[] = [];
+      for (const account of ordered) {
+        if (this.#closed || this.#abort.signal.aborted) break;
+        if (!account.current) {
+          const cached = this.#cachedAccountSnapshots.get(account.id);
+          if (cached && nowMs - cached.fetchedAt < NON_CURRENT_CACHE_TTL_MS) {
+            snapshots.push(cached.snapshot);
+            continue;
           }
-          if (!quota && this.#quotaNetwork.offline) {
-            return (
-              this.#cachedAccountSnapshots.get(account.id)?.snapshot ??
-              (account.current && this.#quota
-                ? this.#projectAccountSnapshot(this.#quota, account.email)
-                : null)
-            );
+        }
+        const credential = await store.readSavedCredential(account.id);
+        if (!credential) continue;
+        if (!(await this.#quotaNetwork.allow(this.#abort.signal))) {
+          const cached = this.#cachedAccountSnapshots.get(account.id)?.snapshot;
+          if (cached) snapshots.push(cached);
+          continue;
+        }
+        let isolated;
+        try {
+          isolated = await fetchIsolatedAntigravityAccountQuota({
+            command,
+            credential,
+            email: account.label,
+            cwd: this.#quotaCwd,
+            environment: this.#environment,
+            timeout: this.options.inspectTimeoutMs ?? 20_000,
+            signal: this.#abort.signal,
+            run: runQuotaCli,
+          });
+        } catch (error) {
+          if (error instanceof AntigravityQuotaNetworkError) {
+            this.#quotaNetwork.markOffline();
+            const cached = this.#cachedAccountSnapshots.get(account.id)?.snapshot;
+            if (cached) snapshots.push(cached);
+            break;
           }
-          const snapshot = this.#projectAccountSnapshot(quota, account.email);
-          if (snapshot) {
-            this.#cachedAccountSnapshots.set(account.id, {
-              snapshot,
-              fetchedAt: Date.now(),
-            });
-          }
-          return snapshot;
-        },
-        this.#abort.signal,
-        {
-          shouldSkipNonCurrent: isSessionBusy,
-          resolveCachedNonCurrent: (account, { skipped }) => {
-            const cached = this.#cachedAccountSnapshots.get(account.id);
-            if (!cached) return null;
-            if (skipped || nowMs - cached.fetchedAt < NON_CURRENT_CACHE_TTL_MS) {
-              return cached.snapshot;
-            }
-            return null;
-          },
-        },
-      );
-      if (inspected.length > 0) {
-        return inspected.map((entry) => entry.result);
+          if (this.#closed || this.#abort.signal.aborted) break;
+          continue;
+        }
+        if (isolated.refreshedCredential) {
+          await store.writeSavedCredential(account.id, isolated.refreshedCredential);
+        }
+        const snapshot = this.#projectAccountSnapshot(isolated.reading, account.label);
+        if (!snapshot) continue;
+        this.#cachedAccountSnapshots.set(account.id, {
+          snapshot,
+          fetchedAt: Date.now(),
+        });
+        snapshots.push(snapshot);
       }
-      const fallback = await this.inspectAccount();
-      return fallback ? [fallback] : [];
+      return snapshots;
     })().finally(() => {
       this.#accountsInspection = undefined;
     }));

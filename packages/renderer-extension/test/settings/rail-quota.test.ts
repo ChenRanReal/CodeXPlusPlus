@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { harnessIdSchema } from "@codexplus/shared-contracts";
+import {
+  harnessIdSchema,
+  type HarnessAccountInspectResult,
+  type HarnessAccountSnapshot,
+} from "@codexplus/shared-contracts";
 
 import { installRendererRailQuota, RAIL_QUOTA_ATTRIBUTE } from "../../src/settings/rail-quota.js";
+import {
+  mergeRailQuotaRows,
+  uncoveredDirectoryAccounts,
+} from "../../src/settings/rail-quota-accounts.js";
 import {
   RAIL_QUOTA_STORAGE_KEY,
   readPersistedRailQuotaState,
@@ -193,6 +201,89 @@ describe("Left rail Harness quota widget", () => {
 
     control.dispose();
     expect(footer.querySelector(`[${RAIL_QUOTA_ATTRIBUTE}]`)).toBeNull();
+  });
+
+  it("pins a clicked quota popover until an outside click, and still switches on hover before that", async () => {
+    const { footer } = setupRailDom();
+    const antigravity = harnessIdSchema.parse("antigravity");
+    const qoder = harnessIdSchema.parse("qoder-cn");
+    const client = {
+      listCodexAccounts: emptyCodexAccounts,
+      listHarnessPlugins: async () => ({
+        plugins: [
+          { id: antigravity, name: "Antigravity CLI", version: "1" },
+          { id: qoder, name: "Qoder CN", version: "1" },
+        ],
+      }),
+      listHarnessAccountSources: async () => ({
+        sources: [
+          { harnessId: antigravity, harnessName: "Antigravity CLI" },
+          { harnessId: qoder, harnessName: "Qoder CN" },
+        ],
+      }),
+      inspectHarnessAccount: async ({ harnessId }: { harnessId: string }) =>
+        harnessId === antigravity
+          ? {
+              harnessId: antigravity,
+              harnessName: "Antigravity CLI",
+              account: {
+                email: "agy@example.com",
+                credits: { usedPercent: 10, periodType: "weekly" as const },
+              },
+            }
+          : {
+              harnessId: qoder,
+              harnessName: "Qoder CN",
+              account: {
+                email: "qoder@example.com",
+                credits: { usedPercent: 20, periodType: "weekly" as const },
+              },
+            },
+    };
+    const control = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => client,
+      onOpenAccounts: vi.fn(),
+    });
+    const pointer = (target: EventTarget, type: string) => {
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+    };
+    try {
+      await vi.waitFor(() =>
+        expect(footer.querySelectorAll("button[data-rail-quota-harness]")).toHaveLength(2),
+      );
+      const antigravityButton = footer.querySelector<HTMLButtonElement>(
+        'button[data-rail-quota-harness="antigravity"]',
+      )!;
+      const qoderButton = footer.querySelector<HTMLButtonElement>(
+        'button[data-rail-quota-harness="qoder-cn"]',
+      )!;
+      const popover = () =>
+        document.querySelector<HTMLElement>("[data-codexplus-rail-quota-popover]");
+
+      pointer(antigravityButton, "pointerenter");
+      expect(popover()?.textContent).toContain("Antigravity CLI");
+      pointer(antigravityButton, "pointerleave");
+      pointer(qoderButton, "pointerenter");
+      expect(popover()?.textContent).toContain("Qoder CN");
+      expect(popover()?.textContent).not.toContain("Antigravity CLI");
+
+      antigravityButton.click();
+      expect(popover()?.textContent).toContain("Antigravity CLI");
+      pointer(antigravityButton, "pointerleave");
+      pointer(qoderButton, "pointerenter");
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      expect(popover()?.textContent).toContain("Antigravity CLI");
+      expect(popover()?.textContent).not.toContain("Qoder CN");
+
+      pointer(document.body, "pointerdown");
+      expect(popover()).toBeNull();
+    } finally {
+      control.dispose();
+    }
   });
 
   it("shows the next unexpired credit batch in a Harness quota popover", async () => {
@@ -1069,6 +1160,398 @@ describe("Left rail Harness quota widget", () => {
     }
   });
 
+  it("follows the current account and lets the popover pin one account and quota window", async () => {
+    const { footer } = setupRailDom();
+    const antigravity = harnessIdSchema.parse("antigravity");
+    const accounts = [
+      {
+        email: "a@example.com",
+        credits: { usedPercent: 90, periodType: "weekly" as const },
+      },
+      {
+        email: "b@example.com",
+        credits: {
+          usedPercent: 10,
+          periodType: "five_hour" as const,
+          productUsage: [
+            {
+              product: "Gemini Models · Weekly window",
+              periodType: "weekly" as const,
+              usagePercent: 70,
+            },
+          ],
+        },
+      },
+      {
+        email: "c@example.com",
+        credits: { usedPercent: 50, periodType: "weekly" as const },
+      },
+    ] satisfies HarnessAccountSnapshot[];
+    const client = {
+      listCodexAccounts: emptyCodexAccounts,
+      listHarnessPlugins: async () => ({
+        plugins: [{ id: antigravity, name: "Antigravity CLI", version: "1" }],
+      }),
+      listHarnessAccountSources: async () => ({
+        sources: [{ harnessId: antigravity, harnessName: "Antigravity CLI" }],
+      }),
+      listHarnessAccountDirectory: async () => ({
+        groups: [
+          {
+            harnessId: antigravity,
+            harnessName: "Antigravity CLI",
+            accounts: [
+              { id: "a", label: "a@example.com", signedIn: true, current: false },
+              { id: "b", label: "b@example.com", signedIn: true, current: true },
+              { id: "c", label: "c@example.com", signedIn: true, current: false },
+            ],
+          },
+        ],
+      }),
+      // Adapter order starts with a sub-account, as when the current account's probe fails.
+      inspectHarnessAccount: async (): Promise<HarnessAccountInspectResult> => ({
+        harnessId: antigravity,
+        harnessName: "Antigravity CLI",
+        account: accounts[0] ?? null,
+        accounts,
+      }),
+    };
+    const options = {
+      ownerWindow: window,
+      locale: "zh-CN" as const,
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => client,
+      onOpenAccounts: vi.fn(),
+    };
+
+    const first = installRendererRailQuota(options);
+    try {
+      const selector = 'button[data-rail-quota-harness="antigravity"]';
+      await vi.waitFor(() => expect(footer.querySelector(selector)).not.toBeNull());
+      const button = footer.querySelector<HTMLButtonElement>(selector)!;
+      // The ring follows the account marked Current (b) and its tightest window, not the first row.
+      expect(button.title).toContain("b@example.com");
+      expect(button.title).toContain("30%");
+
+      button.click();
+      const popover = document.querySelector<HTMLElement>("[data-codexplus-rail-quota-popover]")!;
+      const select = popover.querySelector<HTMLSelectElement>(
+        'select[data-rail-quota-monitor="antigravity"]',
+      )!;
+      expect(select).not.toBeNull();
+      expect(select.value).toBe("");
+
+      const fiveHour = [...select.options].find((option) =>
+        option.textContent?.includes("5 小时"),
+      )!;
+      select.value = fiveHour.value;
+      select.dispatchEvent(new Event("change"));
+
+      // Pinning b's 5-hour window moves the ring from the tightest window to that window.
+      expect(footer.querySelector<HTMLButtonElement>(selector)!.title).toContain("90%");
+      const persisted = readPersistedRailQuotaState(window.localStorage);
+      expect(persisted.monitorByHarness.antigravity).toEqual({
+        account: "b@example.com",
+        window: "primary",
+      });
+      expect(document.querySelector("[data-codexplus-rail-quota-popover]")?.textContent).toContain(
+        "监控中",
+      );
+    } finally {
+      first.dispose();
+    }
+
+    // Remounting keeps the chosen account/window without waiting for a refresh.
+    const second = installRendererRailQuota(options);
+    try {
+      const button = footer.querySelector<HTMLButtonElement>(
+        'button[data-rail-quota-harness="antigravity"]',
+      )!;
+      expect(button.title).toContain("b@example.com");
+      expect(button.title).toContain("90%");
+    } finally {
+      second.dispose();
+    }
+  });
+
+  it("drops a stale copied quota when a multi-account refresh omits that account", () => {
+    const previous = [
+      {
+        harnessId: harnessIdSchema.parse("antigravity"),
+        harnessName: "Antigravity CLI",
+        email: "a@example.com",
+        credits: { usedPercent: 70, periodType: "weekly" as const },
+      },
+      {
+        harnessId: harnessIdSchema.parse("antigravity"),
+        harnessName: "Antigravity CLI",
+        email: "b@example.com",
+        credits: { usedPercent: 70, periodType: "weekly" as const },
+      },
+      {
+        harnessId: harnessIdSchema.parse("antigravity"),
+        harnessName: "Antigravity CLI",
+        email: "c@example.com",
+        credits: { usedPercent: 70, periodType: "weekly" as const },
+      },
+    ];
+    const incoming = [
+      {
+        harnessId: harnessIdSchema.parse("antigravity"),
+        harnessName: "Antigravity CLI",
+        email: "a@example.com",
+        credits: { usedPercent: 0, periodType: "weekly" as const },
+      },
+      {
+        harnessId: harnessIdSchema.parse("antigravity"),
+        harnessName: "Antigravity CLI",
+        email: "c@example.com",
+        credits: { usedPercent: 70, periodType: "weekly" as const },
+      },
+    ];
+    expect(
+      mergeRailQuotaRows(previous, incoming, [
+        { id: "a", label: "a@example.com" },
+        { id: "b", label: "b@example.com" },
+        { id: "c", label: "c@example.com" },
+      ]).map((row) => row.email),
+    ).toEqual(["a@example.com", "c@example.com"]);
+  });
+
+  it("keeps the other directory accounts in the popover when a refresh only returns the current one", async () => {
+    const { footer } = setupRailDom();
+    const antigravity = harnessIdSchema.parse("antigravity");
+    const current = {
+      email: "b@example.com",
+      credits: { usedPercent: 10, periodType: "five_hour" as const },
+    } satisfies HarnessAccountSnapshot;
+    const others = [
+      {
+        email: "a@example.com",
+        credits: { usedPercent: 87, periodType: "weekly" as const },
+      },
+      {
+        email: "c@example.com",
+        credits: { usedPercent: 40, periodType: "weekly" as const },
+      },
+    ] satisfies HarnessAccountSnapshot[];
+    let reported: readonly HarnessAccountSnapshot[] = [current];
+    const client = {
+      listCodexAccounts: emptyCodexAccounts,
+      listHarnessPlugins: async () => ({
+        plugins: [{ id: antigravity, name: "Antigravity CLI", version: "1" }],
+      }),
+      listHarnessAccountSources: async () => ({
+        sources: [{ harnessId: antigravity, harnessName: "Antigravity CLI" }],
+      }),
+      listHarnessAccountDirectory: async () => ({
+        groups: [
+          {
+            harnessId: antigravity,
+            harnessName: "Antigravity CLI",
+            accounts: [
+              { id: "a", label: "a@example.com", signedIn: true, current: false },
+              { id: "b", label: "b@example.com", signedIn: true, current: true },
+              { id: "c", label: "c@example.com", signedIn: true, current: false },
+            ],
+          },
+        ],
+      }),
+      inspectHarnessAccount: async (): Promise<HarnessAccountInspectResult> => ({
+        harnessId: antigravity,
+        harnessName: "Antigravity CLI",
+        account: reported[0] ?? null,
+        ...(reported.length > 1 ? { accounts: reported } : {}),
+      }),
+    };
+    const control = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => client,
+      onOpenAccounts: vi.fn(),
+    });
+    try {
+      const selector = 'button[data-rail-quota-harness="antigravity"]';
+      await vi.waitFor(() => expect(footer.querySelector(selector)).not.toBeNull());
+      const button = footer.querySelector<HTMLButtonElement>(selector)!;
+      expect(button.textContent).toContain("3");
+      button.click();
+      const popover = () =>
+        document.querySelector<HTMLElement>("[data-codexplus-rail-quota-popover]")!;
+      await vi.waitFor(() => {
+        expect(popover().textContent).toContain("a@example.com");
+        expect(popover().textContent).toContain("c@example.com");
+        expect(popover().textContent).toContain("正在获取额度");
+      });
+
+      reported = [others[0]!, current, others[1]!];
+      popover().querySelector<HTMLButtonElement>('button[aria-label="刷新额度"]')!.click();
+      await vi.waitFor(() => {
+        expect(popover().textContent).toContain("13%");
+        expect(popover().textContent).toContain("60%");
+        expect(popover().textContent).not.toContain("正在获取额度");
+      });
+
+      reported = [current];
+      popover().querySelector<HTMLButtonElement>('button[aria-label="刷新额度"]')!.click();
+      await vi.waitFor(() => {
+        expect(popover().textContent).toContain("a@example.com");
+        expect(popover().textContent).toContain("13%");
+        expect(popover().textContent).toContain("c@example.com");
+        expect(popover().textContent).toContain("60%");
+      });
+    } finally {
+      control.dispose();
+    }
+  });
+
+  it("does not list a directory account as pending after its quota row has already arrived", async () => {
+    expect(
+      uncoveredDirectoryAccounts(
+        [
+          {
+            harnessId: harnessIdSchema.parse("deepseek-harness"),
+            harnessName: "DeepSeek Harness",
+            email: "10*****en@gmail.com",
+            label: "DeepSeek 账号",
+            balance: { amount: 33.02, currency: "CNY", label: "DeepSeek 账号" },
+          },
+        ],
+        [{ id: "adopted", label: "本机配置", detail: "本地 ~/.dsh 配置", current: true }],
+      ),
+    ).toEqual([]);
+    expect(
+      uncoveredDirectoryAccounts(
+        [
+          {
+            harnessId: harnessIdSchema.parse("trae-cli"),
+            harnessName: "TRAE CLI",
+            directoryAccountId: "adopted",
+            creditBalance: { amount: 486.84 },
+          },
+        ],
+        [{ id: "adopted", label: "还是那个麦", current: true }],
+      ),
+    ).toEqual([]);
+    expect(
+      uncoveredDirectoryAccounts(
+        [
+          {
+            harnessId: harnessIdSchema.parse("antigravity"),
+            harnessName: "Antigravity CLI",
+            email: "b@example.com",
+            credits: { usedPercent: 10, periodType: "five_hour" as const },
+          },
+        ],
+        [
+          { id: "a", label: "a@example.com", current: false },
+          { id: "b", label: "b@example.com", current: true },
+          { id: "c", label: "c@example.com", current: false },
+        ],
+      ).map((entry) => entry.label),
+    ).toEqual(["a@example.com", "c@example.com"]);
+
+    const { footer } = setupRailDom();
+    const deepseek = harnessIdSchema.parse("deepseek-harness");
+    const trae = harnessIdSchema.parse("trae-cli");
+    const client = {
+      listCodexAccounts: emptyCodexAccounts,
+      listHarnessPlugins: async () => ({
+        plugins: [
+          { id: deepseek, name: "DeepSeek Harness", version: "1" },
+          { id: trae, name: "TRAE CLI", version: "1" },
+        ],
+      }),
+      listHarnessAccountSources: async () => ({
+        sources: [
+          { harnessId: deepseek, harnessName: "DeepSeek Harness" },
+          { harnessId: trae, harnessName: "TRAE CLI" },
+        ],
+      }),
+      listHarnessAccountDirectory: async () => ({
+        groups: [
+          {
+            harnessId: deepseek,
+            harnessName: "DeepSeek Harness",
+            accounts: [
+              {
+                id: "adopted",
+                label: "本机配置",
+                detail: "本地 ~/.dsh 配置",
+                signedIn: true,
+                current: true,
+              },
+            ],
+          },
+          {
+            harnessId: trae,
+            harnessName: "TRAE CLI",
+            accounts: [{ id: "adopted", label: "还是那个麦", signedIn: true, current: true }],
+          },
+        ],
+      }),
+      inspectHarnessAccount: async ({
+        harnessId,
+      }: {
+        harnessId: string;
+      }): Promise<HarnessAccountInspectResult> => {
+        if (harnessId === "deepseek-harness") {
+          return {
+            harnessId: deepseek,
+            harnessName: "DeepSeek Harness",
+            account: {
+              email: "10*****en@gmail.com",
+              label: "DeepSeek 账号",
+              balance: { amount: 33.02, currency: "CNY", label: "DeepSeek 账号" },
+            },
+          };
+        }
+        return {
+          harnessId: trae,
+          harnessName: "TRAE CLI",
+          account: { directoryAccountId: "adopted", creditBalance: { amount: 486.84 } },
+        };
+      },
+    };
+    const control = installRendererRailQuota({
+      ownerWindow: window,
+      locale: "zh-CN",
+      staggerDelayMs: 0,
+      refreshIntervalMs: 0,
+      getAccountClient: () => client,
+      onOpenAccounts: vi.fn(),
+    });
+    try {
+      const popover = () =>
+        document.querySelector<HTMLElement>("[data-codexplus-rail-quota-popover]")!;
+      await vi.waitFor(() =>
+        expect(
+          footer.querySelector('button[data-rail-quota-harness="deepseek-harness"]'),
+        ).not.toBeNull(),
+      );
+      footer
+        .querySelector<HTMLButtonElement>('button[data-rail-quota-harness="deepseek-harness"]')!
+        .click();
+      await vi.waitFor(() => {
+        expect(popover().textContent).toContain("CNY 33.02");
+        expect(popover().textContent).not.toContain("正在获取额度");
+        expect(popover().textContent).not.toContain("本机配置");
+      });
+      footer
+        .querySelector<HTMLButtonElement>('button[data-rail-quota-harness="trae-cli"]')!
+        .click();
+      await vi.waitFor(() => {
+        expect(popover().textContent).toContain("486.84");
+        expect(popover().textContent).not.toContain("正在获取额度");
+      });
+    } finally {
+      control.dispose();
+    }
+  });
+
   it("opens the current Codex quota with reset cards and keeps popover actions after a redraw", async () => {
     document.body.innerHTML = `
       <nav>
@@ -1096,7 +1579,7 @@ describe("Left rail Harness quota widget", () => {
       freshness: "live" as const,
       observedAt: new Date().toISOString(),
       accountCredits: {
-        usedPercent: 0,
+        usedPercent: 17,
         periodType: "seven_day" as const,
         resetsAt,
         resetCredits: {
@@ -1104,6 +1587,13 @@ describe("Left rail Harness quota widget", () => {
           nextExpiresAt: expiresAt,
           expiresAt: [expiresAt],
         },
+        productUsage: [
+          {
+            product: "5-hour",
+            usagePercent: 0,
+            periodType: "five_hour" as const,
+          },
+        ],
       },
     }));
     const onOpenAccounts = vi.fn();
@@ -1147,6 +1637,22 @@ describe("Left rail Harness quota widget", () => {
       const popover = document.querySelector("[data-codexplus-rail-quota-popover]")!;
       expect(popover.textContent).toContain("Codex · Plus");
       expect(popover.textContent).toContain("本周");
+      expect(popover.textContent).toContain("5 小时");
+      expect(codex.title).toContain("83%");
+      const monitor = popover.querySelector<HTMLSelectElement>(
+        'select[data-rail-quota-monitor="codex"]',
+      )!;
+      expect(monitor.value).toBe("");
+      const fiveHour = [...monitor.options].find((option) => option.textContent === "5 小时")!;
+      monitor.value = fiveHour.value;
+      monitor.dispatchEvent(new Event("change"));
+      expect(document.querySelector<HTMLButtonElement>("[data-rail-quota-codex]")!.title).toContain(
+        "100%",
+      );
+      expect(readPersistedRailQuotaState(window.localStorage).codexMonitorWindow).toBe("five_hour");
+      expect(document.querySelector("[data-codexplus-rail-quota-popover]")?.textContent).toContain(
+        "监控中",
+      );
       expect(popover.textContent).toContain("后重置");
       expect(popover.textContent).toContain("可用重置卡 1 张");
       expect(popover.textContent).toContain("过期");
